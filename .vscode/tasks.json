@@ -1,0 +1,22 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "门诊插件：监听保存并刷新当前 Rhino",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-File", "${workspaceFolder}/s-门诊平面生成系统/rhino/Watch-Rhino.ps1"],
+      "isBackground": true,
+      "runOptions": {"runOn": "folderOpen", "instanceLimit": 1},
+      "problemMatcher": [],
+      "presentation": {"reveal": "always", "panel": "dedicated"}
+    },
+    {
+      "label": "门诊插件：停止实时更新",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-File", "${workspaceFolder}/s-门诊平面生成系统/rhino/Watch-Rhino.ps1", "-Stop"],
+      "problemMatcher": []
+    }
+  ]
+}

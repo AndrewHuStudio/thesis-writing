@@ -1,0 +1,219 @@
+using System.Text;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using Eto.Drawing;
+using Eto.Forms;
+using Rhino;
+
+namespace OutpatientRhino;
+
+public sealed partial class OutpatientPanel
+{
+    private readonly FloorSitePreview floorPreview = new();
+    private Panel? floorCard;
+    private readonly ButtonMenuItem resumeFloor = new() { Text = "打开首层需求草稿" };
+    private static readonly JsonSerializerOptions FloorJson = new()
+        { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+    private static string DraftDirectory => Path.Combine(Environment.GetFolderPath(
+        Environment.SpecialFolder.LocalApplicationData), "OutpatientRhino", "drafts");
+
+    private bool HasFloor => session.FloorDraft.ValueKind == JsonValueKind.Object;
+    private RhinoDoc FloorDocument()
+    {
+        var doc = RhinoDoc.ActiveDoc;
+        if (doc == null || doc.RuntimeSerialNumber != session.FloorDocument)
+            throw new InvalidOperationException("请回到这份首层需求关联的 Rhino 文档，或在当前文档打开草稿。");
+        return doc;
+    }
+
+    private void ClearFloor()
+    {
+        briefAnalysis?.SetFloorResult(null);
+        briefAnalysis = null;
+        floorCard = null;
+        session.FloorDraft = default;
+        session.FloorSavePath = null;
+        floorPreview.Enabled = false;
+        RhinoDoc.ActiveDoc?.Views.Redraw();
+    }
+
+    private void BeginFloor(JsonElement draft, RhinoDoc doc, RequirementAnalysisCard owner)
+    {
+        ClearFloor();
+        SetBrief("", draft.Value("source").String("name") ?? "首层任务书");
+        RetireDraft();
+        ClearPlan();
+        session.Program = null;
+        session.Boundary = preview.Boundary = null;
+        session.EntranceEdge = null;
+        preview.Enabled = false;
+        RemoveBoundaryCard();
+        session.FloorDocument = doc.RuntimeSerialNumber;
+        briefAnalysis = owner;
+        session.FloorSavePath = Path.Combine(DraftDirectory, $"首层需求-{DateTime.Now:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}.json");
+        AcceptFloor(draft, zoom: true);
+    }
+
+    private void AcceptFloor(JsonElement draft, bool zoom = false)
+    {
+        var doc = FloorDocument();
+        Directory.CreateDirectory(DraftDirectory);
+        if (session.FloorSavePath == null) throw new InvalidOperationException("缺少本地草稿路径。");
+        var tmp = session.FloorSavePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            File.WriteAllText(tmp, JsonSerializer.Serialize(draft, FloorJson), new UTF8Encoding(false));
+            File.Move(tmp, session.FloorSavePath, true);
+        }
+        finally { if (File.Exists(tmp)) File.Delete(tmp); }
+        PresentFloor(doc, draft, zoom);
+    }
+
+    private void PresentFloor(RhinoDoc doc, JsonElement draft, bool zoom)
+    {
+        session.FloorDraft = draft.Clone();
+        floorPreview.Set(doc, draft.Value("site"));
+        if (zoom && floorPreview.Frame is { } f)
+        {
+            ZoomBoundary(doc, f);
+            if (doc.Views.ActiveView?.ActiveViewport is { } viewport)
+            {
+                var screen = f.Ring.Select(point => viewport.WorldToClient(f.ToModel(point))).ToArray();
+                var width = screen.Max(p => p.X) - screen.Min(p => p.X);
+                var height = screen.Max(p => p.Y) - screen.Min(p => p.Y);
+                var margin = Math.Min(46, Math.Min(viewport.Size.Width, viewport.Size.Height) * .25);
+                if (width > 0 && height > 0 && margin > 0)
+                    viewport.Magnify(Math.Min(.93, Math.Min((viewport.Size.Width - 2 * margin) / width,
+                        (viewport.Size.Height - 2 * margin) / height)), false);
+            }
+        }
+        ShowFloorCard();
+        UpdateButtons();
+    }
+
+    private async Task OpenFloorDraft()
+    {
+        var doc = RhinoDoc.ActiveDoc ?? throw new InvalidOperationException("请打开 Rhino 文档。");
+        using var dialog = new OpenFileDialog { Title = "打开首层需求草稿" };
+        if (Directory.Exists(DraftDirectory)) dialog.Directory = new Uri(DraftDirectory + Path.DirectorySeparatorChar);
+        dialog.Filters.Add(new FileFilter("需求草稿", ".json"));
+        if (dialog.ShowDialog(composer) != DialogResult.Ok) return;
+        await ResumeFloorAsync(dialog.FileName, doc);
+    }
+
+    private Task ResumeFloorAsync(string path, RhinoDoc doc)
+    {
+        if (session.Running != null) return Task.CompletedTask;
+        using var json = JsonDocument.Parse(File.ReadAllText(path, Encoding.UTF8));
+        var draft = json.RootElement.Clone();
+        var hash = draft.Value("source").String("sha256");
+        var sameBrief = doc.RuntimeSerialNumber == session.FloorDocument && !string.IsNullOrEmpty(hash) &&
+            hash == session.FloorDraft.Value("source").String("sha256");
+        var owner = sameBrief && briefAnalysis is { SeparateResult: false } ? briefAnalysis : NewAnalysis();
+        return ExecuteAsync("requirements", new { action="resume", draft }, false, result =>
+        {
+            if (doc.RuntimeSerialNumber != RhinoDoc.ActiveDoc?.RuntimeSerialNumber)
+                throw new InvalidOperationException("已切换文档，请重新打开草稿。");
+            BeginFloor(result.GetProperty("draft"), doc, owner);
+        }, analysis: owner, analysisStep: "resume");
+    }
+
+    private Task FloorAction(string action, object? edits = null)
+    {
+        if (session.Running != null) return Task.CompletedTask;
+        var doc = FloorDocument();
+        var request = new Dictionary<string, object?> { ["action"] = action, ["draft"] = session.FloorDraft };
+        if (edits != null)
+            foreach (var field in JsonSerializer.SerializeToElement(edits).EnumerateObject())
+                request[field.Name] = field.Value.Clone();
+        var owner = briefAnalysis is { SeparateResult: false } ? briefAnalysis : NewAnalysis();
+        return ExecuteAsync("requirements", request, false, result =>
+        {
+            if (doc.RuntimeSerialNumber != RhinoDoc.ActiveDoc?.RuntimeSerialNumber)
+                throw new InvalidOperationException("已切换文档，原草稿仍保存在本机。");
+            if (result.Value("draft").ValueKind == JsonValueKind.Object)
+            {
+                if (floorCard != null && owner != briefAnalysis) floorCard.Enabled = false;
+                briefAnalysis = owner;
+                AcceptFloor(result.GetProperty("draft"));
+            }
+            if (result.Value("handoff") is { ValueKind: JsonValueKind.Object } packet)
+                SavePacket(packet);
+        }, analysis: owner, analysisStep: action);
+    }
+
+    private void SavePacket(JsonElement packet)
+    {
+        using var dialog = new SaveFileDialog { Title="保存空间拓扑设计输入", FileName="首层需求交接.json" };
+        dialog.Filters.Add(new FileFilter("JSON", ".json"));
+        if (dialog.ShowDialog(composer) == DialogResult.Ok)
+            File.WriteAllText(dialog.FileName, JsonSerializer.Serialize(packet, FloorJson), new UTF8Encoding(false));
+    }
+
+    private void InspectFloor()
+    {
+        var lines = new List<string>();
+        foreach (var d in session.FloorDraft.Items("departments"))
+        {
+            lines.Add($"{d.String("id")}　{d.String("name")}　净面积 {d.Number("net_m2")} m² / 建面 {d.Number("gross_m2")} m²");
+            foreach (var r in session.FloorDraft.Items("spaces").Where(r => r.String("department") == d.String("id")))
+                lines.Add($"  {r.String("id")}　{r.String("name")}　{r.Number("count")} 处 × {r.Number("target_net_m2")} m²　{r.String("source")}");
+        }
+        foreach (var r in session.FloorDraft.Items("relations")) lines.Add($"{r.String("subject")}　{r.String("statement")}");
+        foreach (var r in session.FloorDraft.Items("route_tasks")) lines.Add($"{r.String("name")}　{r.String("instructions")}");
+        foreach (var r in session.FloorDraft.Items("pending")) lines.Add($"{r.String("owner")}待确认　{r.String("question")}");
+        lines.Add($"本机草稿　{session.FloorSavePath}");
+        using var dialog = new Dialog { Title="首层空间配置与运行要求", ClientSize=new Size(740,580) };
+        dialog.Content = new TextArea { Text=string.Join(Environment.NewLine, lines), ReadOnly=true, Wrap=true };
+        dialog.ShowModal(composer);
+    }
+
+    private async Task ReviseFloorSpace()
+    {
+        using var dialog = new Dialog<bool> { Title="更正首层空间配置", ClientSize=new Size(420,320) };
+        var rows = session.FloorDraft.Items("spaces").ToArray();
+        if (rows.Length == 0) return;
+        var space = new DropDown();
+        foreach (var row in rows) space.Items.Add($"{row.String("id")}　{row.String("name")}");
+        var count = new TextBox();
+        var area = new TextBox();
+        var reason = new TextBox { PlaceholderText="任务书更正或委托方确认依据" };
+        space.SelectedIndexChanged += (_,_) =>
+        {
+            if (space.SelectedIndex < 0) return;
+            var row = rows[space.SelectedIndex];
+            count.Text = row.Number("count")?.ToString() ?? "";
+            area.Text = row.Number("target_net_m2")?.ToString() ?? "";
+        };
+        space.SelectedIndex = 0;
+        var apply = ButtonFor("保存并重算面积");
+        apply.Click += (_,_) => dialog.Close(true);
+        var form = ChatLayout.Column();
+        foreach (Control field in new Control[] {space, Note("数量（处）"), count, Note("单处目标净面积（m²）"), area, reason, apply})
+            form.Items.Add(field);
+        dialog.Content = form;
+        if (!dialog.ShowModal(composer)) return;
+        if (!int.TryParse(count.Text, out int qty) || !double.TryParse(area.Text, out double sqm) || !double.IsFinite(sqm))
+            throw new InvalidOperationException("请输入整数数量和数值面积。");
+        await FloorAction("revise_space", new { space_id=rows[space.SelectedIndex].String("id"), count=qty,
+            target_net_m2=sqm, reason=reason.Text });
+    }
+
+
+    private Task PickFloorRedline()
+    {
+        var ring = FloorSitePreview.PickRedline(FloorDocument(), GetBoundaryWithFrame);
+        return ring == null ? Task.CompletedTask : FloorAction("edit_site", new { propose_redline_m=ring });
+    }
+
+    private async Task PickSiteRedline()
+    {
+        if (HasFloor) { await PickFloorRedline(); return; }
+        var doc = RhinoDoc.ActiveDoc ?? throw new InvalidOperationException("请打开 Rhino 文档。");
+        var ring = FloorSitePreview.PickRedline(doc, GetBoundaryWithFrame);
+        if (ring == null) return;
+        session.SiteRedline = ring;
+        session.SiteDocument = doc.RuntimeSerialNumber;
+        chat.Explain("已记录用地红线。布置房间时会单独使用建筑外轮廓。");
+    }
+}

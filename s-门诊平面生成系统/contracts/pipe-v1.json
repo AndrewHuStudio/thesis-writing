@@ -1,0 +1,402 @@
+[
+  {
+    "name": "empty_generation_clarifies_scope",
+    "operation": "coordinate",
+    "request": {"message": "请帮我生成门诊平面。", "client_actions": true},
+    "scripted_model": {"decisions": [], "draft": {}},
+    "exit": 0,
+    "events": [
+      {"kind":"stage","event":"thinking"},
+      {"kind":"stage","event":"speaking","action":"ask"},
+      {"kind":"result","status":"waiting","action":"ask","awaiting_research_scope":true}
+    ]
+  },
+  {
+    "name": "greeting",
+    "operation": "conversation",
+    "request": {
+      "message": "你好！"
+    },
+    "exit": 0,
+    "events": [
+      {
+        "kind": "text_delta",
+        "text": "你好！你想先讨论设计问题，还是从任务书开始整理房间清单？"
+      },
+      {
+        "kind": "result",
+        "status": "message",
+        "action": "message",
+        "message": "你好！你想先讨论设计问题，还是从任务书开始整理房间清单？"
+      }
+    ]
+  },
+  {
+    "name": "attachment",
+    "operation": "preview_attachment",
+    "request": {
+      "path": "$example/brief.txt"
+    },
+    "exit": 0,
+    "events": [
+      {
+        "kind": "result",
+        "lines": [
+          "合成演示任务书：在给定边界内布置一个小型门诊诊疗区。",
+          "设置分诊室1间（8–10平方米）、诊室1间（12–16平方米）、处置室1间（10–14平方米）、医护工作室1间（8–12平方米）。",
+          "走廊净宽2米，门洞宽0.9米。诊室与医护工作室禁止直接开门；分诊室与诊室可考虑直接连通，不是必须。",
+          "测量入口至诊室的患者路线、医护工作室至处置室的医护路线，以及从入口能否看见分诊室中心。",
+          "所有尺寸仅用于原型演示，不代表现行建筑规范。"
+        ]
+      }
+    ]
+  },
+  {
+    "name": "boundary_requires_model",
+    "operation": "coordinate",
+    "request": {
+      "selection_only": true,
+      "boundary": [
+        [
+          0,
+          0
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          20,
+          12
+        ],
+        [
+          0,
+          12
+        ],
+        [
+          0,
+          0
+        ]
+      ],
+      "message": null
+    },
+    "exit": 1,
+    "events": [
+      {
+        "kind": "error",
+        "status": "failed",
+        "message": "总调度需要启用模型服务。"
+      }
+    ]
+  },
+  {
+    "name": "saved_floor",
+    "operation": "requirements",
+    "request": {
+      "action": "resume",
+      "draft": {
+        "$file": "backend/examples/片区综合医院_首层需求草稿.json"
+      }
+    },
+    "exit": 0,
+    "events": [
+      {
+        "kind": "stage",
+        "stage": "task",
+        "status": "running",
+        "tools": [
+          "resume"
+        ]
+      },
+      {
+        "kind": "stage",
+        "stage": "task",
+        "status": "completed"
+      },
+      {
+        "kind": "result",
+        "status": "draft",
+        "draft": {
+          "schema_version": "floor_requirements.v1",
+          "status": "draft"
+        }
+      }
+    ]
+  },
+  {
+    "name": "topology_handoff",
+    "operation": "requirements",
+    "request": {
+      "action": "receive",
+      "packet": {
+        "$file": "contracts/examples/topology-v1.json"
+      }
+    },
+    "exit": 0,
+    "events": [
+      {
+        "kind": "stage",
+        "stage": "task",
+        "status": "running",
+        "tools": [
+          "receive"
+        ]
+      },
+      {
+        "kind": "stage",
+        "stage": "task",
+        "status": "completed"
+      },
+      {
+        "kind": "result",
+        "status": "received",
+        "handoff": {
+          "schema_version": "floor_topology_input.v1",
+          "checksum": "07828f3ff9be9bac603292ba32daaac6a42411d460cb424048543cdcf75f2ea4"
+        }
+      }
+    ]
+  },
+  {
+    "name": "reviewed_plan",
+    "operation": "run",
+    "request": {
+      "$file": "backend/examples/l_shape.json"
+    },
+    "exit": 0,
+    "events": [
+      {
+        "kind": "stage",
+        "stage": "task",
+        "status": "running"
+      },
+      {
+        "kind": "stage",
+        "stage": "task",
+        "status": "completed",
+        "room_count": 4
+      },
+      {
+        "kind": "stage",
+        "stage": "task",
+        "status": "awaiting_confirmation"
+      },
+      {
+        "kind": "stage",
+        "stage": "gcn",
+        "status": "running",
+        "tools": [
+          "access_gcn",
+          "boundary_layout_gcn"
+        ]
+      },
+      {
+        "kind": "stage",
+        "stage": "gcn",
+        "status": "completed"
+      },
+      {
+        "kind": "stage",
+        "stage": "generation",
+        "status": "running",
+        "attempt": 1,
+        "tools": [
+          "corridor_search",
+          "room_placement"
+        ]
+      },
+      {
+        "kind": "stage",
+        "stage": "generation",
+        "status": "running",
+        "attempt": 1,
+        "tools": [
+          "geometry_audit"
+        ]
+      },
+      {
+        "kind": "stage",
+        "stage": "generation",
+        "status": "running",
+        "attempt": 1
+      },
+      {
+        "kind": "stage",
+        "stage": "generation",
+        "status": "completed",
+        "scheme_count": 1,
+        "room_count": 4
+      },
+      {
+        "kind": "stage",
+        "stage": "evaluation",
+        "status": "running",
+        "tools": [
+          "room_summary",
+          "route_graph",
+          "sight_line",
+          "flow_overlap"
+        ]
+      },
+      {
+        "kind": "stage",
+        "stage": "evaluation",
+        "status": "completed",
+        "scheme_count": 1,
+        "room_count": 4
+      },
+      {
+        "kind": "result",
+        "status": "completed",
+        "report": {
+          "schema_version": 1,
+          "units": "metres",
+          "status": "completed",
+          "layout": {
+            "entry": [
+              9.0,
+              0.0
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "delegated_program",
+    "operation": "coordinate",
+    "request": {
+      "message": "测试请求",
+      "boundary": [
+        [
+          0,
+          0
+        ],
+        [
+          24,
+          0
+        ],
+        [
+          20,
+          12
+        ],
+        [
+          0,
+          12
+        ],
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "exit": 0,
+    "events": [
+      {
+        "kind": "stage",
+        "stage": "coordinator",
+        "event": "thinking"
+      },
+      {
+        "kind": "stage",
+        "stage": "coordinator",
+        "event": "speaking",
+        "action": "propose"
+      },
+      {
+        "kind": "text_delta",
+        "text": "先拟清单。"
+      },
+      {
+        "kind": "stage",
+        "stage": "coordinator",
+        "event": "call",
+        "action": "propose",
+        "name": "拟定空间清单",
+        "delegated": true,
+        "handoff": {
+          "id": "propose",
+          "from": "mediplan",
+          "to": "requirements"
+        }
+      },
+      {
+        "kind": "stage",
+        "stage": "task",
+        "status": "running",
+        "tools": [
+          "draft_program"
+        ]
+      },
+      {
+        "kind": "stage",
+        "stage": "coordinator",
+        "event": "returned",
+        "action": "propose",
+        "summary": "已返回需求分析结果",
+        "result": {
+          "status": "draft",
+          "draft": {
+            "rooms": [
+              {
+                "id": "R1",
+                "name": "候诊区",
+                "min_area_m2": 20,
+                "max_area_m2": 30
+              }
+            ]
+          }
+        },
+        "handoff": {
+          "id": "propose",
+          "from": "requirements",
+          "to": "mediplan"
+        }
+      },
+      {
+        "kind": "stage",
+        "stage": "coordinator",
+        "event": "thinking"
+      },
+      {
+        "kind": "stage",
+        "stage": "coordinator",
+        "event": "speaking",
+        "action": "final"
+      },
+      {
+        "kind": "text_delta",
+        "text": "建议候诊区 20 至 30 平方米。"
+      },
+      {
+        "kind": "result",
+        "status": "completed",
+        "message": "建议候诊区 20 至 30 平方米。",
+        "action": "final",
+        "suggestions": []
+      }
+    ],
+    "scripted_model": {
+      "decisions": [
+        [
+          "propose",
+          "先拟清单。"
+        ],
+        [
+          "final",
+          "建议候诊区 20 至 30 平方米。"
+        ]
+      ],
+      "draft": {
+        "rooms": [
+          {
+            "id": "R1",
+            "name": "候诊区",
+            "min_area_m2": 20,
+            "max_area_m2": 30
+          }
+        ]
+      }
+    }
+  }
+]

@@ -1,0 +1,147 @@
+{
+  "boundary": [
+    [
+      0,
+      0
+    ],
+    [
+      14,
+      0
+    ],
+    [
+      14,
+      3
+    ],
+    [
+      18,
+      3
+    ],
+    [
+      18,
+      21
+    ],
+    [
+      0,
+      21
+    ],
+    [
+      0,
+      0
+    ]
+  ],
+  "entrance_edge": 0,
+  "program": {
+    "rooms": [
+      {
+        "id": "S025",
+        "name": "特殊候诊",
+        "type": "hall",
+        "min_area_m2": 15.5,
+        "max_area_m2": 16.5,
+        "source": "嘉兴市第一医院迁建工程·一层 S025；标注面积占比 0.00106758"
+      },
+      {
+        "id": "S026",
+        "name": "特殊诊区",
+        "type": "examination",
+        "min_area_m2": 14.0,
+        "max_area_m2": 15.5,
+        "source": "嘉兴市第一医院迁建工程·一层 S026；标注面积占比 0.00097582"
+      },
+      {
+        "id": "S215",
+        "name": "控制",
+        "type": "service_work_area",
+        "min_area_m2": 7.5,
+        "max_area_m2": 8.5,
+        "source": "嘉兴市第一医院迁建工程·一层 S215；标注面积占比 0.00053212"
+      },
+      {
+        "id": "S216",
+        "name": "功能仪",
+        "type": "examination",
+        "min_area_m2": 14.0,
+        "max_area_m2": 15.5,
+        "source": "嘉兴市第一医院迁建工程·一层 S216；标注面积占比 0.00099167"
+      },
+      {
+        "id": "S217",
+        "name": "ECT机房",
+        "type": "imaging",
+        "min_area_m2": 48.0,
+        "max_area_m2": 51.5,
+        "source": "嘉兴市第一医院迁建工程·一层 S217；标注面积占比 0.00331032"
+      },
+      {
+        "id": "S218",
+        "name": "控制",
+        "type": "service_work_area",
+        "min_area_m2": 15.5,
+        "max_area_m2": 17.0,
+        "source": "嘉兴市第一医院迁建工程·一层 S218；标注面积占比 0.00107342"
+      },
+      {
+        "id": "S219",
+        "name": "PET机房",
+        "type": "imaging",
+        "min_area_m2": 59.5,
+        "max_area_m2": 63.5,
+        "source": "嘉兴市第一医院迁建工程·一层 S219；标注面积占比 0.00409849"
+      },
+      {
+        "id": "S220",
+        "name": "控制",
+        "type": "service_work_area",
+        "min_area_m2": 12.0,
+        "max_area_m2": 13.0,
+        "source": "嘉兴市第一医院迁建工程·一层 S220；标注面积占比 0.00083404"
+      }
+    ],
+    "required_connections": [
+      [
+        "S217",
+        "S218"
+      ],
+      [
+        "S219",
+        "S220"
+      ],
+      [
+        "S215",
+        "S216"
+      ]
+    ],
+    "optional_connections": [
+      [
+        "S215",
+        "S217"
+      ],
+      [
+        "S217",
+        "S026"
+      ]
+    ],
+    "forbidden_connections": [],
+    "corridor_width_m": 2.5,
+    "door_width_m": 1,
+    "sight_target": "S025",
+    "patient_route": [
+      "@entry",
+      "S219"
+    ],
+    "staff_route": [
+      "S218",
+      "S217"
+    ],
+    "case_name": "嘉兴市第一医院迁建工程 · 一层核医学检查单元",
+    "assumptions": [
+      "房名、编号和相对面积取自一层标注。以特殊候诊 16 m² 为换算基准，未取得原图实测尺寸。",
+      "面积范围按相对面积换算值的 ±3% 向外取整至 0.5 m²。",
+      "内置案例采用新设的 366 m² 边界与单元入口，走廊宽 2.5 m、门宽 1 m 为重排参数。",
+      "本次保留原图三组门洞（R289/P205、R290/P206、R334/P281），另两组作为可选连接（R335/P282、R339/P286）。",
+      "患者路线取单元入口至 PET 机房，医护路线取 S218 控制至 ECT 机房。客流设为 12 人分三批到达和 1 个接诊位，等候时间为模拟值。"
+    ]
+  },
+  "compare_schemes": true,
+  "source_annotation": "p-平面标注与数据处理/标注试样/02_嘉兴市第一医院迁建工程/annotation.json"
+}

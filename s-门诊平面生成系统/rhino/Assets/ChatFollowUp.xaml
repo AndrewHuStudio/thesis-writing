@@ -1,0 +1,18 @@
+<ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="Button">
+  <Border x:Name="Pill" Background="#F4F4F4" BorderBrush="#E6E6E6" BorderThickness="1"
+          CornerRadius="15" Padding="11,0" SnapsToDevicePixels="True">
+    <DockPanel VerticalAlignment="Center">
+      <Path DockPanel.Dock="Right" Width="10" Height="10" Margin="7,0,0,0"
+            Data="M2,8 L8,2 M3,2 H8 V7" Stroke="#696969" StrokeThickness="1.3"
+            StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+      <TextBlock Foreground="#343434" FontSize="13" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                 Text="{Binding Path=(AutomationProperties.Name), RelativeSource={RelativeSource TemplatedParent}}"/>
+    </DockPanel>
+  </Border>
+  <ControlTemplate.Triggers>
+    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Pill" Property="Background" Value="#EAEAEA"/></Trigger>
+    <Trigger Property="IsPressed" Value="True"><Setter TargetName="Pill" Property="Background" Value="#E0E0E0"/></Trigger>
+    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Pill" Property="BorderBrush" Value="#757575"/></Trigger>
+  </ControlTemplate.Triggers>
+</ControlTemplate>

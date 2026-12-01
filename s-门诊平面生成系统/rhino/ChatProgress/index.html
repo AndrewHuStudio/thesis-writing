@@ -3,15 +3,63 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src data:">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
   <style>
     * { box-sizing: border-box }
-    body { margin: 0; background: white; color: #222; font: 13px/1.5 "Microsoft YaHei UI", sans-serif; overflow: hidden }
-    main { padding: 3px 2px; overflow-wrap: anywhere }
-    .ant-think-status-wrapper { display: none !important }
-    .ant-think-content { border: 0 !important; padding: 0 !important }
-    .chain { margin-top: 10px }
-    .events { margin: 0; padding-left: 18px; color: #555 }
+    body { margin: 0; background: white; color: #202923; font: 13px/1.5 "Segoe UI", "Microsoft YaHei UI", sans-serif; overflow: hidden }
+    main { padding: 2px 3px 4px; overflow-wrap: anywhere }
+    .run-tree, .tools { list-style: none; margin: 0; padding: 0 }
+    .run-tree { --mark-size: 30px; --row-pad: 5px; --gap: 9px; padding: 0 3px 3px 15px }
+    .stage { position: relative; padding: 1px 0 }
+    .stage:not(:last-child)::before { content: ""; position: absolute; left: calc(var(--row-pad) + var(--mark-size) / 2);
+      top: 18px; bottom: -18px; width: 1px; background: #dce4de; pointer-events: none }
+    .stage-row { position: relative; display: flex; align-items: center; gap: var(--gap); width: 100%; min-height: 36px; padding: var(--row-pad);
+      font: inherit; text-align: left; color: inherit; border: 0; background: transparent; border-radius: 7px }
+    button.stage-row { cursor: pointer }
+    button.stage-row:hover, button.stage-row:focus-visible, .edit-inputs:hover { background: #eff5f0 }
+    button.stage-row:active, .edit-inputs:active { background: #dfebe3 }
+    button.stage-row:focus-visible, .edit-inputs:focus-visible { outline: 2px solid #267458; outline-offset: -2px }
+    .agent-mark { position: relative; flex: none; display: grid; place-items: center; width: var(--mark-size); height: var(--mark-size);
+      color: #4c6157; font-size: 15px }
+    /* The supplied artwork has a transparent margin on all sides. */
+    .agent-avatar { display: block; width: 100%; height: 100%; object-fit: contain; transform: scale(1.22) }
+    .badge { position: absolute; bottom: -3px; right: -4px; box-sizing: content-box; width: 12px; height: 12px;
+      display: grid; place-items: center; border: 2px solid white; border-radius: 50%; color: #fff; font-size: 8px }
+    .active { background: #3573ae } .success { background: #267448 } .error { background: #b33e37 }
+    .attention { background: #8f600d } .stopped { background: #657068 }
+    .agent-copy { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 10px }
+    .agent-copy strong { color: #263b30; font-weight: 600; font-size: 13px }
+    .stage-summary { color: #435549; font-size: 12px }
+    .chevron { flex: none; color: #657169; font-size: 10px; transition: transform .14s ease-out }
+    [aria-expanded=true] .chevron { transform: rotate(90deg) }
+    .stage-detail { margin: 0 7px 8px calc(var(--row-pad) + var(--mark-size) + var(--gap)); padding: 2px 0 }
+    .stage-detail:not([hidden]) { animation: enter .14s ease-out }
+    .tool, .notice { display: flex; align-items: baseline; gap: 9px; padding: 3px 0; font-size: 12px }
+    .tool > .anticon, .notice > .anticon { flex: none; color: #66766b }
+    @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+      .tool[data-running=true] > .tool-name {
+        background: linear-gradient(100deg, #273d32 37%, #667967 50%, #273d32 63%) 100% center / 250% 100%;
+        background-clip: text; color: transparent; animation: tool-sweep 1.6s linear infinite
+      }
+      @keyframes tool-sweep { to { background-position: 0% center } }
+    }
+    .activity { margin: 2px 0 3px 6px; border-left: 2px solid #9abbaa; padding: 3px 0 3px 12px; color: #354d43 }
+    .attempt { margin-top: 5px; font-size: 11px; color: #57625a }
+    .notice, .notice > .anticon { color: #865615 }
+    .output { margin: 6px 0 0; font-size: 12px }
+    .output dl { margin: 0 } .scope { display: block; padding: 2px 0; font-weight: 600 }
+    .output dl div { display: grid; grid-template-columns: 7.4em minmax(0, 1fr); gap: 8px; padding: 3px 0 }
+    .output dt { color: #57635b } .output dd { margin: 0 }
+    .edit-inputs { cursor: pointer; border: 0; font: inherit; font-weight: 600; color: #22573f;
+      background: transparent; border-radius: 4px; padding: 4px 6px; text-decoration: underline; text-underline-offset: 3px }
+    .run-note { margin: 4px 0; color: #59645c }
+    @keyframes enter { from { transform: translateY(-2px) } to { transform: none } }
+    @media (max-width: 360px) {
+      .run-tree { --row-pad: 4px; --gap: 7px; padding-left: 7px } .agent-copy { display: grid }
+      .stage-detail { margin-right: 2px }
+      .output dl div { grid-template-columns: 1fr; gap: 0 }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important } }
   </style>
 </head>
 <body><div id="root"></div><script src="progress.js"></script></body>
