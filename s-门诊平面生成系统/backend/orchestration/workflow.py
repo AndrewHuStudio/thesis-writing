@@ -28,6 +28,7 @@ class State(TypedDict, total=False):
     evaluation: dict
     compare_schemes: bool
     schemes: list
+    topology: dict
 
 
 def events(stage, status, **summary):
@@ -92,6 +93,9 @@ def result_from(state):
         "boundary": frame, "program": state["program"], "prediction": state["prediction"], "advice": state["advice"],
         "attempts": state["attempts"], "layout": None, "evaluation": None,
     }
+    if topology := state.get("topology"):
+        result["topology"] = {key: topology[key] for key in ("schema_version", "revision", "checksum")}
+
     def to_world(geometry, review):
         layout = {"rooms": {room_id: line(ring) for room_id, ring in geometry["rooms"].items()},
                             "corridor": line(geometry["corridor"]), "centerline": line(geometry["centerline"]),

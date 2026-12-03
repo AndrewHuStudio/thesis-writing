@@ -2,10 +2,13 @@ using Eto.Drawing;
 using Eto.Forms;
 using DependencyObject = System.Windows.DependencyObject;
 using FrameworkElement = System.Windows.FrameworkElement;
+using Input = System.Windows.Input;
 using Media = System.Windows.Media;
+using ScrollBar = System.Windows.Controls.Primitives.ScrollBar;
 using ScrollContentPresenter = System.Windows.Controls.ScrollContentPresenter;
 using ScrollViewer = System.Windows.Controls.ScrollViewer;
 using VisualTreeHelper = System.Windows.Media.VisualTreeHelper;
+using System.Windows.Threading;
 
 namespace OutpatientRhino;
 
@@ -19,7 +22,11 @@ internal sealed class ChatTimeline : Scrollable
     private readonly List<(FrameworkElement Surface, int Indent)> bubbles = [];
     private readonly StackLayout stream = ChatLayout.Column(2);
     private bool followsLatest = true;
+    private bool followPending;
     private bool released;
+    private ScrollViewer? wheelViewer;
+    private double wheelTarget;
+    private DispatcherOperation? wheelApply, wheelReset;
 
     internal static readonly Color Ink = Color.FromArgb(30, 30, 30);
     internal static readonly Color Muted = Color.FromArgb(76, 76, 76);
@@ -37,7 +44,10 @@ internal sealed class ChatTimeline : Scrollable
         stream.Items.Add(messages);
         Content = stream;
         if (ControlObject is FrameworkElement root)
+        {
             root.Loaded += (_, _) => ConfigureScrolling();
+            root.Unloaded += (_, _) => StopWheelScroll();
+        }
         SizeChanged += (_, _) =>
         {
             foreach (var bubble in bubbles)
@@ -56,26 +66,82 @@ internal sealed class ChatTimeline : Scrollable
         viewer.CanContentScroll = false;
         viewer.PreviewMouseWheel -= OnWheel;
         viewer.PreviewMouseWheel += OnWheel;
+        viewer.PreviewKeyDown -= OnScrollKey;
+        viewer.PreviewKeyDown += OnScrollKey;
         viewer.VerticalScrollBarVisibility = System.Windows.Controls.ScrollBarVisibility.Auto;
         viewer.Template = TranscriptTemplate;
         viewer.ApplyTemplate();
+        if (viewer.Template.FindName("PART_VerticalScrollBar", viewer) is ScrollBar bar)
+        {
+            bar.Scroll -= OnScrollBar;
+            bar.Scroll += OnScrollBar;
+        }
         viewer.ScrollChanged -= UpdateTopFade;
         viewer.ScrollChanged += UpdateTopFade;
         ApplyTopFade(viewer);
     }
 
-    private void OnWheel(object sender, System.Windows.Input.MouseWheelEventArgs args)
+    private void OnWheel(object sender, Input.MouseWheelEventArgs args)
     {
-        if (args.Delta == 0 || System.Windows.Input.Keyboard.Modifiers != System.Windows.Input.ModifierKeys.None) return;
+        if (args.Delta == 0 || Input.Keyboard.Modifiers != Input.ModifierKeys.None) return;
         ScrollBy(-args.Delta / 120.0 * 48);
         args.Handled = true;
     }
 
     internal void ScrollBy(double delta)
     {
-        if (NativeViewer is not { } viewer || !double.IsFinite(delta)) return;
-        followsLatest = viewer.VerticalOffset + delta >= viewer.ScrollableHeight - 2;
-        viewer.ScrollToVerticalOffset(viewer.VerticalOffset + delta);
+        if (released || delta == 0 || !double.IsFinite(delta) ||
+            NativeViewer is not { IsLoaded: true, IsVisible: true } viewer || viewer.ScrollableHeight <= 0) return;
+
+        if (wheelViewer != viewer) StopWheelScroll();
+        var offset = wheelViewer == viewer ? wheelTarget : viewer.VerticalOffset;
+        var target = Math.Clamp(offset + delta, 0, viewer.ScrollableHeight);
+        followsLatest = viewer.ScrollableHeight - target <= 2;
+        if (target == offset) return;
+
+        wheelViewer = viewer;
+        wheelTarget = target;
+        wheelReset?.Abort();
+        wheelReset = null;
+        wheelApply ??= viewer.Dispatcher.InvokeAsync(ApplyWheelScroll, DispatcherPriority.Loaded);
+    }
+
+    private void ApplyWheelScroll()
+    {
+        wheelApply = null;
+        if (wheelViewer is not { IsLoaded: true, IsVisible: true } viewer)
+        {
+            StopWheelScroll();
+            return;
+        }
+
+        var limit = viewer.ScrollableHeight;
+        wheelTarget = followsLatest ? limit : Math.Min(wheelTarget, limit);
+        if (followsLatest) viewer.ScrollToBottom();
+        else viewer.ScrollToVerticalOffset(wheelTarget);
+        // ScrollViewer applies its queued offset during layout, at Render priority.
+        // Until that layout runs, fresh input must accumulate against this target.
+        wheelReset = viewer.Dispatcher.InvokeAsync(() =>
+        {
+            wheelReset = null;
+            wheelViewer = null;
+        }, DispatcherPriority.Loaded);
+    }
+
+    private void StopWheelScroll()
+    {
+        wheelApply?.Abort();
+        wheelReset?.Abort();
+        wheelApply = wheelReset = null;
+        wheelViewer = null;
+    }
+
+    private void OnScrollBar(object sender, System.Windows.Controls.Primitives.ScrollEventArgs args) => StopWheelScroll();
+
+    private void OnScrollKey(object sender, Input.KeyEventArgs args)
+    {
+        if (args.Key is Input.Key.Up or Input.Key.Down or Input.Key.PageUp or Input.Key.PageDown or Input.Key.Home or Input.Key.End)
+            StopWheelScroll();
     }
 
     internal event Action<bool>? UserMessageAdded;
@@ -86,7 +152,7 @@ internal sealed class ChatTimeline : Scrollable
     {
         if (sender is ScrollViewer viewer && args.OriginalSource == viewer)
         {
-            if (args.VerticalChange != 0 && args.ExtentHeightChange == 0 && args.ViewportHeightChange == 0)
+            if (wheelViewer == null && args.VerticalChange != 0 && args.ExtentHeightChange == 0 && args.ViewportHeightChange == 0)
                 followsLatest = viewer.ScrollableHeight - viewer.VerticalOffset < 4;
             ApplyTopFade(viewer);
         }
@@ -142,7 +208,7 @@ internal sealed class ChatTimeline : Scrollable
                 CoordinatorTurn turn => ("coordinator", (object?)turn.Capture(active)),
                 RequirementAnalysisCard card => ("requirements", card.Capture(card == active)),
                 AgentProgressCard card => (card == resultRun ? "resultRun" : "generation", card.Capture()),
-                MarkdownReply reply => ("reply", reply.TranscriptText),
+                MarkdownReply reply => ("reply", reply.Capture()),
                 PromptSuggestions suggestions when row == messages.Items.LastOrDefault()?.Control => ("suggestions", suggestions.Items),
                 StackLayout { Tag: string text } => ("user", text),
                 StackLayout { Tag: string[] parts } => ("attachment", parts),
@@ -155,6 +221,7 @@ internal sealed class ChatTimeline : Scrollable
 
     internal void DisposeRows()
     {
+        StopWheelScroll();
         released = true;
         var controls = messages.Items.Select(item => item.Control).ToArray();
         // Eto can walk the transcript to update inherited bindings while it detaches the pane.
@@ -232,22 +299,33 @@ internal sealed class ChatTimeline : Scrollable
         if (messages.Items.Count == 0) HasRowsChanged?.Invoke(false);
     }
 
-    internal void Bottom() { followsLatest = true; Follow(); }
+    internal void Bottom()
+    {
+        StopWheelScroll();
+        followsLatest = true;
+        Follow();
+    }
     internal bool FollowsLatest => followsLatest;
 
-    internal void Follow() => Application.Instance.AsyncInvoke(() =>
+    internal void Follow()
     {
-        if (released || !followsLatest) return;
-        if (ControlObject is FrameworkElement surface)
-            surface.UpdateLayout();
-        if (NativeViewer is { } viewer)
+        if (released || !followsLatest || followPending || wheelViewer != null) return;
+        followPending = true;
+        Application.Instance.AsyncInvoke(() =>
         {
-            viewer.ScrollToBottom();
-            return;
-        }
-        var height = Math.Max(0, Math.Max(messages.Height, ScrollSize.Height) - Height);
-        ScrollPosition = new Point(0, height);
-    });
+            followPending = false;
+            if (released || !followsLatest || wheelViewer != null) return;
+            if (ControlObject is FrameworkElement surface)
+                surface.UpdateLayout();
+            if (NativeViewer is { } viewer)
+            {
+                viewer.ScrollToBottom();
+                return;
+            }
+            var height = Math.Max(0, Math.Max(messages.Height, ScrollSize.Height) - Height);
+            ScrollPosition = new Point(0, height);
+        });
+    }
 
     private ScrollViewer? NativeViewer => ControlObject is DependencyObject root ? FindViewer(root, 0) : null;
 

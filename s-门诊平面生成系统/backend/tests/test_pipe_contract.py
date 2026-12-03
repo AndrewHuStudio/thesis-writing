@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import unittest
 from unittest.mock import patch
+from uuid import UUID
 
 from run import main
 
@@ -46,7 +47,9 @@ class PipeContractTests(unittest.TestCase):
 
                         with patch("run.api_config", return_value=None), \
                              patch("orchestration.coordinator.stream_chat", side_effect=respond), \
-                             patch("agents.requirements.actions.draft_program", return_value=script["draft"]):
+                             patch("orchestration.human_decision.uuid4", return_value=UUID(int=1)), \
+                             patch("agents.requirements.actions.draft_program", return_value=script.get("draft")), \
+                             patch("agents.requirements.floor_composition.ask_json", return_value=script.get("floor_edits")):
                             code = main(arguments + ["--allow-api"])
                     else:
                         code = main(arguments)

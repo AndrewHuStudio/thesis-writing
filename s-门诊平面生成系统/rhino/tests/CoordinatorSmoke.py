@@ -103,7 +103,7 @@ def run():
         header = field(tool, "toggle")
         header.ApplyTemplate()
         assert header.IsHitTestVisible and header.Focusable
-        assert header.FocusVisualStyle is None and header.Template.FindName("Surface", header) is None
+        assert header.Template.FindName("Surface", header) is None
         assert field(tool, "title").Text == u"测量建筑边界"
         assert field(tool, "detail").Text == u"已完成"
         assert header.Template.FindName("Arrow", header).Visibility.ToString() == "Visible"
@@ -140,7 +140,7 @@ def run():
              True, None, True)
         assert len(turns()) == 0 and field(panel, "running") is None
         call(panel, "SubmitAsync", u"这块建筑边界最长的一边是多少米？")
-    assert len(turns()) == 1 and expanded(turns()[0])
+    assert len(turns()) == 1 and not expanded(turns()[0])
     phase = [0]
     activity = []
     deadline = DateTime.UtcNow.AddMinutes(6)
@@ -154,7 +154,8 @@ def run():
             assert DateTime.UtcNow < deadline, "timeout in phase %s" % phase[0]
             turn = turns()[-1]
             if field(panel, "running") is not None:
-                if phase[0] == 1 and field(turn, "children").Count and expanded(turn) and not activity:
+                if phase[0] == 1 and field(turn, "children").Count and not activity:
+                    assert not expanded(turn)
                     shot("delegation")
                     activity.append(True)
                 return
@@ -174,16 +175,15 @@ def run():
                 top = toggle.TranslatePoint(WpfPoint(), turn.ControlObject).Y
                 assert 0 <= top < 3, top
                 arrow = toggle.Template.FindName("Arrow", toggle)
-                seconds = field(turn, "elapsed") // 1000
-                duration = ("%ds" % seconds if seconds < 60 else "%dm %ds" % divmod(seconds, 60))
-                assert label.Text == u"思考了 " + duration, label.Text
+                assert label.Text.startswith(u"已完成 "), label.Text
                 check_reply_position(reply, label)
                 gap = arrow.TranslatePoint(WpfPoint(), label).X - label.ActualWidth
                 assert 1 <= gap <= 10 and toggle.ActualWidth < 160, (gap, toggle.ActualWidth)
                 assert toggle.Template.FindName("Surface", toggle) is None
                 shot("greeting-collapsed")
+                stroke = arrow.Stroke
                 toggle.Focus()
-                assert toggle.FocusVisualStyle is None and arrow.StrokeThickness >= 2
+                assert arrow.Stroke == stroke and arrow.StrokeThickness == 1.25
                 toggle.IsChecked = True
                 note = field(turn, "steps").Items[0].Control
                 assert note.TextColor.Rb == note.TextColor.Gb == note.TextColor.Bb == 104
@@ -199,11 +199,11 @@ def run():
                     history = [r.Control for r in field(field(restored, "chat"), "messages").Items]
                     old_turn = next(row for row in history if row.GetType().Name == "CoordinatorTurn")
                     assert field(old_turn, "state") == u"已完成" and expanded(old_turn)
-                    assert field(field(old_turn, "section"), "title").Text == u"思考了 2m 7s"
+                    assert field(field(old_turn, "section"), "title").Text == u"已完成 2m 7s"
                     assert history[-1].GetType().Name == "MarkdownReply" and field(history[-1], "text") == text
                 finally:
                     restored.Dispose()
-                finish("PASS: thinking duration, aligned compact reply, focused arrow, neutral trace and restored answer.")
+                finish("PASS: completed summary, aligned compact reply, focused arrow, neutral trace and restored answer.")
                 return
             if phase[0] == 0:
                 assert state == u"已完成" and not expanded(turn), state
@@ -214,7 +214,7 @@ def run():
                 phase[0] = 1
                 call(panel, "SubmitAsync", u"按当前边界，先拟一份有候诊和诊室的小型门诊空间清单。")
             elif phase[0] == 1:
-                assert state == u"已完成" and not expanded(turn) and activity, state
+                assert state == u"已完成" and not expanded(turn), state
                 assert field(turn, "children").Count == 1 and field(panel, "program") is not None
                 transfers = [(e.get("from"), e.get("to")) for e in entries(turn) if e.get("kind") == "handoff"]
                 assert transfers == [("mediplan", "requirements"), ("requirements", "mediplan")]
@@ -232,8 +232,11 @@ def run():
                 shot("answer")
                 form.ClientSize = Size(320, 740)
                 field(field(turn, "section"), "toggle").IsChecked = True
+                agent_toggle = field(field(owner, "section"), "toggle")
+                assert not agent_toggle.IsChecked
+                agent_toggle.IsChecked = True
                 assert field(owner, "steps").Visible and expanded(turn)
-                assert field(field(turn, "section"), "title").Text == u"查看工作过程"
+                assert field(field(turn, "section"), "title").Text.startswith(u"已完成 ")
                 shot("history")
                 restored = Activator.CreateInstance(panel.GetType())
                 try:

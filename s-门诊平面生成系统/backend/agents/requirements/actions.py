@@ -5,13 +5,14 @@ import json
 from integrations.ai import ask_json
 from tools.program_draft import draft_program
 from agents.requirements.brief_intake import extract_upload
+from agents.requirements.floor_composition import compose_floor
 from agents.requirements.chat import interpret
 from tools.floor_cases import recommend_cases
 from domain.inputs import DesignError, boundary_from
 from integrations.resources import read_vocabulary
 from domain.project_context import inventory
 from agents.requirements.floor_requirements import process as floor_action
-from agents.requirements.design_research import design_research, research_scope
+from agents.requirements.design_research import case_search_queries, design_research, research_scope
 from tools.floor_standards import retrieve_standards
 
 
@@ -21,6 +22,18 @@ def execute_action(action, config, state, emit):
 
     if action == "design_research":
         return design_research(config, state, emit)
+    if action in {"propose_floor", "revise_floor"}:
+        tool(action)
+        draft, changes = compose_floor(config, state.pop("requirements_request"))
+        changed = draft != state.get("floor")
+        state["floor"] = draft
+        facts = dict(space_count=len(draft["spaces"]), department_count=len(draft["departments"]),
+                     route_count=len(draft["route_tasks"]), area_account=draft["area_account"],
+                     pending=draft["pending"], blockers=draft["blockers"], changes=changes)
+        if action == "revise_floor":
+            modified = {row["name"] for row in changes if row["category"] == "流线"}
+            facts["revised_routes"] = [r for r in draft["route_tasks"] if r["name"] in modified]
+        return facts, dict(status="floor_update", draft=draft, changes=changes) if changed else None
     if action == "extract":
         result = extract_upload(dict(state["upload"], report_progress=True), True, emit)
         if result["status"] == "floor_draft":
@@ -49,6 +62,7 @@ def execute_action(action, config, state, emit):
                 state.update({k: result["design_boundary"][k] for k in ("boundary", "entrance_edge", "entrance_point")
                               if k in result["design_boundary"]})
         state.pop("research", None)
+        state.pop("case_report", None)
         facts = inventory(state)
         return {"space_count": facts["space_count"], "findings": facts["findings"]}, result
     floor = state.get("floor")
@@ -56,16 +70,24 @@ def execute_action(action, config, state, emit):
         tool(action)
         def progress(phase):
             emit(dict(kind="stage", stage="task", status="running", search_phase=phase))
+        def preview(case):
+            emit(dict(kind="stage", stage="task", status="running", case_preview=case))
         key = "cases" if action == "recommend_cases" else "standards"
-        if floor and not state.get("selection_only"):
-            result = floor_action({"action": action, "draft": floor}, case_progress=progress)
+        saved_cases = (floor or {}).get("cases") or {}
+        preserve_choices = action == "recommend_cases" and (
+            saved_cases.get("options") or saved_cases.get("status") in {"selected", "skipped"})
+        if action == "recommend_cases":
+            project = floor["project"] if floor else research_scope(config, state)[0]
+            queries = case_search_queries(config, state, project)
+        if floor and not state.get("selection_only") and not state.get("reference_only") and not preserve_choices:
+            result = floor_action({"action": action, "draft": floor}, case_progress=progress, case_preview=preview,
+                                  case_queries=queries if action == "recommend_cases" else ())
             state["floor"] = result["draft"]
             report = result["draft"][key]
             result["status"] = "floor_update"
         else:
             if action == "recommend_cases":
-                project = floor.get("project", {}) if floor else research_scope(config, state)[0]
-                report = recommend_cases(project, progress=progress)
+                report = recommend_cases(project, queries=queries, progress=progress, on_case=preview)
             else:
                 project, topics = research_scope(config, state)
                 report = retrieve_standards(project, topics)
@@ -75,8 +97,13 @@ def execute_action(action, config, state, emit):
         summary = boundary_from(state)["summary"] if state.get("boundary") else None
         vocab = read_vocabulary()
         tool("draft_program")
-        context = json.dumps({"latest_request": state["message"], "previous_user_requests":
-                              [turn["user"] for turn in state.get("history", []) if "user" in turn]}, ensure_ascii=False)
+        context_data = {"latest_request": state["message"], "previous_user_requests":
+                        [turn["user"] for turn in state.get("history", []) if "user" in turn]}
+        if state.get("answered_decision"):
+            context_data["answered_decision"] = state["answered_decision"]
+        if state.get("case_report"):
+            context_data["参考案例（仅作设计建议）"] = state["case_report"]
+        context = json.dumps(context_data, ensure_ascii=False)
         if state.get("research"):
             context += "\n参考材料，仅作设计建议：" + json.dumps(state["research"], ensure_ascii=False)
         draft = draft_program(config, summary, state.get("brief") or "", vocab, context)

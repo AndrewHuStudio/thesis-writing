@@ -1,0 +1,1905 @@
+{
+  "input_file": "outpatient_topology.json",
+  "python": "3.12.7",
+  "langgraph": "1.2.24",
+  "topology_randomness": "deterministic; no sampling",
+  "external_api_used": false,
+  "scenarios": {
+    "A": {
+      "scenario": "A",
+      "status": "awaiting_review",
+      "nodes": 7,
+      "edges": 12,
+      "selected": "separated",
+      "strategy": "结合建筑条件、功能清单与案例类型模式",
+      "candidates": [
+        {
+          "id": "separated",
+          "nodes": 7,
+          "edges": 12,
+          "score": 0.961016,
+          "eligible": true,
+          "metrics": {
+            "brief": 1,
+            "groups": 1,
+            "relations": 0.8563030698889614,
+            "circulation": 1.0,
+            "flow": 1.0,
+            "site": 0.9,
+            "standards": null,
+            "cases": 1
+          }
+        },
+        {
+          "id": "grouped",
+          "nodes": 8,
+          "edges": 11,
+          "score": 0.811594,
+          "eligible": true,
+          "metrics": {
+            "brief": 1,
+            "groups": 1,
+            "relations": 1.0,
+            "circulation": 0.6666666666666666,
+            "flow": 0.0,
+            "site": 1.0,
+            "standards": null,
+            "cases": 1
+          }
+        },
+        {
+          "id": "axial",
+          "nodes": 8,
+          "edges": 10,
+          "score": 0.760355,
+          "eligible": true,
+          "metrics": {
+            "brief": 1,
+            "groups": 1,
+            "relations": 0.8563030698889614,
+            "circulation": 0.6274509803921567,
+            "flow": 0.0,
+            "site": 0.85,
+            "standards": null,
+            "cases": 1
+          }
+        },
+        {
+          "id": "central",
+          "nodes": 6,
+          "edges": 7,
+          "score": 0.743646,
+          "eligible": true,
+          "metrics": {
+            "brief": 1,
+            "groups": 1,
+            "relations": 0.689745264532985,
+            "circulation": 1.0,
+            "flow": 0.0,
+            "site": 0.9,
+            "standards": null,
+            "cases": 0
+          }
+        }
+      ],
+      "questions": [],
+      "template_count": 1
+    },
+    "B": {
+      "scenario": "B",
+      "status": "awaiting_review",
+      "nodes": 7,
+      "edges": 11,
+      "selected": "separated",
+      "strategy": "依据场地与需求独立组织",
+      "candidates": [
+        {
+          "id": "separated",
+          "nodes": 7,
+          "edges": 11,
+          "score": 0.952834,
+          "eligible": true,
+          "metrics": {
+            "brief": 1,
+            "groups": 1,
+            "relations": 0.8275862068965517,
+            "circulation": 1.0,
+            "flow": 1.0,
+            "site": 0.9,
+            "standards": null,
+            "cases": null
+          }
+        },
+        {
+          "id": "central",
+          "nodes": 6,
+          "edges": 7,
+          "score": 0.814903,
+          "eligible": true,
+          "metrics": {
+            "brief": 1,
+            "groups": 1,
+            "relations": 0.8275862068965517,
+            "circulation": 1.0,
+            "flow": 0.0,
+            "site": 0.9,
+            "standards": null,
+            "cases": null
+          }
+        },
+        {
+          "id": "grouped",
+          "nodes": 8,
+          "edges": 10,
+          "score": 0.800766,
+          "eligible": true,
+          "metrics": {
+            "brief": 1,
+            "groups": 1,
+            "relations": 1.0,
+            "circulation": 0.6666666666666666,
+            "flow": 0.0,
+            "site": 1.0,
+            "standards": null,
+            "cases": null
+          }
+        },
+        {
+          "id": "axial",
+          "nodes": 8,
+          "edges": 9,
+          "score": 0.740641,
+          "eligible": true,
+          "metrics": {
+            "brief": 1,
+            "groups": 1,
+            "relations": 0.8275862068965517,
+            "circulation": 0.6274509803921567,
+            "flow": 0.0,
+            "site": 0.85,
+            "standards": null,
+            "cases": null
+          }
+        }
+      ],
+      "questions": [],
+      "template_count": 0
+    },
+    "C": {
+      "scenario": "C",
+      "status": "awaiting_input",
+      "nodes": 0,
+      "edges": 0,
+      "selected": null,
+      "strategy": "提取场地与案例组织模式，等待功能清单",
+      "candidates": [],
+      "questions": [
+        "请提供本项目需要的空间名称和数量，以确定实际功能清单。"
+      ],
+      "template_count": 1
+    },
+    "D": {
+      "scenario": "D",
+      "status": "awaiting_review",
+      "nodes": 7,
+      "edges": 12,
+      "selected": "separated",
+      "strategy": "以案例辅助抽象拓扑",
+      "candidates": [
+        {
+          "id": "separated",
+          "nodes": 7,
+          "edges": 12,
+          "score": 0.968457,
+          "eligible": true,
+          "metrics": {
+            "brief": 1,
+            "groups": 1,
+            "relations": 0.8563030698889614,
+            "circulation": 1.0,
+            "flow": 1.0,
+            "site": null,
+            "standards": null,
+            "cases": 1
+          }
+        },
+        {
+          "id": "grouped",
+          "nodes": 8,
+          "edges": 11,
+          "score": 0.788618,
+          "eligible": true,
+          "metrics": {
+            "brief": 1,
+            "groups": 1,
+            "relations": 1.0,
+            "circulation": 0.6666666666666666,
+            "flow": 0.0,
+            "site": null,
+            "standards": null,
+            "cases": 1
+          }
+        },
+        {
+          "id": "axial",
+          "nodes": 8,
+          "edges": 10,
+          "score": 0.749423,
+          "eligible": true,
+          "metrics": {
+            "brief": 1,
+            "groups": 1,
+            "relations": 0.8563030698889614,
+            "circulation": 0.6274509803921567,
+            "flow": 0.0,
+            "site": null,
+            "standards": null,
+            "cases": 1
+          }
+        },
+        {
+          "id": "central",
+          "nodes": 6,
+          "edges": 7,
+          "score": 0.724578,
+          "eligible": true,
+          "metrics": {
+            "brief": 1,
+            "groups": 1,
+            "relations": 0.689745264532985,
+            "circulation": 1.0,
+            "flow": 0.0,
+            "site": null,
+            "standards": null,
+            "cases": 0
+          }
+        }
+      ],
+      "questions": [],
+      "template_count": 1
+    },
+    "E": {
+      "scenario": "E",
+      "status": "awaiting_input",
+      "nodes": 0,
+      "edges": 0,
+      "selected": null,
+      "strategy": "从场地与入口提出初步分区",
+      "candidates": [],
+      "questions": [
+        "请提供本项目需要的空间名称和数量，以确定实际功能清单。"
+      ],
+      "template_count": 0
+    },
+    "F": {
+      "scenario": "F",
+      "status": "awaiting_review",
+      "nodes": 7,
+      "edges": 11,
+      "selected": "separated",
+      "strategy": "按需求推理抽象空间关系",
+      "candidates": [
+        {
+          "id": "separated",
+          "nodes": 7,
+          "edges": 11,
+          "score": 0.959695,
+          "eligible": true,
+          "metrics": {
+            "brief": 1,
+            "groups": 1,
+            "relations": 0.8275862068965517,
+            "circulation": 1.0,
+            "flow": 1.0,
+            "site": null,
+            "standards": null,
+            "cases": null
+          }
+        },
+        {
+          "id": "central",
+          "nodes": 6,
+          "edges": 7,
+          "score": 0.803851,
+          "eligible": true,
+          "metrics": {
+            "brief": 1,
+            "groups": 1,
+            "relations": 0.8275862068965517,
+            "circulation": 1.0,
+            "flow": 0.0,
+            "site": null,
+            "standards": null,
+            "cases": null
+          }
+        },
+        {
+          "id": "grouped",
+          "nodes": 8,
+          "edges": 10,
+          "score": 0.774892,
+          "eligible": true,
+          "metrics": {
+            "brief": 1,
+            "groups": 1,
+            "relations": 1.0,
+            "circulation": 0.6666666666666666,
+            "flow": 0.0,
+            "site": null,
+            "standards": null,
+            "cases": null
+          }
+        },
+        {
+          "id": "axial",
+          "nodes": 8,
+          "edges": 9,
+          "score": 0.726439,
+          "eligible": true,
+          "metrics": {
+            "brief": 1,
+            "groups": 1,
+            "relations": 0.8275862068965517,
+            "circulation": 0.6274509803921567,
+            "flow": 0.0,
+            "site": null,
+            "standards": null,
+            "cases": null
+          }
+        }
+      ],
+      "questions": [],
+      "template_count": 0
+    },
+    "G": {
+      "scenario": "G",
+      "status": "awaiting_input",
+      "nodes": 0,
+      "edges": 0,
+      "selected": null,
+      "strategy": "提取匿名类型模板，等待项目空间清单",
+      "candidates": [],
+      "questions": [
+        "请提供本项目需要的空间名称和数量，以确定实际功能清单。"
+      ],
+      "template_count": 1
+    },
+    "H": {
+      "scenario": "H",
+      "status": "awaiting_input",
+      "nodes": 0,
+      "edges": 0,
+      "selected": null,
+      "strategy": "从设计意图开始",
+      "candidates": [],
+      "questions": [
+        "请说明建筑类型和本轮要组织的空间，例如门诊分诊、候诊和诊室。"
+      ],
+      "template_count": 0
+    }
+  },
+  "example": {
+    "events": [
+      {
+        "kind": "stage",
+        "stage": "topology",
+        "status": "running",
+        "tools": [
+          "normalize_topology_input"
+        ]
+      },
+      {
+        "kind": "stage",
+        "stage": "topology",
+        "status": "awaiting_review",
+        "scenario": "A",
+        "selected": "separated",
+        "candidate_count": 4
+      }
+    ],
+    "top_choice": {
+      "scenario": "A",
+      "status": "awaiting_review",
+      "nodes": 7,
+      "edges": 12,
+      "selected": "separated",
+      "strategy": "结合建筑条件、功能清单与案例类型模式",
+      "candidates": [
+        {
+          "id": "separated",
+          "nodes": 7,
+          "edges": 12,
+          "score": 0.961016,
+          "eligible": true,
+          "metrics": {
+            "brief": 1,
+            "groups": 1,
+            "relations": 0.8563030698889614,
+            "circulation": 1.0,
+            "flow": 1.0,
+            "site": 0.9,
+            "standards": null,
+            "cases": 1
+          }
+        },
+        {
+          "id": "grouped",
+          "nodes": 8,
+          "edges": 11,
+          "score": 0.811594,
+          "eligible": true,
+          "metrics": {
+            "brief": 1,
+            "groups": 1,
+            "relations": 1.0,
+            "circulation": 0.6666666666666666,
+            "flow": 0.0,
+            "site": 1.0,
+            "standards": null,
+            "cases": 1
+          }
+        },
+        {
+          "id": "axial",
+          "nodes": 8,
+          "edges": 10,
+          "score": 0.760355,
+          "eligible": true,
+          "metrics": {
+            "brief": 1,
+            "groups": 1,
+            "relations": 0.8563030698889614,
+            "circulation": 0.6274509803921567,
+            "flow": 0.0,
+            "site": 0.85,
+            "standards": null,
+            "cases": 1
+          }
+        },
+        {
+          "id": "central",
+          "nodes": 6,
+          "edges": 7,
+          "score": 0.743646,
+          "eligible": true,
+          "metrics": {
+            "brief": 1,
+            "groups": 1,
+            "relations": 0.689745264532985,
+            "circulation": 1.0,
+            "flow": 0.0,
+            "site": 0.9,
+            "standards": null,
+            "cases": 0
+          }
+        }
+      ],
+      "questions": [],
+      "template_count": 1
+    },
+    "selected": "central",
+    "selected_checksum": "ebfd702771c69fb7ee6bf37a21a18a3d982acd5fba3b89108daf3f7839c97e8a",
+    "nodes": [
+      {
+        "id": "C01",
+        "name": "诊室",
+        "type": "consultation",
+        "group": "诊疗",
+        "min_area_m2": 12,
+        "max_area_m2": 16,
+        "kind": "room",
+        "space_id": "C01"
+      },
+      {
+        "id": "P01",
+        "name": "处置室",
+        "type": "treatment",
+        "group": "诊疗",
+        "min_area_m2": 10,
+        "max_area_m2": 14,
+        "kind": "room",
+        "space_id": "P01"
+      },
+      {
+        "id": "S01",
+        "name": "医护工作室",
+        "type": "staff_support",
+        "group": "诊疗",
+        "min_area_m2": 8,
+        "max_area_m2": 12,
+        "kind": "room",
+        "space_id": "S01"
+      },
+      {
+        "id": "T01",
+        "name": "分诊室",
+        "type": "triage",
+        "group": "前场",
+        "min_area_m2": 8,
+        "max_area_m2": 10,
+        "kind": "room",
+        "space_id": "T01"
+      },
+      {
+        "id": "@entry",
+        "name": "主入口",
+        "kind": "entry",
+        "source": "场地入口",
+        "modes": [
+          "patient",
+          "staff"
+        ]
+      },
+      {
+        "id": "@corridor",
+        "name": "公共走廊",
+        "kind": "public_corridor",
+        "modes": [
+          "patient",
+          "staff",
+          "clean_supply",
+          "used_supply",
+          "stretcher"
+        ],
+        "source": "交通策略 · central"
+      }
+    ],
+    "edges": [
+      {
+        "pair": [
+          "@corridor",
+          "@entry"
+        ],
+        "kind": "access",
+        "source": "交通策略 · central",
+        "modes": [
+          "patient",
+          "staff"
+        ]
+      },
+      {
+        "pair": [
+          "@corridor",
+          "C01"
+        ],
+        "kind": "access",
+        "source": "交通策略 · central",
+        "modes": [
+          "patient",
+          "staff"
+        ]
+      },
+      {
+        "pair": [
+          "@corridor",
+          "P01"
+        ],
+        "kind": "access",
+        "source": "交通策略 · central",
+        "modes": [
+          "patient",
+          "staff"
+        ]
+      },
+      {
+        "pair": [
+          "@corridor",
+          "S01"
+        ],
+        "kind": "access",
+        "source": "交通策略 · central",
+        "modes": [
+          "staff"
+        ]
+      },
+      {
+        "pair": [
+          "@corridor",
+          "T01"
+        ],
+        "kind": "access",
+        "source": "交通策略 · central",
+        "modes": [
+          "patient",
+          "staff"
+        ]
+      },
+      {
+        "pair": [
+          "C01",
+          "P01"
+        ],
+        "kind": "near",
+        "source": "诊疗衔接",
+        "modes": [],
+        "priority": "soft"
+      },
+      {
+        "pair": [
+          "P01",
+          "S01"
+        ],
+        "kind": "adjacent",
+        "source": "医护工作联系",
+        "modes": [],
+        "priority": "soft"
+      }
+    ],
+    "predictions": [
+      {
+        "pair": [
+          "C01",
+          "P01"
+        ],
+        "signature": "95f3256c1a5d2dc3415bf16add52606b1d1ca79afb1b6aed1892cb1900929543",
+        "evidence": [
+          {
+            "relation": "near",
+            "strength": 0.76,
+            "priority": "soft",
+            "source": "诊疗衔接"
+          },
+          {
+            "relation": "near",
+            "strength": 0.55,
+            "priority": "soft",
+            "source": "同组团 · 诊疗"
+          }
+        ],
+        "relation": "near"
+      },
+      {
+        "pair": [
+          "C01",
+          "S01"
+        ],
+        "signature": "f987fd5e9087f46b05a81fd9d34d4d79902fd2879d723c06dbae268828c3e2aa",
+        "evidence": [
+          {
+            "relation": "forbid_direct",
+            "strength": 1.0,
+            "priority": "hard",
+            "source": "合成验收任务书"
+          },
+          {
+            "relation": "near",
+            "strength": 0.55,
+            "priority": "soft",
+            "source": "同组团 · 诊疗"
+          }
+        ],
+        "relation": "forbid_direct"
+      },
+      {
+        "pair": [
+          "C01",
+          "T01"
+        ],
+        "signature": "84522e534a9271b050982f4136612dcf753b81e39dda40023e0752518fe4b04a",
+        "evidence": [],
+        "relation": "unknown"
+      },
+      {
+        "pair": [
+          "P01",
+          "S01"
+        ],
+        "signature": "7a8401f548dccb5deedc1568f7cd3a242cc60b4a5dc87df4c632ac6ad0532bcd",
+        "evidence": [
+          {
+            "relation": "adjacent",
+            "strength": 0.78,
+            "priority": "soft",
+            "source": "医护工作联系"
+          },
+          {
+            "relation": "near",
+            "strength": 0.55,
+            "priority": "soft",
+            "source": "同组团 · 诊疗"
+          },
+          {
+            "relation": "direct",
+            "strength": 0.6375,
+            "priority": "soft",
+            "source": "案例类型模式 · training-example"
+          }
+        ],
+        "relation": "adjacent"
+      },
+      {
+        "pair": [
+          "P01",
+          "T01"
+        ],
+        "signature": "e30bbbcf40f2c2b5ccc7bfee7b193adc5a4f52b91a80f98cdd2782656e379a1f",
+        "evidence": [],
+        "relation": "unknown"
+      },
+      {
+        "pair": [
+          "S01",
+          "T01"
+        ],
+        "signature": "6e192d9860bc57b8b0fdc48f9559ae9329f3335dd019c9ac8afe2d905bd6c2a0",
+        "evidence": [],
+        "relation": "unknown"
+      }
+    ],
+    "constraints": [
+      {
+        "pair": [
+          "C01",
+          "S01"
+        ],
+        "relation": "forbid_direct",
+        "priority": "hard",
+        "source": "合成验收任务书"
+      }
+    ],
+    "review_items": [
+      {
+        "pair": [
+          "C01",
+          "P01"
+        ],
+        "kind": "near",
+        "source": "诊疗衔接",
+        "status": "pending"
+      },
+      {
+        "pair": [
+          "P01",
+          "S01"
+        ],
+        "kind": "adjacent",
+        "source": "医护工作联系",
+        "status": "pending"
+      },
+      {
+        "pair": [
+          "@corridor",
+          "@entry"
+        ],
+        "modes": [
+          "patient",
+          "staff"
+        ],
+        "kind": "access_permissions",
+        "status": "pending"
+      },
+      {
+        "pair": [
+          "@corridor",
+          "C01"
+        ],
+        "modes": [
+          "patient",
+          "staff"
+        ],
+        "kind": "access_permissions",
+        "status": "pending"
+      },
+      {
+        "pair": [
+          "@corridor",
+          "P01"
+        ],
+        "modes": [
+          "patient",
+          "staff"
+        ],
+        "kind": "access_permissions",
+        "status": "pending"
+      },
+      {
+        "pair": [
+          "@corridor",
+          "S01"
+        ],
+        "modes": [
+          "staff"
+        ],
+        "kind": "access_permissions",
+        "status": "pending"
+      },
+      {
+        "pair": [
+          "@corridor",
+          "T01"
+        ],
+        "modes": [
+          "patient",
+          "staff"
+        ],
+        "kind": "access_permissions",
+        "status": "pending"
+      }
+    ],
+    "generation_status": "completed",
+    "geometry_events": [
+      [
+        "task",
+        "running"
+      ],
+      [
+        "task",
+        "completed"
+      ],
+      [
+        "task",
+        "awaiting_confirmation"
+      ],
+      [
+        "gcn",
+        "running"
+      ],
+      [
+        "gcn",
+        "completed"
+      ],
+      [
+        "generation",
+        "running"
+      ],
+      [
+        "generation",
+        "running"
+      ],
+      [
+        "generation",
+        "running"
+      ],
+      [
+        "generation",
+        "completed"
+      ],
+      [
+        "evaluation",
+        "running"
+      ],
+      [
+        "evaluation",
+        "completed"
+      ]
+    ],
+    "rooms": {
+      "C01": [
+        [
+          14.0,
+          8.0
+        ],
+        [
+          14.0,
+          12.0
+        ],
+        [
+          17.0,
+          12.0
+        ],
+        [
+          17.0,
+          8.0
+        ],
+        [
+          14.0,
+          8.0
+        ]
+      ],
+      "P01": [
+        [
+          5.5,
+          5.0
+        ],
+        [
+          5.5,
+          9.0
+        ],
+        [
+          8.0,
+          9.0
+        ],
+        [
+          8.0,
+          5.0
+        ],
+        [
+          5.5,
+          5.0
+        ]
+      ],
+      "S01": [
+        [
+          10.0,
+          2.0
+        ],
+        [
+          10.0,
+          6.0
+        ],
+        [
+          12.0,
+          6.0
+        ],
+        [
+          12.0,
+          2.0
+        ],
+        [
+          10.0,
+          2.0
+        ]
+      ],
+      "T01": [
+        [
+          3.0,
+          1.5
+        ],
+        [
+          3.0,
+          3.5
+        ],
+        [
+          8.0,
+          3.5
+        ],
+        [
+          8.0,
+          1.5
+        ],
+        [
+          3.0,
+          1.5
+        ]
+      ]
+    },
+    "doors": [
+      {
+        "pair": [
+          "C01",
+          "@corridor"
+        ],
+        "line": [
+          [
+            14.0,
+            9.55
+          ],
+          [
+            14.0,
+            10.45
+          ]
+        ]
+      },
+      {
+        "pair": [
+          "P01",
+          "@corridor"
+        ],
+        "line": [
+          [
+            8.0,
+            7.45
+          ],
+          [
+            8.0,
+            6.55
+          ]
+        ]
+      },
+      {
+        "pair": [
+          "S01",
+          "@corridor"
+        ],
+        "line": [
+          [
+            10.0,
+            3.55
+          ],
+          [
+            10.0,
+            4.45
+          ]
+        ]
+      },
+      {
+        "pair": [
+          "T01",
+          "@corridor"
+        ],
+        "line": [
+          [
+            8.0,
+            2.95
+          ],
+          [
+            8.0,
+            2.05
+          ]
+        ]
+      }
+    ],
+    "attempts": [
+      {
+        "passed": true,
+        "issues": [],
+        "connection_checks": [
+          {
+            "pair": [
+              "C01",
+              "S01"
+            ],
+            "requirement": "forbidden_connections",
+            "door_present": false,
+            "passed": true
+          }
+        ],
+        "realized_connections": [
+          [
+            "@corridor",
+            "C01"
+          ],
+          [
+            "@corridor",
+            "P01"
+          ],
+          [
+            "@corridor",
+            "S01"
+          ],
+          [
+            "@corridor",
+            "T01"
+          ]
+        ],
+        "tested_corridor_width_m": 2.0,
+        "attempt": 1
+      }
+    ],
+    "models": {
+      "boundary_layout_gcn": {
+        "checkpoint": "e-实验评估/20261116_边界条件布局训练/run_20261116_134811_740695/fold_0_seed_7/weights.pt",
+        "sha256": "58659eb8b35c553098f8fdc842a3ca3decb7d2ead8cf15132f5c3367e6e02f46"
+      }
+    },
+    "feedback": {
+      "reuse": {
+        "reused_pairs": 5,
+        "recomputed_pairs": 1,
+        "reused_circulation": [
+          "axial",
+          "central",
+          "grouped",
+          "separated"
+        ]
+      },
+      "rules": [
+        {
+          "pair": [
+            "C01",
+            "S01"
+          ],
+          "relation": "forbid_direct",
+          "priority": "hard",
+          "source": "合成验收任务书"
+        },
+        {
+          "pair": [
+            "P01",
+            "T01"
+          ],
+          "relation": "near",
+          "source": "希望分诊室与处置室靠近",
+          "priority": "soft",
+          "id": "feedback-P01-T01"
+        }
+      ]
+    },
+    "conflict": {
+      "status": "blocked",
+      "first_finding": {
+        "label": "硬约束相互排斥",
+        "pair": [
+          "C01",
+          "S01"
+        ],
+        "basis": [
+          "合成验收任务书",
+          "冲突验收条件"
+        ],
+        "status": "failed",
+        "owner": "topology"
+      }
+    }
+  },
+  "floor": {
+    "packet_checksum": "07828f3ff9be9bac603292ba32daaac6a42411d460cb424048543cdcf75f2ea4",
+    "scenario": "B",
+    "status": "awaiting_review",
+    "nodes": 123,
+    "edges": 274,
+    "selected": "separated",
+    "strategy": "依据场地与需求独立组织",
+    "candidates": [
+      {
+        "id": "separated",
+        "nodes": 123,
+        "edges": 274,
+        "score": 0.800349,
+        "eligible": true,
+        "metrics": {
+          "brief": 1,
+          "groups": 1,
+          "relations": 0.03502062875479528,
+          "circulation": 1.0,
+          "flow": 1.0,
+          "site": 1.0,
+          "standards": null,
+          "cases": null
+        }
+      },
+      {
+        "id": "central",
+        "nodes": 120,
+        "edges": 161,
+        "score": 0.662418,
+        "eligible": true,
+        "metrics": {
+          "brief": 1,
+          "groups": 1,
+          "relations": 0.03502062875479528,
+          "circulation": 1.0,
+          "flow": 0.0,
+          "site": 1.0,
+          "standards": null,
+          "cases": null
+        }
+      },
+      {
+        "id": "grouped",
+        "nodes": 128,
+        "edges": 296,
+        "score": 0.627008,
+        "eligible": true,
+        "metrics": {
+          "brief": 1,
+          "groups": 1,
+          "relations": 0.16016840784616498,
+          "circulation": 0.6666666666666666,
+          "flow": 0.0,
+          "site": 1.0,
+          "standards": null,
+          "cases": null
+        }
+      },
+      {
+        "id": "axial",
+        "nodes": 128,
+        "edges": 169,
+        "score": 0.535659,
+        "eligible": true,
+        "metrics": {
+          "brief": 1,
+          "groups": 1,
+          "relations": 0.07244191376939223,
+          "circulation": 0.4092716375632589,
+          "flow": 0.0,
+          "site": 0.775,
+          "standards": null,
+          "cases": null
+        }
+      }
+    ],
+    "questions": [],
+    "template_count": 0,
+    "checks": [
+      {
+        "label": "几何邻接、净宽、实际路径长度与适用规范复核",
+        "status": "deferred",
+        "owner": "generation/reviewer"
+      },
+      {
+        "label": "已确认空间的数量与面积随节点继承",
+        "status": "passed",
+        "basis": "片区综合医院建筑设计任务书.docx"
+      },
+      {
+        "label": "医护工作室 M08 与治疗处置室 M06 · 医护工作门",
+        "status": "passed",
+        "basis": "表13第2行 · 至少一组共墙，并在共墙上设置医护工作门。处置室另设患者入口。"
+      },
+      {
+        "label": "医护工作室 M08 与治疗处置室 M06 · 独立患者入口",
+        "status": "pending",
+        "basis": "表13第2行 · 至少一组共墙，并在共墙上设置医护工作门。处置室另设患者入口。"
+      },
+      {
+        "label": "候诊区 M05 与内外全科诊室 · 邻近",
+        "status": "pending",
+        "basis": "表13第3行 · 两处候诊区宜靠近所服务的诊室，各诊室须能从公共交通空间独立进入。"
+      },
+      {
+        "label": "候诊区 M05 与内外全科诊室 · 公共通行",
+        "status": "passed",
+        "basis": "表13第3行 · 两处候诊区宜靠近所服务的诊室，各诊室须能从公共交通空间独立进入。"
+      },
+      {
+        "label": "采血室 L02 与标本接收间 L03 · 交接窗口",
+        "status": "passed",
+        "basis": "表13第4行 · 共墙设置标本交接窗口。送检人员使用工作通道。"
+      },
+      {
+        "label": "采血室 L02 与标本接收间 L03 · 医护流线",
+        "status": "passed",
+        "basis": "表13第4行 · 共墙设置标本交接窗口。送检人员使用工作通道。",
+        "path": [
+          "L02.1",
+          "@route/staff",
+          "L03.1"
+        ]
+      },
+      {
+        "label": "急诊抢救 E04 与 CT 检查 I02 · 推床流线",
+        "status": "passed",
+        "basis": "表13第5行 · 设连续推床路线，途中不得穿过门诊候检区。住院、手术转运应接入可运送病床的电梯。",
+        "path": [
+          "E04.1",
+          "@corridor",
+          "I02.1"
+        ]
+      },
+      {
+        "label": "急诊抢救 E04 与 CT 检查 I02 · 流线避让",
+        "status": "passed",
+        "basis": "表13第5行 · 设连续推床路线，途中不得穿过门诊候检区。住院、手术转运应接入可运送病床的电梯。",
+        "path": [
+          "E04.1",
+          "@corridor",
+          "I02.1"
+        ]
+      },
+      {
+        "label": "急诊抢救 E04 与 CT 检查 I02 · 垂直转运",
+        "status": "pending",
+        "basis": "表13第5行 · 设连续推床路线，途中不得穿过门诊候检区。住院、手术转运应接入可运送病床的电梯。"
+      },
+      {
+        "label": "药房 D 与门急诊服务面 · 服务面",
+        "status": "pending",
+        "basis": "表13第6行 · 门诊发药面朝候药区，急诊发药面服务夜间急诊，两处均由调剂室供药。"
+      },
+      {
+        "label": "GB 51039-2014/5.2.6 第1款",
+        "status": "pending",
+        "basis": "儿科门诊应自成一区，可设单独出入口。"
+      },
+      {
+        "label": "GB 51039-2014/5.3.1 第1款",
+        "status": "pending",
+        "basis": "急诊应自成一区并单独设置出入口。"
+      },
+      {
+        "label": "GB 51039-2014/5.3.1 第3款",
+        "status": "pending",
+        "basis": "急诊与门诊、医技、手术部应有便捷联系。"
+      },
+      {
+        "label": "GB 51039-2014/5.3.4 第1款",
+        "status": "pending",
+        "basis": "抢救用房每床面积不应小于 30 m²。"
+      },
+      {
+        "label": "检验后返回原诊室",
+        "status": "passed",
+        "basis": "由南侧入院，完成报到、候诊和诊察，前往采血，再回原诊室复诊，最后缴费取药离院。记录往返距离与重复经过的路段。",
+        "path": [
+          "entry-1",
+          "@corridor",
+          "P02.1",
+          "@corridor",
+          "M05.1",
+          "@corridor",
+          "M01.1",
+          "@corridor",
+          "L02.1",
+          "@corridor",
+          "M01.1",
+          "@corridor",
+          "P02.1",
+          "@corridor",
+          "D03.1",
+          "@corridor",
+          "entry-1"
+        ]
+      },
+      {
+        "label": "常规候诊",
+        "status": "passed",
+        "basis": "从南侧前场到儿科预检，分别推演常规候诊、独立候诊两条支线，检查推车停留、母婴室及儿童卫生间的可达性。",
+        "path": [
+          "entry-1",
+          "@corridor",
+          "C02.1",
+          "@corridor",
+          "C03.1"
+        ]
+      },
+      {
+        "label": "独立候诊",
+        "status": "passed",
+        "basis": "从南侧前场到儿科预检，分别推演常规候诊、独立候诊两条支线，检查推车停留、母婴室及儿童卫生间的可达性。",
+        "path": [
+          "entry-1",
+          "@corridor",
+          "C02.1",
+          "@corridor",
+          "C05.1"
+        ]
+      },
+      {
+        "label": "夜间推床转运",
+        "status": "pending",
+        "basis": "由东侧救护入口交接，依次检验抢救、CT 检查以及转至三层手术部或重症监护的路线。标出与步入患者路线的交汇点。",
+        "path": [
+          "entry-2",
+          "@corridor",
+          "E02.1",
+          "@corridor",
+          "E04.1",
+          "@corridor",
+          "I02.1"
+        ]
+      },
+      {
+        "label": "清洁物资补给",
+        "status": "pending",
+        "basis": "从北侧后勤院分别绘出清洁物资到药房或诊区、使用后物品由诊区回收到交接点的路线，注明各自门位及共用路段的管理方式。",
+        "path": [
+          "entry-3",
+          "@route/used_supply",
+          "S01.1"
+        ]
+      },
+      {
+        "label": "使用后物品回收",
+        "status": "pending",
+        "basis": "从北侧后勤院分别绘出清洁物资到药房或诊区、使用后物品由诊区回收到交接点的路线，注明各自门位及共用路段的管理方式。"
+      },
+      {
+        "label": "门宽、净宽、几何落位与跨层连续性",
+        "status": "deferred",
+        "basis": "平面生成后的几何检查"
+      }
+    ]
+  },
+  "optional_gcn": {
+    "status": "evaluated",
+    "model": {
+      "access_gcn": {
+        "checkpoint": "e-实验评估/20261114_Windows显卡训练/batch_20261114_103153_574675/seed_7/weights.pt",
+        "sha256": "213bec37ee1473eef9ebfd2c7b6d2b9ff720aa6a6710878ef85952121928f797",
+        "relation": "access",
+        "types_by_id": {
+          "C01": "consultation",
+          "P01": "treatment",
+          "S01": "staff_support",
+          "T01": "triage"
+        },
+        "unmapped_ids": []
+      }
+    },
+    "rows": [
+      {
+        "pair": [
+          "P01",
+          "S01"
+        ],
+        "score": 0.0020728656090795994,
+        "support": "医护工作联系",
+        "eligible": true,
+        "rank_scope": "inventory",
+        "nominated": true,
+        "rank": 1
+      },
+      {
+        "pair": [
+          "S01",
+          "T01"
+        ],
+        "score": 0.0009007980697788298,
+        "support": "缺少空间功能联系依据",
+        "eligible": false,
+        "rank_scope": "inventory",
+        "nominated": false
+      },
+      {
+        "pair": [
+          "P01",
+          "T01"
+        ],
+        "score": 0.000638679601252079,
+        "support": "缺少空间功能联系依据",
+        "eligible": false,
+        "rank_scope": "inventory",
+        "nominated": false
+      },
+      {
+        "pair": [
+          "C01",
+          "S01"
+        ],
+        "score": 0.00057644909247756,
+        "support": "项目关系或许可范围排除",
+        "eligible": false,
+        "rank_scope": "inventory",
+        "nominated": false
+      },
+      {
+        "pair": [
+          "C01",
+          "P01"
+        ],
+        "score": 0.0003530301037244499,
+        "support": "诊疗衔接",
+        "eligible": true,
+        "rank_scope": "inventory",
+        "nominated": false,
+        "rank": 2
+      },
+      {
+        "pair": [
+          "C01",
+          "T01"
+        ],
+        "score": 0.00018924208416137844,
+        "support": "缺少空间功能联系依据",
+        "eligible": false,
+        "rank_scope": "inventory",
+        "nominated": false
+      }
+    ],
+    "rules_only_edges": [
+      {
+        "pair": [
+          "@corridor",
+          "@entry"
+        ],
+        "kind": "access",
+        "source": "交通策略 · central",
+        "modes": [
+          "patient",
+          "staff"
+        ]
+      },
+      {
+        "pair": [
+          "@corridor",
+          "C01"
+        ],
+        "kind": "access",
+        "source": "交通策略 · central",
+        "modes": [
+          "patient",
+          "staff"
+        ]
+      },
+      {
+        "pair": [
+          "@corridor",
+          "P01"
+        ],
+        "kind": "access",
+        "source": "交通策略 · central",
+        "modes": [
+          "patient",
+          "staff"
+        ]
+      },
+      {
+        "pair": [
+          "@corridor",
+          "S01"
+        ],
+        "kind": "access",
+        "source": "交通策略 · central",
+        "modes": [
+          "staff"
+        ]
+      },
+      {
+        "pair": [
+          "@corridor",
+          "T01"
+        ],
+        "kind": "access",
+        "source": "交通策略 · central",
+        "modes": [
+          "patient",
+          "staff"
+        ]
+      },
+      {
+        "pair": [
+          "C01",
+          "P01"
+        ],
+        "kind": "near",
+        "source": "诊疗衔接",
+        "modes": [],
+        "priority": "soft"
+      },
+      {
+        "pair": [
+          "P01",
+          "S01"
+        ],
+        "kind": "adjacent",
+        "source": "医护工作联系",
+        "modes": [],
+        "priority": "soft"
+      }
+    ],
+    "assisted_edges": [
+      {
+        "pair": [
+          "@corridor",
+          "@entry"
+        ],
+        "kind": "access",
+        "source": "交通策略 · central",
+        "modes": [
+          "patient",
+          "staff"
+        ]
+      },
+      {
+        "pair": [
+          "@corridor",
+          "C01"
+        ],
+        "kind": "access",
+        "source": "交通策略 · central",
+        "modes": [
+          "patient",
+          "staff"
+        ]
+      },
+      {
+        "pair": [
+          "@corridor",
+          "P01"
+        ],
+        "kind": "access",
+        "source": "交通策略 · central",
+        "modes": [
+          "patient",
+          "staff"
+        ]
+      },
+      {
+        "pair": [
+          "@corridor",
+          "S01"
+        ],
+        "kind": "access",
+        "source": "交通策略 · central",
+        "modes": [
+          "staff"
+        ]
+      },
+      {
+        "pair": [
+          "@corridor",
+          "T01"
+        ],
+        "kind": "access",
+        "source": "交通策略 · central",
+        "modes": [
+          "patient",
+          "staff"
+        ]
+      },
+      {
+        "pair": [
+          "C01",
+          "P01"
+        ],
+        "kind": "near",
+        "source": "诊疗衔接",
+        "modes": [],
+        "priority": "soft"
+      },
+      {
+        "pair": [
+          "P01",
+          "S01"
+        ],
+        "kind": "access",
+        "source": "access_gcn",
+        "modes": [
+          "staff"
+        ],
+        "priority": "soft",
+        "model_evidence": {
+          "model_score": 0.0020728656090795994,
+          "rank": 1,
+          "rank_scope": "inventory",
+          "support": "医护工作联系"
+        }
+      },
+      {
+        "pair": [
+          "P01",
+          "S01"
+        ],
+        "kind": "adjacent",
+        "source": "医护工作联系",
+        "modes": [],
+        "priority": "soft"
+      }
+    ],
+    "generation": "completed",
+    "doors": [
+      {
+        "pair": [
+          "P01",
+          "@corridor"
+        ],
+        "line": [
+          [
+            8.0,
+            7.45
+          ],
+          [
+            8.0,
+            6.55
+          ]
+        ]
+      },
+      {
+        "pair": [
+          "S01",
+          "@corridor"
+        ],
+        "line": [
+          [
+            8.0,
+            3.45
+          ],
+          [
+            8.0,
+            2.55
+          ]
+        ]
+      },
+      {
+        "pair": [
+          "C01",
+          "@corridor"
+        ],
+        "line": [
+          [
+            14.0,
+            9.55
+          ],
+          [
+            14.0,
+            10.45
+          ]
+        ]
+      },
+      {
+        "pair": [
+          "T01",
+          "@corridor"
+        ],
+        "line": [
+          [
+            10.0,
+            2.05
+          ],
+          [
+            10.0,
+            2.95
+          ]
+        ]
+      },
+      {
+        "pair": [
+          "P01",
+          "S01"
+        ],
+        "line": [
+          [
+            7.45,
+            5.0
+          ],
+          [
+            6.55,
+            5.0
+          ]
+        ]
+      }
+    ],
+    "evidence": {
+      "status": "evaluated",
+      "checkpoint_sha256": "213bec37ee1473eef9ebfd2c7b6d2b9ff720aa6a6710878ef85952121928f797",
+      "mapped_rooms": 4,
+      "unmapped_rooms": 0,
+      "scored_pairs": 6,
+      "nominated_pairs": 1,
+      "selected_count": 1,
+      "selected": [
+        {
+          "pair": [
+            "P01",
+            "S01"
+          ],
+          "model_score": 0.0020728656090795994,
+          "rank": 1,
+          "rank_scope": "inventory",
+          "support": "医护工作联系"
+        }
+      ]
+    }
+  },
+  "floor_gcn": {
+    "checkpoint": "213bec37ee1473eef9ebfd2c7b6d2b9ff720aa6a6710878ef85952121928f797",
+    "mapped": {
+      "C01.1": "consultation",
+      "C01.2": "consultation",
+      "C01.3": "consultation",
+      "C02.1": "triage",
+      "C06.1": "treatment",
+      "C08.1": "staff_support",
+      "C10.1": "waste_handling",
+      "C12.1": "toilet",
+      "E01.1": "triage",
+      "E03.1": "consultation",
+      "E03.2": "consultation",
+      "E03.3": "consultation",
+      "E04.1": "resuscitation",
+      "E05.1": "treatment",
+      "E06.1": "observation",
+      "E06.2": "observation",
+      "E07.1": "nurse_station",
+      "E09.1": "treatment",
+      "E11.1": "waste_handling",
+      "E12.1": "staff_support",
+      "E14.1": "toilet",
+      "I01.1": "imaging",
+      "I01.2": "imaging",
+      "I02.1": "imaging",
+      "I10.1": "staff_support",
+      "I11.1": "toilet",
+      "L04.1": "laboratory",
+      "L08.1": "staff_support",
+      "L09.1": "toilet",
+      "L10.1": "waste_handling",
+      "M01.1": "consultation",
+      "M01.2": "consultation",
+      "M01.3": "consultation",
+      "M01.4": "consultation",
+      "M01.5": "consultation",
+      "M01.6": "consultation",
+      "M02.1": "consultation",
+      "M02.2": "consultation",
+      "M02.3": "consultation",
+      "M02.4": "consultation",
+      "M03.1": "consultation",
+      "M03.2": "consultation",
+      "M04.1": "triage",
+      "M04.2": "triage",
+      "M06.1": "treatment",
+      "M06.2": "treatment",
+      "M07.1": "treatment",
+      "M08.1": "staff_support",
+      "M08.2": "staff_support",
+      "M10.1": "waste_handling",
+      "M10.2": "waste_handling",
+      "P06.1": "toilet",
+      "P06.2": "toilet",
+      "P07.1": "toilet",
+      "P07.2": "toilet",
+      "S07.1": "toilet",
+      "S07.2": "toilet"
+    },
+    "unmapped": [
+      "C03.1",
+      "C04.1",
+      "C05.1",
+      "C07.1",
+      "C09.1",
+      "C11.1",
+      "C13.1",
+      "D01.1",
+      "D02.1",
+      "D03.1",
+      "D04.1",
+      "D05.1",
+      "D06.1",
+      "D07.1",
+      "E02.1",
+      "E08.1",
+      "E10.1",
+      "E13.1",
+      "E13.2",
+      "E15.1",
+      "E16.1",
+      "E17.1",
+      "I03.1",
+      "I03.2",
+      "I03.3",
+      "I04.1",
+      "I05.1",
+      "I06.1",
+      "I07.1",
+      "I07.2",
+      "I07.3",
+      "I08.1",
+      "I09.1",
+      "I12.1",
+      "L01.1",
+      "L02.1",
+      "L03.1",
+      "L05.1",
+      "L06.1",
+      "L07.1",
+      "M05.1",
+      "M05.2",
+      "M09.1",
+      "M09.2",
+      "P01.1",
+      "P02.1",
+      "P03.1",
+      "P04.1",
+      "P05.1",
+      "S01.1",
+      "S02.1",
+      "S03.1",
+      "S04.1",
+      "S05.1",
+      "S05.2",
+      "S06.1",
+      "S06.2",
+      "S08.1",
+      "S09.1"
+    ],
+    "pairs": 1596,
+    "nominated": [
+      {
+        "pair": [
+          "C06.1",
+          "C08.1"
+        ],
+        "score": 0.0015181711642071605,
+        "support": "医护工作联系",
+        "eligible": true,
+        "rank_scope": "department:C",
+        "nominated": true,
+        "rank": 1
+      }
+    ],
+    "selected": "separated",
+    "selected_edges": [
+      {
+        "pair": [
+          "C06.1",
+          "C08.1"
+        ],
+        "kind": "access",
+        "source": "access_gcn",
+        "modes": [
+          "staff"
+        ],
+        "priority": "soft",
+        "model_evidence": {
+          "model_score": 0.0015181711642071605,
+          "rank": 1,
+          "rank_scope": "department:C",
+          "support": "医护工作联系"
+        }
+      }
+    ]
+  }
+}

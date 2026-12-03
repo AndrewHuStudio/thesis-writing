@@ -111,12 +111,17 @@ internal sealed partial class FloorReviewView
     {
         Action(Actions(parent), label, () =>
         {
-            try { Process.Start(new ProcessStartInfo(target) { UseShellExecute = true }); }
-            catch (Exception e) when (e is Win32Exception or IOException or UnauthorizedAccessException)
-            {
-                Eto.Forms.MessageBox.Show($"打开失败：{e.Message}", label);
-            }
+            OpenSource(label, target);
             return Task.CompletedTask;
         });
+    }
+
+    internal static void OpenSource(string label, string target)
+    {
+        try { Process.Start(new ProcessStartInfo(target) { UseShellExecute = true }); }
+        catch (Exception e) when (e is Win32Exception or IOException or UnauthorizedAccessException)
+        {
+            Eto.Forms.MessageBox.Show($"打开失败：{e.Message}", label);
+        }
     }
 }

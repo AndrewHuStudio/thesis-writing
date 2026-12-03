@@ -34,7 +34,7 @@ public sealed partial class OutpatientPanel
     private AgentProgressCard BeginProgress(string initial)
     {
         latestProgress?.Archive();
-        var progress = new AgentProgressCard(initial, chat.ScrollBy);
+        var progress = new AgentProgressCard(initial, chat.ScrollBy, chat.Follow);
         latestProgress = progress;
         chat.Add(progress);
         return progress;
@@ -50,57 +50,83 @@ public sealed partial class OutpatientPanel
             }
         });
 
-    private Task GeneratePlansAsync(bool refresh, bool example = false, bool useDraft = false) => SafelyAsync(() =>
+    private Task GeneratePlansAsync(bool refresh, bool example = false, bool useDraft = false) =>
+        RunGenerationAsync(refresh, example, useDraft);
+
+    private async Task<string> RunGenerationAsync(bool refresh, bool example = false, bool useDraft = false,
+        bool coordinated = false, Action<JsonElement>? onFailedAttempts = null)
     {
         if (session.Running != null || session.Boundary is null || session.Program is null || (!session.Confirmed && !(useDraft && DraftHasDimensions())))
-            return Task.CompletedTask;
-        session.Boundary.VerifyDocument(RhinoDoc.ActiveDoc);
-        var allowApi = useAdvice.Checked == true;
-        var inputs = refresh && currentResultRun?.Inputs is { } existing ? existing : GenerationInputs(example);
-        if (!refresh)
+            return "未完成";
+        if (DecisionBlocks("generate_plan")) return "等待建筑师决定";
+        try
         {
-            var rooms = (session.Program["rooms"] as JsonArray)?.Count ?? 0;
-            chat.Explain($"清单里有 {rooms} 间房。我会沿用这份清单，先请平面拓扑智能体分析房间之间的连通关系，再生成平面并检查布局。");
-            ClearPlan();
-        }
-        RemoveBoundaryCard();
-        var owner = refresh ? currentResultRun : BeginProgress("正在准备平面生成");
-        if (!refresh) owner!.SetInputs(inputs, null);
-        trackLocalPreview = !allowApi;
-        var selectedBoundary = session.Boundary;
-        var request = new { boundary = selectedBoundary.Ring, entrance_edge = session.EntranceEdge,
-            entrance_point = selectedBoundary.FixedEntrance(session.EntranceEdge),
-            design_boundary = selectedBoundary.BriefGeometry, program = session.Program, compare_schemes = true };
-        return ExecuteAsync("run", request, allowApi, message =>
-        {
-            selectedBoundary.VerifyDocument(RhinoDoc.ActiveDoc);
-            var reuse = refresh ? currentResultCard : null;
-            var priorId = session.SelectedScheme.String("id");
-            if (refresh) { ClearPlan(); trackLocalPreview = true; }
-            currentResultRun = owner;
-            if (owner != null) EnableRunInputs(owner, inputs);
-            session.Report = message.Value("report").Clone();
-            if (session.Report.String("status") != "completed")
+            session.Boundary.VerifyDocument(RhinoDoc.ActiveDoc);
+            var allowApi = useAdvice.Checked == true;
+            var inputs = refresh && currentResultRun?.Inputs is { } existing ? existing : GenerationInputs(example);
+            if (!refresh)
             {
-                ShowResultCard(false, reuse);
-                ShowStatus("未找到通过质检的平面，未改动 Rhino 文档。");
-                return;
+                if (!coordinated)
+                {
+                    var rooms = (session.Program["rooms"] as JsonArray)?.Count ?? 0;
+                    chat.Explain($"清单里有 {rooms} 间房。我会沿用这份清单，先请平面拓扑智能体分析房间之间的连通关系，再生成平面并检查布局。");
+                }
             }
-            restoringLive = refresh;
-            restoreSchemeId = refresh ? priorId : null;
-            try { ShowResultCard(true, reuse); }
-            finally { restoringLive = false; restoreSchemeId = null; }
-            ShowStatus("");
-            RhinoDoc.ActiveDoc?.Views.Redraw();
-        }, refreshing: refresh, progress: owner);
-    });
+            RemoveBoundaryCard();
+            var owner = refresh ? currentResultRun : BeginProgress("正在准备平面生成");
+            if (!refresh) owner!.SetInputs(inputs, null);
+            trackLocalPreview = !allowApi;
+            var selectedBoundary = session.Boundary;
+            var request = new { boundary = selectedBoundary.Ring, entrance_edge = session.EntranceEdge,
+                entrance_point = selectedBoundary.FixedEntrance(session.EntranceEdge),
+                design_boundary = selectedBoundary.BriefGeometry, program = session.Program, compare_schemes = true,
+                topology = session.ConfirmedTopology != null && HasTopology ? (JsonElement?)session.Topology : null,
+                confirmed_topology = session.ConfirmedTopology };
+            return await ExecuteAsync("run", request, allowApi, message =>
+            {
+                selectedBoundary.VerifyDocument(RhinoDoc.ActiveDoc);
+                var reuse = refresh ? currentResultCard : null;
+                var priorId = session.SelectedScheme.String("id");
+                var report = message.Value("report");
+                if (report.String("status") == "no_layout_found" && report.Value("attempts") is { ValueKind: JsonValueKind.Array } attempts)
+                    onFailedAttempts?.Invoke(attempts.Clone());
+                if (report.String("status") != "completed" && session.Report.String("status") == "completed")
+                {
+                    ShowStatus("本次布局未通过质检，已保留上一份通过质检的预览。失败原因见本轮生成记录。");
+                    return;
+                }
+                ClearPlan();
+                trackLocalPreview = refresh || !allowApi;
+                currentResultRun = owner;
+                if (owner != null) EnableRunInputs(owner, inputs);
+                session.Report = report.Clone();
+                if (session.Report.String("status") != "completed")
+                {
+                    ShowResultCard(false, reuse);
+                    ShowStatus("未找到通过质检的平面，未改动 Rhino 文档。");
+                    return;
+                }
+                restoringLive = refresh;
+                restoreSchemeId = refresh ? priorId : null;
+                try { ShowResultCard(true, reuse); }
+                finally { restoringLive = false; restoreSchemeId = null; }
+                ShowStatus("");
+                RhinoDoc.ActiveDoc?.Views.Redraw();
+            }, refreshing: refresh, progress: owner);
+        }
+        catch (Exception error)
+        {
+            if (!IsDisposed) ShowStatus(error.Message);
+            return "未完成";
+        }
+    }
 
-    private async Task ExecuteAsync(string operation, object input, bool allowApi, Action<JsonElement> finish,
+    private async Task<string> ExecuteAsync(string operation, object input, bool allowApi, Action<JsonElement> finish,
         Action<string>? appendText = null, bool refreshing = false, AgentProgressCard? progress = null,
         RequirementAnalysisCard? analysis = null, string? analysisStep = null)
     {
         if (session.Running is not null)
-            return;
+            return "未完成";
         using var cancellation = new CancellationTokenSource();
         session.Running = cancellation;
         var version = ++session.Revision;
@@ -129,6 +155,7 @@ public sealed partial class OutpatientPanel
                 {
                     "chat" => "正在分析空间清单",
                     "propose" => "正在准备调用",
+                    "topology" => "平面拓扑智能体正在设计空间图谱",
                     _ => "正在准备平面生成"
                 };
                 progress = BeginProgress(initial);
@@ -163,8 +190,10 @@ public sealed partial class OutpatientPanel
                 "run" => "平面生成未通过质检",
                 "propose" => "已拟定空间清单",
                 "chat" => "空间清单处理完成",
+                "topology" => "空间图谱已生成",
                 _ => "设计任务完成"
             });
+            return operation == "run" && result.String("status") != "completed" ? "未完成" : "已完成";
         }
         catch (OperationCanceledException)
         {
@@ -174,6 +203,7 @@ public sealed partial class OutpatientPanel
             if (!refreshing) progress?.Finish("已取消", "abort", "已停止这次运行，没有写入 Rhino。");
             analysis?.Finish(default, "已取消", "已停止这次操作。");
             if (operation != "run" && analysis == null) chat.Say("已停止这次运行，没有写入 Rhino。");
+            return "已取消";
         }
         catch (Exception error)
         {
@@ -182,6 +212,7 @@ public sealed partial class OutpatientPanel
             if (!refreshing) progress?.Finish("运行失败", "error", error.Message);
             analysis?.Finish(default, "运行失败", error.Message);
             if (operation != "run" && analysis == null) chat.Say($"这一步没有完成：{error.Message}");
+            return "未完成";
         }
         finally
         {

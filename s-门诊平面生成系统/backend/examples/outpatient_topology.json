@@ -1,0 +1,31 @@
+{
+  "input": {
+    "intent": "综合医院普通门诊诊疗单元",
+    "site": {
+      "boundary": [[0,0],[18,0],[18,14],[12,14],[12,9],[0,9],[0,0]],
+      "entrance_edge": 0, "orientation": "南向到达"
+    },
+    "brief": {
+      "source": "合成验收任务书",
+      "rooms": [
+        {"id":"T01","name":"分诊室","type":"triage","group":"前场","min_area_m2":8,"max_area_m2":10},
+        {"id":"C01","name":"诊室","type":"consultation","group":"诊疗","min_area_m2":12,"max_area_m2":16},
+        {"id":"P01","name":"处置室","type":"treatment","group":"诊疗","min_area_m2":10,"max_area_m2":14},
+        {"id":"S01","name":"医护工作室","type":"staff_support","group":"诊疗","min_area_m2":8,"max_area_m2":12}
+      ],
+      "corridor_width_m":2, "door_width_m":0.9,
+      "forbidden_connections":[["C01","S01"]],
+      "patient_route":["@entry","C01"], "staff_route":["S01","P01"], "sight_target":"T01"
+    },
+    "cases":[{
+      "id":"training-example","title":"合成教学案例：诊疗与医护支持",
+      "nodes":[{"id":"old-1","type":"staff_support"},{"id":"old-2","type":"treatment"}],
+      "edges":[{"pair":["old-1","old-2"],"kind":"access"}]
+    }],
+    "provenance":{
+      "brief":{"source":"教学任务书","confidence":1},
+      "site":{"source":"已选示例建筑轮廓","confidence":1},
+      "cases":{"source":"合成案例，仅作接口验收","confidence":0.85}
+    }
+  }
+}

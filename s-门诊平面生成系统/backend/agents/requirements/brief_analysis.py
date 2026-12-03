@@ -69,10 +69,18 @@ def candidate_paths(raw, spaces, entries):
             step = dict(activity=required_text(raw_step, "activity", 180), stage_id=f"s{index}")
             for key, field, available in (("space_ids", "candidate_space_ids", spaces),
                                           ("entry_ids", "site_entry_ids", entries)):
-                ids = checked_ids(raw_step, key, available)
+                if key in raw_step and field in raw_step and raw_step[key] != raw_step[field]:
+                    raise DesignError(f"同一步骤中的 {key} 与 {field} 引用不一致。")
+                ids = checked_ids(raw_step, key if key in raw_step else field, available)
                 if ids:
                     step[field] = ids
             previous = raw_step.get("same_as")
+            if "same_instance_as" in raw_step:
+                target = raw_step["same_instance_as"]
+                prior = next((n for n, item in enumerate(sequence, 1) if item["stage_id"] == target), None)
+                if prior is None or previous is not None and previous != prior:
+                    raise DesignError("返回同一房间的步骤引用无效。")
+                previous = prior
             if previous is not None:
                 if type(previous) is not int or not 1 <= previous < index:
                     raise DesignError("same_as 必须指向本分支内更早的步骤。")

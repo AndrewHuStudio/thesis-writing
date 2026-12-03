@@ -79,8 +79,15 @@ public sealed partial class OutpatientPanel
 
     private void RestoreSession(object previous, bool fromHistory = false)
     {
+        RestoreDesign(previous, fromHistory);
+        RestoreDecisionCard(previous);
+    }
+
+    private void RestoreDesign(object previous, bool fromHistory)
+    {
         session.BriefText = LiveStateValues.Read(previous, "briefText") as string ?? "";
         session.Research = LiveStateValues.Read(previous, "research") as JsonElement? ?? default;
+        session.CaseReport = LiveStateValues.Read(previous, "caseReport") as JsonElement? ?? default;
         session.AwaitingResearchScope = LiveStateValues.Read(previous, "awaitingResearchScope") is true;
         session.SiteRedline = LiveStateValues.Read(previous, "siteRedline") as double[][];
         session.SiteDocument = LiveStateValues.Read(previous, "siteDocument") as uint? ?? 0;
@@ -108,8 +115,8 @@ public sealed partial class OutpatientPanel
         {
             session.FloorDocument = serial;
             session.FloorSavePath = LiveStateValues.Read(previous, "floorSavePath") as string;
-            if (fromHistory) PresentFloor(FloorDocument(), floor, false);
-            else AcceptFloor(floor);
+            PresentFloor(FloorDocument(verifyFile: false), floor, false);
+            RestoreTopology(previous);
             return;
         }
         var old = LiveStateValues.Read(previous, "boundary");
@@ -143,6 +150,7 @@ public sealed partial class OutpatientPanel
             bool value => value, CheckMenuItem menu => menu.Checked, CheckBox box => box.Checked == true, _ => false
         };
         if (session.Boundary != null) ShowBoundaryCard(!hasResult);
+        if (old == null || session.Boundary != null) RestoreTopology(previous);
         if (hasResult && previousReport is { } priorReport)
         {
             session.Report = priorReport.Clone();

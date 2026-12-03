@@ -23,12 +23,21 @@ public sealed partial class OutpatientPanel
         else if (payload.String("status") == "floor_update" &&
                  payload.Value("draft") is { ValueKind: JsonValueKind.Object } floor)
         {
-            if (agent != briefAnalysis) briefAnalysis?.SetFloorResult(null);
-            briefAnalysis = agent;
-            AcceptFloor(floor);
+            if (HasFloor)
+            {
+                if (agent != briefAnalysis) briefAnalysis?.SetFloorResult(null);
+                briefAnalysis = agent;
+                AcceptFloor(floor);
+            }
+            else if (action == "propose_floor")
+                BeginFloor(floor, document ?? throw new InvalidOperationException("请打开 Rhino 文档以保存首层草稿。"),
+                    agent, preserveMaterials: true);
+            else
+                throw new InvalidOperationException("当前 Rhino 文档没有可更新的首层草稿。");
         }
         else if (payload.Value("draft").ValueKind == JsonValueKind.Object)
         {
+            InvalidateDesign();
             ClearPlan();
             session.AcceptProgramDraft(payload.GetProperty("draft"));
             briefAnalysis = agent;

@@ -152,7 +152,8 @@ def refresh(draft, *, local_routes=True):
         raise DesignError("无法读取此版本的首层需求。")
     draft["area_account"] = area_account(draft)
     if local_routes and "agent_analysis" not in draft:
-        route_stages(draft["route_tasks"], draft["spaces"], draft["site"])
+        route_stages([route for route in draft["route_tasks"] if "composition_basis" not in route],
+                     draft["spaces"], draft["site"])
     issues = list(draft["extraction_issues"]) + draft["area_account"]["issues"] + site_issues(draft["site"])
     if "agent_analysis" in draft:
         for route in draft["route_tasks"]:

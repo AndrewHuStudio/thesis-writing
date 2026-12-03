@@ -13,11 +13,15 @@ class ModelConnectionError(DesignError):
     """The model transport failed; callers may retry an unstarted response."""
 
 
+class IncompleteModelReply(DesignError):
+    """The model transport ended without a complete response."""
+
+
 def content_chunks(response):
     if response.headers.get_content_type() == "application/json":
         choice = json.load(response)["choices"][0]
         if choice.get("finish_reason") != "stop":
-            raise DesignError("模型回复未完整返回。")
+            raise IncompleteModelReply("模型回复未完整返回。")
         yield choice["message"]["content"]
         return
     stopped = False
@@ -44,10 +48,10 @@ def content_chunks(response):
             reason = choice.get("finish_reason")
             if reason is not None:
                 if reason != "stop":
-                    raise DesignError("模型回复未完整返回。")
+                    raise IncompleteModelReply("模型回复未完整返回。")
                 stopped = True
     if not stopped:
-        raise DesignError("模型回复中断，请重试。")
+        raise IncompleteModelReply("模型回复中断，请重试。")
 
 
 def publish_text(first, remaining, publish, *, trim_end=False):

@@ -2,8 +2,10 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
+from itertools import zip_longest
 import re
-from urllib.parse import urlencode, urlsplit
+from urllib.error import HTTPError
+from urllib.parse import urlencode, urljoin, urlsplit
 from urllib.request import Request, build_opener
 from xml.etree import ElementTree
 
@@ -12,25 +14,18 @@ from domain.inputs import DesignError
 
 
 DOMAINS = ("gooood.cn", "archina.com", "archdaily.cn", "archdaily.com", "hao.shejidaren.com")
-# Curated source excerpts, paraphrased from architects' project descriptions. Kept for offline use.
-CATALOG = (
-    ("江阴市新中医院", "https://www.gooood.cn/jiangyin-new-chinese-medicine-hospital-by-jiangsu-provincial-zhongrui-east-china-design.htm",
-     "十字医疗街连接急诊、门诊、医技与住院部门。"),
-    ("绥化市第一人民医院", "https://www.archina.com/index.php?a=show&g=works&id=160002&m=index",
-     "问询与休息等公共服务沿医疗街集中布置，方便门诊与医技共用。"),
-    ("深圳市人民医院龙华分院", "https://www.archdaily.cn/cn/1038605/shen-zhen-shi-ren-min-yi-yuan-long-hua-fen-yuan-perkins-and-will",
-     "候诊和诊疗从前区进入，医护使用后区通道，门急诊共享医技。"),
-    ("深圳市中医院光明院区", "https://www.archdaily.cn/cn/1015388/shen-zhen-shi-zhong-yi-yuan-guang-ming-yuan-qu-meng-jian-min-tuan-dui",
-     "在住院街下设置车辆落客接驳，衔接门诊、急诊与住院人流。"),
-    ("宁波市杭州湾医院", "https://www.archdaily.cn/cn/940220/zhu-bo-shi-hang-zhou-wan-yi-yuan-shen-zong-yuan-ben-yuan-yi-liao-jian-zhu-she-ji-yan-jiu-yuan",
-     "医技位于院区中央，医疗主街串起门诊与医技模块。"),
-)
+IMAGE_HOSTS = {"oss.gooood.cn", "images.adsttc.com", "www.archina.com", "archina.com", "hao.shejidaren.com"}
 
 
 def allowed(url):
-    p = urlsplit(url)
-    return p.scheme == "https" and not p.username and not p.password and p.port in (443, None) and any(
-        p.hostname == d or p.hostname == "www." + d for d in DOMAINS)
+    if not isinstance(url, str):
+        return False
+    try:
+        p = urlsplit(url)
+        return p.scheme == "https" and not p.username and not p.password and p.port in (443, None) and any(
+            p.hostname == d or p.hostname == "www." + d for d in DOMAINS)
+    except ValueError:
+        return False
 
 
 def fetch(url):
@@ -45,8 +40,17 @@ class Paragraphs(HTMLParser):
         self.active = None
         self.body = []
         self.title = ""
+        self.image = None
+        self.page_title = None
 
     def handle_starttag(self, tag, attrs):
+        if tag == "meta":
+            meta = dict(attrs)
+            key = meta.get("property") or meta.get("name")
+            if key == "og:title" and self.page_title is None:
+                self.page_title = meta.get("content")
+            if key in {"og:image", "twitter:image"} and self.image is None:
+                self.image = meta.get("content")
         if tag in ("p", "title"):
             self.active = tag
             self.parts = []
@@ -59,91 +63,123 @@ class Paragraphs(HTMLParser):
         if self.active == tag:
             text = "".join(self.parts).strip()
             if tag == "title":
-                self.title = text.split("|")[0].strip()
+                if not self.title:
+                    self.title = text.split("|")[0].strip()
             else:
                 self.body.extend(re.split(r"[。！？]", text))
             self.active = None
 
 
 def read_case(url):
-    if not allowed(url):
-        raise DesignError("请选择约定的案例网站上的 HTTPS 项目页。")
+    page = url
+    for _ in range(4):
+        if not allowed(page):
+            raise DesignError("请选择约定的案例网站上的 HTTPS 项目页。")
+        try:
+            body = fetch(page)
+            break
+        except HTTPError as error:
+            location = error.headers.get("Location")
+            if error.code not in (301, 302, 303, 307, 308) or not location:
+                raise
+            error.close()
+            page = urljoin(page, location)
+    else:
+        raise DesignError("案例项目页跳转过多。")
     parsed = Paragraphs()
-    parsed.feed(fetch(url).decode("utf-8", "replace"))
-    lines = [s.strip() for s in parsed.body if 16 <= len(s.strip()) <= 140 and
-             re.search("门诊|急诊|医技|医疗街|儿科", s) and re.search("相邻|布置|组织|联系|交通|连接|流线|分区|串联", s)]
-    if not parsed.title or not lines:
+    parsed.feed(body.decode("utf-8", "replace"))
+    name = (parsed.page_title or parsed.title).split("|")[0].strip()
+    lines = [s.strip() for s in parsed.body if 16 <= len(s.strip()) <= 200 and
+             re.search("门诊|急诊|医技|医疗街|儿科|诊疗|候诊|医院", s) and
+             re.search("相邻|布置|组织|联系|交通|连接|流线|分区|串联|落位|布局|空间|入口|走廊|功能涵盖", s)]
+    if not name or not lines:
         raise DesignError("项目页没有可核对的平面做法。")
+    highlight = max(lines, key=lambda line: len(re.findall("门诊|候诊|流线|医技|入口", line)))
     scale = next((s.strip() for s in parsed.body if len(s.strip()) <= 150 and
                   re.search(r"床位.{0,8}\d|\d+\s*(?:张床位|床)|建筑面积.{0,12}\d", s)), None)
-    return dict(name=parsed.title, url=url, highlight=lines[0], source="project_page",
-                **({"scale_evidence": scale} if scale else {}))
-
-
-def recommend_cases(project, supplied=(), *, progress=None):
-    if isinstance(supplied, str) or not isinstance(supplied, (tuple, list)) or len(supplied) > 5:
-        raise DesignError("最多提供五个案例项目页。")
-    candidates = []
-    gaps = []
-    if progress:
-        progress("查找来源")
-    if supplied:
-        urls = supplied
-    else:
-        region = project.get("location") or ""
-        query = " OR ".join("site:" + d for d in DOMAINS)
-        # Search contains public architectural terms only, never names, brief text or coordinates.
-        kind = project.get("hospital_type")
-        hospital = kind if kind in ("综合医院", "儿童医院", "专科医院", "中医院", "门诊部") else "医院"
-        scale = re.search(r"\d{1,7}(?:\.\d+)?\s*(?:张床位|床|平方米|㎡|人次)", str(project.get("scale") or ""))
-        capacity = scale[0] if scale else f"{project['beds']}床" if type(project.get("beds")) is int else ""
-        q = f"({query}) {hospital} 门诊 平面 {region} {capacity}".strip()
+    row = dict(name=name, url=page, highlight=highlight, source="project_page")
+    if scale:
+        row["scale_evidence"] = scale
+    if parsed.image:
+        image = urljoin(page, parsed.image)
         try:
-            rss = ElementTree.fromstring(fetch("https://www.bing.com/search?" + urlencode({"format":"rss", "q":q})))
-            urls = [n.text for n in rss.findall(".//item/link") if n.text and allowed(n.text)][:5]
-        except (OSError, ValueError, ElementTree.ParseError):
-            urls = []
-    def show_sources(batch):
-        if progress and batch:
-            progress("核对项目页")
-            for url in batch:
-                try:
-                    if allowed(url):
-                        progress(urlsplit(url).hostname.removeprefix("www."))
-                except ValueError:
-                    continue
+            uri = urlsplit(image)
+            if uri.scheme == "https" and uri.hostname in IMAGE_HOSTS and uri.port in (None, 443) and not uri.username and not uri.password:
+                row["image_url"] = image
+        except ValueError:
+            pass  # An unusable preview does not invalidate the project evidence.
+    return row
+
+
+def search_project_urls(query):
+    rss = ElementTree.fromstring(fetch("https://www.bing.com/search?" + urlencode({"format": "rss", "q": query})))
+    channel = rss.find("channel")
+    if rss.tag != "rss" or channel is None:
+        raise ValueError("Unexpected search response.")
+    urls = [(link.text or "").strip() for link in channel.findall("./item/link")]
+    return [url for url in urls if allowed(url)]
+
+
+def recommend_cases(project, supplied=(), *, queries=(), progress=None, on_case=None):
+    if not isinstance(supplied, (tuple, list)) or len(supplied) > 5:
+        raise DesignError("最多提供五个案例项目页。")
+    if any(not isinstance(url, str) for url in supplied):
+        raise DesignError("案例项目页地址应为网址文本。")
+    result = []
+    seen = set()
+    gaps = []
+
+    def retain(row):
+        if not row or len(result) >= 5 or row["url"] in seen:
+            return
+        seen.add(row["url"])
+        case = dict(id=f"case-{len(result)+1}", **row)
+        result.append(case)
+        if on_case:
+            on_case(case)
+
     def read(url):
         try:
             return read_case(url)
         except (OSError, ValueError):
             return None
+
+    def search(query):
+        try:
+            return search_project_urls(query)
+        except (OSError, ValueError, ElementTree.ParseError):
+            return None
+
     with ThreadPoolExecutor(max_workers=3) as pool:
-        show_sources(urls)
+        urls = supplied
+        if not supplied:
+            if progress:
+                progress("搜索网页案例")
+            sites = " OR ".join("site:" + domain for domain in DOMAINS)
+            # The direct floor tool can search with verified project conditions alone.
+            kind = project.get("hospital_type")
+            hospital = kind if kind in ("综合医院", "儿童医院", "专科医院", "中医院", "门诊部") else "医院"
+            region = str(project.get("location") or "")
+            if not re.fullmatch(r"[\u4e00-\u9fff]{2,8}市?", region):
+                region = ""
+            scale = re.search(r"\d{1,7}(?:\.\d+)?\s*(?:张床位|床|平方米|㎡|人次)", str(project.get("scale") or ""))
+            capacity = scale[0] if scale else f"{project['beds']}床" if type(project.get("beds")) is int else ""
+            terms = queries or ("门诊 平面",)
+            batches = list(pool.map(search, [f"({sites}) {hospital} {term} {region} {capacity}".strip() for term in terms]))
+            if any(batch is None for batch in batches):
+                gaps.append("部分网页搜索请求失败。" if any(batch is not None for batch in batches)
+                            else "网页搜索服务不可用或返回格式异常，本轮未完成检索。")
+            ranked = zip_longest(*(batch for batch in batches if batch))
+            urls = list(dict.fromkeys(url for rank in ranked for url in rank if url))[:12]
+        if progress and urls:
+            progress("核对项目页")
+            for host in dict.fromkeys(urlsplit(url).hostname for url in urls if allowed(url)):
+                progress(host.removeprefix("www."))
         for url, row in zip(urls, pool.map(read, urls)):
             if row:
-                candidates.append(row)
+                retain(row)
             elif supplied:
                 gaps.append("无法核对提供的案例项目页：" + url)
-        if not supplied and len(candidates) < 5:
-            known = [url for _, url, _ in CATALOG if url not in urls]
-            show_sources(known)
-            for row in pool.map(read, known):
-                if row:
-                    candidates.append(row)
-    if not supplied:
-        if progress:
-            progress("整理案例")
-        if not candidates:
-            gaps.append("本次未取得可核对的在线项目页，以下可用条目来自已整理案例库。")
-        candidates.extend(dict(name=name, url=url, highlight=note, source="reviewed_catalog") for name, url, note in CATALOG)
-    result = []
-    seen = set()
-    for row in candidates:
-        url = row["url"]
-        if url in seen:
-            continue
-        seen.add(url)
-        result.append(dict(id=f"case-{len(result)+1}", **row))
-        if len(result) == 5:
-            break
+    if not supplied and len(result) < 5 and (urls or not gaps):
+        gaps.append(f"本轮核对了 {len(result)} 个在线项目页。" if result else "本轮未找到可核对的建筑案例项目页。")
     return dict(options=result, selected=[], gaps=gaps, status="offered")

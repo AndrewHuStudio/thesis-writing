@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 from email.message import Message
+from http.client import RemoteDisconnected
 from io import BytesIO
 import json
 from pathlib import Path
@@ -18,6 +19,7 @@ from tools.program_draft import draft_program
 from tools.topology_advice import suggest_topology
 from agents.requirements.chat import apply_change, converse
 from integrations.chat_stream import content_chunks, read_reply
+from integrations.ai import ask_json
 from domain.inputs import DesignError, boundary_from, validate_program
 from tools.brief_text import read_brief
 from integrations.resources import read_vocabulary
@@ -153,6 +155,20 @@ class BackendTests(unittest.TestCase):
                 with self.assertRaisesRegex(DesignError, "中断"):
                     read_reply(content_chunks(stream), updates.append)
             self.assertEqual(updates, ["第一段"])
+
+    def test_structured_model_reconnects_once_after_remote_disconnect(self):
+        config = ("https://api.example.com/v1", "test", "model")
+        payload = {"choices": [{"message": {"content": '{"areas": []}'}, "finish_reason": "stop"}]}
+        with patch("integrations.ai.build_opener") as opener:
+            send = opener.return_value.open
+            send.side_effect = [RemoteDisconnected(), BytesIO(json.dumps(payload).encode())]
+            self.assertEqual(ask_json(config, "Draft", {}, structured_brief=True), {"areas": []})
+            self.assertEqual(send.call_count, 2)
+            send.reset_mock(side_effect=True)
+            send.side_effect = RemoteDisconnected()
+            with self.assertRaisesRegex(DesignError, "断开连接"):
+                ask_json(config, "Draft", {}, structured_brief=True)
+            self.assertEqual(send.call_count, 2)
 
     def test_boundary_rejects_self_intersection_and_accepts_sloped_entrance(self):
         with self.assertRaisesRegex(DesignError, "self-intersection"):

@@ -12,6 +12,7 @@ from docx import Document
 from tools.floor_brief import is_floor_schedule
 from tools.floor_cases import recommend_cases
 from domain.floor_draft import accept_topology_input, refresh
+from agents.requirements.floor_composition import compose_floor
 from agents.requirements.floor_requirements import new_draft, process
 from domain.standard_evidence import CLAUSES, clause_record
 from tools.floor_standards import locate_standard, retrieve_standards
@@ -158,6 +159,22 @@ class FloorRequirementsTests(unittest.TestCase):
         with self.assertRaises(DesignError):
             self.act("release")
 
+    def test_conversation_revision_preserves_imported_schedule_targets(self):
+        original = copy.deepcopy(self.draft)
+        basis = {"kind": "user", "ref": "message", "reason": "按本轮要求调整抢救室净面积。"}
+        edits = {"spaces": [{"id": "E04", "target_net_m2": 55, "basis": basis, "area_basis": basis}]}
+        with patch("agents.requirements.floor_composition.ask_json", return_value=edits):
+            revised, changes = compose_floor(None, {"action": "revise_floor", "current_draft": self.draft,
+                                                    "message": "把 E04 抢救室改为单处 55 平方米"})
+        self.assertEqual(self.draft, original)
+        self.assertEqual(revised["budget"], original["budget"])
+        self.assertEqual(revised["project"], original["project"])
+        self.assertEqual(revised["relations"], original["relations"])
+        room = next(row for row in revised["spaces"] if row["id"] == "E04")
+        self.assertEqual(room["brief_values"]["target_net_m2"], 60)
+        self.assertEqual(revised["area_account"]["departments"][3]["difference_m2"], -5)
+        self.assertEqual(changes[0]["after"], {"target_net_m2": 55})
+
     def test_area_can_balance_while_a_per_bed_constraint_fails(self):
         self.approved_fixture()
         self.act("revise_space", space_id="E04", count=1, target_net_m2=55, reason="面积调配测试")
@@ -183,10 +200,13 @@ class FloorRequirementsTests(unittest.TestCase):
             self.act("confirm_site")
 
     def test_selected_case_only(self):
-        with patch("tools.floor_cases.fetch", side_effect=OSError):
-            self.draft["cases"] = recommend_cases(self.draft["project"])
+        urls = [f"https://www.archdaily.com/zh/{number}/sample" for number in range(123451, 123454)]
+        def case_page(url):
+            return dict(name=url.rsplit("/", 2)[-2], url=url, highlight="沿门诊主廊安排候诊。", source="project_page")
+        with patch("tools.floor_cases.read_case", side_effect=case_page):
+            self.draft["cases"] = recommend_cases(self.draft["project"], urls)
         options = self.draft["cases"]["options"]
-        self.assertEqual(len(options),5)
+        self.assertEqual(len(options), 3)
         self.approved_fixture()
         self.act("select_cases", selected=[options[2]["id"]])
         packet = self.act("release")["handoff"]

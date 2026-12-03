@@ -1,11 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
-    <DefaultItemExcludes>$(DefaultItemExcludes);ChatProgress/node_modules/**;ChatProgress/dist/**</DefaultItemExcludes>
+    <DefaultItemExcludes>$(DefaultItemExcludes);ChatOutput/node_modules/**;ChatOutput/dist/**;ChatProgress/**</DefaultItemExcludes>
     <TargetExt>.rhp</TargetExt>
     <AssemblyName>OutpatientRhino</AssemblyName>
     <AssemblyTitle>Outpatient Planning Assistant</AssemblyTitle>
-    <Version>0.5.16</Version>
+    <Version>0.5.28</Version>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RhinoSystemDir Condition="'$(RhinoSystemDir)' == ''">$(RHINO_SYSTEM_DIR)</RhinoSystemDir>
@@ -13,25 +13,22 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="tests/**/*.cs" />
-    <ChatBundleSource Include="ChatProgress/**/*.jsx;ChatProgress/**/*.js;ChatProgress/**/*.css"
-                      Exclude="ChatProgress/node_modules/**;ChatProgress/dist/**" />
+    <ChatBundleSource Include="ChatOutput/**/*.jsx;ChatOutput/**/*.tsx;ChatOutput/**/*.js;ChatOutput/**/*.css"
+                      Exclude="ChatOutput/node_modules/**;ChatOutput/dist/**" />
     <EmbeddedResource Include="Assets/Welcome.png" LogicalName="OutpatientRhino.Welcome.png" />
     <EmbeddedResource Include="Assets/Attachments/*.png" LogicalName="OutpatientRhino.Attachment.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Assets/ComposerAction.xaml" LogicalName="OutpatientRhino.ComposerAction.xaml" />
     <EmbeddedResource Include="Assets/ChatFollowUp.xaml" LogicalName="OutpatientRhino.ChatFollowUp.xaml" />
     <EmbeddedResource Include="Assets/FloorReview.xaml" LogicalName="OutpatientRhino.FloorReview.xaml" />
-    <EmbeddedResource Include="Assets/AnalysisDisclosure.xaml" LogicalName="OutpatientRhino.AnalysisDisclosure.xaml" />
-    <EmbeddedResource Include="Assets/RunSummary.xaml" LogicalName="OutpatientRhino.RunSummary.xaml" />
+    <EmbeddedResource Include="ChatOutput/Shared/AnalysisDisclosure.xaml" LogicalName="OutpatientRhino.AnalysisDisclosure.xaml" />
+    <EmbeddedResource Include="ChatOutput/Progress/RunSummary.xaml" LogicalName="OutpatientRhino.RunSummary.xaml" />
     <EmbeddedResource Include="Assets/TranscriptScroll.xaml" LogicalName="OutpatientRhino.TranscriptScroll.xaml" />
     <None Update="Assets/FluentIcons-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Update="OutpatientRhino.rui" CopyToOutputDirectory="PreserveNewest" />
-    <None Update="ChatProgress/index.html" CopyToOutputDirectory="PreserveNewest" />
-    <None Update="ChatProgress/avatar-*.png" CopyToOutputDirectory="PreserveNewest" />
-    <None Update="ChatProgress/thinking.html" CopyToOutputDirectory="PreserveNewest" />
-    <None Update="ChatProgress/reply.html" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="ChatProgress/dist/reply.js;ChatProgress/dist/reply.css" Link="ChatProgress/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="ChatProgress/dist/thinking.js" Link="ChatProgress/thinking.js" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="ChatProgress/dist/progress.js" Link="ChatProgress/progress.js" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="ChatOutput/Progress/index.html;ChatOutput/Progress/thinking.html;ChatOutput/Icons/avatar-*.png;ChatOutput/Reply/reply.html;ChatOutput/Decision/decision.html"
+          Link="ChatProgress/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="ChatOutput/dist/progress.js;ChatOutput/dist/thinking.js;ChatOutput/dist/reply.js;ChatOutput/dist/reply.css;ChatOutput/dist/decision.js;ChatOutput/dist/decision.css"
+          Link="ChatProgress/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Reference Include="Microsoft.Web.WebView2.Core" HintPath="$(RhinoSystemDir)/Microsoft.Web.WebView2.Core.dll" Private="false" />
     <Reference Include="Microsoft.Web.WebView2.Wpf" HintPath="$(RhinoSystemDir)/Microsoft.Web.WebView2.Wpf.dll" Private="false" />
     <FrameworkReference Include="Microsoft.WindowsDesktop.App" />
@@ -39,15 +36,15 @@
     <Reference Include="Eto" HintPath="$(RhinoSystemDir)/Eto.dll" Private="false" />
   </ItemGroup>
   <Target Name="RestoreChatPackages"
-          Inputs="ChatProgress/package.json;ChatProgress/package-lock.json"
-          Outputs="ChatProgress/node_modules/.outpatient-restored">
-    <Exec WorkingDirectory="ChatProgress" Command="npm ci --no-audit --no-fund" />
-    <Touch Files="ChatProgress/node_modules/.outpatient-restored" AlwaysCreate="true" />
+          Inputs="ChatOutput/package.json;ChatOutput/package-lock.json"
+          Outputs="ChatOutput/node_modules/.outpatient-restored">
+    <Exec WorkingDirectory="ChatOutput" Command="npm ci --no-audit --no-fund" />
+    <Touch Files="ChatOutput/node_modules/.outpatient-restored" AlwaysCreate="true" />
   </Target>
-  <Target Name="BundleChatProgress" BeforeTargets="PrepareForBuild" DependsOnTargets="RestoreChatPackages"
-          Inputs="@(ChatBundleSource);ChatProgress/package.json;ChatProgress/package-lock.json"
-          Outputs="ChatProgress/dist/progress.js;ChatProgress/dist/thinking.js;ChatProgress/dist/reply.js;ChatProgress/dist/reply.css">
-    <Exec WorkingDirectory="ChatProgress" Command="npm run build" />
+  <Target Name="BundleChatOutput" BeforeTargets="PrepareForBuild" DependsOnTargets="RestoreChatPackages"
+          Inputs="@(ChatBundleSource);ChatOutput/package.json;ChatOutput/package-lock.json"
+          Outputs="ChatOutput/dist/progress.js;ChatOutput/dist/thinking.js;ChatOutput/dist/reply.js;ChatOutput/dist/reply.css;ChatOutput/dist/decision.js;ChatOutput/dist/decision.css">
+    <Exec WorkingDirectory="ChatOutput" Command="npm run build" />
   </Target>
   <Target Name="CheckRhinoReferences" BeforeTargets="ResolveAssemblyReferences">
     <Error Condition="!Exists('$(RhinoCoreDir)/RhinoCommon.dll') Or !Exists('$(RhinoSystemDir)/Eto.dll')"

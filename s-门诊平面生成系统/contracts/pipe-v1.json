@@ -1,5 +1,94 @@
 [
   {
+    "name": "measure_resumed_floor_without_selecting_again",
+    "operation": "coordinate",
+    "request": {"message":"只核对这份草稿里的建筑外轮廓面积。","floor":{"site":{"footprint":{"ring_m":[[0,0],[20,0],[20,15],[0,15],[0,0]]}}}},
+    "scripted_model": {"decisions":[["measure","读取已保存的建筑轮廓。"],["final","实测面积 300 m²。"]]},
+    "exit": 0,
+    "events": [
+      {"kind":"stage","stage":"coordinator","event":"thinking"},
+      {"kind":"stage","stage":"coordinator","event":"speaking","action":"measure"},
+      {"kind":"text_delta","text":"读取已保存的建筑轮廓。"},
+      {"kind":"stage","stage":"coordinator","event":"call","action":"measure","delegated":false},
+      {"kind":"stage","stage":"coordinator","event":"returned","action":"measure","summary":"300 m² · 最长边 20 m","result":null},
+      {"kind":"stage","stage":"coordinator","event":"thinking"},
+      {"kind":"stage","stage":"coordinator","event":"speaking","action":"final"},
+      {"kind":"text_delta","text":"实测面积 300 m²。"},
+      {"kind":"result","status":"completed","action":"final","message":"实测面积 300 m²。"}
+    ]
+  },
+  {
+    "name": "independent_topology_dialogue",
+    "operation": "topology",
+    "request": {},
+    "exit": 0,
+    "events": [
+      {"kind":"stage","stage":"topology","status":"running","tools":["normalize_topology_input"]},
+      {"kind":"stage","stage":"topology","status":"awaiting_input","scenario":"H","candidate_count":0},
+      {"kind":"result","status":"awaiting_input","topology":{"design_version":"plan_topology.v1","scope":"concept","scenario":"H","nodes":[],"handoff":null}}
+    ]
+  },
+  {
+    "name": "confirmed_zone_topology",
+    "operation": "topology",
+    "request": {
+      "boundary":[[0,0],[18,0],[18,14],[12,14],[12,9],[0,9],[0,0]],
+      "entrance_edge":0,"program_confirmed":true,
+      "program":{
+        "rooms":[
+          {"id":"T01","name":"分诊室","type":"triage","min_area_m2":8,"max_area_m2":10},
+          {"id":"C01","name":"诊室","type":"consultation","min_area_m2":12,"max_area_m2":16}
+        ],
+        "optional_connections":[["C01","T01"]],"corridor_width_m":2,"door_width_m":0.9
+      }
+    },
+    "exit": 0,
+    "events": [
+      {"kind":"stage","stage":"topology","status":"running","tools":["access_gcn"]},
+      {"kind":"stage","stage":"topology","status":"running","tools":["validate_topology"]},
+      {"kind":"stage","stage":"topology","status":"completed","node_count":4,"edge_count":3},
+      {"kind":"result","status":"completed","topology":{"schema_version":"space_topology.v1","scope":"zone","revision":1}}
+    ]
+  },
+  {
+    "name": "coordinator_requests_architect_decision",
+    "operation": "coordinate",
+    "request": {"message": "帮我拟一份试排清单", "client_actions": true, "decision_cards": true},
+    "scripted_model": {
+      "decisions": [["request_decision {\"question\":\"先试排哪个门诊单元？\",\"reason\":\"需要确定清单的范围。\",\"blocked_action\":\"propose\",\"options\":[{\"label\":\"儿科\",\"effect\":\"拟定儿科清单。\"},{\"label\":\"综合门诊\",\"effect\":\"拟定综合门诊清单。\"}]}", "先确定试排范围。"]],
+      "draft": {}
+    },
+    "exit": 0,
+    "events": [
+      {"kind":"stage","event":"thinking"},
+      {"kind":"stage","event":"speaking","action":"request_decision"},
+      {"kind":"text_delta","text":"先确定试排范围。"},
+      {"kind":"result","status":"awaiting_decision","action":"request_decision","suggestions":[],
+       "decision":{"id":"00000000000000000000000000000001","request":"帮我拟一份试排清单",
+                   "question":"先试排哪个门诊单元？","reason":"需要确定清单的范围。","blocked_action":"propose",
+                   "options":[{"id":"1","label":"儿科","effect":"拟定儿科清单。"},{"id":"2","label":"综合门诊","effect":"拟定综合门诊清单。"}]}}
+    ]
+  },
+  {
+    "name": "coordinator_accepts_architect_decision",
+    "operation": "coordinate",
+    "request": {
+      "message":"儿科","client_actions":true,"decision_cards":true,
+      "pending_decision":{"id":"00000000000000000000000000000001","request":"帮我拟一份试排清单",
+                          "question":"先试排哪个门诊单元？","reason":"需要确定清单的范围。","blocked_action":"propose",
+                          "options":[{"id":"1","label":"儿科","effect":"拟定儿科清单。"},{"id":"2","label":"综合门诊","effect":"拟定综合门诊清单。"}]},
+      "decision_answer":{"id":"00000000000000000000000000000001","option_id":"1"}
+    },
+    "scripted_model": {"decisions":[["final","收到，先按儿科开展。"]],"draft":{}},
+    "exit": 0,
+    "events": [
+      {"kind":"stage","event":"thinking"},
+      {"kind":"stage","event":"speaking","action":"final"},
+      {"kind":"text_delta","text":"收到，先按儿科开展。"},
+      {"kind":"result","status":"completed","action":"final","decision_acknowledged":"00000000000000000000000000000001"}
+    ]
+  },
+  {
     "name": "empty_generation_clarifies_scope",
     "operation": "coordinate",
     "request": {"message": "请帮我生成门诊平面。", "client_actions": true},
@@ -333,7 +422,7 @@
         "stage": "coordinator",
         "event": "returned",
         "action": "propose",
-        "summary": "已返回需求分析结果",
+        "summary": "已拟定 1 项空间配置，待设计者核对",
         "result": {
           "status": "draft",
           "draft": {
@@ -396,6 +485,44 @@
             "max_area_m2": 30
           }
         ]
+      }
+    }
+  },
+  {
+    "name": "coordinate first-floor draft receipt",
+    "operation": "coordinate",
+    "request": {"message": "没有任务书，编首层需求", "boundary": [[0, 0], [20, 0], [20, 15], [0, 15], [0, 0]]},
+    "exit": 0,
+    "events": [
+      {"kind": "stage", "stage": "coordinator", "event": "thinking"},
+      {"kind": "stage", "stage": "coordinator", "event": "speaking", "action": "propose_floor"},
+      {"kind": "stage", "stage": "coordinator", "event": "call", "action": "propose_floor", "delegated": true,
+       "handoff": {"id": "propose_floor", "from": "mediplan", "to": "requirements"}},
+      {"kind": "stage", "stage": "task", "status": "running", "tools": ["propose_floor"]},
+      {"kind": "stage", "stage": "coordinator", "event": "returned", "action": "propose_floor",
+       "handoff": {"id": "propose_floor", "from": "requirements", "to": "mediplan"},
+       "result": {"status": "floor_update", "draft": {"schema_version": "floor_requirements.v1", "status": "draft",
+         "area_account": {"status": "balanced", "total_m2": 300, "scheduled_net_m2": 56, "shared_m2": 150}}}},
+      {"kind": "stage", "stage": "coordinator", "event": "thinking"},
+      {"kind": "stage", "stage": "coordinator", "event": "speaking", "action": "final"},
+      {"kind": "text_delta", "text": "请核对首层草稿。"},
+      {"kind": "result", "status": "completed", "action": "final", "suggestions": []}
+    ],
+    "scripted_model": {
+      "decisions": [["propose_floor", "委派编制首层需求。"], ["final", "请核对首层草稿。"]],
+      "floor_edits": {
+        "departments": [{"id": "G", "name": "普通门诊", "gross_m2": 150,
+                         "basis": {"kind": "assumption", "reason": "为候诊及诊室留出分区面积。"}}],
+        "spaces": [
+          {"id": "G01", "department": "G", "name": "候诊", "count": 1, "target_net_m2": 40,
+           "basis": {"kind": "assumption", "reason": "按初步就诊规模暂拟。"}},
+          {"id": "G02", "department": "G", "name": "诊室", "count": 1, "target_net_m2": 16,
+           "basis": {"kind": "assumption", "reason": "按初步就诊规模暂拟。"}}
+        ],
+        "routes": [{"name": "患者就诊", "instructions": "候诊后进入诊室。",
+                     "basis": {"kind": "assumption", "reason": "先核对常规患者流线。"},
+                     "paths": [{"name": "常规", "steps": [{"activity": "候诊", "space_ids": ["G01"]},
+                                                          {"activity": "就诊", "space_ids": ["G02"]}]}]}]
       }
     }
   }

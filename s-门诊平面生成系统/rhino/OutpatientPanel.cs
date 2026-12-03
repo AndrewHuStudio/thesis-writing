@@ -84,6 +84,7 @@ public sealed partial class OutpatientPanel : Panel
             StopPlayback();
             playbackTimer.Dispose();
             chat.DisposeRows();
+            decisionCardHost.Content?.Dispose();
             preview.Enabled = false;
             floorPreview.Enabled = false;
         }
@@ -130,6 +131,8 @@ public sealed partial class OutpatientPanel : Panel
 
     private void SetBoundary(BoundarySelection selected, bool showEditor, int? edge = null, bool retainProgram = false)
     {
+        if (session.Boundary == null || retainProgram) InvalidateDesign();
+        else ClearTopology();
         if (session.Boundary != selected && !retainProgram) session.ConversationHistory.Clear();
         var carryDraft = (session.Boundary is null || retainProgram) && session.Program is not null;
         session.Boundary = selected;
@@ -149,6 +152,7 @@ public sealed partial class OutpatientPanel : Panel
     private void LoadExample(bool legacyLShape)
     {
         session.Research = default;
+        session.CaseReport = default;
         session.SiteRedline = null;
         session.AwaitingResearchScope = false;
         if (HasFloor) ClearFloor();
@@ -213,13 +217,14 @@ public sealed partial class OutpatientPanel : Panel
         var edited = dialog.ShowModal(composer);
         if (edited is null)
             return;
+        InvalidateDesign();
         session.Program = edited;
         session.Confirmed = true;
         RetireDraft();
         ClearPlan();
         chat.Say("空间清单已确认。");
         ShowSuggestions(JsonSerializer.SerializeToElement(session.Boundary != null
-            ? new[] { "按已确认清单生成平面" } : new[] { "选择建筑红线" }));
+            ? new[] { "进入平面拓扑" } : new[] { "选择建筑红线" }));
         ShowStatus("清单已确认。");
         UpdateButtons();
     }
@@ -277,6 +282,7 @@ public sealed partial class OutpatientPanel : Panel
     private void UpdateButtons()
     {
         UpdateCaption();
+        UpdateDecisionCard();
         var idle = session.Running is null;
         if (floorCard != null) floorCard.Enabled = idle && session.FloorDocument == RhinoDoc.ActiveDoc?.RuntimeSerialNumber;
         attachBrief.Enabled = selectBoundary.Enabled = generatePlan.Enabled = idle;

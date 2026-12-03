@@ -1,0 +1,191 @@
+html, body { margin: 0; overflow: clip; background: white; }
+#root {
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding: 5px;
+  max-height: 350px;
+  overflow: hidden auto;
+}
+#root::-webkit-scrollbar { width: 6px; height: 0; }
+#root::-webkit-scrollbar-thumb { background: #bdbdbd; border-radius: 3px; }
+.ui-dcc__reason, .ui-dcc__feedback { padding: 0 6px 4px; overflow-wrap: anywhere; }
+.ui-dcc__feedback { font-size: 12px; }
+.ui-dcc button:disabled, .ui-dcc button[aria-disabled="true"] { cursor: default; }
+
+/* Colors, sizes and motion as variables – override them on .ui-dcc */
+.ui-dcc {
+  --ui-dcc-card: #ffffff;
+  --ui-dcc-ink: var(--aui-ink, rgba(0, 0, 0, 0.88));
+  --ui-dcc-text: var(--aui-muted, rgba(0, 0, 0, 0.61));
+  --ui-dcc-muted: var(--aui-muted, rgba(0, 0, 0, 0.45));
+  --ui-dcc-faint: var(--aui-placeholder, rgba(0, 0, 0, 0.27));
+  --ui-dcc-line: var(--aui-border, rgba(0, 0, 0, 0.06));
+  --ui-dcc-fill: var(--aui-subtle, rgba(0, 0, 0, 0.05));
+  --ui-dcc-well: var(--aui-subtle, rgba(0, 0, 0, 0.025));
+  --ui-dcc-pulse: rgba(0, 0, 0, 0.045);
+  --ui-dcc-wait-bg: #ff9c0029;
+  --ui-dcc-wait-fg: var(--aui-warning, #b25e00);
+  --ui-dcc-wire-ink: rgba(0, 0, 0, 0.42);
+  --ui-dcc-wire-mid: rgba(0, 0, 0, 0.16);
+  --ui-dcc-wire-soft: rgba(0, 0, 0, 0.07);
+  --ui-dcc-focus: var(--aui-focus, rgba(0, 96, 226, 0.7));
+  --ui-dcc-solid: var(--aui-primary, rgba(0, 0, 0, 0.88));
+  --ui-dcc-on-solid: var(--aui-on-primary, #fcfcfc);
+  --ui-dcc-placeholder: var(--aui-placeholder, rgba(0, 0, 0, 0.36));
+  /* Strokes are shadows: a 0.5px hairline plus a soft lift */
+  --ui-dcc-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --ui-dcc-float: 0 0 0 0.5px rgba(0, 0, 0, 0.07), 0 1px 2px rgba(0, 0, 0, 0.05), 0 10px 28px -12px rgba(0, 0, 0, 0.16);
+  --ui-dcc-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  container: ui-dcc / inline-size;
+  font-family: var(--aui-font, "Inter", "InterVariable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  color: var(--ui-dcc-text);
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+.ui-dcc *, .ui-dcc *::before, .ui-dcc *::after { box-sizing: border-box; }
+:where(.ui-dcc) button { margin: 0; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.ui-dcc button:focus-visible { outline: 2px solid var(--ui-dcc-focus); outline-offset: 2px; }
+.ui-dcc :is(p, dl, dd) { margin: 0; }
+.ui-dcc svg { display: block; flex: none; }
+.ui-dcc__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ui-dcc__num { font-variant-numeric: tabular-nums; }
+
+/* Folds away after the last answer: the row shrinks to nothing, the content fades */
+.ui-dcc__wrap { display: grid; grid-template-rows: 1fr; opacity: 1; transition: grid-template-rows 420ms var(--ui-dcc-ease), opacity 260ms ease; }
+.ui-dcc[data-mode="none"] .ui-dcc__wrap { grid-template-rows: 0fr; opacity: 0; }
+/* The host page leaves room for the focus rings and the card's shadow. */
+.ui-dcc__inner { min-width: 0; min-height: 0; overflow: hidden; }
+/* Open: the card's shadow may spill past the fold – it only clips while it grows open */
+.ui-dcc:not([data-mode="none"]) .ui-dcc__inner { overflow: visible; animation: ui-dcc-clip 420ms both; }
+@keyframes ui-dcc-clip { 0%, 99.9% { overflow: hidden; } 100% { overflow: visible; } }
+
+/* ----- One white card: the head on top ----- */
+.ui-dcc__box { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 6px; border-radius: calc(var(--aui-radius-lg, 10px) + 4px); background: var(--aui-surface, var(--ui-dcc-card)); box-shadow: var(--aui-shadow-card, var(--ui-dcc-float)); animation: ui-dcc-in 260ms ease both; transition: background-color 400ms ease; }
+.ui-dcc__box[data-pulse] { background: color-mix(in srgb, var(--ui-dcc-card), #808080 9%); }
+.ui-dcc__head { display: flex; align-items: center; gap: 8px; min-width: 0; height: 28px; padding: 0 2px 0 6px; }
+.ui-dcc__badge { flex: none; padding: 0 6px; border-radius: var(--aui-radius-sm, 5px); background: var(--ui-dcc-wait-bg); font-size: 11px; font-weight: 500; line-height: 18px; color: var(--ui-dcc-wait-fg); white-space: nowrap; }
+.ui-dcc__task { flex: 1; min-width: 0; overflow: hidden; font-size: 12px; color: var(--ui-dcc-muted); white-space: nowrap; text-overflow: ellipsis; }
+.ui-dcc__tools { display: flex; flex: none; align-items: center; gap: 4px; margin-left: auto; }
+.ui-dcc__count { text-align: center; }
+.ui-dcc__pager { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; color: var(--ui-dcc-muted); white-space: nowrap; }
+.ui-dcc__page { display: grid; place-items: center; width: 22px; height: 22px; border-radius: calc(var(--aui-radius-sm, 5px) + 1px); color: var(--ui-dcc-muted); transition: background-color 140ms ease, color 140ms ease; }
+.ui-dcc__page:hover { background: var(--ui-dcc-fill); color: var(--ui-dcc-ink); }
+.ui-dcc__link { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: calc(var(--aui-radius-sm, 5px) + 1px); font-size: 12px; font-weight: 500; color: var(--ui-dcc-text); white-space: nowrap; transition: background-color 140ms ease, color 140ms ease; }
+.ui-dcc__link:hover { background: var(--ui-dcc-fill); color: var(--ui-dcc-ink); }
+.ui-dcc__box--min { animation-duration: 200ms; }
+.ui-dcc__box--min .ui-dcc__head { height: 28px; }
+
+/* ----- Question, rows and your own answer ----- */
+.ui-dcc__body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ui-dcc__q { padding: 4px 6px 2px; font-size: 14px; font-weight: 500; line-height: 20px; color: var(--ui-dcc-ink); overflow-wrap: anywhere; }
+/* The labels share one column, as wide as the longest (up to 112px) – values wrap to two lines, then end in … */
+.ui-dcc__facts { display: grid; grid-template-columns: minmax(56px, max-content) minmax(0, 1fr); gap: 2px 12px; padding: 2px 6px 4px; }
+.ui-dcc__facts > div { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; font-size: 13px; line-height: 20px; }
+.ui-dcc__facts dt { max-width: 112px; overflow: hidden; color: var(--ui-dcc-muted); white-space: nowrap; text-overflow: ellipsis; }
+.ui-dcc__facts dd { display: -webkit-box; min-width: 0; overflow: hidden; color: var(--ui-dcc-ink); overflow-wrap: break-word; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+
+.ui-dcc__rows { display: grid; grid-template-columns: minmax(0, 1fr); }
+.ui-dcc__opt { display: flex; align-items: center; width: 100%; min-width: 0; min-height: 36px; padding: 4px 8px 4px 6px; border-radius: calc(var(--aui-radius-sm, 5px) + 3px); color: var(--ui-dcc-ink); transition: background-color 120ms ease; }
+.ui-dcc__opt:hover, .ui-dcc__rows:focus-within .ui-dcc__opt[aria-selected="true"] { background: var(--ui-dcc-fill); }
+.ui-dcc :is(.ui-dcc__opt, .ui-dcc__tile):focus-visible { outline-offset: -2px; }
+.ui-dcc__row { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; }
+.ui-dcc__key { display: grid; flex: none; place-items: center; width: 22px; height: 22px; border-radius: calc(var(--aui-radius-sm, 5px) + 1px); background: var(--ui-dcc-fill); font-size: 12px; font-weight: 500; line-height: 16px; color: var(--ui-dcc-muted); transition: background-color 120ms ease, box-shadow 120ms ease; }
+.ui-dcc__text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+/* A long title wraps to a second line, then ends in … – the summary stays on one */
+.ui-dcc__title { display: -webkit-box; overflow: hidden; font-size: 13px; font-weight: 500; line-height: 20px; overflow-wrap: break-word; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.ui-dcc__summary { font-size: 12px; line-height: 16px; color: var(--ui-dcc-muted); overflow-wrap: anywhere; }
+.ui-dcc__tag { flex: none; padding: 0 6px; border-radius: var(--aui-radius-sm, 5px); background: var(--ui-dcc-fill); font-size: 11px; font-weight: 500; line-height: 18px; color: var(--ui-dcc-muted); white-space: nowrap; transition: background-color 120ms ease, box-shadow 120ms ease; }
+/* On a gray row the number and the tag turn white, so they stay apart from it */
+.ui-dcc__opt:hover :is(.ui-dcc__key, .ui-dcc__tag), .ui-dcc__rows:focus-within .ui-dcc__opt[aria-selected="true"] :is(.ui-dcc__key, .ui-dcc__tag) { background: var(--ui-dcc-card); box-shadow: var(--ui-dcc-shadow); }
+
+/* ----- pick: preview tiles ----- */
+.ui-dcc__tiles { display: grid; grid-template-columns: repeat(var(--ui-dcc-cols, 3), minmax(0, 1fr)); gap: 4px; }
+.ui-dcc__tile { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 4px; border-radius: var(--aui-radius-lg, 10px); color: var(--ui-dcc-ink); transition: background-color 120ms ease; }
+.ui-dcc__tile:hover, .ui-dcc__tiles:focus-within .ui-dcc__tile[aria-selected="true"] { background: var(--ui-dcc-fill); }
+.ui-dcc__frame { position: relative; display: grid; place-items: center; aspect-ratio: 3 / 2; overflow: hidden; padding: 6px; border-radius: 7px; background: var(--ui-dcc-well); box-shadow: inset 0 0 0 1px var(--ui-dcc-line); }
+.ui-dcc__frame > * { width: 100%; height: 100%; }
+.ui-dcc__tile { position: relative; }
+.ui-dcc__tile .ui-dcc__tag--tile { position: absolute; top: 10px; right: 10px; background: var(--ui-dcc-card); box-shadow: var(--ui-dcc-shadow); }
+.ui-dcc__tile .ui-dcc__tag--row { display: none; }
+.ui-dcc__wire-page { fill: var(--ui-dcc-card); }
+.ui-dcc__wire [data-tone="ink"] { fill: var(--ui-dcc-wire-ink); }
+.ui-dcc__wire [data-tone="mid"] { fill: var(--ui-dcc-wire-mid); }
+.ui-dcc__wire [data-tone="soft"] { fill: var(--ui-dcc-wire-soft); }
+.ui-dcc__tile .ui-dcc__row { align-items: flex-start; gap: 8px; padding: 0 2px 2px; }
+.ui-dcc__tile .ui-dcc__key { width: 20px; height: 20px; font-size: 11px; }
+.ui-dcc__tile:hover .ui-dcc__key, .ui-dcc__tiles:focus-within .ui-dcc__tile[aria-selected="true"] .ui-dcc__key { background: var(--ui-dcc-card); box-shadow: var(--ui-dcc-shadow); }
+
+/* ----- Your own answer: the last row ----- */
+.ui-dcc__own { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 36px; padding: 4px 6px; border-radius: calc(var(--aui-radius-sm, 5px) + 3px); cursor: text; transition: background-color 120ms ease, box-shadow 120ms ease; }
+.ui-dcc__own:hover { background: var(--ui-dcc-well); }
+/* Typing: no ring – the caret shows where you are, the edge only firms up a little */
+.ui-dcc__own:focus-within { background: var(--ui-dcc-well); box-shadow: inset 0 0 0 1px var(--ui-dcc-line); }
+.ui-dcc__input { flex: 1; min-width: 0; height: 28px; margin: 0; padding: 0; border: 0; background: none; font: inherit; font-size: 13px; color: var(--ui-dcc-ink); outline: none; }
+.ui-dcc__input::placeholder { color: var(--ui-dcc-placeholder); }
+.ui-dcc__send { display: grid; flex: none; place-items: center; width: 24px; height: 24px; border-radius: 999px; background: var(--ui-dcc-solid); color: var(--ui-dcc-on-solid); opacity: 0; transform: scale(0.8); pointer-events: none; transition: opacity 140ms ease, transform 180ms var(--ui-dcc-ease); }
+.ui-dcc__send[data-shown] { opacity: 1; transform: none; pointer-events: auto; }
+.ui-dcc__send[data-shown]:active { transform: scale(0.92); }
+
+/* Phones: everything stays inside the card's edges */
+@container ui-dcc (max-width: 560px) {
+  .ui-dcc__facts > div { grid-template-columns: 56px minmax(0, 1fr); }
+  .ui-dcc__tiles[data-many] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ui-dcc__pager { gap: 0; }
+}
+/* Small phones: the tiles turn into rows – the number and title first, the preview small on the right */
+@container ui-dcc (max-width: 420px) {
+  .ui-dcc__tiles, .ui-dcc__tiles[data-many] { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .ui-dcc__tile { flex-direction: row; align-items: center; gap: 10px; min-height: 44px; padding: 4px 6px; border-radius: calc(var(--aui-radius-sm, 5px) + 3px); }
+  .ui-dcc__tile .ui-dcc__row { flex: 1; align-items: center; gap: 10px; padding: 0; }
+  .ui-dcc__tile .ui-dcc__key { width: 22px; height: 22px; font-size: 12px; }
+  .ui-dcc__frame { order: 1; flex: none; width: 54px; padding: 3px; border-radius: 6px; }
+  .ui-dcc__tile .ui-dcc__tag--tile { display: none; }
+  .ui-dcc__tile .ui-dcc__tag--row { display: block; }
+  .ui-dcc__tile:hover .ui-dcc__tag--row, .ui-dcc__tiles:focus-within .ui-dcc__tile[aria-selected="true"] .ui-dcc__tag--row { background: var(--ui-dcc-card); box-shadow: var(--ui-dcc-shadow); }
+}
+
+/* Touch: every row at least 44px, every button 32px to see and 40px to hit */
+@media (pointer: coarse) {
+  .ui-dcc__opt, .ui-dcc__own { min-height: 44px; }
+  .ui-dcc__page, .ui-dcc__send { position: relative; width: 32px; height: 32px; }
+  .ui-dcc__link { position: relative; height: 32px; }
+  .ui-dcc__page::after, .ui-dcc__send::after, .ui-dcc__link::after { content: ""; position: absolute; inset: -4px; }
+  .ui-dcc__head, .ui-dcc__box--min .ui-dcc__head { height: 40px; }
+}
+
+@keyframes ui-dcc-in { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-dcc *, .ui-dcc *::before, .ui-dcc *::after { animation: none !important; transition: none !important; }
+  .ui-dcc__wrap { transition: none; }
+}
+
+/* Dark mode: follows a .dark class or data-theme="dark" on any ancestor, e.g. <html> */
+:where(.dark, [data-theme="dark"]) .ui-dcc {
+  --ui-dcc-card: #1c1c1f;
+  --ui-dcc-ink: var(--aui-ink, rgba(255, 255, 255, 0.9));
+  --ui-dcc-text: var(--aui-muted, rgba(255, 255, 255, 0.62));
+  --ui-dcc-muted: var(--aui-muted, rgba(255, 255, 255, 0.45));
+  --ui-dcc-faint: var(--aui-placeholder, rgba(255, 255, 255, 0.28));
+  --ui-dcc-line: var(--aui-border, rgba(255, 255, 255, 0.08));
+  --ui-dcc-fill: var(--aui-subtle, rgba(255, 255, 255, 0.07));
+  --ui-dcc-well: var(--aui-subtle, rgba(255, 255, 255, 0.035));
+  --ui-dcc-wait-bg: #fb6a0025;
+  --ui-dcc-wait-fg: var(--aui-warning, #ffb35c);
+  --ui-dcc-wire-ink: rgba(255, 255, 255, 0.5);
+  --ui-dcc-wire-mid: rgba(255, 255, 255, 0.2);
+  --ui-dcc-wire-soft: rgba(255, 255, 255, 0.08);
+  --ui-dcc-focus: var(--aui-focus, rgba(77, 141, 255, 0.8));
+  --ui-dcc-solid: var(--aui-primary, rgba(255, 255, 255, 0.92));
+  --ui-dcc-on-solid: var(--aui-on-primary, #141416);
+  --ui-dcc-placeholder: var(--aui-placeholder, rgba(255, 255, 255, 0.32));
+  --ui-dcc-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --ui-dcc-float: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 12px 28px -10px rgba(0, 0, 0, 0.6);
+}

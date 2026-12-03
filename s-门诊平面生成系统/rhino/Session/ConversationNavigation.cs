@@ -62,6 +62,7 @@ public sealed partial class OutpatientPanel
         latestProgress = null;
         chat.ClearConversation();
         session = new DesignSession();
+        RenderDecisionCard();
         composer.Text = "";
         briefUpload.Clear();
         useAdvice.Checked = false;
@@ -137,6 +138,7 @@ public sealed partial class OutpatientPanel
                 ("user", string message) => ("你", message),
                 ("attachment", string[] parts) => ("你", string.Join(Environment.NewLine, parts.Where(s => s.Length > 0))),
                 ("reply" or "note", string message) => ("MediPlan", message),
+                ("reply", Dictionary<string, object?> answer) => ("MediPlan", answer.GetValueOrDefault("text") as string ?? ""),
                 ("suggestions", var data) => ("后续建议", MarkdownData(data)),
                 (_, var data) => ("工作记录", MarkdownData(data))
             };

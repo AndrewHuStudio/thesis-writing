@@ -16,8 +16,10 @@ for assembly_name in ("WindowsBase", "PresentationCore", "PresentationFramework"
 from Eto.Drawing import Point as EtoPoint, Size
 from Eto.Forms import Form
 from System.Windows.Controls.Primitives import DragDeltaEventArgs, Thumb
+from System.Windows.Input import Keyboard, ModifierKeys, Mouse, MouseWheelEventArgs
 
 flags = BindingFlags.Instance | BindingFlags.NonPublic
+no_modifiers = getattr(ModifierKeys, "None")
 
 
 def field(obj, name):
@@ -52,6 +54,30 @@ def run():
     invoke(reply, "Update", [brief, True])
     state = dict(stage="short", start=DateTime.UtcNow, height=0)
 
+    def record_offset(sender, args):
+        if args.VerticalChange != 0 and args.OriginalSource == sender:
+            state["offsets"].append(args.VerticalOffset)
+
+    def start_wheel(viewer, stage, distance):
+        viewer.ScrollToTop()
+        viewer.UpdateLayout()
+        state.update(stage=stage, wheel_start=DateTime.UtcNow, offsets=[], distance=distance)
+        viewer.ScrollChanged += record_offset
+
+    def check_wheel(viewer, single_move=False):
+        if (DateTime.UtcNow - state["wheel_start"]).TotalMilliseconds < 650:
+            return False
+        viewer.ScrollChanged -= record_offset
+        assert abs(viewer.VerticalOffset - state["distance"]) < 2, (
+            state["stage"], state["distance"], viewer.VerticalOffset, state["offsets"])
+        if single_move:
+            assert len(state["offsets"]) == 1, (
+                "A wheel batch must stop after one move", state["stage"], state["offsets"])
+        else:
+            assert all(previous < current for previous, current in zip(state["offsets"], state["offsets"][1:])), (
+                "Same-direction wheel input moved backwards", state["stage"], state["offsets"])
+        return True
+
     def tick(sender, args):
         try:
             if (DateTime.UtcNow - state["start"]).TotalSeconds > 50:
@@ -70,7 +96,7 @@ def run():
                 native = field(reply, "fallback")
                 assert native.IsVisible and native.ActualHeight > viewer.ViewportHeight
                 assert bar.IsVisible and viewer.ExtentHeight >= native.ActualHeight
-                result = "PASS: short, long Markdown, drag, resize, reach bottom, shrink and plain text"
+                result = "PASS: wheel parity, bursts, reversal, no wheel glide, drag, resize, bottom, shrink and plain text"
                 end(result)
                 return
             if state["stage"] == "short":
@@ -79,7 +105,7 @@ def run():
                 state["stage"] = "long"
                 return
             if state["stage"] == "long":
-                if web.ActualHeight <= viewer.ViewportHeight + 100:
+                if web.ActualHeight <= viewer.ViewportHeight + 384:
                     return
                 assert viewer.ExtentHeight >= web.ActualHeight and bar.IsVisible, (
                     "Long reply has no draggable scrollbar", web.ActualHeight, viewer.ExtentHeight, viewer.ViewportHeight)
@@ -92,6 +118,58 @@ def run():
                 track.Thumb.RaiseEvent(drag)
                 viewer.UpdateLayout()
                 assert viewer.VerticalOffset > 0, "Dragging the thumb must move the reply"
+                state.update(stage="native-wheel-start", wheel_retry=DateTime.UtcNow)
+                return
+            if state["stage"] == "native-wheel-start":
+                if Keyboard.Modifiers != no_modifiers or DateTime.UtcNow < state["wheel_retry"]:
+                    return
+                start_wheel(viewer, "native-wheel", 384)
+                for _ in range(8):
+                    wheel = MouseWheelEventArgs(Mouse.PrimaryDevice, 0, -120)
+                    wheel.RoutedEvent = Mouse.PreviewMouseWheelEvent
+                    viewer.RaiseEvent(wheel)
+                    if not wheel.Handled:
+                        assert Keyboard.Modifiers != no_modifiers, "Transcript wheel handler did not receive the input"
+                        viewer.ScrollChanged -= record_offset
+                        state.update(stage="native-wheel-start", wheel_retry=DateTime.UtcNow.AddMilliseconds(350))
+                        break
+                return
+            if state["stage"] == "native-wheel":
+                if not check_wheel(viewer, single_move=True):
+                    return
+                start_wheel(viewer, "reverse-wheel", 48)
+                invoke(chat, "ScrollBy", [96.0])
+                invoke(chat, "ScrollBy", [-48.0])
+                return
+            if state["stage"] == "reverse-wheel":
+                if not check_wheel(viewer, single_move=True):
+                    return
+                start_wheel(viewer, "web-wheel", 384)
+                state["script"] = web.ExecuteScriptAsync("""
+                    for (let i = 0; i < 8; i++)
+                        window.dispatchEvent(new WheelEvent('wheel', { deltaY: 48, cancelable: true }));
+                """)
+                return
+            if state["stage"] == "web-wheel":
+                if not state["script"].IsCompleted or not check_wheel(viewer):
+                    return
+                state["script"].GetAwaiter().GetResult()
+                start_wheel(viewer, "trusted-wheel", 48)
+                state["script"] = web.CoreWebView2.CallDevToolsProtocolMethodAsync(
+                    "Input.dispatchMouseEvent",
+                    '{"type":"mouseWheel","x":100,"y":100,"deltaX":0,"deltaY":120}')
+                return
+            if state["stage"] == "trusted-wheel":
+                if not state["script"].IsCompleted or not check_wheel(viewer, single_move=True):
+                    return
+                state["script"].GetAwaiter().GetResult()
+                start_wheel(viewer, "wheel-bottom", viewer.ScrollableHeight)
+                invoke(chat, "ScrollBy", [viewer.ScrollableHeight + 48.0])
+                return
+            if state["stage"] == "wheel-bottom":
+                if not check_wheel(viewer, single_move=True):
+                    return
+                assert prop(chat, "FollowsLatest"), "Reaching the bottom must resume following replies"
                 state["height"] = web.ActualHeight
                 form.ClientSize = Size(330, 740)
                 state["stage"] = "resize"

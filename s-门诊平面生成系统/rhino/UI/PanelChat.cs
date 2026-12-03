@@ -55,6 +55,7 @@ public sealed partial class OutpatientPanel
         var input = new Panel { Content = composerFrame };
         var suggestions = WelcomeEntrance.SuggestionRow(generatePlan, attachBrief, selectBoundary);
         body.Items.Add(suggestions);
+        body.Items.Add(decisionCardHost);
         body.Items.Add(input);
         var glow = new WelcomeGlow(background, (System.Windows.UIElement)composerFrame.ControlObject,
             (System.Windows.UIElement)generatePlan.ControlObject, (System.Windows.UIElement)attachBrief.ControlObject,

@@ -10,6 +10,7 @@ namespace OutpatientRhino;
 // Native controls keep focus, keyboard activation and text scaling inside the Rhino panel.
 internal sealed partial class FloorReviewView : Border
 {
+    private static readonly ControlTemplate DisclosureToggle = ChatChrome.LoadTemplate("AnalysisDisclosure");
     private readonly StackPanel body = new();
     private readonly Func<Func<Task>, Task> invoke;
     private Brush Paint(string key) => (Brush)Resources[key];
@@ -19,7 +20,7 @@ internal sealed partial class FloorReviewView : Border
         this.invoke = invoke;
         using var resource = typeof(FloorReviewView).Assembly.GetManifestResourceStream("OutpatientRhino.FloorReview.xaml")!;
         Resources = (ResourceDictionary)System.Windows.Markup.XamlReader.Load(resource);
-        Resources["DisclosureToggle"] = AnalysisDisclosure.Template;
+        Resources["DisclosureToggle"] = DisclosureToggle;
         Background = Brushes.White;
         BorderBrush = Paint("Line");
         BorderThickness = new Thickness(1);

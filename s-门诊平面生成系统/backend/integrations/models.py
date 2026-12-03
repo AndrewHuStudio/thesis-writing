@@ -13,17 +13,49 @@ def feature_rows(rooms, feature_order):
              for column in feature_order] for room in rooms]
 
 
-def infer(boundary, program, vocabulary):
+def model_directory():
+    path = str(ROOT / "m-GCN模型")
+    if path not in sys.path:
+        sys.path.insert(0, path)
+
+
+def model_source(name, path):
+    return {name: {"checkpoint": path.relative_to(ROOT).as_posix(),
+                   "sha256": sha256(path.read_bytes()).hexdigest()}}
+
+
+def infer_access(rooms, vocabulary):
+    import torch
+
+    model_directory()
+    from relation_prediction.model import load_checkpoint
+
+    if not RELATION_WEIGHTS.is_file():
+        raise DesignError("The repository's trained relation checkpoint is missing")
+    if len(rooms) < 2:
+        return []
+    torch.set_num_threads(2)
+    order = vocabulary["node_feature_order"]
+    rows = feature_rows(rooms, order)
+    ids = [room["id"] for room in rooms]
+    pairs = list(combinations(range(len(ids)), 2))
+    with torch.inference_mode():
+        model, checkpoint = load_checkpoint(RELATION_WEIGHTS)
+        if checkpoint["configuration"]["feature_order"] != order:
+            raise DesignError("Relation model feature order differs from the repository vocabulary")
+        scores = model.score_pairs(torch.tensor(rows, dtype=torch.float32), torch.tensor(pairs)).sigmoid()
+    return [{"pair": list(pair_key(ids[left], ids[right])), "score": score}
+            for (left, right), score in zip(pairs, scores.tolist(), strict=True)]
+
+
+def infer(boundary, program, vocabulary, *, access_scores=None):
     import torch
     from shapely.geometry import Polygon
 
-    model_directory = str(ROOT / "m-GCN模型")
-    if model_directory not in sys.path:
-        sys.path.insert(0, model_directory)
-    from relation_prediction.model import load_checkpoint
+    model_directory()
     from boundary_layout.predict import predict
 
-    if any(not path.is_file() for path in (RELATION_WEIGHTS, LAYOUT_WEIGHTS)):
+    if not LAYOUT_WEIGHTS.is_file() or (access_scores is None and not RELATION_WEIGHTS.is_file()):
         raise DesignError("The repository's trained relation or layout checkpoint is missing")
     torch.set_num_threads(2)
     rooms = program["rooms"]
@@ -35,18 +67,14 @@ def infer(boundary, program, vocabulary):
     ring = [[(point[0] - xmin) / span, (point[1] - ymin) / span] for point in boundary["local_ring"]]
     graph_source = {"node_ids": ids, "feature_order": order,
                     "inputs": {"node_features": rows, "boundary": [{"outer": ring}]}}
-    pairs = list(combinations(range(len(ids)), 2))
+    trained_access = access_scores is None
+    if trained_access:
+        access_scores = infer_access(rooms, vocabulary)
     with torch.inference_mode():
-        model, checkpoint = load_checkpoint(RELATION_WEIGHTS)
-        if checkpoint["configuration"]["feature_order"] != order:
-            raise DesignError("Relation model feature order differs from the repository vocabulary")
-        scores = model.score_pairs(torch.tensor(rows, dtype=torch.float32), torch.tensor(pairs)).sigmoid()
         layout = predict(LAYOUT_WEIGHTS, graph_source, device="cpu")
     boxes = {room_id: [box[0] * span + xmin, box[1] * span + ymin, box[2] * span, box[3] * span]
              for room_id, box in zip(ids, layout["predicted_boxes"], strict=True)}
-    return {"access_scores": [{"pair": list(pair_key(ids[left], ids[right])), "score": score}
-                              for (left, right), score in zip(pairs, scores.tolist(), strict=True)],
+    return {"access_scores": access_scores,
             "layout_boxes_local_m": boxes, "candidate_selection": layout["candidate_selection"],
-            "models": {name: {"checkpoint": path.relative_to(ROOT).as_posix(),
-                              "sha256": sha256(path.read_bytes()).hexdigest()}
-                       for name, path in (("access_gcn", RELATION_WEIGHTS), ("boundary_layout_gcn", LAYOUT_WEIGHTS))}}
+            "models": (model_source("access_gcn", RELATION_WEIGHTS) if trained_access else {})
+                      | model_source("boundary_layout_gcn", LAYOUT_WEIGHTS)}

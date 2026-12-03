@@ -38,14 +38,14 @@ def new_draft(path, report=None, *, sources=None):
     return draft
 
 
-def process(request, *, case_progress=None):
+def process(request, *, case_progress=None, case_preview=None, case_queries=()):
     try:
-        return dispatch(request, case_progress)
+        return dispatch(request, case_progress, case_preview, case_queries)
     except (KeyError, IndexError, TypeError, AttributeError) as exc:
         raise DesignError("首层需求数据缺少字段或字段类型错误，请打开完整草稿或重新读取任务书。") from exc
 
 
-def dispatch(request, case_progress=None):
+def dispatch(request, case_progress=None, case_preview=None, case_queries=()):
     action = request.get("action", "analyze")
     if action == "receive" and "packet" in request:
         return dict(status="received", handoff=accept_topology_input(request["packet"]))
@@ -81,7 +81,8 @@ def dispatch(request, case_progress=None):
         elif action == "revise_space":
             revise_space(draft, request)
         elif action == "recommend_cases":
-            draft["cases"] = recommend_cases(draft["project"], request.get("urls", []), progress=case_progress)
+            draft["cases"] = recommend_cases(draft["project"], request.get("urls", []), queries=case_queries,
+                                             progress=case_progress, on_case=case_preview)
         elif action == "select_cases":
             review_cases(draft, request)
         elif action == "retrieve_standards":

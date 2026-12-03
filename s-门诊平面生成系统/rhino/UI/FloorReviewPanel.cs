@@ -68,9 +68,10 @@ public sealed partial class OutpatientPanel
             var ready = session.FloorDraft.String("status") == "ready_for_topology";
             var canRelease = issues.Length == 0 && session.FloorDraft.Value("area_account").String("status") == "balanced";
             var current = view.Current(ready ? "首层需求已确认" : canRelease ? "确认首层需求配置" : "复核待处理事项",
-                ready ? "导出后，空间拓扑设计可沿用这份清单、场地与流线要求。" : canRelease ? "核对清单和流线后，即可交接给空间拓扑设计。" : "请查看下方核对事项，修正后再交接。");
+                ready ? "拓扑设计将沿用这份清单、场地与流线要求。" : canRelease ? "核对清单和流线后，即可交接给空间拓扑设计。" : "请查看下方核对事项，修正后再交接。");
             var row = FloorReviewView.Actions(current);
-            if (canRelease) view.Action(row, ready ? "导出需求交接文件" : "确认配置并交接", () => FloorAction("release"), true);
+            if (canRelease) view.Action(row, ready ? "查看或开始平面拓扑" : "确认配置并交接", () => FloorAction("release"), true);
+            if (ready) view.Action(row, "导出需求交接文件", () => FloorAction("export"));
             InspectButton(row);
         }
 
@@ -81,9 +82,9 @@ public sealed partial class OutpatientPanel
         }
         var evidence = view.Disclosure("查看数据依据");
         var sample = session.FloorDraft.Items("spaces").FirstOrDefault();
-        view.EvidenceHeading(evidence, "任务书原表");
+        view.EvidenceHeading(evidence, "清单来源");
         if (sample.ValueKind == JsonValueKind.Object)
-            evidence.Children.Add(view.Text($"清单首项「{sample.String("name")}」　{sample.String("source")}"));
+            evidence.Children.Add(view.Text($"清单首项「{sample.String("name")}」　{sample.Value("composition_basis").String("label") ?? sample.String("source")}"));
         evidence.Children.Add(view.Text($"空间关系 {session.FloorDraft.Items("relations").Count()} 条　·　流线任务 {session.FloorDraft.Items("route_tasks").Count()} 项"));
         view.EvidenceHeading(evidence, "入口定位");
         var locations = view.EntryTable(evidence);

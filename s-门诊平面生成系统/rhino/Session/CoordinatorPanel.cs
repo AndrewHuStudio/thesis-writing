@@ -8,29 +8,37 @@ namespace OutpatientRhino;
 public sealed partial class OutpatientPanel
 {
     private async Task<bool> CoordinateAsync(string? text, object? upload = null, string? uploadName = null,
-        bool selectionOnly = false)
+        bool selectionOnly = false, object? decisionAnswer = null, object? designResult = null, CoordinatorTurn? continuing = null)
     {
         if (session.Running != null) return false;
+        UpdateDecisionCard();
         using var cancellation = new CancellationTokenSource();
         session.Running = cancellation;
         var revision = suggestionRevision;
-        var turn = new CoordinatorTurn();
-        chat.Add(turn);
+        var turn = continuing ?? new CoordinatorTurn { FollowCaseCards = chat.Follow };
+        if (continuing == null) chat.Add(turn);
         var document = RhinoDoc.ActiveDoc;
         var selected = session.Boundary?.Document == document?.RuntimeSerialNumber ? session.Boundary : null;
         var answer = new StringBuilder();
         MarkdownReply? reply = null;
         var acceptedUpload = false;
         string? localAction = null;
+        JsonElement? topologyTask = null;
+        var followDesign = false;
+        var acceptedDecision = false;
+        var originalRequest = decisionAnswer != null ? session.PendingDecision.String("request") : null;
         var partialResearch = new System.Text.Json.Nodes.JsonObject { ["partial"] = true };
+        JsonElement casesInReply = default;
         UpdateButtons();
         ShowStatus("");
         try
         {
+            if (session.Boundary != null && selected == null)
+                throw new InvalidOperationException("请回到当前边界所属的 Rhino 文档。");
             selected?.VerifyDocument(document);
             if (HasFloor) FloorDocument();
             var site = SelectedSiteRedline(document);
-            var footprint = upload == null ? null : WorldFootprint(selected, document);
+            var footprint = WorldFootprint(selected, document);
             if (upload != null && selected == null && HasFloor)
             {
                 var siteState = session.FloorDraft.Value("site");
@@ -42,7 +50,7 @@ public sealed partial class OutpatientPanel
             }
             if (upload != null && selected != null && selected.Source != Guid.Empty && footprint == null)
                 chat.Explain("当前建筑轮廓不在项目 XY 平面；首层任务书将使用自身坐标，请核对。");
-            var source = session.CoordinatorRequest(text, upload, selectionOnly, selected, site, footprint);
+            var source = session.CoordinatorRequest(text, upload, selectionOnly, selected, site, footprint, decisionAnswer, designResult);
             var result = await backend.InvokeAsync("coordinate", source, true, item =>
             {
                 if (cancellation.IsCancellationRequested || IsDisposed) return;
@@ -55,7 +63,11 @@ public sealed partial class OutpatientPanel
                         answer.Append(chunk);
                         (reply ??= chat.AddMarkdownReply()).Update(answer.ToString(), false);
                     }
-                    else turn.Append(chunk);
+                    else
+                    {
+                        turn.Append(chunk);
+                        chat.Follow();
+                    }
                     return;
                 }
                 var action = item.String("action");
@@ -65,14 +77,32 @@ public sealed partial class OutpatientPanel
                         if (item.Value(key) is { ValueKind: JsonValueKind.Object } receipt)
                         {
                             partialResearch[key] = System.Text.Json.Nodes.JsonNode.Parse(receipt.GetRawText());
+                            if (item.Value("research_context") is { ValueKind: JsonValueKind.Object } context)
+                                partialResearch["context"] = System.Text.Json.Nodes.JsonNode.Parse(context.GetRawText());
                             session.Research = JsonSerializer.SerializeToElement(partialResearch);
+                            if (key == "cases") casesInReply = receipt.Value("options").Clone();
                         }
                 }
                 if (item.String("event") == "returned")
                 {
                     var payload = item.Value("result");
+                    var caseReport = action switch
+                    {
+                        "design_research" => payload.Value("research").Value("cases"),
+                        "recommend_cases" when payload.Value("draft").ValueKind == JsonValueKind.Object => payload.Value("draft").Value("cases"),
+                        "recommend_cases" => payload.Value("cases"),
+                        _ => default
+                    };
+                    if (caseReport.Value("options") is { ValueKind: JsonValueKind.Array } cases)
+                    {
+                        casesInReply = cases.Clone();
+                        if (action == "recommend_cases" && cases.GetArrayLength() > 0)
+                            session.CaseReport = caseReport.Clone();
+                    }
                     if (turn.Child is { } agent)
                         acceptedUpload |= ApplyRequirementsReceipt(action, payload, uploadName, document, agent);
+                    if (item.String("decision_acknowledged") != null)
+                        acceptedDecision |= ApplyDecisionResult(item);
                     turn.EndCall("已完成", item.String("summary"), payload, item.Value("handoff"));
                 }
                 else if (item.String("event") == "failed")
@@ -82,27 +112,43 @@ public sealed partial class OutpatientPanel
             }, cancellation.Token);
             cancellation.Token.ThrowIfCancellationRequested();
             VerifyRequestDocument(document?.RuntimeSerialNumber);
+            if (HasFloor && session.FloorSavePath is { } currentPath) FloorDraftFile.Verify(currentPath, session.FloorDraft);
             var final = result.String("message") ?? throw new InvalidOperationException("主助手未返回答复。");
-            (reply ??= chat.AddMarkdownReply()).Update(final, true);
-            // A delivered question ends this run. Any pending design decision belongs to the reply or its review card.
-            turn.Finish(result.String("status") switch { "partial" => "部分完成", "failed" => "未完成", _ => "已完成" }, chat.FollowsLatest);
-            chat.Follow();
-            session.RecordExchange(text, final, selectionOnly);
+            reply ??= chat.AddMarkdownReply();
+            reply.SetCases(casesInReply);
+            reply.Update(final, true);
             if (!selectionOnly) session.AwaitingResearchScope = result.Value("awaiting_research_scope").ValueKind == JsonValueKind.True;
+            acceptedDecision |= ApplyDecisionResult(result);
             QueueSuggestions(reply, result.Value("suggestions"), revision);
             localAction = result.String("action");
-            return upload == null || acceptedUpload;
+            if (result.Value("topology_task") is { ValueKind: JsonValueKind.Object } task)
+                topologyTask = task.Clone();
+            var status = result.String("status");
+            followDesign = status is not ("partial" or "failed") &&
+                localAction is "generate_plan" or "start_topology" or "revise_topology" or "confirm_topology";
+            if (!followDesign)
+            {
+                session.RecordExchange(text, final, selectionOnly);
+                turn.Finish(status switch
+                {
+                    "partial" => "部分完成", "failed" => "未完成",
+                    "awaiting_decision" => "等待建筑师决定", "waiting" when localAction == "ask" => "等待答复", _ => "已完成"
+                });
+            }
+            chat.Follow();
+            return decisionAnswer != null ? acceptedDecision : upload == null || acceptedUpload;
         }
         catch (OperationCanceledException)
         {
-            if (!IsDisposed) { turn.EndCall("已取消", "用户已停止本轮"); turn.Finish("已取消", chat.FollowsLatest); }
+            if (!IsDisposed) { turn.EndCall("已取消", "用户已停止本轮"); turn.Finish("已取消"); }
         }
         catch (Exception error)
         {
             if (!IsDisposed)
             {
                 turn.EndCall("运行失败", error.Message);
-                turn.Finish(turn.LastReceipt == null ? "未完成" : "部分完成", chat.FollowsLatest);
+                reply?.SetCases(casesInReply);
+                turn.Finish(turn.LastReceipt == null ? "未完成" : "部分完成");
                 chat.Explain(turn.LastReceipt is { } receipt ? $"{receipt}。后续答复中断。{error.Message}"
                     : $"本轮未完成。{error.Message}");
             }
@@ -116,11 +162,44 @@ public sealed partial class OutpatientPanel
                 UpdateButtons();
                 if (localAction == "pick_boundary") Safely(RequestBoundary);
                 if (localAction == "attach_brief") Safely(ChooseBriefFile);
-                if (localAction == "generate_plan" && !HasFloor && session.Confirmed && session.Boundary == selected)
-                    await GeneratePlansAsync(false);
                 if (localAction == "pick_site_redline") await SafelyAsync(PickSiteRedline);
-                if (localAction == "confirm_topology" && HasFloor)
-                    await SafelyAsync(() => FloorAction("release"));
+                if (followDesign)
+                {
+                    var prior = session.Topology.String("checksum");
+                    var outcome = "未完成";
+                    JsonElement? failedAttempts = null;
+                    try
+                    {
+                        VerifyRequestDocument(document?.RuntimeSerialNumber);
+                        if (localAction == "generate_plan" && HasTopology && !HasFloor)
+                            outcome = await GenerateReviewedPlan(attempts => failedAttempts = attempts);
+                        else if (localAction == "confirm_topology" && HasFloor)
+                        {
+                            await ApplyFloorAction("release", null, topologyTask);
+                            if (session.TopologyInput.String("schema_version") == "floor_topology_input.v1" && HasTopology
+                                && (string.IsNullOrEmpty(topologyTask?.String("focus")) || session.Topology.String("checksum") != prior))
+                                outcome = TopologyOutcome();
+                        }
+                        else
+                        {
+                            if (localAction == "revise_topology" && text != null)
+                                await ReviseTopology(topologyTask?.String("focus") is { Length: > 0 } scope ? scope :
+                                    originalRequest == null ? text : $"{originalRequest}\n建筑师选择：{text}", topologyTask);
+                            else if (localAction == "start_topology" && HasFloor && !HasTopology) await StartDraftTopology(task: topologyTask);
+                            else if (!HasFloor && !HasTopology) await StartZoneTopology(intent: originalRequest ?? text, task: topologyTask);
+                            if (HasTopology && session.Topology.String("checksum") != prior) outcome = TopologyOutcome();
+                        }
+                    }
+                    catch (Exception error) { ShowStatus(error.Message); }
+                    if (!IsDisposed && outcome != "已取消" && document?.RuntimeSerialNumber == RhinoDoc.ActiveDoc?.RuntimeSerialNumber)
+                    {
+                        var goal = originalRequest ?? text;
+                        var receipt = new { action = localAction, status = outcome, detail = status.Text, attempts = failedAttempts,
+                            architect_choice = originalRequest == null ? null : text };
+                        await CoordinateAsync(goal, designResult: receipt, continuing: turn);
+                    }
+                    else if (!IsDisposed) turn.Finish(outcome);
+                }
             }
         }
         return acceptedUpload;

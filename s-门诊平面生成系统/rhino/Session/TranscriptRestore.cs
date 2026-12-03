@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 
 namespace OutpatientRhino;
 
@@ -7,6 +8,7 @@ public sealed partial class OutpatientPanel
     private object? RestoreTranscript(Dictionary<string, object?>[] rows)
     {
         object? generation = null;
+        JsonElement priorCaseOptions = default;
         foreach (var row in rows)
         {
             var value = row["value"];
@@ -17,6 +19,7 @@ public sealed partial class OutpatientPanel
                     var turn = new CoordinatorTurn();
                     chat.Add(turn);
                     briefAnalysis = turn.Restore(turnData, null) ?? briefAnalysis;
+                    priorCaseOptions = ReadSavedCaseOptions(turnData);
                     break;
                 case ("requirements", Dictionary<string, object?> card):
                     var owner = NewAnalysis();
@@ -30,13 +33,41 @@ public sealed partial class OutpatientPanel
                 case ("generation", Dictionary<string, object?> progress):
                     BeginProgress("执行记录").RestoreGeneration(progress, progress["title"] as string ?? "执行记录");
                     break;
-                case ("reply", string answer): conversationArea.Enter(); chat.RestoreMessage(answer, false); break;
-                case ("user", string text): chat.RestoreMessage(text, true); break;
-                case ("attachment", string[] parts): chat.SayAttachment(parts[0], parts[1], false); break;
+                case ("reply", string or Dictionary<string, object?>):
+                    conversationArea.Enter();
+                    var answer = value as Dictionary<string, object?>;
+                    var reply = chat.AddMarkdownReply();
+                    reply.SetCases(answer?.GetValueOrDefault("cases") is JsonElement cases ? cases : priorCaseOptions);
+                    reply.Restore(value as string ?? answer?.GetValueOrDefault("text") as string ?? "");
+                    priorCaseOptions = default;
+                    break;
+                case ("user", string text):
+                    priorCaseOptions = default;
+                    chat.RestoreMessage(text, true);
+                    break;
+                case ("attachment", string[] parts):
+                    priorCaseOptions = default;
+                    chat.SayAttachment(parts[0], parts[1], false);
+                    break;
                 case ("note", string note): chat.Explain(note); break;
                 case ("suggestions", JsonElement suggestions): ShowSuggestions(suggestions); break;
             }
         }
         return generation;
+    }
+
+    // Some snapshots stored the completed report in the turn and saved the reply as plain text.
+    private static JsonElement ReadSavedCaseOptions(Dictionary<string, object?> turn)
+    {
+        JsonArray? latest = null;
+        foreach (var child in (turn.GetValueOrDefault("children") as IEnumerable<Dictionary<string, object?>> ?? []))
+        {
+            foreach (var record in (child.GetValueOrDefault("records") as IEnumerable<JsonObject> ?? []))
+            foreach (var call in (record["calls"] as JsonArray ?? []).OfType<JsonObject>())
+                if (call["tool"]?.ToString() == "recommend_cases" && call["report"] is JsonObject report &&
+                    report["options"] is JsonArray options)
+                    latest = options;
+        }
+        return latest == null ? default : JsonSerializer.SerializeToElement(latest);
     }
 }

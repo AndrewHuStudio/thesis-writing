@@ -18,16 +18,18 @@ public sealed partial class OutpatientPanel
         Environment.SpecialFolder.LocalApplicationData), "OutpatientRhino", "drafts");
 
     private bool HasFloor => session.FloorDraft.ValueKind == JsonValueKind.Object;
-    private RhinoDoc FloorDocument()
+    private RhinoDoc FloorDocument(bool verifyFile = true)
     {
         var doc = RhinoDoc.ActiveDoc;
         if (doc == null || doc.RuntimeSerialNumber != session.FloorDocument)
             throw new InvalidOperationException("请回到这份首层需求关联的 Rhino 文档，或在当前文档打开草稿。");
+        if (verifyFile && HasFloor && session.FloorSavePath is { } path) FloorDraftFile.Verify(path, session.FloorDraft);
         return doc;
     }
 
     private void ClearFloor()
     {
+        ClearTopology();
         briefAnalysis?.SetFloorResult(null);
         briefAnalysis = null;
         floorCard = null;
@@ -37,40 +39,43 @@ public sealed partial class OutpatientPanel
         RhinoDoc.ActiveDoc?.Views.Redraw();
     }
 
-    private void BeginFloor(JsonElement draft, RhinoDoc doc, RequirementAnalysisCard owner)
+    private void BeginFloor(JsonElement draft, RhinoDoc doc, RequirementAnalysisCard owner, bool preserveMaterials = false,
+        string? savedPath = null)
     {
+        var target = savedPath ?? Path.Combine(DraftDirectory, $"首层需求-{DateTime.Now:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}.json");
+        if (savedPath == null)
+        {
+            Directory.CreateDirectory(DraftDirectory);
+            FloorDraftFile.Save(target, draft, default, FloorJson);
+        }
         ClearFloor();
-        SetBrief("", draft.Value("source").String("name") ?? "首层任务书");
+        if (!preserveMaterials) SetBrief("", draft.Value("source").String("name") ?? "首层任务书");
         RetireDraft();
         ClearPlan();
         session.Program = null;
+        session.Confirmed = false;
         session.Boundary = preview.Boundary = null;
         session.EntranceEdge = null;
         preview.Enabled = false;
         RemoveBoundaryCard();
         session.FloorDocument = doc.RuntimeSerialNumber;
         briefAnalysis = owner;
-        session.FloorSavePath = Path.Combine(DraftDirectory, $"首层需求-{DateTime.Now:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}.json");
-        AcceptFloor(draft, zoom: true);
+        session.FloorSavePath = target;
+        PresentFloor(doc, draft, zoom: true);
     }
 
-    private void AcceptFloor(JsonElement draft, bool zoom = false)
+    private void AcceptFloor(JsonElement draft)
     {
         var doc = FloorDocument();
         Directory.CreateDirectory(DraftDirectory);
         if (session.FloorSavePath == null) throw new InvalidOperationException("缺少本地草稿路径。");
-        var tmp = session.FloorSavePath + "." + Guid.NewGuid().ToString("N") + ".tmp";
-        try
-        {
-            File.WriteAllText(tmp, JsonSerializer.Serialize(draft, FloorJson), new UTF8Encoding(false));
-            File.Move(tmp, session.FloorSavePath, true);
-        }
-        finally { if (File.Exists(tmp)) File.Delete(tmp); }
-        PresentFloor(doc, draft, zoom);
+        FloorDraftFile.Save(session.FloorSavePath, draft, session.FloorDraft, FloorJson);
+        PresentFloor(doc, draft, zoom: false);
     }
 
     private void PresentFloor(RhinoDoc doc, JsonElement draft, bool zoom)
     {
+        if (HasFloor && !JsonElement.DeepEquals(session.FloorDraft, draft)) InvalidateDesign();
         session.FloorDraft = draft.Clone();
         floorPreview.Set(doc, draft.Value("site"));
         if (zoom && floorPreview.Frame is { } f)
@@ -114,20 +119,45 @@ public sealed partial class OutpatientPanel
         {
             if (doc.RuntimeSerialNumber != RhinoDoc.ActiveDoc?.RuntimeSerialNumber)
                 throw new InvalidOperationException("已切换文档，请重新打开草稿。");
-            BeginFloor(result.GetProperty("draft"), doc, owner);
+            var managed = string.Equals(Path.GetDirectoryName(Path.GetFullPath(path)), DraftDirectory,
+                                        StringComparison.OrdinalIgnoreCase);
+            var current = result.GetProperty("draft");
+            if (managed) FloorDraftFile.Save(path, current, draft, FloorJson);
+            BeginFloor(current, doc, owner, savedPath: managed ? path : null);
         }, analysis: owner, analysisStep: "resume");
     }
 
-    private Task FloorAction(string action, object? edits = null)
+    private Task FloorAction(string action, object? edits = null) => ApplyFloorAction(action, edits, null);
+
+    private async Task ApplyFloorAction(string action, object? edits, JsonElement? topologyTask)
     {
-        if (session.Running != null) return Task.CompletedTask;
+        if (session.Running != null || (action == "release" && DecisionBlocks("confirm_topology")))
+            return;
         var doc = FloorDocument();
+        var hasPacket = session.TopologyInput.String("schema_version") == "floor_topology_input.v1";
+        if (action == "export" && hasPacket)
+        {
+            SavePacket(session.TopologyInput);
+            return;
+        }
+        if (action == "release" && HasTopology && hasPacket)
+        {
+            if (topologyTask?.String("focus") is { Length: > 0 } focus)
+            {
+                await ReviseTopology(focus, topologyTask);
+                return;
+            }
+            OpenTopology();
+            return;
+        }
+        if (action == "export") action = "receive";
         var request = new Dictionary<string, object?> { ["action"] = action, ["draft"] = session.FloorDraft };
         if (edits != null)
             foreach (var field in JsonSerializer.SerializeToElement(edits).EnumerateObject())
                 request[field.Name] = field.Value.Clone();
         var owner = briefAnalysis is { SeparateResult: false } ? briefAnalysis : NewAnalysis();
-        return ExecuteAsync("requirements", request, false, result =>
+        JsonElement handoff = default;
+        await ExecuteAsync("requirements", request, false, result =>
         {
             if (doc.RuntimeSerialNumber != RhinoDoc.ActiveDoc?.RuntimeSerialNumber)
                 throw new InvalidOperationException("已切换文档，原草稿仍保存在本机。");
@@ -138,8 +168,11 @@ public sealed partial class OutpatientPanel
                 AcceptFloor(result.GetProperty("draft"));
             }
             if (result.Value("handoff") is { ValueKind: JsonValueKind.Object } packet)
-                SavePacket(packet);
+                handoff = packet.Clone();
         }, analysis: owner, analysisStep: action);
+        if (handoff.ValueKind != JsonValueKind.Object) return;
+        if (action == "receive") SavePacket(handoff);
+        else await StartFloorTopology(handoff, task: topologyTask);
     }
 
     private void SavePacket(JsonElement packet)
@@ -152,15 +185,29 @@ public sealed partial class OutpatientPanel
 
     private void InspectFloor()
     {
+        static string Basis(JsonElement row)
+        {
+            var evidence = row.Value("composition_basis");
+            var numeric = row.Value("composition_area_basis");
+            var primary = evidence.String("label") is { } label ? $"{label}　{evidence.String("reason")}" : row.String("source") ?? "";
+            return numeric.String("label") is { } area ? $"{primary}　数量 / 面积依据 {area}　{numeric.String("reason")}" : primary;
+        }
         var lines = new List<string>();
         foreach (var d in session.FloorDraft.Items("departments"))
         {
             lines.Add($"{d.String("id")}　{d.String("name")}　净面积 {d.Number("net_m2")} m² / 建面 {d.Number("gross_m2")} m²");
+            if (d.Value("composition_basis").ValueKind == JsonValueKind.Object) lines.Add($"  {Basis(d)}");
             foreach (var r in session.FloorDraft.Items("spaces").Where(r => r.String("department") == d.String("id")))
-                lines.Add($"  {r.String("id")}　{r.String("name")}　{r.Number("count")} 处 × {r.Number("target_net_m2")} m²　{r.String("source")}");
+                lines.Add($"  {r.String("id")}　{r.String("name")}　{r.Number("count")} 处 × {r.Number("target_net_m2")} m²　{Basis(r)}");
         }
         foreach (var r in session.FloorDraft.Items("relations")) lines.Add($"{r.String("subject")}　{r.String("statement")}");
-        foreach (var r in session.FloorDraft.Items("route_tasks")) lines.Add($"{r.String("name")}　{r.String("instructions")}");
+        foreach (var r in session.FloorDraft.Items("route_tasks"))
+        {
+            var basis = r.Value("composition_basis").ValueKind == JsonValueKind.Object ? $"　{Basis(r)}" : "";
+            lines.Add($"{r.String("name")}　{r.String("instructions")}{basis}");
+        }
+        foreach (var r in session.FloorDraft.Items("design_notes").Where(r => r.Value("composition_basis").ValueKind == JsonValueKind.Object))
+            lines.Add($"{r.String("text")}　{Basis(r)}");
         foreach (var r in session.FloorDraft.Items("pending")) lines.Add($"{r.String("owner")}待确认　{r.String("question")}");
         lines.Add($"本机草稿　{session.FloorSavePath}");
         using var dialog = new Dialog { Title="首层空间配置与运行要求", ClientSize=new Size(740,580) };
@@ -212,6 +259,8 @@ public sealed partial class OutpatientPanel
         var doc = RhinoDoc.ActiveDoc ?? throw new InvalidOperationException("请打开 Rhino 文档。");
         var ring = FloorSitePreview.PickRedline(doc, GetBoundaryWithFrame);
         if (ring == null) return;
+        InvalidateDesign();
+        ClearPlan();
         session.SiteRedline = ring;
         session.SiteDocument = doc.RuntimeSerialNumber;
         chat.Explain("已记录用地红线。布置房间时会单独使用建筑外轮廓。");

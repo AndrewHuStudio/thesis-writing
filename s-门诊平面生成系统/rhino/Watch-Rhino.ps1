@@ -91,6 +91,7 @@ function RemoveIdleBuilds {
         if (Test-Path -LiteralPath $web -PathType Container) {
             if ((Get-Item -LiteralPath $web).Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
             foreach ($asset in 'index.html','progress.js','thinking.html','thinking.js','reply.html','reply.js','reply.css',
+                               'decision.html','decision.js','decision.css',
                                'avatar-task.png','avatar-gcn.png','avatar-generation.png','avatar-evaluation.png') {
                 [IO.File]::Delete((Join-Path $web $asset))
             }

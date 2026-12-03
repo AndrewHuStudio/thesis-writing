@@ -68,10 +68,32 @@ public sealed partial class OutpatientPanel
             Safely(ChooseBriefFile);
             return;
         }
-        if (command is "进入平面拓扑" or "按这版进入拓扑" or "开始平面拓扑")
+        if (command is "查看空间图谱" or "查看拓扑图")
         {
-            if (HasFloor) await SafelyAsync(() => FloorAction("release"));
-            else chat.Explain("当前空间清单可继续核对。首层配置的拓扑交接请从首层需求草稿发起。");
+            if (HasTopology) OpenTopology();
+            else chat.Explain("发送「进入平面拓扑」即可开始。");
+            return;
+        }
+        if (!HasFloor && command is ("进入平面拓扑" or "开始平面拓扑" or "按这版进入拓扑"))
+        {
+            await SafelyAsync(() => StartZoneTopology());
+            return;
+        }
+        if (command == "探索平面拓扑")
+        {
+            if (HasFloor) await SafelyAsync(() => StartDraftTopology());
+            else await SafelyAsync(() => StartZoneTopology());
+            return;
+        }
+        if (HasTopology && (command.StartsWith("修改拓扑：") || command.StartsWith("修改拓扑:")))
+        {
+            await SafelyAsync(() => ReviseTopology(text));
+            return;
+        }
+        if (command == "确认拓扑并生成平面")
+        {
+            if (HasTopology && !HasFloor) await SafelyAsync(GenerateFromTopology);
+            else chat.Explain("请先生成并核对单区空间图谱。");
             return;
         }
         if (command is "确认清单" or "编辑清单" or "手工录入" && session.Program != null)
@@ -106,6 +128,7 @@ public sealed partial class OutpatientPanel
     private void SetBrief(string text, string name)
     {
         session.Research = default;
+        session.CaseReport = default;
         session.BriefFindings = default;
         if (HasFloor) ClearFloor();
         else if (briefAnalysis != null)
@@ -116,6 +139,7 @@ public sealed partial class OutpatientPanel
         briefAnalysis = null;
         if (text != session.BriefText)
         {
+            ClearTopology();
             if (session.Boundary?.Source == Guid.Empty)
             {
                 session.Boundary = preview.Boundary = null;

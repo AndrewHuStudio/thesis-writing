@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Round-trip actual Rhino sessions, using the registered command in a disposable /new process."""
+"""Round-trip actual Rhino sessions, in a disposable /new process, optionally loading an unregistered development build."""
 import json
 import os
 import sys
@@ -29,9 +29,13 @@ def complete(task):
 def run():
     doc = Rhino.RhinoDoc.ActiveDoc
     assert doc and not doc.Path and not doc.Objects.Count
-    assert Rhino.RhinoApp.RunScript("_OutpatientPlanner", False)
-    registered = Rhino.UI.Panels.GetPanel(Guid("1d710de3-fcb6-478b-9b95-69231350ee79"), doc)
-    current_type = registered.GetType()
+    development_build = os.environ.get("MEDIPLAN_SNAPSHOT_RHP")
+    if development_build:
+        current_type = Assembly.LoadFile(development_build).GetType("OutpatientRhino.OutpatientPanel", True)
+    else:
+        assert Rhino.RhinoApp.RunScript("_OutpatientPlanner", False)
+        registered = Rhino.UI.Panels.GetPanel(Guid("1d710de3-fcb6-478b-9b95-69231350ee79"), doc)
+        current_type = registered.GetType()
     old_file = os.path.join(os.path.dirname(os.path.dirname(current_type.Assembly.Location)),
                             "Host-0.5.7", "OutpatientRhino.rhp")
     old_type = Assembly.LoadFile(old_file).GetType("OutpatientRhino.OutpatientPanel", True)

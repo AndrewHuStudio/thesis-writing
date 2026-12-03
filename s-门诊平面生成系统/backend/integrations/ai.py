@@ -2,6 +2,7 @@
 
 import json
 import os
+from http.client import RemoteDisconnected
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
@@ -52,8 +53,14 @@ class InvalidModelJSON(DesignError):
 def ask_json(config, instruction, data, *, structured_brief=False):
     request = request_model(config, instruction, data, structured_brief=structured_brief)
     try:
-        with build_opener(NoRedirect()).open(request, timeout=140 if structured_brief else 70) as response:
-            payload = json.load(response)
+        for attempt in range(2 if structured_brief else 1):
+            try:
+                with build_opener(NoRedirect()).open(request, timeout=140 if structured_brief else 70) as response:
+                    payload = json.load(response)
+                break
+            except RemoteDisconnected:
+                if attempt or not structured_brief:
+                    raise DesignError("模型服务断开连接，未返回结果。请重试。") from None
         choice = payload["choices"][0]
         if structured_brief and choice.get("finish_reason") != "stop":
             if choice.get("finish_reason") == "length":
@@ -66,7 +73,7 @@ def ask_json(config, instruction, data, *, structured_brief=False):
         if not isinstance(result, dict):
             raise ValueError("Expected an object")
         return result
-    except InvalidModelJSON:
+    except DesignError:
         raise
     except HTTPError as exc:
         raise DesignError(f"APIYI returned HTTP {exc.code}; no API response content was logged") from None

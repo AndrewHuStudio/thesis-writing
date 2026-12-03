@@ -2,13 +2,14 @@ import copy
 from pathlib import Path
 import unittest
 from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 
 from agents.requirements.actions import execute_action
 from agents.requirements.design_research import design_research
 from agents.requirements.floor_requirements import new_draft, process
 from domain.inputs import DesignError
 from orchestration.coordinator import InvalidDecision, available, coordinate
-from tools.floor_cases import recommend_cases
+from tools.floor_cases import read_case, recommend_cases
 from tools.floor_standards import retrieve_standards
 
 
@@ -49,7 +50,11 @@ class DesignResearchTests(unittest.TestCase):
 
     def test_completed_results_survive_reading_failure_and_floor_review(self):
         events = []
-        with patch("tools.floor_cases.fetch", side_effect=OSError), patch(
+        url = "https://www.archdaily.com/zh/123456/verified-project"
+        item = dict(name="门诊项目", url=url, highlight="门诊入口连接分诊与公共候诊区。", source="project_page")
+        with patch("tools.floor_cases.search_project_urls", return_value=[url]), patch(
+            "tools.floor_cases.read_case", return_value=item
+        ), patch(
             "agents.requirements.design_research.retrieve_standards", return_value={"clauses": [], "gaps": ["原页待核对"]}
         ), patch("agents.requirements.design_research.ask_json", side_effect=DesignError("中断")):
             state = dict(floor=copy.deepcopy(self.floor))
@@ -58,7 +63,9 @@ class DesignResearchTests(unittest.TestCase):
         complete = [e for e in events if e["status"] == "completed"]
         self.assertEqual([e["tool"] for e in complete], ["recommend_cases", "retrieve_standards"])
         self.assertTrue(all("cases" not in e and "standards" not in e for e in events if e["status"] == "running"))
-        self.assertEqual(len(complete[0]["cases"]["options"]), 5)
+        previews = [e["case_preview"] for e in events[:events.index(complete[0])] if "case_preview" in e]
+        self.assertEqual(previews, complete[0]["cases"]["options"])
+        self.assertEqual(len(complete[0]["cases"]["options"]), 1)
         self.assertEqual(report["cases"], result["draft"]["cases"])
         self.assertFalse(result["draft"]["approvals"])
 
@@ -82,6 +89,82 @@ class DesignResearchTests(unittest.TestCase):
         self.assertEqual(results["options"], [])
         self.assertTrue(results["gaps"])
 
+    def test_empty_web_search_does_not_read_fixed_projects_or_return_examples(self):
+        with patch("tools.floor_cases.fetch", return_value=b"<rss><channel/></rss>") as search, patch(
+            "tools.floor_cases.read_case"
+        ) as read:
+            result = recommend_cases({})
+        search.assert_called_once()
+        read.assert_not_called()
+        self.assertEqual(result["options"], [])
+        self.assertIn("未找到", result["gaps"][0])
+
+    def test_web_search_failure_reports_failure_without_project_reads(self):
+        with patch("tools.floor_cases.fetch", side_effect=OSError) as search, patch(
+            "tools.floor_cases.read_case"
+        ) as read:
+            result = recommend_cases({})
+        search.assert_called_once()
+        read.assert_not_called()
+        self.assertEqual(result["options"], [])
+        self.assertIn("网页搜索服务不可用", result["gaps"][0])
+
+    def test_verified_web_case_is_kept_without_padding(self):
+        url = "https://www.archdaily.com/zh/123456/verified-project"
+        found = []
+
+        feed = f"<rss><channel><item><link>{url}</link></item></channel></rss>".encode()
+        item = {"name": "网页案例", "url": url, "highlight": "候诊空间沿医疗街布置。", "source": "project_page"}
+        with patch("tools.floor_cases.fetch", return_value=feed) as search, patch(
+            "tools.floor_cases.read_case", return_value=item
+        ) as read:
+            result = recommend_cases({}, on_case=found.append)
+        search.assert_called_once()
+        read.assert_called_once_with(url)
+        self.assertEqual(found, result["options"])
+        self.assertEqual([row["url"] for row in found], [url])
+        self.assertIn("在线项目页", result["gaps"][0])
+
+    def test_chat_case_request_searches_the_current_focus_even_with_a_saved_draft(self):
+        message = "帮我找几个门诊案例，重点看入口、分诊、候诊和诊室是怎么串起来的"
+        terms = ["门诊 入口 分诊 流线", "候诊 诊室 平面 布局"]
+        for floor in (None, copy.deepcopy(self.floor)):
+            with self.subTest(has_floor=floor is not None), patch(
+                "agents.requirements.actions.research_scope", return_value=({}, [])
+            ), patch("agents.requirements.design_research.ask_json", return_value={"queries": terms}) as plan, patch(
+                "tools.floor_cases.fetch", return_value=b"<rss><channel/></rss>"
+            ) as fetch:
+                report, _ = execute_action("recommend_cases", object(), {"message": message, "floor": floor}, lambda _: None)
+            self.assertEqual(plan.call_args.args[2]["request"], message)
+            actual = [parse_qs(urlsplit(call.args[0]).query)["q"][0] for call in fetch.call_args_list]
+            self.assertCountEqual([term for term in terms if any(term in query for query in actual)], terms)
+            self.assertEqual(len(actual), len(terms))
+            self.assertEqual(report["options"], [])
+
+    def test_project_title_is_not_replaced_by_embedded_icon_title(self):
+        html = """<title>某医院 | ArchDaily</title><svg><title>材料</title></svg>
+                  <p>公共医疗街联系住院和医技，门诊患者由独立入口进入候诊区。</p>"""
+        with patch("tools.floor_cases.fetch", return_value=html.encode()):
+            result = read_case("https://www.archdaily.com/zh/123456/verified-project")
+        self.assertEqual(result["name"], "某医院")
+        self.assertIn("独立入口", result["highlight"])
+
+    def test_research_checks_new_web_pages_and_keeps_approved_case_selection(self):
+        floor = copy.deepcopy(self.floor)
+        selected = {"id": "old", "name": "之前采用的案例", "highlight": "医疗街组织", "source": "reviewed_catalog"}
+        floor["cases"] = {"status": "selected", "options": [selected], "selected": ["old"], "gaps": []}
+        fresh = {"id": "case-1", "name": "本轮网页案例", "highlight": "门诊入口与候诊相邻", "source": "project_page"}
+        found = {"status": "offered", "options": [fresh], "selected": [], "gaps": []}
+        with patch("agents.requirements.design_research.recommend_cases", return_value=found) as lookup, patch(
+            "agents.requirements.design_research.retrieve_standards", return_value={"clauses": [], "gaps": ["待核对"]}
+        ), patch("agents.requirements.design_research.ask_json", return_value={
+            "case_id": "case-1", "interpretation": "关注候诊位置", "design_question": "入口在哪一侧？"
+        }):
+            result, payload = design_research(None, {"floor": floor}, lambda _: None)
+        lookup.assert_called_once()
+        self.assertEqual(result["cases"], found)
+        self.assertEqual(payload["draft"]["cases"]["selected"], ["old"])
+
     def test_targeted_case_request_uses_scope_and_names_uncovered_type(self):
         project = dict(hospital_type="儿童医院", location="上海", construction="新建", floor="首层", scale="150床")
         with patch("agents.requirements.actions.research_scope", return_value=(project, [])), patch(
@@ -93,24 +176,34 @@ class DesignResearchTests(unittest.TestCase):
         self.assertFalse(report["clauses"])
         self.assertIn("适用依据尚待核对", report["gaps"][0])
 
-    def test_direct_start_handoff_keeps_individual_case_and_norm_gaps(self):
-        evidence = dict(cases={"options":[dict(id="a", name="医院甲", highlight="医技靠近门诊。", source="project_page")]},
-                        standards={"clauses": [], "gaps": ["待核对所在地。"]},
-                        reading=dict(case_id="a", interpretation="可以比较步行距离。", design_question="入口在哪里？"))
-        with patch("orchestration.coordinator.invoke_action", return_value=(evidence, {}, {"research":evidence})), patch(
-            "orchestration.coordinator.stream_chat", side_effect=AssertionError
+    def test_research_result_leaves_related_checks_to_coordinator(self):
+        evidence = {"cases": {"options": []}, "standards": {"clauses": [], "gaps": ["待核对所在地。"]}}
+        events = []
+        source = {"message": "先调研，再核对我选的轮廓", "boundary": [[0, 0], [20, 0], [20, 15], [0, 15], [0, 0]]}
+        actions = iter(["design_research", "measure", "final"])
+
+        def route(config, instruction, data, publish, *, reader):
+            action = next(actions)
+            if action == "measure":
+                self.assertEqual(data["observations"][-1]["result"], evidence)
+                self.assertIn("measure", data["available"])
+                self.assertNotIn("recommend_cases", data["available"])
+            return reader(iter([action + "\n", "按本轮要求继续。"]), publish)
+
+        with patch("agents.requirements.actions.design_research", return_value=(evidence, {})), patch(
+            "orchestration.coordinator.stream_chat", side_effect=route
         ):
-            result = coordinate(None, dict(message="直接生成", awaiting_research_scope=True,
-                history=[{"user":"生成平面", "assistant":"要做哪类门诊？"}]), lambda _: None)
-        for text in ("医院甲", "入口在哪里", "待核对所在地", "192 m²"):
-            self.assertIn(text, result["message"])
+            result = coordinate(None, source, events.append)
+        self.assertEqual(result["status"], "completed")
+        self.assertEqual([event["action"] for event in events if event.get("event") == "call"],
+                         ["design_research", "measure"])
 
     def test_partial_reply_after_search_does_not_repeat_tools(self):
         evidence = {"cases": {"options": []}, "standards": {"clauses": []}}
         with patch("orchestration.coordinator.invoke_action", return_value=(evidence, {}, {})) as task, patch(
             "orchestration.coordinator.stream_chat", side_effect=DesignError("模型回复未完整返回")):
             result = coordinate(None, {"history": [{"user": "生成平面", "assistant": "请说明规模。"}],
-                                      "message": "直接生成"}, lambda _: None)
+                                       "message": "规模还没定，先做案例和规范调研。"}, lambda _: None)
         task.assert_called_once()
         self.assertEqual(result["status"], "partial")
         self.assertIn("调研", result["message"])
@@ -120,7 +213,8 @@ class DesignResearchTests(unittest.TestCase):
         with patch("orchestration.coordinator.invoke_action", return_value=(evidence, {}, {})) as task, patch(
             "orchestration.coordinator.stream_chat", side_effect=InvalidDecision("动作无法识别")
         ), patch("orchestration.coordinator.ask_json", side_effect=DesignError("连接超时")):
-            source = {"message": "直接生成", "history": [{"user": "生成平面", "assistant": "医院规模？"}]}
+            source = {"message": "规模还没定，先做案例和规范调研。",
+                      "history": [{"user": "生成平面", "assistant": "医院规模？"}]}
             result = coordinate(None, source, lambda _: None)
         task.assert_called_once()
         self.assertEqual(result["status"], "partial")

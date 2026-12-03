@@ -40,7 +40,7 @@ def run_request(mode, source, brief, program, allow_api, output=None):
             raise DesignError("Provide a chat message with at most 2,000 characters")
         if user_message.strip():
             state["user_message"] = user_message.strip()
-    api = api_config(ROOT, requirements=mode == "propose") if allow_api else None
+    api = api_config(ROOT, requirements=mode == "propose") if allow_api and source.get("topology") is None else None
     design_boundary = source.get("design_boundary")
     if source.get("boundary") is None:
         if mode == "propose" and state["brief"]:
@@ -61,8 +61,23 @@ def run_request(mode, source, brief, program, allow_api, output=None):
         if isinstance(design_boundary, dict) and design_boundary.get("boundary") == source.get("boundary"):
             state["boundary"]["brief_reference"] = {key: design_boundary[key] for key in
                 ("scope", "coordinate_frame", "evidence") if key in design_boundary}
+        if mode == "run" and source.get("topology") is not None:
+            from domain.topology_graph import generation_program
+            state["topology"] = source["topology"]
+            if state["topology"].get("design_version") == "plan_topology.v1":
+                from tools.topology_handoff import confirmed_projection
+                state["program"], state["topology"] = confirmed_projection(source["topology"],
+                    source.get("confirmed_topology"), state["boundary"], state["program"], vocabulary)
+            else:
+                state["program"] = generation_program(state["boundary"], state["program"], state["topology"],
+                                                      source.get("confirmed_topology"))
         state = execute(state, vocabulary, api, confirmed=mode == "run", emit=emit)
         result = state["program"] if mode == "propose" else result_from(state)
+        if mode == "run" and (source.get("topology") or {}).get("design_version"):
+            from domain.topology_coordination import model_summary
+            result["topology"]["access_gcn"] = model_summary(source["topology"])
+            result["topology"]["selected_design"] = {k: source["topology"][k] for k in ("checksum", "revision", "selected")}
+            result["topology"]["review_items"] = source["topology"]["handoff"]["review_items"]
         if mode == "propose" and "brief_reference" in state["boundary"]:
             result["design_boundary"] = {**design_boundary, "entrance_edge": source.get("entrance_edge"),
                                          "entrance_point": source.get("entrance_point")}
@@ -79,7 +94,7 @@ def run_request(mode, source, brief, program, allow_api, output=None):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("propose", "run", "extract", "chat", "conversation", "boundary_plan", "coordinate", "requirements", "preview_attachment", "room_types"))
+    parser.add_argument("mode", choices=("propose", "run", "extract", "chat", "conversation", "boundary_plan", "coordinate", "requirements", "topology", "preview_attachment", "room_types"))
     parser.add_argument("--action", help="Apply a requirements action to a saved --input draft")
     parser.add_argument("--input", type=Path)
     parser.add_argument("--pipe", action="store_true", help="Read a single UTF-8 request from stdin")
@@ -98,6 +113,18 @@ def main(argv=None):
     try:
         if args.out and args.out.exists():
             raise DesignError("The output file already exists; choose a new path")
+        if args.mode == "topology":
+            from orchestration.topology_request import topology_request
+            source = json.load(sys.stdin) if args.pipe else read_object(args.input)
+            if not isinstance(source, dict):
+                raise DesignError("拓扑输入应为 JSON 对象。")
+            graph = topology_request(source, args.allow_api, emit)
+            if args.out:
+                with args.out.open("x", encoding="utf-8") as target:
+                    json.dump(graph, target, ensure_ascii=False, allow_nan=False, indent=2)
+                    target.write("\n")
+            emit({"kind": "result", "status": graph.get("status", "completed"), "topology": graph})
+            return 0
         if args.mode == "requirements":
             from agents.requirements.floor_requirements import process
             if args.pipe:
