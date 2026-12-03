@@ -7,8 +7,8 @@ namespace OutpatientRhino;
 
 internal sealed class BoundaryDiagram : FrameworkElement
 {
-    private static readonly Brush Fill = ChatChrome.Brush(237, 245, 240);
-    private static readonly Brush Ink = ChatChrome.Brush(47, 64, 55);
+    private static readonly Brush Fill = ChatChrome.Brush(244, 244, 244);
+    private static readonly Brush Ink = ChatChrome.Brush(66, 66, 66);
     private static readonly Pen Outline = new(Ink, 1.4) { LineJoin = PenLineJoin.Round };
     private static readonly Typeface LabelFace = new("Microsoft YaHei UI");
     private readonly BoundarySelection boundary;

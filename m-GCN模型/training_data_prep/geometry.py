@@ -1,4 +1,6 @@
 """Geometry transformations for a reviewed conceptual single-floor domain."""
+import math
+
 from shapely.geometry import Polygon, GeometryCollection
 from shapely.ops import unary_union
 
@@ -22,7 +24,11 @@ def envelope(parts, exclusions=None, radius=0):
     return filled
 
 
-def make_frame(domain):
+def make_frame(domain, meters_per_pixel=None):
+    if meters_per_pixel is not None and (
+        isinstance(meters_per_pixel, bool) or not math.isfinite(meters_per_pixel) or meters_per_pixel <= 0
+    ):
+        raise ValueError('Expected a positive finite scale or None')
     xmin, ymin, xmax, ymax = domain.bounds
     length = max(xmax - xmin, ymax - ymin)
     if length <= 0:
@@ -30,7 +36,7 @@ def make_frame(domain):
     return {'origin_px': [xmin, ymax], 'long_side_px': length,
             'extent_normalized': [(xmax-xmin)/length, (ymax-ymin)/length],
             'source_y_direction': 'down', 'normalized_y_direction': 'up',
-            'meters_per_pixel': None}
+            'meters_per_pixel': meters_per_pixel}
 
 
 def normalize_points(points, frame):

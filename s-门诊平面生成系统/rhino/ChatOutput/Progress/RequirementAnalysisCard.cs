@@ -52,7 +52,6 @@ internal sealed class RequirementAnalysisCard : Panel
     {
         SeparateResult = separateResult;
         this.followCards = followCards;
-        presentation.Items.Add(searchReceipts);
         presentation.Items.Add(resultSlot);
         if (separateResult)
         {
@@ -62,6 +61,7 @@ internal sealed class RequirementAnalysisCard : Panel
             process.Padding = new Padding(0, 1, 0, 0);
             if (!string.IsNullOrWhiteSpace(context)) process.Items.Add(ChatTimeline.Text(context));
             process.Items.Add(steps);
+            process.Items.Add(searchReceipts);
             var title = string.IsNullOrWhiteSpace(taskName) ? "处理设计需求" : taskName;
             section = new AnalysisDisclosure(process, title, false, agent: this.executor == "需求分析智能体", timeline: true);
             Content = section;
@@ -69,24 +69,25 @@ internal sealed class RequirementAnalysisCard : Panel
         }
         var body = ChatLayout.Column(8);
         body.Padding = new Padding(4, 2, 0, 3);
-        toolGroup = new AnalysisDisclosure(steps, "工具调用", true) { Visible = false };
+        toolGroup = new AnalysisDisclosure(steps, "工具调用", false) { Visible = false };
         body.Items.Add(toolGroup);
+        body.Items.Add(searchReceipts);
         body.Items.Add(presentation);
-        section = new AnalysisDisclosure(body, "需求分析智能体", true, agent: true);
+        section = new AnalysisDisclosure(body, "需求分析记录", false, agent: true);
         Content = section;
     }
 
     internal void Start(string action)
     {
-        records.Add(new JsonObject { ["action"] = action, ["state"] = "进行中", ["lines"] = new JsonArray(),
+        records.Add(new JsonObject { ["action"] = action, ["state"] = "已委派", ["lines"] = new JsonArray(),
             ["calls"] = new JsonArray() });
         batch.Clear();
-        section?.SetDetail("进行中");
-        section?.SetRunning(true);
+        section?.SetDetail("已委派");
+        section?.SetRunning(false);
         clock.Restart();
     }
 
-    private static string NameOf(string tool) => tool switch
+    internal static string NameOf(string tool) => tool switch
     {
         "read_brief" => "读取任务书", "interpret_brief" => "解读空间需求", "interpret_journeys" => "解读使用流线",
         "draft_program" => "拟定空间清单", _ => Names.GetValueOrDefault(tool, tool)
@@ -120,7 +121,15 @@ internal sealed class RequirementAnalysisCard : Panel
     internal void UpdateStage(JsonElement message)
     {
         var status = message.String("status");
-        var activeRow = batch.LastOrDefault();
+        if (records.Count > 0 && records[^1]["state"]?.ToString() is "已委派" or "已接收" && status is "received" or "running")
+        {
+            var state = status == "received" ? "已接收" : "进行中";
+            records[^1]["state"] = state;
+            section?.SetDetail(state);
+            section?.SetRunning(status == "running");
+        }
+        var toolId = message.String("tool");
+        var activeRow = toolId == null ? batch.LastOrDefault() : batch.LastOrDefault(row => row.Tool == toolId);
         if (activeRow?.Tool == "recommend_cases" && message.Value("case_preview") is { ValueKind: JsonValueKind.Object } preview)
             activeRow.AddCasePreview(preview);
         if (message.String("search_phase") is { } phase && activeRow?.Tool == "recommend_cases")
@@ -174,7 +183,7 @@ internal sealed class RequirementAnalysisCard : Panel
         if (status is "completed" or "awaiting_confirmation")
         {
             var waiting = status == "awaiting_confirmation";
-            foreach (var row in batch)
+            foreach (var row in batch.Where(row => row.Running && (toolId == null || row.Tool == toolId)))
                 row.SetState("已完成", waiting ? "已完成 · 待设计者确认" : message.String("activity"));
             if (waiting) section?.SetDetail(nextAction = "待设计者确认");
         }
@@ -211,7 +220,8 @@ internal sealed class RequirementAnalysisCard : Panel
         {
             if (state == "已完成" && action is ("retrieve_standards" or "recommend_cases"))
                 record["lines"]!.AsArray().Add(fact);
-            else AddLine(fact);
+            else if (latest?.Running != false) AddLine(fact);
+            else record["lines"]!.AsArray().Add(fact);
         }
         if (latest == null)
         {
@@ -221,7 +231,7 @@ internal sealed class RequirementAnalysisCard : Panel
         else
         {
             foreach (var row in batch)
-                if (!row.Failed) row.SetState(state, row == latest ? summary : null);
+                if (row.Running || state == "已完成" && row.State == state) row.SetState(state, row == latest ? summary : null);
             var key = latest.Tool switch { "retrieve_standards" => "standards", "recommend_cases" => "cases", _ => null };
             if (key != null)
             {
@@ -279,8 +289,11 @@ internal sealed class RequirementAnalysisCard : Panel
     {
         if (record["verified_findings"] is not JsonArray { Count: > 0 } findings) return;
         var analysis = new JsonObject { ["model"] = record["model"]?.ToString(), ["findings"] = findings.DeepClone() };
-        SetResult(FloorReviewView.BriefReadings(JsonSerializer.SerializeToElement(analysis), reason));
-        section?.SetDetail(record["state"]?.ToString() == "已取消" ? "已取消 · 保留部分解读" : "部分完成");
+        var material = new Panel();
+        var details = new AnalysisDisclosure(material, "查看已保留的解读", false);
+        details.Opened += () => material.Content ??= FloorReviewView.BriefReadings(JsonSerializer.SerializeToElement(analysis), reason);
+        steps.Items.Add(details);
+        section?.SetDetail(record["state"]?.ToString() is "已取消" or "已停止" ? "已停止 · 保留部分解读" : "部分完成");
     }
 
     private static string SearchSummary(JsonElement report, bool standards)
@@ -297,6 +310,11 @@ internal sealed class RequirementAnalysisCard : Panel
     {
         SetResult(card);
         if (card == null) { nextAction = null; section?.SetDetail("已归档"); return; }
+        SetFloorState(draft);
+    }
+
+    internal void SetFloorState(JsonElement draft)
+    {
         var approvals = draft.Value("approvals");
         nextAction = draft.String("status") == "ready_for_topology" ? "可以交接"
             : approvals.String("site") == null ? "待核对场地"

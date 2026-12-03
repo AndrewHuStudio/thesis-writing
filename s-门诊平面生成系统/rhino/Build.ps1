@@ -10,22 +10,36 @@ if (-not $Dotnet) {
 }
 $project = Join-Path $PSScriptRoot 'OutpatientRhino.csproj'
 $version = ([xml](Get-Content -Raw -LiteralPath $project)).Project.PropertyGroup.Version
-$stable = Join-Path $PSScriptRoot "bin/Host-$version"
-if (-not $OutputDirectory) { $OutputDirectory = $stable }
-if ($Install -and [IO.Path]::GetFullPath($OutputDirectory) -ne [IO.Path]::GetFullPath($stable)) {
-    throw 'Use the versioned release output directory when installing the plugin.'
+$releaseBuild = !$OutputDirectory -or $Install
+$staging = Join-Path $PSScriptRoot "bin/ReleaseBuild-$version"
+if ($Install -and $OutputDirectory) {
+    $legacy = Join-Path $PSScriptRoot "bin/Host-$version"
+    if ([IO.Path]::GetFullPath($OutputDirectory) -notin $legacy, $staging) {
+        throw 'Use -Install without a custom output directory to install a release build.'
+    }
 }
+if ($releaseBuild) { $OutputDirectory = $staging }
 & $Dotnet build $project -c Release --nologo --output $OutputDirectory "-p:RhinoSystemDir=$($RhinoSystemDir.TrimEnd('\', '/'))"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 $plugin = Get-Item -LiteralPath (Join-Path $OutputDirectory 'OutpatientRhino.rhp')
-if ($Install) {
-    $key = 'HKCU:\Software\McNeel\Rhinoceros\9.0\Plug-Ins\0156ac98-6880-4a24-8584-d461fa55fb78'
-    $registration = Join-Path $key 'PlugIn'
-    if (-not (Test-Path -LiteralPath $registration)) {
-        throw 'For a first installation, drag the generated OutpatientRhino.rhp into Rhino to register the plugin.'
+if ($releaseBuild) {
+    $published = & (Join-Path $PSScriptRoot 'Publish-Rhino.ps1') -PackageDirectory $plugin.Directory.FullName -IfNewFeatureVersion:(!$Install)
+    if ($published) {
+        $bin = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot 'bin')) + [IO.Path]::DirectorySeparatorChar
+        $windows = Get-Process -Name Rhino -ErrorAction SilentlyContinue | Where-Object {
+            $_.SessionId -eq [Diagnostics.Process]::GetCurrentProcess().SessionId -and $_.MainWindowHandle -ne 0
+        }
+        foreach ($window in $windows) {
+            try {
+                $hostPlugin = $window.Modules | Where-Object { $_.ModuleName -eq 'OutpatientRhino.rhp' -and
+                    $_.FileName.StartsWith($bin, [StringComparison]::OrdinalIgnoreCase) } | Select-Object -First 1
+                if ($hostPlugin -and $hostPlugin.FileName -ne $published) {
+                    $null = & (Join-Path $PSScriptRoot 'Watch-Rhino.ps1') -ApplyInstalledOnce -RhinoProcessId $window.Id
+                }
+            } catch { Write-Warning "Release registered for next start. Rhino $($window.Id): $_" }
+        }
+        Write-Output $published
+        return
     }
-    $toolbar = Get-Item -LiteralPath ([IO.Path]::ChangeExtension($plugin.FullName, '.rui'))
-    Set-ItemProperty -LiteralPath $key -Name RuiFile -Value $toolbar.FullName
-    Set-ItemProperty -LiteralPath $registration -Name FileName -Value $plugin.FullName
 }
 Write-Output $plugin.FullName

@@ -7,17 +7,7 @@ from domain.inputs import DesignError
 from domain.topology_graph import SCHEMA, require_current
 from integrations.ai import ask_json
 from integrations.models import infer_access, model_source, RELATION_WEIGHTS
-
-
-INSTRUCTION = """按需求包设计首层空间拓扑，返回 JSON 对象 circulation、edges 和 note。
-所有已确认空间和场地入口已经有节点。每条公共走廊、医护通道、推床通道、楼梯和电梯各对应一个节点，
-每个节点可连多个空间。使用独立门、邻近、交接窗口和连续可通行路径表达不同关系。
-circulation 每项为 [新ID, 中文名, 类型, 所属部门ID或空字符串]，新ID 以 @ 开头，
-类型用 public_corridor、staff_corridor、stretcher_corridor、elevator、stairs。
-edges 每项为 [起点ID, 终点ID, 类型, 通行人群数组]。类型用 access、staff_door、near、transfer_window、service_frontage。
-access 可用 patient、staff、stretcher、clean_supply、used_supply。staff_door 只能是 staff。其余非通行关系人群用 []。
-优先满足已确认的任务书和核实的条文，案例仅为参考。GCN 候选用于排序，不可以覆盖必需关系及流线排除条件。
-有反馈时在旧方案上修改。资料不足请在 note 中明确，勿虚构规范、面积或坐标，勿把组级关系展开为所有实例之间的门。"""
+from tools.design_prompts import FLOOR_TOPOLOGY, topology_prompt
 
 
 def floor_candidates(nodes, vocabulary):
@@ -31,7 +21,7 @@ def floor_candidates(nodes, vocabulary):
 def floor_proposal(api, packet, nodes, candidates, feedback, previous):
     departments = packet["departments"]
     scope = packet["area_account"]
-    raw = ask_json(api, INSTRUCTION, dict(
+    raw = ask_json(api, topology_prompt(FLOOR_TOPOLOGY), dict(
         project={key: packet["project"].get(key) for key in ("hospital_type", "floor", "beds")},
         area_scope={key: scope[key] for key in ("scheduled_net_m2", "footprint_m2") if key in scope},
         departments=[{key: row[key] for key in ("id", "name")} for row in departments],

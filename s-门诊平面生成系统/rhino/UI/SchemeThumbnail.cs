@@ -30,13 +30,13 @@ internal static class SchemeThumbnail
                 }
                 dc.DrawGeometry(fill, new Pen(stroke, 0.9), shape);
             }
-            Draw(boundary.Ring, Brushes.WhiteSmoke, Brushes.SlateGray);
-            Draw(layout.Items("corridor").Select(BoundarySelection.Coordinates), Brushes.Wheat, Brushes.Tan);
-            Brush[] colors = [Brushes.PaleTurquoise, Brushes.LightSteelBlue, Brushes.Honeydew, Brushes.Lavender];
+            Draw(boundary.Ring, Brushes.WhiteSmoke, Brushes.Gray);
+            Draw(layout.Items("corridor").Select(BoundarySelection.Coordinates), Brushes.LightGray, Brushes.Gray);
+            Brush[] colors = [Brushes.White, Brushes.WhiteSmoke, Brushes.Gainsboro];
             int i = 0;
             foreach (var room in layout.Value("rooms").EnumerateObject().OrderBy(room => room.Name))
-                Draw(room.Value.EnumerateArray().Select(BoundarySelection.Coordinates), colors[i++ % colors.Length], Brushes.SlateGray);
-            dc.DrawEllipse(Brushes.DarkOrange, null, Map(BoundarySelection.Coordinates(layout.Value("entry"))), 2, 2);
+                Draw(room.Value.EnumerateArray().Select(BoundarySelection.Coordinates), colors[i++ % colors.Length], Brushes.Gray);
+            dc.DrawEllipse(Brushes.Black, null, Map(BoundarySelection.Coordinates(layout.Value("entry"))), 2, 2);
         }
         drawing.Freeze();
         var image = new System.Windows.Controls.Image { Source = new DrawingImage(drawing), Stretch = Stretch.Uniform };

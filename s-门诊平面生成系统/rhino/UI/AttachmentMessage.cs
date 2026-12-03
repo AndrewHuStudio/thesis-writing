@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
 
 namespace OutpatientRhino;
@@ -37,7 +38,9 @@ internal static class AttachmentMessage
 
         var title = kind == "file" ? file : Path.GetFileNameWithoutExtension(file);
         var line = new TextBlock { TextWrapping = TextWrapping.Wrap, Foreground = ChatChrome.Brush(30, 30, 30) };
-        line.Inlines.Add(new InlineUIContainer(new Image { Width = 21, Height = 21, Source = bitmap,
+        line.Inlines.Add(new InlineUIContainer(new Image { Width = 21, Height = 21,
+            Source = new FormatConvertedBitmap(bitmap, PixelFormats.Gray8, null, 0),
+            OpacityMask = new ImageBrush(bitmap) { Stretch = Stretch.Uniform },
             Margin = new Thickness(0, 0, 4, 0), ToolTip = file }) { BaselineAlignment = BaselineAlignment.Center });
         line.Inlines.Add(new Run(string.IsNullOrWhiteSpace(title) ? file : title) { ToolTip = file });
         if (caption.Length > 0) line.Inlines.Add(new Run("  " + caption));

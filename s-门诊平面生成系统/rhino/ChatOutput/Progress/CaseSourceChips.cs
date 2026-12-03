@@ -13,13 +13,13 @@ internal sealed class CaseSourceChips : StackPanel
     private static readonly ControlTemplate ChipTemplate = (ControlTemplate)XamlReader.Parse("""
         <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                          xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="Button">
-          <Border x:Name="Chip" CornerRadius="6" BorderThickness="1" BorderBrush="#D7E0DB"
+          <Border x:Name="Chip" CornerRadius="6" BorderThickness="1" BorderBrush="#DCDCDC"
                   Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
             <ContentPresenter VerticalAlignment="Center"/>
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-              <Setter TargetName="Chip" Property="BorderBrush" Value="#889E93"/>
+              <Setter TargetName="Chip" Property="BorderBrush" Value="#929292"/>
             </Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True">
               <Setter TargetName="Chip" Property="BorderBrush" Value="{DynamicResource {x:Static SystemColors.ControlTextBrushKey}}"/>

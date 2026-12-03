@@ -34,7 +34,9 @@ def predict(checkpoint_path, source, device='cpu'):
             'predicted_polygons': polygons, 'candidate_selection': selection,
             'coordinate_unit': 'provided_boundary_long_side_one_y_up',
             'coordinate_frame': source.get('coordinate_frame'),
-            'input_contract': checkpoint['input_contract']}
+            'input_contract': ('normalized_boundary_program_and_brief_area_ranges_m2'
+                               if 'brief_area_bounds' in inputs else checkpoint['input_contract']),
+            'area_decoder': 'brief_interval_v1' if 'brief_area_bounds' in inputs else 'unconditioned'}
 
 
 if __name__ == '__main__':

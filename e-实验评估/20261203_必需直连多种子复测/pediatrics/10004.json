@@ -1,0 +1,1601 @@
+{
+  "schema_version": 1,
+  "status": "completed",
+  "units": "metres",
+  "boundary": {
+    "local_ring": [
+      [
+        -11.25,
+        0.0
+      ],
+      [
+        11.25,
+        0.0
+      ],
+      [
+        11.25,
+        20.0
+      ],
+      [
+        -11.25,
+        20.0
+      ],
+      [
+        -11.25,
+        0.0
+      ]
+    ],
+    "origin": [
+      11.25,
+      0.0
+    ],
+    "axis_x": [
+      1.0,
+      0.0
+    ],
+    "axis_y": [
+      -0.0,
+      1.0
+    ],
+    "entrance_edge": 0,
+    "entrance_suggested": false,
+    "entrance_length_m": 22.5,
+    "summary": {
+      "area_m2": 450.0,
+      "span_m": [
+        22.5,
+        20.0
+      ],
+      "shape": "convex"
+    }
+  },
+  "program": {
+    "rooms": [
+      {
+        "id": "ChildConsult.1",
+        "name": "儿科诊室",
+        "type": "consultation",
+        "min_area_m2": 12.0,
+        "max_area_m2": 12.0
+      },
+      {
+        "id": "ChildConsult.2",
+        "name": "儿科诊室",
+        "type": "consultation",
+        "min_area_m2": 15.0,
+        "max_area_m2": 15.0
+      },
+      {
+        "id": "ChildConsult.3",
+        "name": "儿科诊室",
+        "type": "consultation",
+        "min_area_m2": 15.0,
+        "max_area_m2": 15.0
+      },
+      {
+        "id": "ChildConsult.4",
+        "name": "儿科诊室",
+        "type": "consultation",
+        "min_area_m2": 15.0,
+        "max_area_m2": 15.0
+      },
+      {
+        "id": "ChildConsult.5",
+        "name": "儿科诊室",
+        "type": "consultation",
+        "min_area_m2": 15.0,
+        "max_area_m2": 15.0
+      },
+      {
+        "id": "ChildTreat",
+        "name": "儿科治疗室",
+        "type": "treatment",
+        "min_area_m2": 20.0,
+        "max_area_m2": 20.0
+      },
+      {
+        "id": "ChildWait",
+        "name": "儿科候诊区",
+        "type": "unknown",
+        "min_area_m2": 90.0,
+        "max_area_m2": 90.0
+      },
+      {
+        "id": "FamilyCare",
+        "name": "母婴照护室",
+        "type": "unknown",
+        "min_area_m2": 15.0,
+        "max_area_m2": 15.0
+      },
+      {
+        "id": "Screen",
+        "name": "预检分诊室",
+        "type": "triage",
+        "min_area_m2": 15.0,
+        "max_area_m2": 15.0
+      }
+    ],
+    "required_connections": [
+      [
+        "ChildConsult.1",
+        "ChildTreat"
+      ]
+    ],
+    "optional_connections": [],
+    "forbidden_connections": [],
+    "corridor_width_m": 2.5,
+    "door_width_m": 1.2,
+    "sight_target": null,
+    "patient_route": [
+      "Screen",
+      "ChildConsult.1"
+    ],
+    "staff_route": null,
+    "assumptions": [],
+    "missing": []
+  },
+  "prediction": {
+    "access_scores": [
+      {
+        "pair": [
+          "ChildConsult.1",
+          "ChildConsult.2"
+        ],
+        "score": 0.0006494620465673506,
+        "support": "项目关系或许可范围排除",
+        "eligible": false,
+        "rank_scope": "inventory",
+        "nominated": false
+      },
+      {
+        "pair": [
+          "ChildConsult.1",
+          "ChildConsult.3"
+        ],
+        "score": 0.0006494620465673506,
+        "support": "项目关系或许可范围排除",
+        "eligible": false,
+        "rank_scope": "inventory",
+        "nominated": false
+      },
+      {
+        "pair": [
+          "ChildConsult.1",
+          "ChildConsult.4"
+        ],
+        "score": 0.0006494620465673506,
+        "support": "项目关系或许可范围排除",
+        "eligible": false,
+        "rank_scope": "inventory",
+        "nominated": false
+      },
+      {
+        "pair": [
+          "ChildConsult.1",
+          "ChildConsult.5"
+        ],
+        "score": 0.0006494620465673506,
+        "support": "项目关系或许可范围排除",
+        "eligible": false,
+        "rank_scope": "inventory",
+        "nominated": false
+      },
+      {
+        "pair": [
+          "ChildConsult.2",
+          "ChildConsult.3"
+        ],
+        "score": 0.0006494620465673506,
+        "support": "项目关系或许可范围排除",
+        "eligible": false,
+        "rank_scope": "inventory",
+        "nominated": false
+      },
+      {
+        "pair": [
+          "ChildConsult.2",
+          "ChildConsult.4"
+        ],
+        "score": 0.0006494620465673506,
+        "support": "项目关系或许可范围排除",
+        "eligible": false,
+        "rank_scope": "inventory",
+        "nominated": false
+      },
+      {
+        "pair": [
+          "ChildConsult.2",
+          "ChildConsult.5"
+        ],
+        "score": 0.0006494620465673506,
+        "support": "项目关系或许可范围排除",
+        "eligible": false,
+        "rank_scope": "inventory",
+        "nominated": false
+      },
+      {
+        "pair": [
+          "ChildConsult.3",
+          "ChildConsult.4"
+        ],
+        "score": 0.0006494620465673506,
+        "support": "项目关系或许可范围排除",
+        "eligible": false,
+        "rank_scope": "inventory",
+        "nominated": false
+      },
+      {
+        "pair": [
+          "ChildConsult.3",
+          "ChildConsult.5"
+        ],
+        "score": 0.0006494620465673506,
+        "support": "项目关系或许可范围排除",
+        "eligible": false,
+        "rank_scope": "inventory",
+        "nominated": false
+      },
+      {
+        "pair": [
+          "ChildConsult.4",
+          "ChildConsult.5"
+        ],
+        "score": 0.0006494620465673506,
+        "support": "项目关系或许可范围排除",
+        "eligible": false,
+        "rank_scope": "inventory",
+        "nominated": false
+      },
+      {
+        "pair": [
+          "ChildTreat",
+          "Screen"
+        ],
+        "score": 0.0003325376892462373,
+        "support": "项目关系或许可范围排除",
+        "eligible": false,
+        "rank_scope": "inventory",
+        "nominated": false
+      },
+      {
+        "pair": [
+          "ChildConsult.1",
+          "ChildTreat"
+        ],
+        "score": 0.00018169177928939462,
+        "support": "任务书已要求直连",
+        "eligible": false,
+        "rank_scope": "inventory",
+        "nominated": false
+      },
+      {
+        "pair": [
+          "ChildConsult.2",
+          "ChildTreat"
+        ],
+        "score": 0.00018169177928939462,
+        "support": "项目关系或许可范围排除",
+        "eligible": false,
+        "rank_scope": "inventory",
+        "nominated": false
+      },
+      {
+        "pair": [
+          "ChildConsult.3",
+          "ChildTreat"
+        ],
+        "score": 0.00018169177928939462,
+        "support": "项目关系或许可范围排除",
+        "eligible": false,
+        "rank_scope": "inventory",
+        "nominated": false
+      },
+      {
+        "pair": [
+          "ChildConsult.4",
+          "ChildTreat"
+        ],
+        "score": 0.00018169177928939462,
+        "support": "项目关系或许可范围排除",
+        "eligible": false,
+        "rank_scope": "inventory",
+        "nominated": false
+      },
+      {
+        "pair": [
+          "ChildConsult.5",
+          "ChildTreat"
+        ],
+        "score": 0.00018169177928939462,
+        "support": "项目关系或许可范围排除",
+        "eligible": false,
+        "rank_scope": "inventory",
+        "nominated": false
+      },
+      {
+        "pair": [
+          "ChildConsult.1",
+          "Screen"
+        ],
+        "score": 7.397289300570264e-05,
+        "support": "项目关系或许可范围排除",
+        "eligible": false,
+        "rank_scope": "inventory",
+        "nominated": false
+      },
+      {
+        "pair": [
+          "ChildConsult.2",
+          "Screen"
+        ],
+        "score": 7.397289300570264e-05,
+        "support": "项目关系或许可范围排除",
+        "eligible": false,
+        "rank_scope": "inventory",
+        "nominated": false
+      },
+      {
+        "pair": [
+          "ChildConsult.3",
+          "Screen"
+        ],
+        "score": 7.397289300570264e-05,
+        "support": "项目关系或许可范围排除",
+        "eligible": false,
+        "rank_scope": "inventory",
+        "nominated": false
+      },
+      {
+        "pair": [
+          "ChildConsult.4",
+          "Screen"
+        ],
+        "score": 7.397289300570264e-05,
+        "support": "项目关系或许可范围排除",
+        "eligible": false,
+        "rank_scope": "inventory",
+        "nominated": false
+      },
+      {
+        "pair": [
+          "ChildConsult.5",
+          "Screen"
+        ],
+        "score": 7.397289300570264e-05,
+        "support": "项目关系或许可范围排除",
+        "eligible": false,
+        "rank_scope": "inventory",
+        "nominated": false
+      }
+    ],
+    "brief_area_ranges_m2": {
+      "ChildConsult.1": [
+        12.0,
+        12.0
+      ],
+      "ChildConsult.2": [
+        15.0,
+        15.0
+      ],
+      "ChildConsult.3": [
+        15.0,
+        15.0
+      ],
+      "ChildConsult.4": [
+        15.0,
+        15.0
+      ],
+      "ChildConsult.5": [
+        15.0,
+        15.0
+      ],
+      "ChildTreat": [
+        20.0,
+        20.0
+      ],
+      "ChildWait": [
+        90.0,
+        90.0
+      ],
+      "FamilyCare": [
+        15.0,
+        15.0
+      ],
+      "Screen": [
+        15.0,
+        15.0
+      ]
+    },
+    "area_decoder": "brief_interval_v1",
+    "layout_boxes_local_m": {
+      "ChildConsult.1": [
+        8.426802009344101,
+        12.076298743486404,
+        3.777927942574024,
+        3.176344335079193
+      ],
+      "ChildConsult.2": [
+        2.280092239379883,
+        3.128238245844841,
+        4.233736172318459,
+        3.54297012090683
+      ],
+      "ChildConsult.3": [
+        -6.136251166462898,
+        8.423836827278137,
+        4.230782054364681,
+        3.5454437881708145
+      ],
+      "ChildConsult.4": [
+        -3.383636176586151,
+        11.487321853637695,
+        4.2324259132146835,
+        3.544066809117794
+      ],
+      "ChildConsult.5": [
+        3.461555689573288,
+        13.014255166053772,
+        4.237793013453484,
+        3.539578467607498
+      ],
+      "ChildTreat": [
+        -8.001288995146751,
+        13.882754445075989,
+        4.926420338451862,
+        4.059742949903011
+      ],
+      "ChildWait": [
+        -2.958793044090271,
+        7.13936448097229,
+        10.267573222517967,
+        8.765459731221199
+      ],
+      "FamilyCare": [
+        -8.879641704261303,
+        6.347619295120239,
+        4.18764341622591,
+        3.581966757774353
+      ],
+      "Screen": [
+        -8.339755609631538,
+        17.48532861471176,
+        4.19828038662672,
+        3.572891168296337
+      ]
+    },
+    "candidate_selection": {
+      "candidates": 4,
+      "seed": 10004,
+      "selected_candidate": 1,
+      "constraint_scores": [
+        0.012282117269933224,
+        0.00827736034989357,
+        0.020250847563147545,
+        0.01481046061962843
+      ],
+      "selection_uses_reference_layout": false
+    },
+    "models": {
+      "boundary_layout_gcn": {
+        "checkpoint": "e-实验评估/20261116_边界条件布局训练/run_20261116_134811_740695/fold_0_seed_7/weights.pt",
+        "sha256": "58659eb8b35c553098f8fdc842a3ca3decb7d2ead8cf15132f5c3367e6e02f46"
+      },
+      "access_gcn": {
+        "checkpoint": "e-实验评估/20261114_Windows显卡训练/batch_20261114_103153_574675/seed_7/weights.pt",
+        "sha256": "213bec37ee1473eef9ebfd2c7b6d2b9ff720aa6a6710878ef85952121928f797",
+        "relation": "access",
+        "types_by_id": {
+          "ChildConsult.1": "consultation",
+          "ChildConsult.2": "consultation",
+          "ChildConsult.3": "consultation",
+          "ChildConsult.4": "consultation",
+          "ChildConsult.5": "consultation",
+          "ChildTreat": "treatment",
+          "Screen": "triage"
+        },
+        "unmapped_ids": [
+          "ChildWait",
+          "FamilyCare"
+        ]
+      }
+    },
+    "eligible_candidates": []
+  },
+  "advice": {
+    "source": "topology_rules",
+    "preferred_pairs": [],
+    "near_entrance": [],
+    "rejected": [],
+    "note": "来自已审阅的拓扑候选。"
+  },
+  "attempts": [
+    {
+      "passed": true,
+      "issues": [],
+      "connection_checks": [
+        {
+          "pair": [
+            "ChildConsult.1",
+            "ChildTreat"
+          ],
+          "requirement": "required_connections",
+          "door_present": true,
+          "passed": true
+        }
+      ],
+      "realized_connections": [
+        [
+          "@corridor",
+          "ChildConsult.1"
+        ],
+        [
+          "@corridor",
+          "ChildConsult.2"
+        ],
+        [
+          "@corridor",
+          "ChildConsult.3"
+        ],
+        [
+          "@corridor",
+          "ChildConsult.4"
+        ],
+        [
+          "@corridor",
+          "ChildConsult.5"
+        ],
+        [
+          "@corridor",
+          "ChildTreat"
+        ],
+        [
+          "@corridor",
+          "ChildWait"
+        ],
+        [
+          "@corridor",
+          "FamilyCare"
+        ],
+        [
+          "@corridor",
+          "Screen"
+        ],
+        [
+          "ChildConsult.1",
+          "ChildTreat"
+        ]
+      ],
+      "tested_corridor_width_m": 2.5,
+      "attempt": 1
+    }
+  ],
+  "layout": {
+    "rooms": {
+      "ChildTreat": [
+        [
+          5.0,
+          12.5
+        ],
+        [
+          5.0,
+          16.5
+        ],
+        [
+          10.0,
+          16.5
+        ],
+        [
+          10.0,
+          12.5
+        ],
+        [
+          5.0,
+          12.5
+        ]
+      ],
+      "ChildConsult.1": [
+        [
+          6.0,
+          9.5
+        ],
+        [
+          6.0,
+          12.5
+        ],
+        [
+          10.0,
+          12.5
+        ],
+        [
+          10.0,
+          9.5
+        ],
+        [
+          6.0,
+          9.5
+        ]
+      ],
+      "ChildWait": [
+        [
+          0.0,
+          0.5
+        ],
+        [
+          0.0,
+          9.5
+        ],
+        [
+          10.0,
+          9.5
+        ],
+        [
+          10.0,
+          0.5
+        ],
+        [
+          0.0,
+          0.5
+        ]
+      ],
+      "ChildConsult.2": [
+        [
+          12.5,
+          0.5
+        ],
+        [
+          12.5,
+          5.5
+        ],
+        [
+          15.5,
+          5.5
+        ],
+        [
+          15.5,
+          0.5
+        ],
+        [
+          12.5,
+          0.5
+        ]
+      ],
+      "ChildConsult.3": [
+        [
+          12.5,
+          6.0
+        ],
+        [
+          12.5,
+          11.0
+        ],
+        [
+          15.5,
+          11.0
+        ],
+        [
+          15.5,
+          6.0
+        ],
+        [
+          12.5,
+          6.0
+        ]
+      ],
+      "ChildConsult.4": [
+        [
+          5.0,
+          16.5
+        ],
+        [
+          5.0,
+          19.5
+        ],
+        [
+          10.0,
+          19.5
+        ],
+        [
+          10.0,
+          16.5
+        ],
+        [
+          5.0,
+          16.5
+        ]
+      ],
+      "ChildConsult.5": [
+        [
+          12.5,
+          11.5
+        ],
+        [
+          12.5,
+          14.5
+        ],
+        [
+          17.5,
+          14.5
+        ],
+        [
+          17.5,
+          11.5
+        ],
+        [
+          12.5,
+          11.5
+        ]
+      ],
+      "FamilyCare": [
+        [
+          12.5,
+          14.5
+        ],
+        [
+          12.5,
+          17.5
+        ],
+        [
+          17.5,
+          17.5
+        ],
+        [
+          17.5,
+          14.5
+        ],
+        [
+          12.5,
+          14.5
+        ]
+      ],
+      "Screen": [
+        [
+          12.5,
+          17.5
+        ],
+        [
+          12.5,
+          20.0
+        ],
+        [
+          18.5,
+          20.0
+        ],
+        [
+          18.5,
+          17.5
+        ],
+        [
+          12.5,
+          17.5
+        ]
+      ]
+    },
+    "corridor": [
+      [
+        10.0,
+        0.0
+      ],
+      [
+        10.0,
+        20.0
+      ],
+      [
+        12.5,
+        20.0
+      ],
+      [
+        12.5,
+        0.0
+      ],
+      [
+        10.0,
+        0.0
+      ]
+    ],
+    "centerline": [
+      [
+        11.25,
+        1.25
+      ],
+      [
+        11.25,
+        1.75
+      ],
+      [
+        11.25,
+        2.25
+      ],
+      [
+        11.25,
+        2.75
+      ],
+      [
+        11.25,
+        3.25
+      ],
+      [
+        11.25,
+        3.75
+      ],
+      [
+        11.25,
+        4.25
+      ],
+      [
+        11.25,
+        4.75
+      ],
+      [
+        11.25,
+        5.25
+      ],
+      [
+        11.25,
+        5.75
+      ],
+      [
+        11.25,
+        6.25
+      ],
+      [
+        11.25,
+        6.75
+      ],
+      [
+        11.25,
+        7.25
+      ],
+      [
+        11.25,
+        7.75
+      ],
+      [
+        11.25,
+        8.25
+      ],
+      [
+        11.25,
+        8.75
+      ],
+      [
+        11.25,
+        9.25
+      ],
+      [
+        11.25,
+        9.75
+      ],
+      [
+        11.25,
+        10.25
+      ],
+      [
+        11.25,
+        10.75
+      ],
+      [
+        11.25,
+        11.25
+      ],
+      [
+        11.25,
+        11.75
+      ],
+      [
+        11.25,
+        12.25
+      ],
+      [
+        11.25,
+        12.75
+      ],
+      [
+        11.25,
+        13.25
+      ],
+      [
+        11.25,
+        13.75
+      ],
+      [
+        11.25,
+        14.25
+      ],
+      [
+        11.25,
+        14.75
+      ],
+      [
+        11.25,
+        15.25
+      ],
+      [
+        11.25,
+        15.75
+      ],
+      [
+        11.25,
+        16.25
+      ],
+      [
+        11.25,
+        16.75
+      ],
+      [
+        11.25,
+        17.25
+      ],
+      [
+        11.25,
+        17.75
+      ],
+      [
+        11.25,
+        18.25
+      ],
+      [
+        11.25,
+        18.75
+      ]
+    ],
+    "entry": [
+      11.25,
+      0.0
+    ],
+    "doors": [
+      {
+        "pair": [
+          "ChildTreat",
+          "@corridor"
+        ],
+        "line": [
+          [
+            10.0,
+            15.1
+          ],
+          [
+            10.0,
+            13.9
+          ]
+        ]
+      },
+      {
+        "pair": [
+          "ChildConsult.1",
+          "@corridor"
+        ],
+        "line": [
+          [
+            10.0,
+            11.6
+          ],
+          [
+            10.0,
+            10.4
+          ]
+        ]
+      },
+      {
+        "pair": [
+          "ChildWait",
+          "@corridor"
+        ],
+        "line": [
+          [
+            10.0,
+            5.6
+          ],
+          [
+            10.0,
+            4.4
+          ]
+        ]
+      },
+      {
+        "pair": [
+          "ChildConsult.2",
+          "@corridor"
+        ],
+        "line": [
+          [
+            12.5,
+            2.4
+          ],
+          [
+            12.5,
+            3.6
+          ]
+        ]
+      },
+      {
+        "pair": [
+          "ChildConsult.3",
+          "@corridor"
+        ],
+        "line": [
+          [
+            12.5,
+            7.9
+          ],
+          [
+            12.5,
+            9.1
+          ]
+        ]
+      },
+      {
+        "pair": [
+          "ChildConsult.4",
+          "@corridor"
+        ],
+        "line": [
+          [
+            10.0,
+            18.6
+          ],
+          [
+            10.0,
+            17.4
+          ]
+        ]
+      },
+      {
+        "pair": [
+          "ChildConsult.5",
+          "@corridor"
+        ],
+        "line": [
+          [
+            12.5,
+            12.4
+          ],
+          [
+            12.5,
+            13.6
+          ]
+        ]
+      },
+      {
+        "pair": [
+          "FamilyCare",
+          "@corridor"
+        ],
+        "line": [
+          [
+            12.5,
+            15.4
+          ],
+          [
+            12.5,
+            16.6
+          ]
+        ]
+      },
+      {
+        "pair": [
+          "Screen",
+          "@corridor"
+        ],
+        "line": [
+          [
+            12.5,
+            18.15
+          ],
+          [
+            12.5,
+            19.35
+          ]
+        ]
+      },
+      {
+        "pair": [
+          "ChildConsult.1",
+          "ChildTreat"
+        ],
+        "line": [
+          [
+            7.4,
+            12.5
+          ],
+          [
+            8.6,
+            12.5
+          ]
+        ]
+      }
+    ],
+    "footprint": {
+      "area_m2": 262.0,
+      "source": "generated_rooms_and_circulation",
+      "polygons": [
+        {
+          "exterior": [
+            [
+              15.5,
+              0.5
+            ],
+            [
+              12.5,
+              0.5
+            ],
+            [
+              12.5,
+              0.0
+            ],
+            [
+              10.0,
+              0.0
+            ],
+            [
+              10.0,
+              0.5
+            ],
+            [
+              0.0,
+              0.5
+            ],
+            [
+              0.0,
+              9.5
+            ],
+            [
+              6.0,
+              9.5
+            ],
+            [
+              6.0,
+              12.5
+            ],
+            [
+              5.0,
+              12.5
+            ],
+            [
+              5.0,
+              16.5
+            ],
+            [
+              5.0,
+              19.5
+            ],
+            [
+              10.0,
+              19.5
+            ],
+            [
+              10.0,
+              20.0
+            ],
+            [
+              12.5,
+              20.0
+            ],
+            [
+              18.5,
+              20.0
+            ],
+            [
+              18.5,
+              17.5
+            ],
+            [
+              17.5,
+              17.5
+            ],
+            [
+              17.5,
+              14.5
+            ],
+            [
+              17.5,
+              11.5
+            ],
+            [
+              12.5,
+              11.5
+            ],
+            [
+              12.5,
+              11.0
+            ],
+            [
+              15.5,
+              11.0
+            ],
+            [
+              15.5,
+              6.0
+            ],
+            [
+              12.5,
+              6.0
+            ],
+            [
+              12.5,
+              5.5
+            ],
+            [
+              15.5,
+              5.5
+            ],
+            [
+              15.5,
+              0.5
+            ]
+          ],
+          "holes": []
+        }
+      ]
+    }
+  },
+  "evaluation": {
+    "scheme_count": 1,
+    "room_count": 9,
+    "rooms": [
+      {
+        "id": "ChildConsult.1",
+        "name": "儿科诊室",
+        "area_m2": 12.0,
+        "reachable_from_entry": true
+      },
+      {
+        "id": "ChildConsult.2",
+        "name": "儿科诊室",
+        "area_m2": 15.0,
+        "reachable_from_entry": true
+      },
+      {
+        "id": "ChildConsult.3",
+        "name": "儿科诊室",
+        "area_m2": 15.0,
+        "reachable_from_entry": true
+      },
+      {
+        "id": "ChildConsult.4",
+        "name": "儿科诊室",
+        "area_m2": 15.0,
+        "reachable_from_entry": true
+      },
+      {
+        "id": "ChildConsult.5",
+        "name": "儿科诊室",
+        "area_m2": 15.0,
+        "reachable_from_entry": true
+      },
+      {
+        "id": "ChildTreat",
+        "name": "儿科治疗室",
+        "area_m2": 20.0,
+        "reachable_from_entry": true
+      },
+      {
+        "id": "ChildWait",
+        "name": "儿科候诊区",
+        "area_m2": 90.0,
+        "reachable_from_entry": true
+      },
+      {
+        "id": "FamilyCare",
+        "name": "母婴照护室",
+        "area_m2": 15.0,
+        "reachable_from_entry": true
+      },
+      {
+        "id": "Screen",
+        "name": "预检分诊室",
+        "area_m2": 15.0,
+        "reachable_from_entry": true
+      }
+    ],
+    "corridor_area_m2": 50.0,
+    "unreachable_rooms": [],
+    "visibility": {
+      "status": "not_evaluated",
+      "reason": "no_sight_target"
+    },
+    "patient_route": {
+      "status": "reachable",
+      "endpoints": [
+        "Screen",
+        "ChildConsult.1"
+      ],
+      "length_m": 15.524754878398197,
+      "line": [
+        [
+          15.5,
+          18.75
+        ],
+        [
+          12.5,
+          18.75
+        ],
+        [
+          11.25,
+          18.75
+        ],
+        [
+          11.25,
+          18.25
+        ],
+        [
+          11.25,
+          17.75
+        ],
+        [
+          11.25,
+          17.25
+        ],
+        [
+          11.25,
+          16.75
+        ],
+        [
+          11.25,
+          16.25
+        ],
+        [
+          11.25,
+          15.75
+        ],
+        [
+          11.25,
+          15.25
+        ],
+        [
+          11.25,
+          14.75
+        ],
+        [
+          11.25,
+          14.25
+        ],
+        [
+          11.25,
+          13.75
+        ],
+        [
+          11.25,
+          13.25
+        ],
+        [
+          11.25,
+          12.75
+        ],
+        [
+          11.25,
+          12.25
+        ],
+        [
+          11.25,
+          11.75
+        ],
+        [
+          11.25,
+          11.25
+        ],
+        [
+          11.25,
+          10.75
+        ],
+        [
+          10.0,
+          11.0
+        ],
+        [
+          8.0,
+          11.0
+        ]
+      ]
+    },
+    "staff_route": {
+      "status": "not_evaluated",
+      "reason": "no_endpoints"
+    },
+    "flow_overlap": {
+      "status": "not_evaluated",
+      "reason": "both_routes_must_be_reachable"
+    },
+    "scope": "schematic geometry only; not a clinical or building-code assessment",
+    "connection_checks": [
+      {
+        "pair": [
+          "ChildConsult.1",
+          "ChildTreat"
+        ],
+        "requirement": "required_connections",
+        "door_present": true,
+        "passed": true
+      }
+    ]
+  },
+  "topology": {
+    "schema_version": "space_topology.v1",
+    "revision": 1,
+    "checksum": "8e3d2c7eaa15f2f7f5fca8d6c662f772a5229a61b83cdd39adb219a5d8f18d30",
+    "access_gcn": {
+      "status": "evaluated",
+      "checkpoint_sha256": "213bec37ee1473eef9ebfd2c7b6d2b9ff720aa6a6710878ef85952121928f797",
+      "mapped_rooms": 7,
+      "unmapped_rooms": 2,
+      "scored_pairs": 21,
+      "nominated_pairs": 0,
+      "selected_count": 0,
+      "selected": []
+    },
+    "selected_design": {
+      "checksum": "8f52b488c83226c96ecc2f674898d067881f1379bf0a8d9f1936784f0596b3cc",
+      "revision": 1,
+      "selected": "central"
+    },
+    "review_items": [
+      {
+        "pair": [
+          "ChildConsult.1",
+          "ChildTreat"
+        ],
+        "kind": "near",
+        "source": "诊疗衔接",
+        "status": "pending"
+      },
+      {
+        "pair": [
+          "ChildConsult.1",
+          "ChildWait"
+        ],
+        "kind": "near",
+        "source": "候诊后就诊",
+        "status": "pending"
+      },
+      {
+        "pair": [
+          "ChildConsult.2",
+          "ChildTreat"
+        ],
+        "kind": "near",
+        "source": "诊疗衔接",
+        "status": "pending"
+      },
+      {
+        "pair": [
+          "ChildConsult.2",
+          "ChildWait"
+        ],
+        "kind": "near",
+        "source": "候诊后就诊",
+        "status": "pending"
+      },
+      {
+        "pair": [
+          "@corridor",
+          "@entry"
+        ],
+        "modes": [
+          "patient",
+          "staff"
+        ],
+        "kind": "access_permissions",
+        "status": "pending"
+      },
+      {
+        "pair": [
+          "@corridor",
+          "ChildConsult.1"
+        ],
+        "modes": [
+          "patient",
+          "staff"
+        ],
+        "kind": "access_permissions",
+        "status": "pending"
+      },
+      {
+        "pair": [
+          "@corridor",
+          "ChildConsult.2"
+        ],
+        "modes": [
+          "patient",
+          "staff"
+        ],
+        "kind": "access_permissions",
+        "status": "pending"
+      },
+      {
+        "pair": [
+          "@corridor",
+          "ChildConsult.3"
+        ],
+        "modes": [
+          "patient",
+          "staff"
+        ],
+        "kind": "access_permissions",
+        "status": "pending"
+      },
+      {
+        "pair": [
+          "@corridor",
+          "ChildConsult.4"
+        ],
+        "modes": [
+          "patient",
+          "staff"
+        ],
+        "kind": "access_permissions",
+        "status": "pending"
+      },
+      {
+        "pair": [
+          "@corridor",
+          "ChildConsult.5"
+        ],
+        "modes": [
+          "patient",
+          "staff"
+        ],
+        "kind": "access_permissions",
+        "status": "pending"
+      },
+      {
+        "pair": [
+          "@corridor",
+          "ChildTreat"
+        ],
+        "modes": [
+          "patient",
+          "staff"
+        ],
+        "kind": "access_permissions",
+        "status": "pending"
+      },
+      {
+        "pair": [
+          "@corridor",
+          "ChildWait"
+        ],
+        "modes": [
+          "patient",
+          "staff"
+        ],
+        "kind": "access_permissions",
+        "status": "pending"
+      },
+      {
+        "pair": [
+          "@corridor",
+          "FamilyCare"
+        ],
+        "modes": [
+          "patient",
+          "staff"
+        ],
+        "kind": "access_permissions",
+        "status": "pending"
+      },
+      {
+        "pair": [
+          "@corridor",
+          "Screen"
+        ],
+        "modes": [
+          "patient",
+          "staff"
+        ],
+        "kind": "access_permissions",
+        "status": "pending"
+      },
+      {
+        "pair": [
+          "ChildConsult.1",
+          "ChildTreat"
+        ],
+        "modes": [
+          "patient",
+          "staff"
+        ],
+        "kind": "access_permissions",
+        "status": "pending"
+      }
+    ]
+  }
+}

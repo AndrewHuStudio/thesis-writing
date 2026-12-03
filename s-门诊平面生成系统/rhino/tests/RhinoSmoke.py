@@ -92,8 +92,8 @@ def verify_agent_progress(panel, state):
                 if (!reuse || reuse.querySelector('.agent-mark img') || !reuse.textContent.includes('沿用空间清单')) return false;
                 for (const stage of ['gcn', 'generation', 'evaluation']) {
                     const img = document.querySelector('[data-stage="' + stage + '"] .agent-mark img');
-                    if (!img || !img.complete || img.naturalWidth !== 512 || img.naturalHeight !== 512 ||
-                        img.getAttribute('src') !== 'avatar-' + stage + '.png') return false;
+                    if (!img || !img.complete || img.naturalWidth !== 32 || img.naturalHeight !== 32 ||
+                        img.getAttribute('src') !== 'agent-marks.svg#' + stage) return false;
                 }
                 const inputs = document.querySelector('#details-task dl[aria-label="本次生成输入"]');
                 if (!inputs || !inputs.textContent.includes('366 m²') || !inputs.textContent.includes('8 间房')

@@ -81,14 +81,18 @@ def dispatch(request, case_progress=None, case_preview=None, case_queries=()):
         elif action == "revise_space":
             revise_space(draft, request)
         elif action == "recommend_cases":
-            draft["cases"] = recommend_cases(draft["project"], request.get("urls", []), queries=case_queries,
-                                             progress=case_progress, on_case=case_preview)
+            cases = recommend_cases(draft["project"], request.get("urls", []), queries=case_queries,
+                                    progress=case_progress, on_case=case_preview)
+            return dict(status="reference", cases=cases)
         elif action == "select_cases":
+            if "cases" in request:
+                draft["cases"] = copy.deepcopy(request["cases"])
             review_cases(draft, request)
         elif action == "retrieve_standards":
-            draft["standards"] = retrieve_standards(draft["project"], topics_for(draft))
-            draft["approvals"].pop("standards", None)
+            return dict(status="reference", standards=retrieve_standards(draft["project"], topics_for(draft)))
         elif action == "confirm_standards":
+            if "standards" in request:
+                draft["standards"] = copy.deepcopy(request["standards"])
             report = draft["standards"]
             if report["gaps"] or not evidence_matches(report["clauses"], topics_for(draft)):
                 raise DesignError("规范原页、版本或适用条件待核查。")
@@ -101,7 +105,7 @@ def dispatch(request, case_progress=None, case_preview=None, case_queries=()):
             return dict(status=draft["status"], draft=draft, handoff=handoff)
         elif action != "resume":
             raise DesignError("未知的首层需求操作。")
-        if action != "resume":
+        if action != "resume" and draft != request["draft"]:
             draft["approvals"].pop("release", None)
         refresh(draft)
     return dict(status=draft["status"], draft=draft)

@@ -6,6 +6,7 @@ from math import dist
 
 from integrations.chat_stream import publish_text, stream_chat
 from domain.inputs import DesignError, boundary_from
+from tools.design_prompts import BOUNDARY_HANDOFF
 
 
 def read_handoff(chunks, publish, expected):
@@ -41,13 +42,4 @@ def plan_boundary(config, source, publish):
                                entrance_selected=not boundary["entrance_suggested"]),
                  has_brief=source.get("has_brief") is True, has_program=has_program, space_count=count,
                  missing_dimensions=missing, redraft=redraft, message=message)
-    instruction = (
-        "你是门诊概念设计的主助手。先根据已测边界和本轮资料判断下一步。第一行只输出一个英文动作，"
-        "第二行起用一两句自然中文向设计者解释。无清单或要求重新拟定时选 propose，交给需求分析智能体；"
-        "已有清单但缺少必要尺寸时选 review，指出需要补齐的尺寸；其余选 generate，交给平面拓扑智能体。"
-        "正文从这块建筑轮廓的一个具体特点起笔，结合用户意图说明它对下一步有什么影响。"
-        "只选有意义的测量值，不要以清单缺失或流程状态开头。用简短的第一人称表达，明确下一步及其目的。"
-        "只使用输入中能核实的条件，不推断朝向、入口、医院规模或合规性，不声称已经调用工具。"
-        "不要输出标题、代码块、思维链或 JSON。"
-    )
-    return stream_chat(config, instruction, facts, publish, reader=partial(read_handoff, expected=expected))
+    return stream_chat(config, BOUNDARY_HANDOFF, facts, publish, reader=partial(read_handoff, expected=expected))

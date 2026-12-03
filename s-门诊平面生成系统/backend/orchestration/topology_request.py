@@ -24,14 +24,14 @@ def topology_request(source, allow_api, emit):
         api = None
         if allow_api and (source.get("feedback") or source.get("message") or task.get("focus")):
             try:
-                api = api_config(ROOT, requirements=True)
+                api = api_config(ROOT)
             except DesignError as exc:
                 stage("topology", "degraded", reason=str(exc))
         return design_turn(source, stage, api)
     api = None
     if allow_api:
         try:
-            api = api_config(ROOT, requirements=True)
+            api = api_config(ROOT)
         except DesignError as exc:
             stage("topology", "degraded", reason=str(exc))
     if api is None and ("packet" in source or source.get("feedback")):

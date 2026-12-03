@@ -118,7 +118,9 @@ def checks(panel, form, draft):
         if animated:
             assert title.Foreground.RelativeTransform == sweep and sweep.HasAnimatedProperties
 
-    assert toggle.IsChecked and not group.Visible
+    assert not toggle.IsChecked and not group.Visible
+    field(field(owner, "section"), "toggle").IsChecked = True
+    toggle.IsChecked = True
     row = start("retrieve_standards")
     layout(form)
     assert field(row, "title").IsVisible
@@ -229,14 +231,24 @@ def checks(panel, form, draft):
     call(partial, "Finish", element({}), u"运行失败", u"儿童流线的回复被截断。")
     layout(form)
     shown = texts(partial.ControlObject)
-    assert u"部分完成" in shown and finding["reading"] in shown and u"儿童流线的回复被截断。" in shown
+    assert u"部分完成" in shown and finding["reading"] not in shown
+    field(field(partial, "section"), "toggle").IsChecked = True
+    field(field(partial, "toolGroup"), "toggle").IsChecked = True
+    field(field(partial, "steps").Items[field(partial, "steps").Items.Count-1].Control, "toggle").IsChecked = True
+    layout(form)
+    shown = texts(partial.ControlObject)
+    assert finding["reading"] in shown and u"儿童流线的回复被截断。" in shown
     assert field(panel, "floorCard") is None
 
 
 def live_flow(panel, form):
     """Exercise business buttons and the backend in an isolated copy of the example draft."""
+    def turn():
+        return [item.Control for item in field(field(panel, "chat"), "messages").Items
+                if item.Control.GetType().Name == "CoordinatorTurn"][-1]
+
     def owner():
-        return field(panel, "briefAnalysis")
+        return field(turn(), "children")[0]
 
     def current():
         return json.loads(field(panel, "floorDraft").GetRawText())
@@ -248,7 +260,8 @@ def live_flow(panel, form):
         click(matches[0])
 
     def capture_receipt(name):
-        group = field(field(owner(), "toolGroup"), "toggle")
+        field(field(turn(), "section"), "toggle").IsChecked = True
+        group = field(field(owner(), "section"), "toggle")
         rows = field(owner(), "steps").Items
         row = rows[rows.Count - 1].Control
         group.IsChecked = True
@@ -258,6 +271,24 @@ def live_flow(panel, form):
         field(row, "toggle").IsChecked = False
         group.IsChecked = False
 
+    def dialog_action(method, title, inspect):
+        from System.Windows import Application as WpfApplication
+        errors = []
+        def act():
+            window = None
+            try:
+                window = next(w for w in WpfApplication.Current.Windows if w.Title == title)
+                window.UpdateLayout()
+                inspect(window)
+            except Exception:
+                errors.append(traceback.format_exc())
+            finally:
+                if window is not None and window.IsVisible:
+                    window.Close()
+        form.ControlObject.Dispatcher.InvokeAsync(Action(act), DispatcherPriority.ApplicationIdle)
+        call(panel, method)
+        assert not errors, "\n".join(errors)
+
     yield call(panel, "ResumeFloorAsync", fixture, doc)
     press(u"确认红线与进场点")
     yield None
@@ -265,14 +296,17 @@ def live_flow(panel, form):
     yield None
     cases = current()["cases"]["options"]
     capture_receipt("catalog-320.png")
-    boxes = [n for n in descendants(field(panel, "floorCard").ControlObject) if isinstance(n, CheckBox) and n.IsVisible]
-    assert len(boxes) == len(cases) and len(boxes) >= 2
-    boxes[0].IsChecked = boxes[1].IsChecked = True
-    press(u"采用所选做法")
+    def choose_cases(window):
+        boxes = [n for n in descendants(window) if isinstance(n, CheckBox) and n.IsVisible]
+        assert len(boxes) == len(cases) and len(boxes) >= 2
+        boxes[0].IsChecked = boxes[1].IsChecked = True
+        click(buttons(window, u"采用所选做法")[0])
+    dialog_action("ShowFloorCases", u"选择参考案例", choose_cases)
     yield None
     assert len(current()["cases"]["selected"]) == 2
     # The fixture already has checked-page evidence. Review the test copy, then request fresh evidence.
-    press(u"已核对原页与适用条件")
+    dialog_action("ShowFloorStandards", u"核对适用规范",
+                  lambda window: click(buttons(window, u"已核对原页与适用条件")[0]))
     yield None
     assert all(c["review_status"] == "architect_confirmed" for c in current()["standards"]["clauses"])
     yield call(panel, "FloorAction", "retrieve_standards", None)
@@ -286,7 +320,9 @@ def live_flow(panel, form):
     assert all(c["source"] == "project_page" for c in pages["options"])
     if pages["options"]:
         layout(form)
-        assert any(u"项目网页 · " in line for line in texts(field(panel, "floorCard").ControlObject))
+        def verify_pages(window):
+            assert any(u"项目网页 · " in line for line in texts(window))
+        dialog_action("ShowFloorCases", u"选择参考案例", verify_pages)
         capture_receipt("web-320.png")
     File.WriteAllText(os.path.join(work, "live-counts.txt"), counts + "; supplied URLs: %d project pages, %d gaps" %
                       (len(pages["options"]), len(pages["gaps"])))
@@ -305,16 +341,18 @@ def live_flow(panel, form):
     yield None
     layout(form)
     missing = current()["standards"]
-    view = field(panel, "floorCard").ControlObject
-    assert not missing["clauses"] and missing["gaps"][0] in texts(view)
-    assert not buttons(view, u"已核对原页与适用条件")
+    assert not missing["clauses"]
+    def verify_gaps(window):
+        assert missing["gaps"][0] in texts(window)
+        assert not buttons(window, u"已核对原页与适用条件")
+    dialog_action("ShowFloorStandards", u"核对适用规范", verify_gaps)
     yield call(panel, "FloorAction", "confirm_standards", None)
     records = field(owner(), "records")
     assert json.loads(records[records.Count - 1].ToJsonString())["state"] == u"运行失败"
     call(panel, "FloorAction", "recommend_cases", None)
     yield "cancel"
-    last = json.loads(records[records.Count - 1].ToJsonString())
-    assert last["state"] == u"已取消" and last["calls"][-1]["state"] == u"已取消"
+    last = json.loads(field(owner(), "records")[0].ToJsonString())
+    assert last["state"] == u"已停止" and last["calls"][-1]["state"] == u"已停止"
 
 
 def run_live(panel, form):
@@ -325,7 +363,9 @@ def run_live(panel, form):
         if state["busy"]:
             return
         if field(panel, "running") is not None:
-            if state["wait"] == "cancel" and field(field(panel, "briefAnalysis"), "batch").Count:
+            turns = [row.Control for row in field(field(panel, "chat"), "messages").Items
+                     if row.Control.GetType().Name == "CoordinatorTurn"]
+            if state["wait"] == "cancel" and turns and field(field(turns[-1], "children")[0], "batch").Count:
                 state["wait"] = None
                 click(field(panel, "composerAction").ControlObject)
             return

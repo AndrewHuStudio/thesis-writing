@@ -5,7 +5,7 @@ from itertools import chain
 from urllib.error import HTTPError, URLError
 from urllib.request import build_opener
 
-from integrations.ai import NoRedirect, request_model
+from integrations.ai import InvalidModelJSON, NoRedirect, request_model
 from domain.inputs import DesignError
 
 
@@ -107,10 +107,23 @@ def read_reply(chunks, publish):
     return action
 
 
-def stream_chat(config, instruction, data, publish, *, reader=read_reply):
-    request = request_model(config, instruction, data, stream=True)
+def stream_object(config, instruction, data):
+    def read(chunks, _publish):
+        try:
+            result = json.loads("".join(chunks))
+        except (json.JSONDecodeError, IncompleteModelReply) as exc:
+            raise InvalidModelJSON("首层草稿未完整返回，请重交紧凑 JSON。") from exc
+        if not isinstance(result, dict):
+            raise InvalidModelJSON("首层草稿需要 JSON 对象。")
+        return result
+
+    return stream_chat(config, instruction, data, None, reader=read, structured_brief=True)
+
+
+def stream_chat(config, instruction, data, publish, *, reader=read_reply, structured_brief=False):
+    request = request_model(config, instruction, data, stream=True, structured_brief=structured_brief)
     try:
-        with build_opener(NoRedirect()).open(request, timeout=70) as response:
+        with build_opener(NoRedirect()).open(request, timeout=140 if structured_brief else 70) as response:
             return reader(content_chunks(response), publish)
     except HTTPError as exc:
         raise DesignError(f"模型服务返回 HTTP {exc.code}。") from None

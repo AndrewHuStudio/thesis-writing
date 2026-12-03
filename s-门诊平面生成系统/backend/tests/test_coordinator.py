@@ -117,7 +117,8 @@ class CoordinatorTests(unittest.TestCase):
         result, calls, _ = self.run_turn([("final", "按你的补充继续。")], decision_cards=True,
             pending_decision=pending, decision_answer=dict(id=pending["id"], text="先考虑发热门诊"))
         self.assertEqual(calls[0]["message"], "先考虑发热门诊")
-        self.assertEqual(result["decision_acknowledged"], pending["id"])
+        self.assertEqual(result["decision_received"], pending["id"])
+        self.assertNotIn("decision_acknowledged", result)
 
         for unaccepted in (dict(id="expired", option_id="1"), dict(id=pending["id"], option_id="9")):
             with self.subTest(answer=unaccepted), self.assertRaises(DesignError):
@@ -162,13 +163,13 @@ class CoordinatorTests(unittest.TestCase):
             emit(dict(kind="stage", stage="task", verified_findings=[{"title": "已核对"}]))
             raise DesignError("一条流线缺少原文")
         with patch("agents.requirements.actions.extract_upload", side_effect=fail):
-            result, contexts, events = self.run_turn([("extract", "先核对原文。"), ("final", "有一条流线待核对。")],
+            result, contexts, events = self.run_turn([("final", "有一条流线待核对。")],
                                                      upload={"path": "private-file.docx"})
-        self.assertEqual(contexts[0]["available"], ["extract"])
+        self.assertEqual(len(contexts), 1, "唯一已授权解析直接委派，仅收尾需要模型")
         self.assertNotIn("private-file.docx", str(contexts))
-        self.assertEqual(set(contexts[1]["available"]), {"ask", "final", "inspect", "measure",
+        self.assertEqual(set(contexts[0]["available"]), {"ask", "final", "inspect", "measure",
                                                          "recommend_cases", "retrieve_standards"})
-        self.assertEqual(contexts[1]["observations"][0]["result"]["error"], "一条流线缺少原文")
+        self.assertEqual(contexts[0]["observations"][0]["result"]["error"], "一条流线缺少原文")
         self.assertEqual(result["status"], "partial")
         self.assertTrue(any(e.get("event") == "failed" for e in events))
 
@@ -209,7 +210,7 @@ class CoordinatorTests(unittest.TestCase):
         search.assert_called_once()
         self.assertEqual(contexts[-1]["observations"], [{"action": "recommend_cases", "result": cases}])
         self.assertEqual([e["action"] for e in events if e.get("event") == "call"], ["recommend_cases"])
-        self.assertEqual(next(e["summary"] for e in events if e.get("event") == "returned"), "本次未找到可核对的案例")
+        self.assertEqual(next(e["summary"] for e in events if e.get("event") == "returned"), "未找到可核对的案例")
 
     def test_boundary_event_in_history_is_not_a_past_user_request(self):
         history = [{"event": "boundary_selected", "assistant": "已了解边界。"},
@@ -260,6 +261,10 @@ class CoordinatorTests(unittest.TestCase):
                 self.assertEqual([(t["from"], t["to"]) for t in transfers],
                                  [("mediplan", "requirements"), ("requirements", "mediplan")] * 2)
                 self.assertEqual([t["id"] for t in transfers], [actions[0], actions[0], actions[1], actions[1]])
+                ids = [t["invocation_id"] for t in transfers]
+                self.assertTrue(all(ids))
+                self.assertEqual(ids[::2], ids[1::2])
+                self.assertNotEqual(ids[0], ids[2])
                 self.assertEqual([o["action"] for o in contexts[-1]["observations"]], list(actions))
 
     def test_floor_request_carries_returned_cases_and_does_not_create_a_zone_draft(self):
@@ -337,7 +342,9 @@ class CoordinatorTests(unittest.TestCase):
         self.assertEqual([e["action"] for e in events if e.get("event") == "call"], ["propose_floor"])
         self.assertEqual(floor_receipt(events)["draft"]["area_account"]["scheduled_net_m2"], 104)
         self.assertEqual(result["status"], "partial")
-        self.assertIn("医院案例", result["message"])
+        self.assertIn("首层需求草稿已保存", result["message"])
+        self.assertNotIn("清单净面积", result["message"])
+        self.assertIn("医院案例", json.dumps(floor_receipt(events)["draft"], ensure_ascii=False))
         self.assertIn("后续答复中断", result["message"])
 
     def test_floor_decision_pauses_writes_and_passes_selection_to_composition(self):

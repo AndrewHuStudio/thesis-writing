@@ -12,13 +12,13 @@ public sealed partial class OutpatientPanel
     private string? decisionError;
     private int revealDecision;
 
-    private string DecisionBasis()
+    private string DecisionBasis(uint? savedDocument = null)
     {
         var document = RhinoDoc.ActiveDoc;
         var selected = session.Boundary?.Document == document?.RuntimeSerialNumber ? session.Boundary : null;
         var basis = new
         {
-            document = document?.RuntimeSerialNumber,
+            document = savedDocument ?? document?.RuntimeSerialNumber,
             source = selected?.Source,
             geometry = selected?.SourceCrc,
             ring = selected?.Ring,
@@ -30,17 +30,21 @@ public sealed partial class OutpatientPanel
             confirmed = session.Confirmed
         };
         var digest = Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(basis)));
+        if (SelectedSetback(document) is { } setback)
+            digest += "/" + Convert.ToHexString(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(setback)));
         return session.PendingDecision.String("blocked_action") is "start_topology" or "revise_topology" or "generate_plan"
             && HasTopology ? digest + "/" + session.Topology.String("checksum") : digest;
     }
 
-    private void RestoreDecisionCard(object snapshot)
+    private void RestoreDecisionCard(object snapshot, uint? savedDocument = null)
     {
         decisionError = null;
         if (LiveStateValues.Read(snapshot, "pendingDecision") is JsonElement { ValueKind: JsonValueKind.Object } saved)
         {
             session.PendingDecision = saved.Clone();
             session.DecisionBasis = LiveStateValues.Read(snapshot, "decisionBasis") as string;
+            if (savedDocument != null && session.DecisionBasis == DecisionBasis(savedDocument))
+                session.DecisionBasis = DecisionBasis();
             session.DecisionDeferred = LiveStateValues.Read(snapshot, "decisionDeferred") is true;
             session.DecisionDraft = LiveStateValues.Read(snapshot, "decisionDraft") as string ?? "";
             if (LiveStateValues.Read(snapshot, "decisionReply") is true)
@@ -166,9 +170,9 @@ public sealed partial class OutpatientPanel
         }
     }
 
-    private bool ApplyDecisionResult(JsonElement result)
+    private bool ApplyDecisionResult(JsonElement result, bool applied = true)
     {
-        var accepted = result.String("decision_acknowledged") is { } id && id == session.PendingDecision.String("id");
+        var accepted = applied && result.String("decision_acknowledged") is { } id && id == session.PendingDecision.String("id");
         if (accepted)
         {
             var focus = decisionCardHost.Content is DecisionCardView { HasKeyboardFocus: true };
@@ -176,7 +180,7 @@ public sealed partial class OutpatientPanel
             SetPendingDecision(default);
             if (focus) composer.Focus();
         }
-        if (result.Value("decision") is { ValueKind: JsonValueKind.Object } next)
+        if ((applied || session.PendingDecision.ValueKind != JsonValueKind.Object) && result.Value("decision") is { ValueKind: JsonValueKind.Object } next)
             SetPendingDecision(next);
         return accepted;
     }

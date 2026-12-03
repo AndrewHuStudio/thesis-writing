@@ -1,0 +1,450 @@
+{
+  "status": "unit_geometry_verified_site_pending",
+  "rhino_version": "9.0.26300.9401",
+  "source_file": "C:\\Users\\QIYILAB\\AppData\\Local\\Temp\\mediplan-hospital-vm0f_gqn\\verified.json",
+  "source_sha256": "fe70787274d92618a375c87aff4224dfe5809e7795783d8afd566b15beb7a701",
+  "floor_graph_checksum": "209e23394b6bab036528d2cc5b05a202f5a04339432c3bad171a9629f4eaca7b",
+  "unit": "B4 儿科诊疗",
+  "floor_default": "separated",
+  "tested_alternative": "central",
+  "redline_verified": false,
+  "setback_verified": false,
+  "assumed_local_ring_m": [
+    [
+      0,
+      0
+    ],
+    [
+      22.5,
+      0
+    ],
+    [
+      22.5,
+      20
+    ],
+    [
+      0,
+      20
+    ],
+    [
+      0,
+      0
+    ]
+  ],
+  "area_and_count_source": "500床首层草稿 B4",
+  "test_parameters": {
+    "entrance_edge": 0,
+    "corridor_width_m": 2.5,
+    "door_width_m": 1.2
+  },
+  "room_types_used": {
+    "ChildConsult.1": "consultation",
+    "ChildConsult.2": "consultation",
+    "ChildConsult.3": "consultation",
+    "ChildConsult.4": "consultation",
+    "ChildConsult.5": "consultation",
+    "ChildTreat": "treatment",
+    "ChildWait": "unknown",
+    "FamilyCare": "unknown",
+    "Screen": "triage"
+  },
+  "models": {
+    "boundary_layout_gcn": {
+      "checkpoint": "e-实验评估/20261116_边界条件布局训练/run_20261116_134811_740695/fold_0_seed_7/weights.pt",
+      "sha256": "58659eb8b35c553098f8fdc842a3ca3decb7d2ead8cf15132f5c3367e6e02f46"
+    },
+    "access_gcn": {
+      "checkpoint": "e-实验评估/20261114_Windows显卡训练/batch_20261114_103153_574675/seed_7/weights.pt",
+      "sha256": "213bec37ee1473eef9ebfd2c7b6d2b9ff720aa6a6710878ef85952121928f797",
+      "relation": "access",
+      "types_by_id": {
+        "ChildConsult.1": "consultation",
+        "ChildConsult.2": "consultation",
+        "ChildConsult.3": "consultation",
+        "ChildConsult.4": "consultation",
+        "ChildConsult.5": "consultation",
+        "ChildTreat": "treatment",
+        "Screen": "triage"
+      },
+      "unmapped_ids": [
+        "ChildWait",
+        "FamilyCare"
+      ]
+    }
+  },
+  "relation_model_summary": {
+    "status": "evaluated",
+    "checkpoint_sha256": "213bec37ee1473eef9ebfd2c7b6d2b9ff720aa6a6710878ef85952121928f797",
+    "mapped_rooms": 7,
+    "unmapped_rooms": 2,
+    "scored_pairs": 21,
+    "nominated_pairs": 0,
+    "selected_count": 0,
+    "selected": []
+  },
+  "floor_draft_rooms": [
+    {
+      "id": "ChildConsult.1",
+      "space_id": "ChildConsult",
+      "name": "儿科诊室",
+      "target_net_m2": 15
+    },
+    {
+      "id": "ChildConsult.2",
+      "space_id": "ChildConsult",
+      "name": "儿科诊室",
+      "target_net_m2": 15
+    },
+    {
+      "id": "ChildConsult.3",
+      "space_id": "ChildConsult",
+      "name": "儿科诊室",
+      "target_net_m2": 15
+    },
+    {
+      "id": "ChildConsult.4",
+      "space_id": "ChildConsult",
+      "name": "儿科诊室",
+      "target_net_m2": 15
+    },
+    {
+      "id": "ChildConsult.5",
+      "space_id": "ChildConsult",
+      "name": "儿科诊室",
+      "target_net_m2": 15
+    },
+    {
+      "id": "ChildTreat",
+      "space_id": "ChildTreat",
+      "name": "儿科治疗室",
+      "target_net_m2": 20
+    },
+    {
+      "id": "ChildWait",
+      "space_id": "ChildWait",
+      "name": "儿科候诊区",
+      "target_net_m2": 90
+    },
+    {
+      "id": "FamilyCare",
+      "space_id": "FamilyCare",
+      "name": "母婴照护室",
+      "target_net_m2": 15
+    },
+    {
+      "id": "Screen",
+      "space_id": "Screen",
+      "name": "预检分诊室",
+      "target_net_m2": 15
+    }
+  ],
+  "output_evaluation": {
+    "scheme_count": 1,
+    "room_count": 9,
+    "rooms": [
+      {
+        "id": "ChildConsult.1",
+        "name": "儿科诊室",
+        "area_m2": 15.0,
+        "reachable_from_entry": true
+      },
+      {
+        "id": "ChildConsult.2",
+        "name": "儿科诊室",
+        "area_m2": 15.0,
+        "reachable_from_entry": true
+      },
+      {
+        "id": "ChildConsult.3",
+        "name": "儿科诊室",
+        "area_m2": 15.0,
+        "reachable_from_entry": true
+      },
+      {
+        "id": "ChildConsult.4",
+        "name": "儿科诊室",
+        "area_m2": 15.0,
+        "reachable_from_entry": true
+      },
+      {
+        "id": "ChildConsult.5",
+        "name": "儿科诊室",
+        "area_m2": 15.0,
+        "reachable_from_entry": true
+      },
+      {
+        "id": "ChildTreat",
+        "name": "儿科治疗室",
+        "area_m2": 20.0,
+        "reachable_from_entry": true
+      },
+      {
+        "id": "ChildWait",
+        "name": "儿科候诊区",
+        "area_m2": 90.0,
+        "reachable_from_entry": true
+      },
+      {
+        "id": "FamilyCare",
+        "name": "母婴照护室",
+        "area_m2": 15.0,
+        "reachable_from_entry": true
+      },
+      {
+        "id": "Screen",
+        "name": "预检分诊室",
+        "area_m2": 15.0,
+        "reachable_from_entry": true
+      }
+    ],
+    "corridor_area_m2": 50.0,
+    "unreachable_rooms": [],
+    "visibility": {
+      "status": "not_evaluated",
+      "reason": "no_sight_target"
+    },
+    "patient_route": {
+      "status": "reachable",
+      "endpoints": [
+        "Screen",
+        "ChildConsult.1"
+      ],
+      "length_m": 25.524754878398195,
+      "line": [
+        [
+          7.5,
+          1.5
+        ],
+        [
+          10.0,
+          1.5
+        ],
+        [
+          11.25,
+          1.25
+        ],
+        [
+          11.25,
+          1.75
+        ],
+        [
+          11.25,
+          2.25
+        ],
+        [
+          11.25,
+          2.75
+        ],
+        [
+          11.25,
+          3.25
+        ],
+        [
+          11.25,
+          3.75
+        ],
+        [
+          11.25,
+          4.25
+        ],
+        [
+          11.25,
+          4.75
+        ],
+        [
+          11.25,
+          5.25
+        ],
+        [
+          11.25,
+          5.75
+        ],
+        [
+          11.25,
+          6.25
+        ],
+        [
+          11.25,
+          6.75
+        ],
+        [
+          11.25,
+          7.25
+        ],
+        [
+          11.25,
+          7.75
+        ],
+        [
+          11.25,
+          8.25
+        ],
+        [
+          11.25,
+          8.75
+        ],
+        [
+          11.25,
+          9.25
+        ],
+        [
+          11.25,
+          9.75
+        ],
+        [
+          11.25,
+          10.25
+        ],
+        [
+          11.25,
+          10.75
+        ],
+        [
+          11.25,
+          11.25
+        ],
+        [
+          11.25,
+          11.75
+        ],
+        [
+          11.25,
+          12.25
+        ],
+        [
+          11.25,
+          12.75
+        ],
+        [
+          11.25,
+          13.25
+        ],
+        [
+          11.25,
+          13.75
+        ],
+        [
+          11.25,
+          14.25
+        ],
+        [
+          11.25,
+          14.75
+        ],
+        [
+          11.25,
+          15.25
+        ],
+        [
+          11.25,
+          15.75
+        ],
+        [
+          11.25,
+          16.25
+        ],
+        [
+          11.25,
+          16.75
+        ],
+        [
+          11.25,
+          17.25
+        ],
+        [
+          11.25,
+          17.75
+        ],
+        [
+          11.25,
+          18.25
+        ],
+        [
+          11.25,
+          18.75
+        ],
+        [
+          10.0,
+          18.75
+        ],
+        [
+          7.0,
+          18.75
+        ]
+      ]
+    },
+    "staff_route": {
+      "status": "not_evaluated",
+      "reason": "no_endpoints"
+    },
+    "flow_overlap": {
+      "status": "not_evaluated",
+      "reason": "both_routes_must_be_reachable"
+    },
+    "scope": "schematic geometry only; not a clinical or building-code assessment",
+    "connection_checks": []
+  },
+  "geometry_audit": [
+    {
+      "passed": true,
+      "issues": [],
+      "connection_checks": [],
+      "realized_connections": [
+        [
+          "@corridor",
+          "ChildConsult.1"
+        ],
+        [
+          "@corridor",
+          "ChildConsult.2"
+        ],
+        [
+          "@corridor",
+          "ChildConsult.3"
+        ],
+        [
+          "@corridor",
+          "ChildConsult.4"
+        ],
+        [
+          "@corridor",
+          "ChildConsult.5"
+        ],
+        [
+          "@corridor",
+          "ChildTreat"
+        ],
+        [
+          "@corridor",
+          "ChildWait"
+        ],
+        [
+          "@corridor",
+          "FamilyCare"
+        ],
+        [
+          "@corridor",
+          "Screen"
+        ]
+      ],
+      "tested_corridor_width_m": 2.5,
+      "attempt": 1
+    }
+  ],
+  "rhino_layer_object_counts": {
+    "入口标注": 1,
+    "门洞": 9,
+    "房间": 9,
+    "生成外轮廓": 1,
+    "房间标注": 9,
+    "流线与视线": 1,
+    "走廊": 1
+  },
+  "verified": {
+    "rooms_equal_report": true,
+    "corridor_equals_report": true,
+    "each_door_matches_room_and_corridor_boundaries": true
+  },
+  "model_file": "儿科单元_独立试排.3dm",
+  "model_file_sha256": "61823fa8bf9257f4d78b2ee67cc7d9a0a6be6e00429170c5f4da1e17ed02c69b"
+}

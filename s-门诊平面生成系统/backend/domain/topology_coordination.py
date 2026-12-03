@@ -46,6 +46,15 @@ def model_summary(graph):
                 selected_count=len(choices), selected=choices[:12])
 
 
+def exploratory_evidence(state):
+    graph, floor = state.get("topology") or {}, state.get("floor")
+    if (not floor or not graph.get("floor_draft_revision") or graph["floor_draft_revision"] != release_hash(floor)
+            or graph.get("checksum") != fingerprint({k: v for k, v in graph.items() if k != "checksum"})):
+        return {}
+    return dict(revision=graph["revision"], selected=graph.get("selected"), status=graph.get("status"),
+                access_gcn=model_summary(graph), questions=graph.get("questions", []), zoning=graph.get("zoning", []))
+
+
 def room_changes(before, after):
     def instances(brief):
         return {r["id"]: r for r in brief.get("rooms", [])}

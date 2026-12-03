@@ -14,7 +14,7 @@ const states = {
   degraded: ['已降级', WarningOutlined, 'attention'],
   failed: ['质检未通过', CloseOutlined, 'error'],
   error: ['运行失败', CloseOutlined, 'error'],
-  abort: ['已取消', PauseOutlined, 'stopped'],
+  abort: ['已停止', PauseOutlined, 'stopped'],
 };
 const space = id => ({'@entry': '入口', '@corridor': '走廊'}[id] || id);
 const pairText = pair => pair.map(space).join(' ↔ ');
@@ -109,7 +109,7 @@ function Stage({ stage, events, active, inputs, editable }) {
   const open = expanded && hasDetails;
   const heading = <>
     <span className="agent-mark" aria-hidden="true">
-      {avatar ? <img className="agent-avatar" src={avatar} width={22} height={22} alt="" />
+      {avatar ? <img className="agent-avatar" src={`agent-marks.svg#${avatar}`} width={22} height={22} alt="" />
         : usesCurrentProgram ? <ProfileFilled/> : <SettingOutlined/>}
       <span className={'badge ' + tone}><Badge/></span>
     </span>

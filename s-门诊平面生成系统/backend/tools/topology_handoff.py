@@ -1,6 +1,7 @@
 """Project only realizable single-zone designs into the existing checked generation contract."""
 
 from domain.floor_draft import fingerprint
+from domain.site_layout import placement
 from domain.inputs import DesignError, boundary_from, pair_key, validate_program
 from domain.topology_input import constraints, mapped_rooms
 from domain.topology_graph import generation_program, zone_graph, zone_revision
@@ -14,8 +15,9 @@ def generation_handoff(data, candidate, rooms, rules, model_rows, model):
     corridors = [r for r in candidate["nodes"] if r["kind"].endswith("corridor")]
     if len(corridors) != 1 or corridors[0]["id"] != "@corridor":
         return None, "当前几何生成器仅支持单条公共走廊。"
-    if not site.get("boundary"):
-        return None, "需提供建筑轮廓。"
+    ring, _ = placement(site)
+    if not ring:
+        return None, "需提供用地红线、建筑退线或已有固定轮廓。"
     if site.get("entries") or any(r.get("modes") for r in rooms):
         return None, "具名入口或指定通行权限需由支持该条件的几何生成器承接。"
     if any(r["priority"] == "hard" and r["relation"] not in ("direct", "forbid_direct", "via_corridor")
@@ -35,7 +37,8 @@ def generation_handoff(data, candidate, rooms, rules, model_rows, model):
     required = [r["pair"] for r in rules if r["relation"] == "direct" and r["priority"] == "hard"]
     forbidden = [r["pair"] for r in rules if r["relation"] in ("via_corridor", "forbid_direct") and r["priority"] == "hard"]
     options = {tuple(p) for p in [*brief.get("optional_connections", []), *selected]}
-    geometry_input = {k: site[k] for k in ("boundary", "entrance_point", "entrance_edge") if k in site}
+    geometry_input = {k: site[k] for k in ("entrance_point", "entrance_edge") if k in site}
+    geometry_input["boundary"] = ring
     try:
         program = validate_program(dict(brief, rooms=rooms, required_connections=required,
                                         optional_connections=[list(p) for p in sorted(options)],
@@ -64,7 +67,8 @@ def confirmed_projection(record, approval, boundary, program, vocabulary):
     rooms = mapped_rooms(data["brief"])
     baseline = validate_program(dict(data["brief"], rooms=rooms), vocabulary["types"])
     ordered = program | {"rooms": sorted(program["rooms"], key=lambda r: r["id"])}
-    if zone_revision(boundary, ordered) != zone_revision(boundary_from(data["site"]), baseline):
+    approved_ring, _ = placement(data["site"])
+    if zone_revision(boundary, ordered) != zone_revision(boundary_from(data["site"] | {"boundary": approved_ring}), baseline):
         raise DesignError("边界或需求已更改，请重新进行拓扑设计。")
     candidate = next((c for c in record["alternatives"] if c["id"] == record["selected"] and c["eligible"]), None)
     if not candidate or candidate["edges"] != record["edges"] or candidate["nodes"] != record["nodes"]:

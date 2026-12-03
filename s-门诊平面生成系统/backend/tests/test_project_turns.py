@@ -10,10 +10,13 @@ from unittest.mock import patch
 from domain.inputs import DesignError
 from orchestration.coordinator import coordinate
 from tests import test_coordinator as fixtures
+from tools.design_prompts import DESIGN_BASIS, EVALUATION_RECEIPT, GENERATION_RECEIPT, TOPOLOGY_RECEIPT
 
 
-def run(source, decide, events, config=None):
+def run(source, decide, events, config=None, *, prompts=None):
     def model(config, instructions, data, publish, *, reader):
+        if prompts is not None:
+            prompts.append(instructions)
         return reader(iter([decide(data) + "\n", "按当前资料核对。"]), publish)
 
     with patch("orchestration.coordinator.stream_chat", side_effect=model):
@@ -83,8 +86,11 @@ class ProjectTurns(unittest.TestCase):
             self.assertEqual(facts["plan"]["evaluation"]["patient_route"]["length_m"], 9)
             return "final"
 
-        events = []
-        self.assertEqual(run(source, decide, events)["action"], "final")
+        events, prompts = [], []
+        self.assertEqual(run(source, decide, events, prompts=prompts)["action"], "final")
+        self.assertNotIn(EVALUATION_RECEIPT, prompts[0])
+        self.assertIn(EVALUATION_RECEIPT, prompts[1])
+        self.assertNotIn(GENERATION_RECEIPT, prompts[1])
         self.assertEqual(source, before)
         self.assertEqual([e["action"] for e in events if e.get("event") == "call"], ["inspect"])
 
@@ -249,9 +255,31 @@ class ProjectTurns(unittest.TestCase):
             self.assertNotIn("generate_plan", data["available"])
             return "final"
         source = dict(message="核对这次为什么没有出图", design_result=receipt, report=deepcopy(old))
-        result = run(source, decide, [])
+        prompts = []
+        result = run(source, decide, [], prompts=prompts)
         self.assertEqual(result["status"], "failed")
         self.assertEqual(source["report"], old)
+        self.assertIn(GENERATION_RECEIPT, prompts[0])
+        self.assertIn(EVALUATION_RECEIPT, prompts[0])
+        self.assertNotIn(TOPOLOGY_RECEIPT, prompts[0])
+
+    def test_topology_receipt_keeps_new_graph_pending_architect_review(self):
+        receipt = dict(action="start_topology", status="待确认拓扑", detail="已返回组团图谱。")
+        graph = dict(revision=2, selected="cluster", scope="zone", checksum="new", status="awaiting_review")
+        source = dict(message="按清单组织空间", design_result=receipt, topology=graph, confirmed_topology="old")
+        prompts = []
+
+        def decide(data):
+            self.assertEqual(data["design_result"], receipt)
+            self.assertEqual(data["current_topology"]["revision"], 2)
+            self.assertFalse(data["current_topology"]["confirmed"])
+            self.assertNotIn("generate_plan", data["available"])
+            return "final"
+
+        self.assertEqual(run(source, decide, [], prompts=prompts)["action"], "final")
+        self.assertIn(DESIGN_BASIS, prompts[0])
+        self.assertIn(TOPOLOGY_RECEIPT, prompts[0])
+        self.assertNotIn(GENERATION_RECEIPT, prompts[0])
 
     def test_designer_handoff_returns_actual_review_and_cannot_repeat_generation(self):
         floor_result = dict(action="generate_plan", status="已完成", detail="")

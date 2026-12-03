@@ -39,9 +39,13 @@ def site_issues(site):
         return ["请确认采用任务书还是 Rhino 选中的建筑外轮廓。"]
     try:
         poly = valid_ring((site.get("redline") or {}).get("ring_m"))
+        site_areas((site.get("redline") or {}).get("ring_m"), (site.get("setback") or {}).get("ring_m"))
         fp = site.get("footprint")
         if fp and not poly.covers(valid_ring(fp.get("ring_m"))):
             return ["固定建筑外轮廓超出所选用地红线。"]
+        setback = (site.get("setback") or {}).get("ring_m")
+        if fp and setback and not valid_ring(setback).covers(valid_ring(fp.get("ring_m"))):
+            return ["固定建筑外轮廓超出所选建筑退线。"]
         entries = site["entries"]
         if not entries:
             return ["需要补充场地进场点。"]
@@ -56,6 +60,15 @@ def site_issues(site):
     except DesignError as exc:
         return [str(exc)]
     return []
+
+
+def site_areas(redline, setback):
+    land = valid_ring(redline) if redline is not None else None
+    buildable = valid_ring(setback) if setback is not None else None
+    if land is not None and buildable is not None and not land.covers(buildable):
+        raise DesignError("建筑退线须位于用地红线以内，请核对两条线的位置。")
+    return {"site_area_m2": round(land.area, 2) if land is not None else None,
+            "buildable_area_m2": round(buildable.area, 2) if buildable is not None else None}
 
 
 def positive(n):
@@ -91,6 +104,16 @@ def area_account(draft):
         issues.append("共享交通与构造面积或首层总建筑面积待补。")
     elif not math.isclose(gross + budget["shared_m2"], budget["total_m2"], abs_tol=1e-5):
         issues.append("部门建面加全层共享交通与构造，与首层总建筑面积不符。")
+    setback = (draft["site"].get("setback") or {}).get("ring_m")
+    if setback:
+        try:
+            available = valid_ring(setback).area
+            requested = max(gross, budget["total_m2"] if positive(budget["total_m2"]) else 0)
+            if requested > available + .01:
+                issues.append(f"本版首层至少需要 {requested:g} m²，超出退线内可建面积 {available:g} m²，"
+                              f"差额 {requested - available:g} m²，请复核首层功能分配。")
+        except DesignError as exc:
+            issues.append(str(exc))
     footprint = draft["site"].get("footprint")
     if footprint and footprint.get("ring_m") and positive(budget["total_m2"]):
         try:
@@ -250,6 +273,10 @@ def edit_site(site, request):
                     line = poly.boundary
                     entry.setdefault("brief_point_m", entry["point_m"])
                     entry["point_m"] = list(line.interpolate(line.project(Point(entry["point_m"]))).coords[0])
+    setback = request.get("setback_m")
+    site_areas((site.get("redline") or {}).get("ring_m"), setback if setback is not None else (site.get("setback") or {}).get("ring_m"))
+    if setback is not None:
+        site["setback"] = dict(ring_m=setback, adopted_from="architect")
     selected = request.get("entry_points", {})
     if not isinstance(selected, dict) or set(selected) - {e["id"] for e in site["entries"]}:
         raise DesignError("进场点编号无效。")
@@ -312,5 +339,7 @@ def revise_space(draft, request):
         raise DesignError("请指定空间编号、正整数数量和正数单处净面积。")
     if not isinstance(reason, str) or not reason.strip():
         raise DesignError("请记录任务书更正或委托方同意调整的依据。")
+    if (space["count"], space["target_net_m2"]) == (count, area):
+        return
     space.setdefault("brief_values", dict(count=space["count"], target_net_m2=space["target_net_m2"]))
     space.update(count=count, target_net_m2=area, revision_reason=reason.strip())

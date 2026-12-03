@@ -20,7 +20,7 @@ internal sealed class AgentProgressCard : Panel
     private Action? editInputs;
     private TimeSpan? restoredDuration;
     private bool durationKnown = true;
-    private bool ready, userToggled, retired;
+    private bool ready, retired, grouped;
     private string title, detail;
     private readonly Action<double> scroll;
     private readonly Action follow;
@@ -41,18 +41,18 @@ internal sealed class AgentProgressCard : Panel
                       <DockPanel LastChildFill="True">
                         <Path DockPanel.Dock="Left" VerticalAlignment="Center" Margin="0,0,7,0"
                               Data="M2,1 V10 Q2,12 4,12 H8 M2,5 H8 M8,3 H13 V7 H8 Z M8,10 H13 V14 H8 Z"
-                              Width="15" Height="16" Stroke="#426650" StrokeThickness="1.4" StrokeLineJoin="Round"/>
-                        <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,0,0" Foreground="#5C6860"
+                              Width="15" Height="16" Stroke="#555555" StrokeThickness="1.4" StrokeLineJoin="Round"/>
+                        <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,0,0" Foreground="#626262"
                                    Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/>
-                        <TextBlock Name="caption" VerticalAlignment="Center" Foreground="#263B30" FontWeight="SemiBold"
+                        <TextBlock Name="caption" VerticalAlignment="Center" Foreground="#303030" FontWeight="SemiBold"
                                    TextTrimming="CharacterEllipsis"
                                    Text="{Binding Path=(AutomationProperties.Name), RelativeSource={RelativeSource TemplatedParent}}"/>
                       </DockPanel>
                     </Border>
                   </Grid>
                   <ControlTemplate.Triggers>
-                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="surface" Property="Background" Value="#F3F6F3"/></Trigger>
-                    <Trigger Property="IsPressed" Value="True"><Setter TargetName="surface" Property="Background" Value="#DFEBE3"/></Trigger>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="surface" Property="Background" Value="#F4F4F4"/></Trigger>
+                    <Trigger Property="IsPressed" Value="True"><Setter TargetName="surface" Property="Background" Value="#E8E8E8"/></Trigger>
                   </ControlTemplate.Triggers>
                 </ControlTemplate>
                 """);
@@ -61,7 +61,7 @@ internal sealed class AgentProgressCard : Panel
                 <Style xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" TargetType="Control">
                   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Control">
                     <Border HorizontalAlignment="Left" VerticalAlignment="Center" Width="2" Height="18"
-                            Background="#267458" CornerRadius="1" IsHitTestVisible="False"/>
+                            Background="#666666" CornerRadius="1" IsHitTestVisible="False"/>
                   </ControlTemplate></Setter.Value></Setter>
                 </Style>
                 """);
@@ -70,7 +70,7 @@ internal sealed class AgentProgressCard : Panel
             button.MinWidth = 0;
             button.FontSize = 12;
         }
-        toggle.Click += (_, _) => { userToggled = true; SetExpanded(!details.Visible); };
+        toggle.Click += (_, _) => { SetExpanded(!details.Visible); };
         var column = ChatLayout.Column(2);
         column.Items.Add(new StackLayoutItem(toggle, HorizontalAlignment.Stretch));
         column.Items.Add(details);
@@ -78,11 +78,18 @@ internal sealed class AgentProgressCard : Panel
         Content = column;
     }
 
+    internal void ShowToolGroup()
+    {
+        grouped = true;
+        toggle.Visible = true;
+        UpdateTime();
+    }
+
     private void UpdateTime()
     {
         var seconds = (long)(restoredDuration ?? elapsed.Elapsed).TotalSeconds;
         var duration = seconds == 0 ? "不足 1 秒" : seconds < 60 ? $"{seconds} 秒" : $"{seconds / 60} 分钟 {seconds % 60} 秒";
-        toggle.Text = title;
+        toggle.Text = grouped ? "工具调用" : title;
         if (toggle.ControlObject is System.Windows.Controls.Button button)
         {
             System.Windows.Automation.AutomationProperties.SetName(button, toggle.Text);
@@ -96,7 +103,6 @@ internal sealed class AgentProgressCard : Panel
     {
         if (retired || expanded == details.Visible) return;
         details.Visible = expanded;
-        output.Visible = expanded && output.Content != null;
         if (expanded && details.Content is null)
             Open();
         UpdateTime();
@@ -188,7 +194,7 @@ internal sealed class AgentProgressCard : Panel
     internal void AttachResult(Panel card)
     {
         output.Content = card;
-        output.Visible = details.Visible;
+        output.Visible = true;
         Render();
     }
 
@@ -208,7 +214,7 @@ internal sealed class AgentProgressCard : Panel
     internal Dictionary<string, object?> Capture() => new()
     {
         ["events"] = events.Select(item => item.DeepClone().AsObject()).ToArray(), ["title"] = title, ["detail"] = detail,
-        ["restoredDuration"] = restoredDuration ?? elapsed.Elapsed, ["durationKnown"] = durationKnown,
+        ["grouped"] = grouped, ["restoredDuration"] = restoredDuration ?? elapsed.Elapsed, ["durationKnown"] = durationKnown,
         ["inputs"] = Inputs?.DeepClone(), ["expanded"] = details.Visible
     };
 
@@ -225,6 +231,7 @@ internal sealed class AgentProgressCard : Panel
         restoredDuration = LiveStateValues.Read(previous, "restoredDuration") as TimeSpan? ??
             (LiveStateValues.Read(previous, "elapsed") as Stopwatch)?.Elapsed;
         durationKnown = restoredDuration.HasValue && LiveStateValues.Read(previous, "durationKnown") is not false;
+        grouped = LiveStateValues.Read(previous, "grouped") is true;
         Finish(summary);
         SetExpanded(LiveStateValues.Read(previous, "expanded") as bool? ?? (LiveStateValues.Read(previous, "details") as Panel)?.Visible ?? true);
     }
@@ -241,7 +248,6 @@ internal sealed class AgentProgressCard : Panel
     {
         if (!RecordStage(message, confirmed)) return;
         detail = "";
-        if (events.Count == 1 && !userToggled) SetExpanded(true);
         Render();
     }
 

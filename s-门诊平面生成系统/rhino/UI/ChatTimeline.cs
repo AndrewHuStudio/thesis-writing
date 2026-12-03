@@ -30,9 +30,9 @@ internal sealed class ChatTimeline : Scrollable
 
     internal static readonly Color Ink = Color.FromArgb(30, 30, 30);
     internal static readonly Color Muted = Color.FromArgb(76, 76, 76);
-    private static readonly Color UserSurface = Color.FromArgb(231, 245, 235);
+    private static readonly Color UserSurface = Color.FromArgb(240, 240, 240);
     internal static readonly Color CardSurface = Color.FromArgb(246, 246, 246);
-    private static readonly Color ResultSurface = Color.FromArgb(244, 247, 245);
+    private static readonly Color ResultSurface = Color.FromArgb(246, 246, 246);
 
     internal ChatTimeline()
     {
@@ -199,12 +199,19 @@ internal sealed class ChatTimeline : Scrollable
         return reply;
     }
 
-    internal IEnumerable<Dictionary<string, object?>> Capture(RequirementAnalysisCard? active, AgentProgressCard? resultRun)
+    internal HashSet<Control> CurrentRows() => messages.Items.Select(item => item.Control).OfType<Control>().ToHashSet();
+
+    internal IEnumerable<Dictionary<string, object?>> Capture(RequirementAnalysisCard? active, AgentProgressCard? resultRun,
+        HashSet<Control>? except = null, Panel? boundaryCard = null)
     {
         foreach (var row in messages.Items.Select(item => item.Control))
         {
+            if (row != null && except?.Contains(row) == true) continue;
             var (kind, value) = row switch
             {
+                SiteMapCard map => ("siteMap", (object?)map.Snapshot),
+                FloorStreamMessage floor => ("floorMessage", floor.Capture()),
+                Panel panel when panel == boundaryCard => ("boundary", (object?)null),
                 CoordinatorTurn turn => ("coordinator", (object?)turn.Capture(active)),
                 RequirementAnalysisCard card => ("requirements", card.Capture(card == active)),
                 AgentProgressCard card => (card == resultRun ? "resultRun" : "generation", card.Capture()),
@@ -305,6 +312,26 @@ internal sealed class ChatTimeline : Scrollable
         followsLatest = true;
         Follow();
     }
+    internal void ResizeTranscriptRow(Action resize)
+    {
+        if (followsLatest || wheelViewer != null || NativeViewer is not { IsLoaded: true } viewer)
+        {
+            resize();
+            return;
+        }
+        var anchor = messages.Items.Select(item => item.Control?.ControlObject).OfType<FrameworkElement>()
+            .FirstOrDefault(row => row.IsVisible && row.TranslatePoint(new System.Windows.Point(0, row.ActualHeight), viewer).Y > 0);
+        var offset = viewer.VerticalOffset;
+        var streamRoot = (FrameworkElement)messages.ControlObject;
+        var top = anchor?.TranslatePoint(new System.Windows.Point(), streamRoot).Y;
+        resize();
+        if (anchor == null || top == null) return;
+        viewer.UpdateLayout();
+        var shift = anchor.TranslatePoint(new System.Windows.Point(), streamRoot).Y - top.Value;
+        if (Math.Abs(shift) >= 1) viewer.ScrollToVerticalOffset(offset + shift);
+    }
+
+    internal void HoldReadingPosition() => followsLatest = false;
     internal bool FollowsLatest => followsLatest;
 
     internal void Follow()

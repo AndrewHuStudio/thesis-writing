@@ -27,13 +27,15 @@ def apply_training_scope(data, record):
 
 
 def convert_sample(data, record, type_vocab, level_vocab):
-    frame = make_frame(record['domain'])
+    scale = record.get('metric_scale_m_per_px')
+    frame = make_frame(record['domain'], scale)
     ids = [s['id'] for s in data['spaces']]
     index = {sid: i for i, sid in enumerate(ids)}
     uncertain = set(record.get('uncertain_space_ids', []))
     overrides = record.get('single_room_overrides', {})
     features, boxes, areas, outlines = [], [], [], []
-    masks = {'geometry': [], 'function': [], 'single_room': [], 'known_single_room': [],
+    metric_areas = []
+    masks = {'area_m2': [], 'geometry': [], 'function': [], 'single_room': [], 'known_single_room': [],
              'indoor_partition': [], 'layout': [], 'boundary_condition': bool(record['boundary_reviewed'])}
     for s in data['spaces']:
         known = s['type'] != 'unknown' and not PENDING.search(s['name'])
@@ -45,6 +47,9 @@ def convert_sample(data, record, type_vocab, level_vocab):
         shape_ok = poly.is_valid and poly.area > 0 and s['id'] not in uncertain
         indoor = s['type'] not in ('landscape', 'courtyard') and s['level'] != 'landscape'
         single = s['level'] == 'room' and overrides.get(s['id'], not COMBINED.search(s['name']))
+        metric_valid = scale is not None and shape_ok
+        metric_areas.append(poly.area * scale**2 if metric_valid else None)
+        masks['area_m2'].append(bool(metric_valid))
         masks['geometry'].append(bool(shape_ok))
         masks['function'].append(bool(known))
         masks['single_room'].append(bool(single and shape_ok and indoor))
@@ -80,8 +85,8 @@ def convert_sample(data, record, type_vocab, level_vocab):
         input_boundary = [{'outer': part['outer'], 'holes': []} for part in input_boundary]
     return {'schema_version': 'single_floor_layout_v1', 'node_ids': ids,
             'inputs': {'node_features': features, 'boundary': input_boundary,
-                       'provided_constraint_edges': [], 'metric_scale_known': False},
-            'targets': {'boxes': boxes, 'area_normalized': areas, 'polygons': outlines,
+                       'provided_constraint_edges': [], 'metric_scale_known': scale is not None},
+            'targets': {'boxes': boxes, 'area_normalized': areas, 'area_m2': metric_areas, 'polygons': outlines,
                         'domain': rings(record['domain'], frame),
                         'function_indices': [type_vocab.index(s['type']) for s in data['spaces']],
                         'relations': relations, 'negative_relations': negatives, 'entrances': entrances},

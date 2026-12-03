@@ -28,9 +28,7 @@ public sealed partial class OutpatientPanel
 
     private IEnumerable<string> MissingDraftDimensions()
     {
-        if (session.Program?["rooms"] is not JsonArray { Count: > 0 } rooms) yield return "房间清单";
-        else if (rooms.Any(room => room?["min_area_m2"] == null || room?["max_area_m2"] == null))
-            yield return "房间面积";
+        if (session.Program?["rooms"] is not JsonArray { Count: > 0 }) yield return "房间清单";
         if (session.Program?["door_width_m"] == null) yield return "门宽";
         if (session.Program?["corridor_width_m"] == null) yield return "走廊净宽";
     }
@@ -43,34 +41,49 @@ public sealed partial class OutpatientPanel
             return;
         RetireDraft();
         var rooms = (session.Program["rooms"] as JsonArray)?.OfType<JsonObject>().ToArray() ?? [];
-        var roomLines = rooms.Select(room =>
-            $"{room["id"]} {room["name"]} · {(room["min_area_m2"] is null || room["max_area_m2"] is null
-                ? "面积待补充" : $"{room["min_area_m2"]}–{room["max_area_m2"]} m²")}");
-        var card = ChatLayout.Column(5);
-        card.Items.Add(new Label { Text = $"{rooms.Length} 间房 · 清单待确认", TextColor = ChatTimeline.Ink,
-            Font = new Font(SystemFont.Bold, 12) });
-        if (session.Program["project_type"] is JsonValue projectType)
-            card.Items.Add(ChatTimeline.Text($"医院类型 · {projectType}"));
-        var groups = rooms.GroupBy(room => (Type: room["type"]?.ToString(), Name: room["name"]?.ToString()));
-        if (groups.Any(group => group.Count() > 1))
-            card.Items.Add(ChatTimeline.Text(string.Join(" · ", groups.Select(group =>
-                $"{group.Key.Name} {group.Count()} 间")), muted: true));
-        card.Items.Add(ChatTimeline.Text(string.Join(Environment.NewLine, roomLines)));
-        var sources = rooms.Where(room => !string.IsNullOrWhiteSpace(room["source"]?.ToString()))
-            .Select(room => $"{room["id"]} · {room["source"]}").ToArray();
-        if (sources.Length > 0)
-            card.Items.Add(new Expander { Header = "查看房间要求来源", Content = ChatTimeline.Text(string.Join(Environment.NewLine, sources)) });
+        var card = ChatLayout.Column(8);
+        var title = new Label { Text = "单区空间草稿", TextColor = ChatTimeline.Ink, Font = new Font(SystemFont.Bold, 12) };
+        var snapshot = session.Program;
+        var serial = Rhino.RhinoDoc.ActiveDoc?.RuntimeSerialNumber;
+        var edit = draftEdit = ButtonFor("修改清单");
+        bool Current() => draftEdit == edit && session.Program == snapshot && session.Running == null &&
+            Rhino.RhinoDoc.ActiveDoc?.RuntimeSerialNumber == serial;
+        edit.Click += async (_, _) => { if (Current()) await SafelyAsync(EditProgram); };
+        card.Items.Add(title);
+        var actions = new StackLayout { Orientation = Orientation.Horizontal, Spacing = 8 };
+        if (rooms.Length is >= 2 and <= 12 && DraftHasDimensions() && rooms.All(room =>
+            room["id"] != null && room["name"] != null && room["type"] != null))
+        {
+            var confirm = draftConfirm = ButtonFor("确认空间清单", primary: true);
+            confirm.Click += async (_, _) => { if (Current()) await SafelyAsync(() => ReviewProgram(edit: false)); };
+            actions.Items.Add(confirm);
+        }
+        actions.Items.Add(edit);
+        card.Items.Add(actions);
+        var details = ChatLayout.Column(5);
+        foreach (var room in rooms)
+        {
+            var range = (room["min_area_m2"], room["max_area_m2"]) switch
+            {
+                (null, null) when room["target_net_m2"] is { } target => $"{target} m²",
+                (null, null) => "面积由布局模型建议",
+                (var low, null) => $"至少 {low} m²",
+                (null, var high) => $"至多 {high} m²",
+                (var low, var high) => $"{low}–{high} m²"
+            };
+            details.Items.Add(ChatTimeline.Text($"{room["id"]}  {room["name"]}　{range}"));
+            if (room["source"] is JsonValue source)
+                details.Items.Add(ChatTimeline.Text(source.ToString(), muted: true));
+        }
         var relations = new List<string>();
         foreach (var (key, label) in new[] { ("required_connections", "必须直连"), ("optional_connections", "允许直连"), ("forbidden_connections", "禁止直连") })
             if (session.Program[key] is JsonArray pairs && pairs.Count > 0)
                 relations.Add(label + "：" + string.Join("、", pairs.OfType<JsonArray>().Select(pair => string.Join(" ↔ ", pair))));
         if (relations.Count > 0)
-            card.Items.Add(new Expander { Header = "核对连通要求", Content = ChatTimeline.Text(string.Join(Environment.NewLine, relations)) });
+            details.Items.Add(ChatTimeline.Text(string.Join(Environment.NewLine, relations)));
         if (session.Program["missing"] is JsonArray { Count: > 0 } missing)
-            card.Items.Add(ChatTimeline.Text("待核对：" + string.Join("；", missing.Select(item => item?.ToString())), muted: true));
-        draftEdit = ButtonFor("核对清单");
-        draftEdit.Click += async (_, _) => await SafelyAsync(EditProgram);
-        card.Items.Add(draftEdit);
+            details.Items.Add(ChatTimeline.Text(string.Join(Environment.NewLine, missing.Select(item => "• " + item)), muted: true));
+        card.Items.Add(new AnalysisDisclosure(details, $"房间面积与依据 · {rooms.Length} 间", false));
         if (briefAnalysis == null) chat.Card(card);
         else briefAnalysis.SetProgramResult(card);
         UpdateButtons();
@@ -80,9 +93,9 @@ public sealed partial class OutpatientPanel
     {
         if (draftEdit is not null)
             draftEdit.Enabled = false;
-        if (draftGenerate is not null)
-            draftGenerate.Enabled = false;
-        draftEdit = draftGenerate = null;
+        if (draftConfirm is not null)
+            draftConfirm.Enabled = false;
+        draftEdit = draftConfirm = null;
     }
 
     private Panel? currentResultCard;
@@ -92,22 +105,22 @@ public sealed partial class OutpatientPanel
     {
         var schemes = session.Report.Items("schemes").ToArray();
         if (successful && schemes.Length == 0) schemes = [session.Report];
-        var title = successful ? session.Boundary == null ? "历史平面方案" : $"平面方案 · {schemes.Length} 个可预览" : "本轮未得到可交付的平面";
+        var title = successful ? session.PlacementFrame == null ? "历史平面方案" : $"平面方案 · {schemes.Length} 个可预览" : "本轮未得到可交付的平面";
         var card = ChatLayout.Column(8);
         card.Items.Add(new Label { Text = title, TextColor = ChatTimeline.Ink, Font = new Font(SystemFont.Bold, 12),
             Wrap = WrapMode.Word });
         if (session.Report.Value("program").String("case_name") is { Length: > 0 } caseName)
             card.Items.Add(ChatTimeline.Text(caseName, muted: true));
-        resultState = ChatTimeline.Text(successful ? session.Boundary == null ? "已保留报告。重新选择边界后可生成新的预览。" : ""
+        resultState = ChatTimeline.Text(successful ? session.PlacementFrame == null ? "已保留报告。重新选择边界后可生成新的预览。" : ""
             : "可导出报告查看未通过的检查。", muted: true);
         if (!successful)
         {
             var issues = session.Report.Items("attempts").SelectMany(attempt => attempt.Items("issues")).Select(Issue).Distinct();
             card.Items.Add(ChatTimeline.Text(string.Join(Environment.NewLine, issues)));
         }
-        if (successful && session.Boundary != null)
+        if (successful && session.PlacementFrame != null)
         {
-            schemeActions = BuildSchemePicker(schemes, session.Boundary);
+            schemeActions = BuildSchemePicker(schemes, session.PlacementFrame);
             card.Items.Add(schemeActions);
             resultWrite = ButtonFor("采用并写入 Rhino", primary: true);
             resultWrite.Click += (_, _) => Safely(WritePlan);

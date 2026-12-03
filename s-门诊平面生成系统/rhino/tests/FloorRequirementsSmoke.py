@@ -67,102 +67,8 @@ def verify_markers(panel, view):
 
 
 def verify_card(panel, form, stage):
-    from Eto.Drawing import Size as EtoSize
-    flags = BindingFlags.Instance | BindingFlags.NonPublic
-    host = panel.GetType().GetField("floorCard", flags).GetValue(panel).ControlObject
-    view = next(node for node in children(host) if node.GetType().Name == "FloorReviewView")
-    for panel_width in (320, 540):
-        form.ClientSize = EtoSize(panel_width, 880)
-        form.ControlObject.UpdateLayout()
-        width = int(view.ActualWidth + .5)
-        height = int(view.ActualHeight + 1)
-        assert panel_width - 85 < width <= panel_width and 130 < height < 650, (panel_width, width, height)
-        bitmap = RenderTargetBitmap(width, height, 96, 96, PixelFormats.Pbgra32)
-        bitmap.Render(view)
-        enc = PngBitmapEncoder()
-        enc.Frames.Add(BitmapFrame.Create(bitmap))
-        with File.Create(os.path.join(work, "%s-%d.png" % (stage, panel_width))) as out:
-            enc.Save(out)
-        if panel_width == 540:
-            owner = panel.GetType().GetField("briefAnalysis", flags).GetValue(panel).ControlObject
-            full_width, total = int(owner.ActualWidth + 1), int(owner.ActualHeight + 1)
-            assert total > height + 50, (total, height)
-            drawing = DrawingVisual()
-            ctx = drawing.RenderOpen()
-            ctx.DrawRectangle(Brushes.White, None, Rect(0, 0, full_width + 16, total + 16))
-            ctx.DrawRectangle(VisualBrush(owner), None, Rect(8, 8, full_width, total))
-            ctx.Close()
-            output = RenderTargetBitmap(full_width + 16, total + 16, 96, 96, PixelFormats.Pbgra32)
-            output.Render(drawing)
-            preview = PngBitmapEncoder()
-            preview.Frames.Add(BitmapFrame.Create(output))
-            with File.Create(os.path.join(work, "analysis-%s.png" % stage)) as stream:
-                preview.Save(stream)
-    controls = list(children(view))
-    buttons = [node.Content for node in controls if isinstance(node, Button) and node.ActualHeight > 0]
-    if stage == "site":
-        assert u"确认红线与进场点" in buttons and u"查看空间清单与流线" in buttons
-        assert u"检索规范条文" not in buttons and u"重选门诊主入口" not in buttons
-        groups = [n for n in controls if isinstance(n, Expander)]
-        adjust = next(n for n in groups if n.Header.Text == u"调整场地或空间配置")
-        assert not adjust.IsExpanded
-        evidence = next(n for n in groups if n.Header.Text == u"查看数据依据")
-        form.ClientSize = EtoSize(540, 590)
-        form.ControlObject.UpdateLayout()
-        evidence.IsExpanded = True
-        adjust.IsExpanded = True
-        from System.Windows.Threading import DispatcherPriority
-        from System import Action
-        view.Dispatcher.Invoke(Action(lambda: None), DispatcherPriority.ApplicationIdle)
-        form.ControlObject.UpdateLayout()
-        from System.Windows.Controls import ScrollViewer
-        from System.Windows.Controls.Primitives import ScrollBar, Track
-        from System.Windows import Point
-        chat = panel.GetType().GetField("chat", flags).GetValue(panel).ControlObject
-        viewer = next(n for n in children(chat) if isinstance(n, ScrollViewer))
-        bar = viewer.Template.FindName("PART_VerticalScrollBar", viewer)
-        assert viewer.ScrollableHeight > 0, (viewer.ExtentHeight, viewer.ViewportHeight)
-        assert bar is not None and bar.IsVisible, "Overflow has no visible scrollbar"
-        track = next(n for n in children(bar) if isinstance(n, Track))
-        thumb = track.Thumb
-        assert thumb.IsVisible and thumb.ActualWidth > 0 and thumb.ActualHeight >= 20
-        corner = thumb.TranslatePoint(Point(0, 0), chat)
-        assert 0 <= corner.X < chat.ActualWidth and 0 <= corner.Y < chat.ActualHeight
-        viewer.ScrollToBottom()
-        form.ControlObject.UpdateLayout()
-        assert abs(viewer.VerticalOffset - viewer.ScrollableHeight) < 1
-        last = next(n for n in children(view) if isinstance(n, Button) and n.Content == u"更正空间数量或面积")
-        bottom = last.TranslatePoint(Point(0, last.ActualHeight), viewer).Y
-        assert bottom <= viewer.ViewportHeight + 1, (bottom, viewer.ViewportHeight, viewer.ExtentHeight, view.ActualHeight, view.DesiredSize.Height)
-        screenshot(panel.ControlObject, "scroll-bottom.png", viewport=True)
-        viewer.ScrollToTop()
-        form.ControlObject.UpdateLayout()
-        from System.Windows.Controls.Primitives import DragDeltaEventArgs, Thumb
-        drag = DragDeltaEventArgs(0, 64)
-        drag.RoutedEvent = Thumb.DragDeltaEvent
-        thumb.RaiseEvent(drag)
-        form.ControlObject.UpdateLayout()
-        assert viewer.VerticalOffset > 0 and bar.IsVisible, "Dragging the thumb must move expanded content"
-        target = evidence.TranslatePoint(Point(0, 0), viewer).Y + viewer.VerticalOffset
-        viewer.ScrollToVerticalOffset(target - 24)
-        form.ControlObject.UpdateLayout()
-        screenshot(panel.ControlObject, "expanded-details.png", viewport=True)
-        screenshot(evidence, "evidence.png")
-        expanded_height = viewer.ExtentHeight
-        evidence.IsExpanded = False
-        view.Dispatcher.Invoke(Action(lambda: None), DispatcherPriority.ApplicationIdle)
-        form.ControlObject.UpdateLayout()
-        assert viewer.ExtentHeight < expanded_height - 80, (expanded_height, viewer.ExtentHeight,
-            view.ActualHeight, view.DesiredSize.Height, view.Child.DesiredSize.Height, evidence.ActualHeight, evidence.IsExpanded)
-        viewer.ScrollToTop()
-        form.ControlObject.UpdateLayout()
-        view.UpdateLayout()
-        assert any(isinstance(n, Button) and n.Content == u"重选门诊主入口" and n.ActualHeight > 0 for n in children(view))
-    if stage == "cases":
-        assert u"查找参考案例" in buttons and u"跳过案例" in buttons and u"检索规范条文" not in buttons
-    if stage == "standards":
-        assert u"检索规范条文" in buttons and u"确认红线与进场点" not in buttons
-
+    from floor_stream_assertions import verify_stream_card
+    verify_stream_card(panel, form, stage, read_field, children, screenshot)
 
 def screenshot(visual, name, viewport=False):
     visual.UpdateLayout()
@@ -269,12 +175,15 @@ def run():
         try:
             state["task"].GetAwaiter().GetResult()
             if state["stage"] == "text":
-                group = field("briefAnalysis")
-                log = records(group)
-                assert len(rows(panel)) == state["row_count"] + 1 and rows(panel)[-1] == group
-                assert len(log) == 1 and log[0]["state"] == u"已完成"
-                assert u"已在本机读取任务书文字" in "\n".join(log[0]["lines"])
-                end("PASS: single-arrow attachment send, draft preservation, nested steps, expand/collapse, thumb drag, last action reachable, entry bearings and solid pixels, 320/540px, hot reload and autosave")
+                top = rows(panel)
+                turns = [r for r in top[state["row_count"]:] if r.GetType().Name == "CoordinatorTurn"]
+                assert len(turns) == 1
+                extraction = [entry for card in get(turns[0], "children") for entry in records(card)
+                              if entry["action"] == "extract"]
+                assert len(extraction) == 1 and extraction[0]["state"] == u"已完成"
+                assert field("attachmentName") == "replacement.txt" and field("briefText").strip()
+                assert json.loads(field("briefFindings").GetRawText())["findings"]
+                end("PASS: attachment send, draft preservation, independent decision rows, process folding, entry bearings and solid pixels, 320/540px, hot reload and autosave")
                 return
             draft = json.loads(field("floorDraft").GetRawText())
             assert draft["status"] == "draft" and len(draft["spaces"]) == 85
@@ -283,17 +192,17 @@ def run():
             assert File.Exists(field("floorSavePath"))
             owner = field("briefAnalysis")
             top = rows(panel)
-            groups = [r for r in top if r.GetType().Name == "RequirementAnalysisCard"]
-            assert field("floorCard") not in top and get(owner, "resultSlot").Content == field("floorCard")
+            turns = [r for r in top if r.GetType().Name == "CoordinatorTurn"]
+            groups = [child for turn in turns for child in get(turn, "children")]
+            assert field("floorCard") in top and owner in groups and get(owner, "resultSlot").Content is None
             assert not any(r.GetType().Name == "AgentProgressCard" for r in top)
-            saved = records(owner)
+            saved = [entry for card in groups for entry in records(card)]
             if state["stage"] == "replacement":
-                assert len(groups) == 2 and owner != state["first"] and len(saved) == 1
+                assert owner != state["first"] and records(owner)[0]["action"] == "extract"
                 assert get(state["first"], "resultSlot").Content is None
                 state.update(stage="text", row_count=len(top),
                              task=call("ImportBriefAsync", [os.path.join(work, "replacement.txt"), ""]))
                 return
-            assert groups == [owner]
             assert saved[0]["action"] == "extract" and saved[0]["state"] == u"已完成"
             content = "\n".join(saved[0]["lines"])
             assert all(value in content for value in (u"85 项空间", u"全部 3 个进场点", u"2,758 m²", u"草稿已生成"))
@@ -307,13 +216,13 @@ def run():
                 toggle = get(section, "toggle")
                 toggle.IsChecked = False
                 form.ControlObject.UpdateLayout()
-                assert not field("floorCard").ControlObject.IsVisible
+                assert field("floorCard").ControlObject.IsVisible, "Process disclosure must not hide the current decision"
                 toggle.IsChecked = True
                 form.ControlObject.UpdateLayout()
                 assert field("floorCard").ControlObject.IsVisible
                 state.update(stage="cases", task=call("FloorAction", ["confirm_site", None]))
                 return
-            assert owner == state["first"] and saved[1]["action"] == "confirm_site"
+            assert saved[1]["action"] == "confirm_site"
             if state["stage"] == "cases":
                 assert len(saved) == 2 and u"3 个进场点" in saved[1]["lines"][-1]
                 state.update(stage="standards", task=call("FloorAction", ["select_cases", None]))
@@ -333,8 +242,11 @@ def run():
             try:
                 restored.RestoreLivePanel(panel, "")
                 cloned = get(restored, "briefAnalysis")
-                assert records(cloned) == saved and rows(restored).count(cloned) == 1
-                assert get(cloned, "resultSlot").Content == get(restored, "floorCard")
+                restored_groups = [child for turn in rows(restored) if turn.GetType().Name == "CoordinatorTurn"
+                                   for child in get(turn, "children")]
+                assert cloned in restored_groups and [r for group in restored_groups for r in records(group)] == saved
+                assert get(cloned, "resultSlot").Content is None
+                assert get(restored, "floorCard") in rows(restored)
             finally:
                 restored.Dispose()
             state.update(stage="replacement", task=call("ImportBriefAsync", [path, ""]))
@@ -370,10 +282,11 @@ def verify_previous(old_file):
                 assert rows.count(group) == 1 and sum(r.GetType().Name == "RequirementAnalysisCard" for r in rows) == 1
                 assert not any(r.GetType().Name == "AgentProgressCard" for r in rows)
                 assert [json.loads(r.ToJsonString())["action"] for r in get(group, "records")] == ["extract", "confirm_site", "select_cases"]
-                assert get(group, "resultSlot").Content == get(current, "floorCard")
+                assert get(group, "resultSlot").Content is None
+                assert get(current, "floorCard") in rows
             finally:
                 current.Dispose()
-            File.WriteAllText(log_path, "PASS: older ungrouped read, site, cases and current floor output migrated to one agent")
+            File.WriteAllText(log_path, "PASS: older read, site and case records migrated to one agent process with independent floor messages")
         except Exception:
             File.WriteAllText(log_path, "FAIL: " + traceback.format_exc())
         Rhino.RhinoApp.Idle -= migrate

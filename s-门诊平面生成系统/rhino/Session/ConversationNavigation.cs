@@ -11,6 +11,9 @@ public sealed partial class OutpatientPanel
 {
     private readonly Dictionary<string, Dictionary<string, object?>> archivedChats = new();
     private Dictionary<string, object?>? homeDraft;
+    private readonly Dictionary<uint, Dictionary<string, object?>> documentViews = new();
+    private Dictionary<string, object?>? historicalView;
+    private bool switchingDocument;
     private string? activeChat;
     private string chatTitle = "";
 
@@ -30,6 +33,7 @@ public sealed partial class OutpatientPanel
 
     private void SaveCurrentConversation()
     {
+        if (historicalView != null) return;
         var snapshot = CaptureDesignSnapshot();
         if (activeChat == null && !conversationArea.CenterWelcome) StartConversation("设计对话");
         if (activeChat == null) homeDraft = snapshot;
@@ -44,6 +48,7 @@ public sealed partial class OutpatientPanel
 
     private void OpenConversation(string? id)
     {
+        SyncDocument();
         if (HasActiveRequest || (id == activeChat && (id != null || conversationArea.CenterWelcome)))
         {
             if (!HasActiveRequest && id == null) composer.Focus();
@@ -51,28 +56,71 @@ public sealed partial class OutpatientPanel
         }
         SaveCurrentConversation();
         var next = id == null ? homeDraft : archivedChats[id];
+        ResetView();
+        activeChat = id;
+        chatTitle = next?.GetValueOrDefault("chatTitle") as string ?? "";
+        if (next != null) RestoreSession(next, fromHistory: true);
+        UpdateButtons();
+        if (id == null) composer.Focus();
+    }
+
+    private void ResetView()
+    {
         DismissSuggestions();
         RetireDraft();
         RemoveBoundaryCard();
         ClearPlan();
         ClearFloor();
         preview.Boundary = null;
+        preview.SetSite(null, null, null);
         preview.Enabled = false;
         preview.ShowOverlays = false;
         latestProgress = null;
         chat.ClearConversation();
         session = new DesignSession();
+        historicalView = null;
+        activeChat = null;
+        chatTitle = "";
         RenderDecisionCard();
         composer.Text = "";
         briefUpload.Clear();
         useAdvice.Checked = false;
         ShowStatus("");
-        activeChat = id;
-        chatTitle = next?.GetValueOrDefault("chatTitle") as string ?? "";
         conversationArea.ReturnHome();
-        if (next != null) RestoreSession(next, fromHistory: true);
-        UpdateButtons();
-        if (id == null) composer.Focus();
+    }
+
+    // A switched document acquires a fresh executable session even when the user
+    // leaves another document's transcript on screen.
+    private void PrepareInput()
+    {
+        SyncDocument();
+        if (historicalView != null && !HasActiveRequest) ResetView();
+    }
+
+    private void SyncDocument()
+    {
+        var current = Rhino.RhinoDoc.ActiveDoc?.RuntimeSerialNumber ?? 0;
+        if (current == session.Document || switchingDocument || IsDisposed) return;
+        if (session.Running != null)
+        {
+            session.Running.Cancel();
+            return;
+        }
+        switchingDocument = true;
+        try
+        {
+            SaveCurrentConversation();
+            documentViews[session.Document] = CaptureCurrentView();
+            ResetView();
+            homeDraft = null;
+            if (!documentViews.TryGetValue(current, out var next) && session.DocumentFile is { } file)
+                next = documentViews.Values.LastOrDefault(view => Equals(view.GetValueOrDefault("documentFile"), file));
+            if (next != null)
+                RestoreConversationSnapshot(next, fromHistory: true);
+            ShowStatus("已切换 Rhino 文档。");
+            UpdateButtons();
+        }
+        finally { switchingDocument = false; }
     }
 
     private static Native.ContextMenu Menu(Native.Button anchor) => new()
@@ -106,6 +154,12 @@ public sealed partial class OutpatientPanel
         AddCommand(menu, "重命名", RenameConversation);
         AddCommand(menu, "复制整个对话", () => System.Windows.Clipboard.SetText(ConversationMarkdown()));
         AddCommand(menu, "导出对话…", ExportConversation);
+        AddCommand(menu, "保存当前调试快照", () =>
+        {
+            var recording = BeginReview("手动保存当前对话", snapshot: true);
+            if (recording == null) ShowStatus("尚未启用本机调试记录。");
+            else recording.Dispose();
+        });
         menu.IsOpen = true;
     }
 

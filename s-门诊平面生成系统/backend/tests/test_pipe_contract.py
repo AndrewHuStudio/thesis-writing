@@ -2,6 +2,7 @@
 from contextlib import redirect_stdout
 from io import StringIO
 import json
+import os
 from pathlib import Path
 import unittest
 from unittest.mock import patch
@@ -38,7 +39,9 @@ class PipeContractTests(unittest.TestCase):
             with self.subTest(case=case["name"]):
                 output = StringIO()
                 arguments = [case["operation"], "--pipe"]
-                with patch("sys.stdin", StringIO(json.dumps(request_data(case["request"])))), redirect_stdout(output):
+                scope = case.get("execution_scope")
+                with patch.dict(os.environ, {"MEDIPLAN_EXECUTION": json.dumps(scope) if scope else ""}), \
+                     patch("sys.stdin", StringIO(json.dumps(request_data(case["request"])))), redirect_stdout(output):
                     if script := case.get("scripted_model"):
                         decisions = iter(script["decisions"])
                         def respond(config, prompt, data, publish, *, reader):
@@ -58,6 +61,31 @@ class PipeContractTests(unittest.TestCase):
                 self.assertEqual(len(rows), len(case["events"]))
                 for actual, expected in zip(rows, case["events"], strict=True):
                     self.check_fields(actual, expected)
+                for key in case.get("absent_from_result", []):
+                    self.assertNotIn(key, rows[-1])
+                if scope:
+                    self.assertEqual(rows[-1]["execution"]["output_version"], rows[-1]["topology"]["checksum"])
+
+    def test_traced_generation_returns_each_node_update_for_its_received_input(self):
+        cases = json.loads((PROJECT / "contracts/pipe-v1.json").read_text(encoding="utf-8"))
+        source = next(case["request"] for case in cases if case["name"] == "reviewed_plan")
+        scope = dict(session_id="s", turn_id="t", invocation_id="generation", parent_task_id="t")
+        output = StringIO()
+        with patch.dict(os.environ, {"MEDIPLAN_EXECUTION": json.dumps(scope)}), \
+             patch("sys.stdin", StringIO(json.dumps(request_data(source)))), redirect_stdout(output):
+            self.assertEqual(main(["run", "--pipe"]), 0)
+        rows = [json.loads(line) for line in output.getvalue().splitlines()]
+        for worker in ("gcn", "generation", "evaluation"):
+            work = [event for event in rows if event.get("stage") == worker]
+            self.assertEqual([row["status"] for row in work[:3]], ["dispatched", "received", "running"])
+            self.assertEqual(work[-1]["status"], "completed")
+            sent, back = work[0]["handoff"], work[-1]["handoff"]
+            self.assertEqual((sent["from"], sent["to"]), (back["to"], back["from"]))
+            self.assertEqual(sent["invocation_id"], back["invocation_id"])
+            self.assertEqual(work[1]["task_ref"], sent["invocation_id"])
+            self.assertEqual(sent["parent_task_id"], scope["invocation_id"])
+            self.assertEqual(sent["input_version"], back["input_version"])
+            self.assertEqual(len(back["output_version"]), 64)
 
     def test_room_types_for_the_editor(self):
         from integrations.resources import read_vocabulary

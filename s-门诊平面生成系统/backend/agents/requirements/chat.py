@@ -4,25 +4,7 @@ from copy import deepcopy
 
 from integrations.chat_stream import stream_chat
 from domain.inputs import DesignError, number, validate_program
-
-
-INSTRUCTION = (
-    "Respond directly without a persona, role label, or self-introduction. For questions about the supplied room list, "
-    "or clarification, start with the literal line TEXT followed by a newline and a concise Chinese reply. "
-    "Use only supplied facts. Do not claim to have changed geometry or verified a layout. "
-    "For design commands return only one JSON object instead. "
-    "Only interpret the latest user message. Do not choose values that the user did not state, change constraints, "
-    "produce geometric results, export, or write to Rhino. Allowed actions: "
-    '{"action":"duplicate_room","room_id":"<existing ID>","count":1} for explicitly adding instances of an existing type; '
-    '{"action":"set_area","room_id":"<existing ID>","min_area_m2":12,"max_area_m2":14} when the room and both '
-    "area bounds are explicit (one exact value can be both bounds); "
-    '{"action":"remove_room","room_id":"<existing ID>"} for a requested removal; '
-    '{"action":"generate"} only for an explicit request to generate the unchanged current program; '
-    '{"action":"clarify","message":"<one concise Chinese question>"} for meaningful ambiguity; '
-    '{"action":"unsupported"} for edits not covered by these actions. '
-    "If a request changes multiple distinct items, do not partially apply it. If room type alone identifies "
-    "several rooms with the same area range, use any one as the template for duplication only."
-)
+from tools.requirements_prompts import EDIT_ZONE_PROGRAM, ROUTE_CONVERSATION, build_prompt
 
 
 def converse(get_config, source, publish):
@@ -50,18 +32,9 @@ def converse(get_config, source, publish):
     if answer:
         publish(answer)
         return {"action": "message", "message": answer}
-    instruction = (
-        "直接回答用户的问题，不使用助手身份或自我介绍。收到问候时简短回应；被问及功能时直接说明可执行的操作。可以讨论医院首层的功能分区、入口组织、人流与物流，"
-        "根据最近对话理解追问。普通回复必须以单独一行 TEXT 开始，下一行写给用户的答复。"
-        "最新消息要求生成实际方案、平面预览或让你按边界全部生成时，返回 JSON {\"action\":\"generate\"}。"
-        "没有任务书也可以按边界拟定概念方案，不必追问床位数或医院规模。"
-        "只要求读取任务书或拟定房间清单时返回 JSON {\"action\":\"propose\"}。"
-        "要求解释或修改现有项目清单时返回 JSON {\"action\":\"project\"}。"
-        "不要把修改清单的要求简化成直接生成。询问方法、举例、否定生成或讨论设想时用 TEXT 回答。"
-        "含义不清时只询问决定下一步所需的信息。不要声称已访问或修改项目。"
-    )
+    instruction = build_prompt(ROUTE_CONVERSATION)
     if source.get("has_boundary") is True:
-        instruction += "当前 Rhino 文档已选中建筑边界。"
+        instruction += "\n当前 Rhino 文档已选中建筑边界。"
     reply = stream_chat(get_config(), instruction, {"message": message, "history": history}, publish)
     if reply.get("action") in ("project", "propose", "generate"):
         return {"action": reply["action"]}
@@ -76,8 +49,9 @@ def interpret(config, boundary, source, message, vocabulary, publish):
     program = validate_program(source, vocabulary["types"], draft=True)
     rooms = [{label: room[label] for label in ("id", "type", "name", "min_area_m2", "max_area_m2")}
              for room in program["rooms"]]
-    proposal = stream_chat(config, INSTRUCTION, {"message": message, "boundary_summary": boundary["summary"] if boundary else None,
-                                                 "rooms": rooms}, publish)
+    proposal = stream_chat(config, build_prompt(EDIT_ZONE_PROGRAM),
+                           {"message": message, "boundary_summary": boundary["summary"] if boundary else None,
+                            "rooms": rooms}, publish)
     if proposal.get("action") == "message" and isinstance(proposal.get("message"), str):
         return {"action": "message", "message": proposal["message"]}
     return apply_change(program, proposal, vocabulary["types"])

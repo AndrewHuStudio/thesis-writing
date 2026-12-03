@@ -37,6 +37,7 @@ def floor_input(packet):
     return dict(brief=dict(rooms=rooms, source=packet["source"]["name"]),
                 cases=packet.get("case_references", []), intent=packet["project"].get("hospital_type", ""),
                 site={k: v for k, v in dict(entries=site.get("entries"), redline=(site.get("redline") or {}).get("ring_m"),
+                             setback=(site.get("setback") or {}).get("ring_m"),
                              boundary=(site.get("footprint") or {}).get("ring_m")).items() if v})
 
 
@@ -86,6 +87,8 @@ def adapt_request(request):
 def adapt_evidence(data):
     site = data.get("site")
     if isinstance(site, dict):
+        if isinstance(site.get("setback"), dict):
+            site["setback"] = site["setback"].get("ring_m")
         if isinstance(site.get("redline"), dict):
             site["redline"] = site["redline"].get("ring_m")
         if isinstance(site.get("footprint"), dict) and "boundary" not in site:

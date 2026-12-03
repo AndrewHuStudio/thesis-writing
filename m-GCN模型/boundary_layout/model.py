@@ -42,6 +42,16 @@ class BoundaryLayoutModel(nn.Module):
         hidden = self.second(self.first(rows))
         parameters = self.output(hidden)
         size = (.002 + .998 * parameters[:, 2:].sigmoid()) * extent
+        if 'brief_area_bounds' in inputs:
+            # Decode each candidate with the supplied brief before computing its centre or scoring it.
+            low, high = inputs['brief_area_bounds'].unbind(dim=1)
+            area = size.prod(dim=1)
+            desired = torch.minimum(area.clamp(min=low, max=high), extent.prod())
+            size = size * (desired / area).sqrt().unsqueeze(1)
+            # A narrow envelope may require a different aspect ratio to fit the same area.
+            width = size[:, 0].clamp(min=desired / extent[1], max=extent[0])
+            fitted = torch.stack((width, (desired / width).clamp(max=extent[1])), dim=1)
+            size = torch.where((size > extent).any(dim=1, keepdim=True), fitted, size)
         fraction = (anchors / extent).clamp(.001, .999)
         center = (torch.logit(fraction) + parameters[:, :2]).sigmoid() * (extent - size) + size / 2
         return torch.cat((center, size), dim=1)

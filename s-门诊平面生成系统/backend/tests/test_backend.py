@@ -326,6 +326,12 @@ class BackendTests(unittest.TestCase):
         self.assertEqual(len(report["prediction"]["models"]), 2)
         self.assertNotIn(["C01", "S01"], report["attempts"][-1]["realized_connections"])
         self.assertEqual({item["stage"] for item in events}, {"task", "gcn", "generation", "evaluation"})
+        handoffs = [e["handoff"] for e in events if "handoff" in e]
+        self.assertEqual([(h["from"], h["to"]) for h in handoffs],
+                         [route for stage in ("gcn", "generation", "evaluation")
+                          for route in (("plan_workflow", stage), (stage, "plan_workflow"))])
+        self.assertEqual([h["id"] for h in handoffs[::2]], [h["id"] for h in handoffs[1::2]])
+        self.assertEqual(len({h["id"] for h in handoffs}), 3)
         outputs = {event["stage"]: event for event in events if event["status"] == "completed"}
         self.assertEqual({tuple(row["pair"]) for row in outputs["gcn"]["candidates"]},
                          {tuple(pair) for pair in program["optional_connections"]} - {("C01", "S01")})

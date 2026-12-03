@@ -225,10 +225,14 @@ class TopologyScenarioTests(unittest.TestCase):
         g = concept()
         message = "希望 S01 与 P01 的工作交接更顺畅"
         proposal = dict(pair=["S01", "P01"], relation="adjacent", quote=message)
+        from tools.design_prompts import TOPOLOGY_FEEDBACK, topology_prompt
+
         with patch("orchestration.topology_request.api_config", return_value=("base","key","test-model")), \
-                patch("tools.topology_feedback.ask_json", side_effect=[{"proposals":[proposal]}, DesignError("offline")]):
+                patch("tools.topology_feedback.ask_json", side_effect=[{"proposals":[proposal]}, DesignError("offline")]) as ask:
             proposed = turn(dict(previous=g, feedback=message), True)
             failed = turn(dict(previous=g, feedback=message), True)
+        self.assertEqual(ask.call_args.args[1], topology_prompt(TOPOLOGY_FEEDBACK))
+        self.assertEqual(ask.call_args.args[2]["feedback"], message)
         self.assertEqual(proposed["interpretation"], "llm_proposal")
         self.assertEqual(proposed["constraints"][-1]["priority"], "soft")
         self.assertTrue(failed["questions"])

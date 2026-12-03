@@ -5,11 +5,11 @@ import {
 } from '@ant-design/icons';
 
 export const roles = {
-  task: ['需求分析智能体', 'avatar-task.png'],
-  gcn: ['平面拓扑智能体', 'avatar-gcn.png'],
-  topology: ['平面拓扑智能体', 'avatar-gcn.png'],
-  generation: ['平面生成智能体', 'avatar-generation.png'],
-  evaluation: ['方案审查智能体', 'avatar-evaluation.png'],
+  task: ['需求分析智能体', 'requirements'],
+  gcn: ['空间关系预测', 'gcn'],
+  topology: ['空间拓扑设计智能体', 'topology'],
+  generation: ['平面生成智能体', 'generation'],
+  evaluation: ['方案审查智能体', 'evaluation'],
 };
 
 export const tools = {

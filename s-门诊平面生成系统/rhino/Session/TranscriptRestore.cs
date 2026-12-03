@@ -5,7 +5,7 @@ namespace OutpatientRhino;
 
 public sealed partial class OutpatientPanel
 {
-    private object? RestoreTranscript(Dictionary<string, object?>[] rows)
+    private object? RestoreTranscript(Dictionary<string, object?>[] rows, bool readOnly = false)
     {
         object? generation = null;
         JsonElement priorCaseOptions = default;
@@ -14,19 +14,35 @@ public sealed partial class OutpatientPanel
             var value = row["value"];
             switch (row["kind"], value)
             {
+                case ("floorMessage", Dictionary<string, object?> floorMessage):
+                    RestoreFloorMessage(floorMessage);
+                    break;
+                case ("siteMap", JsonElement map):
+                    conversationArea.Enter();
+                    chat.Add(new SiteMapCard(map));
+                    break;
+                case ("boundary", _):
+                    if (!readOnly) ShowBoundaryCard();
+                    break;
                 case ("coordinator", Dictionary<string, object?> turnData):
                     conversationArea.Enter();
-                    var turn = new CoordinatorTurn();
+                    var turn = new CoordinatorTurn(chat.HoldReadingPosition, chat.ScrollBy) { ResizeCrew = chat.ResizeTranscriptRow };
                     chat.Add(turn);
-                    briefAnalysis = turn.Restore(turnData, null) ?? briefAnalysis;
+                    var child = turn.Restore(turnData, null);
+                    if (!readOnly) briefAnalysis = child ?? briefAnalysis;
                     priorCaseOptions = ReadSavedCaseOptions(turnData);
                     break;
                 case ("requirements", Dictionary<string, object?> card):
                     var owner = NewAnalysis();
                     owner.Restore(card);
-                    if (card["active"] is true) briefAnalysis = owner;
+                    if (!readOnly && card["active"] is true) briefAnalysis = owner;
                     break;
                 case ("resultRun", Dictionary<string, object?> result):
+                    if (readOnly)
+                    {
+                        BeginProgress("平面生成记录").RestoreGeneration(result, "历史平面生成记录");
+                        break;
+                    }
                     currentResultRun = BeginProgress("平面生成记录");
                     generation = result;
                     break;
@@ -50,7 +66,7 @@ public sealed partial class OutpatientPanel
                     chat.SayAttachment(parts[0], parts[1], false);
                     break;
                 case ("note", string note): chat.Explain(note); break;
-                case ("suggestions", JsonElement suggestions): ShowSuggestions(suggestions); break;
+                case ("suggestions", JsonElement suggestions) when !readOnly: ShowSuggestions(suggestions); break;
             }
         }
         return generation;

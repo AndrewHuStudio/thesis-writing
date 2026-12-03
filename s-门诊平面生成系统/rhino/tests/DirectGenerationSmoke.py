@@ -108,7 +108,7 @@ def run():
                 task.GetAwaiter().GetResult()
                 assert str(read_field(incomplete, "report").ValueKind) == "Undefined"
                 assert read_field(incomplete, "draftEdit").Enabled
-                assert read_field(incomplete, "draftGenerate") is None
+                assert read_field(incomplete, "draftConfirm") is None
                 rows = transcript(incomplete)
                 assert any(isinstance(row, Label) and u"清单还缺走廊净宽。" in row.Text for row in rows)
                 assert not any(row.GetType().Name == "AgentProgressCard" for row in rows)

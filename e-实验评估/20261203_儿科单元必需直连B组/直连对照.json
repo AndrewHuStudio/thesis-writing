@@ -1,0 +1,351 @@
+{
+  "room_pair": [
+    "ChildConsult.1",
+    "ChildTreat"
+  ],
+  "fixed_room_count": 9,
+  "door_width_m": 1.2,
+  "models": {
+    "boundary_layout_gcn": {
+      "checkpoint": "e-实验评估/20261116_边界条件布局训练/run_20261116_134811_740695/fold_0_seed_7/weights.pt",
+      "sha256": "58659eb8b35c553098f8fdc842a3ca3decb7d2ead8cf15132f5c3367e6e02f46"
+    },
+    "access_gcn": {
+      "checkpoint": "e-实验评估/20261114_Windows显卡训练/batch_20261114_103153_574675/seed_7/weights.pt",
+      "sha256": "213bec37ee1473eef9ebfd2c7b6d2b9ff720aa6a6710878ef85952121928f797",
+      "relation": "access",
+      "types_by_id": {
+        "ChildConsult.1": "consultation",
+        "ChildConsult.2": "consultation",
+        "ChildConsult.3": "consultation",
+        "ChildConsult.4": "consultation",
+        "ChildConsult.5": "consultation",
+        "ChildTreat": "treatment",
+        "Screen": "triage"
+      },
+      "unmapped_ids": [
+        "ChildWait",
+        "FamilyCare"
+      ]
+    }
+  },
+  "fixed_seed": 10000,
+  "tolerance": 1e-06,
+  "identical_first_boxes_and_candidate_scores": true,
+  "A": {
+    "first_layout": {
+      "pair": {
+        "edge_gap_m": 4.732181467115879,
+        "overlap_m2": 0.0,
+        "longest_straight_common_wall_m": 0.0,
+        "can_fit_specified_door": false
+      },
+      "all_rooms": {
+        "sum_pairwise_overlap_m2": 35.22831540548429,
+        "total_outside_m2": 0.0
+      }
+    },
+    "candidate_selection": {
+      "candidates": 4,
+      "seed": 10000,
+      "selected_candidate": 2,
+      "constraint_scores": [
+        0.009740659035742283,
+        0.008633262477815151,
+        0.008308565244078636,
+        0.010476474650204182
+      ],
+      "selection_uses_reference_layout": false
+    },
+    "attempts": [
+      {
+        "passed": true,
+        "issues": [],
+        "connection_checks": [],
+        "realized_connections": [
+          [
+            "@corridor",
+            "ChildConsult.1"
+          ],
+          [
+            "@corridor",
+            "ChildConsult.2"
+          ],
+          [
+            "@corridor",
+            "ChildConsult.3"
+          ],
+          [
+            "@corridor",
+            "ChildConsult.4"
+          ],
+          [
+            "@corridor",
+            "ChildConsult.5"
+          ],
+          [
+            "@corridor",
+            "ChildTreat"
+          ],
+          [
+            "@corridor",
+            "ChildWait"
+          ],
+          [
+            "@corridor",
+            "FamilyCare"
+          ],
+          [
+            "@corridor",
+            "Screen"
+          ]
+        ],
+        "tested_corridor_width_m": 2.5,
+        "attempt": 1
+      }
+    ],
+    "geometric_retries": 0,
+    "rhino": {
+      "version": "9.0.26300.9401",
+      "pair": {
+        "edge_gap_m": 3.0,
+        "overlap_m2": 0.0,
+        "longest_straight_common_wall_m": 0.0,
+        "can_fit_specified_door": false
+      },
+      "all_spaces": {
+        "sum_pairwise_overlap_m2": 0.0,
+        "total_outside_m2": 0.0
+      },
+      "room_count": 9,
+      "door_count": 9,
+      "corridor_door_count": 9,
+      "direct_door": null,
+      "all_room_areas_m2": {
+        "ChildConsult.1": {
+          "brief_m2": 12,
+          "first_box_m2": 12.00000073368479,
+          "rhino_m2": 12.0
+        },
+        "ChildConsult.2": {
+          "brief_m2": 15,
+          "first_box_m2": 14.999998470799243,
+          "rhino_m2": 15.0
+        },
+        "ChildConsult.3": {
+          "brief_m2": 15,
+          "first_box_m2": 15.000000270456205,
+          "rhino_m2": 15.0
+        },
+        "ChildConsult.4": {
+          "brief_m2": 15,
+          "first_box_m2": 14.99999914956987,
+          "rhino_m2": 15.0
+        },
+        "ChildConsult.5": {
+          "brief_m2": 15,
+          "first_box_m2": 14.999999710238082,
+          "rhino_m2": 15.0
+        },
+        "ChildTreat": {
+          "brief_m2": 20,
+          "first_box_m2": 20.000000428701203,
+          "rhino_m2": 20.0
+        },
+        "ChildWait": {
+          "brief_m2": 90,
+          "first_box_m2": 90.0000141958138,
+          "rhino_m2": 90.0
+        },
+        "FamilyCare": {
+          "brief_m2": 15,
+          "first_box_m2": 15.00000077131416,
+          "rhino_m2": 15.0
+        },
+        "Screen": {
+          "brief_m2": 15,
+          "first_box_m2": 15.000000207547476,
+          "rhino_m2": 15.0
+        }
+      },
+      "file_sha256": "efed7e66b3837e1564bb00dab0778af2e299409debe3e8d3b9810f0613d2a9de"
+    },
+    "report_sha256": "2d258b86bcf987df929515d76c658ad05af1dddd5f1384ed81a8be1e23179598",
+    "input_sha256": "956a001866e1d0ab9653897b3f09b436c96ec64e945837e93d8bed6bb89d942f",
+    "readback_sha256": "f5a513c916d9a1fd2e8893a33d999ba17da99289117ea1588ae0d52685b76c50"
+  },
+  "B": {
+    "first_layout": {
+      "pair": {
+        "edge_gap_m": 4.732181467115879,
+        "overlap_m2": 0.0,
+        "longest_straight_common_wall_m": 0.0,
+        "can_fit_specified_door": false
+      },
+      "all_rooms": {
+        "sum_pairwise_overlap_m2": 35.22831540548429,
+        "total_outside_m2": 0.0
+      }
+    },
+    "candidate_selection": {
+      "candidates": 4,
+      "seed": 10000,
+      "selected_candidate": 2,
+      "constraint_scores": [
+        0.009740659035742283,
+        0.008633262477815151,
+        0.008308565244078636,
+        0.010476474650204182
+      ],
+      "selection_uses_reference_layout": false
+    },
+    "attempts": [
+      {
+        "passed": true,
+        "issues": [],
+        "connection_checks": [
+          {
+            "pair": [
+              "ChildConsult.1",
+              "ChildTreat"
+            ],
+            "requirement": "required_connections",
+            "door_present": true,
+            "passed": true
+          }
+        ],
+        "realized_connections": [
+          [
+            "@corridor",
+            "ChildConsult.1"
+          ],
+          [
+            "@corridor",
+            "ChildConsult.2"
+          ],
+          [
+            "@corridor",
+            "ChildConsult.3"
+          ],
+          [
+            "@corridor",
+            "ChildConsult.4"
+          ],
+          [
+            "@corridor",
+            "ChildConsult.5"
+          ],
+          [
+            "@corridor",
+            "ChildTreat"
+          ],
+          [
+            "@corridor",
+            "ChildWait"
+          ],
+          [
+            "@corridor",
+            "FamilyCare"
+          ],
+          [
+            "@corridor",
+            "Screen"
+          ],
+          [
+            "ChildConsult.1",
+            "ChildTreat"
+          ]
+        ],
+        "tested_corridor_width_m": 2.5,
+        "attempt": 1
+      }
+    ],
+    "geometric_retries": 0,
+    "rhino": {
+      "version": "9.0.26300.9401",
+      "pair": {
+        "edge_gap_m": 0.0,
+        "overlap_m2": 0.0,
+        "longest_straight_common_wall_m": 3.0,
+        "can_fit_specified_door": true
+      },
+      "all_spaces": {
+        "sum_pairwise_overlap_m2": 0.0,
+        "total_outside_m2": 0.0
+      },
+      "room_count": 9,
+      "door_count": 10,
+      "corridor_door_count": 9,
+      "direct_door": {
+        "pair": [
+          "ChildConsult.1",
+          "ChildTreat"
+        ],
+        "world_endpoints_m": [
+          [
+            13.4,
+            11.5
+          ],
+          [
+            14.6,
+            11.5
+          ]
+        ],
+        "width_m": 1.1999999999999993,
+        "common_wall_covers_entire_door": true,
+        "touches_corridor": false
+      },
+      "all_room_areas_m2": {
+        "ChildConsult.1": {
+          "brief_m2": 12,
+          "first_box_m2": 12.00000073368479,
+          "rhino_m2": 12.0
+        },
+        "ChildConsult.2": {
+          "brief_m2": 15,
+          "first_box_m2": 14.999998470799243,
+          "rhino_m2": 15.0
+        },
+        "ChildConsult.3": {
+          "brief_m2": 15,
+          "first_box_m2": 15.000000270456205,
+          "rhino_m2": 15.0
+        },
+        "ChildConsult.4": {
+          "brief_m2": 15,
+          "first_box_m2": 14.99999914956987,
+          "rhino_m2": 14.999999999999996
+        },
+        "ChildConsult.5": {
+          "brief_m2": 15,
+          "first_box_m2": 14.999999710238082,
+          "rhino_m2": 15.0
+        },
+        "ChildTreat": {
+          "brief_m2": 20,
+          "first_box_m2": 20.000000428701203,
+          "rhino_m2": 20.0
+        },
+        "ChildWait": {
+          "brief_m2": 90,
+          "first_box_m2": 90.0000141958138,
+          "rhino_m2": 90.0
+        },
+        "FamilyCare": {
+          "brief_m2": 15,
+          "first_box_m2": 15.00000077131416,
+          "rhino_m2": 15.0
+        },
+        "Screen": {
+          "brief_m2": 15,
+          "first_box_m2": 15.000000207547476,
+          "rhino_m2": 15.0
+        }
+      },
+      "file_sha256": "2f2e3eba8c6cebf1c7afd81aef49f7aefcd78e8f2fa08197ba8615be01763392"
+    },
+    "report_sha256": "b2ec134dbb535f6d8aade1d9ec47c8c0813b33d9787152bb1f43869427d275d8",
+    "input_sha256": "803164223f831d7c4ea500ec2fb68e5e53359b7cc859818a06a9262c53199f43",
+    "readback_sha256": "7d571dac98b3c00aa15fe7ce2a324dedc40ace89413594bd333b8f5508c9bb48"
+  }
+}

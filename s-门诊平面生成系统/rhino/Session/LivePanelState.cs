@@ -22,15 +22,23 @@ public sealed partial class OutpatientPanel
     public Result PickLiveBoundary(RhinoDoc doc) => OutpatientSelectBoundaryCommand.Pick(this, doc);
 
     public bool HasActiveRequest => session.Running != null;
-    public uint? SessionDocument => session.Boundary?.Document ?? (HasFloor ? session.FloorDocument : null);
+    public uint? SessionDocument => session.Document == 0 ? null : session.Document;
 
     public Dictionary<string, object?> CaptureLiveSession()
         => CapturePanelState(closing: false);
 
     private Dictionary<string, object?> CapturePanelState(bool closing)
     {
-        var data = CaptureDesignSnapshot(closing);
+        var data = CaptureCurrentView(closing);
         data["chats"] = new Dictionary<string, Dictionary<string, object?>>(archivedChats);
+        data["documents"] = new Dictionary<uint, Dictionary<string, object?>>(documentViews);
+        return data;
+    }
+
+    private Dictionary<string, object?> CaptureCurrentView(bool closing = false)
+    {
+        var data = CaptureDesignSnapshot(closing);
+        data["historyOnly"] = historicalView != null;
         data["activeChat"] = activeChat;
         data["chatTitle"] = chatTitle;
         data["homeDraft"] = homeDraft;
@@ -40,10 +48,14 @@ public sealed partial class OutpatientPanel
     private Dictionary<string, object?> CaptureDesignSnapshot(bool closing = false)
     {
         if (HasActiveRequest && !closing) throw new InvalidOperationException("请等待当前任务完成后再更新面板。");
+        if (RhinoDoc.ActiveDoc is { } active && active.RuntimeSerialNumber == session.Document)
+            session.DocumentFile = DesignSession.FileIdentity(active);
         var data = session.Capture();
+        data["previousDesign"] = previousDesign;
+        data["previousEvidence"] = previousEvidence;
         data["composerText"] = composer.Text;
         data["attachmentPath"] = briefUpload.SelectedPath;
-        data["transcript"] = chat.Capture(briefAnalysis, currentResultRun).ToArray();
+        data["transcript"] = chat.Capture(briefAnalysis, currentResultRun, boundaryCard: pendingBoundaryCard).ToArray();
         data["useAdvice"] = useAdvice.Checked;
         data["trackLocalPreview"] = trackLocalPreview;
         data["showOverlays"] = preview.ShowOverlays;
@@ -61,6 +73,8 @@ public sealed partial class OutpatientPanel
             if (LiveStateValues.Read(data, "schema") as string != "mediplan.session.v1") throw new InvalidOperationException("无法识别会话快照版本。");
         }
         RestoreConversationSnapshot(data);
+        if (activeChat != null)
+            BeginReview("热更新时恢复的已有对话", snapshot: true)?.Dispose();
     }
 
     private void RestoreConversationSnapshot(object data, bool fromHistory = false)
@@ -71,7 +85,12 @@ public sealed partial class OutpatientPanel
             chatTitle = snapshot.GetValueOrDefault("chatTitle") as string ?? "";
             if (snapshot.GetValueOrDefault("chats") is Dictionary<string, Dictionary<string, object?>> chats)
                 foreach (var entry in chats) archivedChats[entry.Key] = entry.Value;
+            if (snapshot.GetValueOrDefault("documents") is Dictionary<uint, Dictionary<string, object?>> documents)
+                foreach (var entry in documents) documentViews[entry.Key] = entry.Value;
             homeDraft = snapshot.GetValueOrDefault("homeDraft") as Dictionary<string, object?>;
+            if (snapshot.GetValueOrDefault("historyOnly") is true && activeChat != null &&
+                archivedChats.TryGetValue(activeChat, out var original))
+                data = original;
         }
         RestoreSession(data, fromHistory);
         UpdateCaption();
@@ -79,18 +98,71 @@ public sealed partial class OutpatientPanel
 
     private void RestoreSession(object previous, bool fromHistory = false)
     {
+        var boundary = LiveStateValues.Read(previous, "boundary");
+        var boundaryOwner = boundary is Dictionary<string, object?> stored
+            ? stored.GetValueOrDefault("Document") as uint? : boundary?.GetType().GetProperty("Document")?.GetValue(boundary) as uint?;
+        var floorOwner = LiveStateValues.Read(previous, "floorDraft") is JsonElement { ValueKind: JsonValueKind.Object }
+            ? LiveStateValues.Read(previous, "floorDocument") as uint? : null;
+        var siteOwner = LiveStateValues.Read(previous, "siteRedline") != null || LiveStateValues.Read(previous, "buildingSetback") != null
+            ? LiveStateValues.Read(previous, "siteDocument") as uint? : null;
+        var owner = LiveStateValues.Read(previous, "document") as uint? ?? floorOwner ?? boundaryOwner ?? siteOwner;
+        var reopened = owner != session.Document && previous is Dictionary<string, object?> &&
+            session.DocumentFile is { } file && Equals(LiveStateValues.Read(previous, "documentFile"), file);
+        if (owner == null || (!reopened && owner != session.Document) || owner == 0 || (floorOwner.HasValue && floorOwner != owner) ||
+            (boundaryOwner.HasValue && boundaryOwner != owner) || (siteOwner.HasValue && siteOwner != owner))
+        {
+            historicalView = previous as Dictionary<string, object?> ?? new();
+            if (LiveStateValues.Read(previous, "transcript") is Dictionary<string, object?>[] rows)
+                RestoreTranscript(rows, readOnly: true);
+            else RestoreLegacyTranscript(previous, false, null);
+            ShowStatus("这份对话供回看。后续操作使用当前文档中的设计成果。");
+            return;
+        }
+        if (reopened)
+        {
+            var rebound = new Dictionary<string, object?>((Dictionary<string, object?>)previous) { ["document"] = session.Document };
+            if (floorOwner.HasValue) rebound["floorDocument"] = session.Document;
+            if (siteOwner.HasValue) rebound["siteDocument"] = session.Document;
+            if (boundary is Dictionary<string, object?> shape)
+                rebound["boundary"] = new Dictionary<string, object?>(shape) { ["Document"] = session.Document };
+            previous = rebound;
+        }
+        if (LiveStateValues.Read(previous, "sessionId") is string id) session.SessionId = id;
+        session.TaskState = LiveStateValues.Read(previous, "taskState") as JsonElement? ?? default;
+        session.ReferenceStandards = LiveStateValues.Read(previous, "referenceStandards") as JsonElement? ?? default;
+        session.ReferenceCases = LiveStateValues.Read(previous, "referenceCases") as JsonElement? ?? default;
+        session.ReferenceFloorVersion = LiveStateValues.Read(previous, "referenceFloorVersion") as string;
+        previousDesign = LiveStateValues.Read(previous, "previousDesign") as JsonElement? ?? default;
+        previousEvidence = LiveStateValues.Read(previous, "previousEvidence") as JsonElement? ?? default;
         RestoreDesign(previous, fromHistory);
-        RestoreDecisionCard(previous);
+        RestoreDecisionCard(previous, reopened ? owner : null);
     }
 
     private void RestoreDesign(object previous, bool fromHistory)
     {
+        useAdvice.Checked = LiveStateValues.Read(previous, "useAdvice") switch
+        {
+            bool value => value, CheckMenuItem menu => menu.Checked, CheckBox box => box.Checked == true, _ => false
+        };
+        if (LiveStateValues.Read(previous, "showOverlays") is bool savedOverlays) preview.ShowOverlays = savedOverlays;
+        session.BriefSource = LiveStateValues.Read(previous, "briefSource") as JsonElement? ?? default;
         session.BriefText = LiveStateValues.Read(previous, "briefText") as string ?? "";
         session.Research = LiveStateValues.Read(previous, "research") as JsonElement? ?? default;
         session.CaseReport = LiveStateValues.Read(previous, "caseReport") as JsonElement? ?? default;
         session.AwaitingResearchScope = LiveStateValues.Read(previous, "awaitingResearchScope") is true;
         session.SiteRedline = LiveStateValues.Read(previous, "siteRedline") as double[][];
         session.SiteDocument = LiveStateValues.Read(previous, "siteDocument") as uint? ?? 0;
+        session.BuildingSetback = LiveStateValues.Read(previous, "buildingSetback") as double[][];
+        if (RhinoDoc.ActiveDoc is { } siteDoc && siteDoc.RuntimeSerialNumber == session.SiteDocument &&
+            (session.BuildingSetback ?? session.SiteRedline) is { } limits)
+        {
+            session.SiteFrame = WorldFrame(siteDoc, limits);
+            if (LiveStateValues.Read(previous, "siteUnits") is UnitSystem units)
+                session.SiteFrame = session.SiteFrame with { Units = units };
+            preview.SetSite(session.SiteFrame, session.SiteRedline, session.BuildingSetback);
+            preview.Boundary = session.SiteFrame;
+            preview.Enabled = true;
+        }
         if (LiveStateValues.Read(previous, "briefFindings") is JsonElement { ValueKind: JsonValueKind.Object } findings)
             session.BriefFindings = findings.Clone();
         session.AttachmentName = LiveStateValues.Read(previous, "attachmentName") as string ?? "";
@@ -105,58 +177,44 @@ public sealed partial class OutpatientPanel
         var priorRun = LiveStateValues.Read(previous, "currentResultRun") as Control;
         if (LiveStateValues.Read(previous, "conversationHistory") is Queue<Dictionary<string, string>> history)
             foreach (var item in history) session.ConversationHistory.Enqueue(new(item));
+        var floor = LiveStateValues.Read(previous, "floorDraft") as JsonElement?;
+        var floorSerial = LiveStateValues.Read(previous, "floorDocument") as uint?;
+        var restoreFloor = floor?.ValueKind == JsonValueKind.Object && floorSerial.HasValue &&
+            floorSerial == RhinoDoc.ActiveDoc?.RuntimeSerialNumber;
+        if (restoreFloor)
+        {
+            session.FloorDocument = floorSerial!.Value;
+            floorPreview.Set(RhinoDoc.ActiveDoc!, floor!.Value.Value("site"));
+        }
+        var oldBoundary = LiveStateValues.Read(previous, "boundary");
+        if (!restoreFloor && oldBoundary != null) RestoreBoundary(previous, oldBoundary);
+
         object? generation = priorRun;
         if (LiveStateValues.Read(previous, "transcript") is Dictionary<string, object?>[] rows)
             generation = RestoreTranscript(rows);
         else
             generation = RestoreLegacyTranscript(previous, hasResult, priorRun);
-        if (LiveStateValues.Read(previous, "floorDraft") is JsonElement { ValueKind: JsonValueKind.Object } floor &&
-            LiveStateValues.Read(previous, "floorDocument") is uint serial && serial == RhinoDoc.ActiveDoc?.RuntimeSerialNumber)
+        if (restoreFloor)
         {
-            session.FloorDocument = serial;
+            session.FloorDocument = floorSerial!.Value;
             session.FloorSavePath = LiveStateValues.Read(previous, "floorSavePath") as string;
-            PresentFloor(FloorDocument(verifyFile: false), floor, false);
+            PresentFloor(FloorDocument(verifyFile: false), floor!.Value, false);
             RestoreTopology(previous);
+            trackLocalPreview = LiveStateValues.Read(previous, "trackLocalPreview") is true;
             return;
-        }
-        var old = LiveStateValues.Read(previous, "boundary");
-        if (old != null)
-        {
-            T Read<T>(string name) => (T)(old is Dictionary<string, object?> saved ? saved[name]! : old.GetType().GetProperty(name)!.GetValue(old)!);
-            session.Boundary = new BoundarySelection(Read<uint>("Document"), Read<Guid>("Source"), Read<uint>("SourceCrc"),
-                Read<UnitSystem>("Units"), Read<Plane>("Plane"), Read<double>("MetresPerUnit"), Read<double[][]>("Ring"),
-                Read<double>("Area")) { BriefGeometry = old is Dictionary<string, object?> saved ? saved["BriefGeometry"] as JsonElement? : old.GetType().GetProperty("BriefGeometry",
-                    BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(old) as JsonElement? };
-            if (session.Boundary.DocumentIssue(RhinoDoc.ActiveDoc) is { } reason)
-            {
-                session.Boundary = null;
-                ShowStatus(reason);
-            }
-            else
-            {
-                preview.Boundary = session.Boundary;
-                if (session.Boundary.Source != Guid.Empty) conversationArea.Enter();
-                // Older panels kept the generation input in the boundary card's selector.
-                var savedEdge = LiveStateValues.Read(previous, "entranceEdge") as int? ?? (LiveStateValues.Read(previous, "entrance") as DropDown)?.SelectedIndex;
-                session.EntranceEdge = savedEdge is int edge && edge >= 0 && edge < session.Boundary.Ring.Length - 1 ? edge : null;
-                preview.Enabled = true;
-            }
         }
         session.Program = (LiveStateValues.Read(previous, "program") as JsonObject)?.DeepClone().AsObject();
         session.Confirmed = LiveStateValues.Read(previous, "confirmed") is true;
         session.Written = LiveStateValues.Read(previous, "written") is true;
-        useAdvice.Checked = LiveStateValues.Read(previous, "useAdvice") switch
-        {
-            bool value => value, CheckMenuItem menu => menu.Checked, CheckBox box => box.Checked == true, _ => false
-        };
-        if (session.Boundary != null) ShowBoundaryCard(!hasResult);
-        if (old == null || session.Boundary != null) RestoreTopology(previous);
+        // Older snapshots omitted the boundary row.
+        if (session.Boundary != null && pendingBoundaryCard == null) ShowBoundaryCard(!hasResult);
+        if (oldBoundary == null || session.Boundary != null) RestoreTopology(previous);
         if (hasResult && previousReport is { } priorReport)
         {
             session.Report = priorReport.Clone();
             var completed = session.Report.String("status") == "completed";
             currentResultRun ??= BeginProgress("平面生成记录");
-            if (session.Boundary != null && session.Program != null)
+            if (session.PlacementFrame != null && session.Program != null)
             {
                 var inputs = LiveStateValues.Read(generation, "inputs") as JsonObject ?? generation?.GetType().GetProperty("Inputs", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(generation) as JsonObject;
                 EnableRunInputs(currentResultRun, inputs?.DeepClone().AsObject() ?? GenerationInputs(false));
@@ -181,7 +239,28 @@ public sealed partial class OutpatientPanel
                 preview.ShowOverlays = show;
         }
         else if (session.Program != null && !session.Confirmed) ShowDraftCard();
-        trackLocalPreview = session.Boundary != null && LiveStateValues.Read(previous, "trackLocalPreview") is true;
+        trackLocalPreview = session.PlacementFrame != null && LiveStateValues.Read(previous, "trackLocalPreview") is true;
         UpdateButtons();
+    }
+
+    private void RestoreBoundary(object previous, object old)
+    {
+        T Read<T>(string name) => (T)(old is Dictionary<string, object?> saved ? saved[name]! : old.GetType().GetProperty(name)!.GetValue(old)!);
+        var boundary = new BoundarySelection(Read<uint>("Document"), Read<Guid>("Source"), Read<uint>("SourceCrc"),
+            Read<UnitSystem>("Units"), Read<Plane>("Plane"), Read<double>("MetresPerUnit"), Read<double[][]>("Ring"),
+            Read<double>("Area")) { BriefGeometry = old is Dictionary<string, object?> saved ? saved["BriefGeometry"] as JsonElement? : old.GetType().GetProperty("BriefGeometry",
+                BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(old) as JsonElement? };
+        if (boundary.DocumentIssue(RhinoDoc.ActiveDoc) is { } reason)
+        {
+            ShowStatus(reason);
+            return;
+        }
+        session.Boundary = boundary;
+        preview.Boundary = boundary;
+        if (boundary.Source != Guid.Empty) conversationArea.Enter();
+        // Older panels kept the generation input in the boundary card's selector.
+        var savedEdge = LiveStateValues.Read(previous, "entranceEdge") as int? ?? (LiveStateValues.Read(previous, "entrance") as DropDown)?.SelectedIndex;
+        session.EntranceEdge = savedEdge is int edge && edge >= 0 && edge < boundary.Ring.Length - 1 ? edge : null;
+        preview.Enabled = true;
     }
 }

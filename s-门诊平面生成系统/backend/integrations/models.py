@@ -67,6 +67,9 @@ def infer(boundary, program, vocabulary, *, access_scores=None):
     ring = [[(point[0] - xmin) / span, (point[1] - ymin) / span] for point in boundary["local_ring"]]
     graph_source = {"node_ids": ids, "feature_order": order,
                     "inputs": {"node_features": rows, "boundary": [{"outer": ring}]}}
+    areas = {room["id"]: [room.get("min_area_m2"), room.get("max_area_m2")]
+             for room in rooms if room.get("min_area_m2") is not None or room.get("max_area_m2") is not None}
+    graph_source["inputs"].update(brief_area_ranges_m2=areas, boundary_span_m=span)
     trained_access = access_scores is None
     if trained_access:
         access_scores = infer_access(rooms, vocabulary)
@@ -74,7 +77,8 @@ def infer(boundary, program, vocabulary, *, access_scores=None):
         layout = predict(LAYOUT_WEIGHTS, graph_source, device="cpu")
     boxes = {room_id: [box[0] * span + xmin, box[1] * span + ymin, box[2] * span, box[3] * span]
              for room_id, box in zip(ids, layout["predicted_boxes"], strict=True)}
-    return {"access_scores": access_scores,
+    return {"access_scores": access_scores, "brief_area_ranges_m2": areas,
+            "area_decoder": layout["area_decoder"],
             "layout_boxes_local_m": boxes, "candidate_selection": layout["candidate_selection"],
             "models": (model_source("access_gcn", RELATION_WEIGHTS) if trained_access else {})
                       | model_source("boundary_layout_gcn", LAYOUT_WEIGHTS)}

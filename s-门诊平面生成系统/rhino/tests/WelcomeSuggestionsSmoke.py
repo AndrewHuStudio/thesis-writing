@@ -158,7 +158,8 @@ def verify_glow(panel):
     def position(control):
         return control.TranslatePoint(WpfPoint(), surface)
 
-    assert accent.GradientStops[0].Color.G > accent.GradientStops[0].Color.R
+    wash = accent.GradientStops[0].Color
+    assert wash.R == wash.G == wash.B >= 245
     editor_origin = position(editor)
     # The clipped drawing contains the moving rooms and glyphs. The wash behind it is static.
     start = glow.Drawing.Children[glow.Drawing.Children.Count - 1]

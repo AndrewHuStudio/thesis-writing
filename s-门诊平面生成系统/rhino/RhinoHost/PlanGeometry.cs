@@ -127,6 +127,11 @@ internal sealed class RhinoPlan
             var center = new BoundingBox(points).Center;
             Parts.Add(new PlanPart("房间标注", label, room.Name, [center], Color.DodgerBlue));
         }
+        foreach (var part in layout.Value("footprint").Items("polygons"))
+        {
+            Add("生成外轮廓", "方案外边界", null, part.Value("exterior"), Color.DarkGreen);
+            foreach (var hole in part.Items("holes")) Add("生成外轮廓", "内院边界", null, hole, Color.DarkGreen);
+        }
         foreach (var door in layout.Items("doors"))
             Add("门洞", "门洞", null, door.Value("line"), Color.DarkOrange);
         Add("流线与视线", "患者路线", null, evaluation.Value("patient_route").Value("line"), Color.MediumSeaGreen);
@@ -209,6 +214,15 @@ internal sealed class PlanPreview : DisplayConduit
     internal RhinoPlan? Plan { get; set; }
     internal bool ShowOverlays { get; set; }
     internal bool ShowBoundary { get; set; } = true;
+    private Point3d[] redline = [], setback = [];
+    private BoundarySelection? siteFrame;
+
+    internal void SetSite(BoundarySelection? frame, double[][]? land, double[][]? limit)
+    {
+        siteFrame = frame;
+        redline = frame == null || land == null ? [] : land.Select(frame.ToModel).ToArray();
+        setback = frame == null || limit == null ? [] : limit.Select(frame.ToModel).ToArray();
+    }
     internal FlowPlayback? Playback { get; set; }
 
     protected override void CalculateBoundingBox(CalculateBoundingBoxEventArgs args)
@@ -224,7 +238,12 @@ internal sealed class PlanPreview : DisplayConduit
         if (boundary is null || args.RhinoDoc?.RuntimeSerialNumber != boundary.Document ||
             args.RhinoDoc?.ModelUnitSystem != boundary.Units)
             return;
-        if (ShowBoundary)
+        if (siteFrame?.Document == boundary.Document && siteFrame.Units == boundary.Units)
+        {
+            if (redline.Length > 2) args.Display.DrawPolyline(redline, Color.Firebrick, 2);
+            if (setback.Length > 2) args.Display.DrawPatternedPolyline(setback, Color.RoyalBlue, 0x00ff00ff, 2, true);
+        }
+        if (ShowBoundary && siteFrame != boundary)
             args.Display.DrawPolyline(boundary.Ring.Select(boundary.ToModel), Color.Gray, 2);
         foreach (var part in Plan?.Parts ?? [])
         {

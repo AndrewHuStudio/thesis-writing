@@ -120,29 +120,34 @@ internal sealed class ProgramEditor : Dialog<JsonObject?>
     {
         try
         {
-            var ids = rooms.Select(row => row.Id).ToHashSet(StringComparer.Ordinal);
-            var result = (JsonObject)original.DeepClone();
-            result["rooms"] = new JsonArray(rooms.Select(row => (JsonNode)row.Build()).ToArray());
-            result["corridor_width_m"] = Positive(corridor.Text, "走廊净宽", 0.5, 5);
-            result["door_width_m"] = Positive(door.Text, "门洞宽度", 0.5, 5);
-            result["required_connections"] = Relations(required.Text, ids);
-            result["optional_connections"] = Relations(optional.Text, ids);
-            result["forbidden_connections"] = Relations(forbidden.Text, ids);
-            if (string.IsNullOrWhiteSpace(sight.Text))
-                result["sight_target"] = null;
-            else if (ids.Contains(sight.Text.Trim()))
-                result["sight_target"] = sight.Text.Trim();
-            else
-                throw new InvalidOperationException("视线目标必须是当前清单里的房间 ID。");
-            ids.Add("@entry");
-            result["patient_route"] = string.IsNullOrWhiteSpace(patient.Text) ? null : Pair(patient.Text, ids);
-            result["staff_route"] = string.IsNullOrWhiteSpace(staff.Text) ? null : Pair(staff.Text, ids);
-            Close(result);
+            Close(ReadProgram());
         }
         catch (InvalidOperationException exception)
         {
             MessageBox.Show(this, exception.Message, "请检查清单");
         }
+    }
+
+    internal JsonObject ReadProgram()
+    {
+        var ids = rooms.Select(row => row.Id).ToHashSet(StringComparer.Ordinal);
+        var result = (JsonObject)original.DeepClone();
+        result["rooms"] = new JsonArray(rooms.Select(row => (JsonNode)row.Build()).ToArray());
+        result["corridor_width_m"] = Positive(corridor.Text, "走廊净宽", 0.5, 5);
+        result["door_width_m"] = Positive(door.Text, "门洞宽度", 0.5, 5);
+        result["required_connections"] = Relations(required.Text, ids);
+        result["optional_connections"] = Relations(optional.Text, ids);
+        result["forbidden_connections"] = Relations(forbidden.Text, ids);
+        if (string.IsNullOrWhiteSpace(sight.Text))
+            result["sight_target"] = null;
+        else if (ids.Contains(sight.Text.Trim()))
+            result["sight_target"] = sight.Text.Trim();
+        else
+            throw new InvalidOperationException("视线目标必须是当前清单里的房间 ID。");
+        ids.Add("@entry");
+        result["patient_route"] = string.IsNullOrWhiteSpace(patient.Text) ? null : Pair(patient.Text, ids);
+        result["staff_route"] = string.IsNullOrWhiteSpace(staff.Text) ? null : Pair(staff.Text, ids);
+        return result;
     }
 
     private static JsonArray Relations(string text, HashSet<string> ids) => new(text
@@ -183,8 +188,9 @@ internal sealed class ProgramEditor : Dialog<JsonObject?>
             foreach (var type in types)
                 Type.Items.Add(new ListItem { Key = type.Key, Text = type.Value });
             Type.SelectedKey = room?["type"]?.ToString() ?? "consultation";
-            Low = new TextBox { Text = room?["min_area_m2"]?.ToString() ?? "", Width = 62 };
-            High = new TextBox { Text = room?["max_area_m2"]?.ToString() ?? "", Width = 62 };
+            var exact = room?["min_area_m2"] == null && room?["max_area_m2"] == null ? room?["target_net_m2"] : null;
+            Low = new TextBox { Text = (room?["min_area_m2"] ?? exact)?.ToString() ?? "", Width = 62 };
+            High = new TextBox { Text = (room?["max_area_m2"] ?? exact)?.ToString() ?? "", Width = 62 };
             var provenance = room?["note"]?.ToString() ?? room?["source"]?.ToString();
             if (!string.IsNullOrWhiteSpace(provenance))
                 Name.ToolTip = provenance;
@@ -194,9 +200,10 @@ internal sealed class ProgramEditor : Dialog<JsonObject?>
         {
             if (string.IsNullOrWhiteSpace(Name.Text) || string.IsNullOrEmpty(Type.SelectedKey))
                 throw new InvalidOperationException($"{Id} 缺少房间名称或功能类型。");
-            var low = Positive(Low.Text, $"{Id} 最小面积", 0.01, 100);
-            var high = Positive(High.Text, $"{Id} 最大面积", low, 100);
+            double? low = string.IsNullOrWhiteSpace(Low.Text) ? null : Positive(Low.Text, $"{Id} 最小面积", 0.01, 100);
+            double? high = string.IsNullOrWhiteSpace(High.Text) ? null : Positive(High.Text, $"{Id} 最大面积", low ?? 0.01, 100);
             var room = source is null ? new JsonObject() : (JsonObject)source.DeepClone();
+            room.Remove("target_net_m2");
             room["id"] = Id;
             room["name"] = Name.Text.Trim();
             room["type"] = Type.SelectedKey;

@@ -7,8 +7,9 @@ from typing import TypedDict
 from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 from langsmith import tracing_context
+from integrations.review_trace import graph_config
 
-from domain.floor_draft import accept_topology_input, fingerprint
+from domain.floor_draft import accept_topology_input, fingerprint, release_hash
 from domain.access_candidates import rank_candidates
 from domain.topology_coordination import received_task
 from domain.inputs import DesignError, pair_key
@@ -233,7 +234,8 @@ def publish(s):
         if site.get("span_m") and min(site["span_m"]) > 0 and max(site["span_m"])/min(site["span_m"]) >= 2:
             zoning.append("沿建筑长向比较主轴串联组织")
         if site.get("land_area_m2") and not site.get("area_m2"):
-            zoning.append("已知用地面积，建筑轮廓与可用建筑面积待定")
+            zoning.append("按建筑退线组织试排，实际外轮廓待生成" if site.get("buildable_area_m2") else
+                          "允许按用地红线先行试排，建筑退线未核实，实际外轮廓待生成")
     graph = chosen or {}
     checks = graph.get("checks", []) if chosen else [f for c in choices for f in c["checks"] if f["status"] == "failed"]
     out = dict(schema_version=SCHEMA, design_version="plan_topology.v1", scope="concept" if not s.get("packet") else "floor",
@@ -253,6 +255,10 @@ def publish(s):
                advice=dict(source="rules", note=s["strategy_note"]), handoff=handoff, handoff_reason=reason)
     if s["request"].get("topology_task"):
         out["topology_task"] = s["request"]["topology_task"]
+    if draft := s["request"].get("floor_draft"):
+        out["floor_draft_revision"] = release_hash(draft)
+    elif prev.get("floor_draft_revision") and not s.get("packet") and not s["request"].get("input"):
+        out["floor_draft_revision"] = prev["floor_draft_revision"]
     if s.get("packet"):
         out["floor_packet"] = s["packet"]
         out["departments"] = [{k: d[k] for k in ("id", "name")} for d in s["packet"]["departments"]]
@@ -278,7 +284,7 @@ def design_graph():
 def design_turn(request, emit, api=None):
     emit("topology", "running", tools=["normalize_topology_input"])
     with tracing_context(enabled=False):
-        state = design_graph().invoke(dict(request=request, previous=request.get("previous")), context=TurnContext(api))
+        state = design_graph().invoke(dict(request=request, previous=request.get("previous")), graph_config(), context=TurnContext(api))
     result = state["result"]
     emit("topology", result["status"], scenario=result["scenario"], selected=result["selected"],
          candidate_count=len(result["alternatives"]))

@@ -2,15 +2,15 @@
 
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
-from itertools import zip_longest
+from itertools import cycle, zip_longest
 import re
 from urllib.error import HTTPError
-from urllib.parse import urlencode, urljoin, urlsplit
+from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, build_opener
-from xml.etree import ElementTree
 
-from integrations.ai import NoRedirect
 from domain.inputs import DesignError
+from integrations.ai import NoRedirect
+from integrations.web_search import search_config, search_urls
 
 
 DOMAINS = ("gooood.cn", "archina.com", "archdaily.cn", "archdaily.com", "hao.shejidaren.com")
@@ -111,13 +111,40 @@ def read_case(url):
     return row
 
 
-def search_project_urls(query):
-    rss = ElementTree.fromstring(fetch("https://www.bing.com/search?" + urlencode({"format": "rss", "q": query})))
-    channel = rss.find("channel")
-    if rss.tag != "rss" or channel is None:
-        raise ValueError("Unexpected search response.")
-    urls = [(link.text or "").strip() for link in channel.findall("./item/link")]
-    return [url for url in urls if allowed(url)]
+def capacity_term(project):
+    scale = re.search(r"\d{1,7}(?:\.\d+)?\s*(?:张床位|张床|床位|床|平方米|㎡|人次)", str(project.get("scale") or ""))
+    return scale[0] if scale else f"{project['beds']}床" if type(project.get("beds")) is int else ""
+
+
+def discover_urls(project, queries, pool):
+    try:
+        config = search_config()
+    except DesignError as exc:
+        return [], [str(exc)]
+
+    kind = project.get("hospital_type")
+    hospital = kind if kind in ("综合医院", "儿童医院", "专科医院", "中医院", "门诊部") else "医院"
+    region = str(project.get("location") or "")
+    if not re.fullmatch(r"[\u4e00-\u9fff]{2,8}市?", region):
+        region = ""
+    capacity = capacity_term(project)
+
+    def search(job):
+        term, site = job
+        query = " ".join(part for part in (hospital, term, region, capacity) if part)
+        try:
+            return [url for url in search_urls(config, query, site) if allowed(url)], None
+        except DesignError as exc:
+            return [], str(exc)
+
+    # SearchPro accepts one site per request. Rotate the focus across the source list.
+    batches = list(pool.map(search, zip(cycle(queries or ("门诊 平面",)), DOMAINS)))
+    errors = [error for _, error in batches if error]
+    gaps = ["部分网页搜索请求失败。"] if 0 < len(errors) < len(batches) else []
+    gaps.extend(dict.fromkeys(errors))
+    ranked = zip_longest(*(urls for urls, _ in batches if urls))
+    urls = list(dict.fromkeys(url for rank in ranked for url in rank if url))[:12]
+    return urls, gaps
 
 
 def recommend_cases(project, supplied=(), *, queries=(), progress=None, on_case=None):
@@ -144,33 +171,12 @@ def recommend_cases(project, supplied=(), *, queries=(), progress=None, on_case=
         except (OSError, ValueError):
             return None
 
-    def search(query):
-        try:
-            return search_project_urls(query)
-        except (OSError, ValueError, ElementTree.ParseError):
-            return None
-
     with ThreadPoolExecutor(max_workers=3) as pool:
         urls = supplied
         if not supplied:
             if progress:
                 progress("搜索网页案例")
-            sites = " OR ".join("site:" + domain for domain in DOMAINS)
-            # The direct floor tool can search with verified project conditions alone.
-            kind = project.get("hospital_type")
-            hospital = kind if kind in ("综合医院", "儿童医院", "专科医院", "中医院", "门诊部") else "医院"
-            region = str(project.get("location") or "")
-            if not re.fullmatch(r"[\u4e00-\u9fff]{2,8}市?", region):
-                region = ""
-            scale = re.search(r"\d{1,7}(?:\.\d+)?\s*(?:张床位|床|平方米|㎡|人次)", str(project.get("scale") or ""))
-            capacity = scale[0] if scale else f"{project['beds']}床" if type(project.get("beds")) is int else ""
-            terms = queries or ("门诊 平面",)
-            batches = list(pool.map(search, [f"({sites}) {hospital} {term} {region} {capacity}".strip() for term in terms]))
-            if any(batch is None for batch in batches):
-                gaps.append("部分网页搜索请求失败。" if any(batch is not None for batch in batches)
-                            else "网页搜索服务不可用或返回格式异常，本轮未完成检索。")
-            ranked = zip_longest(*(batch for batch in batches if batch))
-            urls = list(dict.fromkeys(url for rank in ranked for url in rank if url))[:12]
+            urls, gaps = discover_urls(project, queries, pool)
         if progress and urls:
             progress("核对项目页")
             for host in dict.fromkeys(urlsplit(url).hostname for url in urls if allowed(url)):

@@ -16,7 +16,7 @@ internal sealed partial class FloorReviewView
     internal void LegacyReadingNote() => body.Children.Add(Text(
         "这份草稿只含本机提取结果。重新添加任务书后可生成智能体解读。", 12, muted: true));
 
-    internal void ShowReadings(JsonElement analysis, string? issue = null)
+    internal void ShowReadings(JsonElement analysis, string? issue = null, bool showDetails = true, bool expandDetails = false)
     {
         var items = analysis.Items("findings").ToList();
         if (items.Count == 0) return;
@@ -43,7 +43,8 @@ internal sealed partial class FloorReviewView
             else if (item.String("question") is { Length: > 0 } question)
                 body.Children.Add(Text("待确认　" + question, 12, muted: true));
         }
-        var details = Disclosure($"逐条核对原文与解读（{items.Count}）");
+        if (!showDetails) return;
+        var details = Disclosure($"逐条核对原文与解读（{items.Count}）", expandDetails);
         details.Children.Add(Text($"分析模型　{analysis.String("model")}", 12, muted: true));
         foreach (var item in items)
         {

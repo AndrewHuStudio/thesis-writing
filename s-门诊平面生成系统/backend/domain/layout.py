@@ -126,6 +126,7 @@ def room_options(room, boundary, corridor, door_width):
 
 def place_rooms(program, prediction, advice, boundary, corridor, attempt):
     rooms = program["rooms"]
+    boxes = prediction["layout_boxes_local_m"]
     door_width = program["door_width_m"]
     required, optional, forbidden = [{tuple(pair) for pair in program[key]} for key in
                                      ("required_connections", "optional_connections", "forbidden_connections")]
@@ -133,8 +134,23 @@ def place_rooms(program, prediction, advice, boundary, corridor, attempt):
     scores = {tuple(row["pair"]): row["score"] for row in prediction["access_scores"]}
     preferences = {tuple(pair) for pair in advice.get("preferred_pairs", [])}
     near = set(advice.get("near_entrance", []))
-    order = sorted(rooms, key=lambda room: (-sum(room["id"] in pair for pair in required),
-                                             -room["min_area_m2"], room["id"]))
+    search_rooms = []
+    for room in rooms:
+        low, high = room["min_area_m2"], room["max_area_m2"]
+        if low is None or high is None:
+            width, depth = boxes[room["id"]][2:]
+            # Use the existing grid and aspect limits, keeping suggestions out of the brief and its audit.
+            envelope = dict(min_area_m2=low or 0, max_area_m2=high or (20 * STEP)**2)
+            if not attempt:
+                areas = (w * h for w, h in room_sizes(envelope))
+                nearest = min(areas, key=lambda area: abs(area - width * depth), default=None)
+                if nearest is None:
+                    raise DesignError(f"No room size on the placement grid fits the area for {room['id']}")
+                envelope = dict(min_area_m2=nearest, max_area_m2=nearest)
+            room = room | envelope
+        search_rooms.append(room)
+    order = sorted(search_rooms, key=lambda room: (-sum(room["id"] in pair for pair in required),
+                                                    -room["min_area_m2"], room["id"]))
     beam = [(0.0, {})]
     cache = {}
     scale = max(boundary.bounds[2] - boundary.bounds[0], boundary.bounds[3] - boundary.bounds[1])
@@ -143,7 +159,7 @@ def place_rooms(program, prediction, advice, boundary, corridor, attempt):
         area_key = (room["min_area_m2"], room["max_area_m2"])
         if area_key not in cache:
             cache[area_key] = room_options(room, boundary, corridor, door_width)
-        target = prediction["layout_boxes_local_m"][room_id]
+        target = boxes[room_id]
         candidates = []
         for option in cache[area_key]:
             shape, center, _ = option
@@ -151,7 +167,7 @@ def place_rooms(program, prediction, advice, boundary, corridor, attempt):
             cost = (dist(center, target[:2]) + 0.4 * dist(size, target[2:])) / scale
             if room_id in near:
                 cost += dist(center, (0, 0)) / scale
-            if attempt:
+            if attempt and room["min_area_m2"] > 0:
                 cost += 1.5 * (shape.area / room["min_area_m2"] - 1)
             candidates.append((cost, shape.bounds, option))
         candidates.sort(key=lambda item: (item[0], item[1]))

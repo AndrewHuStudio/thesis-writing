@@ -38,11 +38,34 @@ def prepare_inputs(source, resolution=32):
     channels = np.stack((inside.astype(np.float32), signed))
     encoded_grid = torch.nn.functional.interpolate(torch.tensor(channels).unsqueeze(0),
                                                    size=(32, 32), mode='bilinear', align_corners=False)
-    return {'x': features, 'boundary_channels': encoded_grid,
+    inputs = {'x': features, 'boundary_channels': encoded_grid,
             'distance_field': torch.tensor(signed).reshape(1, 1, resolution, resolution),
             'extent': torch.tensor([xmax, ymax], dtype=torch.float32),
             'interior_points': torch.tensor(np.column_stack((xx[inside], yy[inside])), dtype=torch.float32),
             'room_constraint_mask': (features[:, 43] > .5) & (features[:, 49] > .5)}
+    ranges = source['inputs'].get('brief_area_ranges_m2', {})
+    if not isinstance(ranges, dict):
+        raise ValueError('Brief areas must be keyed by room ID')
+    if ranges:
+        ids = source.get('node_ids', [])
+        span = source['inputs'].get('boundary_span_m')
+        if len(ids) != len(features) or len(set(ids)) != len(ids) or ranges.keys() - set(ids):
+            raise ValueError('Brief area IDs must match named room instances')
+        if type(span) not in (float, int) or not np.isfinite(span) or span <= 0:
+            raise ValueError('Brief areas require a positive boundary span in metres')
+        limits = []
+        for rid in ids:
+            bounds = ranges.get(rid, [None, None])
+            if (not isinstance(bounds, (list, tuple)) or len(bounds) != 2 or
+                    any(v is not None and (type(v) not in (int, float) or not np.isfinite(v) or v <= 0)
+                        for v in bounds)):
+                raise ValueError(f'Invalid brief area for {rid}')
+            low, high = bounds
+            if low is not None and high is not None and low > high:
+                raise ValueError(f'Reversed brief area for {rid}')
+            limits.append([0 if low is None else low / span**2, np.inf if high is None else high / span**2])
+        inputs['brief_area_bounds'] = features.new_tensor(limits)
+    return inputs
 
 
 def prepare_layout(source, resolution=32):

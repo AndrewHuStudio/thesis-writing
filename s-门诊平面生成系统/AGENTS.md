@@ -34,3 +34,5 @@ flowchart TD
 | 改前后端消息或事件字段 | [协议与共同样例](contracts/README.md) · [Python 入口](backend/run.py) · [C# 消息读取](rhino/Backend/BackendResponse.cs) |
 
 改模块依赖时查[依赖测试](backend/tests/test_dependencies.py)。改跨语言协议时同步验证 [Python 输出](backend/tests/test_pipe_contract.py)和 [C# 读取](rhino/tests/PipeContract/Program.cs)。构建与其余验证入口见[详细架构说明](ARCHITECTURE.md)。
+
+交付 Rhino 重大功能或界面改版时，验收通过后提升主版本或次版本，按[本机正式发布流程](rhino/README.md#本机正式发布)自动替换旧版。交付前核对 Rhino 的已注册路径，以及当前工作窗口实际使用的版本。

@@ -32,7 +32,8 @@ def topology_summary(source):
     return fields(graph, "revision", "scope", "status", "selected", "checksum", "handoff_reason", "questions") | {
         "access_gcn": model_summary(graph), "requirements_feedback": requirements_feedback(source),
         "confirmed": bool(graph.get("checksum") and graph["checksum"] == source.get("confirmed_topology")),
-        "can_generate": bool(graph.get("handoff") or graph.get("scope") == "zone" and graph.get("checksum")
+        "can_generate": bool(graph.get("scope") == "zone" and graph.get("checksum")
+                             and (graph.get("handoff") or not graph.get("design_version"))
                              and not any(row.get("status") == "failed" for row in graph.get("checks", [])))}
 
 
@@ -51,6 +52,10 @@ def plan_review(source):
     for key in ("patient_route", "staff_route", "visibility", "flow_overlap"):
         if key in evaluation:
             review[key] = fields(evaluation[key], "status", "endpoints", "target", "length_m", "shared_length_m", "reason")
+    if evaluation and (outline := (scheme.get("layout") or {}).get("footprint")):
+        review["generated_footprint"] = fields(outline, "source", "area_m2") | {"scope": "zone"}
+        review["placement"] = fields((report.get("boundary") or {}).get("placement") or {},
+                                     "role", "setback_verified", "site_area_m2", "buildable_area_m2")
     feedback = []
     if not evaluation:
         for attempt in report.get("attempts", []):

@@ -70,7 +70,7 @@
     ]
   },
   {
-    "name": "coordinator_accepts_architect_decision",
+    "name": "decision_received_without_applying_the_requested_draft",
     "operation": "coordinate",
     "request": {
       "message":"儿科","client_actions":true,"decision_cards":true,
@@ -85,8 +85,9 @@
       {"kind":"stage","event":"thinking"},
       {"kind":"stage","event":"speaking","action":"final"},
       {"kind":"text_delta","text":"收到，先按儿科开展。"},
-      {"kind":"result","status":"completed","action":"final","decision_acknowledged":"00000000000000000000000000000001"}
-    ]
+      {"kind":"result","status":"completed","action":"final","decision_received":"00000000000000000000000000000001"}
+    ],
+    "absent_from_result":["decision_acknowledged"]
   },
   {
     "name": "empty_generation_clarifies_scope",
@@ -525,5 +526,70 @@
                                                           {"activity": "就诊", "space_ids": ["G02"]}]}]}]
       }
     }
+  },
+  {
+    "name": "tracked_topology_input_and_order",
+    "operation": "topology",
+    "request": {},
+    "execution_scope": {
+      "session_id": "sample",
+      "turn_id": "turn-1",
+      "invocation_id": "topology-1",
+      "parent_task_id": "turn-1"
+    },
+    "exit": 0,
+    "events": [
+      {
+        "kind": "stage",
+        "stage": "execution",
+        "status": "received",
+        "execution": {
+          "session_id": "sample",
+          "turn_id": "turn-1",
+          "invocation_id": "topology-1",
+          "parent_task_id": "turn-1",
+          "input_version": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "sequence": 1
+        }
+      },
+      {
+        "kind": "stage",
+        "stage": "topology",
+        "status": "running",
+        "execution": {
+          "session_id": "sample",
+          "turn_id": "turn-1",
+          "invocation_id": "topology-1",
+          "parent_task_id": "turn-1",
+          "input_version": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "sequence": 2
+        }
+      },
+      {
+        "kind": "stage",
+        "stage": "topology",
+        "status": "awaiting_input",
+        "execution": {
+          "session_id": "sample",
+          "turn_id": "turn-1",
+          "invocation_id": "topology-1",
+          "parent_task_id": "turn-1",
+          "input_version": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "sequence": 3
+        }
+      },
+      {
+        "kind": "result",
+        "status": "awaiting_input",
+        "execution": {
+          "session_id": "sample",
+          "turn_id": "turn-1",
+          "invocation_id": "topology-1",
+          "parent_task_id": "turn-1",
+          "input_version": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+          "sequence": 4
+        }
+      }
+    ]
   }
 ]

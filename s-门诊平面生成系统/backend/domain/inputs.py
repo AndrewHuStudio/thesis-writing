@@ -100,9 +100,11 @@ def validate_program(program, types, *, draft=False):
             raise DesignError(f"{room_id}: provide a name and a known room type code")
         ids.add(room_id)
         minimum, maximum = room.get("min_area_m2"), room.get("max_area_m2")
-        if not draft or minimum is not None:
+        if minimum is None and maximum is None and room.get("target_net_m2") is not None:
+            minimum = maximum = room["target_net_m2"]
+        if minimum is not None:
             minimum = number(minimum, f"{room_id} minimum area")
-        if not draft or maximum is not None:
+        if maximum is not None:
             maximum = number(maximum, f"{room_id} maximum area")
         if ((minimum is not None and minimum <= 0) or (maximum is not None and maximum <= 0) or
                 (minimum is not None and maximum is not None and maximum < minimum)):

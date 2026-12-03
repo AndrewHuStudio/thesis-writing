@@ -20,9 +20,9 @@ internal sealed class WelcomeGlow
     private readonly List<WelcomeRoomSplit> splits = [];
     private int previousCount;
     private Point? pressedAt;
-    private static readonly Brush Mint = Wash(Color.FromRgb(213, 241, 229), new Point(.43, .52), .41, .33);
-    private static readonly Brush Lime = Wash(Color.FromRgb(231, 244, 215), new Point(.65, .49), .34, .30);
-    private static readonly Pen[][] Lines = [Palette(99, 132, 118), Palette(32, 122, 88), Palette(73, 109, 92)];
+    private static readonly Brush CenterWash = Wash(Color.FromRgb(249, 249, 249), new Point(.43, .52), .41, .33);
+    private static readonly Brush EdgeWash = Wash(Color.FromRgb(251, 251, 251), new Point(.65, .49), .34, .30);
+    private static readonly Pen[][] Lines = [Palette(159, 159, 159), Palette(124, 124, 124), Palette(142, 142, 142)];
     private bool showing;
     private double time = 1.85, pointerStrength;
     private Point pointer;
@@ -170,8 +170,8 @@ internal sealed class WelcomeGlow
         }
         using var dc = frame.Open();
         dc.DrawRectangle(Brushes.White, null, bounds);
-        dc.DrawRectangle(Mint, null, bounds);
-        dc.DrawRectangle(Lime, null, bounds);
+        dc.DrawRectangle(CenterWash, null, bounds);
+        dc.DrawRectangle(EdgeWash, null, bounds);
         dc.PushClip(new RectangleGeometry(bounds));
         DrawGlyphs(dc, size);
         foreach (var wall in scene.Walls) DrawWall(dc, wall, size);

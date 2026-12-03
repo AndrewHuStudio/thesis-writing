@@ -1,5 +1,10 @@
 """Behavior tests for loss masking, boundary topology and coordinate integrity."""
+import json
+import tempfile
 import unittest
+from pathlib import Path
+
+import numpy as np
 
 from shapely.geometry import box, Polygon, Point
 
@@ -110,6 +115,59 @@ class PreparationTests(unittest.TestCase):
         self.assertIn('layout', s['masks'], 'indoor layout task mask missing')
         self.assertFalse(s['masks']['layout'][-1])
         self.assertTrue(s['masks']['geometry'][-1])
+
+    def test_metric_area_in_json_and_npz_uses_squared_length(self):
+        from build import to_arrays
+        from validate_dataset import check_metric
+        data = self.sample()
+        data['spaces'][0] = space('S007', '诊室', 'consultation', (0, 0, 100, 50))
+        rec = dict(self.record(), metric_scale_m_per_px=.1, metric_scale_known=True,
+                   uncertain_space_ids=['S021'])
+        sample = convert_sample(data, rec, ['unknown', 'consultation', 'hall'], ['room', 'open_space'])
+        self.assertTrue(sample['inputs']['metric_scale_known'])
+        self.assertAlmostEqual(sample['targets']['area_m2'][0], 50.)
+        self.assertEqual(sample['targets']['area_normalized'][0], .5)
+        self.assertIsNone(sample['targets']['area_m2'][1])
+        self.assertEqual(sample['masks']['area_m2'], [True, False, True])
+        self.assertNotIn('area_m2', sample['inputs'])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'test.npz'
+            np.savez_compressed(path, **to_arrays(sample))
+            decoded = json.loads(json.dumps(sample))
+            with np.load(path, allow_pickle=False) as npz:
+                arrays = dict(npz)
+            assert_tensor_matches(decoded, arrays)
+            entry = dict(metric_scale_known=True, area_m2_available=2)
+            check_metric(decoded, rec, arrays, {'meters_per_pixel': .1}, data, entry)
+            arrays['y_area_m2'][0] = 5.
+            with self.assertRaises(AssertionError):
+                assert_tensor_matches(decoded, arrays)
+            with self.assertRaises(AssertionError):
+                check_metric(decoded, dict(rec, metric_scale_m_per_px=.01), arrays,
+                             {'meters_per_pixel': .1}, data, entry)
+
+    def test_unknown_scale_masks_every_metric_target_only(self):
+        from build import to_arrays
+        sample = convert_sample(self.sample(), self.record(), ['unknown', 'consultation', 'hall'],
+                                ['room', 'open_space'])
+        self.assertIsNone(sample['coordinate_frame']['meters_per_pixel'])
+        self.assertFalse(sample['inputs']['metric_scale_known'])
+        self.assertEqual(sample['targets']['area_m2'], [None] * 3)
+        arrays = to_arrays(sample)
+        self.assertFalse(arrays['metric_scale_known'])
+        self.assertFalse(arrays['area_m2_mask'].any())
+        self.assertTrue((arrays['y_area_m2'] == 0).all())
+        self.assertTrue(arrays['geometry_mask'].all())
+        self.assertTrue((arrays['y_area'] > 0).all())
+
+    def test_scale_validation_and_readonly_baseline(self):
+        from calibration import BASE, output_directory
+        for value in (0., -1., float('nan'), float('inf'), True):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                make_frame(box(0, 0, 100, 50), value)
+        for path in (BASE, BASE / 'samples'):
+            with self.assertRaises(ValueError):
+                output_directory(path)
 
     def test_tensor_json_check_rejects_changed_box_value(self):
         self.assertIsNotNone(assert_tensor_matches, 'tensor parity validator missing')

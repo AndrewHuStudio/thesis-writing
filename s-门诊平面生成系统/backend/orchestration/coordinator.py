@@ -1,17 +1,27 @@
 """MediPlan chooses one available action at a time and observes its real result."""
 
 from copy import deepcopy
+from uuid import uuid4
 import json
 
+from orchestration.coordinator_decision import (ANSWERS, FLOOR_REQUIREMENTS_ACTIONS, InvalidDecision,
+                                                assignment_for, clean_suggestions, read_decision)
+
 from integrations.ai import ask_json
-from integrations.chat_stream import IncompleteModelReply, ModelConnectionError, publish_text, stream_chat
+from integrations.chat_stream import IncompleteModelReply, ModelConnectionError, stream_chat
+from domain.inspect_project import inspect_project
 from domain.inputs import DesignError
-from domain.topology_coordination import TOPOLOGY_ACTIONS, requirements_feedback, topology_assignment
-from domain.project_context import inventory, measurement_input, measurements, plan_review, topology_summary
+from domain.floor_draft import site_areas
+from domain.topology_coordination import TOPOLOGY_ACTIONS, exploratory_evidence, requirements_feedback, topology_assignment
+from domain.project_context import measurement_input, measurements, plan_review, topology_summary
 from agents.requirements.actions import execute_action
 from agents.requirements.design_research import research_briefing
+from orchestration.floor_receipt import floor_result_message
 from orchestration.human_decision import REQUEST_DECISION, create_decision, decision_details, decision_input
 from orchestration.coordinator_instructions import DECISION_INSTRUCTION, INSTRUCTION
+from orchestration.planning_scope import advice_only_reply, authorization, direct_start, hospital_scope, project_brief_reply, reuse_for_draft
+from orchestration.task_state import completed as record_completion, refresh_record, start_record, update_plan
+from tools.design_prompts import EVALUATION_RECEIPT, GENERATION_RECEIPT, TOPOLOGY_RECEIPT
 
 
 TOOLS = {"measure": "测量建筑边界", "inspect": "查阅需求资料", "extract": "解读任务书",
@@ -19,94 +29,15 @@ TOOLS = {"measure": "测量建筑边界", "inspect": "查阅需求资料", "extr
          "retrieve_standards": "检索规范条文", "design_research": "案例与规范调研",
          "propose_floor": "编制首层需求草稿", "revise_floor": "补全首层需求草稿"}
 DELEGATED = set(TOOLS) - {"measure", "inspect"}
-FLOOR_REQUIREMENTS_ACTIONS = {"propose_floor", "revise_floor"}
-ANSWERS = {"final", "ask"}
-LOCAL_ACTIONS = {"pick_boundary", "pick_site_redline", "attach_brief", "confirm_topology", "generate_plan",
+LOCAL_ACTIONS = {"pick_boundary", "pick_site_redline", "pick_setback", "attach_brief", "confirm_topology", "generate_plan",
                  "start_topology", "revise_topology"}
-
-
-class InvalidDecision(DesignError):
-    pass
-
-
-def clean_suggestions(items):
-    if not isinstance(items, list):
-        return []
-    clean = {}
-    for item in items:
-        text = item.get("text") if isinstance(item, dict) else item
-        if not isinstance(text, str):
-            continue
-        text = text.strip()
-        if not text or len(text) > 64 or any(ord(ch) < 32 for ch in text):
-            continue
-        action = item.get("action") if isinstance(item, dict) else None
-        if action in ("pick_boundary", "pick_site_redline", "attach_brief"):
-            clean[text] = {"text": text, "action": action}
-        else:
-            clean.setdefault(text, text)
-    return list(clean.values())[:3]
-
-
-def read_decision(chunks, publish, allowed, start):
-    header = ""
-    chunks = iter(chunks)
-    for chunk in chunks:
-        first, separator, rest = chunk.partition("\n")
-        header += first
-        if len(header) > 2400:
-            break
-        if separator:
-            parts = header.strip().split(maxsplit=1)
-            action = parts[0].lower() if parts else ""
-            if action not in allowed or len(parts) > 1 and action not in ANSWERS | TOPOLOGY_ACTIONS | {REQUEST_DECISION, "recommend_cases", "revise_floor", "design_research"}:
-                break
-            suggestions = []
-            payload = {}
-            if action == REQUEST_DECISION:
-                try:
-                    payload["decision"] = decision_details(json.loads(parts[1] if len(parts) > 1 else "null"))
-                except ValueError as error:
-                    raise InvalidDecision(str(error)) from error
-            elif len(parts) > 1 and action not in ANSWERS:
-                try:
-                    payload["assignment"] = assignment_for(action, json.loads(parts[1]))
-                except ValueError as error:
-                    raise InvalidDecision("委派的资料缺口或修改范围格式无效。") from error
-            elif len(parts) > 1:
-                try:
-                    suggestions = clean_suggestions(json.loads(parts[1]))
-                except json.JSONDecodeError:
-                    pass
-            start(action)
-            body = publish_text(rest.lstrip(), chunks,
-                                (lambda _: None) if action in FLOOR_REQUIREMENTS_ACTIONS else publish,
-                                trim_end=True)
-            return {"action": action, "message": body["message"], "suggestions": suggestions, **payload}
-    raise InvalidDecision("主助手返回了未开放的动作或格式不完整的回复。")
-
-
-def assignment_for(action, value):
-    if not isinstance(value, dict):
-        raise InvalidDecision("委派说明须为对象。")
-    if action == "design_research" and set(value) == {"resume"} and value["resume"] is True:
-        return value
-    if action in TOPOLOGY_ACTIONS | {"recommend_cases"} and set(value) == {"focus"}:
-        focus = value["focus"]
-        if isinstance(focus, str) and 0 < len(focus.strip()) <= 300:
-            return {"focus": focus.strip()}
-    if action == "revise_floor" and value and not value.keys() - {"space_ids", "routes"}:
-        if all(isinstance(items, list) and len(items) <= 100 and
-               all(isinstance(s, str) and 0 < len(s) <= 120 for s in items) for items in value.values()):
-            return value
-    raise InvalidDecision("无法识别本次委派范围。")
 
 
 def invoke_action(action, config, state, emit):
     if action == "measure":
         return measurements(state), None, state
     if action == "inspect":
-        return inventory(state), None, state
+        return inspect_project(state), None, state
     updated = deepcopy(state)
     facts, result = execute_action(action, config, updated, emit)
     if action == "recommend_cases" and facts.get("options"):
@@ -130,28 +61,42 @@ def available(state, used):
     if measurement_input(state):
         options.add("measure")
     if state.get("upload") and "extract" not in used:
-        return {"extract"}
+        relation = state.get("attachment_relation")
+        if relation is None:
+            from agents.requirements.brief_intake import upload_relation
+            relation = upload_relation(state)
+        if (relation == "first" and state.get("upload_mode") not in {"reference", "skip"}) or state.get("upload_mode") in {"import", "replace", "reanalyze"}:
+            return {"extract"}
+        if state.get("upload_mode") != "skip":
+            options.add("extract")
     if "design_research" not in used:
         options.update({"recommend_cases", "retrieve_standards"})
     if not used & {"recommend_cases", "retrieve_standards", "design_research"}:
         options.add("design_research")
+    if advice_only_reply(state) and not state.get("answered_decision"):
+        return options - used
     if state.get("client_actions"):
-        options.update({"pick_boundary", "pick_site_redline", "attach_brief"})
-        if can_handoff(state.get("floor")):
+        options.update({"pick_boundary", "pick_site_redline", "pick_setback", "attach_brief"})
+        if can_handoff(state.get("floor")) and authorization(state, "confirm_topology"):
             options.add("confirm_topology")
         ready = (topology_summary(state)["can_generate"] if state.get("topology") else direct_start(state.get("message")))
-        if (state.get("program_confirmed") is True and state.get("boundary") and state.get("program")
-                and not state.get("floor") and ready):
+        limits = state.get("boundary") or state.get("building_setback") or state.get("site_redline")
+        if (state.get("program_confirmed") is True and limits and state.get("program")
+                and not state.get("floor") and ready and (not state.get("topology") or
+                    authorization(state, "generate_plan") or direct_start(state.get("message")))):
+            # A bare generation request for an unconfirmed graph can only open its confirmation step.
             options.add("generate_plan")
         if state.get("topology_graphs") is True:
-            if not state.get("has_topology") and (not state.get("floor") or state["floor"].get("spaces")):
+            if not (state.get("has_topology") or state.get("topology")) and (not state.get("floor") or state["floor"].get("spaces")):
                 options.add("start_topology")
-            if state.get("has_topology") is True:
+            if state.get("has_topology") or state.get("topology"):
                 options.add("revise_topology")
     if state.get("floor"):
         options.add("revise_floor")
     else:
-        options.update({"propose", "propose_floor"})
+        options.add("propose_floor")
+        if not hospital_scope(state):
+            options.add("propose")
     if state.get("program") or state.get("floor"):
         options.add("revise")
     drafting = {"propose", "revise"} | FLOOR_REQUIREMENTS_ACTIONS
@@ -160,58 +105,37 @@ def available(state, used):
     return options - used
 
 
-def direct_start(message):
-    return isinstance(message, str) and message.strip().rstrip("。！! ") in {
-        "生成平面", "开始生成", "直接生成", "直接生成平面", "开始生成平面", "我想生成平面", "帮我生成平面",
-        "请帮我生成门诊平面", "按已确认清单生成平面", "按这个清单生成平面", "确认生成平面"}
-
-
 def prepare_floor_requirements(action, state, history):
-    fields = ("boundary", "building_footprint", "site_redline", "explicit_boundary_roles", "entrance_edge",
+    fields = ("boundary", "building_footprint", "building_setback", "site_redline", "explicit_boundary_roles", "entrance_edge",
               "entrance_point", "example_boundary", "brief", "analysis", "research", "case_report", "program",
               "answered_decision", "assignment")
     return dict(action=action, message=state["message"], current_draft=state.get("floor"),
                 topology_review=requirements_feedback(state) if action == "revise_floor" else {},
+                exploratory_topology=exploratory_evidence(state) if action == "revise_floor" else {},
                 previous_user_requests=[turn["user"] for turn in history if "user" in turn],
                 **{key: state[key] for key in fields if state.get(key) is not None})
 
 
-def floor_result_message(action, facts):
-    changes = facts["changes"]
-    summary = (f"{facts['department_count']} 个功能分区、{facts['space_count']} 项空间和 {facts['route_count']} 条主要流线。"
-               f"清单净面积合计 {facts['area_account']['scheduled_net_m2']:g} m²。")
-    sections = [("已编制首层需求草稿，包含" + summary) if action == "propose_floor" else
-                ("已更新同一份首层草稿，现有" + summary if changes else "本轮没有需要写入原稿的清单或流线改动。")]
-    cases = [change for change in changes if change["basis"]["kind"] == "case"]
-    if cases:
-        if action == "propose_floor":
-            sections.append("**案例在这版草稿中的用法**\n\n" + "\n".join(
-                f"- {row['name']}参考了《{row['basis']['case_name']}》。{row['basis']['reason']}" for row in cases))
-    if action == "revise_floor" and changes:
-        fields = {"name": ("名称", ""), "department": ("分区", ""), "count": ("数量", " 处"),
-                  "target_net_m2": ("单处净面积", " m²"), "gross_m2": ("分区建面", " m²"), "total_m2": ("首层建面", " m²")}
-        edits = []
-        for row in changes:
-            title = f"{row['operation']}{row['category']}「{row['name']}」"
-            if row.get("id"):
-                title += f"（{row['id']}）"
-            before, after = row.get("before", {}), row.get("after", {})
-            values = []
-            for key, value in after.items():
-                label, unit = fields[key]
-                previous = f"{before[key]}{unit} → " if before.get(key) is not None else ""
-                values.append(f"{label} {previous}{value}{unit}")
-            details = "，" + "、".join(values) if values else ""
-            edits.append(f"- {title}{details}。{row['basis']['label']}。{row['basis']['reason']}")
-        sections.append("**本轮改动**\n\n" + "\n".join(edits))
-    if facts["pending"]:
-        sections.append(f"**待确认**　{facts['pending'][0]['question']}")
-    if facts["area_account"]["issues"]:
-        sections.append("**面积核对**　" + facts["area_account"]["issues"][0])
-    return "\n\n".join(sections)
-
-
 def coordinate(config, source, emit):
+    reply, _ = coordinate_turn(config, source, emit)
+    return reply
+
+
+def coordinate_turn(config, source, emit, *, local_only=False):
+    reply, state = _coordinate_turn(config, source, emit, local_only=local_only)
+    record = state["_task"]
+    if reply.get("status") == "completed":
+        record["remaining"] = []
+    refresh_record(record, state, blocked=(reply.get("decision") or {}).get("question") or
+                   (reply["message"][:300] if reply.get("status") in {"failed", "partial"} else None))
+    if source.get("decision_answer"):
+        reply["decision_received"] = source["decision_answer"]["id"]
+    reply["task_state"] = record
+    state["task_state"] = record
+    return reply, state
+
+
+def _coordinate_turn(config, source, emit, *, local_only):
     pending, answer = decision_input(source)
     message = answer["text"] if answer else source.get("message")
     if not isinstance(source.get("selection_only", False), bool):
@@ -229,7 +153,29 @@ def coordinate(config, source, emit):
     if answer:
         state.update(message=message, answered_decision={"question": pending["question"],
                      "request": pending["request"], "answer": message})
+    record = start_record(state)
+    state["_task"] = record
+    if state.get("upload"):
+        from agents.requirements.brief_intake import upload_relation
+        from orchestration.upload_intent import upload_intent
+        state["attachment_relation"] = upload_relation(state)
+        state["upload_mode"] = upload_intent(state)
+        if state["upload_mode"] == "undecided":
+            return dict(action="ask", status="waiting", suggestions=[], message=(
+                "这份附件与活动草稿的来源不同。要仅作参考，还是明确替换当前项目？当前草稿已保留。")), state
+    checked_reads = set()
     used, observations = set(), []
+    if design_result:
+        record["handoffs"] += 1
+        record_completion(record, design_result["action"], design_result["status"], (state.get("topology") or {}).get("checksum"))
+    for event in record["completed"]:
+        if design_result and event.get("action") in FLOOR_REQUIREMENTS_ACTIONS | {"propose", "revise"} and (
+                event.get("version") in {record["artifacts"].get("floor"), record["artifacts"].get("program")}):
+            used.add(event["action"])
+        if event.get("action") == "generate_plan" and event.get("status") == "已完成" and state.get("report") and (
+                event.get("version") == (state.get("topology") or {}).get("checksum")):
+            used.add("generate_plan")
+    refresh_record(record, state)
     history = source.get("history") or []
     if (not isinstance(history, list) or len(history) > 6 or
         any(not isinstance(t, dict) or not isinstance(t.get("assistant"), str) or len(t["assistant"]) > 2000
@@ -237,18 +183,20 @@ def coordinate(config, source, emit):
                     or "user" not in t and t.get("event") == "boundary_selected") for t in history)):
         raise DesignError("最近对话格式异常。")
     failed = bool(design_result and design_result["status"] == "未完成")
+    planning = bool(not local_only and not source.get("floor") and reuse_for_draft(state))
+    unmet = None
     has_result = bool(design_result and not failed)
     decision_applied = False
     bare_start = direct_start(message) and not source.get("selection_only") and not design_result
     clarify = bare_start and not (history or any(state.get(k) for k in
-                                 ("upload", "boundary", "floor", "brief", "program", "research", "case_report")))
+                                 ("upload", "boundary", "building_setback", "site_redline", "floor", "brief", "program", "research", "case_report")))
 
     def stage(event, **fields):
         emit(dict(kind="stage", stage="coordinator", event=event, **fields))
 
     def child_event(item):
         nonlocal has_result
-        if item.get("verified_findings") or item.get("cases") or item.get("standards"):
+        if item.get("analysis_checkpoint") or item.get("verified_findings") or item.get("cases") or item.get("standards"):
             has_result = True
             for key in ("cases", "standards"):
                 if item.get(key):
@@ -256,8 +204,11 @@ def coordinate(config, source, emit):
                     prior = state.get("research") or {}
                     checkpoint = prior if prior.get("partial") and prior.get("context") == context else {}
                     state["research"] = dict(checkpoint, context=context, partial=True, **{key: item[key]})
-            if item.get("verified_findings"):
-                state["analysis"] = {"findings": item["verified_findings"]}
+            if item.get("analysis_checkpoint"):
+                state["analysis"] = item["analysis_checkpoint"]
+            elif item.get("verified_findings"):
+                old = (state.get("analysis") or {}).get("findings", [])
+                state["analysis"] = {"partial": True, "findings": old + [f for f in item["verified_findings"] if f not in old]}
         emit(item)
 
     # Reads can be repeated against a changed draft. Never replay a write within one turn.
@@ -281,9 +232,18 @@ def coordinate(config, source, emit):
         elif not failed and source.get("decision_cards") is True and allowed & ANSWERS:
             allowed.add(REQUEST_DECISION)
         if design_result:
-            allowed &= ANSWERS | {"measure", "inspect", "recommend_cases", "retrieve_standards", REQUEST_DECISION}
+            allowed.discard(design_result["action"])
+            if design_result["action"] == "generate_plan" or design_result["status"] in {"待补资料", "硬约束冲突"}:
+                allowed &= ANSWERS | {"measure", "inspect", "recommend_cases", "retrieve_standards", REQUEST_DECISION}
+            elif state.get("topology") == source.get("topology"):
+                # Redesigning the received graph requires a new architect instruction.
+                allowed -= {"start_topology", "revise_topology", "confirm_topology", "propose"}
+        if record["handoffs"] >= 6:
+            allowed &= ANSWERS | {"inspect", "measure"}
+        if unmet:
+            allowed &= ANSWERS | {"measure", "inspect"}
         floor = state.get("floor")
-        has_boundary = bool(measurement_input(state) or state.get("site_redline") or
+        has_boundary = bool(measurement_input(state) or state.get("site_redline") or state.get("building_setback") or
                             ((floor or {}).get("site", {}).get("redline") or {}).get("ring_m"))
         has_brief = bool(state.get("brief") or floor)
         handoff_ready = can_handoff(floor) and not waiting_for_floor
@@ -301,6 +261,8 @@ def coordinate(config, source, emit):
         data["geometry"] = {"building_footprint": bool(state.get("boundary") or (site.get("footprint") or {}).get("ring_m")),
                             "site_redline": bool((site.get("redline") or {}).get("ring_m") or state.get("site_redline")),
                             "example_only": state.get("example_boundary") is True}
+        data["geometry"].update(site_areas(state.get("site_redline") or (site.get("redline") or {}).get("ring_m"),
+                                           state.get("building_setback") or (site.get("setback") or {}).get("ring_m")))
         if floor:
             data["floor_release_ready"] = handoff_ready
             data["project"] = {k: floor.get("project", {}).get(k) for k in ("hospital_type", "beds", "floor", "location")}
@@ -310,14 +272,17 @@ def coordinate(config, source, emit):
             data["saved_floor"]["route_names"] = [r.get("name") for r in floor.get("route_tasks", [])]
         if state.get("topology"):
             data["current_topology"] = topology_summary(state)
-            data["zone_generation_ready"] = data["current_topology"]["can_generate"] and "generate_plan" in allowed
+            data["zone_generation_ready"] = data["current_topology"]["can_generate"]
+            data["generation_authorized"] = bool(authorization(state, "generate_plan"))
         data["program_confirmed"] = state.get("program_confirmed") is True
         if state.get("report"):
             data["plan_status"] = state["report"].get("status")
+            data["geometry"]["generated_zone_footprint"] = plan_review(state)["evaluation"].get("generated_footprint")
         if state.get("has_topology") is True:
             data["topology_available"] = True
         if state.get("research") and "design_research" not in used:
             data["prior_research"] = state["research"]
+        data["task_state"] = record
         instruction = INSTRUCTION
         if design_result:
             data["design_result"] = {k: v for k, v in design_result.items() if k != "attempts" and v is not None}
@@ -331,8 +296,12 @@ def coordinate(config, source, emit):
                     data["review"] = plan_review({"report": {"status": "no_layout_found" if attempts else "failed", "attempts": attempts}})
                 else:
                     data["review"] = plan_review(state)
-            instruction += ("\n这是同一任务的专业回执。根据实际成果交付或按原任务补查。新图须经建筑师看过再确认。"
-                            "失败时说明原因与保留的旧版本。不得把旧图或旧预览当作本次新成果。")
+                instruction += "\n\n" + GENERATION_RECEIPT + "\n\n" + EVALUATION_RECEIPT
+            else:
+                instruction += "\n\n" + TOPOLOGY_RECEIPT
+        if "review" not in data and any(item["action"] == "inspect" and item["result"].get("plan")
+                                        for item in observations):
+            instruction += "\n\n" + EVALUATION_RECEIPT
         if source.get("decision_cards") is True:
             instruction += DECISION_INSTRUCTION
             if answer:
@@ -358,6 +327,18 @@ def coordinate(config, source, emit):
             stage("speaking", action=action)
 
         def decide():
+            if allowed == {"extract"}:
+                start("extract")
+                return dict(action="extract", message="正在读取任务书。")
+            if planning and not failed and "propose_floor" in allowed:
+                start("propose_floor")
+                return dict(action="propose_floor", message="沿用同一项目规模的已有调研编制首层草稿。")
+            if "confirm_topology" in allowed and authorization(state, "confirm_topology"):
+                start("confirm_topology")
+                return dict(action="confirm_topology", message="按已确认的当前配置校验正式交接。")
+            if "generate_plan" in allowed and authorization(state, "generate_plan"):
+                start("generate_plan")
+                return dict(action="generate_plan", message="使用已核对的当前单区拓扑启动生成。")
             if bare_start and pending and not answer and pending["blocked_action"] == "generate_plan":
                 start("ask")
                 return {"action": "ask", "message": "请先回答输入框上方的待决问题，再继续生成平面。"}
@@ -369,7 +350,7 @@ def coordinate(config, source, emit):
             if source.get("topology_graphs") is True and isinstance(message, str):
                 command = message.strip().rstrip("。！! ")
                 if command in {"进入平面拓扑", "按这版进入拓扑", "开始平面拓扑"}:
-                    action = "confirm_topology" if handoff_ready and "confirm_topology" in allowed else "start_topology"
+                    action = "start_topology"
                     if action in allowed:
                         start(action)
                         return dict(action=action, message="我请平面拓扑智能体基于现有设计条件推理空间组织。")
@@ -377,17 +358,22 @@ def coordinate(config, source, emit):
                     start("revise_topology")
                     return dict(action="revise_topology", message="我会把修改意见交给拓扑智能体，并重新核对图谱。")
             opted_research = message == "规模还没定，先做案例和规范调研。"
-            if message == "用示例建筑轮廓拟单区清单" and state.get("example_boundary") and "propose" in allowed:
+            if (not local_only and message == "用示例建筑轮廓拟单区清单"
+                    and state.get("example_boundary") and "propose" in allowed):
                 start("propose")
                 text = "我先请需求分析智能体按示例建筑轮廓和已收集的资料拟定单区清单。"
                 emit(dict(kind="text_delta", text=text))
                 return dict(action="propose", message=text)
-            if bare_start and "generate_plan" in allowed and not state.get("has_topology"):
+            confirmed = data.get("current_topology", {}).get("confirmed")
+            if bare_start and "generate_plan" in allowed and (not state.get("has_topology") or local_only):
                 start("generate_plan")
-                message_text = ("我会先准备拓扑图谱。你核对当前图谱后，就可以生成平面。"
-                                if source.get("topology_graphs") is True else
-                                "我会使用已确认的单区清单和建筑外轮廓，开始拓扑预测、平面生成和质检。")
+                message_text = "我会使用已确认的单区清单和本次试排范围，开始拓扑预测、平面生成和质检。"
+                if source.get("topology_graphs") is True and not confirmed:
+                    message_text = ("请先审阅并确认当前拓扑版本。" if state.get("has_topology") else
+                                    "我会先准备拓扑图谱。你核对当前图谱后，就可以生成平面。")
                 return dict(action="generate_plan", message=message_text)
+            if local_only:
+                raise DesignError("此请求需要模型或外部调研。请授权外部服务，或使用明确的拓扑与出图操作。")
             if opted_research and "design_research" in allowed and not state.get("research"):
                 start("design_research")
                 text = "我先请需求分析智能体检索建筑案例网页、核对规范，再结合现有条件建议下一步。"
@@ -437,8 +423,7 @@ def coordinate(config, source, emit):
             if not has_result and not failed:
                 raise
             completed = "；".join(TOOLS[o["action"]] for o in observations if "error" not in o["result"])
-            saved = next((o["result"]["draft_summary"] for o in reversed(observations)
-                          if o["action"] in FLOOR_REQUIREMENTS_ACTIONS and "draft_summary" in o["result"]), None)
+            saved = "首层需求草稿已保存。" if any("draft_summary" in o["result"] for o in observations) else None
             if not saved and all((state.get("research") or {}).get(k) for k in ("cases", "standards")) and "design_research" in used:
                 saved = research_briefing(state["research"])
             if not saved:
@@ -453,13 +438,15 @@ def coordinate(config, source, emit):
             saved = "\n".join([saved] + errors)
             confirmed = {"decision_acknowledged": answer["id"]} if answer and decision_applied else {}
             return dict(status="partial" if has_result else "failed", action="final", suggestions=[],
-                        message=f"{saved}\n\n后续答复中断：{error}", **confirmed)
+                        message=f"{saved}\n\n后续答复中断：{error}", **confirmed), state
         action = reply["action"]
-        acknowledged = {"decision_acknowledged": answer["id"]} if answer and (decision_applied or not failed) else {}
+        if "task" in reply:
+            update_plan(record, reply["task"])
+        acknowledged = {"decision_acknowledged": answer["id"]} if answer and decision_applied else {}
         if action == REQUEST_DECISION:
             decision = create_decision(reply["decision"], message or (history[-1].get("user") if history else None))
             return dict(status="awaiting_decision", action=action, message=reply["message"], suggestions=[],
-                        decision=decision, **acknowledged)
+                        decision=decision, **acknowledged), state
         if action in ANSWERS | LOCAL_ACTIONS:
             status = "completed" if action == "final" else "waiting"
             if failed:
@@ -473,10 +460,12 @@ def coordinate(config, source, emit):
                 if handoff_ready and used & (FLOOR_REQUIREMENTS_ACTIONS | {"revise", "extract"}):
                     suggestions = ["进入平面拓扑"]
                 elif action == "ask" and not has_boundary and not has_brief:
-                    suggestions = [{"text": "选择建筑红线", "action": "pick_boundary"},
+                    suggestions = [{"text": "选择用地红线", "action": "pick_site_redline"},
                                    {"text": "上传任务书", "action": "attach_brief"}, "请推荐医院设计案例。"]
-            if "design_research" in used and not failed and state.get("client_actions") and not (has_boundary or has_brief):
-                suggestions = ["用示例建筑轮廓拟单区清单", {"text": "选择建筑外轮廓", "action": "pick_boundary"},
+            if ("design_research" in used and not failed and state.get("client_actions")
+                    and not (has_boundary or has_brief or advice_only_reply(state))):
+                suggestions = ["按调研编制门诊首层草稿" if hospital_scope(state) else "用示例建筑轮廓拟单区清单",
+                               {"text": "选择用地红线", "action": "pick_site_redline"},
                                {"text": "上传任务书", "action": "attach_brief"}]
             body = reply["message"]
             for observation in observations:
@@ -489,18 +478,33 @@ def coordinate(config, source, emit):
                 transfer["topology_task"] = task
                 if task["focus"]:
                     transfer["assignment"] = {"focus": task["focus"]}
+            if unmet:
+                body = unmet
+                status, action = "waiting", "ask"
+            proof = authorization(state, action)
+            if proof:
+                transfer["execution_authorization"] = proof
             return dict(status=status, message=body, action=action, suggestions=suggestions, **transfer,
-                        awaiting_research_scope=clarify, **acknowledged)
+                        awaiting_research_scope=clarify, **acknowledged), state
         used.add(action)
         delegated = action in DELEGATED
-        handoff = {"handoff": {"id": action, "from": "mediplan", "to": "requirements"}} if delegated else {}
-        receipt_handoff = {"handoff": {"id": action, "from": "requirements", "to": "mediplan"}} if delegated else {}
+        call_id = uuid4().hex if delegated else None
+        handoff = {"handoff": {"id": action, "invocation_id": call_id, "from": "mediplan", "to": "requirements"}} if delegated else {}
+        receipt_handoff = {"handoff": {"id": action, "invocation_id": call_id, "from": "requirements", "to": "mediplan"}} if delegated else {}
         stage("call", action=action, name=TOOLS[action], delegated=delegated, **handoff)
         try:
             assignment = assignment_for(action, reply["assignment"]) if "assignment" in reply else {}
-            inputs = state | {"assignment": assignment, "reference_only": bool(design_result or pending and not answer or failed or "inspect" in used)}
+            inputs = state | {"assignment": assignment, "reference_only": True,
+                              "refresh_evidence": assignment.get("refresh") is True}
+            if action == "inspect":
+                read_key = json.dumps(assignment, sort_keys=True)
+                if read_key in checked_reads:
+                    raise DesignError("该版本和范围已经核对，请沿用已有回执。")
+                checked_reads.add(read_key)
             if action in FLOOR_REQUIREMENTS_ACTIONS:
                 inputs["requirements_request"] = prepare_floor_requirements(action, inputs, history)
+                if action == "propose_floor" and project_brief_reply(state):
+                    inputs["requirements_request"]["exploratory_outline"] = True
             facts, result, state = invoke_action(action, config, inputs, child_event)
         except (ValueError, RuntimeError, OSError) as exc:
             facts = {"error": str(exc)}
@@ -508,7 +512,10 @@ def coordinate(config, source, emit):
             failed = True
         else:
             has_result = True
-            if action == "measure":
+            if action == "inspect" and (reply.get("assignment") or facts.get("available_sections")):
+                used.discard("inspect")
+                receipt = "已查阅当前版本的指定资料。"
+            elif action == "measure":
                 receipt = f"{facts['area_m2']:g} m² · 最长边 {facts['longest_m']:g} m"
             elif action == "inspect":
                 if facts.get("topology"):
@@ -524,25 +531,37 @@ def coordinate(config, source, emit):
                 receipt = f"已整理 {facts['space_count']} 项空间 · {len(facts['findings'])} 项解读"
             elif action == "recommend_cases":
                 count = len(facts.get("options", []))
-                receipt = f"已返回 {count} 个参考案例" if count else "本次未找到可核对的案例"
+                gaps = facts.get("gaps") or []
+                receipt = f"已返回 {count} 个参考案例" if count else next(iter(gaps), "本次未找到可核对的案例")
             elif action == "retrieve_standards":
                 count = len(facts.get("clauses", []))
                 receipt = f"已返回 {count} 条规范依据" if count else "本次未找到可核对的条文"
             elif action == "design_research":
                 receipt = f"已保留 {len(facts['cases']['options'])} 个案例、{len(facts['standards']['clauses'])} 条规范依据"
-                failed |= bool(facts.get("reading_gap"))
+                if facts.get("reading_gap"):
+                    receipt += "。案例解读待补。"
+                    # A missing interpretation does not invalidate the verified pages or site inputs.
+                    failed |= not bool(facts["cases"].get("options"))
             else:
                 receipt = "已返回需求分析结果"
-            if result and result.get("draft") is not None and answer and action == pending["blocked_action"]:
+            if result and result.get("status") == "needs_input":
+                unmet = facts.get("message") or "尚缺少完成本次修改的资料。"
+            if result and (result.get("draft") is not None or result.get("status") == "unchanged") and answer and action == pending["blocked_action"]:
                 decision_applied = True
-            stage("returned", action=action, summary=receipt, result=result, **receipt_handoff,
-                  **({"decision_acknowledged": answer["id"]} if decision_applied and answer and action == pending["blocked_action"] else {}))
             if result and result.get("draft") is not None:
                 used.discard("inspect")
+                checked_reads.clear()
                 if action in FLOOR_REQUIREMENTS_ACTIONS | {"propose", "revise", "extract"} or state.get("floor") != source.get("floor"):
                     facts["invalidated"] = [key for key in ("topology", "report") if state.get(key)]
                     for key in ("has_topology", "topology", "confirmed_topology", "report", "selected_scheme"):
                         state.pop(key, None)
+            state["_task"] = record
+            refresh_record(record, state, blocked=unmet)
+            if not unmet:
+                record_completion(record, action, (result or {}).get("status", "read"),
+                          record["artifacts"].get("floor") or record["artifacts"].get("program"))
+            stage("returned", action=action, summary=receipt, result=result, task_state=deepcopy(record), **receipt_handoff,
+                  **({"decision_acknowledged": answer["id"]} if decision_applied and answer and action == pending["blocked_action"] else {}))
             if action in FLOOR_REQUIREMENTS_ACTIONS:
                 facts = dict(facts, draft_summary=floor_result_message(action, facts))
         observations.append(dict(action=action, result=facts))

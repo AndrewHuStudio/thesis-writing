@@ -10,7 +10,7 @@ namespace OutpatientRhino;
 
 internal sealed class CasePreviewStrip : HorizontalCaseStrip
 {
-    private static readonly Brush CardEdge = new SolidColorBrush(Color.FromRgb(221, 227, 223));
+    private static readonly Brush CardEdge = new SolidColorBrush(Color.FromRgb(224, 224, 224));
     private static readonly ControlTemplate CardLink = (ControlTemplate)XamlReader.Parse("""
         <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" TargetType="Button">
           <ContentPresenter/>
@@ -35,7 +35,7 @@ internal sealed class CasePreviewStrip : HorizontalCaseStrip
         if (string.IsNullOrWhiteSpace(name) || !shown.Add(item.String("url") ?? name)) return;
         var tile = new StackPanel();
         var cover = new Grid { Height = 104, ClipToBounds = true };
-        cover.Children.Add(new Border { Background = new SolidColorBrush(Color.FromRgb(243, 245, 243)),
+        cover.Children.Add(new Border { Background = new SolidColorBrush(Color.FromRgb(244, 244, 244)),
             Child = new TextBlock { Text = "图片暂缺", Foreground = SystemColors.GrayTextBrush,
                 FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } });
         if (ImageUrl(item) is { } url)

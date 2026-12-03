@@ -125,6 +125,10 @@ def run():
                 assert any(set(door["pair"]) == set(["P01", "S01"]) for door in doors)
                 assert report["topology"]["access_gcn"]["selected_count"] == 1
             assert read_field(panel, "plan") is not None and doc.Objects.Count == 1
+            replay = invoke(panel, "GenerateFromTopology")
+            assert replay.IsCompleted and not panel.HasActiveRequest
+            replay.GetAwaiter().GetResult()
+            assert read_field(panel, "report").GetRawText() == result.GetRawText()
             File.WriteAllText(LOG, "PASS: revision %s, checksum %s, 4 rooms, %d doors, gcn_adopted=%s, chat=%s" %
                               (report["topology"]["selected_design"]["revision"], state["checksum"], len(doors), model_run,
                                os.environ.get("TOPOLOGY_SMOKE_CHAT", "0")))

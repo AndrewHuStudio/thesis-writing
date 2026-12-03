@@ -1,4 +1,4 @@
-﻿param([int]$RhinoProcessId = 0, [switch]$Stop)
+﻿param([int]$RhinoProcessId = 0, [switch]$Stop, [switch]$ApplyInstalledOnce)
 
 $ErrorActionPreference = 'Stop'
 $liveDir = Join-Path $PSScriptRoot 'bin/Live'
@@ -15,8 +15,12 @@ if ($Stop) {
     }
     return
 }
+if ($ApplyInstalledOnce -and !$RhinoProcessId) { throw 'Specify the Rhino process for this one-time panel update.' }
 try { $lock = [IO.File]::Open($lockPath, 'OpenOrCreate', 'ReadWrite', 'None') }
-catch [IO.IOException] { Write-Host "此项目的监听已在运行。状态记录在 $watchPath"; return }
+catch [IO.IOException] {
+    if ($ApplyInstalledOnce) { throw 'A development watcher is using the panel update channel.' }
+    Write-Host "此项目的监听已在运行。状态记录在 $watchPath"; return
+}
 
 $started = (Get-Process -Id $PID).StartTime.ToUniversalTime().Ticks.ToString()
 $encoding = [Text.UTF8Encoding]::new($false)
@@ -78,6 +82,18 @@ function AttachExisting {
     }
 }
 
+function CopyPanelBuild([string]$from) {
+    $revision = [guid]::NewGuid().ToString('N')
+    $destination = [IO.Directory]::CreateDirectory((Join-Path $liveDir $revision)).FullName
+    foreach ($name in 'OutpatientRhino.rhp','ChatProgress') {
+        Copy-Item -LiteralPath (Join-Path $from $name) -Destination $destination -Recurse
+    }
+    $symbols = Join-Path $from 'OutpatientRhino.pdb'
+    if (Test-Path -LiteralPath $symbols) { Copy-Item -LiteralPath $symbols -Destination $destination }
+    [IO.File]::WriteAllText((Join-Path $destination '.outpatient-build'), $revision, $encoding)
+    return $revision
+}
+
 function RemoveIdleBuilds {
     if (Get-Process -Name Rhino -ErrorAction SilentlyContinue) { return }
     $root = [IO.Path]::GetFullPath($liveDir)
@@ -91,7 +107,7 @@ function RemoveIdleBuilds {
         if (Test-Path -LiteralPath $web -PathType Container) {
             if ((Get-Item -LiteralPath $web).Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
             foreach ($asset in 'index.html','progress.js','thinking.html','thinking.js','reply.html','reply.js','reply.css',
-                               'decision.html','decision.js','decision.css',
+                               'decision.html','decision.js','decision.css','crew.html','crew.js','crew.css','agent-marks.svg',
                                'avatar-task.png','avatar-gcn.png','avatar-generation.png','avatar-evaluation.png') {
                 [IO.File]::Delete((Join-Path $web $asset))
             }
@@ -105,6 +121,27 @@ function RemoveIdleBuilds {
 }
 
 try {
+    if ($ApplyInstalledOnce) {
+        $targetPid = FindTarget
+        if (!$targetPid) { throw "Rhino process $RhinoProcessId is no longer running." }
+        $key = 'HKCU:\Software\McNeel\Rhinoceros\9.0\Plug-Ins\0156ac98-6880-4a24-8584-d461fa55fb78\PlugIn'
+        $installed = Get-Item -LiteralPath (Get-ItemProperty -LiteralPath $key).FileName
+        $buildId = CopyPanelBuild $installed.Directory.FullName
+        PublishWatch
+        $deadline = [DateTime]::UtcNow.AddSeconds(60)
+        $statusPath = Join-Path $liveDir "session-$targetPid.json"
+        do {
+            if (Test-Path -LiteralPath $statusPath) {
+                $status = Get-Content -LiteralPath $statusPath -Encoding UTF8 -Raw | ConvertFrom-Json
+                if ($status.build -eq $buildId) {
+                    if ($status.state -eq 'loaded') { Write-Output $status; return }
+                    if ($status.state -eq 'load_failed') { throw $status.error }
+                }
+            }
+            Start-Sleep -Milliseconds 500
+        } while ([DateTime]::UtcNow -lt $deadline -and (FindTarget))
+        throw 'Rhino has not acknowledged the panel update; the installed release will load on next start.'
+    }
     PublishWatch
     $previous = $null
     $attempted = $null
@@ -121,14 +158,7 @@ try {
                 # not exit the watcher or affect the published revision.
                 & powershell.exe -NoProfile -File (Join-Path $PSScriptRoot 'Build.ps1') -OutputDirectory $staging
                 if ($LASTEXITCODE -eq 0 -and (SourceStamp) -eq $stamp) {
-                    $nextBuild = [guid]::NewGuid().ToString('N')
-                    $destination = Join-Path $liveDir $nextBuild
-                    $null = [IO.Directory]::CreateDirectory($destination)
-                    foreach ($name in 'OutpatientRhino.rhp','OutpatientRhino.pdb','ChatProgress') {
-                        Copy-Item -LiteralPath (Join-Path $staging $name) -Destination $destination -Recurse
-                    }
-                    [IO.File]::WriteAllText((Join-Path $destination '.outpatient-build'), $nextBuild, $encoding)
-                    $buildId = $nextBuild
+                    $buildId = CopyPanelBuild $staging
                     PublishWatch
                     Write-Host ("已发布 " + $buildId.Substring(0,8))
                 } elseif ($LASTEXITCODE -ne 0) { Write-Host '构建未通过，Rhino 保留上一次成功的面板；下次保存后重试。' }

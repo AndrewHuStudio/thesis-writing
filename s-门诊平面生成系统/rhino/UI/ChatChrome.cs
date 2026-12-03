@@ -59,7 +59,7 @@ internal static class ChatChrome
                     <Grid>
                       <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
                                     HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"/>
-                      <TextBlock x:Name="Hint" Text="发消息..." Foreground="#69766E" Margin="2,0,0,0"
+                      <TextBlock x:Name="Hint" Text="发消息..." Foreground="#707070" Margin="2,0,0,0"
                                  VerticalAlignment="Top" Visibility="Collapsed" IsHitTestVisible="False"/>
                     </Grid>
                   </Border>
@@ -73,20 +73,20 @@ internal static class ChatChrome
         }
         if (surface.ControlObject is Border frame && editor.ControlObject is System.Windows.Controls.TextBox input)
         {
-            var idleEdge = Brush(200, 205, 202);
-            var greenEdge = Brush(78, 182, 139);
+            var idleEdge = Brush(200, 200, 200);
+            var focusEdge = Brush(102, 102, 102);
             var shadow = new Media.Effects.DropShadowEffect();
             frame.Effect = shadow;
             void RefreshGlow()
             {
                 var focused = input.IsKeyboardFocused;
                 var landing = area.CenterWelcome;
-                frame.BorderBrush = focused ? greenEdge : idleEdge;
-                shadow.Color = focused ? Media.Color.FromRgb(52, 205, 142) : Media.Colors.Black;
+                frame.BorderBrush = focused ? focusEdge : idleEdge;
+                shadow.Color = Media.Colors.Black;
                 shadow.BlurRadius = focused ? 15 : 9;
                 shadow.ShadowDepth = focused ? 0 : 2;
                 shadow.Direction = 270;
-                shadow.Opacity = landing ? (focused ? 0.12 : 0.07) : focused ? 0.34 : 0.13;
+                shadow.Opacity = landing ? (focused ? 0.12 : 0.07) : focused ? 0.16 : 0.09;
             }
             area.PresentationChanged += RefreshGlow;
             input.IsKeyboardFocusedChanged += (_, _) => RefreshGlow();
@@ -131,14 +131,14 @@ internal static class ChatChrome
         if (button.ControlObject is System.Windows.Controls.Button native)
         {
             native.MinWidth = 0;
-            var empty = Media.Color.FromRgb(237, 240, 238);
-            var mint = Media.Color.FromRgb(184, 234, 205);
+            var empty = Media.Color.FromRgb(238, 238, 238);
+            var active = Media.Color.FromRgb(48, 48, 48);
             var fill = new Media.SolidColorBrush(empty);
             native.Background = fill;
             native.IsEnabledChanged += (_, _) =>
             {
                 var start = fill.Color;
-                var target = native.IsEnabled ? mint : empty;
+                var target = native.IsEnabled ? active : empty;
                 fill.Color = target;
                 var fade = System.Windows.SystemParameters.ClientAreaAnimation
                     ? new Media.Animation.ColorAnimation(start, target, TimeSpan.FromMilliseconds(160))

@@ -12,7 +12,7 @@ public sealed partial class OutpatientPanel
         "M2,2 H14 V14 H2 Z M7,2 V8 H10 M7,11 V14 M12,8 H14");
     private readonly Button attachBrief = WelcomeEntrance.Suggestion("上传任务书",
         "M3,1.5 H9 L13,5.5 V14.5 H3 Z M9,1.5 V5.5 H13 M8,12 V7 M5.8,9.2 L8,7 10.2,9.2");
-    private readonly Button selectBoundary = WelcomeEntrance.Suggestion("选择建筑红线",
+    private readonly Button selectBoundary = WelcomeEntrance.Suggestion("选择用地红线",
         "M4,3 L11,2 M13,4 L14,11 M12,13 L3,14 M2,12 L2,5 M1,2 H4 V5 H1 Z M11,1 H14 V4 H11 Z M12,11 H15 V14 H12 Z M1,12 H4 V15 H1 Z");
     private readonly ConversationArea conversationArea;
     private PromptSuggestions? activeSuggestions;
@@ -38,13 +38,15 @@ public sealed partial class OutpatientPanel
         layout.ContextMenu = new ContextMenu { Items = { editProgram, settings, select, resumeFloor, configure } };
         resumeFloor.Click += async (_, _) => await SafelyAsync(OpenFloorDraft);
         var uploadMenu = new ButtonMenuItem { Text = "上传任务书" };
-        var boundaryMenu = new ButtonMenuItem { Text = "选择建筑外轮廓" };
+        var boundaryMenu = new ButtonMenuItem { Text = "选择已有固定轮廓" };
+        var setbackMenu = new ButtonMenuItem { Text = "选择建筑退线" };
+        setbackMenu.Click += async (_, _) => await SafelyAsync(PickSetback);
         var siteMenu = new ButtonMenuItem { Text = "选择用地红线" };
         uploadMenu.Click += (_, _) => ChooseBriefFile();
         boundaryMenu.Click += (_, _) => Safely(RequestBoundary);
         siteMenu.Click += async (_, _) => await SafelyAsync(PickSiteRedline);
-        add.ContextMenu = new ContextMenu { Items = { uploadMenu, boundaryMenu, siteMenu } };
-        add.ToolTip = "上传任务书、选择建筑外轮廓或用地红线";
+        add.ContextMenu = new ContextMenu { Items = { uploadMenu, siteMenu, setbackMenu, boundaryMenu } };
+        add.ToolTip = "上传任务书或选择项目边界";
         add.Click += (_, _) => add.ContextMenu.Show(add);
         var body = ChatLayout.Column(0);
         layout.Items.Add(new StackLayoutItem(new Panel { Content = body }, HorizontalAlignment.Stretch, expand: true));
@@ -80,7 +82,7 @@ public sealed partial class OutpatientPanel
         attachBrief.Click += (_, _) => Safely(ChooseBriefFile);
         briefUpload.ChooseRequested += ChooseBriefFile;
         briefUpload.SelectionChanged += UpdateButtons;
-        selectBoundary.Click += (_, _) => Safely(RequestBoundary);
+        selectBoundary.Click += async (_, _) => await SafelyAsync(PickSiteRedline);
         generatePlan.Click += (_, _) => LoadPrompt("请帮我生成门诊平面。");
         return surface;
     }
@@ -113,6 +115,7 @@ public sealed partial class OutpatientPanel
         {
             DismissSuggestions();
             if (action == "pick_boundary") Safely(RequestBoundary);
+            else if (action == "pick_setback") _ = SafelyAsync(PickSetback);
             else if (action == "pick_site_redline") _ = SafelyAsync(PickSiteRedline);
             else if (action == "attach_brief") Safely(ChooseBriefFile);
             else LoadPrompt(text);

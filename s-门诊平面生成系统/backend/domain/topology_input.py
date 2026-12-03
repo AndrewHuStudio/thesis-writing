@@ -4,7 +4,7 @@ from copy import deepcopy
 from math import isfinite
 from typing import TypedDict
 
-from domain.floor_draft import fingerprint, valid_ring
+from domain.floor_draft import fingerprint, site_areas
 from domain.inputs import DesignError, boundary_from, pair_key
 
 
@@ -101,8 +101,11 @@ def normalize_site(site):
         frame = boundary_from(site)
         out.update(frame["summary"], entrance_edge=frame["entrance_edge"],
                    entrance_suggested=frame["entrance_suggested"])
-    if site.get("redline"):
-        out["land_area_m2"] = valid_ring(site["redline"]).area
+    areas = site_areas(site.get("redline"), site.get("setback"))
+    if areas["site_area_m2"] is not None:
+        out["land_area_m2"] = areas["site_area_m2"]
+    if areas["buildable_area_m2"] is not None:
+        out["buildable_area_m2"] = areas["buildable_area_m2"]
     entries = rows(site.get("entries", []), "site.entries")
     if entries:
         if any(not isinstance(e.get("id"), str) or not e["id"] or not isinstance(e.get("name"), str)

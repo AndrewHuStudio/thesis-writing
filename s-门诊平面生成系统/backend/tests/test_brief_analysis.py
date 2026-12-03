@@ -40,6 +40,25 @@ def synthetic_floor(path, instruction, count=2):
 
 
 class UploadAnalysisTests(unittest.TestCase):
+    def test_api_config_reads_one_model_setting_with_the_shared_default(self):
+        from integrations.ai import api_config
+        base = "https://api.apiyi.com/v1"
+        with patch("integrations.ai.local_settings", return_value=(base, "test", "")) as settings:
+            self.assertEqual(api_config(Path(".")), (base, "test", "gpt-6.1-sol"))
+            settings.assert_called_once_with(Path("."), "APIYI_BASE_URL", "APIYI_API_KEY", "APIYI_MODEL")
+            settings.return_value = (base, "test", "configured-model")
+            self.assertEqual(api_config(Path(".")), (base, "test", "configured-model"))
+
+    def test_structured_request_uses_a_format_supported_by_the_model(self):
+        from integrations.ai import request_model
+        for model, expected in (("gpt-6.1-sol", "json_schema"), ("deepseek-v4-flash", "json_object")):
+            with self.subTest(model=model):
+                config = ("https://test.invalid", "test", model)
+                request = request_model(config, "只返回 JSON。", {"brief": "门诊任务书"}, structured_brief=True)
+                body = json.loads(request.data)
+                self.assertEqual(body["response_format"]["type"], expected)
+                self.assertEqual(body["max_completion_tokens"], 8500)
+
     def test_model_reports_length_limit_separately_from_malformed_content(self):
         from integrations.ai import InvalidModelJSON, ask_json
         for finish, expected in [("length", "输出长度上限"), ("stop", "无法解析")]:

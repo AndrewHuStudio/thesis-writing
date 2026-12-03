@@ -10,11 +10,13 @@
 
 已有案例可直接查阅。需要新依据时按具体问题检索，返回实际核对到的项目页及资料缺口。首层正式拓扑交接只携带建筑师选用的案例。规范工具从项目知识库定位专题并核对原页，支持儿科分区、急诊入口与联系、抢救室每床面积。文件变更、版本冲突、无法读取或未定位条文时均退回待核查。
 
-接入配置沿用 IMA 接口，可用 `IMA_API_SCRIPT` 指定本机接入脚本。规范原件及 OCR 缓存位于 `%LOCALAPPDATA%/OutpatientRhino/standards`。
+自动案例检索调用[腾讯云元宝搜索 SearchPro](https://cloud.tencent.com/document/api/1806/121811)。开通搜索服务后，在仓库根目录的本机 `.env` 或环境变量配置 `TENCENTCLOUD_SECRET_ID` 和 `TENCENTCLOUD_SECRET_KEY`。每轮对允许的案例来源各发一次站内搜索，交替使用本轮关键词。搜索结果通过项目原网页核对后才会进入案例列表。直接提供案例网址时可跳过搜索。
+
+规范接入沿用 IMA 接口，可用 `IMA_API_SCRIPT` 指定本机接入脚本。规范原件及 OCR 缓存位于 `%LOCALAPPDATA%/OutpatientRhino/standards`。
 
 每次操作后面板自动保存 JSON 草稿。「＋ → 打开首层需求草稿」可继续。核算通过，且建筑师确认场地、规范和配置表后，可导出版本化的 `floor_topology_input.v1`。其中 `spaces` 按任务书编号列项，`count` 表示处数，`target_net_m2` 是每处目标净面积。关系指向清单编号，`scope` 记录“至少一组”等适用范围。`transfer_window` 仅交接物品，`route_tasks` 单列人员和物流场景。拓扑接收接口读取整层交接包；单区 GCN 的 2–12 间演示入口仍用原有 `program`。
 
-Rhino 上传确认后会调用需求分析模型。模型读取本次任务书的段落和表格，生成带原文引句的解读，并针对明确的使用场景提出候选流线。程序核对引句、空间编号和步骤引用，再把解读存入草稿与交接包的 `agent_analysis`。空间数量、面积、边界与已识别的明确关系由本机工具提取或校验。只有来源已核对的规范可以进入规范约束。模型解读失败时停止这次导入。
+Rhino 上传确认后会调用需求分析模型。模型读取本次任务书的段落和表格，生成带原文引句的解读，并针对明确的使用场景提出候选流线。程序核对引句、空间编号和步骤引用，再把解读存入草稿与交接包的 `agent_analysis`。空间数量、面积、边界与已识别的明确关系由本机工具提取或校验。只有来源已核对的规范可以进入规范约束。分批解读中断时保留同源、同版本且引句通过核对的批次。重试后仍执行完整校验，成功才交付草稿。案例和规范的检索证据独立保存，明确选用或确认后才应用到草稿。
 
 从仓库根目录也可生成草稿、恢复草稿或核验已导出的交接包。以下首条命令只做本地提取；加上 `--allow-api` 会同时运行需求分析智能体。输出路径须为新文件。
 
@@ -31,6 +33,26 @@ $python = '.venv/gcn-win/Scripts/python.exe'
 验收输入的 SHA-256 为 `a5a2f1f49145dc21faed1b9bcfb6782005d2f776bf5ffb4594d002f350ce5bd0`。实际核算为房间与开放功能区 2,758 m²、部门内交通与构造 1,422 m²、全层共享交通与构造 1,220 m²。用同一草稿的副本输入测试确认后，接收端可读取 116 个有唯一编号的 `space_instances`。例如 `M08.1` 和 `M08.2` 都归属清单项 `M08`；“至少一组”仍由拓扑阶段分配。真实项目确认记录保存在建筑师自己的草稿中。这一早期样例最初用于核对需求与交接读取。后续独立 Rhino 测试已用同规模的正式输入生成整层拓扑并逐项核对房间实例，详见[协调调度与草稿续做验收](../docs/协调调度与草稿续做验收.md)。
 
 单区出图的 `run` 入口也可独立于 Rhino 使用。它接收米制二维闭合建筑边界和门诊空间清单，输出布局坐标、质检和概念评估 JSON。该生成工作流由 LangGraph 串联阶段，检查点仅在本次进程中保留。聊天入口 `coordinate` 根据本轮目标与工具回执继续调度，跨轮草稿、图谱和方案由 Rhino 会话保存。
+
+## MediPlan 总图与 Studio
+
+总图先调用协调智能体，接收需求分析和调研回执，再按本轮动作进入拓扑或单区出图子图。两张子图都可以在 Studio 展开。结果中的 `steps` 记录动作、状态和耗时，`artifacts` 带回草稿、图谱与出图报告。Rhino 的 `coordinate` 管道也运行总图的协调节点。专业阶段由 Rhino 按文档状态单独发起，运行记录按同一轮编号关联。[面板调试记录与 LangSmith 同步](../rhino/README.md)
+
+从仓库根目录用内置单区样例运行总图。首轮返回待审阅的拓扑，出图须在下一轮提交当前图谱和确认校验码。
+
+```powershell
+$backend = 's-门诊平面生成系统/backend'
+$python = '.venv/gcn-win/Scripts/python.exe'
+$OutputEncoding = [System.Text.UTF8Encoding]::new($false)
+$case = (Get-Content -LiteralPath "$backend/examples/outpatient_topology.json" -Raw -Encoding UTF8 | ConvertFrom-Json).input
+$request = @{ message='开始生成平面'; boundary=$case.site.boundary; entrance_edge=$case.site.entrance_edge
+              program=$case.brief; program_confirmed=$true; select='central' }
+$request | ConvertTo-Json -Depth 50 -Compress | & $python -X utf8 "$backend/run.py" mediplan --pipe
+```
+
+在本机开发环境安装 `langgraph-cli[inmem]`，从后端目录运行 `langgraph dev`。登录 [LangSmith](https://smith.langchain.com/)，在工作区左侧进入 **Studio → Connect a local server**，将 **Base URL** 设为 `http://127.0.0.1:2024`。连接后选择 `mediplan`，在 **Graph** 查看总图，在 **Interact** 中展开本轮的 `coordinate → steps` 查看案例工具回执和耗时。Studio 的输入为 `{"request": {...}}`，内层与管道请求相同。明确授权后可在 Studio 的 `request` 中设 `allow_api: true` 使用外部模型和调研工具，命令行使用 `--allow-api`。本地调试可设 `LANGSMITH_TRACING=false`。
+
+Studio 通过 `langgraph.json` 读取仓库根目录的 `.env`。在这一份文件中维护 LangSmith、API 易和腾讯云搜索配置。启用云端追踪时配置 `LANGSMITH_API_KEY` 和 `LANGSMITH_TRACING=true`，可用 `LANGSMITH_PROJECT` 指定追踪项目。修改后重启 `langgraph dev`，使 Studio 载入新配置。
 
 ## Windows 快速运行
 
@@ -50,7 +72,7 @@ uv pip install --python $python -r "$backend/requirements.txt"
 
 ## 有任务书、无任务书
 
-从仓库根目录的本地 `.env`（或环境变量）读取 `APIYI_BASE_URL`、`APIYI_API_KEY`。需求分析（聊天、清单拟定和修改）读取 `APIYI_DEEPSEEK_MODEL`（默认 `deepseek-v4-flash`），可选布局建议读取 `APIYI_MODEL`（默认 `gpt-5.4-mini`）。默认不联网；只有显式传入 `--allow-api` 才调用 API 易。任务书先在本地提取，上传时只发送文字及边界摘要。选择真实任务书之前，先由使用者确认并脱敏；不发送原文件、边界坐标或模型权重，也不记录密钥。
+从仓库根目录的本地 `.env`（或环境变量）读取 `APIYI_BASE_URL`、`APIYI_API_KEY` 和 `APIYI_MODEL`。总调度、需求分析、拓扑建议和可选布局建议共用 `APIYI_MODEL`，默认 `gpt-6.1-sol`。默认不联网；只有显式传入 `--allow-api` 才调用 API 易。任务书先在本地提取，上传时只发送文字及边界摘要。选择真实任务书之前，先由使用者确认并脱敏；不发送原文件、边界坐标或模型权重，也不记录密钥。
 
 ```powershell
 $draft = Join-Path $env:TEMP ('outpatient-draft-' + [guid]::NewGuid().ToString('N') + '.json')

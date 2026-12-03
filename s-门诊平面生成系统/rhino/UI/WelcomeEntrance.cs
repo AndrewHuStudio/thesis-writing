@@ -88,33 +88,15 @@ internal sealed class WelcomeEntrance : Panel
             Spacing = new Size(0, 12),
             Rows = { new TableRow(header), new TableRow(preparation) { ScaleHeight = true } }
         };
-        var logo = new ImageView
+        var logo = new NativeControlHost(new Native.Grid
         {
-            Image = Bitmap.FromResource("OutpatientRhino.Welcome.png", typeof(WelcomeEntrance).Assembly),
-            Size = new Size(60, 60)
-        };
-        const string introduction = "你好我是MediPlan，";
-        const string question = "有什么可以帮到你？";
+            Children = { AgentMark.Create("mediplan", 44) }
+        }) { Height = 48 };
         var greeting = new Label
         {
-            Text = introduction + question,
-            Font = new Font(SystemFont.Bold, 15), TextColor = Color.FromArgb(27, 43, 35),
-            Wrap = WrapMode.Word, TextAlignment = TextAlignment.Center
+            Text = "MediPlan", TextAlignment = TextAlignment.Center,
+            Font = new Font(SystemFont.Bold, 21), TextColor = ChatTimeline.Ink
         };
-        if (greeting.ControlObject is System.Windows.Controls.ContentControl label)
-        {
-            // Wrap at the boundary between phrases during measure, including the first frame.
-            var text = new System.Windows.Controls.TextBlock
-            {
-                TextWrapping = System.Windows.TextWrapping.Wrap,
-                TextAlignment = System.Windows.TextAlignment.Center
-            };
-            foreach (var phrase in new[] { introduction, question })
-                text.Inlines.Add(new System.Windows.Documents.InlineUIContainer(
-                    new System.Windows.Controls.TextBlock { Text = phrase }) { BaselineAlignment = System.Windows.BaselineAlignment.Baseline });
-            label.Content = text;
-            AutomationProperties.SetName(text, introduction + question);
-        }
         group = new TableLayout
         {
             Spacing = new Size(0, 12),
@@ -168,24 +150,24 @@ internal sealed class WelcomeEntrance : Panel
         (System.Windows.Controls.ControlTemplate)System.Windows.Markup.XamlReader.Parse("""
             <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="Button">
-              <Border x:Name="Chip" Background="#EFFFFFFF" BorderBrush="#C9DCD1" BorderThickness="1"
+              <Border x:Name="Chip" Background="#EFFFFFFF" BorderBrush="#DCDCDC" BorderThickness="1"
                       CornerRadius="9" Padding="8,0" SnapsToDevicePixels="True">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
                   <Viewbox Width="14" Height="14" Margin="0,0,5,0" IsHitTestVisible="False">
                     <Canvas Width="16" Height="16">
                       <Path x:Name="Icon" Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
-                            Stroke="#4D6D5E" StrokeThickness="1.35" StrokeLineJoin="Round"
+                            Stroke="#555555" StrokeThickness="1.35" StrokeLineJoin="Round"
                             StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
                     </Canvas>
                   </Viewbox>
                   <TextBlock Text="{Binding Path=(AutomationProperties.Name), RelativeSource={RelativeSource TemplatedParent}}"
-                             Foreground="#3C5549" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                             Foreground="#3D3D3D" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
               </Border>
               <ControlTemplate.Triggers>
-                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chip" Property="Background" Value="#EAF6EF"/></Trigger>
-                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Chip" Property="BorderBrush" Value="#397856"/></Trigger>
-                <Trigger Property="IsPressed" Value="True"><Setter TargetName="Chip" Property="Background" Value="#DDEDE3"/></Trigger>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chip" Property="Background" Value="#F4F4F4"/></Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Chip" Property="BorderBrush" Value="#696969"/></Trigger>
+                <Trigger Property="IsPressed" Value="True"><Setter TargetName="Chip" Property="Background" Value="#E8E8E8"/></Trigger>
                 <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Chip" Property="Opacity" Value=".55"/></Trigger>
               </ControlTemplate.Triggers>
             </ControlTemplate>

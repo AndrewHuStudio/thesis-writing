@@ -69,7 +69,7 @@ def completed_caption(turn):
 
 
 def verify_summary_arrow(turn_type):
-    turn = Activator.CreateInstance(turn_type, True)
+    turn = Activator.CreateInstance(turn_type, flags, None, Array[Object]([None, None]), None)
     try:
         section = field(turn, "section")
         toggle = field(section, "toggle")
@@ -135,7 +135,7 @@ def run():
         form.ControlObject.UpdateLayout()
 
     def new_turn():
-        turn = Activator.CreateInstance(turn_type, True)
+        turn = Activator.CreateInstance(turn_type, flags, None, Array[Object]([None, None]), None)
         # ChatTimeline.Add takes its optional follow argument at this reflection boundary.
         add = chat.GetType().GetMethod("Add", flags)
         args = [turn] + [p.DefaultValue for p in add.GetParameters()[1:]]
@@ -166,13 +166,13 @@ def run():
         dispatch(first)
         dispatch(first)
         delegated_title = field(field(first, "section"), "title")
-        assert delegated_title.Text.startswith(u"正在思考 "), delegated_title.Text
+        assert delegated_title.Text == u"工作记录与工具调用", delegated_title.Text
         trace = field(first, "steps").Items
         owner = field(first, "child")
         assert trace.Count == 2 and trace[0].Control == opening_row and trace[1].Control == owner
         agent_group = field(owner, "section")
         assert field(agent_group, "title").Text == u"解读任务书"
-        assert field(agent_group, "activityIcon").Source.UriSource.LocalPath.endswith("avatar-task.png")
+        assert field(agent_group, "activityIcon").Tag == "requirements" and field(agent_group, "activityIcon").Source.Drawing.IsFrozen
         assert field(agent_group, "activityIcon").Width == 20
         rows = field(owner, "steps").Items
         observe(first, "task", status="running", tools=["read_brief"])
@@ -215,7 +215,7 @@ def run():
         transfer = element({"from": "requirements", "to": "mediplan", "id": "extract"})
         call(first, "EndCall", u"已完成", u"已核对任务书", element({}), transfer)
         call(first, "EndCall", u"已完成", u"已核对任务书", element({}), transfer)
-        assert delegated_title.Text.startswith(u"正在思考 "), delegated_title.Text
+        assert delegated_title.Text == u"工作记录与工具调用", delegated_title.Text
         assert trace.Count == 2
         saved = [json.loads(item.ToJsonString()) for item in field(first, "entries")]
         assert len([entry for entry in saved if entry["kind"] == "handoff"]) == 2
@@ -223,7 +223,7 @@ def run():
         layout()
         assert next(visible_text(trace[2].Control.ControlObject)) == u"下一步核对空间清单。"
         call(first,"Finish",u"已完成")
-        assert delegated_title.Text == completed_caption(first), delegated_title.Text
+        assert delegated_title.Text == u"工作记录与工具调用", delegated_title.Text
         assert field(field(first,"section"),"toggle").IsChecked and field(second,"toggle").IsChecked
         call(field(agent_group, "toggle"), "OnClick")
         layout()
@@ -233,7 +233,7 @@ def run():
         snapshot = call(first, "Capture", None)
         snapshot["elapsed"] = Int64(127000)
         call(restored, "Restore", snapshot, None)
-        assert field(field(restored, "section"), "title").Text == u"已完成 2m 7s"
+        assert field(field(restored, "section"), "title").Text == u"工作记录与工具调用" and field(restored, "elapsed") == 127000
         restored_trace = field(restored, "steps").Items
         assert restored_trace.Count == 3
         layout()
@@ -242,13 +242,17 @@ def run():
         assert not field(field(restored_trace[1].Control, "section"), "toggle").IsChecked
         assert list(visible_text(restored_trace[2].Control.ControlObject)) == list(visible_text(trace[2].Control.ControlObject))
 
-        # The public search and case groups render one completed report outside the closed trace.
+        # Search reports stay inside the work log until the reader opens it.
         research = new_turn()
         observe(research, "coordinator", event="call", action="design_research", name=u"案例与规范调研", delegated=True,
                 handoff={"from": "mediplan", "to": "requirements", "id": "design_research"})
         observe(research, "task", status="running", tools=["recommend_cases"])
         owner = field(research, "child")
         results = field(owner, "searchReceipts").Items[0].Control
+        assert not results.ControlObject.IsVisible
+        field(field(research, "section"), "toggle").IsChecked = True
+        field(field(owner, "section"), "toggle").IsChecked = True
+        layout()
         search = field(results, "search")
         case_header = field(results, "cases")
         search_toggle, case_toggle = field(search, "toggle"), field(case_header, "toggle")
@@ -275,8 +279,8 @@ def run():
             Thread.Sleep(16)
             layout()
         assert case_header.Visible and case_toggle.IsChecked
-        assert not field(field(research, "section"), "toggle").IsChecked
-        assert not field(field(owner, "section"), "toggle").IsChecked
+        assert field(field(research, "section"), "toggle").IsChecked
+        assert field(field(owner, "section"), "toggle").IsChecked
         strip = field(sources, "strip")
         assert list(visible_text(sources)).count(cases[0]["name"]) == 1
         assert links[0].ToolTip.endswith(cases[0]["url"])
@@ -312,8 +316,6 @@ def run():
         observe(research, "task", status="completed", tool="retrieve_standards", standards={"clauses": [], "gaps": [u"缺少本地适用条文"]})
         standards = field(owner, "steps").Items[1].Control
         assert field(standards, "detail").Text == u"查看规范缺口"
-        call(field(field(research, "section"), "toggle"), "OnClick")
-        call(field(field(owner, "section"), "toggle"), "OnClick")
         call(field(standards, "toggle"), "OnClick")
         layout()
         assert u"缺少本地适用条文" in visible_text(standards.ControlObject)
@@ -345,7 +347,9 @@ def run():
         trace=field(interrupted,"steps").Items
         assert trace.Count==2 and field(trace[0].Control,"detail").Text==u"已完成"
         assert field(trace[1].Control,"detail").Text==u"运行失败"
-        assert field(field(interrupted,"section"),"title").Text==u"处理工具返回结果失败 · 部分完成"
+        assert field(interrupted, "failedStep") == u"处理工具返回结果" and field(interrupted, "state") == u"部分完成"
+        crew_data = json.loads(field(field(interrupted, "crew"), "payload"))
+        assert crew_data["root"]["status"] == "partial"
 
         # Reach the bottom, scroll away, then append genuine row controls below the viewport.
         follow = new_turn()
@@ -375,7 +379,9 @@ def run():
         call(follow,"EndCall",u"运行失败",u"模拟读取错误",element({}),transfer)
         call(follow,"Finish",u"部分完成")
         failed_title=field(field(follow,"section"),"title").Text
-        assert "step-22" in failed_title and u"部分完成" in failed_title, failed_title
+        assert failed_title == u"工作记录与工具调用" and field(follow, "failedStep") == "step-22"
+        crew_data = json.loads(field(field(follow, "crew"), "payload"))
+        assert crew_data["root"]["status"] == "partial" and crew_data["root"]["children"][0]["status"] == "failed"
         follow_trace = field(follow, "steps").Items
         assert follow_trace.Count == 1
         child = follow_trace[0].Control

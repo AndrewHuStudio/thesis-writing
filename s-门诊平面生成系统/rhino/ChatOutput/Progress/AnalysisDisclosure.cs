@@ -4,7 +4,6 @@ using ToggleButton = System.Windows.Controls.Primitives.ToggleButton;
 using VerticalAlignment = System.Windows.VerticalAlignment;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using System.Windows.Media.Imaging;
 using Wpf = System.Windows.Controls;
 using Panel = Eto.Forms.Panel;
 
@@ -15,7 +14,7 @@ internal sealed class AnalysisDisclosure : Panel
     private static readonly Wpf.ControlTemplate Template = ChatChrome.LoadTemplate("AnalysisDisclosure");
     private static readonly Wpf.ControlTemplate SummaryTemplate = ChatChrome.LoadTemplate("RunSummary");
     private static readonly Brush Neutral = new SolidColorBrush(Color.FromRgb(104, 104, 104));
-    private static readonly Brush Ink = new SolidColorBrush(Color.FromRgb(28, 59, 47));
+    private static readonly Brush Ink = new SolidColorBrush(Color.FromRgb(40, 40, 40));
     private static readonly Brush Muted = new SolidColorBrush(Color.FromRgb(126, 126, 126));
     private static readonly Brush Error = new SolidColorBrush(Color.FromRgb(154, 60, 46));
     private readonly Wpf.TextBlock detail = new() { Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap,
@@ -46,11 +45,8 @@ internal sealed class AnalysisDisclosure : Panel
         var heading = new Wpf.DockPanel();
         if (agent)
         {
-            var file = Path.Combine(Path.GetDirectoryName(typeof(AnalysisDisclosure).Assembly.Location)!, "ChatProgress", "avatar-task.png");
-            var size = timeline ? TimelineIconWidth : 26;
-            var logo = new Wpf.Image { Source = new BitmapImage(new Uri(file)), Width = size, Height = size,
-                Margin = new Thickness(0, 0, timeline ? 6 : 8, 0), SnapsToDevicePixels = true };
-            RenderOptions.SetBitmapScalingMode(logo, BitmapScalingMode.HighQuality);
+            var logo = AgentMark.Create("requirements", timeline ? TimelineIconWidth : 26);
+            logo.Margin = new Thickness(0, 0, timeline ? 6 : 8, 0);
             heading.Children.Add(logo);
             activityIcon = logo;
         }
@@ -150,7 +146,7 @@ internal sealed class AnalysisDisclosure : Panel
             sweep = new TranslateTransform();
             var brush = new LinearGradientBrush { StartPoint = new Point(0, .5), EndPoint = new Point(1, .5),
                 RelativeTransform = sweep };
-            var baseColor = tool || summaryOnly ? Color.FromRgb(101, 101, 101) : Color.FromRgb(39, 61, 50);
+            var baseColor = tool || summaryOnly ? Color.FromRgb(101, 101, 101) : Color.FromRgb(54, 54, 54);
             brush.GradientStops.Add(new(baseColor, .2));
             brush.GradientStops.Add(new(Color.FromRgb(163, 163, 163), .5));
             brush.GradientStops.Add(new(baseColor, .8));

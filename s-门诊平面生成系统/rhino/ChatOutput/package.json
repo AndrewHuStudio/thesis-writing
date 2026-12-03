@@ -3,7 +3,7 @@
   "name": "outpatient-chat-progress",
   "version": "1.0.0",
   "scripts": {
-    "build": "esbuild Progress/index.jsx --bundle --minify --define:process.env.NODE_ENV=\\\"production\\\" --outfile=dist/progress.js && esbuild Progress/thinking.jsx --bundle --minify --outfile=dist/thinking.js && esbuild Reply/reply.jsx --bundle --minify --outfile=dist/reply.js && esbuild Decision/decision-entry.jsx --bundle --minify --jsx=automatic --outfile=dist/decision.js"
+    "build": "esbuild Progress/index.jsx --bundle --minify --define:process.env.NODE_ENV=\\\"production\\\" --outfile=dist/progress.js && esbuild Progress/thinking.jsx --bundle --minify --outfile=dist/thinking.js && esbuild Reply/reply.jsx --bundle --minify --outfile=dist/reply.js && esbuild Decision/decision-entry.jsx --bundle --minify --jsx=automatic --outfile=dist/decision.js && esbuild Crew/crew-entry.jsx --loader:.svg=text --bundle --minify --jsx=automatic --outfile=dist/crew.js"
   },
   "dependencies": {
     "@ant-design/icons": "6.3.4",

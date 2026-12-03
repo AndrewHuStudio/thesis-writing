@@ -97,14 +97,17 @@ class TopologyTests(unittest.TestCase):
         self.assertEqual(avoid["path"], ["E04.1", "@stretcher", "I02.1"])
 
     def test_floor_design_uses_typed_traffic_nodes_and_keeps_review_pending_on_failure(self):
+        from tools.design_prompts import FLOOR_TOPOLOGY, topology_prompt
+
         packet = json.loads((PROJECT / "contracts/examples/topology-v1.json").read_text(encoding="utf-8"))
         proposal = {"circulation": [["@transport", "推床通道", "stretcher_corridor", ""]],
                     "edges": [["E04.1", "@transport", "access", ["stretcher"]],
                               ["@transport", "I02.1", "access", ["stretcher"]]], "note": "推床可经独立通道到 CT"}
         with patch("orchestration.topology_request.api_config", return_value=("base", "key", "model")), \
-             patch("agents.floor_topology.ask_json", side_effect=[proposal, DesignError("模型连接中断")]):
+             patch("agents.floor_topology.ask_json", side_effect=[proposal, DesignError("模型连接中断")]) as ask:
             graph = topology_request({"packet": packet}, True, lambda _: None)
             partial = topology_request({"packet": packet}, True, lambda _: None)
+        self.assertEqual([call.args[1] for call in ask.call_args_list], [topology_prompt(FLOOR_TOPOLOGY)] * 2)
         corridor = [node for node in graph["nodes"] if node["kind"] == "stretcher_corridor"]
         self.assertEqual([node["id"] for node in corridor], ["@transport"])
         self.assertEqual(sum("@transport" in edge["pair"] for edge in graph["edges"]), 2)

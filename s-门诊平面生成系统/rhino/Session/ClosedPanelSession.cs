@@ -15,6 +15,7 @@ public sealed partial class OutpatientPanel
         var serial = doc.RuntimeSerialNumber;
         var shell = Parent as Panel;
         bool live = shell?.GetType().GUID == id && ReferenceEquals(shell.Content, this);
+        session.Running?.Cancel();
         var saved = live ? null : CapturePanelState(closing: true);
         var dispatcher = PinElement.Dispatcher;
         bool waiting = true;

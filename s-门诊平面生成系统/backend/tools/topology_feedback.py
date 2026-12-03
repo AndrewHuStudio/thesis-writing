@@ -3,15 +3,13 @@
 from domain.inputs import DesignError, pair_key
 from domain.topology_input import RELATIONS
 from integrations.ai import ask_json
+from tools.design_prompts import TOPOLOGY_FEEDBACK, topology_prompt
 
 
 def feedback_proposals(api, text, rooms):
     if any(word in text for word in ("必须", "禁止", "不得")):
         return []
-    response = ask_json(api, """将用户的一项拓扑修改转为可审阅的关系建议。仅当给定的两个实例与修改含义均明确时，
-返回完整 JSON {"proposals":[{"pair":["ID","ID"],"relation":"near","quote":"用户原话"}]}。
-relation 限于 direct、forbid_direct、near、adjacent、via_corridor、separate。不能改面积或替用户决定歧义。
-无法完整表达本条修改时返回空数组。""",
+    response = ask_json(api, topology_prompt(TOPOLOGY_FEEDBACK),
                         dict(feedback=text, rooms=[[r["id"], r["name"]] for r in rooms]))
     edits = []
     known = {r["id"] for r in rooms if r["id"] in text or r["name"] in text

@@ -27,7 +27,8 @@ def audit(boundary, program, layout):
         if outside > EPS:
             issues.append({"code": "outside_boundary", "space": space_id, "area_m2": outside})
         room = rooms.get(space_id)
-        if room and not room["min_area_m2"] - EPS <= shape.area <= room["max_area_m2"] + EPS:
+        if room and ((room["min_area_m2"] is not None and shape.area < room["min_area_m2"] - EPS) or
+                     (room["max_area_m2"] is not None and shape.area > room["max_area_m2"] + EPS)):
             issues.append({"code": "room_area", "space": space_id, "area_m2": shape.area,
                            "range_m2": [room["min_area_m2"], room["max_area_m2"]]})
     for left, right in combinations(shapes, 2):

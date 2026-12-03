@@ -20,12 +20,12 @@ internal sealed class BriefAttachmentCard : Panel
     private readonly Native.Border icon;
     private readonly Native.TextBlock fileName = new()
     {
-        FontSize = 12, FontWeight = Wpf.FontWeights.SemiBold, Foreground = ChatChrome.Brush(33, 47, 40),
+        FontSize = 12, FontWeight = Wpf.FontWeights.SemiBold, Foreground = ChatChrome.Brush(46, 46, 46),
         TextTrimming = Wpf.TextTrimming.CharacterEllipsis, VerticalAlignment = Wpf.VerticalAlignment.Center
     };
     private readonly Native.Button change;
     private readonly Native.Button remove;
-    private Media.Brush accent = Media.Brushes.DimGray;
+    private static readonly Media.Brush Accent = ChatChrome.Brush(64, 64, 64);
     private string extension = "";
 
     internal BriefAttachmentCard(Action choose, Action discard)
@@ -49,7 +49,7 @@ internal sealed class BriefAttachmentCard : Panel
         remove = new Native.Button
         {
             Content = "×", ToolTip = "移除附件", Template = ButtonTemplate, Background = Media.Brushes.White,
-            Width = 23, Height = 23, FontSize = 16, Foreground = ChatChrome.Brush(64, 86, 75),
+            Width = 23, Height = 23, FontSize = 16, Foreground = ChatChrome.Brush(80, 80, 80),
             Margin = new Wpf.Thickness(0, 5, 5, 0),
             HorizontalAlignment = Wpf.HorizontalAlignment.Right, VerticalAlignment = Wpf.VerticalAlignment.Top,
             HorizontalContentAlignment = Wpf.HorizontalAlignment.Center,
@@ -59,8 +59,8 @@ internal sealed class BriefAttachmentCard : Panel
         remove.Click += (_, _) => discard();
         var chip = new Native.Border
         {
-            Name = "BriefAttachmentChip", Width = 132, Height = CardHeight, Background = ChatChrome.Brush(247, 250, 248),
-            BorderBrush = ChatChrome.Brush(218, 230, 222), BorderThickness = new Wpf.Thickness(1),
+            Name = "BriefAttachmentChip", Width = 132, Height = CardHeight, Background = ChatChrome.Brush(248, 248, 248),
+            BorderBrush = ChatChrome.Brush(220, 220, 220), BorderThickness = new Wpf.Thickness(1),
             CornerRadius = new Wpf.CornerRadius(10), HorizontalAlignment = Wpf.HorizontalAlignment.Left,
             Child = new Native.Grid { Children = { change, remove } }
         };
@@ -75,16 +75,16 @@ internal sealed class BriefAttachmentCard : Panel
     {
         var name = Path.GetFileName(path);
         extension = Path.GetExtension(path).ToLowerInvariant();
-        var (mark, label, ink, tint) = extension switch
+        var (mark, label) = extension switch
         {
-            ".docx" => ("W", "Word 文档", ChatChrome.Brush(28, 77, 170), ChatChrome.Brush(230, 240, 255)),
-            ".pdf" => ("PDF", "PDF 文档", ChatChrome.Brush(170, 34, 50), ChatChrome.Brush(254, 234, 237)),
-            ".pptx" => ("P", "PowerPoint 演示", ChatChrome.Brush(155, 57, 23), ChatChrome.Brush(255, 237, 226)),
-            ".xlsx" => ("X", "Excel 表格", ChatChrome.Brush(22, 102, 69), ChatChrome.Brush(229, 245, 235)),
-            _ => ("TXT", "纯文本", ChatChrome.Brush(63, 77, 100), ChatChrome.Brush(233, 239, 247))
+            ".docx" => ("W", "Word 文档"),
+            ".pdf" => ("PDF", "PDF 文档"),
+            ".pptx" => ("P", "PowerPoint 演示"),
+            ".xlsx" => ("X", "Excel 表格"),
+            _ => ("TXT", "纯文本")
         };
-        accent = iconMark.Foreground = ink;
-        icon.Background = preview.Background = tint;
+        iconMark.Foreground = Accent;
+        icon.Background = preview.Background = Media.Brushes.WhiteSmoke;
         iconMark.Text = mark;
         fileName.Text = name;
         var size = FormatSize(path);
@@ -98,7 +98,7 @@ internal sealed class BriefAttachmentCard : Panel
     {
         preview.Child = new Native.TextBlock
         {
-            Text = iconMark.Text, FontSize = 24, FontWeight = Wpf.FontWeights.SemiBold, Foreground = accent,
+            Text = iconMark.Text, FontSize = 24, FontWeight = Wpf.FontWeights.SemiBold, Foreground = Accent,
             HorizontalAlignment = Wpf.HorizontalAlignment.Center, VerticalAlignment = Wpf.VerticalAlignment.Center
         };
     }
@@ -129,7 +129,7 @@ internal sealed class BriefAttachmentCard : Panel
         foreach (var (line, index) in lines.Select((line, index) => (line, index)))
         {
             var title = index == 0 && extension != ".txt";
-            var row = PreviewLine(line, title ? accent : ChatChrome.Brush(54, 62, 66));
+            var row = PreviewLine(line, title ? Accent : ChatChrome.Brush(62, 62, 62));
             row.FontSize = title ? 9.5 : 8;
             row.FontWeight = title ? Wpf.FontWeights.SemiBold : Wpf.FontWeights.Normal;
             if (extension == ".txt") row.FontFamily = new Media.FontFamily("Consolas");
@@ -153,9 +153,9 @@ internal sealed class BriefAttachmentCard : Panel
                 cells.Children.Add(new Native.Border
                 {
                     Background = index == 0 ? icon.Background : Media.Brushes.White,
-                    BorderBrush = ChatChrome.Brush(211, 229, 217), BorderThickness = new Wpf.Thickness(0, 0, 1, 1),
+                    BorderBrush = ChatChrome.Brush(216, 216, 216), BorderThickness = new Wpf.Thickness(0, 0, 1, 1),
                     Padding = new Wpf.Thickness(2),
-                    Child = PreviewLine(cell.GetString() ?? "", ChatChrome.Brush(36, 70, 52))
+                    Child = PreviewLine(cell.GetString() ?? "", ChatChrome.Brush(56, 56, 56))
                 });
             }
         }
@@ -163,7 +163,7 @@ internal sealed class BriefAttachmentCard : Panel
         {
             Background = Media.Brushes.White, Margin = new Wpf.Thickness(4),
             Padding = new Wpf.Thickness(4),
-            Child = new Native.StackPanel { Children = { PreviewLine(title, accent), cells } }
+            Child = new Native.StackPanel { Children = { PreviewLine(title, Accent), cells } }
         };
     }
 
@@ -196,9 +196,9 @@ internal sealed class BriefAttachmentCard : Panel
                                   VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
               </Border>
               <ControlTemplate.Triggers>
-                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="HitArea" Property="Background" Value="#EAF3EE"/></Trigger>
-                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="HitArea" Property="BorderBrush" Value="#4B8064"/></Trigger>
-                <Trigger Property="IsPressed" Value="True"><Setter TargetName="HitArea" Property="Background" Value="#DFEEE5"/></Trigger>
+                <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="HitArea" Property="Background" Value="#F1F1F1"/></Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="HitArea" Property="BorderBrush" Value="#686868"/></Trigger>
+                <Trigger Property="IsPressed" Value="True"><Setter TargetName="HitArea" Property="Background" Value="#E6E6E6"/></Trigger>
               </ControlTemplate.Triggers>
             </ControlTemplate>
             """);

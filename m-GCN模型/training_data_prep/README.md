@@ -1,28 +1,22 @@
 # 单层医院训练数据准备
 
-用于逐图概念边界适配、共享编码、等比例坐标转换、任务掩码和JSON/NPZ导出。没有改动现有09号同图拟合代码。
+本模块从逐图原始标注和已核验的概念边界导出布局监督数据。[米制标定数据包](../../p-平面标注与数据处理/训练数据/单层医院_米制标定_v1/README.md) 包含标定台账、复核口径、房间面积示意图和验证结果。[单层医院_v1](../../p-平面标注与数据处理/训练数据/单层医院_v1/README.md) 提供原始共享词表、核验边界、几何有效标记与反馈记录。
 
-数据入口：[单层医院_v1](../../p-平面标注与数据处理/训练数据/单层医院_v1/README.md)。全部53图为train，未划分测试集、未启动模型训练。
+- `calibration.py` 按原审计哈希在当前仓库定位源文件，核对端点、尺度、复核差及标注坐标系。
+- `geometry.py` 处理等比例归一化、坐标还原及边界几何。
+- `export.py` 将既有标注转为独立的输入、监督目标和有效掩码。
+- `build.py` 读取台账、原标注及 v1 核验记录，导出新边界、词表、JSON、NPZ 和索引。
+- `preview.py --metric` 为已标定样本绘制测量与面积证据，输出全图核查表和需补资料清单。
+- `validate_dataset.py` 核验源文件、尺度、面积、JSON/NPZ 和 v1 字段一致性。
+- `test_preparation.py` 覆盖坐标、房间范围与关系掩码、尺度未知和平方米换算。
 
-代码职责：
+从仓库根目录运行以下命令。默认读取米制数据包的 `calibration.json` 并向该包导出。
 
-- `geometry.py`：外壳候选、孔洞保留、坐标归一化及逆变换。
-- `export.py`：严格分离输入、标签和任务mask。
-- `build.py`：逐图边界记录、共享词表、JSON/NPZ和manifest导出。
-- `preview.py`：原图叠加、内域不确定项与28项组合名称局部图。
-- `validate_dataset.py`：全53图数据一致性与原212文件哈希核验。
-- `test_preparation.py`：庭院、分离组团、内部划分泄漏、坐标还原、unknown和任务mask等测试。
-
-从大论文根目录执行，使用现有uv缓存环境：
-
-```bash
-~/.local/bin/uv run --offline --with shapely --with pillow --with pymupdf python -m unittest discover -s m-GCN模型/training_data_prep -p 'test_*.py' -v
-~/.local/bin/uv run --offline --with shapely --with pillow --with pymupdf python m-GCN模型/training_data_prep/build.py --stage boundaries
-~/.local/bin/uv run --offline --with shapely --with pillow --with pymupdf python m-GCN模型/training_data_prep/preview.py
-~/.local/bin/uv run --offline --with shapely --with pillow --with pymupdf python m-GCN模型/training_data_prep/build.py --stage export
-~/.local/bin/uv run --offline --with shapely --with pillow --with pymupdf python m-GCN模型/training_data_prep/validate_dataset.py
+```powershell
+python -X utf8 -m unittest discover -s "m-GCN模型/training_data_prep" -p "test_preparation.py" -v
+python -X utf8 "m-GCN模型/training_data_prep/build.py" --stage export
+python -X utf8 "m-GCN模型/training_data_prep/validate_dataset.py"
+python -X utf8 "m-GCN模型/training_data_prep/preview.py" --metric
 ```
 
-边界参数或人工外壳变更后，旧的`reviewed_shape_sha256`会失效，需查看新的叠加图并更新核验记录。程序不会因自动闭合成功就把边界置为已核验。
-
-本轮运行环境记录在数据包`environment.json`。原标注四文件只读，所有新结果在训练数据目录；不运行原样本normalize/render/summary。
+`--stage boundaries` 可单独生成携带尺度的已核验边界；发布整包时直接使用 `--stage export`。两者均支持 `--output` 与 `--calibrations`。验证和米制示意图支持 `--output`。示意图需要中文字体，Windows 默认使用微软雅黑，其他环境可用 `PLAN_PREVIEW_FONT` 指定字体文件。

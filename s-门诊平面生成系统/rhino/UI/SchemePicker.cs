@@ -41,7 +41,11 @@ public sealed partial class OutpatientPanel
             var surface = ChatChrome.Rounded(row, Colors.White, new Padding(8), 8, outlined: true);
             surfaces.Add(surface);
             column.Items.Add(surface);
-            pick.Click += (_, _) => Safely(() => Select(index));
+            pick.Click += (_, _) => Safely(() =>
+            {
+                using var review = BeginReview($"预览方案 {(char)('A' + index)}");
+                Select(index);
+            });
         }
         column.Items.Add(inspector);
         Select(Math.Max(0, Array.FindIndex(schemes, s => restoreSchemeId != null && s.String("id") == restoreSchemeId)));
@@ -67,7 +71,11 @@ public sealed partial class OutpatientPanel
             var old = inspector.Content;
             inspector.Content = SchemeDetails(session.SelectedScheme.Value("evaluation"), selectedBoundary);
             old?.Dispose();
-            if (!restoringLive) Zoom(selectedBoundary, selectedBoundary.Ring.Select(selectedBoundary.ToModel).ToArray());
+            if (!restoringLive)
+            {
+                RecordSchemeMap(index, selectedBoundary);
+                Zoom(selectedBoundary, selectedBoundary.Ring.Select(selectedBoundary.ToModel).ToArray());
+            }
         }
     }
 
@@ -187,7 +195,7 @@ public sealed partial class OutpatientPanel
 
     private void TickPlayback(object? sender, EventArgs args)
     {
-        if (preview.Playback is not { } flow || session.Boundary?.Document != RhinoDoc.ActiveDoc?.RuntimeSerialNumber)
+        if (preview.Playback is not { } flow || session.PlacementFrame?.Document != RhinoDoc.ActiveDoc?.RuntimeSerialNumber)
         { StopPlayback(); return; }
         flow.Time = Math.Min(flow.End, startAt + playbackClock.Elapsed.TotalSeconds * 8);
         UpdatePlaybackLabel(flow);

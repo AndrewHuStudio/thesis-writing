@@ -82,6 +82,21 @@ class LayoutChecks(unittest.TestCase):
         self.assertEqual(selection, repeated)
         self.assertFalse(selection['selection_uses_reference_layout'])
 
+    def test_each_candidate_fits_an_achievable_area_without_changing_unknown_slots(self):
+        source = fixture()
+        source['inputs']['boundary'] = [{'outer': [[0, 0], [1, 0], [1, .2], [0, .2]]}]
+        model = BoundaryLayoutModel(hidden=16)
+        with torch.no_grad():
+            model.output.bias[2:] = torch.tensor([-7., 1.])
+        original = prepare_inputs(source)
+        anchors, noise = spatial_slots(original, torch.Generator().manual_seed(7))
+        prior = model(original, anchors, noise)
+        source['inputs'].update(brief_area_ranges_m2={'B': [12, 18]}, boundary_span_m=10)
+        current = model(prepare_inputs(source), anchors, noise)
+        torch.testing.assert_close(current[0], prior[0], atol=0, rtol=0)
+        self.assertAlmostEqual(float(current[1, 2:].prod().detach()) * 100, 12., places=4)
+        self.assertTrue(torch.all(current[1, 2:] <= original['extent'] + 1e-6))
+
     def test_invalid_geometry_mask_is_respected(self):
         source = fixture()
         source['masks']['layout'][1] = False

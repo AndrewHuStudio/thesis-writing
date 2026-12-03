@@ -15,7 +15,7 @@ internal sealed partial class FloorReviewView : Border
     private readonly Func<Func<Task>, Task> invoke;
     private Brush Paint(string key) => (Brush)Resources[key];
 
-    private FloorReviewView(Func<Func<Task>, Task> invoke)
+    internal FloorReviewView(Func<Func<Task>, Task> invoke)
     {
         this.invoke = invoke;
         using var resource = typeof(FloorReviewView).Assembly.GetManifestResourceStream("OutpatientRhino.FloorReview.xaml")!;
@@ -34,10 +34,17 @@ internal sealed partial class FloorReviewView : Border
         TextOptions.SetTextFormattingMode(this, TextFormattingMode.Display);
     }
 
-    internal FloorReviewView(JsonElement draft, Func<Func<Task>, Task> invoke) : this(invoke)
+    internal void ShowMetrics(JsonElement draft)
     {
         body.Children.Add(Text("首层空间配置", 20, true));
-        body.Children.Add(Text(draft.Value("source").String("name") ?? "任务书", 12, muted: true));
+        var project = draft.Value("project");
+        var context = string.Join(" · ", new[] { project.String("hospital_type"), project.String("scale") }
+            .Where(s => !string.IsNullOrWhiteSpace(s)));
+        body.Children.Add(Text(context.Length > 0 ? context : draft.Value("source").String("name") ?? "任务书", 12, muted: true));
+        var departments = draft.Items("departments").Select(row => row.String("name")).Where(name => !string.IsNullOrWhiteSpace(name));
+        var conversational = draft.Value("composed_from_conversation").ValueKind == JsonValueKind.True;
+        if (conversational)
+            body.Children.Add(Text(string.Join("、", departments)));
         var metrics = new UniformGrid { Columns = 2 };
         var area = draft.Value("area_account");
         string Area(string key) => area.Number(key)?.ToString("#,##0.##") ?? "待核对";
@@ -50,7 +57,8 @@ internal sealed partial class FloorReviewView : Border
         SizeChanged += (_, args) =>
         {
             metrics.Columns = args.NewSize.Width >= 425 ? 4 : 2;
-            Padding = args.NewSize.Width <= 320 ? new Thickness(10, 10, 10, 8) : new Thickness(16, 14, 16, 10);
+            if (BorderThickness.Left > 0)
+                Padding = args.NewSize.Width <= 320 ? new Thickness(10, 10, 10, 8) : new Thickness(16, 14, 16, 10);
         };
 
         void Metric(string label, string value)
@@ -61,6 +69,8 @@ internal sealed partial class FloorReviewView : Border
             metrics.Children.Add(item);
         }
     }
+
+    internal StackPanel Body => body;
 
     internal TextBlock Text(string value, double size = 13, bool strong = false, bool muted = false) => new()
     {
@@ -89,14 +99,14 @@ internal sealed partial class FloorReviewView : Border
         return content;
     }
 
-    internal void BindHostHeight(Eto.Forms.Panel host)
+    internal void BindHostHeight(Eto.Forms.Panel host, Func<bool>? isCurrent = null)
     {
         var preferred = -1;
         body.SizeChanged += (_, e) =>
         {
             var height = (int)Math.Ceiling(e.NewSize.Height + Padding.Top + Padding.Bottom +
                 BorderThickness.Top + BorderThickness.Bottom);
-            if (preferred == height || host.IsDisposed) return;
+            if (preferred == height || host.IsDisposed || isCurrent?.Invoke() is false) return;
             preferred = height;
             host.Height = height;
         };
@@ -143,11 +153,12 @@ internal sealed partial class FloorReviewView : Border
         return row;
     }
 
-    internal void Action(WrapPanel row, string name, Func<Task> run, bool primary = false)
+    internal Button Action(WrapPanel row, string name, Func<Task> run, bool primary = false)
     {
         var button = new Button { Content = name, Style = (Style)Resources[primary ? "Primary" : "Action"] };
         AutomationProperties.SetName(button, name);
         button.Click += async (_, _) => await invoke(run);
         row.Children.Add(button);
+        return button;
     }
 }

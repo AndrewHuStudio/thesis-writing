@@ -9,9 +9,9 @@ namespace OutpatientRhino;
 
 internal sealed class TopologyGraphDialog : Dialog
 {
-    private static readonly Media.Brush CanvasFill = new Media.SolidColorBrush(Media.Color.FromRgb(244, 248, 246));
-    private static readonly Media.Brush TextColor = new Media.SolidColorBrush(Media.Color.FromRgb(22, 53, 43));
-    private static readonly Media.Brush LinkColor = new Media.SolidColorBrush(Media.Color.FromRgb(97, 132, 119));
+    private static readonly Media.Brush CanvasFill = new Media.SolidColorBrush(Media.Color.FromRgb(246, 246, 246));
+    private static readonly Media.Brush TextColor = new Media.SolidColorBrush(Media.Color.FromRgb(46, 46, 46));
+    private static readonly Media.Brush LinkColor = new Media.SolidColorBrush(Media.Color.FromRgb(126, 126, 126));
     private readonly Wpf.Canvas canvas = new() { Width = 855, Background = CanvasFill };
     private readonly TextArea details = new() { Height = 140, ReadOnly = true, Wrap = true };
     private readonly DropDown department = new() { Width = 190 };
@@ -182,7 +182,7 @@ internal sealed class TopologyGraphDialog : Dialog
     {
         const int width = 174;
         var button = new Wpf.Button { Width = width, Height = 36, ToolTip = label, Foreground = active ? Media.Brushes.White : TextColor,
-            Background = active ? TextColor : circulation ? Media.Brushes.Honeydew : Media.Brushes.White,
+            Background = active ? TextColor : circulation ? Media.Brushes.Gainsboro : Media.Brushes.White,
             BorderBrush = LinkColor, Cursor = System.Windows.Input.Cursors.Hand,
             Content = new Wpf.TextBlock { Text = label, TextTrimming = WpfSystem.TextTrimming.CharacterEllipsis, MaxWidth = width - 16 } };
         button.Click += (_, _) => click();

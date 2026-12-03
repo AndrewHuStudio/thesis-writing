@@ -1,0 +1,258 @@
+{
+  "site": {
+    "boundary": [
+      [
+        0,
+        0
+      ],
+      [
+        22.5,
+        0
+      ],
+      [
+        22.5,
+        20
+      ],
+      [
+        0,
+        20
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "entrance_edge": 0
+  },
+  "program": {
+    "rooms": [
+      {
+        "id": "ChildConsult.1",
+        "name": "儿科诊室",
+        "type": "consultation",
+        "target_net_m2": 12
+      },
+      {
+        "id": "ChildConsult.2",
+        "name": "儿科诊室",
+        "type": "consultation",
+        "target_net_m2": 15
+      },
+      {
+        "id": "ChildConsult.3",
+        "name": "儿科诊室",
+        "type": "consultation",
+        "target_net_m2": 15
+      },
+      {
+        "id": "ChildConsult.4",
+        "name": "儿科诊室",
+        "type": "consultation",
+        "target_net_m2": 15
+      },
+      {
+        "id": "ChildConsult.5",
+        "name": "儿科诊室",
+        "type": "consultation",
+        "target_net_m2": 15
+      },
+      {
+        "id": "ChildTreat",
+        "name": "儿科治疗室",
+        "type": "treatment",
+        "target_net_m2": 20
+      },
+      {
+        "id": "ChildWait",
+        "name": "儿科候诊区",
+        "type": "unknown",
+        "target_net_m2": 90
+      },
+      {
+        "id": "FamilyCare",
+        "name": "母婴照护室",
+        "type": "unknown",
+        "target_net_m2": 15
+      },
+      {
+        "id": "Screen",
+        "name": "预检分诊室",
+        "type": "triage",
+        "target_net_m2": 15
+      }
+    ],
+    "required_connections": [],
+    "forbidden_connections": [],
+    "optional_connections": [],
+    "corridor_width_m": 2.5,
+    "door_width_m": 1.2,
+    "patient_route": [
+      "Screen",
+      "ChildConsult.1"
+    ]
+  },
+  "selected": "central",
+  "selected_edges": [
+    {
+      "pair": [
+        "@corridor",
+        "@entry"
+      ],
+      "kind": "access",
+      "source": "交通策略 · central",
+      "modes": [
+        "patient",
+        "staff"
+      ]
+    },
+    {
+      "pair": [
+        "@corridor",
+        "ChildConsult.1"
+      ],
+      "kind": "access",
+      "source": "交通策略 · central",
+      "modes": [
+        "patient",
+        "staff"
+      ]
+    },
+    {
+      "pair": [
+        "@corridor",
+        "ChildConsult.2"
+      ],
+      "kind": "access",
+      "source": "交通策略 · central",
+      "modes": [
+        "patient",
+        "staff"
+      ]
+    },
+    {
+      "pair": [
+        "@corridor",
+        "ChildConsult.3"
+      ],
+      "kind": "access",
+      "source": "交通策略 · central",
+      "modes": [
+        "patient",
+        "staff"
+      ]
+    },
+    {
+      "pair": [
+        "@corridor",
+        "ChildConsult.4"
+      ],
+      "kind": "access",
+      "source": "交通策略 · central",
+      "modes": [
+        "patient",
+        "staff"
+      ]
+    },
+    {
+      "pair": [
+        "@corridor",
+        "ChildConsult.5"
+      ],
+      "kind": "access",
+      "source": "交通策略 · central",
+      "modes": [
+        "patient",
+        "staff"
+      ]
+    },
+    {
+      "pair": [
+        "@corridor",
+        "ChildTreat"
+      ],
+      "kind": "access",
+      "source": "交通策略 · central",
+      "modes": [
+        "patient",
+        "staff"
+      ]
+    },
+    {
+      "pair": [
+        "@corridor",
+        "ChildWait"
+      ],
+      "kind": "access",
+      "source": "交通策略 · central",
+      "modes": [
+        "patient",
+        "staff"
+      ]
+    },
+    {
+      "pair": [
+        "@corridor",
+        "FamilyCare"
+      ],
+      "kind": "access",
+      "source": "交通策略 · central",
+      "modes": [
+        "patient",
+        "staff"
+      ]
+    },
+    {
+      "pair": [
+        "@corridor",
+        "Screen"
+      ],
+      "kind": "access",
+      "source": "交通策略 · central",
+      "modes": [
+        "patient",
+        "staff"
+      ]
+    },
+    {
+      "pair": [
+        "ChildConsult.1",
+        "ChildTreat"
+      ],
+      "kind": "near",
+      "source": "诊疗衔接",
+      "modes": [],
+      "priority": "soft"
+    },
+    {
+      "pair": [
+        "ChildConsult.1",
+        "ChildWait"
+      ],
+      "kind": "near",
+      "source": "候诊后就诊",
+      "modes": [],
+      "priority": "soft"
+    },
+    {
+      "pair": [
+        "ChildConsult.2",
+        "ChildTreat"
+      ],
+      "kind": "near",
+      "source": "诊疗衔接",
+      "modes": [],
+      "priority": "soft"
+    },
+    {
+      "pair": [
+        "ChildConsult.2",
+        "ChildWait"
+      ],
+      "kind": "near",
+      "source": "候诊后就诊",
+      "modes": [],
+      "priority": "soft"
+    }
+  ],
+  "confirmed_topology": "91db88c808254333f53c08f56f71d4127de47a0d9258d8118354ba03c7b0ded1"
+}

@@ -8,17 +8,21 @@ public sealed partial class OutpatientPanel
     private bool ApplyRequirementsReceipt(string? action, JsonElement payload, string? uploadName, RhinoDoc? document,
         RequirementAnalysisCard agent)
     {
+        if (action is "design_research" or "recommend_cases" or "retrieve_standards")
+            return false;
         if (action == "extract")
         {
+            if (payload.String("status") == "reference")
+            {
+                if (payload.Value("agent_analysis") is { ValueKind: JsonValueKind.Object } reference)
+                    session.BriefFindings = reference.Clone();
+                return true;
+            }
             ApplyBriefResult(payload, uploadName ?? "任务书", document, agent);
+            if (payload.Value("source") is { ValueKind: JsonValueKind.Object } source)
+                session.BriefSource = source.Clone();
             if (payload.String("site_notice") is { } notice) chat.Explain(notice);
             return true;
-        }
-        else if (action == "design_research" && payload.Value("research") is { ValueKind: JsonValueKind.Object } research)
-        {
-            session.Research = research.Clone();
-            if (HasFloor && payload.Value("draft") is { ValueKind: JsonValueKind.Object } updatedFloor)
-                AcceptFloor(updatedFloor);
         }
         else if (payload.String("status") == "floor_update" &&
                  payload.Value("draft") is { ValueKind: JsonValueKind.Object } floor)
@@ -46,6 +50,40 @@ public sealed partial class OutpatientPanel
         return false;
     }
 
+    private JsonElement? CurrentReference(string key)
+    {
+        if (!HasFloor || session.ReferenceFloorVersion != session.FloorVersion) return null;
+        var report = key == "standards" ? session.ReferenceStandards : session.ReferenceCases;
+        return report.ValueKind == JsonValueKind.Object ? report : null;
+    }
+
+    private void StoreReferenceResult(JsonElement payload)
+    {
+        var research = payload.Value("research");
+        if (research.ValueKind == JsonValueKind.Object)
+            session.Research = research.Clone();
+        var cases = payload.Value("cases");
+        var standards = payload.Value("standards");
+        if (cases.ValueKind != JsonValueKind.Object && standards.ValueKind != JsonValueKind.Object) return;
+        if (session.ReferenceFloorVersion != session.FloorVersion)
+            session.ReferenceCases = session.ReferenceStandards = default;
+        session.ReferenceFloorVersion = session.FloorVersion;
+        var cache = session.Research.ValueKind == JsonValueKind.Object
+            ? System.Text.Json.Nodes.JsonNode.Parse(session.Research.GetRawText())!.AsObject() : new System.Text.Json.Nodes.JsonObject();
+        if (cases.ValueKind == JsonValueKind.Object)
+        {
+            session.CaseReport = session.ReferenceCases = cases.Clone();
+            cache["cases"] = System.Text.Json.Nodes.JsonNode.Parse(cases.GetRawText());
+        }
+        if (standards.ValueKind == JsonValueKind.Object)
+        {
+            session.ReferenceStandards = standards.Clone();
+            cache["standards"] = System.Text.Json.Nodes.JsonNode.Parse(standards.GetRawText());
+        }
+        session.Research = JsonSerializer.SerializeToElement(cache);
+        if (floorCard is FloorStreamMessage { Active: true } row) BindFloorPrompt(row);
+    }
+
     private void ApplyBriefResult(JsonElement result, string name, RhinoDoc? document, RequirementAnalysisCard owner)
     {
         var floor = result.String("status") == "floor_draft";
@@ -66,7 +104,10 @@ public sealed partial class OutpatientPanel
         session.BriefFindings = analysis.Clone();
         briefAnalysis = owner;
         var choices = ChatLayout.Column();
-        choices.Items.Add(FloorReviewView.BriefReadings(analysis));
+        var contents = new Eto.Forms.Panel();
+        var readings = new AnalysisDisclosure(contents, "查看任务书解读", false);
+        readings.Opened += () => contents.Content ??= FloorReviewView.BriefReadings(analysis);
+        choices.Items.Add(readings);
         owner.SetProgramResult(choices);
         owner.AddLine("任务书解读已生成。发送「拟定清单」可继续整理空间需求。");
         if (geometry.String("status") != "ready")

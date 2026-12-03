@@ -15,6 +15,7 @@ internal sealed class FloorSitePreview : DisplayConduit
     internal BoundarySelection? Frame { get; private set; }
     private Point3d[] footprint = [];
     private Point3d[] outline = [];
+    private Point3d[] setback = [];
     private bool counterClockwise;
     private (string Name, Point3d Position)[] entries = [];
 
@@ -23,6 +24,7 @@ internal sealed class FloorSitePreview : DisplayConduit
         var ring = site.Value("redline").Value("ring_m");
         Frame = ring.ValueKind == JsonValueKind.Array
             ? BoundarySelection.FromRing(doc, JsonSerializer.SerializeToElement(new { boundary = ring })) : null;
+        setback = Frame?.Path(site.Value("setback").Value("ring_m")) ?? [];
         footprint = Frame?.Path(site.Value("footprint").Value("ring_m")) ?? [];
         outline = Frame is { } f ? f.Ring.Select(f.ToModel).ToArray() : [];
         counterClockwise = outline.Zip(outline.Skip(1), (a, b) => a.X * b.Y - b.X * a.Y).Sum() > 0;
@@ -46,10 +48,10 @@ internal sealed class FloorSitePreview : DisplayConduit
         return [pt.X * frame.MetresPerUnit, pt.Y * frame.MetresPerUnit];
     }
 
-    internal static double[][]? PickRedline(RhinoDoc doc, Func<GetObject, GetResult> pick)
+    internal static double[][]? PickRedline(RhinoDoc doc, Func<GetObject, GetResult> pick, string label = "用地红线")
     {
         using var get = new GetObject();
-        get.SetCommandPrompt("选择自绘的水平闭合红线，坐标使用项目局部 XY");
+        get.SetCommandPrompt($"选择代表{label}的闭合折线，使用世界 XY 平面");
         get.GeometryFilter = Rhino.DocObjects.ObjectType.Curve;
         get.SubObjectSelect = false;
         if (pick(get) != GetResult.Object) return null;
@@ -139,6 +141,7 @@ internal sealed class FloorSitePreview : DisplayConduit
         if (Frame is not { } f || e.RhinoDoc?.RuntimeSerialNumber != f.Document || e.RhinoDoc.ModelUnitSystem != f.Units) return;
         var pts = outline;
         e.Display.DrawPolyline(pts, Red, 2);
+        if (setback.Length > 2) e.Display.DrawPatternedPolyline(setback, Color.RoyalBlue, 0x00ff00ff, 2, true);
         if (footprint.Length > 2) e.Display.DrawPolyline(footprint, Color.SlateGray, 1);
         for (int i = 0; i < pts.Length-1; i++)
         {

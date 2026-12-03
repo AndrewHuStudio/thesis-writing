@@ -223,7 +223,7 @@ def run():
                 assert field(turn, "outputs").Visible
                 assert "draft_program" in field(owner, "records")[0].ToJsonString()
                 assert field(panel, "plan") is None and doc.Objects.Count == 1
-                assert field(panel, "draftGenerate") is None
+                assert not field(panel, "confirmed"), "Proposing a room list must wait for the architect"
                 final_reply = [r.Control for r in rows if r.Control.GetType().Name == "MarkdownReply"][-1]
                 playback = field(final_reply, "playback")
                 visible = playback.GetType().GetProperty("VisibleText", flags).GetValue(playback)

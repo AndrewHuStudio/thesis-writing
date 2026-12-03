@@ -2,6 +2,7 @@
 
 from domain.inputs import pair_key
 from integrations import ai
+from tools.design_prompts import ZONE_TOPOLOGY, ZONE_TOPOLOGY_REVISION, topology_prompt
 
 
 def suggest_topology(config, summary, program, prediction, *, feedback=None, previous=None, context=None):
@@ -14,9 +15,7 @@ def suggest_topology(config, summary, program, prediction, *, feedback=None, pre
     data = {"boundary_summary": summary,
             "rooms": [{"id": aliases[room["id"]], "type": room["type"]} for room in program["rooms"]],
             "eligible_connections": candidates}
-    instruction = ("Return JSON only: preferred_pairs (a list of eligible two-ID pairs, highest priority first), "
-                   "near_entrance (a list of at most two room IDs), and note (a brief design rationale in Chinese). "
-                   "Do not invent hard constraints. A suggested pair must be in eligible_connections.")
+    task = ZONE_TOPOLOGY
     if context is not None:
         data.update(rooms=[{"id": aliases[room["id"]], "name": room["name"], "type": room["type"],
                             "min_area_m2": room["min_area_m2"], "max_area_m2": room["max_area_m2"]}
@@ -26,10 +25,8 @@ def suggest_topology(config, summary, program, prediction, *, feedback=None, pre
                     assumptions=program["assumptions"], context=context, user_feedback=feedback,
                     previous_pairs=[[aliases[room_id] for room_id in pair]
                                     for pair in (previous or {}).get("preferred_pairs", ())])
-        instruction += (" When user_feedback is present, update previous_pairs accordingly and say if the feedback is outside "
-                        "the supported scope, e.g. a different corridor arrangement or changing the approved room list. "
-                        "Rank candidates using both the project evidence and GCN scores; avoid unnecessary room-to-room doors.")
-    raw = ai.ask_json(config, instruction, data)
+        task += "\n\n" + ZONE_TOPOLOGY_REVISION
+    raw = ai.ask_json(config, topology_prompt(task), data)
     accepted, rejected = [], []
     pairs = raw.get("preferred_pairs")
     for pair in pairs if isinstance(pairs, list) else []:

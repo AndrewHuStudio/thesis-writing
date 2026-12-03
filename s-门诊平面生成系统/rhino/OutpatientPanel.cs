@@ -18,7 +18,7 @@ public sealed partial class OutpatientPanel : Panel
     private readonly PlanPreview preview = new();
     private readonly ChatTimeline chat = new();
     private readonly Button add = ChatChrome.AddButton();
-    private readonly ButtonMenuItem select = new() { Text = "选择建筑边界" };
+    private readonly ButtonMenuItem select = new() { Text = "选择已有固定轮廓" };
     private readonly ButtonMenuItem configure = new() { Text = "设置项目目录" };
     private readonly ButtonMenuItem settings = new() { Text = "查看建筑边界" };
     private StackLayout options = ChatLayout.Column();
@@ -32,7 +32,7 @@ public sealed partial class OutpatientPanel : Panel
     private RequirementAnalysisCard? briefAnalysis;
     private Label? resultState;
     private Button? resultWrite, resultExport;
-    private Button? draftEdit, draftGenerate;
+    private Button? draftEdit, draftConfirm;
     private RhinoPlan? plan;
 
     public OutpatientPanel()
@@ -67,6 +67,7 @@ public sealed partial class OutpatientPanel : Panel
                 UpdateComposerAction();
             }
         };
+        RhinoDoc.CloseDocument += ClosingDocument;
         RhinoDoc.ActiveDocumentChanged += DocumentChanged;
         UpdateButtons();
     }
@@ -79,6 +80,7 @@ public sealed partial class OutpatientPanel : Panel
             refreshTimer.Stop();
             refreshTimer.Elapsed -= CheckBackend;
             refreshTimer.Dispose();
+            RhinoDoc.CloseDocument -= ClosingDocument;
             RhinoDoc.ActiveDocumentChanged -= DocumentChanged;
             session.Running?.Cancel();
             StopPlayback();
@@ -91,13 +93,21 @@ public sealed partial class OutpatientPanel : Panel
         base.Dispose(disposing);
     }
 
+    private void ClosingDocument(object? sender, DocumentEventArgs args)
+    {
+        if (args.Document?.RuntimeSerialNumber != session.Document) return;
+        session.DocumentFile = DesignSession.FileIdentity(args.Document);
+        session.Running?.Cancel();
+    }
+
     private void DocumentChanged(object? sender, DocumentEventArgs args) =>
-        Application.Instance.AsyncInvoke(() =>
-        {
-            UpdateButtons();
-            if (session.Boundary is not null && session.Boundary.Document != RhinoDoc.ActiveDoc?.RuntimeSerialNumber)
-                ShowStatus("已切换 Rhino 文档；此方案仅关联原文档。");
-        });
+        HandleDocumentChange(args.Document?.RuntimeSerialNumber ?? 0);
+
+    private void HandleDocumentChange(uint document)
+    {
+        if (document != session.Document) session.Running?.Cancel();
+        Application.Instance.AsyncInvoke(() => { if (!IsDisposed) SyncDocument(); });
+    }
 
     private static Button ButtonFor(string text, bool primary = false) => ChatChrome.Button(text, primary);
     private static Label Note(string text) => new() { Text = text, Wrap = WrapMode.Word, TextColor = ChatTimeline.Muted };
@@ -109,13 +119,14 @@ public sealed partial class OutpatientPanel : Panel
 
     internal bool AcceptBoundary(BoundarySelection selected)
     {
+        PrepareInput();
         if (session.Running is not null)
         {
             ShowStatus("请先完成或取消当前运行。");
             return false;
         }
         DismissSuggestions();
-        StartConversation("建筑红线");
+        StartConversation("已有固定轮廓");
         conversationArea.Enter(animate: true);
         if (HasFloor)
         {
@@ -124,7 +135,17 @@ public sealed partial class OutpatientPanel : Panel
             _ = SafelyAsync(() => FloorAction("edit_site", new { footprint_m = ring }));
             return true;
         }
+        var doc = RhinoDoc.ActiveDoc;
+        var priorLayout = session.SelectedScheme.Value("layout");
+        var priorFrame = session.PlacementFrame;
+        var priorId = session.SelectedScheme.String("id");
         SetBoundary(selected, showEditor: true, retainProgram: true);
+        if (SelectedSiteRedline(doc) != null || SelectedSetback(doc) != null)
+        {
+            var compare = priorFrame?.Document == doc?.RuntimeSerialNumber && priorLayout.Value("footprint").ValueKind == JsonValueKind.Object;
+            AddSiteMap("已选择已有固定轮廓", SelectedSiteRedline(doc), SelectedSetback(doc), compare ? priorLayout : default,
+                compare ? priorFrame : null, comparison: compare, schemeId: priorId);
+        }
         _ = CoordinateAsync(null, selectionOnly: true);
         return true;
     }
@@ -153,7 +174,9 @@ public sealed partial class OutpatientPanel : Panel
     {
         session.Research = default;
         session.CaseReport = default;
-        session.SiteRedline = null;
+        session.SiteRedline = session.BuildingSetback = null;
+        session.SiteFrame = null;
+        preview.SetSite(null, null, null);
         session.AwaitingResearchScope = false;
         if (HasFloor) ClearFloor();
         briefAnalysis = null;
@@ -201,7 +224,9 @@ public sealed partial class OutpatientPanel : Panel
             upload: new { path, report_progress = true }, uploadName: name);
     }
 
-    private async Task EditProgram()
+    private Task EditProgram() => ReviewProgram(edit: true);
+
+    private async Task ReviewProgram(bool edit)
     {
         if (session.Running != null) return;
         var document = RhinoDoc.ActiveDoc?.RuntimeSerialNumber;
@@ -214,7 +239,7 @@ public sealed partial class OutpatientPanel : Panel
         finally { session.Running = null; if (!IsDisposed) UpdateButtons(); }
         if (IsDisposed || cancellation.IsCancellationRequested || document != RhinoDoc.ActiveDoc?.RuntimeSerialNumber) return;
         using var dialog = new ProgramEditor(session.Program, types);
-        var edited = dialog.ShowModal(composer);
+        var edited = edit ? dialog.ShowModal(composer) : dialog.ReadProgram();
         if (edited is null)
             return;
         InvalidateDesign();
@@ -223,8 +248,8 @@ public sealed partial class OutpatientPanel : Panel
         RetireDraft();
         ClearPlan();
         chat.Say("空间清单已确认。");
-        ShowSuggestions(JsonSerializer.SerializeToElement(session.Boundary != null
-            ? new[] { "进入平面拓扑" } : new[] { "选择建筑红线" }));
+        ShowSuggestions(JsonSerializer.SerializeToElement(session.PlacementFrame != null
+            ? new[] { "进入平面拓扑" } : new[] { "选择用地红线", "选择建筑退线" }));
         ShowStatus("清单已确认。");
         UpdateButtons();
     }
@@ -232,10 +257,11 @@ public sealed partial class OutpatientPanel : Panel
 
     private void WritePlan()
     {
-        if (plan is null || session.Boundary is null || session.Written)
+        if (plan is null || session.PlacementFrame is not { } frame || session.Written)
             return;
+        using var review = BeginReview("写入 Rhino");
         var document = RhinoDoc.ActiveDoc;
-        session.Boundary.VerifyDocument(document);
+        frame.VerifyDocument(document);
         int count = plan.Write(document!);
         StopPlayback();
         session.Written = true;
@@ -281,12 +307,13 @@ public sealed partial class OutpatientPanel : Panel
 
     private void UpdateButtons()
     {
+        SyncDocument();
         UpdateCaption();
         UpdateDecisionCard();
         var idle = session.Running is null;
         if (floorCard != null) floorCard.Enabled = idle && session.FloorDocument == RhinoDoc.ActiveDoc?.RuntimeSerialNumber;
         attachBrief.Enabled = selectBoundary.Enabled = generatePlan.Enabled = idle;
-        var current = session.Boundary is not null && session.Boundary.Document == RhinoDoc.ActiveDoc?.RuntimeSerialNumber;
+        var current = session.PlacementFrame is { } frame && frame.Document == RhinoDoc.ActiveDoc?.RuntimeSerialNumber;
         add.Enabled = select.Enabled = configure.Enabled = useAdvice.Enabled = idle;
         editProgram.Enabled = idle && current;
         UpdateComposerAction();
@@ -296,9 +323,10 @@ public sealed partial class OutpatientPanel : Panel
             resultExport.Enabled = idle && session.Report.ValueKind == JsonValueKind.Object;
         if (draftEdit is not null)
             draftEdit.Enabled = idle && (current || session.Boundary is null);
-        if (draftGenerate is not null)
-            draftGenerate.Enabled = idle && current;
-        settings.Visible = editProgram.Visible = current;
+        if (draftConfirm is not null)
+            draftConfirm.Enabled = idle && (current || session.Boundary is null) && !session.Confirmed;
+        editProgram.Visible = current;
+        settings.Visible = current && session.Boundary != null;
         options.Enabled = idle && current;
         if (schemeActions is not null) schemeActions.Enabled = idle && current && !session.Written;
         editProgram.Text = session.Program is null ? "手工录入清单" : "编辑清单";

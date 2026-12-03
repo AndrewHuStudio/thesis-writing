@@ -147,7 +147,7 @@ def run(doc):
         assert restored_choices.Visible
         click(restored_choices.Items[0].Control)
         assert field(field(restored, "conversationArea"), "enteredConversation")
-        assert field(restored, "draftEdit").Enabled and field(restored, "draftGenerate") is None
+        assert field(restored, "draftEdit").Enabled and field(restored, "draftConfirm") is None
         assert field(restored, "composer").Text == editor.Text
         field(restored, "composer").Text = u"导出报告"
         click(field(restored, "composerAction"))

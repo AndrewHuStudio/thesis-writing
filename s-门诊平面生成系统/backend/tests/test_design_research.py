@@ -1,16 +1,25 @@
 import copy
+from io import BytesIO
+import json
 from pathlib import Path
 import unittest
 from unittest.mock import patch
-from urllib.parse import parse_qs, urlsplit
 
 from agents.requirements.actions import execute_action
 from agents.requirements.design_research import design_research
 from agents.requirements.floor_requirements import new_draft, process
 from domain.inputs import DesignError
+from integrations.web_search import authorization, search_urls
 from orchestration.coordinator import InvalidDecision, available, coordinate
-from tools.floor_cases import read_case, recommend_cases
+from tools.floor_cases import DOMAINS, read_case, recommend_cases
 from tools.floor_standards import retrieve_standards
+
+
+SEARCH_CONFIG = ("test-id", "test-key")
+
+
+def search_response(**result):
+    return BytesIO(json.dumps({"Response": result}).encode())
 
 
 class DesignResearchTests(unittest.TestCase):
@@ -52,7 +61,9 @@ class DesignResearchTests(unittest.TestCase):
         events = []
         url = "https://www.archdaily.com/zh/123456/verified-project"
         item = dict(name="门诊项目", url=url, highlight="门诊入口连接分诊与公共候诊区。", source="project_page")
-        with patch("tools.floor_cases.search_project_urls", return_value=[url]), patch(
+        with patch("tools.floor_cases.search_config", return_value=SEARCH_CONFIG), patch(
+            "tools.floor_cases.search_urls", return_value=[url]
+        ), patch(
             "tools.floor_cases.read_case", return_value=item
         ), patch(
             "agents.requirements.design_research.retrieve_standards", return_value={"clauses": [], "gaps": ["原页待核对"]}
@@ -66,8 +77,9 @@ class DesignResearchTests(unittest.TestCase):
         previews = [e["case_preview"] for e in events[:events.index(complete[0])] if "case_preview" in e]
         self.assertEqual(previews, complete[0]["cases"]["options"])
         self.assertEqual(len(complete[0]["cases"]["options"]), 1)
-        self.assertEqual(report["cases"], result["draft"]["cases"])
-        self.assertFalse(result["draft"]["approvals"])
+        self.assertEqual(report["cases"], result["research"]["cases"])
+        self.assertNotIn("draft", result)
+        self.assertEqual(state["floor"], self.floor)
 
     def test_explicit_land_conflict_preserves_document_until_choice(self):
         root = self.floor["site"]
@@ -84,46 +96,106 @@ class DesignResearchTests(unittest.TestCase):
         self.assertEqual(corrected["footprint"], root["footprint"])
 
     def test_case_limit_is_a_ceiling_with_provenance_and_gaps(self):
-        with patch("tools.floor_cases.fetch", side_effect=OSError):
+        with patch("tools.floor_cases.fetch", side_effect=OSError), patch("tools.floor_cases.search_config") as config:
             results = recommend_cases({}, ["https://www.archdaily.cn/project-1"])
+        config.assert_not_called()
         self.assertEqual(results["options"], [])
         self.assertTrue(results["gaps"])
 
     def test_empty_web_search_does_not_read_fixed_projects_or_return_examples(self):
-        with patch("tools.floor_cases.fetch", return_value=b"<rss><channel/></rss>") as search, patch(
+        with patch("tools.floor_cases.search_config", return_value=SEARCH_CONFIG), patch(
+            "integrations.web_search.build_opener"
+        ) as opener, patch(
             "tools.floor_cases.read_case"
         ) as read:
+            opener.return_value.open.side_effect = lambda *args, **kwargs: search_response(Pages=[])
             result = recommend_cases({})
-        search.assert_called_once()
+        self.assertEqual(opener.return_value.open.call_count, len(DOMAINS))
         read.assert_not_called()
         self.assertEqual(result["options"], [])
         self.assertIn("未找到", result["gaps"][0])
 
     def test_web_search_failure_reports_failure_without_project_reads(self):
-        with patch("tools.floor_cases.fetch", side_effect=OSError) as search, patch(
+        with patch("tools.floor_cases.search_config", return_value=SEARCH_CONFIG), patch(
+            "integrations.web_search.build_opener"
+        ) as opener, patch(
             "tools.floor_cases.read_case"
         ) as read:
+            opener.return_value.open.side_effect = OSError("private transport details")
             result = recommend_cases({})
-        search.assert_called_once()
         read.assert_not_called()
         self.assertEqual(result["options"], [])
-        self.assertIn("网页搜索服务不可用", result["gaps"][0])
+        self.assertEqual(len(result["gaps"]), 1)
+        self.assertIn("网页服务不可用", result["gaps"][0])
+        self.assertNotIn("private", result["gaps"][0])
+
+    def test_missing_search_secret_reports_exact_setting_without_network(self):
+        with patch("integrations.web_search.local_settings", return_value=("test-id", "")), patch(
+            "integrations.web_search.build_opener"
+        ) as opener:
+            result = recommend_cases({})
+        opener.assert_not_called()
+        self.assertEqual(result["options"], [])
+        self.assertIn("TENCENTCLOUD_SECRET_KEY", result["gaps"][0])
+        self.assertNotIn("test-id", result["gaps"][0])
+
+    def test_search_signing_matches_tencent_v3_example(self):
+        body = br'{"Limit": 1, "Filters": [{"Values": ["\u672a\u547d\u540d"], "Name": "instance-name"}]}'
+        with patch.multiple("integrations.web_search", HOST="cvm.tencentcloudapi.com", SERVICE="cvm",
+                            ACTION="DescribeInstances"):
+            header = authorization(("AKID" + "*" * 32, "*" * 32), body, 1551113065)
+        self.assertIn("/2019-02-25/cvm/tc3_request", header)
+        self.assertTrue(header.endswith("10b1a37a7301a02ca19a647ad722d5e43b4b3cff309d421d85b46093f6ab6c4f"))
+
+    def test_api_auth_error_does_not_echo_provider_message(self):
+        with patch("integrations.web_search.build_opener") as opener:
+            opener.return_value.open.return_value = search_response(
+                Error={"Code": "AuthFailure.SignatureFailure", "Message": "private provider details"})
+            with self.assertRaises(DesignError) as exc:
+                search_urls(SEARCH_CONFIG, "医院 门诊", "gooood.cn")
+        self.assertIn("鉴权失败", str(exc.exception))
+        self.assertNotIn("private", str(exc.exception))
 
     def test_verified_web_case_is_kept_without_padding(self):
         url = "https://www.archdaily.com/zh/123456/verified-project"
         found = []
 
-        feed = f"<rss><channel><item><link>{url}</link></item></channel></rss>".encode()
+        pages = [json.dumps({"url": address}) for address in ("https://unapproved.example/page", url, url)]
         item = {"name": "网页案例", "url": url, "highlight": "候诊空间沿医疗街布置。", "source": "project_page"}
-        with patch("tools.floor_cases.fetch", return_value=feed) as search, patch(
+        with patch("tools.floor_cases.search_config", return_value=SEARCH_CONFIG), patch(
+            "integrations.web_search.build_opener"
+        ) as opener, patch(
             "tools.floor_cases.read_case", return_value=item
         ) as read:
+            opener.return_value.open.side_effect = lambda *args, **kwargs: search_response(Pages=pages)
             result = recommend_cases({}, on_case=found.append)
-        search.assert_called_once()
+        requests = [call.args[0] for call in opener.return_value.open.call_args_list]
+        self.assertCountEqual([json.loads(req.data)["Site"] for req in requests], DOMAINS)
+        for request in requests:
+            self.assertEqual((request.get_method(), request.full_url), ("POST", "https://wsa.tencentcloudapi.com/"))
+            self.assertEqual(request.get_header("X-tc-action"), "SearchPro")
+            self.assertEqual(request.get_header("X-tc-version"), "2025-05-08")
+            self.assertTrue(request.get_header("Authorization").startswith("TC3-HMAC-SHA256 Credential=test-id/"))
         read.assert_called_once_with(url)
         self.assertEqual(found, result["options"])
         self.assertEqual([row["url"] for row in found], [url])
         self.assertIn("在线项目页", result["gaps"][0])
+
+    def test_partial_search_failure_keeps_verified_cases(self):
+        url = "https://www.gooood.cn/verified-project.htm"
+
+        def search(config, query, site):
+            if site == "gooood.cn":
+                return [url]
+            raise DesignError("元宝搜索网页服务不可用。")
+
+        row = dict(name="网页案例", url=url, highlight="入口与候诊区相连。", source="project_page")
+        with patch("tools.floor_cases.search_config", return_value=SEARCH_CONFIG), patch(
+            "tools.floor_cases.search_urls", side_effect=search
+        ), patch("tools.floor_cases.read_case", return_value=row):
+            result = recommend_cases({})
+        self.assertEqual([case["url"] for case in result["options"]], [url])
+        self.assertIn("部分网页搜索请求失败。", result["gaps"])
 
     def test_chat_case_request_searches_the_current_focus_even_with_a_saved_draft(self):
         message = "帮我找几个门诊案例，重点看入口、分诊、候诊和诊室是怎么串起来的"
@@ -132,13 +204,13 @@ class DesignResearchTests(unittest.TestCase):
             with self.subTest(has_floor=floor is not None), patch(
                 "agents.requirements.actions.research_scope", return_value=({}, [])
             ), patch("agents.requirements.design_research.ask_json", return_value={"queries": terms}) as plan, patch(
-                "tools.floor_cases.fetch", return_value=b"<rss><channel/></rss>"
-            ) as fetch:
+                "tools.floor_cases.search_config", return_value=SEARCH_CONFIG
+            ), patch("tools.floor_cases.search_urls", return_value=[]) as search:
                 report, _ = execute_action("recommend_cases", object(), {"message": message, "floor": floor}, lambda _: None)
             self.assertEqual(plan.call_args.args[2]["request"], message)
-            actual = [parse_qs(urlsplit(call.args[0]).query)["q"][0] for call in fetch.call_args_list]
+            actual = [call.args[1] for call in search.call_args_list]
             self.assertCountEqual([term for term in terms if any(term in query for query in actual)], terms)
-            self.assertEqual(len(actual), len(terms))
+            self.assertCountEqual([call.args[2] for call in search.call_args_list], DOMAINS)
             self.assertEqual(report["options"], [])
 
     def test_project_title_is_not_replaced_by_embedded_icon_title(self):
@@ -163,7 +235,8 @@ class DesignResearchTests(unittest.TestCase):
             result, payload = design_research(None, {"floor": floor}, lambda _: None)
         lookup.assert_called_once()
         self.assertEqual(result["cases"], found)
-        self.assertEqual(payload["draft"]["cases"]["selected"], ["old"])
+        self.assertEqual(floor["cases"]["selected"], ["old"])
+        self.assertNotIn("draft", payload)
 
     def test_targeted_case_request_uses_scope_and_names_uncovered_type(self):
         project = dict(hospital_type="儿童医院", location="上海", construction="新建", floor="首层", scale="150床")

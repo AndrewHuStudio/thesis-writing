@@ -36,3 +36,5 @@
 协调端委派 `start_topology`、`revise_topology` 或 `confirm_topology` 时，可向 Rhino 返回 `topology_task`。该对象的 `sender="coordinator"`、`recipient="topology"`、`action` 标明任务，`request`、`original_request` 和 `focus` 分别保存本轮原话、待决卡的原请求及摘录的修改范围。Rhino 把对象原样传给 `topology`。已有客户端仍可单独使用 `feedback` 或 `message`。拓扑回执可区分待补资料、初始假设、硬约束冲突和待确认拓扑。
 
 已交接清单的变更建议通过 `requirements_feedback` 回到协调端和需求智能体。查阅回执会核对图谱、交接包和当前需求版本。有效回执给出具体变更，已更新清单对应的旧回执返回 `stale`。本地图谱与生成报告均保留 GCN 的采用依据，UI 只展示与当前空间相关的评分摘要。[协作实测与重放](../docs/GCN辅助与智能体协作验证.md)
+
+协作图按实际调用显示交接。协调端的 `handoff.id` 保留原动作标识，新增的 `invocation_id` 区分多次调用；同一次委派及其回执共享该值。生成工作流在已启动的 `gcn`、`generation`、`evaluation` 阶段事件中附加 `handoff` 和 `task_name`，发送方或接收方为实际运行这些节点的 `plan_workflow`。工具进度沿用原事件。旧记录缺少这些可选字段时，界面仅呈现其中已有的交接。

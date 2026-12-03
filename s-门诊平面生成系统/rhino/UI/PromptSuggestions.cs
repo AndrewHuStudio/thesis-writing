@@ -32,9 +32,11 @@ internal sealed class PromptSuggestions : Panel
 
     private static string? ResolveAction(string text, string? action)
     {
-        if (action is "pick_boundary" or "pick_site_redline" or "attach_brief") return action;
+        if (action is "pick_boundary" or "pick_site_redline" or "pick_setback" or "attach_brief") return action;
         // Archived suggestions used text only. Interpret short, explicit requests from those replies.
         var caption = string.Concat(text.Where(ch => !char.IsWhiteSpace(ch))).TrimEnd('。', '！', '.', '!');
+        if (caption is "选择建筑退线" or "更换建筑退线") return "pick_setback";
+        if (caption is "选择用地红线" or "更换用地红线" || PickPrompt.IsMatch(caption) && caption.EndsWith("红线")) return "pick_site_redline";
         if (PickPrompt.IsMatch(caption)) return "pick_boundary";
         return UploadPrompt.IsMatch(caption) ? "attach_brief" : null;
     }

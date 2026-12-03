@@ -26,6 +26,7 @@ public sealed partial class OutpatientPanel
             ShowStatus("找不到所选任务书，请重新选择文件。");
             return;
         }
+        PrepareInput();
         composer.Text = "";
         if (path is null) await SubmitAsync(text);
         else await SendBriefAsync(path, text);
@@ -35,18 +36,25 @@ public sealed partial class OutpatientPanel
     {
         if (session.Running is not null)
             return;
+        PrepareInput();
+        using var review = BeginReview(text);
         chat.Bottom();
         chat.Say(text, user: true);
         var command = new string(text.Where(character => !char.IsWhiteSpace(character)).ToArray())
-            .TrimEnd('。', '！', '？', '.', '!', '?').ToLowerInvariant();
-        if (command is "选择用地红线" or "更换用地红线")
+            .TrimEnd('。', '！', '.', '!').ToLowerInvariant();
+        if (command is "选择建筑退线" or "更换建筑退线" or "选择退线")
+        {
+            await SafelyAsync(PickSetback);
+            return;
+        }
+        if (command is "选择用地红线" or "更换用地红线" or "我想选择建筑红线" or "选择建筑红线" or "更换建筑红线")
         {
             await SafelyAsync(PickSiteRedline);
             return;
         }
         if (command == "用示例建筑轮廓拟单区清单")
         {
-            if (HasFloor || session.Boundary != null || SelectedSiteRedline(Rhino.RhinoDoc.ActiveDoc) != null)
+            if (HasFloor || session.PlacementFrame != null || SelectedSiteRedline(Rhino.RhinoDoc.ActiveDoc) != null)
             {
                 chat.Explain("当前已有项目场地或建筑轮廓。请按当前项目拟定清单。");
                 return;
@@ -58,7 +66,7 @@ public sealed partial class OutpatientPanel
             await CoordinateAsync("用示例建筑轮廓拟单区清单");
             return;
         }
-        if (command is "我想选择建筑红线" or "选择建筑红线" or "更换建筑红线" or "选择建筑外轮廓" or "更换建筑外轮廓")
+        if (command is "选择已有固定轮廓" or "选择建筑外轮廓" or "更换建筑外轮廓")
         {
             Safely(RequestBoundary);
             return;
@@ -68,26 +76,24 @@ public sealed partial class OutpatientPanel
             Safely(ChooseBriefFile);
             return;
         }
+        if (HasFloor && command is ("查看需求草稿快照" or "查看空间配置" or "查看任务书解读" or "查看数据依据" or "查看空间清单与流线"))
+        {
+            if (command == "查看数据依据") ShowFloorEvidence(session.FloorDraft);
+            else if (command == "查看空间清单与流线") InspectFloor();
+            else ShowFloorSnapshot(session.FloorDraft);
+            return;
+        }
         if (command is "查看空间图谱" or "查看拓扑图")
         {
             if (HasTopology) OpenTopology();
             else chat.Explain("发送「进入平面拓扑」即可开始。");
             return;
         }
-        if (!HasFloor && command is ("进入平面拓扑" or "开始平面拓扑" or "按这版进入拓扑"))
+        if (command is "进入平面拓扑" or "开始平面拓扑" or "按这版进入拓扑" or "探索平面拓扑")
         {
-            await SafelyAsync(() => StartZoneTopology());
-            return;
-        }
-        if (command == "探索平面拓扑")
-        {
+            if (HasTopology) { OpenTopology(); return; }
             if (HasFloor) await SafelyAsync(() => StartDraftTopology());
             else await SafelyAsync(() => StartZoneTopology());
-            return;
-        }
-        if (HasTopology && (command.StartsWith("修改拓扑：") || command.StartsWith("修改拓扑:")))
-        {
-            await SafelyAsync(() => ReviseTopology(text));
             return;
         }
         if (command == "确认拓扑并生成平面")
@@ -98,7 +104,9 @@ public sealed partial class OutpatientPanel
         }
         if (command is "确认清单" or "编辑清单" or "手工录入" && session.Program != null)
         {
-            await SafelyAsync(EditProgram);
+            if (command == "确认清单" && draftConfirm is { Enabled: true } && DraftHasDimensions())
+                await SafelyAsync(() => ReviewProgram(edit: false));
+            else await SafelyAsync(EditProgram);
             return;
         }
         await CoordinateAsync(text);
@@ -116,6 +124,7 @@ public sealed partial class OutpatientPanel
 
     private async Task SendBriefAsync(string path, string text)
     {
+        using var review = BeginReview($"{Path.GetFileName(path)}\n{text}");
         briefUpload.Clear();
         chat.Bottom();
         chat.SayAttachment(Path.GetFileName(path), text);
@@ -129,7 +138,7 @@ public sealed partial class OutpatientPanel
     {
         session.Research = default;
         session.CaseReport = default;
-        session.BriefFindings = default;
+        session.BriefFindings = session.BriefSource = default;
         if (HasFloor) ClearFloor();
         else if (briefAnalysis != null)
         {
