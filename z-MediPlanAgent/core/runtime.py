@@ -16,6 +16,7 @@ from langsmith import trace, tracing_context
 
 from .artifacts import Artifact, handoff_artifacts, read_state, read_tool, validate_value
 from .completion import CONVERSATION, READ_STATE, CompletionCheck, CompletionContext, ExecutionEvidence
+from .context import COMPACT_AT, CONTEXT_LIMIT, PROTOCOL_REMINDER, RECORD_CONTEXT, prepare_context, save_context, task_boundary
 from .model import ModelError, decode, encode
 from .store import StaleState
 from .tools import RESULT_LIMIT, REVISION, SHORT_TEXT, Tool, ToolError, object_schema
@@ -50,6 +51,8 @@ class Delegation(Goal, total=False):
 
 class State(Delegation, total=False):
     messages: Annotated[list[dict], operator.add]
+    task_start: int
+    working_context: dict
     turn_id: str
     agent: str
     status: str
@@ -111,7 +114,7 @@ class Runtime:
         self.max_steps, self.retry_delay = max_steps, retry_delay
         if len(self.agents) != len(agents) or len(self.tools) != len(tools):
             raise ValueError("Agent and tool names must be unique")
-        if self.tools.keys() & {"finish", "read_state", "read_artifact", "write_state", "delegate"}:
+        if self.tools.keys() & {"finish", "read_state", "read_artifact", "write_state", "delegate", RECORD_CONTEXT.name}:
             raise ValueError("Application tool names cannot replace core operations")
         if max_steps < 1 or retry_delay < 0:
             raise ValueError("Runtime limits are invalid")
@@ -188,6 +191,9 @@ class Runtime:
 
     def registry(self, agent, allow_delegation):
         tools = {name: self.tools[name] for name in agent.tools}
+        if allow_delegation:
+            # A specialist receives a model-generated assignment rather than original user messages.
+            tools[RECORD_CONTEXT.name] = RECORD_CONTEXT
         tools["finish"] = Tool("finish", "Return the final message with the actual task outcome.",
                                object_schema(status={"enum": list(TERMINAL)}, message=SHORT_TEXT), dict)
         if agent.read_keys:
@@ -228,8 +234,11 @@ class Runtime:
             task_id = state.get("task_id") or config.get("configurable", {}).get("thread_id") or uuid4().hex
             task_type = agent.delegated_task_type if child else state.get("task_type")
             scope = self.completion_scope(task_type, state.get("task_scope"))
+            working = state.get("working_context", {})
             return {"task_id": task_id, "parent_task_id": state.get("parent_task_id"), "agent": agent.name,
                     "turn_id": uuid4().hex, "status": "running", "result": "", "steps": 0,
+                    "task_start": len(state.get("messages", ())),
+                    "working_context": {key: working[key] for key in ("confirmed_requirements", "decisions") if key in working},
                     "task_type": None, "task_scope": None, "completion_type": task_type, "completion_scope": scope,
                     "completion_result": None, "evidence": [],
                     "messages": [{"role": "user", "content": check_input(state["goal"])}]}
@@ -300,15 +309,27 @@ class Runtime:
     def choose(self, state, agent, tools):
         if state["steps"] >= self.max_steps:
             return {"status": "limit_reached", "result": "This turn used its model step allowance"}
-        if len(encode(state["messages"]).encode()) > 192_000:
-            return {"status": "blocked", "result": "Task history exceeds the model context allowance; start a new task with saved artifacts"}
         task_type = state.get("completion_type")
         standard = self.completion_standards.get(task_type)
         contract = {"task_type": task_type, "scope": state.get("completion_scope", {}),
                     "criteria": standard.description if standard else "Caller has not selected a task type"}
-        messages = [{"role": "system", "content": self.load_prompt(agent.prompt)
-                     + "\n\nCurrent task completion standard: " + encode(contract)}, *state["messages"]]
+        system = {"role": "system", "content": self.load_prompt(agent.prompt)
+                  + "\n\nCurrent task completion standard: " + encode(contract)}
         definitions = [tool.definition() for tool in tools.values()]
+        history = state["messages"]
+        start = state["task_start"] if "task_start" in state else task_boundary(history, state["goal"])
+        prepared = prepare_context(system, history, definitions, task_start=start, read_keys=agent.read_keys,
+                                   publishing_tools={tool.name for tool in tools.values() if tool.publishes},
+                                   scope=contract["scope"], working=state.get("working_context"))
+        context_metrics = {"context_original_bytes": prepared.original_bytes, "context_bytes": prepared.request_bytes,
+                           "context_previewed_receipts": prepared.previewed_receipts,
+                           "context_compacted_messages": prepared.compacted_messages}
+        if prepared.original_bytes > COMPACT_AT:
+            emit(state, "context_prepared", **context_metrics)
+        if prepared.request_bytes > CONTEXT_LIMIT:
+            return {"status": "blocked", "result": "Required task context exceeds the model request allowance. "
+                    "Continue with narrower inputs and saved artifact references."}
+        messages = prepared.messages
         for attempt in (1, 2):
             streamed = False
 
@@ -320,7 +341,7 @@ class Runtime:
             try:
                 model_name = getattr(self.model, "name", type(self.model).__name__)
                 metadata = identity(state) | {"ls_provider": "apiyi", "ls_model_name": model_name,
-                                              "ls_model_type": "chat", "attempt": attempt}
+                                              "ls_model_type": "chat", "attempt": attempt} | context_metrics
                 # LangSmith gives tracing-context fields priority over span-local fields.
                 with tracing_context(metadata=metadata), trace(
                     name=model_name, run_type="llm", inputs={"messages": messages, "tools": definitions}
@@ -340,7 +361,7 @@ class Runtime:
             emit(state, "model_finished", model=model_name, usage=usage, attempt=attempt)
             updates = [message]
             if not message.get("tool_calls"):
-                updates.append({"role": "user", "content": "Runtime protocol: call an available tool or use finish alone."})
+                updates.append({"role": "user", "content": PROTOCOL_REMINDER})
             return {"messages": updates, "steps": state["steps"] + 1}
 
     @staticmethod
@@ -357,9 +378,10 @@ class Runtime:
         name = call["function"]["name"]
         tool = tools.get(name)
         args = None
+        working = None
 
         def run():
-            nonlocal args
+            nonlocal args, working
             if tool is None:
                 raise ToolError("permission_denied", "This tool is not granted to this agent")
             if name == "write_state":
@@ -369,6 +391,11 @@ class Runtime:
                 return self.store.commit(self.operation_id(state, call),
                                          validate=self.artifact_validator(args["key"]), **args)
             args = parse(tool.parameters, call)
+            if name == RECORD_CONTEXT.name:
+                history = state["messages"]
+                start = state["task_start"] if "task_start" in state else task_boundary(history, state["goal"])
+                working = save_context(state.get("working_context", {}), args, history, start)
+                return {"updated": list(args)}
             if tool.publishes is not None:
                 return self.store.publish(self.operation_id(state, call), key=tool.publishes,
                                           expected_revision=args["expected_revision"], request=[name, args],
@@ -383,6 +410,9 @@ class Runtime:
         if name == "finish" and receipt["ok"]:
             updates.update(status=receipt["data"]["status"], result=receipt["data"]["message"],
                            completion_result=receipt["data"].get("completion"))
+        elif name == RECORD_CONTEXT.name:
+            if receipt["ok"]:
+                updates["working_context"] = working
         elif name != "finish" and args is not None:
             item = ExecutionEvidence(tool=name, agent=state["agent"], call_id=call["id"],
                                      arguments=args, receipt=receipt)

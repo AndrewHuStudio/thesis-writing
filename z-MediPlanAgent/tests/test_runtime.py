@@ -87,10 +87,13 @@ class GraphTests(unittest.TestCase):
         return [decode(m["content"]) for m in snapshot.values["messages"] if m["role"] == "tool"]
 
     def test_assembly_loads_role_prompts_and_exposes_only_ready_specialists(self):
+        prompts = Path(__file__).resolve().parents[1] / "prompts"
+        protocol = (prompts / "runtime.md").read_text(encoding="utf-8-sig").strip()
         for role in (LEAD, ANALYST, TOPOLOGY, LAYOUT, REVIEWER):
             with self.subTest(role=role.name):
                 prompt = load_prompt(role.prompt)
-                self.assertTrue(prompt.startswith("# 运行协议"))
+                instructions = (prompts / f"{role.prompt}.md").read_text(encoding="utf-8-sig").strip()
+                self.assertEqual(prompt, f"{protocol}\n\n{instructions}")
                 self.assertIn(f"\n# {role.name.title()} ", prompt)
         with patch("mediplan.Runtime", wraps=Runtime) as assemble:
             graph = mediplan(None, self.store)
