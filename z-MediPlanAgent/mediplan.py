@@ -12,16 +12,18 @@ from langgraph.types import Command
 from langsmith import APIError
 from langsmith.utils import LangSmithError
 
+from agents.area_completion import AREA_DELIVERY, AREA_REVIEW
 from agents.lead import LEAD
 from agents.reviewer import REVIEWER
 from core.model import ApiyiModel, decode, encode
 from core.observability import observe, settings, trace_url
 from core.runtime import Runtime
 from core.store import Store
-from tools.area import area_tool
+from tools.area import AREA_MEMO, area_tool
 
 
 PROMPTS = Path(__file__).resolve().parent / "prompts"
+AREA_COMPLETION = {"area_review": AREA_REVIEW, "area_delivery": AREA_DELIVERY}
 
 
 def load_prompt(name):
@@ -30,7 +32,9 @@ def load_prompt(name):
 
 
 def mediplan(model, store, *, checkpointer=None, **limits):
-    runtime = Runtime(model, store, (LEAD, REVIEWER), (area_tool(store),), load_prompt=load_prompt, **limits)
+    runtime = Runtime(model, store, (LEAD, REVIEWER), (area_tool(store),),
+                      load_prompt=load_prompt, artifacts={"area_memo": AREA_MEMO},
+                      completion_standards=AREA_COMPLETION, **limits)
     return runtime.graph(LEAD.name, checkpointer=checkpointer)
 
 
@@ -39,19 +43,25 @@ def graph_config(task_id):
             "metadata": {"thread_id": task_id, "task_id": task_id, "application": "mediplan-v2"}}
 
 
-def continue_graph(snapshot, message):
+def continue_graph(snapshot, message, task_options=None):
     status = snapshot.values.get("status")
+    task_options = task_options or {}
     if not snapshot.values:
         raise ValueError("No saved task matched this ID in the selected project database")
     if snapshot.interrupts:
         if status == "needs_input" and message is None:
             return False, None
-        return True, Command(resume=message or "")
+        if task_options and snapshot.values.get("completion_type"):
+            raise ValueError("Use the existing standard when resuming an interrupted classified task")
+        answer = {"message": message or "", **task_options} if task_options else message or ""
+        return True, Command(resume=answer)
     if snapshot.next:
-        if message:
+        if message or task_options:
             raise ValueError("Resume the unfinished graph step before adding a follow-up message")
         return True, None
-    return (True, {"goal": message}) if message else (False, None)
+    if task_options and not message:
+        raise ValueError("Pass --message with the completion standard for the follow-up task")
+    return (True, {"goal": message, **task_options}) if message else (False, None)
 
 
 def main(argv=None):
@@ -64,10 +74,14 @@ def main(argv=None):
                         help="Include input/output content; use only with synthetic test data")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("seed").add_argument("context", type=Path)
-    commands.add_parser("start").add_argument("goal")
+    start = commands.add_parser("start")
+    start.add_argument("goal")
     resume = commands.add_parser("resume")
     resume.add_argument("task_id", type=UUID)
     resume.add_argument("--message")
+    for task in (start, resume):
+        task.add_argument("--task-type", choices=["conversation", "read_state", *AREA_COMPLETION])
+        task.add_argument("--task-scope", help="JSON object with the requested keys or schedules")
     commands.add_parser("inspect").add_argument("task_id", type=UUID)
     args = parser.parse_args(argv)
     try:
@@ -89,8 +103,13 @@ def main(argv=None):
                     raise ValueError("Task not found in this project")
                 print(encode(dict(snapshot.values) | {"pending_nodes": list(snapshot.next)}))
                 return 0
-            ready, graph_input = ((True, {"goal": args.goal}) if args.command == "start"
-                                  else continue_graph(snapshot, args.message))
+            task_options = {}
+            if args.task_type is not None:
+                task_options["task_type"] = args.task_type
+            if args.task_scope is not None:
+                task_options["task_scope"] = decode(args.task_scope)
+            ready, graph_input = ((True, {"goal": args.goal, **task_options}) if args.command == "start"
+                                  else continue_graph(snapshot, args.message, task_options))
             run_info = None
             if ready:
                 print(encode({"kind": "task_started", "task_id": task_id}), file=sys.stderr, flush=True)
@@ -103,6 +122,8 @@ def main(argv=None):
                 snapshot = graph.get_state(config)
             result = {"task_id": task_id, "model": model.name, "status": snapshot.values.get("status"),
                       "result": snapshot.values.get("result")}
+            if snapshot.values.get("completion_result") is not None:
+                result["completion"] = snapshot.values["completion_result"]
             if run_info:
                 result["trace_url"] = asyncio.run(trace_url(*run_info))
             print(encode(result))

@@ -16,20 +16,28 @@
 
 ```mermaid
 flowchart LR
-    user[用户目标] --> lead[Lead 模型节点]
+    user[用户目标与任务类型] --> lead[Lead 模型节点]
     lead -->|读取状态或执行工具| run[权限和参数校验]
     run -->|实际回执| lead
     lead -->|模型选定委派| child[Reviewer 方案审查子图]
     child -->|专业回执| lead
     lead -->|必需资料缺失或可恢复失败| wait[LangGraph interrupt]
     wait -->|继续原线程| lead
-    lead -->|完成或受阻| done[交付状态]
+    lead -->|申请完成| gate[完成标准校验]
+    gate -->|证据缺失或过期| lead
+    gate -->|通过| done[交付状态]
+    lead -->|受阻| done
 ```
 
 - `core/runtime.py` 构建 `StateGraph`。父图按模型工具调用动态路由。审查由同一个构图入口生成独立子图。每轮工具结果都进入模型可见的历史，模型据此选择下一步。每个模型回复最多执行一个调用，写操作需通过工具和键权限校验。
 - `core/model.py` 将 APIYI 的 SSE 文字增量送到 LangGraph 自定义事件，重建函数调用并等待完整结束标记。连接错误只在尚未发出可见文本时自动重试一次。无完整结束的工具请求不会执行。
 - CLI 使用 LangGraph 的 SQLite Checkpointer 和同步持久化。普通完成后可在同一线程发起后续委托，资料不足则由 `interrupt` 保存等待点并用 `Command(resume=...)` 继续。每一阶段有模型步数与上下文上限。已中断任务必须完成原节点后再改目标。
 - `core/store.py` 保存可跨线程访问的项目产物。写入比较期望版本，幂等操作记录和状态在同一个 SQLite 事务提交。图节点恢复时重放同一写操作可取回已有修订。每个 CLI 项目使用一个 SQLite 文件，项目存储与 LangGraph 检查点各有职责。Studio 使用本地 Agent Server 提供的线程运行机制。
+- `mediplan.py` 按共享键注册专业模块提供的 `Artifact`。Core 在组装时检查每个可写键都有 JSON Schema，在工具定义中向模型公开结构。写入时先核对权限和目标修订，再在同一个 SQLite 事务内校验结构、执行专业校验并提交。专业校验接收事务内的只读查询函数。校验失败返回 `invalid_artifact`，模型可以据此修正，同一目标修订仍可使用。CLI 的 `seed` 是初始资料导入入口，可录入待审查的原始清单。
+- 面积模块要求 `area_memo` 提供 `source`、`source_revision` 和 `net_m2`，支持可选的 `evidence`。它复用 Reviewer 面积工具的核算逻辑，要求来源为当前完整清单且净面积与核算值一致。历史项目记录保持可读。复用旧格式或来源已更新的备忘前，Lead 应重新委派核算。
+- `core/completion.py` 定义 `CompletionStandard`。标准提供范围结构、面向模型的说明和确定性检查函数。函数接收可信任务范围、运行时记录的工具回执和当前状态查询函数，可返回具体缺项或结构化结论。新目标从调用方取得类型和范围，清空上一目标的回执。中断恢复沿用当前目标的证据，并重新比对当前版本。
+- `finish(completed)` 在终止前检查所选标准。检查失败返回 `completion_unverified`，图继续交由模型决策。普通对话可以直接完成。只读查询核对目标键的当前版本回执。缺少任务类型时，调用方需要补充类型和范围才能完成。Reviewer 子图的类型由角色注册，委派参数提供要审查的清单范围。
+- `agents/area_completion.py` 注册面积审查和交付标准。审查核对范围内各清单的当前版本，可以完成审查并报告清单有问题或输入不全。交付核对本轮实际保存的备忘、允许的来源和当前版本。审查和交付的结构化结论随成功回执返回。模型负责选择工具、核算路径和备选清单。
 - `prompts/` 为统一提示词目录。`agents/reviewer.py` 声明 Reviewer 的专业职责、提示词和权限，Lead 委派并汇总审查证据，`tools/area.py` 独立执行净面积核算。Reviewer 当前拥有 `check_area` 工具，规范审查、拓扑检查、几何校验和流线分析后续也在该角色下扩展。需求分析、空间拓扑和生成的提示稿留作后续接入参考。
 
 ## V1 资产迁移
@@ -47,9 +55,15 @@ V1 的 `planning_scope.py` 用关键词和正则收窄动作，`coordinator.py` 
 
 Tracing Project 为 `MediPlan-V2`。Tag 区分私有载荷和合成验收。`thread_id`、`task_id`、`parent_task_id`、`turn_id` 和 `agent` 用于关联会话、工具执行和审查子图。LLM span 接收服务端返回的实际 Token 用量，工具 span 记录耗时和错误代码。CLI 默认过滤上传的输入及输出正文，保留结构化用量。进程内的私有日志、项目库和模型发送内容仍需按资料范围管理。
 
-模型和工具 span 从当前图状态设置各自的追踪上下文。父子 span 共享 `thread_id`，子任务的 `task_id` 与 `agent` 取自实际执行状态，`parent_task_id` 指向上一级任务。
+模型和工具 span 从当前图状态设置各自的追踪上下文。父子 span 共享 `thread_id`，子任务的 `task_id` 与 `agent` 取自实际执行状态，`parent_task_id` 指向上一级任务。每次申请完成时，`finish` 下的 `validate_completion` span 记录任务类型、证据数量和校验结果。合成验收可以回读拒绝原因和结构化结论。
 
 ## 验收记录
+
+任务完成校验使用合成清单进行了真实模型复验。Lead 没有写入备忘时申请完成，收到 `completion_unverified`。Reviewer 核实备选清单第 1 版为 62.5 m²，Lead 保存第 1 版面积备忘后重新申请完成。LangSmith 回读了 56 个 span，核对了 Lead 初次拒绝、Reviewer 校验通过、Lead 交付通过三个完成校验节点。Studio 的 `/runs/wait` 也完成了只审查主清单的任务，返回 `issues_found` 和重复编号 `A-01`，项目库没有写入面积备忘。[任务完成校验 Trace](https://smith.langchain.com/o/7e770326-3722-46a1-a8d0-bbf1a98889f2/projects/p/aefda7fa-ddf6-4d82-a856-55f773bf9c15/trace/33e8a441-dacc-4baa-a003-579424bc15dd/run/33e8a441-dacc-4baa-a003-579424bc15dd?start_time=2026-12-05+14%3A07%3A23.204810%2B00%3A00)
+
+本地 Studio 的 `/ok` 和 `/runs/wait` 返回 HTTP 200。真实模型通过 Studio 保存了合成备选清单的 62.5 m²，并附带了可选的 `evidence`。省略该字段的有效写入由本地脚本化图测试覆盖。
+
+共享成果校验复验通过 14 项本地测试。真实模型委派 Reviewer 核实合成备选清单第 1 版为 62.5 m²，随后提交故意填错的 61 m²，收到 `invalid_artifact`。Lead 按回执修正后用同一个期望版本 0 提交成功。回读 SQLite 检查点确认两次回执，项目库只有一次持久化写入，保存的是 62.5 m² 的第 1 版备忘。[共享成果校验 Trace](https://smith.langchain.com/o/7e770326-3722-46a1-a8d0-bbf1a98889f2/projects/p/aefda7fa-ddf6-4d82-a856-55f773bf9c15/trace/cabad98d-9af5-45e4-83bd-ecb18eff254f/run/cabad98d-9af5-45e4-83bd-ecb18eff254f?start_time=2026-12-05+13%3A59%3A19.572290%2B00%3A00)
 
 角色归属追踪复验共通过 12 项本地测试。真实运行核实备选清单第 1 版净面积 62.50 m²。LangSmith 回读了 41 个 span，两个角色共 6 次模型调用、6,386 Token。`delegate` 标记为 `lead`，`check_area` 标记为 `reviewer`，会话与父子任务 ID 均已核对。Studio 重启后完成真实只读查询。[角色归属复验 Trace](https://smith.langchain.com/o/7e770326-3722-46a1-a8d0-bbf1a98889f2/projects/p/aefda7fa-ddf6-4d82-a856-55f773bf9c15/trace/c36b111c-bf0e-4fdc-8abe-4569d1d9c7af/run/c36b111c-bf0e-4fdc-8abe-4569d1d9c7af)
 
@@ -79,4 +93,4 @@ Tracing Project 为 `MediPlan-V2`。Tag 区分私有载荷和合成验收。`thr
 
 ## 第一阶段范围
 
-真实调用只覆盖净面积审查这项专业能力。完整需求分析、GCN、拓扑、几何生成、Rhino、前端及发布验收属于后续阶段。当前共享写入只授予 Lead 的面积备忘键，程序校验权限、参数和版本，备忘里的解释由模型整理。高风险写入、项目用户隔离和生产服务需要后续独立设计和验证。
+真实调用只覆盖净面积审查这项专业能力。完整需求分析、GCN、拓扑、几何生成、Rhino、前端及发布验收属于后续阶段。当前共享写入只授予 Lead 的面积备忘键。专业模块核验备忘的来源、版本与净面积，备忘里的补充说明由模型整理。高风险写入、项目用户隔离和生产服务需要后续独立设计和验证。

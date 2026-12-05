@@ -41,24 +41,30 @@ class Store:
 
     def read(self, keys):
         with self.connection() as db:
-            values = {}
-            for key in keys:
-                row = db.execute("SELECT revision, value FROM project_state WHERE key = ?", (key,)).fetchone()
-                values[key] = (row[0], decode(row[1])) if row else (0, None)
-            return values
+            return self.read_values(db, keys)
 
     @staticmethod
-    def write(db, key, expected, value):
+    def read_values(db, keys):
+        values = {}
+        for key in keys:
+            row = db.execute("SELECT revision, value FROM project_state WHERE key = ?", (key,)).fetchone()
+            values[key] = (row[0], decode(row[1])) if row else (0, None)
+        return values
+
+    @staticmethod
+    def write(db, key, expected, value, *, validate=None):
         row = db.execute("SELECT revision FROM project_state WHERE key = ?", (key,)).fetchone()
         actual = row[0] if row else 0
         if actual != expected:
             raise StaleState(key, actual)
+        if validate is not None:
+            validate(value, lambda keys: Store.read_values(db, keys))
         db.execute("""INSERT INTO project_state VALUES (?, ?, ?)
                    ON CONFLICT(key) DO UPDATE SET revision = excluded.revision, value = excluded.value""",
                    (key, actual + 1, encode(value)))
         return actual + 1
 
-    def commit(self, operation_id, *, key, expected_revision, value):
+    def commit(self, operation_id, *, key, expected_revision, value, validate=None):
         request = encode([key, expected_revision, value])
         with self.connection(write=True) as db:
             row = db.execute("SELECT request, revision FROM state_writes WHERE operation_id = ?",
@@ -67,6 +73,6 @@ class Store:
                 if request != row[0]:
                     raise ValueError("A durable operation ID cannot be reused with different arguments")
                 return {"key": key, "revision": row[1]}
-            revision = self.write(db, key, expected_revision, value)
+            revision = self.write(db, key, expected_revision, value, validate=validate)
             db.execute("INSERT INTO state_writes VALUES (?, ?, ?)", (operation_id, request, revision))
             return {"key": key, "revision": revision}

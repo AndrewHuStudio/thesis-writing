@@ -10,4 +10,5 @@ REVIEWER = Agent(
     prompt="reviewer",
     tools=("check_area",),
     read_keys=("project", *SCHEDULES),
+    delegated_task_type="area_review",
 )
