@@ -11,7 +11,7 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.config import get_stream_writer
 from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
-from langsmith import trace
+from langsmith import trace, tracing_context
 
 from .model import ModelError, decode, encode
 from .store import StaleState
@@ -238,8 +238,10 @@ class Runtime:
                 model_name = getattr(self.model, "name", type(self.model).__name__)
                 metadata = identity(state) | {"ls_provider": "apiyi", "ls_model_name": model_name,
                                               "ls_model_type": "chat", "attempt": attempt}
-                with trace(name=model_name, run_type="llm", inputs={"messages": messages, "tools": definitions},
-                           metadata=metadata) as span:
+                # LangSmith gives tracing-context fields priority over span-local fields.
+                with tracing_context(metadata=metadata), trace(
+                    name=model_name, run_type="llm", inputs={"messages": messages, "tools": definitions}
+                ) as span:
                     reply = self.model.complete(messages, definitions, publish)
                     message = {key: value for key, value in reply.items() if key != "usage"}
                     usage = self.token_usage(reply.get("usage"))
@@ -309,7 +311,8 @@ class Runtime:
         started = perf_counter()
         emit(state, "tool_started", tool=name, call_id=call["id"])
         inputs = {"arguments": call["function"]["arguments"]}
-        with trace(name=name, run_type="tool", inputs=inputs, metadata=identity(state) | {"call_id": call["id"]}) as span:
+        metadata = identity(state) | {"call_id": call["id"]}
+        with tracing_context(metadata=metadata), trace(name=name, run_type="tool", inputs=inputs) as span:
             try:
                 data = run()
                 if len(encode(data).encode()) > 48_000:

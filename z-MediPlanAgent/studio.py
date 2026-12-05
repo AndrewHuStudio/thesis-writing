@@ -6,10 +6,10 @@ import subprocess
 import sys
 from pathlib import Path
 
-from agents.lead import mediplan
 from core.model import ApiyiModel
 from core.observability import PROJECT, ROOT, settings
 from core.store import Store
+from mediplan import mediplan
 
 
 def launch():

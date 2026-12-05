@@ -4,17 +4,23 @@ import tempfile
 import unittest
 from contextlib import closing
 from pathlib import Path
+from unittest.mock import patch
 from uuid import uuid4
 
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.types import Command
-from langsmith import tracing_context
+from langsmith import Client, trace, tracing_context
+from langsmith.run_trees import RunTree
 
-from agents.lead import mediplan
+from agents.analyst import ANALYST
+from agents.layout import LAYOUT
+from agents.lead import LEAD
+from agents.reviewer import REVIEWER
+from agents.topology import TOPOLOGY
 from core.model import ModelError, decode, encode, streamed_message
 from core.observability import protected_output
 from core.store import StaleState, Store
-from mediplan import graph_config
+from mediplan import graph_config, load_prompt, mediplan
 
 
 def call(name, args, identifier="call_1"):
@@ -65,9 +71,20 @@ class GraphTests(unittest.TestCase):
     def receipts(snapshot):
         return [decode(m["content"]) for m in snapshot.values["messages"] if m["role"] == "tool"]
 
+    def test_assembly_loads_role_prompts_and_exposes_only_ready_specialists(self):
+        for role in (LEAD, ANALYST, TOPOLOGY, LAYOUT, REVIEWER):
+            with self.subTest(role=role.name):
+                prompt = load_prompt(role.prompt)
+                self.assertTrue(prompt.startswith("# 运行协议"))
+                self.assertIn(f"\n# {role.name.title()} ", prompt)
+        graph = mediplan(None, self.store)
+        nodes = graph.get_graph().nodes
+        self.assertEqual({name for name in nodes if name.startswith("specialist_")}, {"specialist_reviewer"})
+
     def test_langgraph_subgraph_visible_in_events_and_restricted(self):
         model = ScriptedModel(
-            reply(call("delegate", {"agent": "area_review", "assignment": "核对主清单"})),
+            reply(call("check_area", {"schedule": "area_schedule", "expected_revision": 1})),
+            reply(call("delegate", {"agent": "reviewer", "assignment": "核对主清单"})),
             reply(call("check_area", {"schedule": "area_schedule", "expected_revision": 1})),
             reply(call("write_state", {"key": "area_memo", "expected_revision": 0, "value": "unauthorized"})),
             finish(text="主清单第 1 版合计 25 m²"),
@@ -77,29 +94,67 @@ class GraphTests(unittest.TestCase):
         snapshot, events = self.run_graph(model, {"goal": "委派独立复核并保存"})
         self.assertEqual(snapshot.values["status"], "completed")
         self.assertEqual(self.store.read(["area_memo"])["area_memo"], (1, {"net_m2": 25}))
-        reviewer = [(namespace, e) for namespace, e in events if e["agent"] == "area_review"]
+        reviewer = [(namespace, e) for namespace, e in events if e["agent"] == "reviewer"]
         self.assertTrue(reviewer[0][0])
         self.assertEqual(reviewer[0][1]["parent_task_id"], self.config["configurable"]["thread_id"])
-        self.assertNotIn("delegate", model.requests[1][1])
-        self.assertNotIn("write_state", model.requests[1][1])
+        self.assertNotIn("check_area", model.requests[0][1])
+        self.assertIn("check_area", model.requests[2][1])
+        self.assertNotIn("delegate", model.requests[2][1])
+        self.assertNotIn("write_state", model.requests[2][1])
         receipts = [e["receipt"] for _, e in reviewer if e["kind"] == "tool_result"]
         self.assertEqual(receipts[0]["data"]["net_m2"], 25)
         self.assertEqual(receipts[1]["error"]["code"], "permission_denied")
-        self.assertEqual(self.receipts(snapshot)[0]["data"]["task_id"], reviewer[0][1]["task_id"])
+        lead_receipts = self.receipts(snapshot)
+        self.assertEqual(lead_receipts[0]["error"]["code"], "permission_denied")
+        self.assertEqual(lead_receipts[1]["data"]["agent"], "reviewer")
+        self.assertEqual(lead_receipts[1]["data"]["task_id"], reviewer[0][1]["task_id"])
+
+    def test_review_spans_report_child_identity_under_a_lead_trace(self):
+        thread = self.config["configurable"]["thread_id"]
+        model = ScriptedModel(
+            reply(call("delegate", {"agent": "reviewer", "assignment": "核对主清单"})),
+            reply(call("check_area", {"schedule": "area_schedule", "expected_revision": 1})),
+            finish(text="主清单合计 25 m²"),
+            finish(),
+        )
+        client = Client(api_url="http://127.0.0.1:9", auto_batch_tracing=False)
+        with patch.object(Client, "create_run"), patch.object(Client, "update_run"), \
+                patch.object(RunTree, "post"), patch.object(RunTree, "patch", autospec=True) as uploads, \
+                tracing_context(enabled=True, client=client), \
+                trace("test lead", metadata={"agent": "lead", "task_id": thread, "thread_id": thread}):
+            graph = mediplan(model, self.store)
+            graph.invoke({"goal": "委派核算"}, self.config)
+        runs = [upload.args[0] for upload in uploads.call_args_list]
+        delegated = next(run for run in runs if run.name == "delegate")
+        audit = next(run for run in runs if run.name == "check_area")
+        self.assertEqual(delegated.metadata["agent"], "lead")
+        self.assertEqual(delegated.metadata["task_id"], thread)
+        self.assertEqual(audit.metadata["agent"], "reviewer")
+        self.assertEqual(audit.metadata["parent_task_id"], thread)
+        self.assertEqual(audit.metadata["thread_id"], thread)
+        self.assertNotEqual(audit.metadata["task_id"], thread)
+        models = [run for run in runs if run.run_type == "llm"]
+        self.assertEqual([run.metadata["agent"] for run in models], ["lead", "reviewer", "reviewer", "lead"])
 
     def test_input_pause_resumes_using_new_saver_and_prior_evidence(self):
         model = ScriptedModel(
             reply(call("write_state", {"key": "area_schedule", "expected_revision": 1, "value": []})),
+            reply(call("delegate", {"agent": "reviewer", "assignment": "核对备选清单"})),
             reply(call("check_area", {"schedule": "area_alternative", "expected_revision": 1})),
+            finish("needs_input", "备选清单缺少 R1 的处数，净面积未核实。"),
             reply(call("write_state", {"key": "area_memo", "expected_revision": 5, "value": 123})),
             finish("needs_input", "请提供 R1 的处数。"),
         )
-        paused, _ = self.run_graph(model, {"goal": "核算备选清单"})
+        paused, events = self.run_graph(model, {"goal": "核算备选清单"})
         self.assertEqual(paused.interrupts[0].value["question"], "请提供 R1 的处数。")
         receipts = self.receipts(paused)
         self.assertEqual(receipts[0]["error"]["code"], "invalid_input")
-        self.assertEqual(receipts[1]["data"]["missing_ids"], ["R1"])
-        self.assertIsNone(receipts[1]["data"]["net_m2"])
+        audit = next(event["receipt"]["data"] for _, event in events
+                     if event["kind"] == "tool_result" and event["agent"] == "reviewer"
+                     and event["receipt"]["tool"] == "check_area")
+        self.assertEqual(audit["missing_ids"], ["R1"])
+        self.assertIsNone(audit["net_m2"])
+        self.assertEqual(receipts[1]["data"]["status"], "needs_input")
         self.assertEqual(receipts[2]["error"]["code"], "stale_revision")
         self.assertEqual(self.store.read(["area_memo"])["area_memo"], (0, None))
         model = ScriptedModel(finish())

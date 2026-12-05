@@ -1,4 +1,4 @@
-"""Headless V2 entry point. Checkpointed state is keyed by the LangGraph thread ID."""
+"""Assemble MediPlan V2 and provide its headless command-line entry point."""
 
 import argparse
 import asyncio
@@ -12,10 +12,26 @@ from langgraph.types import Command
 from langsmith import APIError
 from langsmith.utils import LangSmithError
 
-from agents.lead import mediplan
+from agents.lead import LEAD
+from agents.reviewer import REVIEWER
 from core.model import ApiyiModel, decode, encode
 from core.observability import observe, settings, trace_url
+from core.runtime import Runtime
 from core.store import Store
+from tools.area import area_tool
+
+
+PROMPTS = Path(__file__).resolve().parent / "prompts"
+
+
+def load_prompt(name):
+    return "\n\n".join((PROMPTS / f"{key}.md").read_text(encoding="utf-8-sig").strip()
+                       for key in ("runtime", name))
+
+
+def mediplan(model, store, *, checkpointer=None, **limits):
+    runtime = Runtime(model, store, (LEAD, REVIEWER), (area_tool(store),), load_prompt=load_prompt, **limits)
+    return runtime.graph(LEAD.name, checkpointer=checkpointer)
 
 
 def graph_config(task_id):

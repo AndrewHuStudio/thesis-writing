@@ -1,6 +1,8 @@
 # MediPlan V2 开发约定
 
-- 提示词集中在 `prompts/`，由 `agents/lead.py` 的统一加载入口读取。修改角色行为时先改所属 Markdown，运行协议放在 `runtime.md`。
+- 提示词集中在 `prompts/`，由 `mediplan.py` 统一加载。修改角色行为时先改所属 Markdown，运行协议放在 `runtime.md`。
+- `agents/` 声明角色、能力和权限，`tools/` 实现专业计算与操作。`mediplan.py` 注册已具备执行能力的角色及工具，CLI 和 Studio 共用该组装入口。
+- 按建筑设计专业职责注册智能体。面积核算、规范审查、拓扑检查、几何校验和流线分析归 Reviewer，按需增加工具授权。Lead 负责委派和汇总成果，共享运行机制保留在 Core。
 - Core 与 Agents 使用 LangGraph 的状态、路由、子图、流式事件、Checkpointer 和 `interrupt`。由模型选择下一项动作。注册新角色时明确交付物、允许调用的工具、可读写键和失败回执。业务约束由所属工具执行和核验。
 - 有副作用的工具应在重放时保持幂等。写共享产物时校验读取版本，并保留实际来源版本和回执。扩展持久化状态、执行权限或子图时，读 [架构与验收](docs/architecture.md)。
 - 使用独立的 `MediPlan-V2` Tracing Project。默认移除云端追踪的设计正文，只在合成数据验收中开放输入和输出。凭据通过本机环境变量或忽略提交的 `.env` 提供。

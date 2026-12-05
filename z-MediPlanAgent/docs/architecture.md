@@ -1,5 +1,17 @@
 # MediPlan V2 第一阶段架构与验收
 
+## 模块职责
+
+| 模块 | 核心职责 |
+| --- | --- |
+| `core/` | 通用智能体运行、状态管理、任务委派、工具执行和回执。 |
+| `agents/` | Lead、Analyst、Topology、Layout 和 Reviewer 的角色、能力与权限定义。 |
+| `prompts/` | 与角色同名的 Markdown 提示词。`runtime.md` 提供共用运行规则。 |
+| `tools/` | 专业计算和实际操作。目前 `area.py` 提供净面积核算。 |
+| `mediplan.py` | 加载提示词、注册已启用的角色和工具、组装运行图。CLI 与 Studio 共用该入口。 |
+
+当前启用 Lead 和 Reviewer。Analyst、Topology 和 Layout 已定义角色与提示词，待接入各自工具、权限和交接产物后启用。
+
 ## 执行与恢复
 
 ```mermaid
@@ -7,7 +19,7 @@ flowchart LR
     user[用户目标] --> lead[Lead 模型节点]
     lead -->|读取状态或执行工具| run[权限和参数校验]
     run -->|实际回执| lead
-    lead -->|模型选定委派| child[面积审查子图]
+    lead -->|模型选定委派| child[Reviewer 方案审查子图]
     child -->|专业回执| lead
     lead -->|必需资料缺失或可恢复失败| wait[LangGraph interrupt]
     wait -->|继续原线程| lead
@@ -18,7 +30,7 @@ flowchart LR
 - `core/model.py` 将 APIYI 的 SSE 文字增量送到 LangGraph 自定义事件，重建函数调用并等待完整结束标记。连接错误只在尚未发出可见文本时自动重试一次。无完整结束的工具请求不会执行。
 - CLI 使用 LangGraph 的 SQLite Checkpointer 和同步持久化。普通完成后可在同一线程发起后续委托，资料不足则由 `interrupt` 保存等待点并用 `Command(resume=...)` 继续。每一阶段有模型步数与上下文上限。已中断任务必须完成原节点后再改目标。
 - `core/store.py` 保存可跨线程访问的项目产物。写入比较期望版本，幂等操作记录和状态在同一个 SQLite 事务提交。图节点恢复时重放同一写操作可取回已有修订。每个 CLI 项目使用一个 SQLite 文件，项目存储与 LangGraph 检查点各有职责。Studio 使用本地 Agent Server 提供的线程运行机制。
-- `prompts/` 为统一提示词目录。当前运行 Lead 与方案审查的面积能力。需求分析、空间拓扑和生成的既有提示稿留作后续接入参考。`tools/area.py` 的净面积核算独立于模型和运行内核。
+- `prompts/` 为统一提示词目录。`agents/reviewer.py` 声明 Reviewer 的专业职责、提示词和权限，Lead 委派并汇总审查证据，`tools/area.py` 独立执行净面积核算。Reviewer 当前拥有 `check_area` 工具，规范审查、拓扑检查、几何校验和流线分析后续也在该角色下扩展。需求分析、空间拓扑和生成的提示稿留作后续接入参考。
 
 ## V1 资产迁移
 
@@ -35,7 +47,17 @@ V1 的 `planning_scope.py` 用关键词和正则收窄动作，`coordinator.py` 
 
 Tracing Project 为 `MediPlan-V2`。Tag 区分私有载荷和合成验收。`thread_id`、`task_id`、`parent_task_id`、`turn_id` 和 `agent` 用于关联会话、工具执行和审查子图。LLM span 接收服务端返回的实际 Token 用量，工具 span 记录耗时和错误代码。CLI 默认过滤上传的输入及输出正文，保留结构化用量。进程内的私有日志、项目库和模型发送内容仍需按资料范围管理。
 
+模型和工具 span 从当前图状态设置各自的追踪上下文。父子 span 共享 `thread_id`，子任务的 `task_id` 与 `agent` 取自实际执行状态，`parent_task_id` 指向上一级任务。
+
 ## 验收记录
+
+角色归属追踪复验共通过 12 项本地测试。真实运行核实备选清单第 1 版净面积 62.50 m²。LangSmith 回读了 41 个 span，两个角色共 6 次模型调用、6,386 Token。`delegate` 标记为 `lead`，`check_area` 标记为 `reviewer`，会话与父子任务 ID 均已核对。Studio 重启后完成真实只读查询。[角色归属复验 Trace](https://smith.langchain.com/o/7e770326-3722-46a1-a8d0-bbf1a98889f2/projects/p/aefda7fa-ddf6-4d82-a856-55f773bf9c15/trace/c36b111c-bf0e-4fdc-8abe-4569d1d9c7af/run/c36b111c-bf0e-4fdc-8abe-4569d1d9c7af)
+
+目录与组装入口调整后，11 项本地测试通过。CLI 通过 `mediplan.py` 委派 Reviewer，核实备选清单第 1 版总净面积 62.50 m²。本地 Studio 重新加载同一组装入口后完成只读查询。[组装入口复验 Trace](https://smith.langchain.com/o/7e770326-3722-46a1-a8d0-bbf1a98889f2/projects/p/aefda7fa-ddf6-4d82-a856-55f773bf9c15/trace/1696197f-ddd1-4ccf-97f8-548897fd47af/run/1696197f-ddd1-4ccf-97f8-548897fd47af)
+
+首次验收使用 `area_review` 作为临时运行标识，其提示词已是方案审查。现行角色标识为 `reviewer`，历史 Trace 和回执保留原标识。
+
+角色归位后，10 项本地测试通过。真实复验中，Lead 两次委派同一个 Reviewer 角色，Reviewer 分别检出主表的重复编号、核实备选第 1 版的 62.5 m²，Lead 保存成果。首次验收的已完成任务也能在新图下按原任务 ID 复用成果。本地 Studio 已载入 `specialist_reviewer` 节点并完成一次真实只读查询。该历史 Trace 的工具 span 继承了根追踪的 `agent=lead`，用 `reviewer` 子图的调用层级可定位两次 `check_area`。[Reviewer 真实委派 Trace](https://smith.langchain.com/o/7e770326-3722-46a1-a8d0-bbf1a98889f2/projects/p/aefda7fa-ddf6-4d82-a856-55f773bf9c15/trace/fa5f0367-0aea-411b-8746-ffb5cd413327/run/fa5f0367-0aea-411b-8746-ffb5cd413327?start_time=2026-12-05+13%3A33%3A07.618830%2B00%3A00)
 
 2026-12-05 在 Windows 上使用 Python 3.12.7、LangGraph 1.2.25、SQLite Checkpointer 3.1.3、LangSmith 0.16.8 和 Studio CLI 0.4.45 验证。真实模型为 APIYI 的 `gpt-6.1-sol`。合成清单的预期数值由本地计算核对，模型采样设置保持服务默认值。
 
