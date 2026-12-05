@@ -12,6 +12,7 @@ internal sealed class ThinkingIndicator : Eto.Forms.Panel
     private readonly WebView2 view = new()
     {
         Focusable = false, IsHitTestVisible = false, Visibility = Visibility.Hidden,
+        DefaultBackgroundColor = System.Drawing.Color.Transparent,
         CreationProperties = new CoreWebView2CreationProperties
         {
             UserDataFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),

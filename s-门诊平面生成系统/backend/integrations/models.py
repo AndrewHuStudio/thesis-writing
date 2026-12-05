@@ -48,7 +48,7 @@ def infer_access(rooms, vocabulary):
             for (left, right), score in zip(pairs, scores.tolist(), strict=True)]
 
 
-def infer(boundary, program, vocabulary, *, access_scores=None):
+def infer(boundary, program, vocabulary, *, access_scores=None, candidate_seed=None, candidate_count=None):
     import torch
     from shapely.geometry import Polygon
 
@@ -74,7 +74,12 @@ def infer(boundary, program, vocabulary, *, access_scores=None):
     if trained_access:
         access_scores = infer_access(rooms, vocabulary)
     with torch.inference_mode():
-        layout = predict(LAYOUT_WEIGHTS, graph_source, device="cpu")
+        options = {}
+        if candidate_seed is not None:
+            options["candidate_seed"] = candidate_seed
+        if candidate_count is not None:
+            options["candidate_count"] = candidate_count
+        layout = predict(LAYOUT_WEIGHTS, graph_source, device="cpu", **options)
     boxes = {room_id: [box[0] * span + xmin, box[1] * span + ymin, box[2] * span, box[3] * span]
              for room_id, box in zip(ids, layout["predicted_boxes"], strict=True)}
     return {"access_scores": access_scores, "brief_area_ranges_m2": areas,

@@ -7,8 +7,11 @@ from typing import TypedDict
 from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 from langsmith import tracing_context
+from integrations.crew_events import crew_tool
 from integrations.review_trace import graph_config
 
+from domain.functional_zones import circulation_zone
+from domain.floor_topology import candidate_routes
 from domain.floor_draft import accept_topology_input, fingerprint, release_hash
 from domain.access_candidates import rank_candidates
 from domain.topology_coordination import received_task
@@ -18,9 +21,9 @@ from domain.topology_input import apply_changes, constraints, mapped_rooms, norm
 from domain.topology_organization import build, circulation_groups
 from domain.topology_prediction import predict
 from domain.topology_review import WEIGHTS, review
-from domain.topology_semantics import case_patterns, initial_rooms, interpret, room_modes
+from domain.topology_semantics import case_patterns, initial_rooms, interpret, role, room_modes
 from domain.topology_updates import evidence_state
-from tools.topology_handoff import generation_handoff
+from tools.topology_handoff import generation_handoff, single_corridor
 from tools.topology_feedback import feedback_proposals
 from tools.topology_sources import access_evidence, adapt_request, add_floor_requirements
 
@@ -193,6 +196,9 @@ def reviewer(s):
                 floor_checks.append(dict(label=clause.get("id") or "待核对规范条款", status="pending",
                                          basis=clause.get("constraint") or clause.get("source"), owner="reviewer"))
         issues = s["issues"] + [r | {"owner": "topology"} for r in floor_checks if r["status"] == "failed"]
+        if s["request"].get("generation_target") == "single_zone" and not single_corridor(candidate):
+            issues = [*issues, dict(label="单区出图仅能承接单条公共走廊", status="failed",
+                                    basis="单区几何生成器的交接条件", owner="generation")]
         c = review(candidate, s["rooms"], s["site"], s["rules"], s["patterns"], s["predictions"],
                    s["data"].get("brief", {}), issues)
         c["checks"].extend(r for r in floor_checks if r["status"] != "failed")
@@ -205,14 +211,9 @@ def reviewer(s):
 
 def publish(s):
     prev = s.get("previous") or {}
-    choices = s.get("alternatives", [])
-    ranked = [c for c in choices if c["eligible"]]
-    requested = s["request"].get("select")
-    selected_id = requested or (prev.get("selected") if s["request"].get("feedback") or prev.get("user_selected") else None)
-    chosen = next((c for c in ranked if c["id"] == selected_id), None)
-    if requested and not chosen:
-        raise DesignError("所选候选不存在或未通过硬约束审查。")
-    chosen = chosen or next(iter(ranked), None)
+    choices = [dict(candidate, nodes=[dict(n, functional_zone=zone) if (zone := circulation_zone(n)) else n
+                                     for n in candidate["nodes"]]) for candidate in s.get("alternatives", [])]
+    chosen = next((candidate for candidate in choices if candidate["eligible"]), None)
     status = "awaiting_review" if chosen else "blocked" if choices else "awaiting_input"
     if s["disputes"] or s["questions"]:
         status = "awaiting_input"
@@ -226,7 +227,11 @@ def publish(s):
         reason = "整层组织待建筑师复核，现有几何生成器支持单区。"
     site = s["site"]
     zoning = []
-    if site:
+    if site.get("entries_pending"):
+        zoning.append("入口待确认")
+    if site.get("entry_policy") == "none":
+        zoning.append("已确认本阶段不设置入口，实际到达与疏散待后续核对。")
+    elif site:
         zoning.append("围绕已知入口组织到达区" if site.get("entries") or site.get("entrance_suggested") is False
                       else "需确认到达方向，再定位公共服务区")
         if "orientation" in site:
@@ -247,18 +252,25 @@ def publish(s):
                amendments=s["amendments"],
                predictions=s.get("predictions", []), alternatives=choices, weights=WEIGHTS, checks=checks,
                nodes=graph.get("nodes", []), edges=graph.get("edges", []), selected=graph.get("id"),
-               user_selected=bool(requested or (prev.get("user_selected") and selected_id == graph.get("id"))),
                network_basis=s.get("network_basis"), reuse=s.get("reuse", {}),
                candidates=s.get("scores", []), model=s.get("model", {}),
                model_status=s.get("model_status", "not_run"),
                use_gcn=s["request"].get("use_gcn", prev.get("use_gcn", True)),
                advice=dict(source="rules", note=s["strategy_note"]), handoff=handoff, handoff_reason=reason)
+    out["pending_spaces"] = [r for r in s["data"].get("brief", {}).get("rooms", [])
+                             if "count" in r and r["count"] is None and r.get("name")]
+    out["schedule_released"] = bool(s.get("packet"))
+    out["room_functions"] = {r["id"]: role(r) for r in s["rooms"]}
+    if not s.get("packet") and chosen and (tasks := s["data"].get("brief", {}).get("route_tasks")):
+        out["routes"] = candidate_routes(tasks, chosen)
     if s["request"].get("topology_task"):
         out["topology_task"] = s["request"]["topology_task"]
     if draft := s["request"].get("floor_draft"):
         out["floor_draft_revision"] = release_hash(draft)
+        out["departments"] = [{k: d[k] for k in ("id", "name")} for d in draft.get("departments", [])]
     elif prev.get("floor_draft_revision") and not s.get("packet") and not s["request"].get("input"):
         out["floor_draft_revision"] = prev["floor_draft_revision"]
+        out["departments"] = prev.get("departments", [])
     if s.get("packet"):
         out["floor_packet"] = s["packet"]
         out["departments"] = [{k: d[k] for k in ("id", "name")} for d in s["packet"]["departments"]]
@@ -282,10 +294,15 @@ def design_graph():
 
 
 def design_turn(request, emit, api=None):
-    emit("topology", "running", tools=["normalize_topology_input"])
-    with tracing_context(enabled=False):
-        state = design_graph().invoke(dict(request=request, previous=request.get("previous")), graph_config(), context=TurnContext(api))
-    result = state["result"]
+    emit("topology", "running", tools=["normalize_topology_input"],
+         analysis_note="我先核对当前空间清单、入口和流线条件。硬约束用于筛除冲突方案，设计偏好用于比较可选关系。")
+    with crew_tool(emit, "topology", "生成并评估拓扑候选") as tool:
+        with tracing_context(enabled=False):
+            state = design_graph().invoke(dict(request=request, previous=request.get("previous")), graph_config(), context=TurnContext(api))
+        result = state["result"]
+        tool["summary"] = f"返回 {len(result['alternatives'])} 个拓扑候选"
     emit("topology", result["status"], scenario=result["scenario"], selected=result["selected"],
-         candidate_count=len(result["alternatives"]))
+         candidate_count=len(result["alternatives"]),
+         analysis_note=(f"已整理 {len(result['alternatives'])} 个拓扑候选。"
+                        "入口和流线的空间连通关系可以先核对，实际面积与几何落位还需在平面阶段验证。"))
     return result

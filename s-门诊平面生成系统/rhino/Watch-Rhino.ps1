@@ -88,6 +88,9 @@ function CopyPanelBuild([string]$from) {
     foreach ($name in 'OutpatientRhino.rhp','ChatProgress') {
         Copy-Item -LiteralPath (Join-Path $from $name) -Destination $destination -Recurse
     }
+    if (Test-Path -LiteralPath (Join-Path $from 'BackendRuntime')) {
+        Copy-Item -LiteralPath (Join-Path $from 'BackendRuntime') -Destination $destination -Recurse
+    }
     $symbols = Join-Path $from 'OutpatientRhino.pdb'
     if (Test-Path -LiteralPath $symbols) { Copy-Item -LiteralPath $symbols -Destination $destination }
     [IO.File]::WriteAllText((Join-Path $destination '.outpatient-build'), $revision, $encoding)
@@ -107,7 +110,7 @@ function RemoveIdleBuilds {
         if (Test-Path -LiteralPath $web -PathType Container) {
             if ((Get-Item -LiteralPath $web).Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
             foreach ($asset in 'index.html','progress.js','thinking.html','thinking.js','reply.html','reply.js','reply.css',
-                               'decision.html','decision.js','decision.css','crew.html','crew.js','crew.css','agent-marks.svg',
+                               'topology.html','topology.js','topology.css','decision.html','decision.js','decision.css','crew.html','crew.js','crew.css','agent-marks.svg',
                                'avatar-task.png','avatar-gcn.png','avatar-generation.png','avatar-evaluation.png') {
                 [IO.File]::Delete((Join-Path $web $asset))
             }
@@ -134,7 +137,14 @@ try {
             if (Test-Path -LiteralPath $statusPath) {
                 $status = Get-Content -LiteralPath $statusPath -Encoding UTF8 -Raw | ConvertFrom-Json
                 if ($status.build -eq $buildId) {
-                    if ($status.state -eq 'loaded') { Write-Output $status; return }
+                    if ($status.state -eq 'loaded') {
+                        $expected = Join-Path (Join-Path $liveDir $buildId) 'OutpatientRhino.rhp'
+                        if ($status.rhino_pid -ne $targetPid -or $status.view_assembly -ne $expected -or
+                            (Get-FileHash -LiteralPath $expected).Hash -ne (Get-FileHash -LiteralPath $installed.FullName).Hash) {
+                            throw 'Rhino acknowledged a different panel assembly.'
+                        }
+                        Write-Output $status; return
+                    }
                     if ($status.state -eq 'load_failed') { throw $status.error }
                 }
             }

@@ -20,8 +20,7 @@ internal sealed class WelcomeGlow
     private readonly List<WelcomeRoomSplit> splits = [];
     private int previousCount;
     private Point? pressedAt;
-    private static readonly Brush CenterWash = Wash(Color.FromRgb(249, 249, 249), new Point(.43, .52), .41, .33);
-    private static readonly Brush EdgeWash = Wash(Color.FromRgb(251, 251, 251), new Point(.65, .49), .34, .30);
+    private static Brush Ground => ChatChrome.TranscriptGround;
     private static readonly Pen[][] Lines = [Palette(159, 159, 159), Palette(124, 124, 124), Palette(142, 142, 142)];
     private bool showing;
     private double time = 1.85, pointerStrength;
@@ -88,7 +87,7 @@ internal sealed class WelcomeGlow
     internal void Show(bool visible)
     {
         showing = visible;
-        surface.Background = visible ? background : Brushes.White;
+        surface.Background = visible ? background : Ground;
         Refresh();
     }
 
@@ -112,14 +111,6 @@ internal sealed class WelcomeGlow
             elapsed.Restart();
             timer.Start();
         }
-    }
-
-    private static Brush Wash(Color color, Point center, double rx, double ry)
-    {
-        var brush = new RadialGradientBrush(color, Color.FromArgb(0, color.R, color.G, color.B))
-        { Center = center, GradientOrigin = center, RadiusX = rx, RadiusY = ry };
-        brush.Freeze();
-        return brush;
     }
 
     private static Pen[] Palette(byte r, byte g, byte b)
@@ -169,9 +160,7 @@ internal sealed class WelcomeGlow
             }
         }
         using var dc = frame.Open();
-        dc.DrawRectangle(Brushes.White, null, bounds);
-        dc.DrawRectangle(CenterWash, null, bounds);
-        dc.DrawRectangle(EdgeWash, null, bounds);
+        dc.DrawRectangle(Ground, null, bounds);
         dc.PushClip(new RectangleGeometry(bounds));
         DrawGlyphs(dc, size);
         foreach (var wall in scene.Walls) DrawWall(dc, wall, size);

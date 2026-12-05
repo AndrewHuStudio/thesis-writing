@@ -3,7 +3,7 @@
   <ControlTemplate.Resources>
     <ControlTemplate x:Key="PageArea" TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate>
   </ControlTemplate.Resources>
-  <Grid Background="White">
+  <Grid Background="{TemplateBinding Background}">
     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="14"/></Grid.ColumnDefinitions>
     <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" CanContentScroll="{TemplateBinding CanContentScroll}"
                             Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" ClipToBounds="True"/>
@@ -12,7 +12,7 @@
                ViewportSize="{TemplateBinding ViewportHeight}" Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}">
       <ScrollBar.Template>
         <ControlTemplate TargetType="ScrollBar">
-          <Grid Background="White" Margin="0,2">
+          <Grid Background="Transparent" Margin="0,2">
             <Border Width="6" CornerRadius="3" Background="#EAEAEA"/>
             <Track x:Name="PART_Track" Orientation="Vertical" IsDirectionReversed="True">
               <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageUpCommand" Template="{StaticResource PageArea}" Focusable="False"/></Track.DecreaseRepeatButton>

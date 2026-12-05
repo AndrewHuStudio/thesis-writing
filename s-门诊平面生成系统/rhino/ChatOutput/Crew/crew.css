@@ -9,7 +9,7 @@
   --aui-subtle: #f1f1f1;
   --aui-focus: #626262;
 }
-html, body { margin: 0; background: white; overflow: hidden; }
+html, body { margin: 0; background: #f7f7f7; overflow: hidden; }
 body { color: var(--aui-ink); font: 13px/1.6 var(--aui-font); }
 #root { display: flow-root; }
 .crew-toggle {
@@ -32,11 +32,28 @@ body { color: var(--aui-ink); font: 13px/1.6 var(--aui-font); }
 .crew-area .ui-acrc__who { grid-area: 1 / 2 / 2 / 4; }
 .crew-area .ui-acrc__act { grid-area: 2 / 1 / 3 / 3; }
 .crew-area .ui-acrc__status { grid-area: 2 / 3; justify-self: end; }
+.crew-area .ui-acrc__node[data-kind="tool"] .ui-acrc__avatar { color: var(--ui-acrc-c); }
+.crew-area .ui-acrc__node[data-kind="tool"] .ui-acrc__status { grid-area: 1 / 3; }
+.crew-area .ui-acrc__node[data-kind="tool"] .ui-acrc__who { grid-area: 1 / 2; }
+.crew-area .ui-acrc__node[data-kind="tool"] .ui-acrc__act { grid-area: 2 / 2 / 3 / 4; }
+.ui-acrc__receipt { grid-column: 1 / -1; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  border-top: 1px solid var(--aui-border); padding-top: 4px; color: var(--aui-muted); font-size: 11px; }
+.ui-acrc__receipts { list-style: none; margin: 0; padding: 0; }
+.ui-acrc__receipts li { display: grid; gap: 2px; padding: 5px 0; overflow-wrap: anywhere; }
+.ui-acrc__receipts li + li { border-top: 1px solid var(--aui-border); }
+.ui-acrc__receipts span { color: var(--aui-muted); }
 .crew-pulse[data-compact="true"] .ui-acrc__level { margin-top: 16px; }
 .crew-pulse[data-compact="true"] .crew-area { padding-top: 2px; }
 .crew-pulse[data-compact="false"] .ui-acrc__act { white-space: normal; overflow-wrap: anywhere; }
 .crew-pulse[data-compact="false"] .ui-acrc__node { padding: 12px; }
+.crew-transfers { list-style: none; margin: 12px 0 0; padding: 0; }
+.crew-transfers li { display: grid; gap: 3px; padding: 6px 0; font-size: 12px; }
+.crew-transfers li span { opacity: .72; }
 @media (prefers-reduced-motion: no-preference) {
   .ui-acrc__node[data-status="active"] .ui-acrc__avatar svg { animation: mark-pulse 1.4s ease-in-out infinite; }
   @keyframes mark-pulse { 50% { opacity: .6; } }
 }
+.crew-pulse[data-suspended="true"] *, .crew-pulse[data-suspended="true"] *::before,
+.crew-pulse[data-suspended="true"] *::after { animation: none !important; transition: none !important; }
+.crew-pulse[data-suspended="true"] .ui-acrc__act[data-live] { background: none; -webkit-text-fill-color: currentColor; }
+.crew-pulse[data-suspended="true"] .ui-acrc__got { display: none; }

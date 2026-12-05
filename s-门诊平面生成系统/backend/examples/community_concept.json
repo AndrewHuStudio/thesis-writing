@@ -1,0 +1,1824 @@
+{
+  "floor": {
+    "schema_version": "floor_requirements.v1",
+    "source": {
+      "name": "对话编制的首层需求草稿"
+    },
+    "project": {
+      "floor": "首层",
+      "hospital_type": "社区门诊",
+      "location": null,
+      "beds": null,
+      "departments": [
+        "登记候诊",
+        "日常全科诊疗",
+        "卫生辅助",
+        "共享交通与构造预留"
+      ],
+      "facts": []
+    },
+    "site": {
+      "redline": {
+        "ring_m": [
+          [
+            -3,
+            -3
+          ],
+          [
+            48,
+            -3
+          ],
+          [
+            48,
+            38
+          ],
+          [
+            -3,
+            38
+          ],
+          [
+            -3,
+            -3
+          ]
+        ],
+        "adopted_from": "architect",
+        "brief_ring_m": null
+      },
+      "footprint": null,
+      "entries": [
+        {
+          "id": "entry-00000000000000000000000000000001",
+          "name": "建筑师标注的主入口",
+          "audience": "患者及陪同人员",
+          "point_m": [
+            22,
+            0
+          ],
+          "kind": "architect",
+          "ref": "建筑师补充",
+          "description": "建筑师补充的平面入口。",
+          "adopted_from": "architect",
+          "status": "confirmed"
+        }
+      ],
+      "setback": {
+        "ring_m": [
+          [
+            0,
+            0
+          ],
+          [
+            45,
+            0
+          ],
+          [
+            45,
+            35
+          ],
+          [
+            0,
+            35
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "adopted_from": "architect"
+      },
+      "entry_policy": "marked"
+    },
+    "departments": [
+      {
+        "id": "D-PUBLIC",
+        "source": "用户要求",
+        "name": "登记候诊",
+        "gross_m2": 70,
+        "composition_basis": {
+          "kind": "user",
+          "ref": "message",
+          "label": "用户要求",
+          "reason": "仅承担入口接待、基本登记与集中候诊，不增设药房等功能。",
+          "quote": "请帮我生成社区门诊首层概念平面。先核对适用的一般设计规范与类似案例，再自主完成基础社区全科门诊概念平面。这次只做基本登记候诊、日常全科诊疗、卫生辅助，不增加专科、急诊、住院、药房或留观。诊室数量和房间面积按小型日常门诊自行暂定。沿用已标记的入口，交付可查看的几何以及必要的审查。"
+        },
+        "composition_area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定部门建面70平方米，覆盖54平方米使用净面积及部门内部交通、墙体余量；不是规范定额。"
+        },
+        "net_m2": 54
+      },
+      {
+        "id": "D-GP",
+        "source": "用户要求",
+        "name": "日常全科诊疗",
+        "gross_m2": 75,
+        "composition_basis": {
+          "kind": "user",
+          "ref": "message",
+          "label": "用户要求",
+          "reason": "设置小型日常全科诊疗单元，不引入专科、急诊、住院或留观。",
+          "quote": "请帮我生成社区门诊首层概念平面。先核对适用的一般设计规范与类似案例，再自主完成基础社区全科门诊概念平面。这次只做基本登记候诊、日常全科诊疗、卫生辅助，不增加专科、急诊、住院、药房或留观。诊室数量和房间面积按小型日常门诊自行暂定。沿用已标记的入口，交付可查看的几何以及必要的审查。"
+        },
+        "composition_area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定3间全科诊室，每间18平方米净面积；部门建面75平方米，预留内部交通及构造面积。数量按最多3名医生同时接诊的试排假设，不由床位或地块面积折算。"
+        },
+        "net_m2": 54
+      },
+      {
+        "id": "D-SUPPORT",
+        "source": "用户要求",
+        "name": "卫生辅助",
+        "gross_m2": 50,
+        "composition_basis": {
+          "kind": "user",
+          "ref": "message",
+          "label": "用户要求",
+          "reason": "配置卫生间、清洁用品、保洁、污物暂存及工作人员必要辅助空间；不承担检验、治疗或药事服务。",
+          "quote": "请帮我生成社区门诊首层概念平面。先核对适用的一般设计规范与类似案例，再自主完成基础社区全科门诊概念平面。这次只做基本登记候诊、日常全科诊疗、卫生辅助，不增加专科、急诊、住院、药房或留观。诊室数量和房间面积按小型日常门诊自行暂定。沿用已标记的入口，交付可查看的几何以及必要的审查。"
+        },
+        "composition_area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定部门建面50平方米，容纳36平方米房间净面积及内部交通、墙体余量。"
+        },
+        "net_m2": 36
+      },
+      {
+        "id": "D-CIRC",
+        "source": "模型暂定",
+        "name": "共享交通与构造预留",
+        "gross_m2": 45,
+        "composition_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "单列共享通行空间及其构造余量，避免将候诊座席计入必要通行净宽；不是新增医疗业务部门。"
+        },
+        "composition_area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定45平方米，其中共享通道目标净面积30平方米，其余15平方米用于共享交通节点及构造调整；与各部门内部余量分开核算。"
+        },
+        "net_m2": 30
+      }
+    ],
+    "spaces": [
+      {
+        "id": "S-ENTRY",
+        "source": "用户要求",
+        "name": "入口接待缓冲区",
+        "department": "D-PUBLIC",
+        "functional_zone": "公共服务区",
+        "count": 1,
+        "target_net_m2": 8,
+        "composition_basis": {
+          "kind": "user",
+          "ref": "message",
+          "label": "用户要求",
+          "reason": "承接既有标记建筑入口，供患者进入、辨识登记位置及短暂停留；属于公共服务，不另设新的场地进场点。",
+          "quote": "请帮我生成社区门诊首层概念平面。先核对适用的一般设计规范与类似案例，再自主完成基础社区全科门诊概念平面。这次只做基本登记候诊、日常全科诊疗、卫生辅助，不增加专科、急诊、住院、药房或留观。诊室数量和房间面积按小型日常门诊自行暂定。沿用已标记的入口，交付可查看的几何以及必要的审查。"
+        },
+        "composition_area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定1处、净面积8平方米；具体门位与缓冲形式随已标记入口坐标核实后试排。"
+        }
+      },
+      {
+        "id": "S-REG",
+        "source": "用户要求",
+        "name": "登记接待工作区",
+        "department": "D-PUBLIC",
+        "functional_zone": "公共服务区",
+        "count": 1,
+        "target_net_m2": 10,
+        "composition_basis": {
+          "kind": "user",
+          "ref": "message",
+          "label": "用户要求",
+          "reason": "承担基本登记、咨询与就诊引导，靠近入口并面向候诊区，不扩展为独立收费或药事部门。",
+          "quote": "请帮我生成社区门诊首层概念平面。先核对适用的一般设计规范与类似案例，再自主完成基础社区全科门诊概念平面。这次只做基本登记候诊、日常全科诊疗、卫生辅助，不增加专科、急诊、住院、药房或留观。诊室数量和房间面积按小型日常门诊自行暂定。沿用已标记的入口，交付可查看的几何以及必要的审查。"
+        },
+        "composition_area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定1处、净面积10平方米，按一个日常登记接待岗位试排。"
+        }
+      },
+      {
+        "id": "S-WAIT",
+        "source": "案例启发 · 纳瓦克莱斯公共医疗中心，西班牙 / Valor-Llimós arquitectura",
+        "name": "集中候诊区",
+        "department": "D-PUBLIC",
+        "functional_zone": "公共服务区",
+        "count": 1,
+        "target_net_m2": 36,
+        "composition_basis": {
+          "kind": "case",
+          "ref": "case-1",
+          "label": "案例启发 · 纳瓦克莱斯公共医疗中心，西班牙 / Valor-Llimós arquitectura",
+          "reason": "局部借鉴中央候诊联系两侧功能空间的组织方式，服务全科诊室；不复制案例中的管理、隔离或其他医疗功能。候诊属于公共服务，座席不占用共享通道。",
+          "case_name": "纳瓦克莱斯公共医疗中心，西班牙 / Valor-Llimós arquitectura",
+          "url": "https://www.gooood.cn/cap-navarcles-by-valor-llimos-arquitectura.htm",
+          "quote": "项目的空间布局由中央候诊区域以及两翼的功能空间组成，在两翼中，咨询、管理、隔离，以及医疗设施区域都得到了明确的分区"
+        },
+        "composition_area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定1处、净面积36平方米，以约12个座席并预留轮椅停留和内部活动空间试排；座席数和面积不是案例给定值，须按实际高峰候诊人数调整。"
+        }
+      },
+      {
+        "id": "S-GP",
+        "source": "已有调研",
+        "name": "全科诊室",
+        "department": "D-GP",
+        "functional_zone": "门诊诊察区",
+        "count": 3,
+        "target_net_m2": 18,
+        "composition_basis": {
+          "kind": "material",
+          "ref": "research",
+          "label": "已有调研",
+          "reason": "参考已核对原文的综合医院基本诊疗单元组织建议，采用独立诊室支持问诊、日常体格检查及隐私保护；社区门诊适用性仍待确认，不据此声称达到全部规范要求。各诊室预留手卫生设施条件，不设置专科检查或治疗用房。"
+        },
+        "composition_area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定3处，每处净面积18平方米，按最多3名医生同时接诊及基本诊桌、检查床、手卫生和陪同空间试排；未掌握日接诊量，数量及面积均非规范最小值。"
+        }
+      },
+      {
+        "id": "S-WC-A",
+        "source": "模型暂定",
+        "name": "独立无障碍卫生间",
+        "department": "D-SUPPORT",
+        "functional_zone": "医辅后勤区",
+        "count": 1,
+        "target_net_m2": 6,
+        "composition_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "为患者及陪同人员提供可达的独立卫生辅助设施，归入医辅后勤区；拟设无障碍设施不等于已经通过无障碍核验。"
+        },
+        "composition_area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定1处、净面积6平方米；洁具布置、门扇、轮椅回转及扶手尺寸须由后续规范和几何审查核实。"
+        }
+      },
+      {
+        "id": "S-WC",
+        "source": "模型暂定",
+        "name": "普通独立卫生间",
+        "department": "D-SUPPORT",
+        "functional_zone": "医辅后勤区",
+        "count": 2,
+        "target_net_m2": 4,
+        "composition_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "为小型门诊提供基本公共卫生设施，暂采用两间独立单厕配置；不据此认定满足所在地洁具数量或性别配置要求。"
+        },
+        "composition_area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定2处，每处净面积4平方米；最终数量按人员峰值和适用规定复核。"
+        }
+      },
+      {
+        "id": "S-CLEAN",
+        "source": "模型暂定",
+        "name": "清洁用品储存间",
+        "department": "D-SUPPORT",
+        "functional_zone": "医辅后勤区",
+        "count": 1,
+        "target_net_m2": 6,
+        "composition_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "存放清洁耗材、备用洁净用品，靠近诊室服务路径，与污物及保洁工具分开；不承担药品调配、消毒供应或药房业务。"
+        },
+        "composition_area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定1处、净面积6平方米，按小型门诊短周期补给试排。"
+        }
+      },
+      {
+        "id": "S-JANITOR",
+        "source": "模型暂定",
+        "name": "保洁工具间",
+        "department": "D-SUPPORT",
+        "functional_zone": "医辅后勤区",
+        "count": 1,
+        "target_net_m2": 4,
+        "composition_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "集中存放保洁工具并预留清洗设施，与洁净用品储存分开，属于卫生辅助用途。"
+        },
+        "composition_area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定1处、净面积4平方米，给排水、通风及清洗设施另行核验。"
+        }
+      },
+      {
+        "id": "S-WASTE",
+        "source": "模型暂定",
+        "name": "污物与分类废弃物暂存间",
+        "department": "D-SUPPORT",
+        "functional_zone": "医辅后勤区",
+        "count": 1,
+        "target_net_m2": 4,
+        "composition_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "为日常诊疗产生的分类废弃物提供短时封闭暂存，避免经过登记候诊区转运；不作为全院医疗废物集中贮存设施。医疗废物管理要求及外运条件待核实。"
+        },
+        "composition_area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定1处、净面积4平方米，以小型门诊每日清运为试排假设；类别隔离、清洗和暂存设施可能影响面积。"
+        }
+      },
+      {
+        "id": "S-STAFF",
+        "source": "模型暂定",
+        "name": "工作人员更衣与个人物品存放间",
+        "department": "D-SUPPORT",
+        "functional_zone": "医辅后勤区",
+        "count": 1,
+        "target_net_m2": 8,
+        "composition_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "为接诊及登记人员提供基本更衣和个人物品存放，避免占用诊室或清洁用品间；不是独立行政办公部门。"
+        },
+        "composition_area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定1处、净面积8平方米，按3名医生及少量登记、辅助人员共享使用试排。"
+        }
+      },
+      {
+        "id": "S-CORR",
+        "source": "已有调研",
+        "name": "共享通行走廊",
+        "department": "D-CIRC",
+        "functional_zone": "公共交通区",
+        "count": 1,
+        "target_net_m2": 30,
+        "composition_basis": {
+          "kind": "material",
+          "ref": "research",
+          "label": "已有调研",
+          "reason": "将必要通行与候诊座席分开，供患者到达诊室和卫生间，并比较后勤转运冲突。现有资料只支持走道候诊需要核对净宽的判断，未提供本项目可直接采用的净宽或疏散参数。"
+        },
+        "composition_area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定1套连续通行空间、目标净面积30平方米；实际长度、净宽、门前空间及是否需要分支，由拓扑和平面生成后核算，不将候诊面积重复计入。"
+        }
+      }
+    ],
+    "relations": [],
+    "route_tasks": [
+      {
+        "name": "患者日常就诊",
+        "instructions": "沿用已标记建筑入口，按进入、登记、候诊、独立诊室接诊、离开的顺序组织。建筑入口与场地进场点分别识别；本轮未收到其编号，不新增或猜测编号。3间诊室为择一就诊，不连续穿行。",
+        "paths": [
+          {
+            "name": "到诊与离开",
+            "steps": [
+              {
+                "activity": "经既有场地进场点及已标记建筑入口进入；编号与坐标待读取核实",
+                "stage_id": "s1",
+                "candidate_space_ids": [
+                  "S-ENTRY"
+                ]
+              },
+              {
+                "activity": "基本登记和就诊引导",
+                "stage_id": "s2",
+                "candidate_space_ids": [
+                  "S-REG"
+                ]
+              },
+              {
+                "activity": "集中候诊",
+                "stage_id": "s3",
+                "candidate_space_ids": [
+                  "S-WAIT"
+                ]
+              },
+              {
+                "activity": "经共享通道到所分配的诊室",
+                "stage_id": "s4",
+                "candidate_space_ids": [
+                  "S-CORR"
+                ]
+              },
+              {
+                "activity": "在3间全科诊室之一完成问诊和日常体格检查",
+                "stage_id": "s5",
+                "candidate_space_ids": [
+                  "S-GP"
+                ]
+              },
+              {
+                "activity": "经共享通道返回入口离开，不经过卫生辅助房间",
+                "stage_id": "s6",
+                "candidate_space_ids": [
+                  "S-CORR",
+                  "S-ENTRY"
+                ]
+              }
+            ]
+          }
+        ],
+        "composition_basis": {
+          "kind": "user",
+          "ref": "message",
+          "label": "用户要求",
+          "reason": "落实基本登记候诊与日常全科诊療范围，并沿用已有入口；不加入药房、留观或急诊分支。",
+          "quote": "请帮我生成社区门诊首层概念平面。先核对适用的一般设计规范与类似案例，再自主完成基础社区全科门诊概念平面。这次只做基本登记候诊、日常全科诊疗、卫生辅助，不增加专科、急诊、住院、药房或留观。诊室数量和房间面积按小型日常门诊自行暂定。沿用已标记的入口，交付可查看的几何以及必要的审查。"
+        },
+        "source": "用户要求",
+        "binding_status": "candidate_stages"
+      },
+      {
+        "name": "公共卫生设施到达",
+        "instructions": "从候诊区经共享通道到达卫生间；无障碍路径、门前空间及洁具布局交由后续核验。",
+        "paths": [
+          {
+            "name": "使用卫生间后返回",
+            "steps": [
+              {
+                "activity": "从集中候诊区出发",
+                "stage_id": "s1",
+                "candidate_space_ids": [
+                  "S-WAIT"
+                ]
+              },
+              {
+                "activity": "经连续共享通道到达卫生间，不穿诊室",
+                "stage_id": "s2",
+                "candidate_space_ids": [
+                  "S-CORR"
+                ]
+              },
+              {
+                "activity": "按需要使用独立无障碍卫生间或普通卫生间",
+                "stage_id": "s3",
+                "candidate_space_ids": [
+                  "S-WC-A",
+                  "S-WC"
+                ]
+              },
+              {
+                "activity": "经共享通道返回候诊区",
+                "stage_id": "s4",
+                "candidate_space_ids": [
+                  "S-CORR",
+                  "S-WAIT"
+                ]
+              }
+            ]
+          }
+        ],
+        "composition_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "拟定公共卫生设施的基本到达关系；尚无实际无障碍或连通性核验结果。"
+        },
+        "source": "模型暂定",
+        "binding_status": "candidate_stages"
+      },
+      {
+        "name": "工作人员与清洁补给",
+        "instructions": "暂按既有建筑入口进入，分别组织工作人员到岗和清洁用品补给。优先在非就诊高峰补给；不假定已存在独立后勤入口。",
+        "paths": [
+          {
+            "name": "工作人员到岗",
+            "steps": [
+              {
+                "activity": "由已标记入口进入",
+                "stage_id": "s1",
+                "candidate_space_ids": [
+                  "S-ENTRY"
+                ]
+              },
+              {
+                "activity": "经共享通道到更衣存物空间",
+                "stage_id": "s2",
+                "candidate_space_ids": [
+                  "S-CORR",
+                  "S-STAFF"
+                ]
+              },
+              {
+                "activity": "经通道到达所服务的全科诊室",
+                "stage_id": "s3",
+                "candidate_space_ids": [
+                  "S-CORR",
+                  "S-GP"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "清洁用品补给",
+            "steps": [
+              {
+                "activity": "清洁用品从已标记入口进入，补给时段与患者高峰错开",
+                "stage_id": "s1",
+                "candidate_space_ids": [
+                  "S-ENTRY"
+                ]
+              },
+              {
+                "activity": "经共享通道进入清洁用品储存间",
+                "stage_id": "s2",
+                "candidate_space_ids": [
+                  "S-CORR",
+                  "S-CLEAN"
+                ]
+              },
+              {
+                "activity": "按需经通道补给各全科诊室",
+                "stage_id": "s3",
+                "candidate_space_ids": [
+                  "S-CORR",
+                  "S-GP"
+                ]
+              }
+            ]
+          }
+        ],
+        "composition_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "按小型门诊共用入口暂拟人员及清洁物品路径，由拓扑比较共用通道冲突，不宣称已形成独立洁净流线。"
+        },
+        "source": "模型暂定",
+        "binding_status": "candidate_stages"
+      },
+      {
+        "name": "保洁与污物转运",
+        "instructions": "清洁用品与污物分室管理；污物采用封闭容器，经共享通道暂存，避开登记和候诊。现有入口信息不足，暂列经既有入口错峰外运的候选，不认定满足医疗废物运输要求；若当地要求独立服务出口，应在保留既有主入口前提下另行确认。",
+        "paths": [
+          {
+            "name": "日常保洁",
+            "steps": [
+              {
+                "activity": "在保洁工具间取用工具",
+                "stage_id": "s1",
+                "candidate_space_ids": [
+                  "S-JANITOR"
+                ]
+              },
+              {
+                "activity": "经共享通道前往公共区域、诊室及卫生间实施保洁",
+                "stage_id": "s2",
+                "candidate_space_ids": [
+                  "S-CORR",
+                  "S-WAIT",
+                  "S-GP",
+                  "S-WC-A",
+                  "S-WC"
+                ]
+              },
+              {
+                "activity": "清洗整理后返回保洁工具间，不进入清洁用品储存间",
+                "stage_id": "s3",
+                "candidate_space_ids": [
+                  "S-CORR",
+                  "S-JANITOR"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "诊疗废弃物暂存与外运候选",
+            "steps": [
+              {
+                "activity": "在各全科诊室完成分类封闭收集",
+                "stage_id": "s1",
+                "candidate_space_ids": [
+                  "S-GP"
+                ]
+              },
+              {
+                "activity": "避开候诊与登记，经共享通道转入污物暂存间",
+                "stage_id": "s2",
+                "candidate_space_ids": [
+                  "S-CORR",
+                  "S-WASTE"
+                ]
+              },
+              {
+                "activity": "暂按闭诊或错峰经共享通道至既有入口外运；最终出口、场地清运点和收运方式待核实",
+                "stage_id": "s3",
+                "candidate_space_ids": [
+                  "S-CORR",
+                  "S-ENTRY"
+                ]
+              }
+            ]
+          }
+        ],
+        "composition_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "明确小型门诊卫生辅助作业及共用通道的潜在冲突，外运路径仅为待审候选。"
+        },
+        "source": "模型暂定",
+        "binding_status": "candidate_stages"
+      }
+    ],
+    "pending": [
+      {
+        "owner": "建筑师",
+        "question": "项目具体所在地、新建或改扩建性质及社区门诊的登记类别是什么，适用哪些地方建设与卫生管理规定？",
+        "impact": "决定综合医院条文是否适用，以及社区门诊卫生设施、许可配置和地方审查要求；不改变当前排除专科等功能的委托范围。",
+        "source": "需求分析"
+      },
+      {
+        "owner": "建筑师",
+        "question": "请后续环节读取已标记建筑入口的编号、坐标、朝向及其对应场地进场点；是否另有已确认的服务或疏散出口？",
+        "impact": "本稿沿用入口但不猜测编号；影响拓扑落位、无障碍到达、疏散及污物外运，不能据空编号认定入口缺失。",
+        "source": "需求分析"
+      },
+      {
+        "owner": "建筑师",
+        "question": "应补核哪些适用于本项目的无障碍、建筑防火疏散及卫生辅助条文，具体尺寸和出口要求是什么？",
+        "impact": "现有工具资料存在专题缺口；需核实通道净宽、门净宽、卫生间布局、疏散距离与出口数量后，才能出具相应审查结论。",
+        "source": "需求分析"
+      },
+      {
+        "owner": "建筑师",
+        "question": "实际同时出诊医生数、日接诊量、峰值候诊人数及工作人员数量是否支持3间诊室和约12个候诊座席的暂定配置？",
+        "impact": "当前可按用户授权自主试排，不阻断需求草稿；运营数据可能调整诊室、候诊、卫生间数量和建面目标。",
+        "source": "需求分析"
+      },
+      {
+        "owner": "建筑师",
+        "question": "日常全科服务是否仅限问诊和体格检查，是否产生需专门分类暂存的医疗废物，采用何种收运周期与场地清运点？",
+        "impact": "核实诊室手卫生、清洁用品及污物暂存配置；若需采样、注射或其他治疗，须另获范围确认，不在本稿自行增加。",
+        "source": "需求分析"
+      },
+      {
+        "owner": "建筑师",
+        "question": "集中候诊联系两侧功能的案例借鉴是否适合实际入口与采光条件，是否需要改为单侧诊室组织？",
+        "impact": "案例没有相近首层尺度、房间尺寸或入口证据，不能直接套用；交拓扑比较后保留适用部分。",
+        "source": "需求分析"
+      },
+      {
+        "owner": "建筑师",
+        "question": "240平方米首层目标在实际房间、走廊和墙体生成后，是否满足退线、几何、连通性及必要交通余量？",
+        "impact": "目前仅完成需求量级与可建容量比较；实际建筑轮廓和面积必须读取后续工具结果。",
+        "source": "需求分析"
+      }
+    ],
+    "design_notes": [
+      {
+        "text": "本稿为首层需求与拓扑试排输入，不是已生成概念几何。用户要求的可查看平面、实际面积及必要审查仍由后续拓扑、制图和规范环节完成；本轮未取得几何或连通性核验结果。",
+        "source": "用户要求",
+        "composition_basis": {
+          "kind": "user",
+          "ref": "message",
+          "label": "用户要求",
+          "reason": "区分需求交付和最终概念平面交付，避免将面积目标或关系建议表述为实际方案。",
+          "quote": "请帮我生成社区门诊首层概念平面。先核对适用的一般设计规范与类似案例，再自主完成基础社区全科门诊概念平面。这次只做基本登记候诊、日常全科诊疗、卫生辅助，不增加专科、急诊、住院、药房或留观。诊室数量和房间面积按小型日常门诊自行暂定。沿用已标记的入口，交付可查看的几何以及必要的审查。"
+        }
+      },
+      {
+        "text": "仅设置登记候诊、全科诊察和卫生辅助，不设置专科、急诊、住院、药房、留观，也不额外设置检查检验或治疗处置部门。现有研究中的急诊、药房条文不作为本次增设功能的依据。",
+        "source": "用户要求",
+        "composition_basis": {
+          "kind": "user",
+          "ref": "message",
+          "label": "用户要求",
+          "reason": "保留明确限定范围，排除研究主题和案例中超出委托的功能。",
+          "quote": "请帮我生成社区门诊首层概念平面。先核对适用的一般设计规范与类似案例，再自主完成基础社区全科门诊概念平面。这次只做基本登记候诊、日常全科诊疗、卫生辅助，不增加专科、急诊、住院、药房或留观。诊室数量和房间面积按小型日常门诊自行暂定。沿用已标记的入口，交付可查看的几何以及必要的审查。"
+        }
+      },
+      {
+        "text": "研究资料记录用地红线面积2091平方米、建筑退线内可建范围1575平方米，退线范围尺度35米×45米。首层暂定建面目标240平方米约占可建范围15.2%，从面积容量看有试排余地；1575平方米不是首层建面。实际外轮廓、入口适配和退线内可容纳性须在生成房间与走廊后核验。",
+        "source": "已有调研",
+        "composition_basis": {
+          "kind": "material",
+          "ref": "research",
+          "label": "已有调研",
+          "reason": "依据当前项目记录进行需求目标与可建容量的初步数值比较，不替代几何核验。"
+        }
+      },
+      {
+        "text": "已核对的5条资料来自综合医院建筑设计标准；其社区门诊适用性待确认。诊室与走道候诊条文仅用于当前组织参考；无障碍、流线、疏散专题尚未定位可核对原文，不能出具规范通过结论。",
+        "source": "已有调研",
+        "composition_basis": {
+          "kind": "material",
+          "ref": "research",
+          "label": "已有调研",
+          "reason": "忠实保留工具回执中的适用性与专题缺口，区分原文核对状态和项目合规状态。"
+        }
+      },
+      {
+        "text": "优先比较集中候诊、两侧全科诊室及辅助空间的组织，也可由拓扑比较单侧诊室方案；不把案例布局视为必须采用的形式。",
+        "source": "案例启发 · 纳瓦克莱斯公共医疗中心，西班牙 / Valor-Llimós arquitectura",
+        "composition_basis": {
+          "kind": "case",
+          "ref": "case-1",
+          "label": "案例启发 · 纳瓦克莱斯公共医疗中心，西班牙 / Valor-Llimós arquitectura",
+          "reason": "借鉴功能联系而非照搬规模、房间尺寸和额外功能；候选需结合已标记入口和实际通道长度比较。",
+          "case_name": "纳瓦克莱斯公共医疗中心，西班牙 / Valor-Llimós arquitectura",
+          "url": "https://www.gooood.cn/cap-navarcles-by-valor-llimos-arquitectura.htm",
+          "quote": "项目的空间布局由中央候诊区域以及两翼的功能空间组成"
+        }
+      }
+    ],
+    "extraction_issues": [],
+    "approvals": {
+      "site": "0c6ba3e9764b3af376a4bdbd37eda4f6460cbbde7cd7442fe27edb2896322861"
+    },
+    "budget": {
+      "department_gross_m2": 240,
+      "net_m2": 174,
+      "total_m2": 240,
+      "shared_m2": null
+    },
+    "cases": {
+      "status": "offered",
+      "options": [
+        {
+          "id": "case-1",
+          "name": "纳瓦克莱斯公共医疗中心，西班牙 / Valor-Llimós arquitectura",
+          "url": "https://www.gooood.cn/cap-navarcles-by-valor-llimos-arquitectura.htm",
+          "highlight": "项目的空间布局由中央候诊区域以及两翼的功能空间组成，在两翼中，咨询、管理、隔离，以及医疗设施区域都得到了明确的分区",
+          "source": "project_page",
+          "image_url": "https://oss.gooood.cn/uploads/2022/04/000-CAP-Navarcles-by-Valor-Llimos-arquitectura-1-472x303.jpg",
+          "applicability": {
+            "grade": "局部借鉴",
+            "quote": "项目的空间布局由中央候诊区域以及两翼的功能空间组成",
+            "reason": "中央候诊联系两翼功能空间的组织方式，可作为基础登记候诊与全科诊室布局的参考；明确分区也有利于区分患者活动与辅助服务。但摘录包含本项目不需要的隔离等功能，且没有相近首层尺度证据，不能直接套用。",
+            "use": "以集中候诊联系两侧全科诊室及卫生辅助空间，登记靠近既定入口布置。",
+            "limit": "未提供首层面积、房间尺寸及入口位置；1575平方米是本项目可建范围面积，不是确定的首层面积，仍须按实际房间需求和退线边界检验。",
+            "decision": "优先检验集中候诊、两侧功能分区的概念组织，不引入案例中超出本次任务的功能。"
+          }
+        }
+      ],
+      "selected": [],
+      "gaps": []
+    },
+    "standards": {
+      "status": "not_requested",
+      "clauses": [],
+      "gaps": []
+    },
+    "composed_from_conversation": true,
+    "design_links": [
+      [
+        "S-ENTRY",
+        "S-REG",
+        "adjacent",
+        "登记应在沿用的建筑入口附近，方便识别。"
+      ],
+      [
+        "S-ENTRY",
+        "S-WAIT",
+        "direct",
+        "进入后可便捷到达集中候诊区，不穿越诊室或后勤房间。"
+      ],
+      [
+        "S-REG",
+        "S-WAIT",
+        "adjacent",
+        "便于登记后候诊和叫号引导。"
+      ],
+      [
+        "S-WAIT",
+        "S-CORR",
+        "direct",
+        "候诊与通行相联但座席不得侵占必要通行空间。"
+      ],
+      [
+        "S-CORR",
+        "S-GP",
+        "direct",
+        "3间诊室均应由公共通行空间独立到达，不相互穿套；实例化后逐间核查。"
+      ],
+      [
+        "S-WAIT",
+        "S-GP",
+        "adjacent",
+        "优先比较集中候诊联系两侧诊室的短路径组织，保护诊室声环境和隐私。"
+      ],
+      [
+        "S-CORR",
+        "S-WC-A",
+        "direct",
+        "公共路径便捷到达无障碍卫生间。"
+      ],
+      [
+        "S-CORR",
+        "S-WC",
+        "direct",
+        "两间普通卫生间均应由公共路径独立到达。"
+      ],
+      [
+        "S-WAIT",
+        "S-WC",
+        "separate",
+        "卫生间开门避免直接面向集中候诊座席。"
+      ],
+      [
+        "S-GP",
+        "S-CLEAN",
+        "adjacent",
+        "缩短清洁耗材补给路径，但不要求穿诊室取物。"
+      ],
+      [
+        "S-STAFF",
+        "S-GP",
+        "adjacent",
+        "便于工作人员更衣后进入诊疗区域。"
+      ],
+      [
+        "S-CORR",
+        "S-STAFF",
+        "direct",
+        "工作人员辅助空间由通道独立进入。"
+      ],
+      [
+        "S-CORR",
+        "S-CLEAN",
+        "direct",
+        "清洁用品可由通道补给，不穿越其他辅助房间。"
+      ],
+      [
+        "S-CORR",
+        "S-JANITOR",
+        "direct",
+        "保洁工具可独立取用。"
+      ],
+      [
+        "S-CORR",
+        "S-WASTE",
+        "direct",
+        "污物暂存可独立到达；拓扑比较与患者通行冲突的最小化方式。"
+      ],
+      [
+        "S-CLEAN",
+        "S-WASTE",
+        "separate",
+        "清洁用品与污物分室储存，不相互穿套。"
+      ],
+      [
+        "S-CLEAN",
+        "S-JANITOR",
+        "separate",
+        "清洁耗材不与保洁工具混存。"
+      ],
+      [
+        "S-WAIT",
+        "S-WASTE",
+        "separate",
+        "污物暂存入口及转运路径避开集中候诊区。"
+      ],
+      [
+        "S-REG",
+        "S-WASTE",
+        "separate",
+        "污物暂存及转运不穿登记接待工作区。"
+      ]
+    ],
+    "total_area_basis": {
+      "kind": "assumption",
+      "label": "模型暂定",
+      "reason": "首层暂定总建面目标240平方米：登记候诊70平方米、全科诊疗75平方米、卫生辅助50平方米、共享交通与构造预留45平方米。所列空间目标净面积合计174平方米，其中共享通道30平方米；净面积之外合计66平方米作为部门内部交通、共享节点及墙体构造余量。目标按小型日常门诊需求估算，不是用地或可建范围面积，不是已生成的实际轮廓面积。"
+    },
+    "composition_changes": [
+      {
+        "operation": "新增",
+        "category": "功能分区",
+        "id": "D-PUBLIC",
+        "name": "登记候诊",
+        "before": {},
+        "after": {
+          "name": "登记候诊",
+          "gross_m2": 70
+        },
+        "basis": {
+          "kind": "user",
+          "ref": "message",
+          "label": "用户要求",
+          "reason": "仅承担入口接待、基本登记与集中候诊，不增设药房等功能。",
+          "quote": "请帮我生成社区门诊首层概念平面。先核对适用的一般设计规范与类似案例，再自主完成基础社区全科门诊概念平面。这次只做基本登记候诊、日常全科诊疗、卫生辅助，不增加专科、急诊、住院、药房或留观。诊室数量和房间面积按小型日常门诊自行暂定。沿用已标记的入口，交付可查看的几何以及必要的审查。"
+        },
+        "area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定部门建面70平方米，覆盖54平方米使用净面积及部门内部交通、墙体余量；不是规范定额。"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "功能分区",
+        "id": "D-GP",
+        "name": "日常全科诊疗",
+        "before": {},
+        "after": {
+          "name": "日常全科诊疗",
+          "gross_m2": 75
+        },
+        "basis": {
+          "kind": "user",
+          "ref": "message",
+          "label": "用户要求",
+          "reason": "设置小型日常全科诊疗单元，不引入专科、急诊、住院或留观。",
+          "quote": "请帮我生成社区门诊首层概念平面。先核对适用的一般设计规范与类似案例，再自主完成基础社区全科门诊概念平面。这次只做基本登记候诊、日常全科诊疗、卫生辅助，不增加专科、急诊、住院、药房或留观。诊室数量和房间面积按小型日常门诊自行暂定。沿用已标记的入口，交付可查看的几何以及必要的审查。"
+        },
+        "area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定3间全科诊室，每间18平方米净面积；部门建面75平方米，预留内部交通及构造面积。数量按最多3名医生同时接诊的试排假设，不由床位或地块面积折算。"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "功能分区",
+        "id": "D-SUPPORT",
+        "name": "卫生辅助",
+        "before": {},
+        "after": {
+          "name": "卫生辅助",
+          "gross_m2": 50
+        },
+        "basis": {
+          "kind": "user",
+          "ref": "message",
+          "label": "用户要求",
+          "reason": "配置卫生间、清洁用品、保洁、污物暂存及工作人员必要辅助空间；不承担检验、治疗或药事服务。",
+          "quote": "请帮我生成社区门诊首层概念平面。先核对适用的一般设计规范与类似案例，再自主完成基础社区全科门诊概念平面。这次只做基本登记候诊、日常全科诊疗、卫生辅助，不增加专科、急诊、住院、药房或留观。诊室数量和房间面积按小型日常门诊自行暂定。沿用已标记的入口，交付可查看的几何以及必要的审查。"
+        },
+        "area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定部门建面50平方米，容纳36平方米房间净面积及内部交通、墙体余量。"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "功能分区",
+        "id": "D-CIRC",
+        "name": "共享交通与构造预留",
+        "before": {},
+        "after": {
+          "name": "共享交通与构造预留",
+          "gross_m2": 45
+        },
+        "basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "单列共享通行空间及其构造余量，避免将候诊座席计入必要通行净宽；不是新增医疗业务部门。"
+        },
+        "area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定45平方米，其中共享通道目标净面积30平方米，其余15平方米用于共享交通节点及构造调整；与各部门内部余量分开核算。"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "空间",
+        "id": "S-ENTRY",
+        "name": "入口接待缓冲区",
+        "before": {},
+        "after": {
+          "name": "入口接待缓冲区",
+          "department": "D-PUBLIC",
+          "functional_zone": "公共服务区",
+          "count": 1,
+          "target_net_m2": 8
+        },
+        "basis": {
+          "kind": "user",
+          "ref": "message",
+          "label": "用户要求",
+          "reason": "承接既有标记建筑入口，供患者进入、辨识登记位置及短暂停留；属于公共服务，不另设新的场地进场点。",
+          "quote": "请帮我生成社区门诊首层概念平面。先核对适用的一般设计规范与类似案例，再自主完成基础社区全科门诊概念平面。这次只做基本登记候诊、日常全科诊疗、卫生辅助，不增加专科、急诊、住院、药房或留观。诊室数量和房间面积按小型日常门诊自行暂定。沿用已标记的入口，交付可查看的几何以及必要的审查。"
+        },
+        "area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定1处、净面积8平方米；具体门位与缓冲形式随已标记入口坐标核实后试排。"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "空间",
+        "id": "S-REG",
+        "name": "登记接待工作区",
+        "before": {},
+        "after": {
+          "name": "登记接待工作区",
+          "department": "D-PUBLIC",
+          "functional_zone": "公共服务区",
+          "count": 1,
+          "target_net_m2": 10
+        },
+        "basis": {
+          "kind": "user",
+          "ref": "message",
+          "label": "用户要求",
+          "reason": "承担基本登记、咨询与就诊引导，靠近入口并面向候诊区，不扩展为独立收费或药事部门。",
+          "quote": "请帮我生成社区门诊首层概念平面。先核对适用的一般设计规范与类似案例，再自主完成基础社区全科门诊概念平面。这次只做基本登记候诊、日常全科诊疗、卫生辅助，不增加专科、急诊、住院、药房或留观。诊室数量和房间面积按小型日常门诊自行暂定。沿用已标记的入口，交付可查看的几何以及必要的审查。"
+        },
+        "area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定1处、净面积10平方米，按一个日常登记接待岗位试排。"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "空间",
+        "id": "S-WAIT",
+        "name": "集中候诊区",
+        "before": {},
+        "after": {
+          "name": "集中候诊区",
+          "department": "D-PUBLIC",
+          "functional_zone": "公共服务区",
+          "count": 1,
+          "target_net_m2": 36
+        },
+        "basis": {
+          "kind": "case",
+          "ref": "case-1",
+          "label": "案例启发 · 纳瓦克莱斯公共医疗中心，西班牙 / Valor-Llimós arquitectura",
+          "reason": "局部借鉴中央候诊联系两侧功能空间的组织方式，服务全科诊室；不复制案例中的管理、隔离或其他医疗功能。候诊属于公共服务，座席不占用共享通道。",
+          "case_name": "纳瓦克莱斯公共医疗中心，西班牙 / Valor-Llimós arquitectura",
+          "url": "https://www.gooood.cn/cap-navarcles-by-valor-llimos-arquitectura.htm",
+          "quote": "项目的空间布局由中央候诊区域以及两翼的功能空间组成，在两翼中，咨询、管理、隔离，以及医疗设施区域都得到了明确的分区"
+        },
+        "area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定1处、净面积36平方米，以约12个座席并预留轮椅停留和内部活动空间试排；座席数和面积不是案例给定值，须按实际高峰候诊人数调整。"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "空间",
+        "id": "S-GP",
+        "name": "全科诊室",
+        "before": {},
+        "after": {
+          "name": "全科诊室",
+          "department": "D-GP",
+          "functional_zone": "门诊诊察区",
+          "count": 3,
+          "target_net_m2": 18
+        },
+        "basis": {
+          "kind": "material",
+          "ref": "research",
+          "label": "已有调研",
+          "reason": "参考已核对原文的综合医院基本诊疗单元组织建议，采用独立诊室支持问诊、日常体格检查及隐私保护；社区门诊适用性仍待确认，不据此声称达到全部规范要求。各诊室预留手卫生设施条件，不设置专科检查或治疗用房。"
+        },
+        "area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定3处，每处净面积18平方米，按最多3名医生同时接诊及基本诊桌、检查床、手卫生和陪同空间试排；未掌握日接诊量，数量及面积均非规范最小值。"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "空间",
+        "id": "S-WC-A",
+        "name": "独立无障碍卫生间",
+        "before": {},
+        "after": {
+          "name": "独立无障碍卫生间",
+          "department": "D-SUPPORT",
+          "functional_zone": "医辅后勤区",
+          "count": 1,
+          "target_net_m2": 6
+        },
+        "basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "为患者及陪同人员提供可达的独立卫生辅助设施，归入医辅后勤区；拟设无障碍设施不等于已经通过无障碍核验。"
+        },
+        "area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定1处、净面积6平方米；洁具布置、门扇、轮椅回转及扶手尺寸须由后续规范和几何审查核实。"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "空间",
+        "id": "S-WC",
+        "name": "普通独立卫生间",
+        "before": {},
+        "after": {
+          "name": "普通独立卫生间",
+          "department": "D-SUPPORT",
+          "functional_zone": "医辅后勤区",
+          "count": 2,
+          "target_net_m2": 4
+        },
+        "basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "为小型门诊提供基本公共卫生设施，暂采用两间独立单厕配置；不据此认定满足所在地洁具数量或性别配置要求。"
+        },
+        "area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定2处，每处净面积4平方米；最终数量按人员峰值和适用规定复核。"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "空间",
+        "id": "S-CLEAN",
+        "name": "清洁用品储存间",
+        "before": {},
+        "after": {
+          "name": "清洁用品储存间",
+          "department": "D-SUPPORT",
+          "functional_zone": "医辅后勤区",
+          "count": 1,
+          "target_net_m2": 6
+        },
+        "basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "存放清洁耗材、备用洁净用品，靠近诊室服务路径，与污物及保洁工具分开；不承担药品调配、消毒供应或药房业务。"
+        },
+        "area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定1处、净面积6平方米，按小型门诊短周期补给试排。"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "空间",
+        "id": "S-JANITOR",
+        "name": "保洁工具间",
+        "before": {},
+        "after": {
+          "name": "保洁工具间",
+          "department": "D-SUPPORT",
+          "functional_zone": "医辅后勤区",
+          "count": 1,
+          "target_net_m2": 4
+        },
+        "basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "集中存放保洁工具并预留清洗设施，与洁净用品储存分开，属于卫生辅助用途。"
+        },
+        "area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定1处、净面积4平方米，给排水、通风及清洗设施另行核验。"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "空间",
+        "id": "S-WASTE",
+        "name": "污物与分类废弃物暂存间",
+        "before": {},
+        "after": {
+          "name": "污物与分类废弃物暂存间",
+          "department": "D-SUPPORT",
+          "functional_zone": "医辅后勤区",
+          "count": 1,
+          "target_net_m2": 4
+        },
+        "basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "为日常诊疗产生的分类废弃物提供短时封闭暂存，避免经过登记候诊区转运；不作为全院医疗废物集中贮存设施。医疗废物管理要求及外运条件待核实。"
+        },
+        "area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定1处、净面积4平方米，以小型门诊每日清运为试排假设；类别隔离、清洗和暂存设施可能影响面积。"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "空间",
+        "id": "S-STAFF",
+        "name": "工作人员更衣与个人物品存放间",
+        "before": {},
+        "after": {
+          "name": "工作人员更衣与个人物品存放间",
+          "department": "D-SUPPORT",
+          "functional_zone": "医辅后勤区",
+          "count": 1,
+          "target_net_m2": 8
+        },
+        "basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "为接诊及登记人员提供基本更衣和个人物品存放，避免占用诊室或清洁用品间；不是独立行政办公部门。"
+        },
+        "area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定1处、净面积8平方米，按3名医生及少量登记、辅助人员共享使用试排。"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "空间",
+        "id": "S-CORR",
+        "name": "共享通行走廊",
+        "before": {},
+        "after": {
+          "name": "共享通行走廊",
+          "department": "D-CIRC",
+          "functional_zone": "公共交通区",
+          "count": 1,
+          "target_net_m2": 30
+        },
+        "basis": {
+          "kind": "material",
+          "ref": "research",
+          "label": "已有调研",
+          "reason": "将必要通行与候诊座席分开，供患者到达诊室和卫生间，并比较后勤转运冲突。现有资料只支持走道候诊需要核对净宽的判断，未提供本项目可直接采用的净宽或疏散参数。"
+        },
+        "area_basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "暂定1套连续通行空间、目标净面积30平方米；实际长度、净宽、门前空间及是否需要分支，由拓扑和平面生成后核算，不将候诊面积重复计入。"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "流线",
+        "name": "患者日常就诊",
+        "basis": {
+          "kind": "user",
+          "ref": "message",
+          "label": "用户要求",
+          "reason": "落实基本登记候诊与日常全科诊療范围，并沿用已有入口；不加入药房、留观或急诊分支。",
+          "quote": "请帮我生成社区门诊首层概念平面。先核对适用的一般设计规范与类似案例，再自主完成基础社区全科门诊概念平面。这次只做基本登记候诊、日常全科诊疗、卫生辅助，不增加专科、急诊、住院、药房或留观。诊室数量和房间面积按小型日常门诊自行暂定。沿用已标记的入口，交付可查看的几何以及必要的审查。"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "流线",
+        "name": "公共卫生设施到达",
+        "basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "拟定公共卫生设施的基本到达关系；尚无实际无障碍或连通性核验结果。"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "流线",
+        "name": "工作人员与清洁补给",
+        "basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "按小型门诊共用入口暂拟人员及清洁物品路径，由拓扑比较共用通道冲突，不宣称已形成独立洁净流线。"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "流线",
+        "name": "保洁与污物转运",
+        "basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "明确小型门诊卫生辅助作业及共用通道的潜在冲突，外运路径仅为待审候选。"
+        }
+      },
+      {
+        "operation": "修改",
+        "category": "空间关系",
+        "name": "概念关系建议",
+        "before": {
+          "links": []
+        },
+        "after": {
+          "links": [
+            [
+              "S-ENTRY",
+              "S-REG",
+              "adjacent",
+              "登记应在沿用的建筑入口附近，方便识别。"
+            ],
+            [
+              "S-ENTRY",
+              "S-WAIT",
+              "direct",
+              "进入后可便捷到达集中候诊区，不穿越诊室或后勤房间。"
+            ],
+            [
+              "S-REG",
+              "S-WAIT",
+              "adjacent",
+              "便于登记后候诊和叫号引导。"
+            ],
+            [
+              "S-WAIT",
+              "S-CORR",
+              "direct",
+              "候诊与通行相联但座席不得侵占必要通行空间。"
+            ],
+            [
+              "S-CORR",
+              "S-GP",
+              "direct",
+              "3间诊室均应由公共通行空间独立到达，不相互穿套；实例化后逐间核查。"
+            ],
+            [
+              "S-WAIT",
+              "S-GP",
+              "adjacent",
+              "优先比较集中候诊联系两侧诊室的短路径组织，保护诊室声环境和隐私。"
+            ],
+            [
+              "S-CORR",
+              "S-WC-A",
+              "direct",
+              "公共路径便捷到达无障碍卫生间。"
+            ],
+            [
+              "S-CORR",
+              "S-WC",
+              "direct",
+              "两间普通卫生间均应由公共路径独立到达。"
+            ],
+            [
+              "S-WAIT",
+              "S-WC",
+              "separate",
+              "卫生间开门避免直接面向集中候诊座席。"
+            ],
+            [
+              "S-GP",
+              "S-CLEAN",
+              "adjacent",
+              "缩短清洁耗材补给路径，但不要求穿诊室取物。"
+            ],
+            [
+              "S-STAFF",
+              "S-GP",
+              "adjacent",
+              "便于工作人员更衣后进入诊疗区域。"
+            ],
+            [
+              "S-CORR",
+              "S-STAFF",
+              "direct",
+              "工作人员辅助空间由通道独立进入。"
+            ],
+            [
+              "S-CORR",
+              "S-CLEAN",
+              "direct",
+              "清洁用品可由通道补给，不穿越其他辅助房间。"
+            ],
+            [
+              "S-CORR",
+              "S-JANITOR",
+              "direct",
+              "保洁工具可独立取用。"
+            ],
+            [
+              "S-CORR",
+              "S-WASTE",
+              "direct",
+              "污物暂存可独立到达；拓扑比较与患者通行冲突的最小化方式。"
+            ],
+            [
+              "S-CLEAN",
+              "S-WASTE",
+              "separate",
+              "清洁用品与污物分室储存，不相互穿套。"
+            ],
+            [
+              "S-CLEAN",
+              "S-JANITOR",
+              "separate",
+              "清洁耗材不与保洁工具混存。"
+            ],
+            [
+              "S-WAIT",
+              "S-WASTE",
+              "separate",
+              "污物暂存入口及转运路径避开集中候诊区。"
+            ],
+            [
+              "S-REG",
+              "S-WASTE",
+              "separate",
+              "污物暂存及转运不穿登记接待工作区。"
+            ]
+          ]
+        },
+        "basis": {
+          "kind": "assumption",
+          "label": "概念设计建议"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "项目条件",
+        "name": "本稿为首层需求与拓扑试排输入，不是已生成概念几何。用户要求的可查看平面、实际面积及必要审查仍由后续拓扑、制图和规范环节完成；本轮未取得几何或连通性核验结果。",
+        "basis": {
+          "kind": "user",
+          "ref": "message",
+          "label": "用户要求",
+          "reason": "区分需求交付和最终概念平面交付，避免将面积目标或关系建议表述为实际方案。",
+          "quote": "请帮我生成社区门诊首层概念平面。先核对适用的一般设计规范与类似案例，再自主完成基础社区全科门诊概念平面。这次只做基本登记候诊、日常全科诊疗、卫生辅助，不增加专科、急诊、住院、药房或留观。诊室数量和房间面积按小型日常门诊自行暂定。沿用已标记的入口，交付可查看的几何以及必要的审查。"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "项目条件",
+        "name": "仅设置登记候诊、全科诊察和卫生辅助，不设置专科、急诊、住院、药房、留观，也不额外设置检查检验或治疗处置部门。现有研究中的急诊、药房条文不作为本次增设功能的依据。",
+        "basis": {
+          "kind": "user",
+          "ref": "message",
+          "label": "用户要求",
+          "reason": "保留明确限定范围，排除研究主题和案例中超出委托的功能。",
+          "quote": "请帮我生成社区门诊首层概念平面。先核对适用的一般设计规范与类似案例，再自主完成基础社区全科门诊概念平面。这次只做基本登记候诊、日常全科诊疗、卫生辅助，不增加专科、急诊、住院、药房或留观。诊室数量和房间面积按小型日常门诊自行暂定。沿用已标记的入口，交付可查看的几何以及必要的审查。"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "项目条件",
+        "name": "研究资料记录用地红线面积2091平方米、建筑退线内可建范围1575平方米，退线范围尺度35米×45米。首层暂定建面目标240平方米约占可建范围15.2%，从面积容量看有试排余地；1575平方米不是首层建面。实际外轮廓、入口适配和退线内可容纳性须在生成房间与走廊后核验。",
+        "basis": {
+          "kind": "material",
+          "ref": "research",
+          "label": "已有调研",
+          "reason": "依据当前项目记录进行需求目标与可建容量的初步数值比较，不替代几何核验。"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "项目条件",
+        "name": "已核对的5条资料来自综合医院建筑设计标准；其社区门诊适用性待确认。诊室与走道候诊条文仅用于当前组织参考；无障碍、流线、疏散专题尚未定位可核对原文，不能出具规范通过结论。",
+        "basis": {
+          "kind": "material",
+          "ref": "research",
+          "label": "已有调研",
+          "reason": "忠实保留工具回执中的适用性与专题缺口，区分原文核对状态和项目合规状态。"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "项目条件",
+        "name": "优先比较集中候诊、两侧全科诊室及辅助空间的组织，也可由拓扑比较单侧诊室方案；不把案例布局视为必须采用的形式。",
+        "basis": {
+          "kind": "case",
+          "ref": "case-1",
+          "label": "案例启发 · 纳瓦克莱斯公共医疗中心，西班牙 / Valor-Llimós arquitectura",
+          "reason": "借鉴功能联系而非照搬规模、房间尺寸和额外功能；候选需结合已标记入口和实际通道长度比较。",
+          "case_name": "纳瓦克莱斯公共医疗中心，西班牙 / Valor-Llimós arquitectura",
+          "url": "https://www.gooood.cn/cap-navarcles-by-valor-llimos-arquitectura.htm",
+          "quote": "项目的空间布局由中央候诊区域以及两翼的功能空间组成"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "待确认事项",
+        "name": "项目具体所在地、新建或改扩建性质及社区门诊的登记类别是什么，适用哪些地方建设与卫生管理规定？",
+        "basis": {
+          "kind": "assumption",
+          "label": "待确认",
+          "reason": "决定综合医院条文是否适用，以及社区门诊卫生设施、许可配置和地方审查要求；不改变当前排除专科等功能的委托范围。"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "待确认事项",
+        "name": "请后续环节读取已标记建筑入口的编号、坐标、朝向及其对应场地进场点；是否另有已确认的服务或疏散出口？",
+        "basis": {
+          "kind": "assumption",
+          "label": "待确认",
+          "reason": "本稿沿用入口但不猜测编号；影响拓扑落位、无障碍到达、疏散及污物外运，不能据空编号认定入口缺失。"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "待确认事项",
+        "name": "应补核哪些适用于本项目的无障碍、建筑防火疏散及卫生辅助条文，具体尺寸和出口要求是什么？",
+        "basis": {
+          "kind": "assumption",
+          "label": "待确认",
+          "reason": "现有工具资料存在专题缺口；需核实通道净宽、门净宽、卫生间布局、疏散距离与出口数量后，才能出具相应审查结论。"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "待确认事项",
+        "name": "实际同时出诊医生数、日接诊量、峰值候诊人数及工作人员数量是否支持3间诊室和约12个候诊座席的暂定配置？",
+        "basis": {
+          "kind": "assumption",
+          "label": "待确认",
+          "reason": "当前可按用户授权自主试排，不阻断需求草稿；运营数据可能调整诊室、候诊、卫生间数量和建面目标。"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "待确认事项",
+        "name": "日常全科服务是否仅限问诊和体格检查，是否产生需专门分类暂存的医疗废物，采用何种收运周期与场地清运点？",
+        "basis": {
+          "kind": "assumption",
+          "label": "待确认",
+          "reason": "核实诊室手卫生、清洁用品及污物暂存配置；若需采样、注射或其他治疗，须另获范围确认，不在本稿自行增加。"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "待确认事项",
+        "name": "集中候诊联系两侧功能的案例借鉴是否适合实际入口与采光条件，是否需要改为单侧诊室组织？",
+        "basis": {
+          "kind": "assumption",
+          "label": "待确认",
+          "reason": "案例没有相近首层尺度、房间尺寸或入口证据，不能直接套用；交拓扑比较后保留适用部分。"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "待确认事项",
+        "name": "240平方米首层目标在实际房间、走廊和墙体生成后，是否满足退线、几何、连通性及必要交通余量？",
+        "basis": {
+          "kind": "assumption",
+          "label": "待确认",
+          "reason": "目前仅完成需求量级与可建容量比较；实际建筑轮廓和面积必须读取后续工具结果。"
+        }
+      },
+      {
+        "operation": "新增",
+        "category": "面积目标",
+        "name": "首层总建面",
+        "before": {
+          "total_m2": null
+        },
+        "after": {
+          "total_m2": 240
+        },
+        "basis": {
+          "kind": "assumption",
+          "label": "模型暂定",
+          "reason": "首层暂定总建面目标240平方米：登记候诊70平方米、全科诊疗75平方米、卫生辅助50平方米、共享交通与构造预留45平方米。所列空间目标净面积合计174平方米，其中共享通道30平方米；净面积之外合计66平方米作为部门内部交通、共享节点及墙体构造余量。目标按小型日常门诊需求估算，不是用地或可建范围面积，不是已生成的实际轮廓面积。"
+        }
+      }
+    ],
+    "area_account": {
+      "status": "needs_review",
+      "departments": [
+        {
+          "department": "D-PUBLIC",
+          "net_m2": 54,
+          "target_m2": 54,
+          "difference_m2": 0
+        },
+        {
+          "department": "D-GP",
+          "net_m2": 54,
+          "target_m2": 54,
+          "difference_m2": 0
+        },
+        {
+          "department": "D-SUPPORT",
+          "net_m2": 36,
+          "target_m2": 36,
+          "difference_m2": 0
+        },
+        {
+          "department": "D-CIRC",
+          "net_m2": 30,
+          "target_m2": 30,
+          "difference_m2": 0
+        }
+      ],
+      "scheduled_net_m2": 174,
+      "incomplete_spaces": [],
+      "department_gross_m2": 240,
+      "internal_m2": 66,
+      "shared_m2": null,
+      "total_m2": 240,
+      "issues": [
+        "共享交通与构造面积或首层总建筑面积待补。"
+      ]
+    },
+    "review_issues": [
+      "共享交通与构造面积或首层总建筑面积待补。"
+    ],
+    "blockers": [
+      "共享交通与构造面积或首层总建筑面积待补。",
+      "请检索适用的规范条文。"
+    ],
+    "status": "draft"
+  },
+  "research": {
+    "cases": {
+      "status": "offered",
+      "options": [
+        {
+          "id": "case-2",
+          "name": "纳瓦克莱斯公共医疗中心，西班牙 / Valor-Llimós arquitectura",
+          "url": "https://www.gooood.cn/cap-navarcles-by-valor-llimos-arquitectura.htm",
+          "highlight": "项目的空间布局由中央候诊区域以及两翼的功能空间组成，在两翼中，咨询、管理、隔离，以及医疗设施区域都得到了明确的分区",
+          "source": "project_page",
+          "image_url": "https://oss.gooood.cn/uploads/2022/04/000-CAP-Navarcles-by-Valor-Llimos-arquitectura-1-472x303.jpg",
+          "applicability": {
+            "grade": "局部借鉴",
+            "quote": "项目的空间布局由中央候诊区域以及两翼的功能空间组成",
+            "reason": "中央候诊联系两翼功能空间的组织方式，可作为基础登记候诊与全科诊室布局的参考；明确分区也有利于区分患者活动与辅助服务。但摘录包含本项目不需要的隔离等功能，且没有相近首层尺度证据，不能直接套用。",
+            "use": "以集中候诊联系两侧全科诊室及卫生辅助空间，登记靠近既定入口布置。",
+            "limit": "未提供首层面积、房间尺寸及入口位置；1575平方米是本项目可建范围面积，不是确定的首层面积，仍须按实际房间需求和退线边界检验。",
+            "decision": "优先检验集中候诊、两侧功能分区的概念组织，不引入案例中超出本次任务的功能。"
+          }
+        }
+      ],
+      "selected": []
+    },
+    "standards": {
+      "source": "项目自建知识库 / 医院建筑设计 / 医院设计规范",
+      "topics": [
+        "候诊",
+        "急诊",
+        "无障碍",
+        "流线",
+        "疏散",
+        "药房",
+        "诊室"
+      ],
+      "clauses": [
+        {
+          "id": "GB 51039-2014/5.3.1 第1款",
+          "standard": "GB 51039-2014",
+          "edition": "2024年局部修订",
+          "effective": "2025-02-01",
+          "edition_notice": "https://wjw.fj.gov.cn/jggk/csxx/ghyxxc/gzdt/202412/t20241231_6600821.htm",
+          "article": "5.3.1 第1款",
+          "pdf_page": 26,
+          "printed_page": 18,
+          "file": "GB 51039-2014 综合医院建筑设计标准.pdf",
+          "pdf_sha256": "f7b2ca55623d8054960e8d2726d0035daa0e3ae0a8c13d819e06681cb866cdc6",
+          "topic": "急诊",
+          "applies_to": "综合医院的急诊用房",
+          "constraint": "急诊应自成一区并单独设置出入口。",
+          "kind": "dedicated_access",
+          "strength": "required",
+          "evidence_status": "page_checked",
+          "review_status": "awaiting_architect"
+        },
+        {
+          "id": "GB 51039-2014/5.3.1 第3款",
+          "standard": "GB 51039-2014",
+          "edition": "2024年局部修订",
+          "effective": "2025-02-01",
+          "edition_notice": "https://wjw.fj.gov.cn/jggk/csxx/ghyxxc/gzdt/202412/t20241231_6600821.htm",
+          "article": "5.3.1 第3款",
+          "pdf_page": 27,
+          "printed_page": 19,
+          "file": "GB 51039-2014 综合医院建筑设计标准.pdf",
+          "pdf_sha256": "f7b2ca55623d8054960e8d2726d0035daa0e3ae0a8c13d819e06681cb866cdc6",
+          "topic": "急诊",
+          "applies_to": "综合医院的急诊用房",
+          "constraint": "急诊与门诊、医技、手术部应有便捷联系。",
+          "kind": "route_review",
+          "strength": "qualitative",
+          "evidence_status": "page_checked",
+          "review_status": "awaiting_architect"
+        },
+        {
+          "id": "GB 51039-2014/5.2.3 第2款",
+          "standard": "GB 51039-2014",
+          "edition": "2024年局部修订",
+          "effective": "2025-02-01",
+          "edition_notice": "https://wjw.fj.gov.cn/jggk/csxx/ghyxxc/gzdt/202412/t20241231_6600821.htm",
+          "article": "5.2.3 第2款",
+          "pdf_page": 22,
+          "printed_page": 14,
+          "file": "GB 51039-2014 综合医院建筑设计标准.pdf",
+          "pdf_sha256": "f7b2ca55623d8054960e8d2726d0035daa0e3ae0a8c13d819e06681cb866cdc6",
+          "topic": "候诊",
+          "applies_to": "综合医院门诊部利用走道布置的候诊区",
+          "constraint": "利用走道候诊时，区分单侧和双侧布置核对走道净宽。",
+          "kind": "layout_reference",
+          "strength": "required",
+          "evidence_status": "page_checked",
+          "review_status": "awaiting_architect"
+        },
+        {
+          "id": "GB 51039-2014/5.2.3A 第4款",
+          "standard": "GB 51039-2014",
+          "edition": "2024年局部修订",
+          "effective": "2025-02-01",
+          "edition_notice": "https://wjw.fj.gov.cn/jggk/csxx/ghyxxc/gzdt/202412/t20241231_6600821.htm",
+          "article": "5.2.3A 第4款",
+          "pdf_page": 22,
+          "printed_page": 14,
+          "file": "GB 51039-2014 综合医院建筑设计标准.pdf",
+          "pdf_sha256": "f7b2ca55623d8054960e8d2726d0035daa0e3ae0a8c13d819e06681cb866cdc6",
+          "topic": "诊室",
+          "applies_to": "综合医院门诊基本诊疗单元的诊室",
+          "constraint": "门诊基本诊疗单元宜采用一医一患一诊室。",
+          "kind": "layout_reference",
+          "strength": "recommended",
+          "evidence_status": "page_checked",
+          "review_status": "awaiting_architect"
+        },
+        {
+          "id": "GB 51039-2014/5.2.2A 第1款",
+          "standard": "GB 51039-2014",
+          "edition": "2024年局部修订",
+          "effective": "2025-02-01",
+          "edition_notice": "https://wjw.fj.gov.cn/jggk/csxx/ghyxxc/gzdt/202412/t20241231_6600821.htm",
+          "article": "5.2.2A 第1款",
+          "pdf_page": 21,
+          "printed_page": 13,
+          "file": "GB 51039-2014 综合医院建筑设计标准.pdf",
+          "pdf_sha256": "f7b2ca55623d8054960e8d2726d0035daa0e3ae0a8c13d819e06681cb866cdc6",
+          "topic": "药房",
+          "applies_to": "综合医院门诊公共区域的门诊药房",
+          "constraint": "门诊药房宜布置在门诊公共区域。",
+          "kind": "layout_reference",
+          "strength": "recommended",
+          "evidence_status": "page_checked",
+          "review_status": "awaiting_architect"
+        }
+      ],
+      "gaps": [
+        "适用性待核对：项目所在地、新建或改扩建",
+        "该项目类型的适用依据尚待核对。当前资料为综合医院标准。",
+        "未定位可核对原文的专题：无障碍、流线、疏散"
+      ],
+      "project_conditions": {
+        "hospital_type": "社区门诊",
+        "floor": "首层"
+      },
+      "applicability": "pending",
+      "status": "page_checked",
+      "search_attempted": true,
+      "site_review_items": [
+        {
+          "id": "GB 51039-2014/5.3.1 第1款",
+          "standard": "GB 51039-2014",
+          "edition": "2024年局部修订",
+          "effective": "2025-02-01",
+          "edition_notice": "https://wjw.fj.gov.cn/jggk/csxx/ghyxxc/gzdt/202412/t20241231_6600821.htm",
+          "article": "5.3.1 第1款",
+          "pdf_page": 26,
+          "printed_page": 18,
+          "file": "GB 51039-2014 综合医院建筑设计标准.pdf",
+          "pdf_sha256": "f7b2ca55623d8054960e8d2726d0035daa0e3ae0a8c13d819e06681cb866cdc6",
+          "topic": "急诊",
+          "applies_to": "综合医院的急诊用房",
+          "constraint": "急诊应自成一区并单独设置出入口。",
+          "kind": "dedicated_access",
+          "strength": "required",
+          "evidence_status": "page_checked",
+          "review_status": "awaiting_architect",
+          "title": "急诊应自成一区并单独设置出入口。",
+          "required": true
+        },
+        {
+          "id": "GB 51039-2014/5.3.1 第3款",
+          "standard": "GB 51039-2014",
+          "edition": "2024年局部修订",
+          "effective": "2025-02-01",
+          "edition_notice": "https://wjw.fj.gov.cn/jggk/csxx/ghyxxc/gzdt/202412/t20241231_6600821.htm",
+          "article": "5.3.1 第3款",
+          "pdf_page": 27,
+          "printed_page": 19,
+          "file": "GB 51039-2014 综合医院建筑设计标准.pdf",
+          "pdf_sha256": "f7b2ca55623d8054960e8d2726d0035daa0e3ae0a8c13d819e06681cb866cdc6",
+          "topic": "急诊",
+          "applies_to": "综合医院的急诊用房",
+          "constraint": "急诊与门诊、医技、手术部应有便捷联系。",
+          "kind": "route_review",
+          "strength": "qualitative",
+          "evidence_status": "page_checked",
+          "review_status": "awaiting_architect",
+          "title": "急诊与门诊、医技、手术部应有便捷联系。",
+          "required": false
+        }
+      ]
+    }
+  }
+}

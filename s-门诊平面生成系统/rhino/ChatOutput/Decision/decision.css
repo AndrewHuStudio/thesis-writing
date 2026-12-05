@@ -1,5 +1,5 @@
-:root { --aui-focus: #626262; --aui-ink: #252525; --aui-primary: #303030; --aui-on-primary: white; }
-html, body { margin: 0; overflow: clip; background: white; }
+:root { --aui-focus: #626262; --aui-muted: #626262; --aui-border: #dedede; --aui-subtle: #f7f7f7; --aui-ink: #252525; --aui-primary: #303030; --aui-on-primary: white; }
+html, body { margin: 0; overflow: clip; background: #f7f7f7; }
 #root {
   box-sizing: border-box;
   inline-size: 100%;
@@ -9,6 +9,17 @@ html, body { margin: 0; overflow: clip; background: white; }
 }
 #root::-webkit-scrollbar { width: 6px; height: 0; }
 #root::-webkit-scrollbar-thumb { background: #bdbdbd; border-radius: 3px; }
+html[data-decision-footer] { overflow: hidden auto; overscroll-behavior: contain; background: white; }
+html[data-decision-footer] body { overflow: visible; background: white; }
+html[data-decision-footer] #root { padding: 4px 0 1px; max-height: none; overflow: visible; }
+html[data-decision-footer] .ui-dcc__box {
+  padding: 4px 2px 6px;
+  border: 0;
+  border-bottom: 1px solid var(--ui-dcc-line);
+  border-radius: 0;
+  box-shadow: none;
+}
+html[data-decision-footer] :is(.ui-dcc__wrap, .ui-dcc__inner, .ui-dcc__box) { animation: none; transition: none; }
 .ui-dcc__reason, .ui-dcc__feedback { padding: 0 6px 4px; overflow-wrap: anywhere; }
 .ui-dcc__feedback { font-size: 12px; }
 .ui-dcc button:disabled, .ui-dcc button[aria-disabled="true"] { cursor: default; }
@@ -24,12 +35,10 @@ html, body { margin: 0; overflow: clip; background: white; }
   --ui-dcc-fill: var(--aui-subtle, rgba(0, 0, 0, 0.05));
   --ui-dcc-well: var(--aui-subtle, rgba(0, 0, 0, 0.025));
   --ui-dcc-pulse: rgba(0, 0, 0, 0.045);
-  --ui-dcc-wait-bg: #ff9c0029;
-  --ui-dcc-wait-fg: var(--aui-warning, #b25e00);
   --ui-dcc-wire-ink: rgba(0, 0, 0, 0.42);
   --ui-dcc-wire-mid: rgba(0, 0, 0, 0.16);
   --ui-dcc-wire-soft: rgba(0, 0, 0, 0.07);
-  --ui-dcc-focus: var(--aui-focus, rgba(0, 96, 226, 0.7));
+  --ui-dcc-focus: var(--aui-focus, #626262);
   --ui-dcc-solid: var(--aui-primary, rgba(0, 0, 0, 0.88));
   --ui-dcc-on-solid: var(--aui-on-primary, #fcfcfc);
   --ui-dcc-placeholder: var(--aui-placeholder, rgba(0, 0, 0, 0.36));
@@ -70,8 +79,7 @@ html, body { margin: 0; overflow: clip; background: white; }
 /* ----- One white card: the head on top ----- */
 .ui-dcc__box { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 6px; border-radius: calc(var(--aui-radius-lg, 10px) + 4px); background: var(--aui-surface, var(--ui-dcc-card)); box-shadow: var(--aui-shadow-card, var(--ui-dcc-float)); animation: ui-dcc-in 260ms ease both; transition: background-color 400ms ease; }
 .ui-dcc__box[data-pulse] { background: color-mix(in srgb, var(--ui-dcc-card), #808080 9%); }
-.ui-dcc__head { display: flex; align-items: center; gap: 8px; min-width: 0; height: 28px; padding: 0 2px 0 6px; }
-.ui-dcc__badge { flex: none; padding: 0 6px; border-radius: var(--aui-radius-sm, 5px); background: var(--ui-dcc-wait-bg); font-size: 11px; font-weight: 500; line-height: 18px; color: var(--ui-dcc-wait-fg); white-space: nowrap; }
+.ui-dcc__head { display: flex; align-items: center; gap: 4px; min-width: 0; min-height: 24px; padding: 0 2px 0 6px; }
 .ui-dcc__task { flex: 1; min-width: 0; overflow: hidden; font-size: 12px; color: var(--ui-dcc-muted); white-space: nowrap; text-overflow: ellipsis; }
 .ui-dcc__tools { display: flex; flex: none; align-items: center; gap: 4px; margin-left: auto; }
 .ui-dcc__count { text-align: center; }
@@ -81,11 +89,11 @@ html, body { margin: 0; overflow: clip; background: white; }
 .ui-dcc__link { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: calc(var(--aui-radius-sm, 5px) + 1px); font-size: 12px; font-weight: 500; color: var(--ui-dcc-text); white-space: nowrap; transition: background-color 140ms ease, color 140ms ease; }
 .ui-dcc__link:hover { background: var(--ui-dcc-fill); color: var(--ui-dcc-ink); }
 .ui-dcc__box--min { animation-duration: 200ms; }
-.ui-dcc__box--min .ui-dcc__head { height: 28px; }
 
 /* ----- Question, rows and your own answer ----- */
 .ui-dcc__body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.ui-dcc__q { padding: 4px 6px 2px; font-size: 14px; font-weight: 500; line-height: 20px; color: var(--ui-dcc-ink); overflow-wrap: anywhere; }
+.ui-dcc__q { flex: 1; min-width: 0; font-size: 14px; font-weight: 500; line-height: 20px; color: var(--ui-dcc-ink); overflow-wrap: anywhere; }
+.ui-dcc__context { padding: 0 6px; }
 /* The labels share one column, as wide as the longest (up to 112px) – values wrap to two lines, then end in … */
 .ui-dcc__facts { display: grid; grid-template-columns: minmax(56px, max-content) minmax(0, 1fr); gap: 2px 12px; padding: 2px 6px 4px; }
 .ui-dcc__facts > div { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; font-size: 13px; line-height: 20px; }
@@ -134,6 +142,92 @@ html, body { margin: 0; overflow: clip; background: white; }
 .ui-dcc__send[data-shown] { opacity: 1; transform: none; pointer-events: auto; }
 .ui-dcc__send[data-shown]:active { transform: scale(0.92); }
 
+.ui-dcc__entry { display: grid; gap: 6px; }
+.ui-dcc__entry-list { max-height: 145px; overflow-y: auto; }
+.ui-dcc__entry-list label { display: flex; align-items: flex-start; gap: 8px; padding: 4px 6px; cursor: pointer; }
+.ui-dcc__entry-list input { accent-color: var(--ui-dcc-solid); margin: 3px 0; }
+.ui-dcc__entry-add { display: flex; align-items: center; gap: 5px; }
+.ui-dcc__entry-add input { width: 0; flex: 1; padding: 4px; border: 1px solid var(--ui-dcc-line); border-radius: 4px; }
+.ui-dcc__entry button { padding: 4px 9px; border: 1px solid var(--ui-dcc-line); border-radius: 5px; background: var(--ui-dcc-card); }
+.ui-dcc__box:has(.ui-dcc__entry) { border: 1px solid var(--ui-dcc-line); box-shadow: none; }
+.ui-dcc__entry button:disabled { opacity: .45; cursor: default; }
+.ui-dcc__entry-strip {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(104px, max-content);
+  min-width: 0;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: inline proximity;
+  padding: 2px 2px 6px;
+}
+.ui-dcc__entry-strip::-webkit-scrollbar { display: none; }
+.ui-dcc__entry-strip > * { scroll-snap-align: start; }
+.ui-dcc__entry-tile {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  max-width: 230px;
+  border: 1px solid var(--ui-dcc-line);
+  border-radius: 8px;
+  background: var(--ui-dcc-card);
+}
+.ui-dcc__entry-tile:hover { background: var(--ui-dcc-well); }
+.ui-dcc__entry .ui-dcc__entry-name {
+  min-height: 36px;
+  flex: 1;
+  padding: 5px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--ui-dcc-ink);
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.ui-dcc__entry-tile[data-selected="true"] .ui-dcc__entry-name { flex: 0 1 auto; padding-right: 3px; }
+.ui-dcc__entry .ui-dcc__entry-check {
+  display: grid;
+  place-items: center;
+  flex: 0 0 24px;
+  height: 28px;
+  padding: 0;
+  margin-right: 4px;
+  border: 0;
+  background: transparent;
+  color: #16803c;
+}
+.ui-dcc__entry button.ui-dcc__entry-check:hover { background: var(--ui-dcc-well); }
+.ui-dcc__entry .ui-dcc__entry-plus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-style: dashed;
+  border-radius: 8px;
+  color: var(--ui-dcc-ink);
+}
+.ui-dcc__entry-plus span { font-size: 17px; line-height: 1; }
+.ui-dcc__entry-name-form { display: flex; width: 156px; margin: 0; }
+.ui-dcc__entry-name-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--ui-dcc-line);
+  border-radius: 8px;
+  background: var(--ui-dcc-card);
+  color: var(--ui-dcc-ink);
+  font: inherit;
+}
+.ui-dcc__entry-name-form input:focus { outline: 1px solid var(--ui-dcc-focus); outline-offset: -1px; }
+.ui-dcc__link.ui-dcc__entry-icon { justify-content: center; width: 25px; padding: 0; }
+.ui-dcc__link.ui-dcc__entry-confirm { color: var(--ui-dcc-ink); background: var(--ui-dcc-fill); }
+.ui-dcc__link.ui-dcc__entry-confirm:hover { background: var(--ui-dcc-line); }
+.ui-dcc__link.ui-dcc__entry-confirm:disabled { opacity: .5; }
+
 /* Phones: everything stays inside the card's edges */
 @container ui-dcc (max-width: 560px) {
   .ui-dcc__facts > div { grid-template-columns: 56px minmax(0, 1fr); }
@@ -158,7 +252,7 @@ html, body { margin: 0; overflow: clip; background: white; }
   .ui-dcc__page, .ui-dcc__send { position: relative; width: 32px; height: 32px; }
   .ui-dcc__link { position: relative; height: 32px; }
   .ui-dcc__page::after, .ui-dcc__send::after, .ui-dcc__link::after { content: ""; position: absolute; inset: -4px; }
-  .ui-dcc__head, .ui-dcc__box--min .ui-dcc__head { height: 40px; }
+  .ui-dcc__head { min-height: 32px; }
 }
 
 @keyframes ui-dcc-in { from { opacity: 0; } }
@@ -170,7 +264,7 @@ html, body { margin: 0; overflow: clip; background: white; }
 
 /* Dark mode: follows a .dark class or data-theme="dark" on any ancestor, e.g. <html> */
 :where(.dark, [data-theme="dark"]) .ui-dcc {
-  --ui-dcc-card: #1c1c1f;
+  --ui-dcc-card: #1c1c1c;
   --ui-dcc-ink: var(--aui-ink, rgba(255, 255, 255, 0.9));
   --ui-dcc-text: var(--aui-muted, rgba(255, 255, 255, 0.62));
   --ui-dcc-muted: var(--aui-muted, rgba(255, 255, 255, 0.45));
@@ -178,15 +272,32 @@ html, body { margin: 0; overflow: clip; background: white; }
   --ui-dcc-line: var(--aui-border, rgba(255, 255, 255, 0.08));
   --ui-dcc-fill: var(--aui-subtle, rgba(255, 255, 255, 0.07));
   --ui-dcc-well: var(--aui-subtle, rgba(255, 255, 255, 0.035));
-  --ui-dcc-wait-bg: #fb6a0025;
-  --ui-dcc-wait-fg: var(--aui-warning, #ffb35c);
   --ui-dcc-wire-ink: rgba(255, 255, 255, 0.5);
   --ui-dcc-wire-mid: rgba(255, 255, 255, 0.2);
   --ui-dcc-wire-soft: rgba(255, 255, 255, 0.08);
-  --ui-dcc-focus: var(--aui-focus, rgba(77, 141, 255, 0.8));
+  --ui-dcc-focus: var(--aui-focus, #bbbbbb);
   --ui-dcc-solid: var(--aui-primary, rgba(255, 255, 255, 0.92));
-  --ui-dcc-on-solid: var(--aui-on-primary, #141416);
+  --ui-dcc-on-solid: var(--aui-on-primary, #141414);
   --ui-dcc-placeholder: var(--aui-placeholder, rgba(255, 255, 255, 0.32));
   --ui-dcc-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.4);
   --ui-dcc-float: 0 0 0 0.5px rgba(255, 255, 255, 0.12), 0 12px 28px -10px rgba(0, 0, 0, 0.6);
+}
+
+.ui-dcc__operation button {
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  background: transparent;
+  border: 1px solid #dedede;
+  border-radius: 6px;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+.ui-dcc__operation button:hover:enabled {
+  background: #f2f2f2;
+}
+.ui-dcc__operation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }

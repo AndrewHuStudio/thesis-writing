@@ -11,6 +11,7 @@ internal sealed class BackendResponse(ExecutionScope? expected = null, string? i
     private string? error;
     private int sequence;
     private bool discarded;
+    private bool? versioned;
     private readonly Dictionary<string, (string From, string To, string? Version)> active = [];
     private readonly HashSet<string> closed = [];
 
@@ -32,7 +33,8 @@ internal sealed class BackendResponse(ExecutionScope? expected = null, string? i
             }
             return active.TryAdd(id, (from, to, input));
         }
-        if (message.String("task_ref") is not { } task) return true;
+        if (message.String("task_ref") is not { } task)
+            return !(message.String("event") is "returned" or "failed" && active.Count > 0);
         if (!active.TryGetValue(task, out var worker)) return false;
         if (message.String("task_input_version") is { } version)
         {
@@ -47,6 +49,14 @@ internal sealed class BackendResponse(ExecutionScope? expected = null, string? i
         using var document = JsonDocument.Parse(line);
         var message = document.RootElement;
         if (expected != null)
+        {
+            var trace = message.Value("execution");
+            var tagged = trace.ValueKind != JsonValueKind.Undefined;
+            // A legacy worker is still isolated by its owned pipe and the document/version guard.
+            versioned ??= tagged;
+            if (versioned != tagged) throw new InvalidOperationException("同一次后端调用混用了不同版本的事件。");
+        }
+        if (expected != null && versioned == true)
         {
             var trace = message.Value("execution");
             if (trace.String("session_id") != expected.session_id || trace.String("turn_id") != expected.turn_id ||
@@ -68,9 +78,13 @@ internal sealed class BackendResponse(ExecutionScope? expected = null, string? i
         {
             case "stage":
             case "text_delta":
+            case "crew_tool":
+            case "lead_note":
                 progress(message.Clone());
                 break;
             case "result":
+                if (active.Count > 0 && message.String("status") is not ("failed" or "partial"))
+                    throw new InvalidOperationException("尚未收到专业任务回执，无法将本轮标记为完成。");
                 result = message.Clone();
                 break;
             case "error":

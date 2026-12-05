@@ -13,9 +13,9 @@ function Reply() {
   const root = document.getElementById("root");
   useEffect(() => {
     function receive({ data }) {
-      if (typeof data.text !== "string") return;
+      if (typeof data.text !== "string" && typeof data.append !== "string") return;
       setSettled(false);
-      setFrame(data);
+      setFrame(previous => ({ ...data, text: data.text ?? ((previous?.text ?? "") + data.append) }));
     }
     bridge.addEventListener("message", receive);
     bridge.postMessage("ready");
@@ -38,13 +38,18 @@ function Reply() {
     return () => cancelAnimationFrame(paint);
   }, [frame, settled]);
   useLayoutEffect(() => {
-    const measure = () => bridge.postMessage("height:" + Math.ceil(root.getBoundingClientRect().height));
-    const observer = new ResizeObserver(measure);
+    let lastHeight = -1;
+    const observer = new ResizeObserver(([entry]) => {
+      const height = Math.ceil(entry.borderBoxSize[0].blockSize);
+      if (height === lastHeight) return;
+      lastHeight = height;
+      bridge.postMessage("height:" + height);
+    });
     observer.observe(root);
     return () => observer.disconnect();
   }, [root]);
   return <ReplyContent text={frame?.text ?? ""} isAnimating={!!frame && !settled}
-    cases={frame?.done ? frame.cases : undefined}/>;
+    cases={frame?.cases} caseNotice={frame?.caseNotice}/>;
 }
 
 // The Rhino transcript owns vertical scrolling, including over a reply.

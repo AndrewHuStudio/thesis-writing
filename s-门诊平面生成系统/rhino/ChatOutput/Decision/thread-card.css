@@ -1,0 +1,35 @@
+#root:has(.thread-card) { max-height: 690px; padding: 2px 1px; }
+.thread-card { background: #fff; color: #252525; border: 1px solid #dedede; border-radius: 10px;
+  padding: 13px; font: 13px/1.5 "Segoe UI","Microsoft YaHei UI",sans-serif; overflow-wrap: anywhere; }
+.thread-card button { font: inherit; color: inherit; cursor: pointer; background: white;
+  border: 1px solid #d9d9d9; border-radius: 6px; padding: 5px 10px; }
+.thread-card button:hover { background: #f1f1f1; }
+.thread-card button:focus-visible { outline: 2px solid #686868; outline-offset: 1px; }
+.thread-card button:disabled { opacity: .55; cursor: default; }
+.thread-card .primary { background: #272727; border-color: #272727; color: white; }
+.thread-card .primary:hover { background: #444; }
+.thread-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.thread-card .thread-preview {
+  width: 100%;
+  display: block;
+  padding: 0;
+  border: 0;
+  text-align: left;
+}
+.thread-card .thread-preview:hover { background: #fff; }
+.thread-preview-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+.thread-preview-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 9px; }
+.thread-preview-name strong { font-size: 14px; font-weight: 650; }
+.thread-preview-name small { font-size: 11px; color: #536475; }
+.thread-preview-open { flex: none; color: #536475; font-size: 12px; }
+.thread-preview-open span { margin-left: 2px; }
+.thread-preview:hover .thread-preview-open { color: #24528a; }
+.thread-preview-graph, .thread-preview-empty {
+  width: 100%;
+  display: block;
+  border-radius: 6px;
+  border: 1px solid #e6ebf1;
+}
+.thread-preview-graph { height: clamp(182px, 45vw, 304px); }
+.thread-preview-graph .network-edge { stroke-width: 1; }
+.thread-preview-empty { padding: 18px 12px; text-align: center; color: #536475; background: #f7f8f9; }

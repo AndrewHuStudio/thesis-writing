@@ -5,31 +5,34 @@ namespace OutpatientRhino;
 
 public sealed partial class OutpatientPanel
 {
-    private object? RestoreTranscript(Dictionary<string, object?>[] rows, bool readOnly = false)
+    private void RestoreTranscriptRows(Dictionary<string, object?>[] rows, bool readOnly, string? currentTopology = null, uint? historyOwner = null)
     {
-        object? generation = null;
         JsonElement priorCaseOptions = default;
+        SiteMapCard? priorSiteMap = null;
         foreach (var row in rows)
         {
             var value = row["value"];
             switch (row["kind"], value)
             {
                 case ("floorMessage", Dictionary<string, object?> floorMessage):
-                    RestoreFloorMessage(floorMessage);
+                    RestoreFloorMessage(floorMessage, readOnly);
+                    break;
+                case ("topology", JsonElement graph) when (!readOnly || historyOwner > 0) && graph.String("checksum") != currentTopology:
+                    AddTopologyCard(graph, false, historyOwner);
                     break;
                 case ("siteMap", JsonElement map):
-                    conversationArea.Enter();
-                    chat.Add(new SiteMapCard(map));
+                    priorSiteMap = AddSiteMapCard(map, readOnly, priorSiteMap);
                     break;
                 case ("boundary", _):
                     if (!readOnly) ShowBoundaryCard();
                     break;
-                case ("coordinator", Dictionary<string, object?> turnData):
+                case ("coordinator", Dictionary<string, object?> turnData) when !WasLocalEntryTurn(turnData):
                     conversationArea.Enter();
                     var turn = new CoordinatorTurn(chat.HoldReadingPosition, chat.ScrollBy) { ResizeCrew = chat.ResizeTranscriptRow };
                     chat.Add(turn);
                     var child = turn.Restore(turnData, null);
-                    if (!readOnly) briefAnalysis = child ?? briefAnalysis;
+                    if (readOnly) turn.ReconcileDecision(null);
+                    else briefAnalysis = child ?? briefAnalysis;
                     priorCaseOptions = ReadSavedCaseOptions(turnData);
                     break;
                 case ("requirements", Dictionary<string, object?> card):
@@ -37,24 +40,15 @@ public sealed partial class OutpatientPanel
                     owner.Restore(card);
                     if (!readOnly && card["active"] is true) briefAnalysis = owner;
                     break;
-                case ("resultRun", Dictionary<string, object?> result):
-                    if (readOnly)
-                    {
-                        BeginProgress("平面生成记录").RestoreGeneration(result, "历史平面生成记录");
-                        break;
-                    }
-                    currentResultRun = BeginProgress("平面生成记录");
-                    generation = result;
-                    break;
-                case ("generation", Dictionary<string, object?> progress):
-                    BeginProgress("执行记录").RestoreGeneration(progress, progress["title"] as string ?? "执行记录");
-                    break;
                 case ("reply", string or Dictionary<string, object?>):
                     conversationArea.Enter();
                     var answer = value as Dictionary<string, object?>;
                     var reply = chat.AddMarkdownReply();
-                    reply.SetCases(answer?.GetValueOrDefault("cases") is JsonElement cases ? cases : priorCaseOptions);
-                    reply.Restore(value as string ?? answer?.GetValueOrDefault("text") as string ?? "");
+                    reply.SetCaseEvidence(answer == null ? priorCaseOptions :
+                        answer.GetValueOrDefault("cases") is JsonElement cases ? cases : default,
+                        answer?.GetValueOrDefault("caseNotice") as string);
+                    reply.Restore(value as string ?? answer?.GetValueOrDefault("text") as string ?? "",
+                        answer?.GetValueOrDefault("author") as string);
                     priorCaseOptions = default;
                     break;
                 case ("user", string text):
@@ -69,7 +63,22 @@ public sealed partial class OutpatientPanel
                 case ("suggestions", JsonElement suggestions) when !readOnly: ShowSuggestions(suggestions); break;
             }
         }
-        return generation;
+    }
+
+    private static bool WasLocalEntryTurn(Dictionary<string, object?> turn)
+    {
+        if (turn.GetValueOrDefault("entries") is not IEnumerable<JsonObject> entries ||
+            turn.GetValueOrDefault("children") is not IEnumerable<Dictionary<string, object?>> children)
+            return false;
+        var work = entries.Where(entry => entry["kind"]?.ToString() == "handoff").ToArray();
+        var local = work.Where(entry => entry["from"]?.ToString() == "rhino").ToArray();
+        var records = children.SelectMany(child =>
+            child.GetValueOrDefault("records") as IEnumerable<JsonObject> ?? []).ToArray();
+        return local.Length > 0 && local.All(entry => entry["to"]?.ToString() == "requirements" &&
+            entry["summary"]?.ToString() is "提出首层入口类型" or "确认平面入口") &&
+            work.All(entry => entry["from"]?.ToString() == "rhino" || entry["to"]?.ToString() == "rhino") &&
+            records.Length > 0 && records.All(record => record["action"]?.ToString() is "suggest_entries" or "confirm_entries") &&
+            !entries.Any(entry => entry["kind"]?.ToString() == "commentary");
     }
 
     // Some snapshots stored the completed report in the turn and saved the reply as plain text.
@@ -80,7 +89,7 @@ public sealed partial class OutpatientPanel
         {
             foreach (var record in (child.GetValueOrDefault("records") as IEnumerable<JsonObject> ?? []))
             foreach (var call in (record["calls"] as JsonArray ?? []).OfType<JsonObject>())
-                if (call["tool"]?.ToString() == "recommend_cases" && call["report"] is JsonObject report &&
+                if (call["tool"]?.ToString() is "recommend_cases" or "interpret_cases" && call["report"] is JsonObject report &&
                     report["options"] is JsonArray options)
                     latest = options;
         }

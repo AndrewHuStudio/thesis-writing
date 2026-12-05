@@ -1,0 +1,40 @@
+.network-paper {
+  background: #f7f8f9 radial-gradient(#e5e8eb 0.66px, transparent 0.8px) 0 0 / 18px 18px;
+}
+.network-scene { font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif; }
+.network-edge {
+  fill: none;
+  stroke-width: .74;
+  stroke-opacity: .28;
+  transition: stroke-opacity 120ms;
+}
+.network-edge.is-linked { stroke-width: 1.2; stroke-opacity: .62; }
+.network-edge.is-muted { stroke-opacity: .06; }
+.network-node { transition: opacity 120ms; }
+.network-node.is-muted { opacity: .23; }
+.network-node-dot {
+  fill: var(--node-color);
+  stroke: #f8f9fa;
+  stroke-width: 1.65;
+  filter: drop-shadow(0 0 1.3px var(--node-color));
+}
+.network-node.is-focused .network-node-dot,
+.network-node.is-selected .network-node-dot,
+.network-node:focus-visible .network-node-dot {
+  stroke: #33465c;
+  stroke-width: 2.3;
+}
+.network-node text {
+  fill: #374553;
+  stroke: #f7f8f9;
+  stroke-width: 3.3;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  font-size: 14px;
+  font-weight: 500;
+}
+.network-node[data-level="circulation"] text,
+.network-node.is-focused text { font-weight: 650; }
+@media (prefers-reduced-motion: reduce) {
+  .network-node, .network-edge { transition: none; }
+}

@@ -2,7 +2,7 @@
 
 import re
 
-from orchestration.planning_scope import HOLD, QUERY
+from orchestration.planning_scope import HOLD, QUERY, advice_only_reply
 
 
 def upload_intent(state):
@@ -11,8 +11,10 @@ def upload_intent(state):
     if mode in {"replace", "reanalyze", "reference"}:
         return mode
     text = state.get("message") or ""
+    if advice_only_reply(state) and mode is None:
+        return "reference"
     for clause in re.split("[，,。；;]", text):
-        if HOLD.search(clause) or QUERY.search(clause):
+        if HOLD.search(clause) or QUERY.search(clause) or re.search(r"[？?]|能否|是否|可否", clause):
             continue
         if re.search(r"(?:替换|覆盖|取代)(?:当前|现有|原有|原来|旧|这个|上一版)*(?:项目|草稿|任务书|设计)", clause):
             return "replace"

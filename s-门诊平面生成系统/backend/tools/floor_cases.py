@@ -8,6 +8,7 @@ from urllib.error import HTTPError
 from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, build_opener
 
+from domain.floor_draft import fingerprint
 from domain.inputs import DesignError
 from integrations.ai import NoRedirect
 from integrations.web_search import search_config, search_urls
@@ -96,10 +97,12 @@ def read_case(url):
         raise DesignError("项目页没有可核对的平面做法。")
     highlight = max(lines, key=lambda line: len(re.findall("门诊|候诊|流线|医技|入口", line)))
     scale = next((s.strip() for s in parsed.body if len(s.strip()) <= 150 and
-                  re.search(r"床位.{0,8}\d|\d+\s*(?:张床位|床)|建筑面积.{0,12}\d", s)), None)
-    row = dict(name=name, url=page, highlight=highlight, source="project_page")
-    if scale:
-        row["scale_evidence"] = scale
+                  re.search(r"床位.{0,8}\d|\d+\s*(?:张床位|床)|(?:建筑|首层|一层)面积.{0,12}\d", s)), None)
+    row = dict(name=name, url=page, evidence_id=fingerprint(page), highlight=highlight, source="project_page")
+    floor_size = next((s.strip() for s in parsed.body if len(s.strip()) <= 150 and
+                       re.search(r"(首层|一层|底层)(建筑)?(面积|建面).{0,8}\d", s)), None)
+    if scale or floor_size:
+        row["scale_evidence"] = "。".join(dict.fromkeys(s for s in (floor_size, scale) if s))
     if parsed.image:
         image = urljoin(page, parsed.image)
         try:
@@ -120,7 +123,7 @@ def discover_urls(project, queries, pool):
     try:
         config = search_config()
     except DesignError as exc:
-        return [], [str(exc)]
+        return [], [str(exc)], True
 
     kind = project.get("hospital_type")
     hospital = kind if kind in ("综合医院", "儿童医院", "专科医院", "中医院", "门诊部") else "医院"
@@ -144,7 +147,7 @@ def discover_urls(project, queries, pool):
     gaps.extend(dict.fromkeys(errors))
     ranked = zip_longest(*(urls for urls, _ in batches if urls))
     urls = list(dict.fromkeys(url for rank in ranked for url in rank if url))[:12]
-    return urls, gaps
+    return urls, gaps, len(errors) == len(batches)
 
 
 def recommend_cases(project, supplied=(), *, queries=(), progress=None, on_case=None):
@@ -156,8 +159,10 @@ def recommend_cases(project, supplied=(), *, queries=(), progress=None, on_case=
     seen = set()
     gaps = []
 
+    limit = 12 if project.get("site") else 5
+
     def retain(row):
-        if not row or len(result) >= 5 or row["url"] in seen:
+        if not row or len(result) >= limit or row["url"] in seen:
             return
         seen.add(row["url"])
         case = dict(id=f"case-{len(result)+1}", **row)
@@ -171,12 +176,13 @@ def recommend_cases(project, supplied=(), *, queries=(), progress=None, on_case=
         except (OSError, ValueError):
             return None
 
+    failed = False
     with ThreadPoolExecutor(max_workers=3) as pool:
         urls = supplied
         if not supplied:
             if progress:
                 progress("搜索网页案例")
-            urls, gaps = discover_urls(project, queries, pool)
+            urls, gaps, failed = discover_urls(project, queries, pool)
         if progress and urls:
             progress("核对项目页")
             for host in dict.fromkeys(urlsplit(url).hostname for url in urls if allowed(url)):
@@ -188,4 +194,4 @@ def recommend_cases(project, supplied=(), *, queries=(), progress=None, on_case=
                 gaps.append("无法核对提供的案例项目页：" + url)
     if not supplied and len(result) < 5 and (urls or not gaps):
         gaps.append(f"本轮核对了 {len(result)} 个在线项目页。" if result else "本轮未找到可核对的建筑案例项目页。")
-    return dict(options=result, selected=[], gaps=gaps, status="offered")
+    return dict(options=result, selected=[], gaps=gaps, status="offered" if result else "search_failed" if failed else "empty")

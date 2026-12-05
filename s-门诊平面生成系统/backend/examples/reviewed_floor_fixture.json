@@ -1,0 +1,380 @@
+{
+  "draft": {
+    "base": "backend/examples/片区综合医院_首层需求草稿.json",
+    "reviewed_fields": {
+      "site": {
+        "redline": {
+          "ref": "表3第2行",
+          "description": "西南角 (0, 0)，东北角 (200, 120)。局部坐标向东为 X 正向、向北为 Y 正向。首轮按平地处理。",
+          "ring_m": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              200.0,
+              0.0
+            ],
+            [
+              200.0,
+              120.0
+            ],
+            [
+              0.0,
+              120.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "name": "用地红线"
+        },
+        "footprint": {
+          "ref": "表3第3行",
+          "description": "西南角 (50, 35)，东北角 (150, 89)。100 m × 54 m 矩形，首轮首层外轮廓固定，内部隔墙和交通核心由设计者布置。",
+          "ring_m": [
+            [
+              50.0,
+              35.0
+            ],
+            [
+              150.0,
+              35.0
+            ],
+            [
+              150.0,
+              89.0
+            ],
+            [
+              50.0,
+              89.0
+            ],
+            [
+              50.0,
+              35.0
+            ]
+          ],
+          "name": "首层建筑外边界"
+        },
+        "entries": [
+          {
+            "ref": "表3第4行",
+            "description": "场地南界 (100, 0) 附近。通过落客区和有遮蔽的步行路线抵达门诊大厅，儿科可从同一前场另设建筑入口。",
+            "id": "entry-1",
+            "name": "门诊主入口",
+            "point_m": [
+              100,
+              10
+            ],
+            "status": "confirmed",
+            "brief_point_m": [
+              100.0,
+              0.0
+            ],
+            "previous_position": {
+              "point_m": [
+                100.0,
+                0.0
+              ],
+              "adopted_from": null
+            },
+            "adopted_from": "architect"
+          },
+          {
+            "ref": "表3第5行",
+            "description": "场地东界 (200, 60) 附近。救护车辆到达东侧急诊雨棚，患者交接处与步入急诊入口分别组织。",
+            "id": "entry-2",
+            "name": "急诊入口",
+            "point_m": [
+              190,
+              60
+            ],
+            "status": "confirmed",
+            "brief_point_m": [
+              200.0,
+              60.0
+            ],
+            "previous_position": {
+              "point_m": [
+                200.0,
+                60.0
+              ],
+              "adopted_from": null
+            },
+            "adopted_from": "architect"
+          },
+          {
+            "ref": "表3第6行",
+            "description": "场地北界 (45, 120) 附近。由北侧偏西进入后勤院，分设洁物接收与使用后物品交接位置。",
+            "id": "entry-3",
+            "name": "后勤入口",
+            "point_m": [
+              45,
+              110
+            ],
+            "status": "confirmed",
+            "brief_point_m": [
+              45.0,
+              120.0
+            ],
+            "previous_position": {
+              "point_m": [
+                45.0,
+                120.0
+              ],
+              "adopted_from": null
+            },
+            "adopted_from": "architect"
+          }
+        ],
+        "setback": {
+          "ring_m": [
+            [
+              10,
+              10
+            ],
+            [
+              190,
+              10
+            ],
+            [
+              190,
+              110
+            ],
+            [
+              10,
+              110
+            ],
+            [
+              10,
+              10
+            ]
+          ],
+          "adopted_from": "architect"
+        }
+      },
+      "cases": {
+        "status": "skipped",
+        "options": [],
+        "selected": [],
+        "gaps": []
+      },
+      "standards": {
+        "clauses": [
+          {
+            "id": "GB 51039-2014/5.2.6 第1款",
+            "standard": "GB 51039-2014",
+            "edition": "2024年局部修订",
+            "effective": "2025-02-01",
+            "edition_notice": "https://wjw.fj.gov.cn/jggk/csxx/ghyxxc/gzdt/202412/t20241231_6600821.htm",
+            "article": "5.2.6 第1款",
+            "pdf_page": 24,
+            "printed_page": 16,
+            "file": "test_fixture.pdf",
+            "pdf_sha256": "f7b2ca55623d8054960e8d2726d0035daa0e3ae0a8c13d819e06681cb866cdc6",
+            "topic": "儿科",
+            "applies_to": "综合医院的儿科用房",
+            "constraint": "儿科门诊应自成一区，可设单独出入口。",
+            "kind": "zoning",
+            "strength": "required",
+            "evidence_status": "page_checked",
+            "review_status": "architect_confirmed"
+          },
+          {
+            "id": "GB 51039-2014/5.3.1 第1款",
+            "standard": "GB 51039-2014",
+            "edition": "2024年局部修订",
+            "effective": "2025-02-01",
+            "edition_notice": "https://wjw.fj.gov.cn/jggk/csxx/ghyxxc/gzdt/202412/t20241231_6600821.htm",
+            "article": "5.3.1 第1款",
+            "pdf_page": 26,
+            "printed_page": 18,
+            "file": "test_fixture.pdf",
+            "pdf_sha256": "f7b2ca55623d8054960e8d2726d0035daa0e3ae0a8c13d819e06681cb866cdc6",
+            "topic": "急诊",
+            "applies_to": "综合医院的急诊用房",
+            "constraint": "急诊应自成一区并单独设置出入口。",
+            "kind": "dedicated_access",
+            "strength": "required",
+            "evidence_status": "page_checked",
+            "review_status": "architect_confirmed"
+          },
+          {
+            "id": "GB 51039-2014/5.3.1 第3款",
+            "standard": "GB 51039-2014",
+            "edition": "2024年局部修订",
+            "effective": "2025-02-01",
+            "edition_notice": "https://wjw.fj.gov.cn/jggk/csxx/ghyxxc/gzdt/202412/t20241231_6600821.htm",
+            "article": "5.3.1 第3款",
+            "pdf_page": 27,
+            "printed_page": 19,
+            "file": "test_fixture.pdf",
+            "pdf_sha256": "f7b2ca55623d8054960e8d2726d0035daa0e3ae0a8c13d819e06681cb866cdc6",
+            "topic": "急诊",
+            "applies_to": "综合医院的急诊用房",
+            "constraint": "急诊与门诊、医技、手术部应有便捷联系。",
+            "kind": "route_review",
+            "strength": "qualitative",
+            "evidence_status": "page_checked",
+            "review_status": "architect_confirmed"
+          },
+          {
+            "id": "GB 51039-2014/5.3.4 第1款",
+            "standard": "GB 51039-2014",
+            "edition": "2024年局部修订",
+            "effective": "2025-02-01",
+            "edition_notice": "https://wjw.fj.gov.cn/jggk/csxx/ghyxxc/gzdt/202412/t20241231_6600821.htm",
+            "article": "5.3.4 第1款",
+            "pdf_page": 27,
+            "printed_page": 19,
+            "file": "test_fixture.pdf",
+            "pdf_sha256": "f7b2ca55623d8054960e8d2726d0035daa0e3ae0a8c13d819e06681cb866cdc6",
+            "topic": "抢救",
+            "applies_to": "综合医院的抢救用房",
+            "constraint": "抢救用房每床面积不应小于 30 m²。",
+            "kind": "net_area_per_bed",
+            "strength": "required",
+            "evidence_status": "page_checked",
+            "review_status": "architect_confirmed",
+            "minimum_m2_per_bed": 30
+          }
+        ],
+        "gaps": [],
+        "source": "test_fixture"
+      },
+      "approvals": {
+        "site": "5a49585fc50ba7cc427ff3504e2b89ad2f0fe107e6304affb61d1ecd5432f265",
+        "standards": "2cf95922d43c60ba5d12e77ef06b698b971768cfae91c0a28b175f10a76ad523"
+      },
+      "review_issues": [],
+      "blockers": [
+        "请建筑师核对首层配置表并确认交接。"
+      ]
+    }
+  },
+  "packet": {
+    "base": "contracts/examples/topology-v1.json",
+    "reviewed_fields": {
+      "site": {
+        "redline": {
+          "ref": "表3第2行",
+          "description": "西南角 (0, 0)，东北角 (200, 120)。局部坐标向东为 X 正向、向北为 Y 正向。首轮按平地处理。",
+          "ring_m": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              200.0,
+              0.0
+            ],
+            [
+              200.0,
+              120.0
+            ],
+            [
+              0.0,
+              120.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "name": "用地红线"
+        },
+        "footprint": {
+          "ref": "表3第3行",
+          "description": "西南角 (50, 35)，东北角 (150, 89)。100 m × 54 m 矩形，首轮首层外轮廓固定，内部隔墙和交通核心由设计者布置。",
+          "ring_m": [
+            [
+              50.0,
+              35.0
+            ],
+            [
+              150.0,
+              35.0
+            ],
+            [
+              150.0,
+              89.0
+            ],
+            [
+              50.0,
+              89.0
+            ],
+            [
+              50.0,
+              35.0
+            ]
+          ],
+          "name": "首层建筑外边界"
+        },
+        "entries": [
+          {
+            "ref": "表3第4行",
+            "description": "场地南界 (100, 0) 附近。通过落客区和有遮蔽的步行路线抵达门诊大厅，儿科可从同一前场另设建筑入口。",
+            "id": "entry-1",
+            "name": "门诊主入口",
+            "point_m": [
+              100,
+              10
+            ],
+            "status": "confirmed",
+            "adopted_from": "architect"
+          },
+          {
+            "ref": "表3第5行",
+            "description": "场地东界 (200, 60) 附近。救护车辆到达东侧急诊雨棚，患者交接处与步入急诊入口分别组织。",
+            "id": "entry-2",
+            "name": "急诊入口",
+            "point_m": [
+              190,
+              60
+            ],
+            "status": "confirmed",
+            "adopted_from": "architect"
+          },
+          {
+            "ref": "表3第6行",
+            "description": "场地北界 (45, 120) 附近。由北侧偏西进入后勤院，分设洁物接收与使用后物品交接位置。",
+            "id": "entry-3",
+            "name": "后勤入口",
+            "point_m": [
+              45,
+              110
+            ],
+            "status": "confirmed",
+            "adopted_from": "architect"
+          }
+        ],
+        "setback": {
+          "ring_m": [
+            [
+              10,
+              10
+            ],
+            [
+              190,
+              10
+            ],
+            [
+              190,
+              110
+            ],
+            [
+              10,
+              110
+            ],
+            [
+              10,
+              10
+            ]
+          ]
+        }
+      },
+      "checksum": "4a0f21c984c9b3ab8beae71bddaa9cd222d8b2b64302112885e9f9a7c55e3307"
+    }
+  }
+}

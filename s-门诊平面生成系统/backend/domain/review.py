@@ -22,6 +22,11 @@ def audit(boundary, program, layout):
         issues.append({"code": "room_inventory"})
     if any(not shape.is_valid or shape.is_empty for shape in shapes.values()):
         return {"passed": False, "issues": issues + [{"code": "invalid_geometry"}]}
+    if budget := program.get("floor_budget"):
+        occupied = unary_union(list(shapes.values())).area
+        if occupied + budget["wall_reserve_m2"] > budget["gross_m2"] + EPS:
+            issues.append(dict(code="floor_area_budget", occupied_m2=occupied,
+                               wall_reserve_m2=budget["wall_reserve_m2"], gross_m2=budget["gross_m2"]))
     for space_id, shape in shapes.items():
         outside = shape.difference(polygon).area
         if outside > EPS:

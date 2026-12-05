@@ -1,13 +1,13 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { CrewStatus, CrewAgent, CrewProject, CrewSteer, CrewHandoff, AgentCrewProps, dollars, took, used, realCost, STATUS, resting, walk, depthOf, pct, kTokens, reduced, WAVE, pattern, COLORS, HOP, StatusIcon, InArrow, FolderIcon, Chevron, Check, Side, Link, Pulse } from "./crew-shared";
-import { Light, Floor } from "./crew-effects";
+import { Light, HandoffHighlight } from "./crew-effects";
 import { Details, ProjectSwitch, STEER_SAID } from "./crew-details";
 import { css } from "./crew-styles";
 export type { CrewAgent, CrewHandoff, CrewStatus } from "./crew-shared";
 
 /* ---------- Component ---------- */
 
-export function AgentCrew({ root, handoffs = [], title = "Agents", projects, project, onProjectChange, onSteer, onSelect, formatCost = dollars, className }: AgentCrewProps) {
+export function AgentCrew({ root, handoffs = [], suspended = false, title = "Agents", projects, project, onProjectChange, onSteer, onSelect, formatCost = dollars, className }: AgentCrewProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const all = walk(root);
   const colorOf = new Map<string, string>([[root.id, root.color ?? "var(--ui-acrc-blue)"]]);
@@ -142,9 +142,9 @@ export function AgentCrew({ root, handoffs = [], title = "Agents", projects, pro
     }
     const last = fresh[fresh.length - 1];
     setSaid(`${nameOf(last.from)} → ${nameOf(last.to)}${last.label ? `: ${last.label}` : ""}`);
-    if (reduced()) setRang((r) => Object.fromEntries([...Object.entries(r), ...add.map((p) => [p.to, { n: (r[p.to]?.n ?? 0) + 1, side: "bottom" as Side }])]));
-    else setPulses((list) => [...list, ...add]);
-  }, [handoffs, project]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (!suspended && !reduced()) setPulses((list) => [...list, ...add]);
+  }, [handoffs, project, suspended]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (suspended) setPulses([]); }, [suspended]);
   // Where the light enters the card: from above into a sub-agent side by side, into the side of one hanging below,
   // and up into its parent where the connector leaves it
   const entry = (p: Pulse): Side => {
@@ -241,10 +241,12 @@ export function AgentCrew({ root, handoffs = [], title = "Agents", projects, pro
     const c = pct(a.context);
     const tone = c >= 95 ? "red" : c >= 80 ? "orange" : undefined;
     const small = depth >= 2;
+    const latestTool = a.toolReceipts?.at(-1);
     return (
       <div
         className="ui-acrc__node"
         data-status={a.status}
+        data-kind={a.kind}
         data-rest={resting(a.status) ? "" : undefined}
         data-small={small ? "" : undefined}
         data-open={openId === a.id ? "" : undefined}
@@ -262,7 +264,7 @@ export function AgentCrew({ root, handoffs = [], title = "Agents", projects, pro
         onClick={() => pick(a)}
       >
         {rang[a.id] ? (
-          <Floor key={rang[a.id].n} side={rang[a.id].side} />
+          <HandoffHighlight key={rang[a.id].n} side={rang[a.id].side} />
         ) : null}
         <div className="ui-acrc__top">
           <span className="ui-acrc__avatar" aria-hidden="true">
@@ -321,6 +323,11 @@ export function AgentCrew({ root, handoffs = [], title = "Agents", projects, pro
             )}
           </div>
         ) : null}
+        {latestTool && (
+          <p className="ui-acrc__receipt" title={`${latestTool.name} · ${STATUS[latestTool.status]}${latestTool.activity ? ` · ${latestTool.activity}` : ""}`}>
+            <span>{latestTool.name} · {latestTool.activity || STATUS[latestTool.status]}</span>
+          </p>
+        )}
       </div>
     );
   };
@@ -335,7 +342,7 @@ export function AgentCrew({ root, handoffs = [], title = "Agents", projects, pro
     </div>
   );
 
-  const working = all.filter((a) => a.status === "active").length;
+  const working = all.filter((a) => a.kind !== "tool" && a.status === "active").length;
   const waiting = all.filter((a) => a.status === "waiting").length;
   const dots = new Map<string, { at: [number, number]; rest: boolean; color?: string }>();
   for (const l of links) {
@@ -371,7 +378,9 @@ export function AgentCrew({ root, handoffs = [], title = "Agents", projects, pro
             <path key={`${project ?? ""}:${l.id}`} d={l.d} pathLength={1} className="ui-acrc__link" data-rest={l.rest ? "" : undefined} style={{ "--ui-acrc-lc": l.color } as CSSProperties} />
           ))}
           {pulses.map((p) => (
-            <Light key={p.key} hops={p.hops.map((h) => ({ d: byLink.get(h.id)?.d, back: h.back, color: byLink.get(h.id)?.color }))} onArrive={() => arrived(p)} onDone={() => finished(p)} />
+            <Light key={p.key} hops={p.hops.map((h) => ({
+              d: byLink.get(h.id)?.d, back: h.back, color: colorOf.get(h.id.split(">")[h.back ? 1 : 0])
+            }))} onArrive={() => arrived(p)} onDone={() => finished(p)} />
           ))}
         </svg>
         <svg className="ui-acrc__links ui-acrc__dots" width={size.w} height={size.h} aria-hidden="true">

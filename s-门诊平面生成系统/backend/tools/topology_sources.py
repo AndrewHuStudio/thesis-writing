@@ -3,14 +3,41 @@
 from collections import defaultdict
 from copy import deepcopy
 
-from domain.floor_draft import accept_topology_input
+from domain.floor_draft import accept_topology_input, fingerprint, marked_entries, site_issues
 from domain.access_candidates import model_inventory
+from domain.functional_zones import imported_zone
 from domain.floor_topology import floor_checks, floor_nodes, journey_mode
 from domain.inputs import DesignError
 from domain.topology_graph import connection
 from domain.topology_semantics import room_modes
 from integrations.models import infer_access, model_source
 from integrations.resources import RELATION_WEIGHTS, read_vocabulary
+
+
+def include_floor_context(data, draft, *, released):
+    for room in data["brief"]["rooms"]:
+        room.setdefault("functional_zone", imported_zone(room))
+    data["brief"].update(route_tasks=deepcopy(draft.get("route_tasks", [])),
+                         relations=deepcopy(draft.get("relations", [])), pending=deepcopy(draft.get("pending", [])),
+                         changes=deepcopy(draft.get("composition_changes", [])), area_account=deepcopy(draft.get("area_account")))
+    project = draft.get("project") or {}
+    data["brief"]["project_context"] = {k: project[k] for k in
+        ("hospital_type", "beds", "location", "construction", "floor", "entry_requirement", "functional_scope") if project.get(k)}
+    if review := project.get("site_review"):
+        data["brief"]["project_context"].update({key: deepcopy(review[key]) for key in ("scope", "access", "floor_area_m2", "source", "pending") if key in review})
+        if project.get("hospital_type"):
+            data["intent"] = project["hospital_type"]
+        if review.get("floor_area_m2") is not None:
+            data["site"]["available_area_m2"] = review["floor_area_m2"]
+    study = draft.get("capacity_study") or {}
+    if study:
+        data["brief"]["capacity_study"] = deepcopy(study)
+    counts = {r["id"]: r["count"] for r in draft.get("spaces", [])}
+    for left, right, kind, reason in draft.get("design_links", study.get("links", [])):
+        if counts.get(left) and counts.get(right):
+            # One representative instance per group for exploratory links; never fan out to every room.
+            pair = [rid + ".1" if released or counts[rid] > 1 else rid for rid in (left, right)]
+            data.setdefault("rules", []).append(dict(pair=pair, relation=kind, priority="soft", origin="floor_study", source="需求草稿建议 · " + reason))
 
 
 def floor_input(packet):
@@ -34,11 +61,17 @@ def floor_input(packet):
     for r in rooms:
         r["modes"] = sorted(set(room_modes(r)) | required_modes[r["space_id"]])
     site = packet["site"]
-    return dict(brief=dict(rooms=rooms, source=packet["source"]["name"]),
+    if issues := site_issues(site, legacy_approved=True):
+        raise DesignError("请重新确认平面入口后交接。 " + " ".join(issues))
+    data = dict(brief=dict(rooms=rooms, source=packet["source"]["name"]),
                 cases=packet.get("case_references", []), intent=packet["project"].get("hospital_type", ""),
-                site={k: v for k, v in dict(entries=site.get("entries"), redline=(site.get("redline") or {}).get("ring_m"),
+                site={k: v for k, v in dict(entries=site.get("entries"), entry_policy=site.get("entry_policy"),
+                             redline=(site.get("redline") or {}).get("ring_m"),
                              setback=(site.get("setback") or {}).get("ring_m"),
                              boundary=(site.get("footprint") or {}).get("ring_m")).items() if v})
+
+    include_floor_context(data, packet, released=True)
+    return data
 
 
 def adapt_request(request):
@@ -54,13 +87,29 @@ def adapt_request(request):
         if not isinstance(draft, dict) or draft.get("schema_version") != "floor_requirements.v1":
             raise DesignError("首层草稿需要 floor_requirements.v1。")
         site = deepcopy(draft.get("site") or {})
+        approved = (draft.get("approvals") or {}).get("site") == fingerprint(site)
+        entries = site.setdefault("entries", [])
+        site["entries"] = marked_entries(site, legacy_approved=approved)
+        site["entries_pending"] = not approved or (site.get("entry_policy") != "none" and
+                                                   (not entries or len(site["entries"]) != len(entries)))
+        site.pop("retired_entries", None)
+        research = request.get("research") or {}
+        confirmed_clauses = (draft.get("standards") or {}).get("clauses", [])
+        research_clauses = [
+            dict(row, priority="pending") if {"pair", "relation"} <= row.keys() else row
+            for row in (research.get("standards") or {}).get("clauses", [])
+        ]
+        standards = list({row.get("id") or fingerprint(row): row for row in [*research_clauses, *confirmed_clauses]}.values())
         data = dict(brief=dict(rooms=deepcopy(draft.get("spaces") or []), status="draft",
                                source="待核对的首层清单"), site=site, cases=deepcopy(draft.get("cases") or []),
-                    standards=deepcopy((draft.get("standards") or {}).get("clauses") or []))
+                    standards=deepcopy(standards))
+        include_floor_context(data, draft, released=False)
         if site.get("pending_footprint_m"):
             site.pop("footprint", None)
         if site.get("pending_redline_m"):
             site.pop("redline", None)
+        if site.get("pending_setback_m"):
+            site.pop("setback", None)
         adapt_evidence(data)
         return dict(request, input=data)
     data = {k: deepcopy(request[k]) for k in ("cases", "intent", "rules", "standards", "preferences", "site")

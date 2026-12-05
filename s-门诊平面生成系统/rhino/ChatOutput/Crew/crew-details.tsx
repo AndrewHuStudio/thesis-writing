@@ -79,6 +79,15 @@ export function Details({ agent: a, color, formatCost, at, onClose, onSteer, ref
           {a.task}
         </p>
       )}
+      {a.kind === "tool" && a.activity && <p className="ui-acrc__panel-task">{a.activity}</p>}
+      {!!a.toolReceipts?.length && (
+        <ul className="ui-acrc__receipts" aria-label="工具回执">
+          {a.toolReceipts.map((tool) => <li key={tool.id}>
+            <b>{tool.name} · {STATUS[tool.status]}</b>
+            {tool.activity && <span>{tool.activity}</span>}
+          </li>)}
+        </ul>
+      )}
       {a.model && (
         <div className="ui-acrc__panel-tools">
           <span className="ui-acrc__chip" title={a.model}>

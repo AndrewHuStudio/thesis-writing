@@ -6,6 +6,7 @@ from statistics import mean
 
 from domain.floor_draft import fingerprint
 from domain.inputs import DesignError, pair_key
+from domain.topology_graph import find_path
 from domain.topology_organization import Network, demand_weights
 from domain.topology_prediction import conflict
 from domain.topology_semantics import group, role, room_modes
@@ -35,7 +36,11 @@ def review(candidate, rooms, site, rules, patterns, predictions, brief, input_is
         ok = set(rule["pair"]) <= ids and graph.satisfies(rule["pair"], rule["relation"])
         satisfaction[key].append(int(ok))
         if not ok and rule["priority"] == "hard":
-            failures.append(conflict("未实现硬关系 · " + rule["relation"], rule["pair"], rule["source"]))
+            failures.append(conflict("未实现硬关系 · " + rule["relation"], rule["pair"], rule["source"])
+                            | {"relation": rule["relation"]})
+        else:
+            pending.append(dict(label="空间关系 · " + rule["relation"], pair=rule["pair"], relation=rule["relation"],
+                                basis=rule["source"], status="passed" if ok else "pending"))
     for row in predictions:
         for vote in row["evidence"]:
             if vote["priority"] == "soft":
@@ -70,7 +75,11 @@ def review(candidate, rooms, site, rules, patterns, predictions, brief, input_is
             connected = a in graph.nodes and b in graph.distances_from(a, mode, True)
             satisfaction["brief"].append(int(connected))
             if not connected:
-                failures.append(conflict("指定流线不通 · " + mode, [a, b], field))
+                failures.append(conflict("指定流线不通 · " + mode, [a, b], field) | {"mode": mode})
+            else:
+                path = find_path(candidate["edges"], a, b, mode, ids - {a, b})
+                pending.append(dict(label="指定流线 · " + mode, pair=[a, b], status="passed",
+                                    basis=field, mode=mode, path=path))
     traffic = {n["id"] for n in candidate["nodes"] if n["kind"].endswith("corridor")}
     mode_nodes = {m: traffic.intersection(graph.neighbors[m]) for m in ("patient", "staff", "clean_supply", "used_supply")}
     overlap = [len(mode_nodes[a] & mode_nodes[b]) / len(mode_nodes[a] | mode_nodes[b])

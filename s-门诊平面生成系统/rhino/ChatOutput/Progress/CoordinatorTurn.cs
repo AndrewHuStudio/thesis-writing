@@ -30,22 +30,24 @@ internal sealed partial class CoordinatorTurn : Panel
     private string state = Thinking;
     private long elapsed;
     private bool answering;
+    internal string? DecisionId { get; set; }
     internal string TurnId { get; private set; } = Guid.NewGuid().ToString("N");
     internal string? SpeakingAction { get; private set; }
     internal bool Answering => answering;
     internal RequirementAnalysisCard? Child => child;
     internal Action<Action> ResizeCrew { set => crew.ResizeRow = value; }
-    internal Action? FollowCaseCards { private get; set; }
     internal string? LastReceipt { get; private set; }
 
     internal CoordinatorTurn(Action? holdReading = null, Action<double>? scroll = null)
     {
         crew = new CrewPulseView(scroll ?? (_ => { })) { ReadingDetails = holdReading };
         steps.Padding = new Padding(0, 2, 2, 4);
-        section = new AnalysisDisclosure(steps, "工作记录与工具调用", false, summaryOnly: true);
-        if (holdReading != null) section.Opened += holdReading;
+        var work = ChatLayout.Column(2);
+        work.Items.Add(crew);
+        work.Items.Add(steps);
+        section = new AnalysisDisclosure(work, "", false, summaryOnly: true);
+        section.Clicked += (_, _) => { if (section.Expanded) holdReading?.Invoke(); };
         var column = ChatLayout.Column(0);
-        column.Items.Add(crew);
         column.Items.Add(section);
         column.Items.Add(outputs);
         Content = column;
@@ -77,7 +79,7 @@ internal sealed partial class CoordinatorTurn : Panel
         var seconds = clock.ElapsedMilliseconds / 1000;
         if (seconds == displayedSeconds) return;
         displayedSeconds = seconds;
-        section.SetDetail(crew.Visible ? "工作记录与工具调用" : $"{Thinking} {FormatDuration(seconds)}");
+        section.SetDetail($"{activity} {FormatDuration(seconds)}");
     }
 
     private static string FormatDuration(long seconds) =>
@@ -89,11 +91,12 @@ internal sealed partial class CoordinatorTurn : Panel
             HandoffId(transfer) is not { Length: > 0 } id || from == to || HasHandoff(transfer)) return false;
         var record = new JsonObject { ["kind"] = "handoff", ["from"] = from, ["to"] = to,
             ["id"] = id, ["state"] = status, ["summary"] = summary };
-        foreach (var field in new[] { "parent_task_id", "input_version", "output_version" })
+        foreach (var field in new[] { "parent_task_id", "parent_invocation_id", "input_version", "output_version" })
             if (transfer.String(field) is { } value) record[field] = value;
+        var first = !crew.Visible;
         if (!crew.Observe(record)) return false;
+        if (first) section.Expanded = true;
         entries.Add(record);
-        section.SetDetail("工作记录与工具调用");
         return true;
     }
 
@@ -112,6 +115,7 @@ internal sealed partial class CoordinatorTurn : Panel
         if (item.String("event") is "returned" or "failed" && handoff.ValueKind == JsonValueKind.Object)
             return handoff.String("from") is { } agent && HandoffId(handoff) is { } id &&
                 crew.Matches(agent, id, handoff.String("to"), handoff.String("input_version"));
+        if (item.String("event") is "returned" or "failed" && childCall != null) return false;
         return true;
     }
 
@@ -122,12 +126,7 @@ internal sealed partial class CoordinatorTurn : Panel
             ["phase"] = phase, ["version"] = version });
     }
 
-    private static string AgentName(string? id) => id switch
-    {
-        "mediplan" => "协调智能体",
-        null or "requirements" => "需求分析智能体",
-        _ => id
-    };
+    private static string AgentName(string? id) => CrewPulseState.Name(id ?? "requirements");
 
     private static Label ProcessText(string text) => new() { Text = text, Wrap = WrapMode.Word,
         TextColor = System.Windows.SystemParameters.HighContrast ? SystemColors.ControlText : Color.FromArgb(104, 104, 104) };
@@ -149,6 +148,8 @@ internal sealed partial class CoordinatorTurn : Panel
     private void Busy(string detail)
     {
         activity = detail;
+        displayedSeconds = -1;
+        UpdateThinkingTime();
         section.SetRunning(true);
     }
 
@@ -166,10 +167,43 @@ internal sealed partial class CoordinatorTurn : Panel
         liveNoteEntry!["text"] = liveNote.Text;
     }
 
+    internal void AgentNote(string? role, string text)
+    {
+        if (role == null || string.IsNullOrWhiteSpace(text)) return;
+        CloseNote();
+        var entry = new JsonObject { ["kind"] = "agent_note", ["agent"] = role, ["text"] = text };
+        entries.Add(entry);
+        AddAgentNote(entry);
+    }
+
+    private void AddAgentNote(JsonObject entry)
+    {
+        var note = new Wpf.StackPanel
+        {
+            Children =
+            {
+                AgentMark.Heading(entry["agent"]?.ToString() ?? "requirements"),
+                CommentaryText(entry["text"]?.ToString() ?? "")
+            }
+        };
+        steps.Items.Add(new NativeControlHost(note));
+    }
+
     private void CloseNote()
     {
         liveNote = null;
         liveNoteEntry = null;
+    }
+
+    internal void BeginCoordination(string detail)
+    {
+        if (!entries.Any(entry => entry["kind"]?.ToString() == "coordinating"))
+        {
+            entries.Add(new JsonObject { ["kind"] = "coordinating" });
+            crew.Coordinating();
+            section.Expanded = true;
+        }
+        Busy(detail);
     }
 
     internal void Observe(JsonElement item)
@@ -179,21 +213,20 @@ internal sealed partial class CoordinatorTurn : Panel
             if ((item.String("task_ref") ?? childCall) is { } id && item.String("status") is { } phase)
                 AdvanceDesign("requirements", id, phase, item.String("task_input_version"));
             child?.UpdateStage(item);
+            if (item.String("status") == "running" && item.Items("tools").LastOrDefault() is { ValueKind: JsonValueKind.String } step)
+                Busy(step.GetString() == "interpret_cases" ? "正在评估案例适用性" : RequirementAnalysisCard.NameOf(step.GetString()!));
             if (item.Value("cases").ValueKind == JsonValueKind.Object) LastReceipt = "已保留案例检索结果";
-            if (item.Value("standards").ValueKind == JsonValueKind.Object) LastReceipt = "已保留案例与规范检索记录";
+            if (item.Value("standards") is { ValueKind: JsonValueKind.Object } standardReport)
+                LastReceipt = FloorReviewView.StandardSummary(standardReport);
             if (item.Items("verified_findings").Any()) LastReceipt = "已保留核对过原文的解读";
             return;
         }
         switch (item.String("event"))
         {
             case "thinking":
-                if (entries.Count == 0) entries.Add(new JsonObject { ["kind"] = "coordinating" });
-                crew.Coordinating();
-                Busy(Thinking);
+                BeginCoordination(activity == "正在分析场地条件" ? activity : Thinking);
                 break;
             case "retry":
-                CloseNote();
-                if (item.String("reason") is { } reason) Append(reason);
                 CloseNote();
                 Busy("正在重试");
                 break;
@@ -234,11 +267,11 @@ internal sealed partial class CoordinatorTurn : Panel
                 }
                 else
                 {
-                    var call = new JsonObject { ["kind"] = "tool", ["tool"] = item.String("name"),
+                    var call = new JsonObject { ["kind"] = "tool", ["tool"] = item.String("name") ?? RequirementAnalysisCard.NameOf(action),
                         ["state"] = "进行中", ["lines"] = new JsonArray() };
                     entries.Add(call);
                     tool = AddTool(call);
-                    activity = "正在调用工具";
+                    activity = tool.Name;
                 }
                 break;
         }
@@ -255,7 +288,7 @@ internal sealed partial class CoordinatorTurn : Panel
     {
         var owner = new RequirementAnalysisCard(separateResult: true,
             executor: AgentName(entry["agent"]?.ToString()), context: entry["context"]?.ToString(),
-            taskName: entry["task"]?.ToString(), followCards: FollowCaseCards);
+            taskName: entry["task"]?.ToString());
         children.Add(owner);
         steps.Items.Add(owner);
         outputs.Items.Add(owner.ResultSlot);
@@ -289,12 +322,12 @@ internal sealed partial class CoordinatorTurn : Panel
                     "正在重试" => "重试调度请求", _ => LastReceipt == null ? "选择执行动作" : "处理工具返回结果"
                 };
                 var failure = new JsonObject { ["kind"] = "tool", ["tool"] = failedStep,
-                    ["state"] = status, ["lines"] = new JsonArray() };
+                    ["state"] = status, ["synthetic"] = true, ["lines"] = new JsonArray() };
                 entries.Add(failure);
                 tool = AddTool(failure);
             }
         }
-        child?.Finish(result, status, status == "已完成" ? null : summary);
+        child?.Finish(result, status, status == "已完成" ? null : summary, taskReceipt: summary);
         child = null;
         childCall = null;
         RecordHandoff(handoff, status == "已完成" ? "已返回" : status, summary);
@@ -310,9 +343,10 @@ internal sealed partial class CoordinatorTurn : Panel
     {
         Retire();
         elapsed = clock.ElapsedMilliseconds;
-        state = status == "已完成" && LastDesignOutcome is { } outcome && outcome != "已完成" ? outcome : status;
+        state = status == "已完成" && LastDesignOutcome is "已取消" or "已过期" or "未完成" ? LastDesignOutcome : status;
         if (state is "未完成" or "运行失败" && HasCompletedStep) state = "部分完成";
         crew.Settle(state);
+        section.Expanded = false;
         SetFinished();
     }
 
@@ -322,12 +356,31 @@ internal sealed partial class CoordinatorTurn : Panel
         bool failed = state is "未完成" or "部分完成";
         var caption = failed && failedStep != null ? $"{failedStep}失败 · {state}"
             : $"{CrewPulseState.Caption(state)} {FormatDuration(elapsed / 1000)}";
-        section.SetDetail(crew.Visible ? "工作记录与工具调用" : caption, failed && !crew.Visible);
+        var names = new List<string>();
+        var childIndex = 0;
+        foreach (var entry in entries)
+        {
+            if (entry["kind"]?.ToString() == "child") names.AddRange(children[childIndex++].ToolNames);
+            if (entry["kind"]?.ToString() == "tool" && entry["synthetic"] == null && entry["tool"]?.ToString() is { } name)
+                names.Add(name);
+        }
+        if (!failed && names.Count > 0)
+            caption = names.Count == 1 ? $"{names[0]} · {caption}" : $"调用 {names.Count} 次工具 · {caption}";
+        section.SetDetail(caption, failed);
+    }
+
+    internal void ReconcileDecision(string? activeId)
+    {
+        if (DecisionId == null || activeId == DecisionId) return;
+        DecisionId = null;
+        if (state is not ("选线未采用" or "已取消选线")) state = "已完成";
+        crew.Settle(state);
+        SetFinished();
     }
 
     internal Dictionary<string, object?> Capture(RequirementAnalysisCard? active) => new()
     {
-        ["turn_id"] = TurnId, ["entries"] = entries.Select(entry => entry.DeepClone().AsObject()).ToArray(),
+        ["turn_id"] = TurnId, ["decision_id"] = DecisionId, ["entries"] = entries.Select(entry => entry.DeepClone().AsObject()).ToArray(),
         ["children"] = children.Select(card => card.Capture(card == active)).ToArray(),
         ["state"] = state, ["elapsed"] = state == Thinking ? clock.ElapsedMilliseconds : elapsed,
         ["crewExpanded"] = crew.Expanded, ["failedStep"] = failedStep, ["expanded"] = section.Expanded
@@ -342,10 +395,31 @@ internal sealed partial class CoordinatorTurn : Panel
         var priorChildren = (LiveStateValues.Read(previous, "children") as System.Collections.IEnumerable)?
             .Cast<object>().ToArray() ?? [];
         var savedEntries = (LiveStateValues.Read(previous, "entries") as IEnumerable<JsonObject> ?? []).ToArray();
+        var entryTasks = savedEntries.Where(row => row["kind"]?.ToString() == "handoff" &&
+            row["to"]?.ToString() == "requirements" && row["summary"]?.ToString() is "提出首层入口类型" or "确认平面入口")
+            .Select(row => row["id"]?.ToString()).OfType<string>().ToHashSet();
         var hadWork = savedEntries.Any(record => record["kind"]?.ToString() is "child" or "tool");
+        var childIndex = 0;
         string? legacyContext = null;
         foreach (var saved in savedEntries)
         {
+            object? priorChild = null;
+            if (saved["kind"]?.ToString() == "child")
+            {
+                if (childIndex >= priorChildren.Length) continue;
+                priorChild = priorChildren[childIndex++];
+                var records = (LiveStateValues.Read(priorChild, "records") as IEnumerable<JsonObject> ?? []).ToArray();
+                if (records.Length > 0 && records.All(row => row["action"]?.ToString() is "suggest_entries" or "confirm_entries"))
+                    continue;
+            }
+            var related = saved["kind"]?.ToString() switch
+            {
+                "handoff" or "phase" => saved["id"]?.ToString(),
+                "crew_tool" => saved["owner_id"]?.ToString(),
+                "interrupted" => saved["invocation_id"]?.ToString(),
+                _ => null
+            };
+            if (related != null && entryTasks.Contains(related)) continue;
             var entry = saved.DeepClone().AsObject();
             entries.Add(entry);
             switch (entry["kind"]?.ToString())
@@ -353,8 +427,11 @@ internal sealed partial class CoordinatorTurn : Panel
                 case "commentary":
                     steps.Items.Add(new NativeControlHost(CommentaryText(entry["text"]?.ToString() ?? "")));
                     break;
+                case "agent_note":
+                    AddAgentNote(entry);
+                    break;
                 case "interrupted":
-                    crew.EndActiveWork(entry["state"]!.ToString(), entry["agent"]?.ToString());
+                    crew.EndActiveWork(entry["state"]!.ToString(), entry["agent"]?.ToString(), entry["invocation_id"]?.ToString());
                     break;
                 case "coordinating":
                     crew.Coordinating();
@@ -366,13 +443,15 @@ internal sealed partial class CoordinatorTurn : Panel
                     crew.Advance(entry["agent"]!.ToString(), entry["id"]!.ToString(),
                         entry["phase"]!.ToString(), entry["version"]?.ToString());
                     break;
+                case "crew_tool":
+                    crew.ObserveTool(entry);
+                    break;
                 case "child":
                     entry["context"] ??= legacyContext;
                     legacyContext = null;
-                    var prior = priorChildren[children.Count];
                     var owner = AddChild(entry);
-                    owner.Restore(prior);
-                    if (ReferenceEquals(prior, active) || LiveStateValues.Read(prior, "active") is true) restoredActive = owner;
+                    owner.Restore(priorChild!);
+                    if (ReferenceEquals(priorChild, active) || LiveStateValues.Read(priorChild!, "active") is true) restoredActive = owner;
                     break;
                 case "note":
                     if (hadWork) legacyContext = entry["text"]?.ToString();
@@ -388,7 +467,9 @@ internal sealed partial class CoordinatorTurn : Panel
         }
         state = LiveStateValues.Read(previous, "state") as string ?? "已中断";
         if (state == Thinking) state = "已中断";
-        if (state == "待你确认") state = "等待用户";
+        DecisionId = LiveStateValues.Read(previous, "decision_id") as string;
+        if (state is "待你确认" or "等待用户" or "等待答复" or "等待建筑师决定")
+            state = DecisionId == null ? "已完成" : "等待用户";
         crew.Settle(state);
         elapsed = LiveStateValues.Read(previous, "elapsed") as long? ?? 0;
         failedStep = LiveStateValues.Read(previous, "failedStep") as string;

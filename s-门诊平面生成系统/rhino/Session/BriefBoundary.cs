@@ -31,11 +31,11 @@ public sealed partial class OutpatientPanel
             {
                 if (agent != briefAnalysis) briefAnalysis?.SetFloorResult(null);
                 briefAnalysis = agent;
-                AcceptFloor(floor);
+                AcceptFloor(floor, showCard: false);
             }
             else if (action == "propose_floor")
                 BeginFloor(floor, document ?? throw new InvalidOperationException("请打开 Rhino 文档以保存首层草稿。"),
-                    agent, preserveMaterials: true);
+                    agent, preserveMaterials: true, showCard: false);
             else
                 throw new InvalidOperationException("当前 Rhino 文档没有可更新的首层草稿。");
         }
@@ -61,9 +61,15 @@ public sealed partial class OutpatientPanel
     {
         var research = payload.Value("research");
         if (research.ValueKind == JsonValueKind.Object)
+        {
             session.Research = research.Clone();
+            var assessed = research.Value("cases");
+            if (assessed.Value("pages").ValueKind == JsonValueKind.Array) session.CaseReport = assessed.Clone();
+        }
         var cases = payload.Value("cases");
         var standards = payload.Value("standards");
+        if (standards.ValueKind != JsonValueKind.Object)
+            standards = research.Value("standards");
         if (cases.ValueKind != JsonValueKind.Object && standards.ValueKind != JsonValueKind.Object) return;
         if (session.ReferenceFloorVersion != session.FloorVersion)
             session.ReferenceCases = session.ReferenceStandards = default;
@@ -81,6 +87,7 @@ public sealed partial class OutpatientPanel
             cache["standards"] = System.Text.Json.Nodes.JsonNode.Parse(standards.GetRawText());
         }
         session.Research = JsonSerializer.SerializeToElement(cache);
+        if (standards.ValueKind == JsonValueKind.Object) OfferDiscoveredSiteStandards();
         if (floorCard is FloorStreamMessage { Active: true } row) BindFloorPrompt(row);
     }
 
@@ -94,7 +101,7 @@ public sealed partial class OutpatientPanel
         {
             if (document == null || document.RuntimeSerialNumber != RhinoDoc.ActiveDoc?.RuntimeSerialNumber)
                 throw new InvalidOperationException("请回到目标 Rhino 文档后重新打开任务书。");
-            BeginFloor(result.GetProperty("draft"), document, owner);
+            BeginFloor(result.GetProperty("draft"), document, owner, showCard: false);
             return;
         }
         var text = result.String("brief") ?? "";

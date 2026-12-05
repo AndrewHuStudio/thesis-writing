@@ -37,6 +37,13 @@ internal sealed class BackendClient
     internal static string ExampleText(bool legacyLShape = false) => File.ReadAllText(Path.Combine(RequireRoot(),
         "s-门诊平面生成系统/backend/examples", legacyLShape ? "l_shape.json" : "jiaxing_nuclear_medicine.json"), Encoding.UTF8);
 
+    private static string BackendEntry(string root)
+    {
+        var directory = Path.GetDirectoryName(typeof(BackendClient).Assembly.Location)!;
+        var bundled = Path.Combine(directory, "BackendRuntime", "run.py");
+        return Directory.Exists(Path.Combine(directory, "BackendRuntime")) ? bundled : Path.Combine(root, BackendRelative);
+    }
+
     internal async Task<Dictionary<string, string>> RoomTypesAsync(CancellationToken cancellation)
     {
         var reply = await InvokeAsync("room_types", new { }, false, _ => { }, cancellation);
@@ -50,10 +57,13 @@ internal sealed class BackendClient
     {
         var recording = reviewDirectory == null ? null : Path.Combine(reviewDirectory, Guid.NewGuid().ToString());
         var root = projectRoot ?? RequireRoot();
-        await Task.Run(() => ReviewFile.TryRecord(recording, new { operation, request, execution, started = DateTimeOffset.UtcNow }), cancellation);
         try
         {
-            var result = await Task.Run(() => InvokeCoreAsync(operation, request, allowApi, progress, cancellation, root, recording, execution), cancellation);
+            var result = await Task.Run(() =>
+            {
+                ReviewFile.TryRecord(recording, new { operation, request, execution, started = DateTimeOffset.UtcNow });
+                return InvokeCoreAsync(operation, request, allowApi, progress, cancellation, root, recording, execution);
+            }, cancellation).ConfigureAwait(false);
             ReviewFile.TryRecord(recording == null ? null : recording + "-end",
                 new { ended = DateTimeOffset.UtcNow, status = result.String("status") ?? "returned" });
             return result;
@@ -79,8 +89,10 @@ internal sealed class BackendClient
             StandardInputEncoding = new UTF8Encoding(false), StandardOutputEncoding = Encoding.UTF8,
             StandardErrorEncoding = Encoding.UTF8
         };
-        foreach (var argument in new[] { "-B", "-X", "utf8", Path.Combine(root, BackendRelative), operation, "--pipe" })
+        foreach (var argument in new[] { "-E", "-B", "-X", "utf8", BackendEntry(root), operation, "--pipe" })
             info.ArgumentList.Add(argument);
+        info.Environment["MEDIPLAN_RESOURCE_ROOT"] = root;
+        info.Environment["PYTHONDONTWRITEBYTECODE"] = "1";
         if (allowApi)
             info.ArgumentList.Add("--allow-api");
         if (recording != null) info.Environment["MEDIPLAN_REVIEW_LOG"] = recording + ".jsonl";
@@ -92,14 +104,27 @@ internal sealed class BackendClient
             info.Environment["MEDIPLAN_EXECUTION"] = JsonSerializer.Serialize(execution);
         }
         return await BackendProcess.RunAsync(info, body, new BackendResponse(execution, version),
-            update => Application.Instance.Invoke(() => progress(update)), cancellation).ConfigureAwait(false);
+            progress, cancellation, DispatchProgressAsync).ConfigureAwait(false);
+    }
+
+    private static Task DispatchProgressAsync(Action work)
+    {
+        var completion = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        Application.Instance.AsyncInvoke(() =>
+        {
+            try { work(); completion.SetResult(); }
+            catch (Exception error) { completion.SetException(error); }
+        });
+        return completion.Task;
     }
 
     internal static void PublishReview(string root, string directory)
     {
         var info = new ProcessStartInfo(Path.Combine(root, PythonRelative)) { UseShellExecute = false,
             CreateNoWindow = true, WorkingDirectory = root };
-        foreach (var argument in new[] { "-B", "-X", "utf8", Path.Combine(root, Path.GetDirectoryName(BackendRelative)!,
+        info.Environment["MEDIPLAN_RESOURCE_ROOT"] = root;
+        info.Environment["PYTHONDONTWRITEBYTECODE"] = "1";
+        foreach (var argument in new[] { "-E", "-B", "-X", "utf8", Path.Combine(Path.GetDirectoryName(BackendEntry(root))!,
                      "review_turn.py"), "sync", directory })
             info.ArgumentList.Add(argument);
         Process.Start(info)?.Dispose();

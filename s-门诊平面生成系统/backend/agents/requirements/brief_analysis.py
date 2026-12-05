@@ -163,9 +163,10 @@ def interpret_upload(sources, draft=None, report=None, *, start_tool=None, on_ve
     identity = dict(version="brief_reading.v1", model=config[2], source_sha256=source_sha256 or fingerprint(sources),
                     input_version=fingerprint([excerpts, spaces, entries, relations, routes]))
     saved = {}
-    if isinstance(checkpoint, dict) and all(checkpoint.get(k) == v for k, v in identity.items()):
-        saved = {batch["key"]: batch for batch in checkpoint.get("batches", []) if isinstance(batch, dict)
-                 and isinstance(batch.get("key"), str)}
+    if (isinstance(checkpoint, dict) and isinstance(checkpoint.get("batches"), list) and
+            all(checkpoint.get(k) == v for k, v in identity.items())):
+        saved = {batch["key"]: batch for batch in checkpoint["batches"] if isinstance(batch, dict)
+                 and isinstance(batch.get("key"), str) and isinstance(batch.get("findings"), list)}
     batches, readings = [], []
     discovered = {}
 

@@ -7,19 +7,15 @@ public sealed partial class OutpatientPanel
     private void BuildFloorPrompt(FloorReviewView view, JsonElement draft)
     {
         var site = draft.Value("site");
-        var approvals = draft.Value("approvals");
         var cases = CurrentReference("cases") ?? draft.Value("cases");
-        var standards = CurrentReference("standards") ?? draft.Value("standards");
-        var entries = site.Items("entries").Count();
         var missingRing = floorPreview.Frame == null;
-        var issues = draft.Items("review_issues").Select(x => x.GetString()!).ToArray();
 
         if (site.Value("pending_redline_m").ValueKind == JsonValueKind.Array)
         {
-            var current = view.Current("核对用地红线", "两条用地红线不同。采用 Rhino 红线后，需重新核对进场点。");
-            var choices = FloorReviewView.Actions(current);
-            view.Action(choices, "保留当前红线", () => FloorAction("edit_site", new { redline_choice = "current" }));
-            view.Action(choices, "采用 Rhino 红线", () => FloorAction("edit_site", new { redline_choice = "rhino" }), true);
+            var current = view.Current("用地红线待确认", "当前红线与 Rhino 候选不同，请核对采用哪条。");
+            if (session.PendingDecision.String("operation") != "choose_redline")
+                view.Action(FloorReviewView.Actions(current), "核对用地红线",
+                    () => CoordinateAsync("请核对当前首层草稿中待采用的用地红线。"), true);
         }
         else if (site.Value("pending_footprint_m").ValueKind == JsonValueKind.Array)
         {
@@ -28,16 +24,16 @@ public sealed partial class OutpatientPanel
             view.Action(choices, "保留当前轮廓", () => FloorAction("edit_site", new { footprint_choice = "current" }));
             view.Action(choices, "采用 Rhino 轮廓", () => FloorAction("edit_site", new { footprint_choice = "rhino" }), true);
         }
-        else if (approvals.String("site") == null)
+        else if (!floorPreview.CanMark)
         {
-            var current = view.Current("核对用地红线与进场点", missingRing
-                ? "请在 Rhino 中选择或绘制闭合的用地红线。"
-                : $"请核对视口中的用地红线和 {entries} 个入口，实心箭头指向场地内侧。");
-            var actions = FloorReviewView.Actions(current);
-            if (missingRing) view.Action(actions, "选择自绘红线", PickFloorRedline, true);
-            else view.Action(actions, "确认红线与进场点", () => FloorAction("confirm_site"), true);
+            var operation = missingRing ? "pick_site_redline" : "pick_setback";
+            var current = view.Current("补充场地边界", missingRing ? "请在 Rhino 中选择或绘制闭合的用地红线。" : "请先选定或核对建筑退线。");
+            if (session.PendingDecision.String("operation") != operation)
+                view.Action(FloorReviewView.Actions(current), missingRing ? "选择自绘红线" : "选择建筑退线",
+                    missingRing ? PickFloorRedline : PickSetback, true);
         }
-        else if (cases.String("status") is not ("selected" or "skipped"))
+        if (!DiscussingSite && !HasReviewedSite &&
+            cases.Items("options").Any() && cases.String("status") is not ("selected" or "skipped"))
         {
             var current = view.Current("选择参考案例", cases.Items("options").Any()
                 ? $"已找到 {cases.Items("options").Count()} 个参考案例，请选择采用的做法。" : "查找参考案例，或跳过并继续核对规范。");
@@ -67,43 +63,5 @@ public sealed partial class OutpatientPanel
             else view.Action(actions, "查找参考案例", () => FloorAction("recommend_cases"), true);
             view.Action(actions, "跳过案例", () => FloorAction("select_cases", new { selected = Array.Empty<string>() }));
         }
-        else if (approvals.String("standards") == null)
-        {
-            var current = view.Current("核对适用规范", !standards.Items("clauses").Any()
-                ? "请先检索规范，再核对原页、版本和适用条件。" : "已保留规范检索结果，请核对原页、版本和适用条件。");
-            var actions = FloorReviewView.Actions(current);
-            if (standards.Items("clauses").Any() || standards.Items("gaps").Any())
-                view.StandardSources(view.Disclosure("查看条文、原页与适用条件"), standards);
-            if (CanConfirmStandards(standards))
-                view.Action(actions, "已核对原页与适用条件", () => FloorAction("confirm_standards"), true);
-            else
-            {
-                if (standards.Items("gaps").Any()) current.Children.Add(view.Text("规范依据仍有缺口，需要补齐后才能确认。"));
-                view.Action(actions, "检索规范条文", () => FloorAction("retrieve_standards"), true);
-            }
-        }
-        else
-        {
-            var ready = draft.String("status") == "ready_for_topology";
-            var canRelease = issues.Length == 0 && draft.Value("area_account").String("status") == "balanced";
-            var current = view.Current(ready ? "首层需求已确认" : canRelease ? "确认首层需求配置" : "复核待处理事项",
-                ready ? "可沿用这份清单、场地与流线要求进入拓扑设计。" : canRelease
-                    ? "核对清单和流线后，即可交接给空间拓扑设计。" : $"还有 {issues.Length} 项待核对内容，请处理后再交接。");
-            var actions = FloorReviewView.Actions(current);
-            if (canRelease) view.Action(actions, ready ? "查看或开始平面拓扑" : "确认配置并交接", () => FloorAction("release"), true);
-            if (ready) view.Action(actions, "导出需求交接文件", () => FloorAction("export"));
-        }
-        var links = FloorReviewView.Actions(view.Disclosure("资料与调整"));
-        view.Action(links, "查看需求草稿快照", () => { ShowFloorSnapshot(draft); return Task.CompletedTask; });
-        view.Action(links, "调整场地或空间配置", () => { ShowFloorAdjustments(); return Task.CompletedTask; });
-        if (issues.Length > 0)
-            view.Action(FloorReviewView.Actions(view.Body), $"查看待核对事项（{issues.Length}）", () =>
-            {
-                OpenFloorDetails("待核对事项", detail =>
-                {
-                    foreach (var issue in issues) detail.Body.Children.Add(detail.Text(issue));
-                });
-                return Task.CompletedTask;
-            });
     }
 }

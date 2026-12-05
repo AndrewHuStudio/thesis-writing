@@ -80,12 +80,12 @@ def relation_set(program, name, ids):
     return sorted(result)
 
 
-def validate_program(program, types, *, draft=False):
+def validate_program(program, types, *, draft=False, max_rooms=12):
     if not isinstance(program, dict):
         raise DesignError("The program must be a JSON object")
     rooms = program.get("rooms")
-    if not isinstance(rooms, list) or not 2 <= len(rooms) <= 12:
-        raise DesignError("A demo program must have 2–12 room instances")
+    if not isinstance(rooms, list) or not 2 <= len(rooms) <= max_rooms:
+        raise DesignError(f"The placement scope requires 2–{max_rooms} room instances")
     clean_rooms = []
     ids = set()
     for room in rooms:

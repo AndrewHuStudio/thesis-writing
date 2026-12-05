@@ -34,16 +34,7 @@ public sealed partial class OutpatientPanel
     }
 
     private static bool CanConfirmStandards(JsonElement standards) =>
-        standards.Items("clauses").Any() && !standards.Items("gaps").Any();
+        standards.String("applicability") != "pending" && !standards.Items("gaps").Any() &&
+        standards.Items("clauses").Any() && standards.Items("clauses").All(item => item.String("evidence_status") == "page_checked");
 
-    private void StandardOptions(FloorReviewView view, Wpf.StackPanel group, bool current)
-    {
-        var standards = CurrentReference("standards") ?? session.FloorDraft.Value("standards");
-        var canConfirm = CanConfirmStandards(standards);
-        view.StandardSources(group, standards);
-        var row = FloorReviewView.Actions(group);
-        if (canConfirm && current)
-            view.Action(row, "已核对原页与适用条件", () => FloorAction("confirm_standards"), true);
-        view.Action(row, "检索规范条文", () => FloorAction("retrieve_standards"), current && !canConfirm);
-    }
 }

@@ -73,9 +73,16 @@ def room_changes(before, after):
 def requirements_feedback(state):
     graph = state.get("topology") or {}
     amendments = graph.get("amendments")
+    review = graph.get("requirements_review")
+    draft = state.get("floor")
+    if review and draft and graph.get("floor_draft_revision") == release_hash(draft) and graph.get("checksum") == fingerprint(
+            {k: v for k, v in graph.items() if k != "checksum"}):
+        return dict(sender="topology", recipient="requirements", status="awaiting_requirements_review",
+                    topology_revision=graph.get("revision"), review=review, changes=[])
     if not amendments:
-        return {}
-    packet, draft = graph.get("floor_packet") or {}, state.get("floor")
+        if not (review and draft and (graph.get("floor_packet") or {}).get("revision") == release_hash(draft)):
+            return {}
+    packet = graph.get("floor_packet") or {}
     receipt = dict(sender="topology", recipient="requirements", topology_revision=graph.get("revision"),
                    packet_checksum=packet.get("checksum"))
     if (not draft or not packet.get("checksum") or packet.get("revision") != release_hash(draft)
@@ -83,7 +90,7 @@ def requirements_feedback(state):
             or graph.get("checksum") != fingerprint({k:v for k,v in graph.items() if k != "checksum"})):
         return receipt | dict(status="stale", changes=[])
     changes = []
-    for item in amendments:
+    for item in amendments or []:
         if item.get("packet_checksum") != packet["checksum"]:
             return receipt | dict(status="stale", changes=[])
         field = item["field"]
@@ -98,4 +105,4 @@ def requirements_feedback(state):
             # Geometry belongs to the site/requirements workflow. Never send point arrays to a text editor.
             changes.append(dict(field="site", changed_fields=sorted(k for k in old.keys() | proposed.keys()
                                                                     if old.get(k) != proposed.get(k))))
-    return receipt | dict(status="awaiting_requirements_review", changes=changes)
+    return receipt | dict(status="awaiting_requirements_review", changes=changes, review=review)

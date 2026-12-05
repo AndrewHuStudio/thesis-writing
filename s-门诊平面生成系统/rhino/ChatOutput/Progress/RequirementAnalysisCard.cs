@@ -12,12 +12,13 @@ internal sealed class RequirementAnalysisCard : Panel
     {
         ["extract"] = "读取与解读任务书", ["resume"] = "打开需求草稿", ["propose"] = "拟定空间清单",
         ["propose_floor"] = "编制首层需求草稿", ["revise_floor"] = "补全首层需求草稿",
-        ["chat"] = "核对空间清单", ["confirm_site"] = "确认红线与进场点", ["edit_site"] = "调整场地",
+        ["chat"] = "核对空间清单", ["confirm_site"] = "确认平面入口", ["edit_site"] = "调整场地",
+        ["suggest_entries"] = "提出首层入口类型", ["confirm_entries"] = "确认平面入口",
         ["clear_redline"] = "撤下红线", ["suggest_redline"] = "推算暂定红线", ["revise_space"] = "更正空间配置",
         ["recommend_cases"] = "查找参考案例", ["select_cases"] = "选择参考案例",
-        ["retrieve_standards"] = "检索规范条文", ["confirm_standards"] = "核对规范条文",
+        ["retrieve_standards"] = "本地知识库查询", ["confirm_standards"] = "核对规范条文",
         ["release"] = "准备首层需求交接", ["design_research"] = "案例与规范调研",
-        ["research_scope"] = "核对项目条件", ["interpret_cases"] = "分析案例的空间组织"
+        ["research_scope"] = "核对项目条件", ["interpret_cases"] = "评估案例适用性"
     };
 
     private readonly List<JsonObject> records = [];
@@ -28,16 +29,14 @@ internal sealed class RequirementAnalysisCard : Panel
     private readonly List<AnalysisDisclosure> searchWidgets = [];
     private readonly AnalysisDisclosure? section;
     private readonly Stopwatch clock = new();
-    private readonly AnalysisDisclosure? toolGroup;
     private readonly string? executor;
-    private readonly Action? followCards;
     private readonly List<AnalysisToolRow> batch = [];
-    private int callCount;
-    private int legacyCount;
     private string? nextAction;
 
     internal Control ResultSlot => presentation;
     internal bool SeparateResult { get; }
+    internal IEnumerable<string> ToolNames => records.SelectMany(record => (record["calls"] as JsonArray ?? [])
+        .OfType<JsonObject>().Select(call => NameOf(call["tool"]!.ToString())));
     internal string? CurrentStep => batch.LastOrDefault()?.Name ??
         (records.LastOrDefault()?["action"]?.ToString() is { } action ? NameOf(action) : null);
 
@@ -48,10 +47,9 @@ internal sealed class RequirementAnalysisCard : Panel
     }
 
     internal RequirementAnalysisCard(bool separateResult = false, string? executor = null, string? context = null,
-        string? taskName = null, Action? followCards = null)
+        string? taskName = null)
     {
         SeparateResult = separateResult;
-        this.followCards = followCards;
         presentation.Items.Add(resultSlot);
         if (separateResult)
         {
@@ -69,8 +67,7 @@ internal sealed class RequirementAnalysisCard : Panel
         }
         var body = ChatLayout.Column(8);
         body.Padding = new Padding(4, 2, 0, 3);
-        toolGroup = new AnalysisDisclosure(steps, "工具调用", false) { Visible = false };
-        body.Items.Add(toolGroup);
+        body.Items.Add(steps);
         body.Items.Add(searchReceipts);
         body.Items.Add(presentation);
         section = new AnalysisDisclosure(body, "需求分析记录", false, agent: true);
@@ -93,29 +90,29 @@ internal sealed class RequirementAnalysisCard : Panel
         "draft_program" => "拟定空间清单", _ => Names.GetValueOrDefault(tool, tool)
     };
 
-    private AnalysisToolRow ShowCall(JsonObject call, bool counted = true)
+    private AnalysisToolRow ShowCall(JsonObject call)
     {
-        var row = new AnalysisToolRow(call, NameOf(call["tool"]!.ToString()), executor, inlineSearch: SeparateResult,
-            followCards: followCards);
+        var row = new AnalysisToolRow(call, NameOf(call["tool"]!.ToString()), executor, inlineSearch: SeparateResult);
         steps.Items.Add(row.Header);
-        if (row.CaseResults is { } cases) searchReceipts.Items.Add(cases);
-        if (toolGroup != null) toolGroup.Visible = true;
-        if (counted) callCount++;
         return row;
     }
 
-    private void ShowLatest(AnalysisToolRow row)
+    private AnalysisToolRow AddTool(string toolId)
     {
-        if (toolGroup == null) return;
-        var count = legacyCount == 0 ? $"{callCount} 次" : $"{callCount} 次 · 另有 {legacyCount} 项旧版操作";
-        toolGroup.SetDetail($"{count} · {row.Name} · {row.Summary}", row.Failed, whenExpanded: count);
+        var call = new JsonObject { ["tool"] = toolId, ["state"] = "进行中", ["lines"] = new JsonArray() };
+        records[^1]["calls"]!.AsArray().Add(call);
+        var row = ShowCall(call);
+        batch.Add(row);
+        return row;
     }
 
-    internal void AddLine(string text)
+    internal void AddLine(string text) => AddLine(text, batch.LastOrDefault());
+
+    private void AddLine(string text, AnalysisToolRow? row)
     {
         var saved = records[^1]["lines"]!.AsArray();
         if (saved.LastOrDefault()?.ToString() != text) saved.Add(text);
-        batch.LastOrDefault()?.Note(text);
+        row?.Note(text);
     }
 
     internal void UpdateStage(JsonElement message)
@@ -130,10 +127,16 @@ internal sealed class RequirementAnalysisCard : Panel
         }
         var toolId = message.String("tool");
         var activeRow = toolId == null ? batch.LastOrDefault() : batch.LastOrDefault(row => row.Tool == toolId);
-        if (activeRow?.Tool == "recommend_cases" && message.Value("case_preview") is { ValueKind: JsonValueKind.Object } preview)
-            activeRow.AddCasePreview(preview);
+        if (message.Value("reused").ValueKind == JsonValueKind.True && toolId is "recommend_cases" or "retrieve_standards")
+        {
+            activeRow ??= AddTool(toolId);
+            activeRow.MarkReused();
+            if (toolId == "recommend_cases") section?.SetTitle("沿用已有案例检索结果");
+        }
         if (message.String("search_phase") is { } phase && activeRow?.Tool == "recommend_cases")
             activeRow.SearchPhase(phase);
+        if (activeRow?.Tool == "recommend_cases" && message.Value("case_preview") is { ValueKind: JsonValueKind.Object } preview)
+            activeRow.AddCase(preview);
         if (status == "failed" && activeRow?.Tool == message.String("tool") && activeRow != null)
         {
             activeRow.SetState("运行失败", message.String("activity"));
@@ -141,7 +144,7 @@ internal sealed class RequirementAnalysisCard : Panel
         }
         if (status == "completed" && activeRow != null && activeRow.Tool == message.String("tool"))
         {
-            var key = activeRow.Tool == "recommend_cases" ? "cases" : "standards";
+            var key = activeRow.Tool is "recommend_cases" or "interpret_cases" ? "cases" : "standards";
             if (message.Value(key) is { ValueKind: JsonValueKind.Object } report)
                 PublishSearch(activeRow, report);
         }
@@ -155,12 +158,13 @@ internal sealed class RequirementAnalysisCard : Panel
             foreach (var prior in batch.Where(row => row.Running)) prior.SetState("已完成", prior.LastNote);
             batch.Clear();
             foreach (var tool in tools)
-            {
-                var call = new JsonObject { ["tool"] = tool.GetString(), ["state"] = "进行中", ["lines"] = new JsonArray() };
-                records[^1]["calls"]!.AsArray().Add(call);
-                batch.Add(ShowCall(call));
-            }
+                AddTool(tool.GetString()!);
             if (SeparateResult) section?.SetTitle(batch[^1].Name);
+            if (SeparateResult && batch.FirstOrDefault(row => row.Tool == "recommend_cases") is { } search)
+            {
+                section!.SetTitle("正在查找参考案例");
+                section.Expanded = search.Header.Expanded = true;
+            }
         }
         if (message.Value("verified_findings") is { ValueKind: JsonValueKind.Array } findings)
         {
@@ -176,21 +180,19 @@ internal sealed class RequirementAnalysisCard : Panel
         }
         if (message.String("activity") is { } activity)
         {
-            AddLine(activity);
-            if (batch.LastOrDefault() is { Running: true } active)
-                active.SetState("进行中", activity);
+            var row = toolId == null ? batch.LastOrDefault() : activeRow;
+            AddLine(activity, row);
         }
         if (status is "completed" or "awaiting_confirmation")
         {
             var waiting = status == "awaiting_confirmation";
             foreach (var row in batch.Where(row => row.Running && (toolId == null || row.Tool == toolId)))
-                row.SetState("已完成", waiting ? "已完成 · 待设计者确认" : message.String("activity"));
+                row.SetState("已完成", waiting ? "待设计者确认" : message.String("activity"));
             if (waiting) section?.SetDetail(nextAction = "待设计者确认");
         }
-        if (batch.LastOrDefault() is { } latest) ShowLatest(latest);
     }
 
-    internal void Finish(JsonElement reply, string state = "已完成", string? reason = null)
+    internal void Finish(JsonElement reply, string state = "已完成", string? reason = null, string? taskReceipt = null)
     {
         clock.Stop();
         section?.SetRunning(false);
@@ -203,19 +205,18 @@ internal sealed class RequirementAnalysisCard : Panel
         var fact = reason ?? (action switch
         {
             "resume" => $"已打开「{draft.Value("source").String("name")}」的首层需求草稿。",
-            "confirm_site" => $"已确认用地红线和 {draft.Value("site").Items("entries").Count()} 个进场点。",
+            "suggest_entries" => $"已列出 {reply.Items("entry_suggestions").Count()} 个候选入口，请确认类型。",
+            "confirm_site" or "confirm_entries" => $"已在建筑退线上确认 {draft.Value("site").Items("entries").Count()} 个平面入口。",
             "select_cases" => draft.Value("cases").String("status") == "skipped" ? "已跳过参考案例。" :
                 $"已采用 {draft.Value("cases").Items("selected").Count()} 项案例做法。",
-            "recommend_cases" => SearchSummary(draft.ValueKind == JsonValueKind.Object ? draft.Value("cases") : reply.Value("cases"), false),
-            "retrieve_standards" => SearchSummary(draft.ValueKind == JsonValueKind.Object ? draft.Value("standards") : reply.Value("standards"), true),
+            "recommend_cases" => CaseSearchResults.Caption(draft.ValueKind == JsonValueKind.Object ? draft.Value("cases") : reply.Value("cases")),
+            "retrieve_standards" => FloorReviewView.StandardSummary(draft.ValueKind == JsonValueKind.Object ? draft.Value("standards") : reply.Value("standards")),
             "confirm_standards" => $"已确认 {draft.Value("standards").Items("clauses").Count()} 条规范依据。",
             "release" => "首层需求已通过交接校验。",
             _ => null
         });
         var latest = batch.LastOrDefault();
-        var summary = fact ?? record["lines"]!.AsArray().LastOrDefault()?.ToString() ?? latest?.Summary;
-        if (summary == "进行中") summary = state;
-        if (state != "已完成") summary = $"{state} · {reason}";
+        var summary = state == "已完成" ? fact ?? (latest?.Tool == action ? taskReceipt : null) : reason;
         if (fact != null)
         {
             if (state == "已完成" && action is ("retrieve_standards" or "recommend_cases"))
@@ -231,15 +232,18 @@ internal sealed class RequirementAnalysisCard : Panel
         else
         {
             foreach (var row in batch)
-                if (row.Running || state == "已完成" && row.State == state) row.SetState(state, row == latest ? summary : null);
-            var key = latest.Tool switch { "retrieve_standards" => "standards", "recommend_cases" => "cases", _ => null };
+            {
+                if (row.Running) row.SetState(state, row == latest ? summary : null);
+                else if (row == latest && state == "已完成" && row.State == state && !row.HasReceipt && summary != null)
+                    row.SetState(state, summary);
+            }
+            var key = latest.Tool switch { "retrieve_standards" => "standards", "recommend_cases" or "interpret_cases" => "cases", _ => null };
             if (key != null)
             {
                 var report = draft.ValueKind == JsonValueKind.Object ? draft.Value(key) : reply.Value(key);
-                if (report.ValueKind == JsonValueKind.Object && state == "已完成")
+                if (!latest.HasReport && report.ValueKind == JsonValueKind.Object && state == "已完成")
                     PublishSearch(latest, report);
             }
-            ShowLatest(latest);
         }
         section?.SetDetail(state == "已完成" ? nextAction ?? state : state, state == "运行失败");
         if (SeparateResult) SetTaskSummary(record);
@@ -257,10 +261,22 @@ internal sealed class RequirementAnalysisCard : Panel
         var summaries = new List<string>();
         foreach (var call in (record["calls"] as JsonArray ?? []).OfType<JsonObject>())
         {
-            if (call["tool"]?.ToString() == "recommend_cases" && call["report"]?["options"] is JsonArray cases)
-                summaries.Add(cases.Count == 0 ? "未找到可核对的案例" : $"检索了 {cases.Count} 个建筑案例");
-            if (call["tool"]?.ToString() == "retrieve_standards" && call["report"]?["clauses"] is JsonArray standards)
-                summaries.Add(standards.Count == 0 ? "记录了规范检索缺口" : $"检索了 {standards.Count} 条规范依据");
+            if (call["tool"]?.ToString() is "recommend_cases" or "interpret_cases" && call["report"] is JsonObject cases)
+                summaries.Add((call["reused"]?.GetValue<bool>() == true ? "沿用已有结果 · " : "") +
+                    CaseSearchResults.Caption(JsonSerializer.SerializeToElement(cases)));
+            if (call["tool"]?.ToString() == "retrieve_standards" && call["report"] is JsonObject standards)
+            {
+                var report = JsonSerializer.SerializeToElement(standards);
+                var caption = FloorReviewView.StandardSummary(report);
+                if (call["reused"]?.GetValue<bool>() == true) caption = "沿用已有结果 · " + caption;
+                if (record["action"]?.ToString() == "retrieve_standards")
+                {
+                    section?.SetTitle(NameOf("retrieve_standards"));
+                    section?.SetDetail(caption, report.String("status") == "connection_failed");
+                    return;
+                }
+                summaries.Add(caption);
+            }
         }
         section?.SetTitle(summaries.Count > 0 ? string.Join(" · ", summaries.Distinct())
             : NameOf(record["action"]?.ToString() ?? "处理设计需求"));
@@ -270,8 +286,7 @@ internal sealed class RequirementAnalysisCard : Panel
     {
         var standards = tool == "retrieve_standards";
         var count = report.Items(standards ? "clauses" : "options").Count();
-        var label = standards ? $"查看 {count} 条规范依据" : $"查看 {count} 个建筑案例";
-        if (count == 0) label = standards ? "查看规范检索缺口" : "未找到可核对的案例 · 查看原因";
+        var label = standards ? FloorReviewView.StandardSummary(report) : CaseSearchResults.Caption(report);
         var content = new Panel();
         var disclosure = new AnalysisDisclosure(content, label, false);
         disclosure.Opened += () => content.Content ??= FloorReviewView.SearchReceipt(tool, report);
@@ -296,16 +311,6 @@ internal sealed class RequirementAnalysisCard : Panel
         section?.SetDetail(record["state"]?.ToString() is "已取消" or "已停止" ? "已停止 · 保留部分解读" : "部分完成");
     }
 
-    private static string SearchSummary(JsonElement report, bool standards)
-    {
-        var count = report.Items(standards ? "clauses" : "options").Count();
-        var summary = standards ? $"{count} 条规范依据" : $"{count} 个参考案例";
-        var gaps = report.Items("gaps").Count();
-        if (gaps > 0) summary += $" · {gaps} 项检索缺口";
-        else if (standards && count > 0) summary += " · 待设计者核对";
-        return summary;
-    }
-
     internal void SetFloorResult(Panel? card, JsonElement draft = default)
     {
         SetResult(card);
@@ -318,7 +323,6 @@ internal sealed class RequirementAnalysisCard : Panel
         var approvals = draft.Value("approvals");
         nextAction = draft.String("status") == "ready_for_topology" ? "可以交接"
             : approvals.String("site") == null ? "待核对场地"
-            : draft.Value("cases").String("status") is not ("selected" or "skipped") ? "待选择案例"
             : approvals.String("standards") == null ? "待核对规范" : "待复核配置";
         section?.SetDetail(nextAction);
     }
@@ -332,21 +336,17 @@ internal sealed class RequirementAnalysisCard : Panel
     private AnalysisToolRow ShowOperation(JsonObject record)
     {
         // Old sessions saved the dispatched operation, with no per-tool events or result snapshots.
-        var legacy = record["calls"] == null;
         var state = record["state"]?.ToString() ?? "状态未知";
         var last = (record["lines"] as JsonArray)?.LastOrDefault()?.ToString();
         var call = new JsonObject { ["tool"] = record["action"]?.ToString() ?? "操作记录", ["state"] = state,
             ["summary"] = last == null ? state : $"{state} · {last}", ["lines"] = record["lines"]?.DeepClone() ?? new JsonArray() };
-        if (legacy) legacyCount++;
-        var row = ShowCall(call, counted: false);
-        ShowLatest(row);
-        return row;
+        return ShowCall(call);
     }
 
     internal Dictionary<string, object?> Capture(bool active) => new()
     {
         ["records"] = records.Select(record => record.DeepClone().AsObject()).ToArray(), ["active"] = active,
-        ["expanded"] = section?.Expanded, ["summary"] = section?.Summary, ["toolsExpanded"] = toolGroup?.Expanded,
+        ["expanded"] = section?.Expanded, ["summary"] = section?.Summary,
         ["stepsExpanded"] = steps.Items.Select(row => row.Control is AnalysisDisclosure { Expanded: true }).ToArray(),
         ["searchExpanded"] = searchWidgets.Select(widget => widget.Expanded).ToArray()
     };
@@ -367,7 +367,7 @@ internal sealed class RequirementAnalysisCard : Panel
                         call["state"] = "会话已中断";
                         call.Remove("summary");
                     }
-                    ShowLatest(ShowCall(call));
+                    ShowCall(call);
                     if (!SeparateResult && call["report"] is JsonObject report && call["tool"]?.ToString() is ("recommend_cases" or "retrieve_standards"))
                         AddSearchWidget(call["tool"]!.ToString(), JsonSerializer.SerializeToElement(report));
                 }
@@ -382,21 +382,16 @@ internal sealed class RequirementAnalysisCard : Panel
             if (section != null && snapshot["expanded"] is bool expanded) section.Expanded = expanded;
             if (section != null && snapshot["summary"] is string summary)
                 section.SetDetail(summary == "进行中" ? "会话已中断" : summary);
-            if (toolGroup != null && snapshot["toolsExpanded"] is bool toolsExpanded) toolGroup.Expanded = toolsExpanded;
         }
         if (LiveStateValues.Read(previous, "steps") is StackLayout priorSteps)
             foreach (var (old, next) in priorSteps.Items.Zip(steps.Items))
                 if (next.Control is AnalysisDisclosure step)
-                {
                     CopyExpanded(old.Control, step);
-                    if (step.Expanded && toolGroup != null) toolGroup.Expanded = true;
-                }
         var oldSection = LiveStateValues.Read(previous, "section");
         if (LiveStateValues.Read(oldSection, "detail") is System.Windows.Controls.TextBlock priorStatus)
             section?.SetDetail(priorStatus.Text == "进行中" ? "会话已中断" : priorStatus.Text);
         else if (LiveStateValues.Read(previous, "status") is Label label) section?.SetDetail(label.Text);
         CopyExpanded(oldSection, section);
-        CopyExpanded(LiveStateValues.Read(previous, "toolGroup"), toolGroup);
         if (SeparateResult && section is { Summary.Length: 0 } && records.LastOrDefault()?["state"]?.ToString() is { } status)
             section.SetDetail(status, status == "运行失败");
         if (SeparateResult && records.LastOrDefault() is { } operation) SetTaskSummary(operation);
@@ -449,7 +444,7 @@ internal sealed class RequirementAnalysisCard : Panel
             records.Add(record);
             ShowOperation(record).Header.Expanded = open;
         }
-        if (open && toolGroup != null) toolGroup.Expanded = true;
+        if (open && section != null) section.Expanded = true;
         section?.SetDetail(state);
     }
 }

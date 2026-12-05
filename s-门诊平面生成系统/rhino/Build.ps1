@@ -1,4 +1,4 @@
-param([string]$RhinoSystemDir, [string]$Dotnet, [string]$OutputDirectory, [switch]$Install)
+param([string]$RhinoSystemDir, [string]$Dotnet, [string]$OutputDirectory, [switch]$Install, [switch]$WithBackend)
 
 $ErrorActionPreference = 'Stop'
 if (-not $RhinoSystemDir) {
@@ -11,7 +11,7 @@ if (-not $Dotnet) {
 $project = Join-Path $PSScriptRoot 'OutpatientRhino.csproj'
 $version = ([xml](Get-Content -Raw -LiteralPath $project)).Project.PropertyGroup.Version
 $releaseBuild = !$OutputDirectory -or $Install
-$staging = Join-Path $PSScriptRoot "bin/ReleaseBuild-$version"
+$staging = Join-Path $PSScriptRoot ("bin/ReleaseBuild-" + $version + "-" + [guid]::NewGuid().ToString("N"))
 if ($Install -and $OutputDirectory) {
     $legacy = Join-Path $PSScriptRoot "bin/Host-$version"
     if ([IO.Path]::GetFullPath($OutputDirectory) -notin $legacy, $staging) {
@@ -19,10 +19,34 @@ if ($Install -and $OutputDirectory) {
     }
 }
 if ($releaseBuild) { $OutputDirectory = $staging }
+$fullOutput = [IO.Path]::GetFullPath($OutputDirectory)
+if ([IO.Path]::GetFileName($fullOutput.TrimEnd('\','/')) -like 'Host-*' -or
+    (Test-Path -LiteralPath (Join-Path $fullOutput 'BackendRuntime')) -or
+    ($WithBackend -and (Test-Path -LiteralPath $fullOutput) -and (Get-ChildItem -Force -LiteralPath $fullOutput))) {
+    throw 'Choose a fresh output directory. Registered releases and validated snapshots are immutable.'
+}
 & $Dotnet build $project -c Release --nologo --output $OutputDirectory "-p:RhinoSystemDir=$($RhinoSystemDir.TrimEnd('\', '/'))"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 $plugin = Get-Item -LiteralPath (Join-Path $OutputDirectory 'OutpatientRhino.rhp')
+if ($releaseBuild -or $WithBackend) {
+    $runtime = Join-Path $plugin.Directory.FullName 'BackendRuntime'
+    if (Test-Path $runtime) { throw 'Use a fresh output folder for an immutable backend snapshot.' }
+    $source = (Get-Item (Join-Path $PSScriptRoot '../backend')).FullName
+    foreach ($part in 'agents','tools','integrations','domain','orchestration','run.py','review_turn.py') {
+        foreach ($file in Get-ChildItem -LiteralPath (Join-Path $source $part) -File -Recurse -Filter '*.py') {
+            $target = Join-Path $runtime $file.FullName.Substring($source.Length + 1)
+            $null = [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target))
+            Copy-Item -LiteralPath $file.FullName -Destination $target
+        }
+    }
+}
 if ($releaseBuild) {
+    $dirty = & git -C $PSScriptRoot status --porcelain -- . ../backend
+    if ($LASTEXITCODE -ne 0 -or $dirty) {
+        Write-Warning "Uncommitted runtime sources: test this exact package before registering with Publish-Rhino.ps1 -PackageDirectory $($plugin.Directory.FullName)"
+        Write-Output $plugin.FullName
+        return
+    }
     $published = & (Join-Path $PSScriptRoot 'Publish-Rhino.ps1') -PackageDirectory $plugin.Directory.FullName -IfNewFeatureVersion:(!$Install)
     if ($published) {
         $bin = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot 'bin')) + [IO.Path]::DirectorySeparatorChar

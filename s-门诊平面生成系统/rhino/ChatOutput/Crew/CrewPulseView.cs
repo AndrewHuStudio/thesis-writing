@@ -26,8 +26,8 @@ internal sealed class CrewPulseView : Panel
     private readonly Action<double> scroll;
     private readonly CrewPulseState state = new();
     private readonly System.Windows.Threading.DispatcherTimer timeout = new() { Interval = TimeSpan.FromSeconds(8) };
-    private bool ready, released, failed, pendingAnimation;
-    private string? payload;
+    private bool ready, released, failed;
+    private readonly List<JsonObject> handoffs = [];
     private string? failureDetail;
 
     internal CrewPulseView(Action<double> scroll)
@@ -36,54 +36,71 @@ internal sealed class CrewPulseView : Panel
         Visible = false;
         Height = 36;
         TranscriptClip.Attach(view);
-        Content = new NativeControlHost(view);
         view.Loaded += Initialize;
+        view.IsVisibleChanged += (_, _) => PublishVisibility();
         timeout.Tick += (_, _) => ShowFailure("等待网页就绪超时");
     }
 
     internal void Coordinating()
     {
         state.Coordinating();
-        Visible = true;
-        Publish(false);
+        if (Visible) Publish();
     }
 
     internal bool Observe(JsonObject transfer, bool animate = true)
     {
         if (!state.Observe(transfer)) return false;
+        if (animate && state.LastHandoff is { } handoff) handoffs.Add(handoff);
+        Content ??= new NativeControlHost(view);
         Visible = true;
-        Publish(animate);
+        Publish();
         return true;
     }
 
     internal bool Matches(string worker, string id, string? parent = null, string? version = null) =>
         state.Matches(worker, id, parent, version);
 
-    internal bool Advance(string worker, string id, string phase, string? version)
+    internal bool ObserveTool(JsonObject item)
     {
-        if (!state.Advance(worker, id, phase, version)) return false;
-        Publish(false);
+        if (!state.ObserveTool(item)) return false;
+        if (Visible) Publish();
         return true;
     }
 
-    internal void EndActiveWork(string status, string? agent)
+    internal bool Advance(string worker, string id, string phase, string? version)
     {
-        state.EndActiveWork(status, agent);
-        if (Visible) Publish(false);
+        if (!state.Advance(worker, id, phase, version)) return false;
+        Publish();
+        return true;
+    }
+
+    internal void EndActiveWork(string status, string? agent, string? invocation)
+    {
+        state.EndActiveWork(status, agent, invocation);
+        if (Visible) Publish();
     }
 
     internal void Settle(string status)
     {
+        Expanded = false;
         state.Settle(status);
-        if (Visible) Publish(false);
+        if (Visible) Publish();
     }
 
-    private void Publish(bool animate)
+    private void Publish()
     {
-        if (!ready) pendingAnimation |= animate;
-        payload = state.Serialize(animate || pendingAnimation, Expanded);
-        if (ready && !failed) view.CoreWebView2.PostWebMessageAsJson(payload);
+        if (ready && !failed)
+        {
+            view.CoreWebView2.PostWebMessageAsJson(state.Serialize(handoffs, Expanded));
+            handoffs.Clear();
+        }
         if (failed) Content = ChatTimeline.Text(state.Summary, muted: true);
+    }
+
+    private void PublishVisibility()
+    {
+        if (ready && !released && !failed)
+            view.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(new { visible = view.IsVisible }));
     }
 
     private async void Initialize(object sender, RoutedEventArgs args)
@@ -131,8 +148,8 @@ internal sealed class CrewPulseView : Panel
                 case "ready":
                     ready = true;
                     timeout.Stop();
-                    if (payload != null) view.CoreWebView2.PostWebMessageAsJson(payload);
-                    pendingAnimation = false;
+                    PublishVisibility();
+                    if (Visible) Publish();
                     break;
                 case "height" when message.Number("height") is { } height && double.IsFinite(height):
                     var size = (int)Math.Clamp(height, 1, int.MaxValue);

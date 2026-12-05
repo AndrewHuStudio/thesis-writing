@@ -6,7 +6,7 @@ namespace OutpatientRhino;
 internal static class BackendProcess
 {
     internal static async Task<JsonElement> RunAsync(ProcessStartInfo info, string request,
-        BackendResponse response, Action<JsonElement> progress, CancellationToken cancellation)
+        BackendResponse response, Action<JsonElement> progress, CancellationToken cancellation, Func<Action, Task>? dispatch = null)
     {
         cancellation.ThrowIfCancellationRequested();
         using var child = Process.Start(info) ?? throw new InvalidOperationException("无法启动后端进程。");
@@ -34,10 +34,40 @@ internal static class BackendProcess
             var stderr = child.StandardError.ReadToEndAsync();
             await child.StandardInput.WriteAsync(request.AsMemory(), cancellation).ConfigureAwait(false);
             child.StandardInput.Close();
-            while (await child.StandardOutput.ReadLineAsync(cancellation).ConfigureAwait(false) is { } line)
+            var batch = new List<JsonElement>(16);
+            var first = true;
+            var read = child.StandardOutput.ReadLineAsync(cancellation);
+            while (await read.ConfigureAwait(false) is { } line)
             {
-                cancellation.ThrowIfCancellationRequested();
-                response.Accept(line, progress);
+                try
+                {
+                    // Only collect lines already in the pipe. A slow producer never delays a UI event.
+                    for (var count = 0; count < 16; count++)
+                    {
+                        cancellation.ThrowIfCancellationRequested();
+                        response.Accept(line, dispatch == null ? progress : batch.Add);
+                        read = child.StandardOutput.ReadLineAsync(cancellation);
+                        if ((first && batch.Count != 0) || !read.IsCompletedSuccessfully || read.Result is not { } next)
+                            break;
+                        line = next;
+                    }
+                }
+                finally
+                {
+                    if (batch.Count != 0 && !cancellation.IsCancellationRequested)
+                    {
+                        await dispatch!(() =>
+                        {
+                            foreach (var update in batch)
+                            {
+                                cancellation.ThrowIfCancellationRequested();
+                                progress(update);
+                            }
+                        }).ConfigureAwait(false);
+                        batch.Clear();
+                        first = false;
+                    }
+                }
             }
             await exited.WaitAsync(cancellation).ConfigureAwait(false);
             cancellation.ThrowIfCancellationRequested();

@@ -6,6 +6,7 @@ from domain.floor_topology import draft_edges, floor_checks, floor_nodes, known_
 from domain.inputs import DesignError
 from domain.topology_graph import SCHEMA, require_current
 from integrations.ai import ask_json
+from integrations.crew_events import crew_tool
 from integrations.models import infer_access, model_source, RELATION_WEIGHTS
 from tools.design_prompts import FLOOR_TOPOLOGY, topology_prompt
 
@@ -54,7 +55,9 @@ def design_floor(request, vocabulary, api, emit):
     departments = packet["departments"]
     emit("topology", "running", tools=["access_gcn"])
     try:
-        candidates = floor_candidates(nodes, vocabulary)
+        with crew_tool(emit, "topology", "预测空间关系") as tool:
+            candidates = floor_candidates(nodes, vocabulary)
+            tool["summary"] = f"返回 {len(candidates)} 条候选关系"
     except (ImportError, OSError, ValueError, RuntimeError) as exc:
         candidates = []
         emit("topology", "degraded", reason=f"关系模型不可用。{exc}")
@@ -64,7 +67,8 @@ def design_floor(request, vocabulary, api, emit):
     if api:
         emit("topology", "running", tools=["ai_topology_advice"])
         try:
-            extra, edges, advice = floor_proposal(api, packet, nodes, candidates, feedback, previous)
+            with crew_tool(emit, "topology", "草拟整层交通组织"):
+                extra, edges, advice = floor_proposal(api, packet, nodes, candidates, feedback, previous)
             nodes.extend(extra)
         except DesignError as exc:
             if feedback:
@@ -72,7 +76,8 @@ def design_floor(request, vocabulary, api, emit):
             advice.update(source="failed", error=str(exc))
             emit("topology", "degraded", reason=str(exc))
     emit("topology", "running", tools=["validate_topology"])
-    checks = floor_checks(packet, nodes, edges, advice["source"] == "apiyi")
+    with crew_tool(emit, "topology", "校验整层空间关系"):
+        checks = floor_checks(packet, nodes, edges, advice["source"] == "apiyi")
     graph = dict(schema_version=SCHEMA, scope="floor", input_revision=packet["checksum"],
                  revision=previous["revision"] + 1 if previous else 1, nodes=nodes, edges=edges,
                  departments=[{key: row[key] for key in ("id", "name")} for row in departments],

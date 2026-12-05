@@ -37,12 +37,14 @@ export type Decision = {
   options?: DecisionOption[];
   /** approval – two or three lines of what it will do */
   facts?: { label: string; value: string }[];
+  content?: ReactNode;
+  headerActions?: ReactNode;
+  foldedActions?: ReactNode;
 };
 /** What you answered: an option or your own words – or approve / decline */
 export type DecisionAnswer = { option?: string; text?: string } | "approve" | "decline";
 
 export type DecisionCardLabels = {
-  needsYou: string;
   later: string;
   show: string;
   recommended: string;
@@ -64,7 +66,9 @@ export type DecisionCardProps = {
   onDraft?: (id: string, text: string) => void;
   folded: boolean;
   draft: string;
+  drafts?: Record<string, string>;
   busy?: boolean;
+  submitting?: boolean;
   message?: string;
   /** Change it (e.g. a counter) to bring the card up from elsewhere – it unfolds, pulses gray once and takes the focus */
   reveal?: number;
@@ -73,7 +77,6 @@ export type DecisionCardProps = {
 };
 
 const LABELS: DecisionCardLabels = {
-  needsYou: "Needs you",
   later: "Later",
   show: "Show",
   recommended: "Recommended",
@@ -128,18 +131,14 @@ const Blocks = ({ blocks }: { blocks: DecisionBlock[] }) => (
 
 /* ---------- The card ---------- */
 
-export function DecisionCard({ decisions: open, onDecide, onFold, onDraft, folded, draft, busy, message, reveal, labels, className }: DecisionCardProps) {
+export function DecisionCard({ decisions: open, onDecide, onFold, onDraft, folded, draft, drafts, busy, submitting, message, reveal, labels, className }: DecisionCardProps) {
   const L: DecisionCardLabels = { ...LABELS, ...labels };
   const [curId, setCurId] = useState<string | null>(null);
   const [pulse, setPulse] = useState(false);
   const [say, setSay] = useState("");
   const index = Math.max(0, open.findIndex((d) => d.id === curId));
   const current = open[index] ?? null;
-  // The last one stays on screen while the card folds away
-  const last = useRef(current);
-  if (current) last.current = current;
-  const shown = current ?? last.current;
-  const mode = !current ? "none" : folded ? "min" : "full";
+  const mode = !current || submitting ? "none" : folded ? "min" : "full";
   const root = useRef<HTMLDivElement>(null);
   const want = useRef<"row" | "show" | "prev" | "next" | null>(null);
   // Was the focus inside the card while it rendered? If the focused row or button then leaves the page (an answer,
@@ -160,7 +159,7 @@ export function DecisionCard({ decisions: open, onDecide, onFold, onDraft, folde
       (w === "show" && box?.querySelector<HTMLElement>(".ui-dcc__show")) ||
       ((w === "prev" || w === "next") && box?.querySelector<HTMLElement>(`.ui-dcc__page[data-step="${w}"]`)) ||
       // No options: the field for your own words takes the focus
-      box?.querySelector<HTMLElement>('[role="option"][tabindex="0"], .ui-dcc__input');
+      box?.querySelector<HTMLElement>('[role="option"][tabindex="0"], .ui-dcc__input, .ui-dcc__entry input, .ui-dcc__operation button');
     el?.focus({ preventScroll: true });
   });
 
@@ -206,28 +205,28 @@ export function DecisionCard({ decisions: open, onDecide, onFold, onDraft, folde
           {mode === "min" ? (
             <div className="ui-dcc__box ui-dcc__box--min">
               <div className="ui-dcc__head">
-                <span className="ui-dcc__badge">{L.needsYou}</span>
-                <span className="ui-dcc__task ui-dcc__num">{L.waiting(open.length)}</span>
+                <span className="ui-dcc__task ui-dcc__num">{open.length === 1 ? current?.question : L.waiting(open.length)}</span>
                 <span className="ui-dcc__tools">
                   <button type="button" className="ui-dcc__link ui-dcc__show" onClick={show} disabled={busy}>
                     {L.show}
                   </button>
+                  {current?.foldedActions}
                 </span>
               </div>
             </div>
-          ) : shown ? (
+          ) : mode === "full" && current ? (
             <Card
-              key={shown.id}
-              d={shown}
+              key={current.id}
+              d={current}
               L={L}
               count={open.length}
               index={index}
               pulse={pulse}
-              draft={draft}
-              busy={busy || mode === "none"}
+              draft={drafts?.[current.id] ?? draft}
+              busy={!!busy}
               message={message}
-              onDraft={(text) => onDraft?.(shown.id, text)}
-              onAnswer={(a) => answer(shown, a)}
+              onDraft={(text) => onDraft?.(current.id, text)}
+              onAnswer={(a) => answer(current, a)}
               onLater={later}
               onPage={page}
             />
@@ -310,10 +309,7 @@ function Card({
   return (
     <div ref={box} className="ui-dcc__box" role="group" aria-labelledby={qid} aria-busy={busy || undefined} data-pulse={pulse || undefined} onKeyDown={onKey}>
       <div className="ui-dcc__head">
-        <span className="ui-dcc__badge">{L.needsYou}</span>
-        <span className="ui-dcc__task" dir="auto">
-          {d.task}
-        </span>
+        <p id={qid} className="ui-dcc__q" dir="auto">{d.question}</p>
         <span className="ui-dcc__tools">
           {count > 1 && (
             <span className="ui-dcc__pager">
@@ -329,15 +325,13 @@ function Card({
               </button>
             </span>
           )}
-          <button type="button" className="ui-dcc__link" aria-keyshortcuts="Escape" onClick={onLater} disabled={busy}>
+          {d.headerActions ?? <button type="button" className="ui-dcc__link" aria-keyshortcuts="Escape" onClick={onLater} disabled={busy}>
             {L.later}
-          </button>
+          </button>}
         </span>
       </div>
       <div className="ui-dcc__body">
-        <p id={qid} className="ui-dcc__q" dir="auto">
-          {d.question}
-        </p>
+        {d.task && <p className="ui-dcc__task ui-dcc__context" dir="auto">{d.task}</p>}
         {d.reason && <p className="ui-dcc__reason" dir="auto">{d.reason}</p>}
         {d.facts && d.facts.length > 0 && (
           <dl className="ui-dcc__facts">
@@ -349,6 +343,7 @@ function Card({
             ))}
           </dl>
         )}
+        {d.content ?? <>
         <div
           className={tiles ? "ui-dcc__tiles" : "ui-dcc__rows"}
           role="listbox"
@@ -421,6 +416,7 @@ function Card({
             <ArrowUp />
           </button>
         </div>
+        </>}
         {message && <p className="ui-dcc__feedback" role="status">{message}</p>}
       </div>
     </div>

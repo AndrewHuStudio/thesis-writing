@@ -57,15 +57,28 @@ internal sealed record BoundarySelection(uint Document, Guid Source, uint Source
         edge.HasValue && BriefGeometry is { } data && data.Number("entrance_edge") == edge &&
         data.Value("entrance_point") is { ValueKind: JsonValueKind.Array } point ? Coordinates(point) : null;
 
-    private static BoundarySelection Create(RhinoDoc doc, Guid id, uint crc, Plane plane, double scale, double[][] ring)
+    // Site rings are already checked by the site boundary service. A frame only needs positive finite geometry.
+    internal static BoundarySelection FromSiteRing(RhinoDoc doc, double[][] ring) =>
+        Create(doc, Guid.Empty, 0, Plane.WorldXY, MetreScale(doc), ring, minimumArea: 0);
+
+    private static BoundarySelection Create(RhinoDoc doc, Guid id, uint crc, Plane plane, double scale,
+        double[][] ring, double minimumArea = 0.01)
     {
-        var area = 0.0;
-        for (var index = 1; index < ring.Length; index++)
-            area += ring[index - 1][0] * ring[index][1] - ring[index][0] * ring[index - 1][1];
-        area = Math.Abs(area / 2);
-        if (ring.Length < 4 || !double.IsFinite(area) || area < 0.01)
+        var area = PolygonArea(ring);
+        if (ring.Length < 4 || !double.IsFinite(area) || area <= 0 || area < minimumArea)
             throw new InvalidOperationException("建筑边界无有效面积，请检查折线、单位或自交。");
         return new BoundarySelection(doc.RuntimeSerialNumber, id, crc, doc.ModelUnitSystem, plane, scale, ring, area);
+    }
+
+    internal static double PolygonArea(double[][] ring)
+    {
+        if (ring.Length < 3) return 0;
+        var origin = ring[0];
+        var twiceArea = 0.0;
+        for (var i = 1; i + 1 < ring.Length; i++)
+            twiceArea += (ring[i][0] - origin[0]) * (ring[i + 1][1] - origin[1]) -
+                         (ring[i][1] - origin[1]) * (ring[i + 1][0] - origin[0]);
+        return Math.Abs(twiceArea) / 2;
     }
 
     internal double EdgeLength(int edge) =>
@@ -215,6 +228,7 @@ internal sealed class PlanPreview : DisplayConduit
     internal bool ShowOverlays { get; set; }
     internal bool ShowBoundary { get; set; } = true;
     private Point3d[] redline = [], setback = [];
+    private SiteBoundaryStyle.EdgeDimension[] redlineDimensions = [], setbackDimensions = [];
     private BoundarySelection? siteFrame;
 
     internal void SetSite(BoundarySelection? frame, double[][]? land, double[][]? limit)
@@ -222,6 +236,9 @@ internal sealed class PlanPreview : DisplayConduit
         siteFrame = frame;
         redline = frame == null || land == null ? [] : land.Select(frame.ToModel).ToArray();
         setback = frame == null || limit == null ? [] : limit.Select(frame.ToModel).ToArray();
+        var scale = frame?.MetresPerUnit ?? 1;
+        redlineDimensions = SiteBoundaryStyle.Dimensions(redline, scale, setback: false);
+        setbackDimensions = SiteBoundaryStyle.Dimensions(setback, scale, setback: true);
     }
     internal FlowPlayback? Playback { get; set; }
 
@@ -229,7 +246,16 @@ internal sealed class PlanPreview : DisplayConduit
     {
         if (Boundary is { } boundary && args.RhinoDoc?.RuntimeSerialNumber == boundary.Document &&
             args.RhinoDoc.ModelUnitSystem == boundary.Units)
+        {
             args.IncludeBoundingBox(new BoundingBox(boundary.Ring.Select(boundary.ToModel)));
+            if (siteFrame?.Document == boundary.Document && siteFrame.Units == boundary.Units &&
+                (redline.Length > 0 || setback.Length > 0))
+            {
+                var box = new BoundingBox(redline.Length > 0 ? redline : setback);
+                box.Inflate(8 / boundary.MetresPerUnit);
+                args.IncludeBoundingBox(box);
+            }
+        }
     }
 
     protected override void PostDrawObjects(DrawEventArgs args)
@@ -240,8 +266,10 @@ internal sealed class PlanPreview : DisplayConduit
             return;
         if (siteFrame?.Document == boundary.Document && siteFrame.Units == boundary.Units)
         {
-            if (redline.Length > 2) args.Display.DrawPolyline(redline, Color.Firebrick, 2);
-            if (setback.Length > 2) args.Display.DrawPatternedPolyline(setback, Color.RoyalBlue, 0x00ff00ff, 2, true);
+            SiteBoundaryStyle.Draw(args.Display, redline, setback: false);
+            SiteBoundaryStyle.Draw(args.Display, setback, setback: true);
+            SiteBoundaryStyle.DrawDimensions(args.Display, redlineDimensions, setback: false);
+            SiteBoundaryStyle.DrawDimensions(args.Display, setbackDimensions, setback: true);
         }
         if (ShowBoundary && siteFrame != boundary)
             args.Display.DrawPolyline(boundary.Ring.Select(boundary.ToModel), Color.Gray, 2);

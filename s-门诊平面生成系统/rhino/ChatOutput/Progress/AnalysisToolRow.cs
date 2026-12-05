@@ -9,61 +9,76 @@ internal sealed class AnalysisToolRow
 {
     private readonly JsonObject data;
     private readonly StackLayout details = ChatLayout.Column(3);
-    private readonly Label? receipt;
+    private readonly Label receipt;
+    private readonly bool separateResult;
     private readonly bool inlineSearch;
+    private readonly bool hasContext;
     private readonly CaseSourceChips? searchProgress;
+    private CasePreviewStrip? casePreviews;
     private bool renderedReceipt;
     internal AnalysisDisclosure Header { get; }
-    internal CaseSearchResults? CaseResults { get; }
     internal string Name { get; }
     internal string Tool => data["tool"]!.ToString();
     internal string State => data["state"]!.ToString();
-    private bool CompactMeasurement => (Tool is "measure" or "测量建筑边界") && !Failed;
-    internal string Summary
+    internal string Summary => Preview is { Length: > 0 } text ? $"{DisplayState} · {text}" : DisplayState;
+    private string DisplayState => Failed ? "运行失败" : State;
+    private string? Preview
     {
         get
         {
-            var text = data["summary"]?.ToString();
-            if (CompactMeasurement || string.IsNullOrEmpty(text)) return State;
-            return text.StartsWith(State, StringComparison.Ordinal) || State == "已完成" && text.StartsWith("已核对")
-                ? text : $"{State} · {text}";
+            if (Running)
+                return (data["phases"] as JsonArray)?.LastOrDefault()?.ToString() ?? RecordedSummary ?? LastNote;
+            if (State == "已完成" && data["report"] is JsonObject report)
+            {
+                var evidence = JsonSerializer.SerializeToElement(report);
+                var caption = Tool == "retrieve_standards" ? FloorReviewView.StandardSummary(evidence)
+                    : CaseSearchResults.Caption(evidence);
+                return data["reused"]?.GetValue<bool>() == true ? $"沿用已有结果 · {caption}" : caption;
+            }
+            return RecordedSummary;
         }
     }
     internal bool Running => State == "进行中";
-    internal bool Failed => State == "运行失败";
+    internal bool Failed => State == "运行失败" || State == "已完成" &&
+        data["report"]?["status"]?.ToString() is "connection_failed" or "search_failed";
+    internal bool HasReport => data["report"] is JsonObject;
+    internal bool HasReceipt => RecordedSummary != null || HasReport;
     internal string? LastNote => data["lines"]!.AsArray().LastOrDefault()?.ToString();
-    private JsonArray? CaseOptions => (data["report"] as JsonObject)?["options"] as JsonArray ??
-        (!Running ? data["previews"] as JsonArray : null);
-
+    private string? RecordedSummary
+    {
+        get
+        {
+            var text = data["summary"]?.ToString()?.Trim();
+            if (string.IsNullOrEmpty(text) || text == State) return null;
+            var prefix = $"{State} · ";
+            return text.StartsWith(prefix, StringComparison.Ordinal) ? text[prefix.Length..] : text;
+        }
+    }
     internal AnalysisToolRow(JsonObject data, string name, string? executor = null, string? context = null,
-        bool inlineSearch = false, Action? followCards = null)
+        bool inlineSearch = false)
     {
         this.data = data;
         this.inlineSearch = inlineSearch;
+        separateResult = executor != null;
+        hasContext = !string.IsNullOrWhiteSpace(context);
         Name = name;
         details.Padding = new Padding(executor == null ? 28 : AnalysisDisclosure.TimelineLabelIndent, 2, 6, 4);
         if (Tool == "recommend_cases")
         {
-            if (inlineSearch) CaseResults = new CaseSearchResults(data, followCards);
-            else
-            {
-                searchProgress = new CaseSourceChips();
-                details.Items.Add(new NativeControlHost(searchProgress));
-            }
+            searchProgress = new CaseSourceChips();
+            details.Items.Add(new NativeControlHost(searchProgress));
         }
-        if (executor != null)
-        {
-            if (!string.IsNullOrWhiteSpace(context)) details.Items.Add(ChatTimeline.Text(context, muted: true));
-            receipt = ChatTimeline.Text("", muted: true);
-            details.Items.Add(receipt);
-        }
-        if (!CompactMeasurement || executor != null)
-            foreach (var line in data["lines"]!.AsArray()) details.Items.Add(ChatTimeline.Text(line!.ToString(), muted: true));
+        if (hasContext) details.Items.Add(ChatTimeline.Text(context!, muted: true));
+        foreach (var line in data["lines"]!.AsArray()) details.Items.Add(ChatTimeline.Text(line!.ToString(), muted: true));
+        receipt = ChatTimeline.Text("", muted: true);
+        details.Items.Add(receipt);
         if (data["sources"] is JsonArray sources)
             foreach (var source in sources.OfType<JsonObject>()) ShowSource(source);
+        if (data["case_previews"] is JsonArray previews)
+            foreach (var preview in previews) ShowCase(JsonSerializer.SerializeToElement(preview));
         Header = new AnalysisDisclosure(details, name, false, tool: true, toolId: Tool, timeline: executor != null);
         Header.Opened += ShowReceipt;
-        Refresh(animateCaseResults: false);
+        Refresh();
     }
 
     internal void AddSource(JsonObject source)
@@ -99,8 +114,15 @@ internal sealed class AnalysisToolRow
     internal void SearchPhase(string phase)
     {
         if (!Running) return;
-        CaseResults?.SetPhase(phase);
-        searchProgress?.SetPhase(phase);
+        var phases = (data["phases"] ??= new JsonArray()).AsArray();
+        if (phases.LastOrDefault()?.ToString() != phase) phases.Add(phase);
+        Refresh();
+    }
+
+    internal void MarkReused()
+    {
+        data["reused"] = true;
+        Note(Tool == "retrieve_standards" ? "沿用已有规范核对结果" : "沿用已有案例检索结果");
     }
 
     internal void AttachReport(JsonElement report)
@@ -110,45 +132,59 @@ internal sealed class AnalysisToolRow
         if (Header.Expanded) ShowReceipt();
     }
 
-    internal void AddCasePreview(JsonElement item)
+    internal void AddCase(JsonElement item)
     {
-        if (CaseResults == null || item.String("url") is not { } url ||
-            CaseSourceChips.SourceLink(url) == null) return;
-        var found = (data["previews"] ??= new JsonArray()).AsArray();
-        if (found.Any(saved => saved?["url"]?.ToString() == url)) return;
-        found.Add(JsonNode.Parse(item.GetRawText()));
+        var previews = (data["case_previews"] ??= new JsonArray()).AsArray();
+        if (previews.Any(saved => saved?["url"]?.ToString() == item.String("url"))) return;
+        previews.Add(JsonNode.Parse(item.GetRawText()));
+        ShowCase(item);
+    }
+
+    private void ShowCase(JsonElement item)
+    {
+        if (casePreviews == null)
+        {
+            casePreviews = new CasePreviewStrip();
+            details.Items.Add(new NativeControlHost(casePreviews));
+        }
+        casePreviews.Add(item);
     }
 
     private void ShowReceipt()
     {
-        if (CaseResults != null && CaseOptions is { Count: > 0 }) return;
-        if (receipt != null && !inlineSearch) return;
+        if (Tool == "recommend_cases" && data["report"] is JsonObject cases)
+        {
+            var caseReport = JsonSerializer.SerializeToElement(cases);
+            foreach (var page in caseReport.Items("pages").Concat(caseReport.Items("options"))) ShowCase(page);
+        }
+        if (separateResult && !inlineSearch) return;
         if (renderedReceipt || data["report"] is not JsonObject report) return;
-        details.Items.Add(FloorReviewView.SearchReceipt(Tool, JsonSerializer.SerializeToElement(report)));
+        if (inlineSearch && report["options"] is JsonArray)
+        {
+            details.Items.Add(ChatTimeline.Text(CaseSearchResults.Caption(JsonSerializer.SerializeToElement(report)), muted: true));
+            foreach (var gap in report["gaps"] as JsonArray ?? [])
+                details.Items.Add(ChatTimeline.Text(gap!.ToString(), muted: true));
+        }
+        else details.Items.Add(FloorReviewView.SearchReceipt(Tool, JsonSerializer.SerializeToElement(report)));
         renderedReceipt = true;
     }
 
-    private void Refresh(bool animateCaseResults = true)
+    private void Refresh()
     {
-        CaseResults?.Update(State, CaseOptions, animateCaseResults);
-        if (receipt != null)
+        var summary = RecordedSummary;
+        receipt.Visible = !(inlineSearch && data["report"] != null) && summary != null &&
+            !data["lines"]!.AsArray().Any(line => line?.ToString() == summary);
+        if (receipt.Visible) receipt.Text = summary!;
+        if (searchProgress != null)
         {
-            var summary = data["summary"]?.ToString();
-            receipt.Visible = !(inlineSearch && data["report"] != null) && !string.IsNullOrWhiteSpace(summary) && summary != State &&
-                summary != LastNote && summary != $"{State} · {LastNote}";
-            if (receipt.Visible) receipt.Text = summary;
+            var phases = data["phases"] as JsonArray;
+            searchProgress.SetPhase(Running ? phases?.LastOrDefault()?.ToString() ?? "正在查找参考案例" :
+                phases is { Count: > 0 } ? string.Join(" → ", phases.Select(p => p?.ToString())) : null);
         }
-        Header.SetDisclosure(receipt != null || !CompactMeasurement && (data["report"] != null || details.Items.Count > 0));
-        var caption = receipt != null ? State : Summary;
-        if (inlineSearch && State == "已完成" && data["report"] is JsonObject evidence)
-        {
-            if (evidence["options"] is JsonArray options)
-                caption = options.Count == 0 ? "未找到案例" : $"{options.Count} 个建筑案例";
-            else if (evidence["clauses"] is JsonArray clauses)
-                caption = clauses.Count == 0 ? "查看规范缺口" : $"{clauses.Count} 条规范依据";
-        }
-        Header.SetDetail(caption, Failed);
+        Header.SetDisclosure(data["report"] != null || receipt.Visible || hasContext || LastNote != null ||
+            data["sources"] is JsonArray { Count: > 0 } || data["phases"] is JsonArray { Count: > 0 } || casePreviews != null);
+        Header.SetDetail(DisplayState, Failed);
+        Header.SetPreview(Preview);
         Header.SetRunning(Running);
-        if (!Running) searchProgress?.SetPhase(null);
     }
 }

@@ -5,14 +5,13 @@
     <TargetExt>.rhp</TargetExt>
     <AssemblyName>OutpatientRhino</AssemblyName>
     <AssemblyTitle>Outpatient Planning Assistant</AssemblyTitle>
-    <Version>0.5.30</Version>
+    <Version>0.24.0</Version>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RhinoSystemDir Condition="'$(RhinoSystemDir)' == ''">$(RHINO_SYSTEM_DIR)</RhinoSystemDir>
     <RhinoCoreDir Condition="'$(RhinoCoreDir)' == ''">$(RhinoSystemDir)/netcore</RhinoCoreDir>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Remove="tests/**/*.cs" />
     <ChatBundleSource Include="ChatOutput/**/*.jsx;ChatOutput/**/*.tsx;ChatOutput/**/*.js;ChatOutput/**/*.css;ChatOutput/Icons/agent-marks.svg"
                       Exclude="ChatOutput/node_modules/**;ChatOutput/dist/**" />
     <EmbeddedResource Include="ChatOutput/Icons/agent-marks.svg" LogicalName="OutpatientRhino.AgentMarks.svg" />
@@ -25,9 +24,9 @@
     <EmbeddedResource Include="Assets/TranscriptScroll.xaml" LogicalName="OutpatientRhino.TranscriptScroll.xaml" />
     <None Update="Assets/FluentIcons-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Update="OutpatientRhino.rui" CopyToOutputDirectory="PreserveNewest" />
-    <None Update="ChatOutput/Progress/index.html;ChatOutput/Progress/thinking.html;ChatOutput/Icons/agent-marks.svg;ChatOutput/Reply/reply.html;ChatOutput/Decision/decision.html;ChatOutput/Crew/crew.html"
+    <None Update="ChatOutput/Progress/thinking.html;ChatOutput/Icons/agent-marks.svg;ChatOutput/Reply/reply.html;ChatOutput/Decision/decision.html;ChatOutput/Crew/crew.html;ChatOutput/Topology/topology.html"
           Link="ChatProgress/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <None Include="ChatOutput/dist/progress.js;ChatOutput/dist/thinking.js;ChatOutput/dist/reply.js;ChatOutput/dist/reply.css;ChatOutput/dist/decision.js;ChatOutput/dist/decision.css;ChatOutput/dist/crew.js;ChatOutput/dist/crew.css"
+    <None Include="ChatOutput/dist/thinking.js;ChatOutput/dist/reply.js;ChatOutput/dist/reply.css;ChatOutput/dist/decision.js;ChatOutput/dist/decision.css;ChatOutput/dist/crew.js;ChatOutput/dist/crew.css;ChatOutput/dist/topology.js;ChatOutput/dist/topology.css"
           Link="ChatProgress/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Reference Include="Microsoft.Web.WebView2.Core" HintPath="$(RhinoSystemDir)/Microsoft.Web.WebView2.Core.dll" Private="false" />
     <Reference Include="Microsoft.Web.WebView2.Wpf" HintPath="$(RhinoSystemDir)/Microsoft.Web.WebView2.Wpf.dll" Private="false" />
@@ -38,12 +37,12 @@
   <Target Name="RestoreChatPackages"
           Inputs="ChatOutput/package.json;ChatOutput/package-lock.json"
           Outputs="ChatOutput/node_modules/.outpatient-restored">
-    <Exec WorkingDirectory="ChatOutput" Command="npm ci --no-audit --no-fund" />
+    <Exec WorkingDirectory="ChatOutput" Command="npm ci --include=dev --no-audit --no-fund" />
     <Touch Files="ChatOutput/node_modules/.outpatient-restored" AlwaysCreate="true" />
   </Target>
   <Target Name="BundleChatOutput" BeforeTargets="PrepareForBuild" DependsOnTargets="RestoreChatPackages"
           Inputs="@(ChatBundleSource);ChatOutput/package.json;ChatOutput/package-lock.json"
-          Outputs="ChatOutput/dist/progress.js;ChatOutput/dist/thinking.js;ChatOutput/dist/reply.js;ChatOutput/dist/reply.css;ChatOutput/dist/decision.js;ChatOutput/dist/decision.css;ChatOutput/dist/crew.js;ChatOutput/dist/crew.css">
+          Outputs="ChatOutput/dist/thinking.js;ChatOutput/dist/reply.js;ChatOutput/dist/reply.css;ChatOutput/dist/decision.js;ChatOutput/dist/decision.css;ChatOutput/dist/crew.js;ChatOutput/dist/crew.css;ChatOutput/dist/topology.js;ChatOutput/dist/topology.css">
     <Exec WorkingDirectory="ChatOutput" Command="npm run build" />
   </Target>
   <Target Name="CheckRhinoReferences" BeforeTargets="ResolveAssemblyReferences">

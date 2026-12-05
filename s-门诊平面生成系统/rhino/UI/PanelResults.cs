@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Eto.Drawing;
 using Eto.Forms;
+using Rhino;
 
 namespace OutpatientRhino;
 
@@ -99,37 +100,63 @@ public sealed partial class OutpatientPanel
     }
 
     private Panel? currentResultCard;
-    private AgentProgressCard? currentResultRun;
 
     private void ShowResultCard(bool successful, Panel? reuse = null)
     {
+        var frame = session.ReportExpired ? null : session.PlacementFrame;
         var schemes = session.Report.Items("schemes").ToArray();
         if (successful && schemes.Length == 0) schemes = [session.Report];
-        var title = successful ? session.PlacementFrame == null ? "历史平面方案" : $"平面方案 · {schemes.Length} 个可预览" : "本轮未得到可交付的平面";
+        var concept = session.Report.String("design_scope") == "concept";
+        var designLabel = concept ? "首层概念平面" : "平面方案";
+        var title = successful ? frame == null ? $"历史{designLabel}" : $"{designLabel} · {schemes.Length} 个可预览" : "本轮未得到可交付的平面";
         var card = ChatLayout.Column(8);
         card.Items.Add(new Label { Text = title, TextColor = ChatTimeline.Ink, Font = new Font(SystemFont.Bold, 12),
             Wrap = WrapMode.Word });
+        if (concept && successful)
+        {
+            var design = session.Report.Value("topology").Value("selected_design");
+            var candidate = design.String("selected") switch
+            {
+                "central" => "中心交通", "separated" => "分流", "axial" => "主轴", "grouped" => "组团",
+                var id => id
+            };
+            var basis = candidate != null ? $"采用第 {design.Number("revision")} 版图谱的{candidate}候选。" : "";
+            card.Items.Add(ChatTimeline.Text(basis + "几何已质检，规范适用性待核验。", muted: true));
+        }
         if (session.Report.Value("program").String("case_name") is { Length: > 0 } caseName)
             card.Items.Add(ChatTimeline.Text(caseName, muted: true));
-        resultState = ChatTimeline.Text(successful ? session.PlacementFrame == null ? "已保留报告。重新选择边界后可生成新的预览。" : ""
+        resultState = ChatTimeline.Text(successful ? frame == null ? "已保留报告。重新选择边界后可生成新的预览。" : ""
             : "可导出报告查看未通过的检查。", muted: true);
         if (!successful)
         {
             var issues = session.Report.Items("attempts").SelectMany(attempt => attempt.Items("issues")).Select(Issue).Distinct();
             card.Items.Add(ChatTimeline.Text(string.Join(Environment.NewLine, issues)));
         }
-        if (successful && session.PlacementFrame != null)
+        if (successful && frame != null)
         {
-            schemeActions = BuildSchemePicker(schemes, session.PlacementFrame);
+            schemeActions = BuildSchemePicker(schemes, frame);
             card.Items.Add(schemeActions);
             resultWrite = ButtonFor("采用并写入 Rhino", primary: true);
             resultWrite.Click += (_, _) => Safely(WritePlan);
         }
         card.Items.Add(resultState);
+        Panel? shown = null;
+        if (frame != null && session.Boundary?.Document == RhinoDoc.ActiveDoc?.RuntimeSerialNumber)
+        {
+            var adjustBoundary = ButtonFor("调整边界");
+            adjustBoundary.Click += (_, _) =>
+            {
+                if (session.Running != null || currentResultCard != shown ||
+                    session.Boundary?.Document != RhinoDoc.ActiveDoc?.RuntimeSerialNumber) return;
+                ShowBoundaryCard();
+                chat.Bottom();
+            };
+            card.Items.Add(adjustBoundary);
+        }
         resultExport = ButtonFor("导出报告");
         resultExport.Click += (_, _) => Safely(ExportReport);
         card.Items.Add(ChatLayout.Row(new TableCell(resultWrite, true), new TableCell(resultExport, true)));
-        if (reuse == null) currentResultCard = chat.Card(card, result: true, owner: currentResultRun);
+        if (reuse == null) currentResultCard = chat.Card(card, result: true);
         else
         {
             var old = reuse.Content;
@@ -137,13 +164,12 @@ public sealed partial class OutpatientPanel
             old?.Dispose();
             currentResultCard = reuse;
         }
+        shown = currentResultCard;
         UpdateButtons();
     }
 
     private void RetireResult()
     {
-        currentResultRun?.DisableInputEditing();
-        currentResultRun = null;
         currentResultCard = null;
         StopPlayback();
         if (schemeActions is not null) schemeActions.Enabled = false;

@@ -36,7 +36,7 @@ $python = '.venv/gcn-win/Scripts/python.exe'
 
 ## MediPlan 总图与 Studio
 
-总图先调用协调智能体，接收需求分析和调研回执，再按本轮动作进入拓扑或单区出图子图。两张子图都可以在 Studio 展开。结果中的 `steps` 记录动作、状态和耗时，`artifacts` 带回草稿、图谱与出图报告。Rhino 的 `coordinate` 管道也运行总图的协调节点。专业阶段由 Rhino 按文档状态单独发起，运行记录按同一轮编号关联。[面板调试记录与 LangSmith 同步](../rhino/README.md)
+总图先调用协调智能体，根据本轮动作进入拓扑或几何生成。专业回执随实际成果回到 Lead，直到交付、需要建筑师决定、遇到能力限制或达到有界交接次数。`steps` 记录各次动作、状态和耗时，`artifacts` 带回草稿、图谱与出图报告。Rhino 的 `coordinate` 管道也运行总图的协调节点。专业阶段由 Rhino 按文档状态单独发起，运行记录按同一轮编号关联。[面板调试记录与 LangSmith 同步](../rhino/README.md)
 
 从仓库根目录用内置单区样例运行总图。首轮返回待审阅的拓扑，出图须在下一轮提交当前图谱和确认校验码。
 
@@ -46,7 +46,7 @@ $python = '.venv/gcn-win/Scripts/python.exe'
 $OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 $case = (Get-Content -LiteralPath "$backend/examples/outpatient_topology.json" -Raw -Encoding UTF8 | ConvertFrom-Json).input
 $request = @{ message='开始生成平面'; boundary=$case.site.boundary; entrance_edge=$case.site.entrance_edge
-              program=$case.brief; program_confirmed=$true; select='central' }
+              program=$case.brief; program_confirmed=$true; generation_target='single_zone' }
 $request | ConvertTo-Json -Depth 50 -Compress | & $python -X utf8 "$backend/run.py" mediplan --pipe
 ```
 
@@ -63,7 +63,6 @@ $backend = 's-门诊平面生成系统/backend'
 $python = '.venv/gcn-win/Scripts/python.exe'
 uv pip install --python $python -r "$backend/requirements.txt"
 & $python -X utf8 "$backend/run.py" run --input "$backend/examples/jiaxing_nuclear_medicine.json"
-& $python -X utf8 -m unittest discover -s $backend -p 'test_*.py' -v
 ```
 
 上例从嘉兴市第一医院迁建工程一层标注选取 8 个核医学相关空间，保留空间编号、相对面积及三组有门洞的直连关系，调用两组本地 GCN 权重生成候选。特殊候诊 16 m² 是演示尺度，366 m² 的边界、入口和客流为重排设定。原四房示例保留在 `examples/l_shape.json`。若另需保存报告，增加 `--out` 指定一个不存在的文件。

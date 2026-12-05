@@ -21,7 +21,7 @@ public sealed partial class OutpatientPanel
     private Control CreateChatPanel()
     {
         var layout = ChatLayout.Column(0);
-        var surface = new Panel { Content = layout, BackgroundColor = Colors.White };
+        var surface = new Panel { Content = layout, BackgroundColor = ChatTimeline.Background };
         var background = (System.Windows.Controls.Border)surface.ControlObject;
         var editor = (System.Windows.Controls.TextBox)composer.ControlObject;
         // Non-focusable text and blank space otherwise leave the caret in the composer.
@@ -35,7 +35,14 @@ public sealed partial class OutpatientPanel
         };
         options.Visible = false;
         settings.Click += (_, _) => { ShowBoundaryCard(); chat.Bottom(); };
-        layout.ContextMenu = new ContextMenu { Items = { editProgram, settings, select, resumeFloor, configure } };
+        var snapshotMenu = new ButtonMenuItem { Text = "查看需求草稿与待核对事项" };
+        snapshotMenu.Click += (_, _) => { if (HasFloor) Safely(() => ShowFloorSnapshot(session.FloorDraft)); };
+        var adjustmentsMenu = new ButtonMenuItem { Text = "调整场地或空间配置" };
+        adjustmentsMenu.Click += (_, _) => { if (HasFloor) Safely(ShowFloorAdjustments); };
+        var entryMenu = new ButtonMenuItem { Text = "调整入口设置" };
+        entryMenu.Click += async (_, _) => { if (HasFloor) await SafelyAsync(RequestFloorEntryTypes); };
+        layout.ContextMenu = new ContextMenu { Items = { editProgram, settings, select, resumeFloor, snapshotMenu,
+            adjustmentsMenu, entryMenu, configure } };
         resumeFloor.Click += async (_, _) => await SafelyAsync(OpenFloorDraft);
         var uploadMenu = new ButtonMenuItem { Text = "上传任务书" };
         var boundaryMenu = new ButtonMenuItem { Text = "选择已有固定轮廓" };
@@ -53,28 +60,32 @@ public sealed partial class OutpatientPanel
         body.Items.Add(new StackLayoutItem(conversationArea, HorizontalAlignment.Stretch, expand: true));
         status.Visible = false;
         body.Items.Add(status);
-        var composerFrame = ChatChrome.Composer(composer, add, composerAction, briefUpload, conversationArea);
+        var composerFrame = ChatChrome.Composer(composer, add, composerAction, briefUpload, conversationArea, decisionCardHost);
         var input = new Panel { Content = composerFrame };
         var suggestions = WelcomeEntrance.SuggestionRow(generatePlan, attachBrief, selectBoundary);
         body.Items.Add(suggestions);
-        body.Items.Add(decisionCardHost);
         body.Items.Add(input);
+        background.SizeChanged += (_, _) =>
+        {
+            decisionHeightLimit = Math.Clamp((int)(background.ActualHeight * .45), 64, 350);
+            if (decisionCardHost.Content is DecisionCardView card)
+                card.SetDockedHeightLimit(decisionHeightLimit);
+        };
         var glow = new WelcomeGlow(background, (System.Windows.UIElement)composerFrame.ControlObject,
             (System.Windows.UIElement)generatePlan.ControlObject, (System.Windows.UIElement)attachBrief.ControlObject,
             (System.Windows.UIElement)selectBoundary.ControlObject);
         void ArrangeComposer()
         {
             var centered = conversationArea.CenterWelcome;
-            layout.Padding = new Padding(9, 9, 9, conversationArea.ShowingWelcome ? 9 : 20);
+            layout.Padding = new Padding(9);
             var column = (System.Windows.FrameworkElement)body.ControlObject;
             column.VerticalAlignment = centered ? System.Windows.VerticalAlignment.Center : System.Windows.VerticalAlignment.Stretch;
             column.MaxWidth = centered ? 456 : double.PositiveInfinity;
             var inset = centered ? 12 : 0;
             body.Padding = new Padding(inset, 0);
-            input.Padding = new Padding(0, centered ? 18 : 8, 0, 0);
-            composer.Height = centered ? 54 : 58;
+            input.Padding = new Padding(0, centered ? 18 : 2, 0, 0);
             suggestions.Visible = conversationArea.ShowingWelcome;
-            glow.Show(centered);
+            glow.Show(conversationArea.ShowingWelcome);
         }
         conversationArea.PresentationChanged += ArrangeComposer;
         ArrangeComposer();
@@ -111,10 +122,17 @@ public sealed partial class OutpatientPanel
     {
         if (prompts.ValueKind != JsonValueKind.Array || prompts.GetArrayLength() == 0) return;
         DismissSuggestions();
+        var revision = suggestionRevision;
+        var owner = session;
         activeSuggestions = new PromptSuggestions(prompts, (text, action) =>
         {
+            if (IsDisposed || owner != session || revision != suggestionRevision || session.Running != null ||
+                owner.Document != RhinoDoc.ActiveDoc?.RuntimeSerialNumber || waitingForBoundary != null) return;
             DismissSuggestions();
-            if (action == "pick_boundary") Safely(RequestBoundary);
+            if (action == "collect_site") _ = SafelyAsync(CollectSiteForDesign);
+            else if (action == "collect_setback") _ = SafelyAsync(() => CollectSiteForDesignAsync(true));
+            else if (action == "analyze_site") _ = SafelyAsync(() => ContinueSiteAnalysis());
+            else if (action == "pick_boundary") Safely(RequestBoundary);
             else if (action == "pick_setback") _ = SafelyAsync(PickSetback);
             else if (action == "pick_site_redline") _ = SafelyAsync(PickSiteRedline);
             else if (action == "attach_brief") Safely(ChooseBriefFile);

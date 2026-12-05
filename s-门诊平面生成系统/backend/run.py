@@ -11,6 +11,8 @@ from tools.program_draft import draft_program
 from domain.brief_boundary import extract_design_boundary
 from agents.requirements.chat import converse, interpret
 from domain.inputs import DesignError, boundary_from
+from domain.construction_scale import empty_schedule, ordinary_outpatient_request, scale_from_request
+from tools.setback_program import propose_from_setback
 from tools.brief_text import read_brief
 from integrations.resources import ROOT, read_vocabulary
 
@@ -23,6 +25,8 @@ def read_object(path):
 
 
 def emit(value):
+    if value.get("status") == "crew_tool" and value.get("kind") == "stage":
+        return
     if os.getenv("MEDIPLAN_REVIEW_LOG") and value.get("kind") != "text_delta":
         from integrations.review_trace import observe
         observe("pipe", event=value)
@@ -36,10 +40,14 @@ def run_request(mode, source, brief, program, allow_api, output=None, *, publish
     from orchestration.workflow import execute
 
     if mode == "run":
-        state = generation_input(source, program, vocabulary)
-        api = api_config(ROOT) if allow_api and source.get("topology") is None else None
-        state = execute(state, vocabulary, api, confirmed=True, emit=publish)
-        result = generation_report(source, state)
+        if source.get("concept_authorization") is not None:
+            from orchestration.concept_generation import generate_concept
+            result = generate_concept(source, vocabulary, publish)
+        else:
+            state = generation_input(source, program, vocabulary)
+            api = api_config(ROOT) if allow_api and source.get("topology") is None else None
+            state = execute(state, vocabulary, api, confirmed=True, emit=publish)
+            result = generation_report(source, state)
     else:
         if not isinstance(brief, str) or len(brief) > 16000:
             raise DesignError("Provide task brief text with at most 16,000 characters")
@@ -56,7 +64,21 @@ def run_request(mode, source, brief, program, allow_api, output=None, *, publish
                 design_boundary = extract_design_boundary(state["brief"])
             if isinstance(design_boundary, dict) and design_boundary.get("status") == "ready":
                 source = {**source, **design_boundary}
-        if source.get("boundary") is None and state["brief"]:
+        from_setback = source.get("building_setback") and not state["brief"] and empty_schedule(program)
+        scale = scale_from_request(source) if from_setback else None
+        if scale is not None and not source.get("boundary") and (not user_message.strip() or ordinary_outpatient_request(source)):
+            result = propose_from_setback(source, scale, vocabulary)
+            publish({"kind": "stage", "stage": "task", "status": "awaiting_confirmation", "room_count": len(result["rooms"])})
+        elif from_setback and not source.get("boundary"):
+            if not scale:
+                raise DesignError("已取得建筑退线，请注明建设规模的数值和口径（首层或全楼建筑面积）。")
+            if not api:
+                raise DesignError("请用需求分析对话处理补充要求，或提供已核对的空间清单。")
+            from agents.requirements.actions import execute_action
+            _, reply = execute_action("propose", api, dict(source), publish)
+            result = reply["draft"]
+            publish({"kind": "stage", "stage": "task", "status": "awaiting_confirmation", "room_count": len(result["rooms"])})
+        elif source.get("boundary") is None and state["brief"]:
             if not api:
                 raise DesignError("提取空间清单需要授权使用模型。")
             publish({"kind": "stage", "stage": "task", "status": "running", "tools": ["draft_program"]})
@@ -104,10 +126,13 @@ def main(argv=None):
             raise DesignError("The output file already exists; choose a new path")
         if args.pipe:
             raw = sys.stdin.read()
+            if os.getenv("MEDIPLAN_REVIEW_LOG"):
+                from integrations.runtime_identity import record_runtime
+                record_runtime()
             ids = os.getenv("MEDIPLAN_EXECUTION")
             if ids:
                 from integrations.execution_events import ExecutionEvents
-                publish = ExecutionEvents(emit, json.loads(ids), raw)
+                publish = ExecutionEvents(emit, json.loads(ids), raw, args.mode)
             source = json.loads(raw)
             if not isinstance(source, dict):
                 raise DesignError("The backend request must be a JSON object")
@@ -168,7 +193,9 @@ def main(argv=None):
                 return 0
             if args.mode == "site_bounds":
                 from domain.floor_draft import site_areas
-                publish({"kind": "result", **site_areas(source.get("redline"), source.get("setback"))})
+                publish({"kind": "result", **site_areas(source.get("redline"), source.get("setback"),
+                                                       reuse_setback=source.get("reuse_setback") is True,
+                                                       selected=source.get("selected"))})
                 return 0
             if args.mode == "preview_attachment":
                 from tools.attachment_content import attachment_preview
@@ -177,8 +204,8 @@ def main(argv=None):
             if args.mode == "coordinate":
                 if not args.allow_api:
                     raise DesignError("总调度需要启用模型服务。")
-                from orchestration.mediplan import execute_rhino_coordinate
-                publish({"kind": "result", **execute_rhino_coordinate(source, api_config(ROOT), publish)})
+                from orchestration.coordinator_graph import execute_rhino_coordinate
+                publish({"kind": "result", **execute_rhino_coordinate(source, lambda: api_config(ROOT), publish)})
                 return 0
             if args.mode == "mediplan":
                 from orchestration.mediplan import execute_turn

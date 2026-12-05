@@ -16,10 +16,11 @@ internal sealed class AnalysisDisclosure : Panel
     private static readonly Brush Neutral = new SolidColorBrush(Color.FromRgb(104, 104, 104));
     private static readonly Brush Ink = new SolidColorBrush(Color.FromRgb(40, 40, 40));
     private static readonly Brush Muted = new SolidColorBrush(Color.FromRgb(126, 126, 126));
-    private static readonly Brush Error = new SolidColorBrush(Color.FromRgb(154, 60, 46));
+    private static readonly Brush Error = new SolidColorBrush(Color.FromRgb(37, 37, 37));
     private readonly Wpf.TextBlock detail = new() { Foreground = Muted, FontSize = 12, TextWrapping = TextWrapping.Wrap,
         VerticalAlignment = VerticalAlignment.Center };
     private readonly Wpf.TextBlock title;
+    private readonly Wpf.TextBlock? preview;
     private readonly UIElement? activityIcon;
     private TranslateTransform? sweep;
     private bool running;
@@ -84,6 +85,23 @@ internal sealed class AnalysisDisclosure : Panel
             title.Margin = new Thickness(0);
             title.FontSize = 14;
             heading.Children.Add(title);
+        }
+        else if (tool)
+        {
+            detail.TextWrapping = TextWrapping.NoWrap;
+            Wpf.DockPanel.SetDock(detail, Wpf.Dock.Right);
+            heading.Children.Add(detail);
+            title.MaxWidth = 154;
+            title.TextWrapping = TextWrapping.NoWrap;
+            title.TextTrimming = System.Windows.TextTrimming.CharacterEllipsis;
+            title.ToolTip = name;
+            heading.Children.Add(title);
+            preview = new Wpf.TextBlock
+            {
+                Foreground = Muted, FontSize = 12, Margin = new Thickness(0, 0, 8, 0),
+                TextTrimming = System.Windows.TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center
+            };
+            heading.Children.Add(preview);
         }
         else if (agent || timeline)
         {
@@ -182,6 +200,15 @@ internal sealed class AnalysisDisclosure : Panel
         UpdateDetail();
     }
 
+    internal void SetPreview(string? text)
+    {
+        if (preview == null) return;
+        preview.Text = text == null ? "" : string.Join(" ", text.Split(['\r', '\n'],
+            StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+        preview.ToolTip = text;
+        UpdateDetail();
+    }
+
     private void UpdateDetail()
     {
         detail.ToolTip = summary;
@@ -192,7 +219,14 @@ internal sealed class AnalysisDisclosure : Panel
         {
             title.Text = detail.Text;
         }
+        if (preview != null)
+        {
+            preview.Visibility = Expanded || preview.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+            preview.Foreground = detail.Foreground;
+        }
         if (!running) UpdateSweep();
-        System.Windows.Automation.AutomationProperties.SetName(toggle, $"{name}　{detail.Text}");
+        var accessible = summaryOnly ? title.Text : $"{name}　{detail.Text}";
+        if (preview?.Visibility == Visibility.Visible) accessible += $"　{preview.Text}";
+        System.Windows.Automation.AutomationProperties.SetName(toggle, accessible);
     }
 }

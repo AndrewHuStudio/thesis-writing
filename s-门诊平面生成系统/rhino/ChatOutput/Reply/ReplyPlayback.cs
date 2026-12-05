@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Text;
 using System.Windows.Threading;
 
 namespace OutpatientRhino;
@@ -12,6 +13,7 @@ internal sealed class ReplyPlayback : IDisposable
     private readonly DispatcherTimer timer = new();
     private long lastFrame;
     private string target = "";
+    private StringBuilder? pendingText;
     private bool finished, waitingForDisplay, disposed;
     internal string VisibleText { get; private set; } = "";
 
@@ -24,7 +26,15 @@ internal sealed class ReplyPlayback : IDisposable
     internal void Update(string value, bool done)
     {
         target = value;
+        pendingText = null;
         finished = done;
+        Schedule();
+    }
+
+    internal void Append(StringBuilder value)
+    {
+        pendingText = value;
+        finished = false;
         Schedule();
     }
 
@@ -37,6 +47,7 @@ internal sealed class ReplyPlayback : IDisposable
     internal void Restore(string value)
     {
         timer.Stop();
+        pendingText = null;
         VisibleText = target = value;
         finished = true;
         waitingForDisplay = false;
@@ -45,7 +56,7 @@ internal sealed class ReplyPlayback : IDisposable
 
     private void Schedule()
     {
-        if (disposed || waitingForDisplay || timer.IsEnabled || VisibleText == target) return;
+        if (disposed || waitingForDisplay || timer.IsEnabled || pendingText == null && VisibleText == target) return;
         // Painting and the frame interval overlap. A busy renderer never incurs a second full wait.
         var elapsed = lastFrame == 0 ? FrameIntervalMs : Stopwatch.GetElapsedTime(lastFrame).TotalMilliseconds;
         timer.Interval = TimeSpan.FromMilliseconds(Math.Max(1, FrameIntervalMs - elapsed));
@@ -55,6 +66,11 @@ internal sealed class ReplyPlayback : IDisposable
     private void Advance(object? sender, EventArgs args)
     {
         timer.Stop();
+        if (pendingText != null)
+        {
+            target = pendingText.ToString();
+            pendingText = null;
+        }
         if (VisibleText == target) return;
         var end = VisibleText.Length;
         if (!target.StartsWith(VisibleText, StringComparison.Ordinal))
@@ -69,9 +85,9 @@ internal sealed class ReplyPlayback : IDisposable
             }
         }
         var pending = target.Length - end;
-        var glyphsPerSecond = Math.Min(540, 96 + pending * 1.5);
+        var glyphsPerSecond = Math.Min(220, 60 + pending * .38);
         var elapsedMs = Math.Min(50, Stopwatch.GetElapsedTime(lastFrame).TotalMilliseconds);
-        var budget = lastFrame == 0 ? 1 : Math.Clamp((int)Math.Round(glyphsPerSecond * elapsedMs / 1000), 1, 18);
+        var budget = lastFrame == 0 ? 1 : Math.Clamp((int)Math.Round(glyphsPerSecond * elapsedMs / 1000), 1, 8);
         for (var count = 0; count < budget && end < target.Length; count++)
         {
             var next = end + StringInfo.GetNextTextElementLength(target.AsSpan(end));

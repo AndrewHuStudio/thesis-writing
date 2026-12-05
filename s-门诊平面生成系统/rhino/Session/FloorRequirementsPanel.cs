@@ -35,14 +35,15 @@ public sealed partial class OutpatientPanel
         briefAnalysis?.SetFloorResult(null);
         briefAnalysis = null;
         floorCard = null;
-        session.FloorDraft = default;
-        session.FloorSavePath = null;
+        floorEntryMarking = null;
+        session.FloorDraft = session.SiteReview = default;
+        session.SiteReviewFloorVersion = session.FloorSavePath = null;
         floorPreview.Enabled = false;
         RhinoDoc.ActiveDoc?.Views.Redraw();
     }
 
     private void BeginFloor(JsonElement draft, RhinoDoc doc, RequirementAnalysisCard owner, bool preserveMaterials = false,
-        string? savedPath = null)
+        string? savedPath = null, bool showCard = true)
     {
         var target = savedPath ?? Path.Combine(DraftDirectory, $"首层需求-{DateTime.Now:yyyyMMdd-HHmmss}-{Guid.NewGuid():N}.json");
         if (savedPath == null)
@@ -59,6 +60,7 @@ public sealed partial class OutpatientPanel
         session.Boundary = preview.Boundary = null;
         session.SiteFrame = null;
         session.SiteRedline = session.BuildingSetback = null;
+        session.SiteEntrySelection = default;
         preview.SetSite(null, null, null);
         session.EntranceEdge = null;
         preview.Enabled = false;
@@ -66,23 +68,35 @@ public sealed partial class OutpatientPanel
         session.FloorDocument = doc.RuntimeSerialNumber;
         briefAnalysis = owner;
         session.FloorSavePath = target;
-        PresentFloor(doc, draft, zoom: true);
+        ApplyFloorPreview(doc, draft, zoom: true, showCard);
     }
 
-    private void AcceptFloor(JsonElement draft)
+    private void AcceptFloor(JsonElement draft, bool confirmedEntries = false, bool showCard = true)
     {
         var doc = FloorDocument();
         Directory.CreateDirectory(DraftDirectory);
         if (session.FloorSavePath == null) throw new InvalidOperationException("缺少本地草稿路径。");
         FloorDraftFile.Save(session.FloorSavePath, draft, session.FloorDraft, FloorJson);
-        PresentFloor(doc, draft, zoom: false);
+        if (confirmedEntries)
+        {
+            floorEntryMarking = null;
+            if (session.PendingDecision.String("blocked_action") == "review_floor_entries") SetPendingDecision(default);
+        }
+        ApplyFloorPreview(doc, draft, zoom: false, showCard: showCard && !confirmedEntries);
+        if (confirmedEntries) RefreshFloorPrompt(draft);
+        if (showCard && floorPreview.CanMark && floorEntryMarking is { } marking &&
+            session.PendingDecision.String("blocked_action") is null or "review_floor_entries")
+            ShowEntryProgress(marking);
     }
 
-    private void PresentFloor(RhinoDoc doc, JsonElement draft, bool zoom)
+    private void PresentFloor(RhinoDoc doc, JsonElement draft, bool zoom) => ApplyFloorPreview(doc, draft, zoom, true);
+
+    private void ApplyFloorPreview(RhinoDoc doc, JsonElement draft, bool zoom, bool showCard)
     {
         if (HasFloor && !JsonElement.DeepEquals(session.FloorDraft, draft)) InvalidateDesign();
         session.FloorDraft = draft.Clone();
         floorPreview.Set(doc, draft.Value("site"));
+        RefreshFloorEntryPreview(doc);
         if (zoom && floorPreview.Frame is { } f)
         {
             ZoomBoundary(doc, f);
@@ -97,7 +111,7 @@ public sealed partial class OutpatientPanel
                         (viewport.Size.Height - 2 * margin) / height)), false);
             }
         }
-        ShowFloorCard();
+        if (showCard) ShowFloorCard();
         UpdateButtons();
     }
 
@@ -114,6 +128,8 @@ public sealed partial class OutpatientPanel
     private async Task ResumeFloorAsync(string path, RhinoDoc doc)
     {
         if (session.Running != null) return;
+        PrepareInput();
+        VerifyRequestDocument(doc.RuntimeSerialNumber);
         using var json = JsonDocument.Parse(File.ReadAllText(path, Encoding.UTF8));
         var draft = json.RootElement.Clone();
         var turn = NewLocalTurn();
@@ -128,61 +144,77 @@ public sealed partial class OutpatientPanel
             if (managed) FloorDraftFile.Save(path, current, draft, FloorJson);
             BeginFloor(current, doc, owner, savedPath: managed ? path : null);
         }, analysis: owner, analysisStep: "resume", turn: turn);
-        turn.Finish(outcome == "已完成" ? "等待用户" : outcome);
+        turn.Finish(outcome);
+        if (outcome == "已完成" && NeedsFloorEntries) await RequestFloorEntryTypes();
     }
 
     private Task FloorAction(string action, object? edits = null) => ApplyFloorAction(action, edits, null);
 
-    private async Task ApplyFloorAction(string action, object? edits, JsonElement? topologyTask, CoordinatorTurn? turn = null)
+    private async Task<string> ApplyFloorAction(string action, object? edits, JsonElement? topologyTask, CoordinatorTurn? turn = null,
+        Func<bool>? currentDecision = null, JsonElement entryDecisionAfterSave = default)
     {
         if (session.Running != null || (action == "release" && DecisionBlocks("confirm_topology")))
-            return;
+            return "未执行";
         var doc = FloorDocument();
         var hasPacket = session.TopologyInput.String("schema_version") == "floor_topology_input.v1";
         if (action == "export" && hasPacket)
         {
             SavePacket(session.TopologyInput);
-            return;
+            return "已完成";
         }
-        if (action == "release" && HasTopology && hasPacket)
+        if (action == "release" && hasPacket)
         {
+            if (!HasTopology)
+            {
+                await StartFloorTopology(session.TopologyInput, task: topologyTask, turn: turn);
+                return "已完成";
+            }
             if (topologyTask?.String("focus") is { Length: > 0 } focus)
             {
                 await ReviseTopology(focus, topologyTask, turn);
-                return;
+                return "已完成";
             }
             OpenTopology();
-            return;
+            return "已完成";
         }
         if (action == "export") action = "receive";
         var request = new Dictionary<string, object?> { ["action"] = action, ["draft"] = session.FloorDraft };
-        if (action == "confirm_standards" && CurrentReference("standards") is { } standards)
+        if (action is "suggest_entries" or "confirm_entries") request["history"] = session.ConversationHistory.ToArray();
+        if (action is "confirm_standards" or "review_standard" && CurrentReference("standards") is { } standards)
             request["standards"] = standards;
         if (action == "select_cases" && CurrentReference("cases") is { } cases)
             request["cases"] = cases;
         if (edits != null)
             foreach (var field in JsonSerializer.SerializeToElement(edits).EnumerateObject())
                 request[field.Name] = field.Value.Clone();
-        var ownTurn = turn == null;
-        turn ??= NewLocalTurn();
-        var owner = turn.RequirementLog(action);
+        var entryAction = action is "suggest_entries" or "confirm_entries";
+        var ownTurn = !entryAction && turn == null;
+        if (ownTurn) turn = NewLocalTurn();
+        var owner = entryAction ? null : turn?.RequirementLog(action);
         JsonElement handoff = default;
         var outcome = await ExecuteAsync("requirements", request, false, result =>
         {
-            if (doc.RuntimeSerialNumber != RhinoDoc.ActiveDoc?.RuntimeSerialNumber)
+            if (currentDecision?.Invoke() == false || doc.RuntimeSerialNumber != RhinoDoc.ActiveDoc?.RuntimeSerialNumber)
                 throw new InvalidOperationException("已切换文档，原草稿仍保存在本机。");
-            if (action is "retrieve_standards" or "recommend_cases")
+            if (action == "suggest_entries")
+            {
+                FloorDocument();
+                OfferFloorEntryTypes(result);
+            }
+            else if (action is "retrieve_standards" or "recommend_cases")
                 StoreReferenceResult(result);
             else if (result.Value("draft").ValueKind == JsonValueKind.Object)
             {
-                briefAnalysis = owner;
-                AcceptFloor(result.GetProperty("draft"));
+                if (owner != null) briefAnalysis = owner;
+                AcceptFloor(result.GetProperty("draft"), confirmedEntries: action == "confirm_entries");
+                if (entryDecisionAfterSave.ValueKind == JsonValueKind.Object) SetPendingDecision(entryDecisionAfterSave);
                 if (action is "edit_site" or "clear_redline" or "suggest_redline") RecordFloorSiteChange(request);
             }
             if (result.Value("handoff") is { ValueKind: JsonValueKind.Object } packet)
                 handoff = packet.Clone();
-        }, analysis: owner, analysisStep: action, turn: turn);
-        if (outcome == "未完成" && action == "edit_site" && doc.RuntimeSerialNumber == RhinoDoc.ActiveDoc?.RuntimeSerialNumber)
+        }, analysis: owner, analysisStep: action, turn: entryAction ? null : turn, showActivity: !entryAction);
+        if (currentDecision == null && outcome == "未完成" && action == "edit_site" &&
+            doc.RuntimeSerialNumber == RhinoDoc.ActiveDoc?.RuntimeSerialNumber)
         {
             var candidate = new[] { "setback_m", "propose_redline_m", "redline_m", "footprint_m" }
                 .FirstOrDefault(key => request.TryGetValue(key, out var value) && value is JsonElement { ValueKind: JsonValueKind.Array });
@@ -195,17 +227,31 @@ public sealed partial class OutpatientPanel
             if (handoff.ValueKind == JsonValueKind.Object)
             {
                 if (action == "receive") SavePacket(handoff);
-                else await StartFloorTopology(handoff, task: topologyTask, turn: turn);
+                else
+                {
+                    session.TopologyInput = handoff.Clone();
+                    await StartFloorTopology(handoff, task: topologyTask, turn: turn);
+                }
             }
         }
         finally
         {
             if (ownTurn)
             {
-                var status = turn.LastDesignOutcome ?? outcome;
-                turn.Finish(status == "已完成" && action != "receive" ? "等待用户" : status);
+                var status = turn!.LastDesignOutcome ?? outcome;
+                turn.Finish(status);
             }
         }
+        if (currentDecision == null && ownTurn && action == "edit_site" && outcome == "已完成" && !IsDisposed &&
+            doc.RuntimeSerialNumber == RhinoDoc.ActiveDoc?.RuntimeSerialNumber &&
+            request.Keys.Any(key => key is "propose_redline_m" or "redline_m" or "redline_choice" or "setback_m"))
+        {
+            if (session.FloorDraft.Value("site").Value("pending_redline_m").ValueKind == JsonValueKind.Array)
+                await CoordinateAsync("请核对当前首层草稿中待采用的用地红线。", siteAnalysis: false);
+            else if (floorEntryMarking != null && floorPreview.CanMark) ShowEntryProgress(floorEntryMarking);
+            else await AfterSiteSelection(doc);
+        }
+        return outcome;
     }
 
     private void SavePacket(JsonElement packet)
@@ -282,6 +328,6 @@ public sealed partial class OutpatientPanel
 
 
     private Task PickFloorRedline() => PickSiteRedline();
-    private Task PickSiteRedline() => PickSiteLine(false);
-    private Task PickSetback() => PickSiteLine(true);
+    private Task PickSiteRedline() => PickSiteFromEntry(false, false);
+    private Task PickSetback() => PickSiteFromEntry(true, SelectedSiteRedline(RhinoDoc.ActiveDoc) != null);
 }

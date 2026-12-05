@@ -1,6 +1,8 @@
 .reply-cases > h2 { margin: 0 0 .45em; font-size: 1.15em; line-height: 1.5 }
-.reply-case { display: grid; grid-template-columns: clamp(78px, 24%, 114px) minmax(0, 1fr); gap: 12px;
-  padding: 10px 0; align-items: start }
+.reply-cases + .reply-markdown { margin-top: 12px }
+.reply-case { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px;
+  padding: 8px 0; align-items: center }
+.reply-case[data-cover=true] { grid-template-columns: 68px minmax(0, 1fr) }
 .reply-case + .reply-case { border-top: 1px solid #eaeaea }
 .reply-case__cover { aspect-ratio: 4 / 3; border-radius: 7px; overflow: hidden; background: #f4f4f4;
   display: grid; place-items: center; color: #666666; font-size: 11px }
@@ -9,5 +11,5 @@
 .reply-case__cover img[data-ready=true] { opacity: 1 }
 .reply-case__info h3 { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.5 }
 .reply-case__info p { margin: 2px 0 0; font-size: 13px }
-.reply-case__info .reply-case__source, .reply-case__info a { font-size: 12px; color: #626262 }
-.reply-case__info a { text-underline-offset: .16em }
+.reply-case__source { font-size: 12px; color: #626262 }
+.reply-case__info a { color: inherit; text-underline-offset: .16em }

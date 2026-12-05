@@ -62,15 +62,22 @@ internal sealed partial class FloorReviewView
         return choices;
     }
 
-    internal void StandardSources(StackPanel group, JsonElement report, bool atRetrieval = false)
+    internal static string? StandardPdf(JsonElement report)
     {
-        string? pdf = null;
         if (report.String("cached_file") is { } file && Regex.IsMatch(file, @"\A[a-f0-9]{64}\.pdf\z"))
         {
             var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "OutpatientRhino", "standards", file);
-            if (File.Exists(path)) pdf = path;
+            if (File.Exists(path)) return path;
         }
+        return null;
+    }
+
+    internal void StandardSources(StackPanel group, JsonElement report, bool atRetrieval = false)
+    {
+        if (report.String("status") is not (null or "not_requested"))
+            group.Children.Add(Text(StandardSummary(report), strong: true));
+        var pdf = StandardPdf(report);
         foreach (var item in report.Items("clauses"))
         {
             var card = SourceCard(group);
@@ -88,15 +95,24 @@ internal sealed partial class FloorReviewView
             card.Children.Add(Text($"{evidence} · {(atRetrieval ? "检索时" : "")}{review}", 12, muted: true));
             if (pdf != null) SourceButton(card, "打开规范 PDF", pdf);
         }
-        if (!report.Items("clauses").Any())
-        {
-            if (report.String("status") != "not_requested")
-                group.Children.Add(Text("未检索到可核对的条文。", muted: true));
-            if (pdf != null) SourceButton(group, "打开规范 PDF", pdf);
-        }
+        if (!report.Items("clauses").Any() && pdf != null) SourceButton(group, "打开规范 PDF", pdf);
         if (pdf == null && report.String("cached_file") != null)
             group.Children.Add(Text("本机缺少缓存 PDF，可重新检索。", 12, muted: true));
         ShowGaps(group, report);
+    }
+
+    internal static string StandardSummary(JsonElement report)
+    {
+        var count = report.Items("clauses").Count();
+        return report.String("status") switch
+        {
+            "missing_conditions" or "conditions_checked" => "缺少检索条件",
+            "connection_failed" => "知识库连接失败",
+            "not_requested" => "尚未检索规范",
+            _ when count > 0 => $"已核对 {count} 条原文" +
+                (report.String("applicability") == "pending" ? " · 适用性待核对" : ""),
+            _ => "已检索，未找到可核对条文"
+        };
     }
 
     private void ShowGaps(StackPanel group, JsonElement report)

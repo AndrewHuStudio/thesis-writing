@@ -14,14 +14,20 @@ internal static class TranscriptClip
     [DllImport("user32.dll")] private static extern int SetWindowRgn(IntPtr window, IntPtr region, bool redraw);
     [DllImport("gdi32.dll")] private static extern bool DeleteObject(IntPtr handle);
 
+    internal static ScrollContentPresenter? FindViewport(Visual visual)
+    {
+        for (DependencyObject? node = visual; node != null; node = VisualTreeHelper.GetParent(node))
+            if (node is ScrollContentPresenter presenter) return presenter;
+        return null;
+    }
+
     internal static void Attach(WebView2 view)
     {
         ScrollContentPresenter? viewport = null;
         (IntPtr, int, int, int, int)? previous = null;
         view.Loaded += (_, _) =>
         {
-            for (DependencyObject? node = view; node != null; node = VisualTreeHelper.GetParent(node))
-                if (node is ScrollContentPresenter presenter) { viewport = presenter; break; }
+            viewport = FindViewport(view);
             view.LayoutUpdated += Clip;
             Clip(null, EventArgs.Empty);
         };

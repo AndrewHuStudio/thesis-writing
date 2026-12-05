@@ -156,14 +156,14 @@ internal sealed class BoundaryPickGlow : Adorner
             double weight = Math.Max(0, (Math.Exp(-4 * (dx * dx + dy * dy)) - cutoff) / (1 - cutoff));
             mask[y * diameter + x] = (byte)Math.Round(145 * weight);
         }
-        var yellow = Color.FromRgb(255, 207, 40);
-        var lime = Color.FromRgb(165, 235, 60);
-        var green = Color.FromRgb(0, 222, 122);
+        var light = Color.FromRgb(166, 166, 166);
+        var medium = Color.FromRgb(113, 113, 113);
+        var dark = Color.FromRgb(70, 70, 70);
         var palette = new ImageBrush[49][];
         for (int i = 0; i < palette.Length; i++)
         {
             double position = 2d * i / (palette.Length - 1);
-            var color = position <= 1 ? Blend(yellow, lime, position) : Blend(lime, green, position - 1);
+            var color = position <= 1 ? Blend(light, medium, position) : Blend(medium, dark, position - 1);
             palette[i] = CreateGlowBrushes(mask, diameter, color);
         }
         return palette;
@@ -203,7 +203,7 @@ internal sealed class BoundaryPickGlow : Adorner
 public sealed partial class OutpatientPanel
 {
     private BoundaryPickGlow? boundaryFrame;
-    private GetObject? waitingForBoundary;
+    private Func<GetResult>? waitingForBoundary;
 
     private void ConnectBoundaryFrame()
     {
@@ -240,15 +240,17 @@ public sealed partial class OutpatientPanel
         RemoveBoundaryFrame();
     }
 
-    internal GetResult GetBoundaryWithFrame(GetObject getter)
+    internal GetResult GetBoundaryWithFrame(GetObject getter) => GetWithBoundaryFrame(getter.Get);
+
+    private GetResult GetWithBoundaryFrame(Func<GetResult> pick)
     {
         EnsureBoundaryFrame();
-        waitingForBoundary = getter;
+        waitingForBoundary = pick;
         boundaryFrame?.Start();
-        try { return getter.Get(); }
+        try { return pick(); }
         finally
         {
-            if (ReferenceEquals(waitingForBoundary, getter))
+            if (ReferenceEquals(waitingForBoundary, pick))
             {
                 waitingForBoundary = null;
                 boundaryFrame?.Stop();

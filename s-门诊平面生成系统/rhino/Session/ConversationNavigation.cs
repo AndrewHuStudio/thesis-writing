@@ -75,7 +75,7 @@ public sealed partial class OutpatientPanel
         preview.SetSite(null, null, null);
         preview.Enabled = false;
         preview.ShowOverlays = false;
-        latestProgress = null;
+        activeSiteMap = null;
         chat.ClearConversation();
         session = new DesignSession();
         historicalView = null;
@@ -117,7 +117,6 @@ public sealed partial class OutpatientPanel
                 next = documentViews.Values.LastOrDefault(view => Equals(view.GetValueOrDefault("documentFile"), file));
             if (next != null)
                 RestoreConversationSnapshot(next, fromHistory: true);
-            ShowStatus("已切换 Rhino 文档。");
             UpdateButtons();
         }
         finally { switchingDocument = false; }
@@ -185,14 +184,16 @@ public sealed partial class OutpatientPanel
     private string ConversationMarkdown()
     {
         var text = new StringBuilder().Append("# ").AppendLine(chatTitle);
-        foreach (var row in chat.Capture(briefAnalysis, currentResultRun))
+        foreach (var row in chat.Capture(briefAnalysis))
         {
             var (role, content) = (row["kind"], row["value"]) switch
             {
                 ("user", string message) => ("你", message),
                 ("attachment", string[] parts) => ("你", string.Join(Environment.NewLine, parts.Where(s => s.Length > 0))),
                 ("reply" or "note", string message) => ("MediPlan", message),
-                ("reply", Dictionary<string, object?> answer) => ("MediPlan", answer.GetValueOrDefault("text") as string ?? ""),
+                ("reply", Dictionary<string, object?> answer) => (
+                    answer.GetValueOrDefault("author") is string agent ? CrewPulseState.Name(agent) : "MediPlan",
+                    answer.GetValueOrDefault("text") as string ?? ""),
                 ("suggestions", var data) => ("后续建议", MarkdownData(data)),
                 (_, var data) => ("工作记录", MarkdownData(data))
             };

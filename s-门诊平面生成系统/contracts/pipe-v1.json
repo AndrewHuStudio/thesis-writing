@@ -47,6 +47,10 @@
       {"kind":"stage","stage":"topology","status":"running","tools":["access_gcn"]},
       {"kind":"stage","stage":"topology","status":"running","tools":["validate_topology"]},
       {"kind":"stage","stage":"topology","status":"completed","node_count":4,"edge_count":3},
+      {"kind":"stage","stage":"requirements","status":"dispatched","task_name":"复核拓扑与空间需求","handoff":{"from":"topology","to":"requirements"}},
+      {"kind":"stage","stage":"requirements","status":"received"},
+      {"kind":"stage","stage":"requirements","status":"running","tools":["review_topology_constraints"]},
+      {"kind":"stage","stage":"requirements","status":"completed","event":"returned","task_name":"复核拓扑与空间需求","handoff":{"from":"requirements","to":"topology"}},
       {"kind":"result","status":"completed","topology":{"schema_version":"space_topology.v1","scope":"zone","revision":1}}
     ]
   },
@@ -85,7 +89,7 @@
       {"kind":"stage","event":"thinking"},
       {"kind":"stage","event":"speaking","action":"final"},
       {"kind":"text_delta","text":"收到，先按儿科开展。"},
-      {"kind":"result","status":"completed","action":"final","decision_received":"00000000000000000000000000000001"}
+      {"kind":"result","status":"awaiting_decision","action":"final","decision_received":"00000000000000000000000000000001"}
     ],
     "absent_from_result":["decision_acknowledged"]
   },
@@ -93,12 +97,13 @@
     "name": "empty_generation_clarifies_scope",
     "operation": "coordinate",
     "request": {"message": "请帮我生成门诊平面。", "client_actions": true},
-    "scripted_model": {"decisions": [], "draft": {}},
+    "scripted_model": {"decisions":[["ask","请说明本轮希望交付的范围。"]]},
     "exit": 0,
     "events": [
       {"kind":"stage","event":"thinking"},
       {"kind":"stage","event":"speaking","action":"ask"},
-      {"kind":"result","status":"waiting","action":"ask","awaiting_research_scope":true}
+      {"kind":"text_delta","text":"请说明本轮希望交付的范围。"},
+      {"kind":"result","status":"awaiting_decision","action":"ask","task_state":{"outcome":"awaiting_decision"}}
     ]
   },
   {
@@ -495,19 +500,17 @@
     "request": {"message": "没有任务书，编首层需求", "boundary": [[0, 0], [20, 0], [20, 15], [0, 15], [0, 0]]},
     "exit": 0,
     "events": [
-      {"kind": "stage", "stage": "coordinator", "event": "thinking"},
-      {"kind": "stage", "stage": "coordinator", "event": "speaking", "action": "propose_floor"},
-      {"kind": "stage", "stage": "coordinator", "event": "call", "action": "propose_floor", "delegated": true,
-       "handoff": {"id": "propose_floor", "from": "mediplan", "to": "requirements"}},
-      {"kind": "stage", "stage": "task", "status": "running", "tools": ["propose_floor"]},
-      {"kind": "stage", "stage": "coordinator", "event": "returned", "action": "propose_floor",
-       "handoff": {"id": "propose_floor", "from": "requirements", "to": "mediplan"},
-       "result": {"status": "floor_update", "draft": {"schema_version": "floor_requirements.v1", "status": "draft",
-         "area_account": {"status": "balanced", "total_m2": 300, "scheduled_net_m2": 56, "shared_m2": 150}}}},
-      {"kind": "stage", "stage": "coordinator", "event": "thinking"},
-      {"kind": "stage", "stage": "coordinator", "event": "speaking", "action": "final"},
-      {"kind": "text_delta", "text": "请核对首层草稿。"},
-      {"kind": "result", "status": "completed", "action": "final", "suggestions": []}
+      {"kind":"stage","stage":"coordinator","event":"thinking"},
+      {"kind":"stage","stage":"coordinator","event":"speaking","action":"propose_floor"},
+      {"kind":"text_delta","text":"委派编制首层需求。"},
+      {"kind":"stage","stage":"coordinator","event":"call","action":"propose_floor","delegated":true,"handoff":{"id":"propose_floor","from":"mediplan","to":"requirements"}},
+      {"kind":"stage","stage":"task","status":"running","tools":["propose_floor"]},
+      {"kind":"stage","stage":"task","status":"running","analysis_note":"本版已整理 1 个分区、2 项空间和 1 条流线，下一步按这些关系核对空间配置。"},
+      {"kind":"stage","stage":"coordinator","event":"returned","action":"propose_floor","handoff":{"id":"propose_floor","from":"requirements","to":"mediplan"},"result":{"status":"floor_update","draft":{"schema_version":"floor_requirements.v1","status":"draft","area_account":{"status":"balanced","total_m2":300,"scheduled_net_m2":56,"shared_m2":150}}}},
+      {"kind":"stage","stage":"coordinator","event":"thinking"},
+      {"kind":"stage","stage":"coordinator","event":"speaking","action":"final"},
+      {"kind":"text_delta","text":"请核对首层草稿。"},
+      {"kind":"result","status":"completed","action":"final","suggestions":[]}
     ],
     "scripted_model": {
       "decisions": [["propose_floor", "委派编制首层需求。"], ["final", "请核对首层草稿。"]],
@@ -515,9 +518,9 @@
         "departments": [{"id": "G", "name": "普通门诊", "gross_m2": 150,
                          "basis": {"kind": "assumption", "reason": "为候诊及诊室留出分区面积。"}}],
         "spaces": [
-          {"id": "G01", "department": "G", "name": "候诊", "count": 1, "target_net_m2": 40,
+          {"id": "G01", "functional_zone": "公共服务区", "department": "G", "name": "候诊", "count": 1, "target_net_m2": 40,
            "basis": {"kind": "assumption", "reason": "按初步就诊规模暂拟。"}},
-          {"id": "G02", "department": "G", "name": "诊室", "count": 1, "target_net_m2": 16,
+          {"id": "G02", "functional_zone": "门诊诊察区", "department": "G", "name": "诊室", "count": 1, "target_net_m2": 16,
            "basis": {"kind": "assumption", "reason": "按初步就诊规模暂拟。"}}
         ],
         "routes": [{"name": "患者就诊", "instructions": "候诊后进入诊室。",
@@ -539,57 +542,12 @@
     },
     "exit": 0,
     "events": [
-      {
-        "kind": "stage",
-        "stage": "execution",
-        "status": "received",
-        "execution": {
-          "session_id": "sample",
-          "turn_id": "turn-1",
-          "invocation_id": "topology-1",
-          "parent_task_id": "turn-1",
-          "input_version": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-          "sequence": 1
-        }
-      },
-      {
-        "kind": "stage",
-        "stage": "topology",
-        "status": "running",
-        "execution": {
-          "session_id": "sample",
-          "turn_id": "turn-1",
-          "invocation_id": "topology-1",
-          "parent_task_id": "turn-1",
-          "input_version": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-          "sequence": 2
-        }
-      },
-      {
-        "kind": "stage",
-        "stage": "topology",
-        "status": "awaiting_input",
-        "execution": {
-          "session_id": "sample",
-          "turn_id": "turn-1",
-          "invocation_id": "topology-1",
-          "parent_task_id": "turn-1",
-          "input_version": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-          "sequence": 3
-        }
-      },
-      {
-        "kind": "result",
-        "status": "awaiting_input",
-        "execution": {
-          "session_id": "sample",
-          "turn_id": "turn-1",
-          "invocation_id": "topology-1",
-          "parent_task_id": "turn-1",
-          "input_version": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-          "sequence": 4
-        }
-      }
+      {"kind":"stage","stage":"execution","status":"received","execution":{"session_id":"sample","turn_id":"turn-1","invocation_id":"topology-1","parent_task_id":"turn-1","input_version":"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a","sequence":1}},
+      {"kind":"stage","stage":"topology","status":"running","execution":{"session_id":"sample","turn_id":"turn-1","invocation_id":"topology-1","parent_task_id":"turn-1","input_version":"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a","sequence":2}},
+      {"kind":"crew_tool","stage":"topology","status":"crew_tool","execution":{"session_id":"sample","turn_id":"turn-1","invocation_id":"topology-1","parent_task_id":"turn-1","input_version":"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a","sequence":3}},
+      {"kind":"crew_tool","stage":"topology","status":"crew_tool","execution":{"session_id":"sample","turn_id":"turn-1","invocation_id":"topology-1","parent_task_id":"turn-1","input_version":"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a","sequence":4}},
+      {"kind":"stage","stage":"topology","status":"awaiting_input","execution":{"session_id":"sample","turn_id":"turn-1","invocation_id":"topology-1","parent_task_id":"turn-1","input_version":"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a","sequence":5}},
+      {"kind":"result","status":"awaiting_input","execution":{"session_id":"sample","turn_id":"turn-1","invocation_id":"topology-1","parent_task_id":"turn-1","input_version":"44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a","sequence":6}}
     ]
   }
 ]

@@ -10,11 +10,13 @@ namespace OutpatientRhino;
 
 internal static class ChatChrome
 {
-    private static readonly Media.Brush Frame = Brush(161, 161, 161);
+    internal const byte TranscriptGray = 247;
+    internal static readonly Media.Brush TranscriptGround = Brush(TranscriptGray, TranscriptGray, TranscriptGray);
+    private static readonly Media.Brush Frame = Brush(222, 222, 222);
     private static readonly Media.Brush Accent = Brush(40, 40, 40);
     private static readonly Media.Brush Disabled = Brush(231, 231, 231);
-    private static readonly Media.Brush Ink = Brush(30, 30, 30);
-    private static readonly Media.Brush Muted = Brush(76, 76, 76);
+    private static readonly Media.Brush Ink = Brush(37, 37, 37);
+    private static readonly Media.Brush Muted = Brush(98, 98, 98);
 
     internal static System.Windows.Controls.ControlTemplate LoadTemplate(string resource)
     {
@@ -37,16 +39,34 @@ internal static class ChatChrome
         return surface;
     }
 
-    internal static Panel Composer(TextArea editor, Button add, Button action, BriefUpload intake, ConversationArea area)
+    internal static Panel Composer(TextArea editor, Button add, Button action, BriefUpload intake, ConversationArea area,
+        Panel decisions)
     {
         var content = ChatLayout.Column(4);
         content.Items.Add(intake);
-        content.Items.Add(editor);
-        content.Items.Add(ChatLayout.Row(add, new TableCell(null, true), action));
+        content.Items.Add(ChatLayout.Row(add, new TableCell(editor, true), action));
         editor.ToolTip = "Enter 发送消息和附件，Shift+Enter 换行。";
-        var surface = Rounded(content, Colors.White, new Padding(9, 6), 16, outlined: true);
+        var frameContent = ChatLayout.Column(0);
+        frameContent.Items.Add(decisions);
+        frameContent.Items.Add(new Panel { Content = content, Padding = new Padding(7, 4) });
+        var surface = Rounded(frameContent, Colors.White, new Padding(0), 16, outlined: true);
         if (editor.ControlObject is System.Windows.Controls.TextBox textbox)
         {
+            const int inset = 4;
+            var lineHeight = textbox.FontFamily.LineSpacing * textbox.FontSize;
+            var compactHeight = Math.Max(30, (int)Math.Ceiling(lineHeight) + inset);
+            var maxHeight = Math.Max(compactHeight, (int)Math.Ceiling(lineHeight * 5) + inset);
+            // Eto TextArea has its own preferred height. Size it from the wrapped WPF content instead.
+            editor.Height = compactHeight;
+            textbox.AddHandler(System.Windows.Controls.ScrollViewer.ScrollChangedEvent,
+                new System.Windows.Controls.ScrollChangedEventHandler((_, args) =>
+                {
+                    if (args.OriginalSource is not System.Windows.Controls.ScrollViewer scroll ||
+                        !double.IsFinite(scroll.ExtentHeight)) return;
+                    var desired = Math.Clamp((int)Math.Ceiling(scroll.ExtentHeight) + inset, compactHeight, maxHeight);
+                    if (textbox.Height != desired) editor.Height = desired;
+                }));
+            textbox.VerticalAlignment = System.Windows.VerticalAlignment.Center;
             textbox.BorderThickness = new Thickness(0);
             textbox.Padding = new Thickness(0);
             textbox.Foreground = Media.Brushes.Black;
@@ -55,12 +75,12 @@ internal static class ChatChrome
             textbox.Template = (System.Windows.Controls.ControlTemplate)System.Windows.Markup.XamlReader.Parse("""
                 <ControlTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" TargetType="TextBox">
-                  <Border Background="Transparent" Padding="7,11,4,0">
+                  <Border Background="Transparent" Padding="2,2,2,2">
                     <Grid>
-                      <ScrollViewer x:Name="PART_ContentHost" Focusable="False"
+                      <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="Center"
                                     HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto"/>
                       <TextBlock x:Name="Hint" Text="发消息..." Foreground="#707070" Margin="2,0,0,0"
-                                 VerticalAlignment="Top" Visibility="Collapsed" IsHitTestVisible="False"/>
+                                 VerticalAlignment="Center" Visibility="Collapsed" IsHitTestVisible="False"/>
                     </Grid>
                   </Border>
                   <ControlTemplate.Triggers>
@@ -70,6 +90,14 @@ internal static class ChatChrome
                   </ControlTemplate.Triggers>
                 </ControlTemplate>
                 """);
+        }
+        foreach (var button in new[] { add, action })
+        {
+            if (button.ControlObject is System.Windows.Controls.Button native)
+            {
+                native.MaxHeight = 30;
+                native.VerticalAlignment = System.Windows.VerticalAlignment.Bottom;
+            }
         }
         if (surface.ControlObject is Border frame && editor.ControlObject is System.Windows.Controls.TextBox input)
         {

@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Globalization;
+using System.Text;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
@@ -15,7 +16,7 @@ internal sealed class MarkdownReply : Eto.Forms.Panel
     private readonly System.Windows.Threading.DispatcherTimer startupTimeout = new() { Interval = TimeSpan.FromSeconds(4) };
     private readonly WebView2 view = new()
     {
-        Height = 24, Visibility = Visibility.Hidden,
+        Height = 24, Visibility = Visibility.Hidden, DefaultBackgroundColor = System.Drawing.Color.Transparent,
         CreationProperties = new CoreWebView2CreationProperties
         {
             UserDataFolder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -24,10 +25,16 @@ internal sealed class MarkdownReply : Eto.Forms.Panel
     };
     private readonly Action<Action> resize;
     private readonly Action<double> scroll;
+    private readonly Grid body;
     private readonly ReplyPlayback playback;
     private string text = "";
-    internal string TranscriptText => text;
+    private StringBuilder? streamed;
+    private string? author;
+    private string sentPrefix = "";
+    internal string TranscriptText => streamed?.ToString() ?? text;
     private JsonElement? cases;
+    private CasePresentation[]? casePresentation;
+    private string? caseNotice;
     private bool complete, ready, plainOnly, disposed, fullyPresented;
     private int frameId;
     private Action? afterPresented;
@@ -38,7 +45,12 @@ internal sealed class MarkdownReply : Eto.Forms.Panel
         this.scroll = scroll;
         playback = new ReplyPlayback(DisplayPrefix);
         TranscriptClip.Attach(view);
-        var body = new Grid { MinHeight = 24, ClipToBounds = true, Children = { fallback, view } };
+        body = new Grid { MinHeight = 24, ClipToBounds = true, Background = ChatChrome.TranscriptGround,
+            Children = { fallback, view } };
+        body.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        body.RowDefinitions.Add(new RowDefinition());
+        Grid.SetRow(fallback, 1);
+        Grid.SetRow(view, 1);
         Content = new Eto.Forms.NativeControlHost(body);
         fallback.SizeChanged += (_, args) =>
         {
@@ -51,7 +63,8 @@ internal sealed class MarkdownReply : Eto.Forms.Panel
 
     internal void Update(string value, bool done)
     {
-        if (disposed || (text == value && complete == done)) return;
+        if (disposed || (streamed == null && text == value && complete == done)) return;
+        streamed = null;
         text = value;
         complete = done;
         fullyPresented = false;
@@ -59,55 +72,137 @@ internal sealed class MarkdownReply : Eto.Forms.Panel
         if (done && playback.VisibleText == text) DisplayPrefix(text);
     }
 
+    internal void Append(string chunk)
+    {
+        if (disposed || chunk.Length == 0) return;
+        streamed ??= new StringBuilder(text);
+        streamed.Append(chunk);
+        complete = fullyPresented = false;
+        playback.Append(streamed);
+    }
+
     internal void AfterPresented(Action callback)
     {
         if (disposed) return;
         if (fullyPresented) callback();
-        else afterPresented += callback;
+        else
+        {
+            afterPresented += callback;
+            if (!plainOnly && !startupTimeout.IsEnabled) startupTimeout.Start();
+        }
     }
 
     private void CompletePresentation()
     {
         if (!complete || playback.VisibleText != text || fullyPresented) return;
         fullyPresented = true;
+        startupTimeout.Stop();
         var response = afterPresented;
         afterPresented = null;
         response?.Invoke();
     }
 
-    internal void Finish() => Update(text, true);
+    internal void Finish() => Update(TranscriptText, true);
 
     internal void SetCases(JsonElement value)
     {
-        if (value is { ValueKind: JsonValueKind.Array } && value.GetArrayLength() > 0) cases = value.Clone();
+        SetCaseEvidence(value, null);
     }
 
-    internal object Capture() => cases is { } cards
-        ? new Dictionary<string, object?> { ["text"] = text, ["cases"] = cards }
-        : text;
-
-    internal void Restore(string value)
+    internal void SetCaseEvidence(JsonElement options, string? notice, bool present = true)
     {
+        JsonElement? next = options.ValueKind == JsonValueKind.Array && options.GetArrayLength() > 0 ? options : null;
+        if (caseNotice == notice && (next is null && cases is null ||
+            next is { } incoming && cases is { } prior && JsonElement.DeepEquals(incoming, prior))) return;
+        cases = next?.Clone();
+        casePresentation = cases?.EnumerateArray().DistinctBy(row => row.String("evidence_id") ?? row.String("url") ?? row.String("name")).Select(CasePresentation.From).ToArray();
+        caseNotice = notice;
+        if (present) DisplayPrefix(playback.VisibleText);
+    }
+
+    internal object Capture() => cases != null || caseNotice != null || author != null
+        ? new Dictionary<string, object?> { ["text"] = TranscriptText, ["cases"] = cases, ["caseNotice"] = caseNotice,
+            ["author"] = author }
+        : TranscriptText;
+
+    internal void SetAuthor(string agent)
+    {
+        if (author != null || disposed) return;
+        author = agent;
+        resize(() =>
+        {
+            body.Children.Insert(0, AgentMark.Heading(agent));
+            if (Height > 0) Height += AgentMark.HeadingHeight;
+        });
+    }
+
+    internal void Restore(string value, string? agent = null)
+    {
+        const string oldLeadHeading = "**Lead**\n\n";
+        if (agent == null && value.StartsWith(oldLeadHeading, StringComparison.Ordinal))
+        {
+            agent = "mediplan";
+            value = value[oldLeadHeading.Length..];
+        }
+        if (agent != null) SetAuthor(agent);
         text = value;
+        streamed = null;
         complete = true;
+        if (!view.IsLoaded && !ready && body.Children.Contains(view))
+        {
+            // Keep historical text readable while its off-screen browser stays detached.
+            body.Children.Remove(view);
+            body.LayoutUpdated += QueueHistoryBrowser;
+        }
         playback.Restore(value);
+    }
+
+    private bool historyCheckPending;
+
+    private void QueueHistoryBrowser(object? sender, EventArgs args)
+    {
+        if (historyCheckPending || disposed || !body.IsVisible) return;
+        historyCheckPending = true;
+        body.Dispatcher.InvokeAsync(() =>
+        {
+            historyCheckPending = false;
+            if (disposed || !body.IsLoaded || !body.IsVisible) return;
+            var viewport = TranscriptClip.FindViewport(body);
+            if (viewport != null)
+            {
+                var top = body.TranslatePoint(new Point(), viewport).Y;
+                if (viewport.ActualHeight <= 0 || top >= viewport.ActualHeight || top + body.ActualHeight <= 0) return;
+            }
+            body.LayoutUpdated -= QueueHistoryBrowser;
+            body.Children.Add(view);
+        }, System.Windows.Threading.DispatcherPriority.Background);
     }
 
     // Eto's transcript measures its child panel. Resizing only the nested HWND
     // leaves the ScrollViewer with the original one-line extent.
-    private void SetReplyHeight(double measuredHeight) =>
-        Height = Math.Max(24, (int)Math.Ceiling(measuredHeight));
+    private void SetReplyHeight(double measuredHeight)
+    {
+        var height = Math.Max(24, (int)Math.Ceiling(measuredHeight)) + (author == null ? 0 : AgentMark.HeadingHeight);
+        if (Height != height) Height = height;
+    }
 
     private void DisplayPrefix(string prefix)
     {
         var done = complete && prefix == text;
-        if (fallback.Visibility == Visibility.Visible) resize(() => fallback.Text = PlainText(prefix, done));
+        var showCases = prefix.Length != 0 || done;
+        if (fallback.Visibility == Visibility.Visible) resize(() => fallback.Text = PlainText(prefix));
         if (ready)
         {
             try
             {
-                view.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(
-                    new { text = prefix, done, cases = done ? cases : null, id = ++frameId }));
+                var extends = prefix.StartsWith(sentPrefix, StringComparison.Ordinal);
+                view.CoreWebView2.PostWebMessageAsJson(JsonSerializer.Serialize(new
+                {
+                    text = extends ? null : prefix,
+                    append = extends ? prefix[sentPrefix.Length..] : null,
+                    done, cases = showCases ? casePresentation : null, caseNotice = showCases ? caseNotice : null, id = ++frameId
+                }));
+                sentPrefix = prefix;
             }
             catch (Exception error) when (error is InvalidOperationException or System.Runtime.InteropServices.COMException)
             {
@@ -122,11 +217,13 @@ internal sealed class MarkdownReply : Eto.Forms.Panel
         }
     }
 
-    private string PlainText(string prefix, bool done)
+    private string PlainText(string prefix)
     {
-        if (!done || cases is not { } cards) return prefix;
-        return prefix + "\n\n参考案例\n" + string.Join("\n", cards.EnumerateArray()
-            .Select(item => $"{item.String("name")} · {item.String("highlight")} {item.String("url")}"));
+        if (prefix.Length == 0 && (!complete || text.Length != 0)) return "";
+        var parts = new[] { casePresentation == null ? null :
+            "参考案例\n" + string.Join("\n", casePresentation.Select(item => $"{item.name} · {item.summary} {item.url}".TrimEnd())),
+            caseNotice, prefix };
+        return string.Join("\n\n", parts.Where(part => !string.IsNullOrWhiteSpace(part)));
     }
 
     private void StartupTimedOut(object? sender, EventArgs args) => UsePlainText();
@@ -141,10 +238,9 @@ internal sealed class MarkdownReply : Eto.Forms.Panel
         resize(() =>
         {
             fallback.Visibility = Visibility.Visible;
-            fallback.Text = PlainText(playback.VisibleText, complete && playback.VisibleText == text);
+            fallback.Text = PlainText(playback.VisibleText);
             Height = -1;
         });
-        playback.Update(text, complete);
         playback.Presented();
         CompletePresentation();
     }
@@ -185,19 +281,21 @@ internal sealed class MarkdownReply : Eto.Forms.Panel
                     if (ready) return;
                     ready = true;
                     view.Visibility = Visibility.Visible;
-                    if (playback.VisibleText.Length != 0) DisplayPrefix(playback.VisibleText);
-                    playback.Update(text, complete);
+                    if (playback.VisibleText.Length != 0 || cases != null || caseNotice != null || complete) DisplayPrefix(playback.VisibleText);
+                    playback.Presented();
                 }
                 else if (value == "shown" && ready)
                 {
                     startupTimeout.Stop();
+                    if (afterPresented != null && !fullyPresented) startupTimeout.Start();
                     fallback.Visibility = Visibility.Collapsed;
                     view.Visibility = Visibility.Visible;
                     playback.Presented();
                 }
                 else if (value == $"settled:{frameId}")
                     CompletePresentation();
-                else if (value.StartsWith("height:") && int.TryParse(value.AsSpan(7), out var height) && height > 4)
+                else if (value.StartsWith("height:") && int.TryParse(value.AsSpan(7), out var height) &&
+                    height > 4 && view.Height != Math.Max(24, height))
                     resize(() =>
                     {
                         view.Height = Math.Max(24, height);
@@ -224,6 +322,7 @@ internal sealed class MarkdownReply : Eto.Forms.Panel
         startupTimeout.Stop();
         startupTimeout.Tick -= StartupTimedOut;
         view.Loaded -= Initialize;
+        body.LayoutUpdated -= QueueHistoryBrowser;
         view.Dispose();
     }
 

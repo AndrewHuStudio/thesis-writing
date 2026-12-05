@@ -8,12 +8,15 @@ from domain.topology_graph import generation_program, zone_graph, zone_revision
 from integrations.resources import read_vocabulary
 
 
+def single_corridor(candidate):
+    return [n["id"] for n in candidate["nodes"] if n["kind"].endswith("corridor")] == ["@corridor"]
+
+
 def generation_handoff(data, candidate, rooms, rules, model_rows, model):
     site, brief = data.get("site", {}), data.get("brief", {})
     if brief.get("status") == "draft":
         return None, "未确认的首层草稿可用于组织探索，正式交接需核对需求。"
-    corridors = [r for r in candidate["nodes"] if r["kind"].endswith("corridor")]
-    if len(corridors) != 1 or corridors[0]["id"] != "@corridor":
+    if not single_corridor(candidate):
         return None, "当前几何生成器仅支持单条公共走廊。"
     ring, _ = placement(site)
     if not ring:

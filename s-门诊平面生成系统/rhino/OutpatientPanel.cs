@@ -25,15 +25,15 @@ public sealed partial class OutpatientPanel : Panel
     private readonly ButtonMenuItem editProgram = new() { Text = "手工录入清单" };
     private readonly Button composerAction = ChatChrome.ComposerActionButton();
     private readonly CheckMenuItem useAdvice = new() { Text = "生成时使用 API 易布局建议" };
-    private readonly TextArea composer = new() { Height = 58, Wrap = true, AcceptsTab = false };
+    private readonly TextArea composer = new() { Wrap = true, AcceptsTab = false };
     private readonly BriefUpload briefUpload = new();
     private readonly Label status = Note("");
-    private AgentProgressCard? latestProgress;
     private RequirementAnalysisCard? briefAnalysis;
     private Label? resultState;
     private Button? resultWrite, resultExport;
     private Button? draftEdit, draftConfirm;
     private RhinoPlan? plan;
+    private bool trackLocalPreview;
 
     public OutpatientPanel()
     {
@@ -42,9 +42,7 @@ public sealed partial class OutpatientPanel : Panel
         chat.UserTextAdded += StartConversation;
         playbackTimer.Elapsed += TickPlayback;
         WatchPinHost();
-        ConnectRefresh();
-        refreshTimer.Elapsed += CheckBackend;
-        refreshTimer.Start();
+        if (BackendClient.FindRoot() == null) ShowStatus("请右击面板空白处，选择「设置项目目录」。");
 
         select.Click += (_, _) => RequestBoundary();
         configure.Click += (_, _) => Safely(Configure);
@@ -67,6 +65,7 @@ public sealed partial class OutpatientPanel : Panel
                 UpdateComposerAction();
             }
         };
+        RhinoDoc.EndSaveDocument += SavedDocument;
         RhinoDoc.CloseDocument += ClosingDocument;
         RhinoDoc.ActiveDocumentChanged += DocumentChanged;
         UpdateButtons();
@@ -76,10 +75,9 @@ public sealed partial class OutpatientPanel : Panel
     {
         if (disposing)
         {
+            CloseGraphWindows();
             StopWatchingPinHost();
-            refreshTimer.Stop();
-            refreshTimer.Elapsed -= CheckBackend;
-            refreshTimer.Dispose();
+            RhinoDoc.EndSaveDocument -= SavedDocument;
             RhinoDoc.CloseDocument -= ClosingDocument;
             RhinoDoc.ActiveDocumentChanged -= DocumentChanged;
             session.Running?.Cancel();
@@ -93,10 +91,18 @@ public sealed partial class OutpatientPanel : Panel
         base.Dispose(disposing);
     }
 
+    private void SavedDocument(object? sender, DocumentSaveEventArgs args)
+    {
+        if (args.Document?.RuntimeSerialNumber == session.Document && !args.ExportSelected &&
+            string.Equals(args.FileName, args.Document.Path, StringComparison.OrdinalIgnoreCase))
+            session.DocumentFile = DesignSession.FileIdentity(args.Document, justSaved: true);
+    }
+
     private void ClosingDocument(object? sender, DocumentEventArgs args)
     {
+        if (args.Document is { } closing) CloseGraphWindows(closing.RuntimeSerialNumber);
         if (args.Document?.RuntimeSerialNumber != session.Document) return;
-        session.DocumentFile = DesignSession.FileIdentity(args.Document);
+        if (session.DocumentFile != DesignSession.FileIdentity(args.Document)) session.DocumentFile = null;
         session.Running?.Cancel();
     }
 
@@ -105,7 +111,11 @@ public sealed partial class OutpatientPanel : Panel
 
     private void HandleDocumentChange(uint document)
     {
-        if (document != session.Document) session.Running?.Cancel();
+        if (document != session.Document)
+        {
+            CloseGraphWindows();
+            session.Running?.Cancel();
+        }
         Application.Instance.AsyncInvoke(() => { if (!IsDisposed) SyncDocument(); });
     }
 
@@ -172,6 +182,7 @@ public sealed partial class OutpatientPanel : Panel
 
     private void LoadExample(bool legacyLShape)
     {
+        PrepareInput();
         session.Research = default;
         session.CaseReport = default;
         session.SiteRedline = session.BuildingSetback = null;
@@ -213,7 +224,6 @@ public sealed partial class OutpatientPanel : Panel
         if (dialog.Directory is not { } directory || !BackendClient.IsRoot(directory))
             throw new InvalidOperationException("此目录不是包含平面生成后端的项目根目录。");
         BackendClient.SetRoot(directory);
-        ConnectRefresh();
         ShowStatus("项目目录已设置。");
     }
 
@@ -300,6 +310,7 @@ public sealed partial class OutpatientPanel : Panel
         plan = null;
         preview.Plan = null;
         session.Report = default;
+        session.ReportExpired = false;
         session.Written = false;
         RhinoDoc.ActiveDoc?.Views.Redraw();
         UpdateButtons();
@@ -310,7 +321,8 @@ public sealed partial class OutpatientPanel : Panel
         SyncDocument();
         UpdateCaption();
         UpdateDecisionCard();
-        var idle = session.Running is null;
+        var idle = session.Running is null && !drawingSitePolyline;
+        activeSiteMap?.EnablePickActions(idle && waitingForBoundary == null);
         if (floorCard != null) floorCard.Enabled = idle && session.FloorDocument == RhinoDoc.ActiveDoc?.RuntimeSerialNumber;
         attachBrief.Enabled = selectBoundary.Enabled = generatePlan.Enabled = idle;
         var current = session.PlacementFrame is { } frame && frame.Document == RhinoDoc.ActiveDoc?.RuntimeSerialNumber;
@@ -335,7 +347,7 @@ public sealed partial class OutpatientPanel : Panel
     private void UpdateComposerAction()
     {
         var enabled = session.Running != null ? !session.Running.IsCancellationRequested :
-            briefUpload.SelectedPath is not null || !string.IsNullOrWhiteSpace(composer.Text);
+            !drawingSitePolyline && (briefUpload.SelectedPath is not null || !string.IsNullOrWhiteSpace(composer.Text));
         ChatChrome.SetComposerAction(composerAction, session.Running is not null, enabled);
     }
 

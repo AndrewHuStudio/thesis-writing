@@ -24,6 +24,8 @@ public sealed partial class OutpatientPanel
             var directory = Path.Combine(home, "turns", id.ToString());
             Directory.CreateDirectory(directory);
             ReviewFile.Write(directory, "turn", new { id, input, kind = snapshot ? "panel_snapshot" : "interaction", started = DateTimeOffset.UtcNow,
+                view_assembly = typeof(OutpatientPanel).Assembly.Location, view_build = typeof(OutpatientPanel).Module.ModuleVersionId,
+                view_version = typeof(OutpatientPanel).Assembly.GetName().Version?.ToString(),
                 document = RhinoDoc.ActiveDoc?.RuntimeSerialNumber, process = Environment.ProcessId });
             var previousRows = chat.CurrentRows();
             reviewDirectory.Value = directory;
@@ -32,7 +34,7 @@ public sealed partial class OutpatientPanel
                 reviewDirectory.Value = null;
                 ReviewFile.Write(directory, "panel", new { ended = DateTimeOffset.UtcNow, chat_id = activeChat,
                     title = chatTitle, disposed = IsDisposed, status = IsDisposed ? null : status.Text,
-                    rows = IsDisposed ? null : chat.Capture(briefAnalysis, currentResultRun, previousRows).ToArray(),
+                    rows = IsDisposed ? null : chat.Capture(briefAnalysis, previousRows).ToArray(),
                     transcript = IsDisposed ? null : ConversationMarkdown(), written = session.Written,
                     topology = session.Topology.ValueKind == JsonValueKind.Object ? (JsonElement?)session.Topology : null,
                     selected_scheme = session.SelectedScheme.String("id") });

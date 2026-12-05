@@ -3,6 +3,7 @@
 from collections import defaultdict
 
 from domain.inputs import DesignError
+from domain.functional_zones import imported_zone
 from domain.topology_graph import connection, finding, find_path
 
 
@@ -15,9 +16,8 @@ def floor_nodes(packet):
     nodes = []
     for row in packet["spaces"]:
         for index in range(1, row["count"] + 1):
-            nodes.append(dict(id=f"{row['id']}.{index}", space_id=row["id"], department=row["department"],
-                              kind="room", name=row["name"], instance=index, count=row["count"],
-                              target_net_m2=row["target_net_m2"], source=row["source"]))
+            nodes.append(dict(row, id=f"{row['id']}.{index}", space_id=row["id"],
+                              kind="room", instance=index, functional_zone=imported_zone(row)))
     for entry in packet["site"]["entries"]:
         nodes.append(dict(id=entry["id"], kind="site_entry", name=entry["name"], source=entry["ref"]))
     if len({node["id"] for node in nodes}) != len(nodes):
@@ -94,6 +94,7 @@ def floor_checks(packet, nodes, edges, designed):
     unresolved = "failed" if designed else "pending"
     for rule in packet["relations"]:
         for item in rule.get("items", ()):
+            mode = None
             kind = item["kind"]
             groups = [by_space[target] for target in item["targets"]]
             basis = rule["source"] + " · " + item["evidence"]
@@ -119,8 +120,13 @@ def floor_checks(packet, nodes, edges, designed):
             elif (kind in {"transfer_window", "staff_door"} and len(groups) == 2 and all(groups)
                   and (item["scope"] == "at_least_one_pair" or all(len(group) == 1 for group in groups))):
                 pairs = {frozenset((a, b)) for a in groups[0] for b in groups[1]}
-                match = any(edge["kind"] == kind and frozenset(edge["pair"]) in pairs for edge in edges)
-                out.append(finding(label, "passed" if match else unresolved, basis))
+                match = next((edge for edge in edges if edge["kind"] == kind and frozenset(edge["pair"]) in pairs), None)
+                record = finding(label, "passed" if match else unresolved, basis)
+                if match:
+                    record["pair"] = match["pair"]
+                elif all(len(group) == 1 for group in groups):
+                    record["pair"] = [group[0] for group in groups]
+                out.append(record)
             elif kind in {"staff_route", "stretcher_route", "route_exclusion"} and len(groups) >= 2 and all(groups):
                 mode = "staff" if kind == "staff_route" else "stretcher"
                 path = next((path for a in groups[0] for b in groups[1]
@@ -129,6 +135,10 @@ def floor_checks(packet, nodes, edges, designed):
                 out.append(finding(label, "passed" if path else unresolved, basis, path))
             else:
                 out.append(finding(label, "pending", basis))
+            out[-1]["relation"] = kind
+            out[-1]["targets"] = [node for group in groups for node in group]
+            if mode:
+                out[-1]["mode"] = mode
         if not rule.get("items"):
             out.append(finding(rule.get("subject", "空间关系"), "pending", rule.get("statement")))
     for clause in packet["standards"]:
@@ -136,6 +146,14 @@ def floor_checks(packet, nodes, edges, designed):
     out.extend(journey_checks(packet["route_tasks"], by_space, edges, designed))
     out.append(finding("门宽、净宽、几何落位与跨层连续性", "deferred", "平面生成后的几何检查"))
     return out
+
+
+def candidate_routes(tasks, candidate):
+    instances = defaultdict(list)
+    for node in candidate["nodes"]:
+        if node.get("space_id"):
+            instances[node["space_id"]].append(node["id"])
+    return list(journey_checks(tasks, instances, candidate["edges"], True))
 
 
 def journey_checks(tasks, by_space, edges, designed):
@@ -148,7 +166,8 @@ def journey_checks(tasks, by_space, edges, designed):
             results = [([], {})]
             incomplete = False
             starting_entries = []
-            for step in path.get("steps", ()):
+            steps = path.get("steps", ())
+            for index, step in enumerate(steps):
                 candidates = list(step.get("site_entry_ids", ()))
                 if candidates and not results[0][0]:
                     starting_entries = candidates
@@ -159,17 +178,18 @@ def journey_checks(tasks, by_space, edges, designed):
                 if not candidates and not step.get("same_instance_as"):
                     incomplete = True
                     break
-                results = bind_step(results, candidates, step, edges, mode)
+                needed = {later.get("same_instance_as") for later in steps[index + 1:]}
+                results = bind_step(results, candidates, step, edges, mode, needed)
                 if not results:
                     break
             if not results and designed:
-                yield finding(label, "failed", basis)
+                yield finding(label, "failed", basis) | {"mode": mode}
             elif results and results[0][0] and designed:
-                yield finding(label, "pending" if incomplete else "passed", basis, results[0][0])
+                yield finding(label, "pending" if incomplete else "passed", basis, results[0][0]) | {"mode": mode}
             else:
-                yield finding(label, "pending", basis)
+                yield finding(label, "pending", basis) | {"mode": mode}
         if not task.get("paths"):
-            yield finding(name, "pending", basis)
+            yield finding(name, "pending", basis) | {"mode": journey_mode(name)}
 
 
 def journey_mode(label):
@@ -184,7 +204,7 @@ def journey_mode(label):
     return "patient"
 
 
-def bind_step(paths, candidates, step, edges, mode):
+def bind_step(paths, candidates, step, edges, mode, needed):
     next_paths = {}
     for path, bound in paths:
         same = step.get("same_instance_as")
@@ -193,6 +213,8 @@ def bind_step(paths, candidates, step, edges, mode):
             route = find_path(edges, path[-1], target, mode) if path else [target]
             if not route:
                 continue
-            updated = bound | ({step["stage_id"]: target} if step.get("stage_id") else {})
+            updated = {k: v for k, v in bound.items() if k in needed}
+            if step.get("stage_id") and step["stage_id"] in needed:
+                updated[step["stage_id"]] = target
             next_paths.setdefault((target, tuple(sorted(updated.items()))), (path[:-1] + route, updated))
     return list(next_paths.values())

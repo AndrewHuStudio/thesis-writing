@@ -10,7 +10,22 @@ import sys
 
 BACKEND = Path(__file__).resolve().parents[1]
 EXAMPLE = Path(__file__).with_name("outpatient_topology.json")
-PACKET = BACKEND.parent / "contracts/examples/topology-v1.json"
+REVIEWED_FLOOR = EXAMPLE.with_name("reviewed_floor_fixture.json")
+
+
+def fixture(directory, name):
+    if directory is not None:
+        return json.loads((directory / (name + ".json")).read_text(encoding="utf-8-sig"))
+    reviewed = json.loads(REVIEWED_FLOOR.read_text(encoding="utf-8"))[name]
+    base = json.loads((BACKEND.parent / reviewed["base"]).read_text(encoding="utf-8-sig"))
+    return base | reviewed["reviewed_fields"]
+
+
+def accept_review(graph):
+    for item in (graph.get("requirements_review") or {}).get("items", []):
+        graph, _ = pipe("topology", dict(previous=graph, base_checksum=graph["checksum"],
+                        review_requirement=dict(item_id=item["id"], choice="adopt")))
+    return graph
 
 
 def pipe(mode, request):
@@ -31,7 +46,7 @@ def summary(graph):
                 questions=graph["questions"], template_count=len(graph["templates"]))
 
 
-def run():
+def run(floor_directory):
     example = json.loads(EXAMPLE.read_text(encoding="utf-8"))["input"]
     combinations = ["site brief cases", "site brief", "site cases", "brief cases", "site", "brief", "cases", ""]
     matrix = {}
@@ -41,17 +56,19 @@ def run():
         g, _ = pipe("topology", {"input": subset, "use_gcn": False})
         matrix[g["scenario"]] = summary(g)
     first, events = pipe("topology", {"input": example, "use_gcn": False})
-    selected, _ = pipe("topology", {"previous": first, "select": "central"})
+    selected, _ = pipe("topology", {"previous": first, "generation_target": "single_zone"})
+    selected = accept_review(selected)
     source = dict(**example["site"], program=example["brief"], topology=selected, confirmed_topology=selected["checksum"])
     plan, geometry_events = pipe("run", source)
     revised, _ = pipe("topology", dict(previous=first, feedback="希望分诊室与处置室靠近"))
     conflict = {"pair":["C01","S01"], "relation":"direct", "priority":"hard", "source":"冲突验收条件"}
     blocked, _ = pipe("topology", dict(previous=first, input={"rules":[conflict]}))
-    packet = json.loads(PACKET.read_text(encoding="utf-8"))
+    packet = fixture(floor_directory, "packet")
     floor, _ = pipe("topology", {"packet": packet, "use_gcn": False})
     comparison = {k: example[k] for k in ("site", "brief")}
-    off, _ = pipe("topology", dict(input=comparison, select="central", use_gcn=False))
-    with_model, _ = pipe("topology", dict(input=comparison, select="central"))
+    off, _ = pipe("topology", dict(input=comparison, generation_target="single_zone", use_gcn=False))
+    with_model, _ = pipe("topology", dict(input=comparison, generation_target="single_zone"))
+    with_model = accept_review(with_model)
     assisted_plan, _ = pipe("run", dict(**comparison["site"], program=comparison["brief"], topology=with_model,
                                         confirmed_topology=with_model["checksum"]))
     assisted_floor, _ = pipe("topology", {"packet": packet})
@@ -81,8 +98,17 @@ def run():
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, help="Write results to a new UTF-8 file")
-    out = parser.parse_args().out
-    text = json.dumps(run(), ensure_ascii=False, allow_nan=False, indent=2)
+    parser.add_argument("--window-fixtures", type=Path, help="Write the Rhino floor viewer test packet and draft")
+    parser.add_argument("--floor-fixtures", type=Path, help="Override the repository fixture with a reviewed draft.json and packet.json")
+    args = parser.parse_args()
+    if args.window_fixtures:
+        args.window_fixtures.mkdir(parents=True, exist_ok=True)
+        for name in ("draft", "packet"):
+            data = fixture(args.floor_fixtures, name)
+            (args.window_fixtures / (name + ".json")).write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        sys.exit(0)
+    out = args.out
+    text = json.dumps(run(args.floor_fixtures), ensure_ascii=False, allow_nan=False, indent=2)
     if out:
         with out.open("x", encoding="utf-8") as target:
             target.write(text + "\n")

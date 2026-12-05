@@ -2,32 +2,63 @@
 
 import re
 
-from agents.requirements.research_evidence import conditions, evidence_query, prior_report, retain_report
+from agents.requirements.case_fit import case_receipt
+from agents.requirements.research_evidence import (conditions, evidence_query, prior_report, retain_report, reusable_standards,
+                                                  scope_input_version, standards_retry)
+from agents.requirements.research_loop import research_loop
+from domain.site_capacity import site_context
 from domain.floor_draft import topics_for
 from domain.inputs import DesignError
+from domain.project_facts import active_values
 from integrations.ai import InvalidModelJSON, ask_json
 from tools.floor_cases import capacity_term, recommend_cases
 from tools.floor_standards import retrieve_standards
+from domain.standard_evidence import TOPIC_TERMS, project_conditions, topics_in
 from tools.requirements_prompts import PLAN_CASE_SEARCH, READ_CASE, READ_RESEARCH_SCOPE, build_prompt
 
 
 def research_scope(config, state):
     floor = state.get("floor")
     if floor:
-        return floor["project"], topics_for(floor)
+        return dict(floor["project"], **active_values(state)), topics_for(floor)
+    prior = state.get("research") or {}
+    context = prior.get("context") or {}
+    if prior.get("scope_input_version") == scope_input_version(state) and "project" in context and "topics" in context:
+        return context["project"], context["topics"]
     # Only the architect's messages and the brief can establish project conditions.
     text = "\n".join([state.get("brief") or ""] + [t["user"] for t in state.get("history", []) if "user" in t]
                      + [state.get("message") or ""])
     if not text.strip() or all(line.strip().rstrip("。！!") in {"生成平面", "开始生成", "直接生成", "请帮我生成门诊平面",
                       "规模还没定，先做案例和规范调研", ""} for line in text.splitlines()):
         return {}, []
-    values = ask_json(config, build_prompt(READ_RESEARCH_SCOPE), {"design_input": text}, structured_brief=True)
+    previous = context.get("project") or prior.get("project") or {}
+    values = ask_json(config, build_prompt(READ_RESEARCH_SCOPE), dict(design_input=text, measured_site=site_context(state), previous_project=previous,
+                      previous_topics=context.get("topics") or []), structured_brief=True)
     project = {k: v for k in ("hospital_type", "location", "construction", "floor", "scale")
-               if isinstance(v := values.get(k), str) and 0 < len(v) <= 40 and v in text}
+               if isinstance(v := values.get(k), str) and 0 < len(v) <= 40 and (v in text or v == previous.get(k))}
     if not re.fullmatch(r"[\u4e00-\u9fff]{2,8}市?", project.get("location", "")):
         project.pop("location", None)
     topics = values.get("topics")
-    return project, [t for t in ("儿科", "急诊", "抢救") if isinstance(topics, list) and t in topics and t in text]
+    return project, [t for t in TOPIC_TERMS if isinstance(topics, list) and t in topics and
+                     (t in text or t in (context.get("topics") or []))]
+
+
+def standard_request_topics(state, fallback):
+    assignment = state.get("assignment") or {}
+    explicit = assignment.get("focus") or ""
+    message = state.get("message") or ""
+    focus = topics_in(explicit or message)
+    if len(focus) > 1 and "门诊" in focus:
+        focus.remove("门诊")
+    if focus:
+        return focus
+    if explicit in message and re.fullmatch(r"[\u4e00-\u9fff0-9A-Za-z ]{2,24}", explicit):
+        return [explicit]
+    if standards_retry(state) or assignment.get("refresh"):
+        previous = ((state.get("research") or {}).get("standards") or {}).get("topics")
+        if previous:
+            return previous
+    return topics_for(state["floor"], full_catalogue=True) if state.get("floor") else fallback
 
 
 def case_search_queries(config, state, project):
@@ -38,7 +69,7 @@ def case_search_queries(config, state, project):
     try:
         result = ask_json(config, build_prompt(PLAN_CASE_SEARCH),
                           {"request": message, "recent_requests": recent, "hospital_type": project.get("hospital_type"),
-                           "evidence_gap": (state.get("assignment") or {}).get("focus")}, structured_brief=True)
+                           "site": project.get("site"), "evidence_gap": (state.get("assignment") or {}).get("focus")}, structured_brief=True)
     except InvalidModelJSON:
         return ()  # The search tool has a public architectural query for this case.
     terms = result.get("queries")
@@ -62,16 +93,22 @@ def design_research(config, state, emit):
     def start(tool):
         emit(dict(kind="stage", stage="task", status="running", tools=[tool]))
 
-    def returned(tool, key, report):
+    def returned(tool, key, report, reused=False):
         emit(dict(kind="stage", stage="task", status="completed", tool=tool,
-                  research_context=context, **{key: report}))
+                  research_context=context, **{key: report}, **({"reused": True} if reused else {})))
 
     start("research_scope")
     project, topics = research_scope(config, state)
+    topics = standard_request_topics(state, topics)
+    site = site_context(state)
+    if site:
+        project = dict(project, site=site)
     context = conditions(project, topics)
+    if state.get("message"):
+        return research_loop(config, state, emit, context, recommend_cases, retrieve_standards)
     prior = state.get("research") or {}
     assignment = state.get("assignment") or {}
-    refresh_requested = state.get("refresh_evidence") or assignment.get("refresh")
+    refresh_requested = state.get("refresh_evidence") or assignment.get("refresh") or standards_retry(state)
     resume = (not refresh_requested and assignment.get("resume") and prior.get("partial")
               and prior.get("context") == context)
     floor = state.get("floor")
@@ -93,18 +130,20 @@ def design_research(config, state, emit):
         cases = recommend_cases(project, queries=queries, progress=phase, on_case=preview)
     if not reused_cases:
         retain_report(state, "cases", cases, case_query, context)
-    returned("recommend_cases", "cases", cases)
-    standards = prior_report(state, "standards", standard_query)
+    returned("recommend_cases", "cases", cases, reused_cases or bool(resume and prior.get("cases") == cases))
+    standards = prior_report(state, "standards", standard_query, context)
+    reused_standards = standards is not None
     if standards is None:
         available = (prior.get("standards") if resume else None) or saved_standards
-        if not refresh_requested and available.get("clauses") and not available.get("gaps"):
+        if not refresh_requested and reusable_standards(available) and available.get("project_conditions") == project_conditions(project) and sorted(available.get("topics") or []) == sorted(topics):
             standards = available
+            reused_standards = True
         else:
             start("retrieve_standards")
             standards = retrieve_standards(project, topics)
         retain_report(state, "standards", standards, standard_query, context)
-    returned("retrieve_standards", "standards", standards)
-    report = {k: state["research"][k] for k in ("project", "context", "cases", "standards", "evidence", "superseded")
+    returned("retrieve_standards", "standards", standards, reused_standards)
+    report = {k: state["research"][k] for k in ("project", "context", "cases", "standards", "evidence", "superseded", "scope_input_version", "standard_pages")
               if k in state["research"]}
     if reused_cases and prior.get("reading"):
         report["reading"] = prior["reading"]
@@ -136,7 +175,9 @@ def research_briefing(report):
     """Carry the child's verified receipts into the generation handoff."""
     cases = report["cases"]
     options = cases["options"]
-    sections = [f"本轮核对了 {len(options)} 个在线案例项目页。"]
+    sections = [case_receipt(cases) + "。"]
+    for issue in cases.get("evaluation_failures", []):
+        sections.append(f"《{issue['name']}》{issue['reason']}，原页已保留。")
     reading = report.get("reading") or {}
     case = next((item for item in options if item["id"] == reading.get("case_id")), None)
     if case:
@@ -150,5 +191,6 @@ def research_briefing(report):
     clauses = standards.get("clauses") or []
     evidence = [f"{c['standard']} {c['article']}：{c['constraint']}" for c in clauses]
     evidence.extend(standards.get("gaps") or [])
-    sections.append("**知识库规范**　" + ("\n".join(evidence) or "本轮尚无已核实的适用条文。"))
+    from domain.standard_evidence import standards_caption
+    sections.append("**知识库规范**　" + standards_caption(standards) + "。" + ("\n" + "\n".join(evidence) if evidence else ""))
     return "\n\n".join(sections)

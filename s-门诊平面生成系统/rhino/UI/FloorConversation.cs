@@ -20,7 +20,7 @@ public sealed partial class OutpatientPanel
             var before = previous.Draft.Value("approvals");
             var after = draft.Value("approvals");
             var cases = draft.Value("cases");
-            var receipt = before.String("site") == null && after.String("site") != null ? "已确认用地红线与进场点"
+            var receipt = before.String("site") != after.String("site") && after.String("site") != null ? EntryReceipt(draft)
                 : before.String("standards") == null && after.String("standards") != null ? "已核对规范依据"
                 : before.String("release") == null && after.String("release") != null ? "已确认首层需求配置"
                 : previous.Draft.Value("cases").String("status") != cases.String("status") ? cases.String("status") switch
@@ -34,6 +34,16 @@ public sealed partial class OutpatientPanel
         presentedFloorDraft = draft.Clone();
         briefAnalysis?.SetFloorState(draft);
         chat.Follow();
+    }
+
+    private void RefreshFloorPrompt(JsonElement draft)
+    {
+        if (floorCard is FloorStreamMessage { Active: true } row)
+        {
+            row.UpdateDraft(draft);
+            BindFloorPrompt(row);
+        }
+        briefAnalysis?.SetFloorState(draft);
     }
 
     private static bool SameFloorValue(JsonElement a, JsonElement b) => a.ValueKind == b.ValueKind &&
@@ -60,26 +70,35 @@ public sealed partial class OutpatientPanel
         view.AddHandler(System.Windows.Controls.Expander.ExpandedEvent,
             new System.Windows.RoutedEventHandler((_, _) => chat.HoldReadingPosition()));
         BuildFloorPrompt(view, row.Draft);
+        row.Visible = view.Body.Children.Count > 0;
         presentedFloorDraft = row.Draft;
         row.Content = new NativeControlHost(view);
         view.BindHostHeight(row, () => row.Active);
 
         Task Invoke(Func<Task> action) => SafelyAsync(async () =>
         {
-            if (!row.Active || floorCard != row || session.FloorDocument != serial || session.Running != null)
+            if (!row.Active || floorCard != row || session.FloorDocument != serial || session.Running != null || pickingFloorEntries)
                 return;
             FloorDocument();
             await action();
         });
     }
 
-    private void RestoreFloorMessage(Dictionary<string, object?> saved)
+    private static string EntryReceipt(JsonElement draft) =>
+        draft.Value("site").String("entry_policy") == "none" ? "已确认本阶段不设置入口" :
+            $"已确认 {draft.Value("site").Items("entries").Count(e => e.String("status") == "confirmed")} 个入口";
+
+    private void RestoreFloorMessage(Dictionary<string, object?> saved, bool readOnly)
     {
         if (saved.GetValueOrDefault("draft") is not JsonElement { ValueKind: JsonValueKind.Object } draft) return;
         var kind = saved.GetValueOrDefault("kind") as string;
         if (kind is not ("summary" or "readings" or "readingNote" or "prompt")) return;
+        var receipt = saved.GetValueOrDefault("receipt") as string;
+        if (kind == "prompt" && saved.GetValueOrDefault("active") is not true && receipt != null &&
+            System.Text.RegularExpressions.Regex.IsMatch(receipt, @"^已确认 \d+ 个入口$"))
+            return;
         AddFloorMessage(kind, draft,
-            saved.GetValueOrDefault("active") is true && session.FloorDocument != 0,
-            saved.GetValueOrDefault("receipt") as string);
+            !readOnly && saved.GetValueOrDefault("active") is true && session.FloorDocument != 0,
+            receipt);
     }
 }

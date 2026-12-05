@@ -16,6 +16,12 @@ from domain.inputs import DesignError, pair_key
 STEP = 0.5
 
 
+class PlacementFailure(DesignError):
+    def __init__(self, message, cause, **details):
+        super().__init__(message)
+        self.diagnosis = dict(cause=cause, **details)
+
+
 def line_parts(geometry):
     if geometry.geom_type == "LineString" and not geometry.is_empty:
         return [geometry]
@@ -38,7 +44,8 @@ def shared_door(left, right, door_width):
 
 def corridor_search(boundary, polygon, width, attempt):
     if boundary["entrance_length_m"] + EPS < width:
-        raise DesignError("The selected entrance edge is shorter than the requested corridor width")
+        raise PlacementFailure("The selected entrance edge is shorter than the requested corridor width",
+                               "boundary_shape", detail="入口边长度小于走廊宽度。")
     seed = (0, 0)
     covers = prep(polygon).covers
 
@@ -46,7 +53,8 @@ def corridor_search(boundary, polygon, width, attempt):
         return cell[0] * STEP, cell[1] * STEP + width / 2
 
     if not covers(clearance_square(center(seed), width)):
-        raise DesignError("The requested corridor cannot fit immediately inside the selected entrance")
+        raise PlacementFailure("The requested corridor cannot fit immediately inside the selected entrance",
+                               "boundary_shape", detail="入口内侧无法容纳所需通行宽度。")
     predecessors = {seed: None}
     visited = {seed}
     queue = deque([seed])
@@ -172,6 +180,7 @@ def place_rooms(program, prediction, advice, boundary, corridor, attempt):
             candidates.append((cost, shape.bounds, option))
         candidates.sort(key=lambda item: (item[0], item[1]))
         next_beam = []
+        blocked_pairs = set()
         for cost, placed in beam:
             occupied = [other[0].bounds for other in placed.values()]
             viable = 0
@@ -190,6 +199,7 @@ def place_rooms(program, prediction, advice, boundary, corridor, attempt):
                             if pair in optional:
                                 bonus += 0.25 * scores.get(pair, 0) + (0.15 if pair in preferences else 0)
                         elif pair in required:
+                            blocked_pairs.add(pair)
                             break
                 else:
                     next_beam.append((cost + rank_cost - bonus, placed | {room_id: option}))
@@ -197,7 +207,14 @@ def place_rooms(program, prediction, advice, boundary, corridor, attempt):
                     if viable >= (360 if attempt else 120):
                         break
         if not next_beam:
-            raise DesignError(f"No layout found for room {room_id} with the current corridor and search budget")
+            detail = f"No layout found for room {room_id} with the current corridor and search budget"
+            if blocked_pairs:
+                raise PlacementFailure(detail, "required_connection", room=room_id, pairs=sorted(blocked_pairs),
+                                       detail="本次搜索有互不重叠的位置，但必需直连未找到足够长的共墙。")
+            if not any(room_sizes(room)):
+                raise PlacementFailure(detail, "room_area_range", room=room_id, detail="面积范围内没有可用的网格房型。")
+            raise PlacementFailure(detail, "placement_search", room=room_id,
+                                   detail="当前边界和走廊排法未找到能开门且不重叠的位置，其他排法仍有可能。")
         next_beam.sort(key=lambda item: item[0])
         beam = next_beam[:(4 if not attempt else 12)]
     return beam[0][1]

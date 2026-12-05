@@ -5,7 +5,7 @@ from math import isfinite
 from typing import TypedDict
 
 from domain.floor_draft import fingerprint, site_areas
-from domain.inputs import DesignError, boundary_from, pair_key
+from domain.inputs import DesignError, boundary_from, pair_key, xy
 
 
 class TopologyInput(TypedDict, total=False):
@@ -107,11 +107,17 @@ def normalize_site(site):
     if areas["buildable_area_m2"] is not None:
         out["buildable_area_m2"] = areas["buildable_area_m2"]
     entries = rows(site.get("entries", []), "site.entries")
+    if site.get("entries_pending") is True:
+        out["entries_pending"] = True
+    if site.get("entry_policy") == "none" and not entries:
+        out["entry_policy"] = "none"
     if entries:
         if any(not isinstance(e.get("id"), str) or not e["id"] or not isinstance(e.get("name"), str)
                or not e["name"] for e in entries) or len({e["id"] for e in entries}) != len(entries):
             raise DesignError("入口需要唯一 ID 和名称。")
         for entry in entries:
+            if entry.get("point_m") is not None:
+                xy(entry["point_m"])
             if "modes" in entry and (not isinstance(entry["modes"], list) or not entry["modes"] or
                                      any(m not in MODES for m in entry["modes"])):
                 raise DesignError("入口通行人群无效。")
@@ -172,6 +178,12 @@ def normalized(request, previous):
     if new_floor:
         # Upstream sent a complete revision. Removed rooms, boundaries and approvals must expire.
         base = {k: v for k, v in base.items() if k not in ("brief", "site", "cases", "standards")}
+        if "rules" in base:
+            retained = [r for r in deepcopy(base["rules"]) if r.get("origin") != "floor_study"]
+            if "rules" in delta and retained:
+                rebind_floor_rules(retained, previous["input"].get("brief", {}), delta.get("brief", {}))
+                delta = dict(delta, rules=retained + delta["rules"])
+            base["rules"] = retained
     data = merge_fields(base, delta)
     if new_floor and previous and "rules" not in delta and data.get("rules"):
         rebind_floor_rules(data["rules"], previous["input"].get("brief", {}), data.get("brief", {}))

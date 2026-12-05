@@ -21,6 +21,8 @@ export type CrewStatus = "dispatched" | "received" | "active" | "idle" | "paused
 export type CrewAgent = {
   id: string;
   name: string;
+  kind?: "tool";
+  toolReceipts?: { id: string; name: string; status: CrewStatus; activity?: string }[];
   /** active works – its mark twinkles; idle, paused and done rest; waiting needs you; failed stopped with an error */
   status: CrewStatus;
   /** The model, under the name */
@@ -66,6 +68,7 @@ export type AgentCrewProps = {
   root: CrewAgent;
   /** Handoffs so far – each new id runs once; the ones there on mount don't */
   handoffs?: CrewHandoff[];
+  suspended?: boolean;
   title?: string;
   /** Projects to switch between – a switcher takes the title's place, top left */
   projects?: CrewProject[];
@@ -97,7 +100,10 @@ export const took = (ms: number) => {
 export const used = (a: { context?: number; contextLimit?: number }) => Math.min(1, Math.max(0, Number.isFinite(a.context) ? (a.context as number) : 0)) * (a.contextLimit ?? 0);
 /** A cost that is a real number – a broken one (NaN, Infinity) is left out instead of reading "$NaN" */
 export const realCost = (n?: number) => (n !== undefined && Number.isFinite(n) ? n : undefined);
-export const STATUS: Record<CrewStatus, string> = { dispatched: "已委派", received: "已接收", active: "执行中", idle: "待命", paused: "会话已中断", waiting: "等待用户", done: "已完成", failed: "执行失败", partial: "部分完成", stopped: "已停止", stale: "已过期" };
+export const STATUS: Record<CrewStatus, string> = {
+  dispatched: "Assigned", received: "Received", active: "Working", idle: "Idle", paused: "Interrupted",
+  waiting: "Needs input", done: "Done", failed: "Failed", partial: "Partial", stopped: "Stopped", stale: "Expired",
+};
 export const resting = (s: CrewStatus) => s === "idle" || s === "done" || s === "paused" || s === "stopped";
 export const walk = (a: CrewAgent): CrewAgent[] => [a, ...(a.children ?? []).flatMap(walk)];
 export const depthOf = (a: CrewAgent): number => Math.max(0, ...(a.children ?? []).map((k) => depthOf(k) + 1));
@@ -124,7 +130,7 @@ export const pattern = (id: string) => {
   return [1, 0, 1, 0, 1, 0, 1, 0, 1];
 };
 /** Each agent's color: the lead blue, the sub-agents the next of the palette, helpers their parent's */
-export const COLORS = ["rgba(166, 81, 240, 0.85)", "rgba(20, 179, 240, 0.85)", "rgba(95, 200, 138, 0.9)", "rgba(238, 62, 158, 0.8)", "rgba(94, 106, 210, 0.85)", "rgba(20, 160, 150, 0.85)"];
+export const COLORS = ["#454545", "#626262", "#525252"];
 
 /** One light per hop, this long – a longer path runs a little longer */
 export const HOP = 520;

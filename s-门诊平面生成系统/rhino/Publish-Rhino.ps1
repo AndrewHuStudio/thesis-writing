@@ -15,6 +15,15 @@ if (!(Test-Path -LiteralPath $registration)) {
 # Only ship runtime files, including every local WebView resource. Review folders
 # may also contain screenshots and handoff notes.
 $items = @($name, 'OutpatientRhino.rui', 'OutpatientRhino.deps.json', 'Assets', 'ChatProgress')
+if ($version -ge [version]'0.7.0' -or (Test-Path -LiteralPath (Join-Path $source 'BackendRuntime'))) {
+    foreach ($file in 'run.py','integrations/resources.py','agents/requirements/actions.py','orchestration/coordinator.py') {
+        if (!(Test-Path -LiteralPath (Join-Path $source "BackendRuntime/$file") -PathType Leaf)) { throw "Missing packaged backend: $file" }
+    }
+    if (Get-ChildItem -LiteralPath (Join-Path $source 'BackendRuntime') -Recurse -File | Where-Object Extension -ne '.py' | Select-Object -First 1) {
+        throw 'BackendRuntime contains files outside the verified Python sources. Build a fresh package.'
+    }
+    $items += 'BackendRuntime'
+}
 if (Test-Path -LiteralPath (Join-Path $source 'OutpatientRhino.pdb')) { $items += 'OutpatientRhino.pdb' }
 function PackageDigest([string]$root) {
     $entries = foreach ($item in $items) {
@@ -43,11 +52,25 @@ try {
             return
         }
     }
-    foreach ($asset in 'crew.html','crew.js','crew.css','index.html','progress.js','reply.html','reply.js','reply.css','decision.html','decision.js','decision.css','thinking.html','thinking.js') {
+    $assets = @('crew.html','crew.js','crew.css','reply.html','reply.js','reply.css','decision.html','decision.js','decision.css','thinking.html','thinking.js')
+    if ($version -lt [version]'0.17.2') { $assets += 'index.html','progress.js' }
+    foreach ($asset in $assets) {
         $file = Get-Item -LiteralPath (Join-Path $source "ChatProgress/$asset")
         if (!$file.Length) { throw "Empty WebView resource: $asset" }
     }
+    if ($version -ge [version]'0.9.0') {
+        foreach ($asset in 'topology.html','topology.js','topology.css') {
+            if (!(Get-Item -LiteralPath (Join-Path $source "ChatProgress/$asset")).Length) { throw "Empty graph resource: $asset" }
+        }
+    }
     $digest = PackageDigest $source
+    if ($installed -and [IO.File]::Exists($installed)) {
+        $priorVersion = [Reflection.AssemblyName]::GetAssemblyName($installed).Version
+        if ($version -lt $priorVersion) { throw "Refusing to replace installed $priorVersion with older $version." }
+        if ($version -eq $priorVersion -and (PackageDigest (Split-Path $installed -Parent)) -ne $digest) {
+            throw "Version $version already identifies a different installed build. Bump the source version and verify the candidate."
+        }
+    }
     $bin = Join-Path $PSScriptRoot 'bin'
     $release = Join-Path $bin ("Host-" + $version.ToString(3) + "-" + $digest.Substring(0,12))
     if (![IO.Directory]::Exists($release)) {

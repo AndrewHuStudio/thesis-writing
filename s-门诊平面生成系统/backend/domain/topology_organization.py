@@ -13,8 +13,10 @@ NETWORK_MODES = ("patient", "staff", "clean_supply", "used_supply", "stretcher")
 
 
 def circulation_entries(site):
-    entries = site.get("entries") or [dict(id="@entry", name="主入口" if site.get("entrance_suggested") is False
-                                             else "假定到达点")]
+    if site.get("entry_policy") == "none":
+        return []
+    entries = site.get("entries") or [dict(id="@entry", name="入口待确认" if site.get("entries_pending")
+                                             else "主入口" if site.get("entrance_suggested") is False else "假定到达点")]
     return [dict(e, kind="entry", source=e.get("source") or ("场地入口" if site.get("entries") or
                         site.get("entrance_suggested") is False else "初始入口假设"),
                  modes=e.get("modes") or (["staff", "clean_supply", "used_supply"] if "后勤" in e["name"]

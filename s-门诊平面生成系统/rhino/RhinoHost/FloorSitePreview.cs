@@ -10,85 +10,137 @@ namespace OutpatientRhino;
 
 internal sealed class FloorSitePreview : DisplayConduit
 {
-    private static readonly Color Red = Color.IndianRed;
     private static readonly Color Ink = Color.DarkSlateGray;
     internal BoundarySelection? Frame { get; private set; }
     private Point3d[] footprint = [];
     private Point3d[] outline = [];
     private Point3d[] setback = [];
-    private bool counterClockwise;
+    private SiteBoundaryStyle.EdgeDimension[] redlineDimensions = [], setbackDimensions = [];
+    private bool setbackCounterClockwise;
+    private bool boundaryPending;
+    private System.Diagnostics.Stopwatch? entryGlow;
     private (string Name, Point3d Position)[] entries = [];
+    private (string Id, string Name, Point3d Position)[] pending = [];
+    private readonly HashSet<string> replaced = [];
+    private string[] entryIds = [];
 
-    internal void Set(RhinoDoc doc, JsonElement site)
+    internal bool CanMark => Frame != null && setback.Length >= 4 && !boundaryPending;
+
+    private bool drawBoundaries;
+    internal void Set(RhinoDoc doc, JsonElement site, bool drawBoundaries = true)
     {
+        this.drawBoundaries = drawBoundaries;
         var ring = site.Value("redline").Value("ring_m");
         Frame = ring.ValueKind == JsonValueKind.Array
-            ? BoundarySelection.FromRing(doc, JsonSerializer.SerializeToElement(new { boundary = ring })) : null;
+            ? BoundarySelection.FromSiteRing(doc, ring.EnumerateArray().Select(BoundarySelection.Coordinates).ToArray()) : null;
         setback = Frame?.Path(site.Value("setback").Value("ring_m")) ?? [];
         footprint = Frame?.Path(site.Value("footprint").Value("ring_m")) ?? [];
         outline = Frame is { } f ? f.Ring.Select(f.ToModel).ToArray() : [];
-        counterClockwise = outline.Zip(outline.Skip(1), (a, b) => a.X * b.Y - b.X * a.Y).Sum() > 0;
-        entries = Frame is null ? [] : site.Items("entries").Where(e => e.Value("point_m").ValueKind == JsonValueKind.Array)
+        var scale = Frame?.MetresPerUnit ?? 1;
+        redlineDimensions = SiteBoundaryStyle.Dimensions(outline, scale, setback: false);
+        setbackDimensions = SiteBoundaryStyle.Dimensions(setback, scale, setback: true);
+        setbackCounterClockwise = SiteBoundaryStyle.CounterClockwise(setback);
+        boundaryPending = new[] { "pending_redline_m", "pending_setback_m", "pending_footprint_m" }
+            .Any(key => site.Value(key).ValueKind == JsonValueKind.Array);
+        var confirmed = site.Items("entries").Where(e => e.String("status") == "confirmed" &&
+            e.Value("point_m").ValueKind == JsonValueKind.Array).ToArray();
+        entries = Frame is null ? [] : confirmed
             .Select(e => (e.String("name")!, Frame.ToModel(BoundarySelection.Coordinates(e.Value("point_m"))))).ToArray();
+        entryIds = confirmed.Select(e => e.String("id")!).ToArray();
+        pending = [];
+        replaced.Clear();
         Enabled = Frame is not null;
         doc.Views.Redraw();
     }
 
-    internal double[]? PickEntry(string name)
+    internal void SetPendingEntries(IEnumerable<(string Id, string Name, double[] Point)> points, RhinoDoc doc)
     {
-        var frame = Frame ?? throw new InvalidOperationException("请先选定红线。");
-        frame.VerifyDocument(RhinoDoc.ActiveDoc);
-        using var curve = new PolylineCurve(frame.Ring.Select(frame.ToModel));
-        using var get = new GetPoint();
-        get.SetCommandPrompt($"沿用地红线点选{name}的位置");
-        get.Constrain(curve, false);
-        get.DynamicDraw += (_, e) => Marker(e.Display, e.CurrentPoint, name);
-        if (get.Get() != GetResult.Point || !curve.ClosestPoint(get.Point(), out var t)) return null;
-        var pt = curve.PointAt(t);
-        return [pt.X * frame.MetresPerUnit, pt.Y * frame.MetresPerUnit];
+        var frame = Frame;
+        pending = frame == null || !CanMark ? [] :
+            points.Select(e => (e.Id, e.Name, frame.ToModel(e.Point))).ToArray();
+        replaced.Clear();
+        foreach (var marker in pending) replaced.Add(marker.Id);
+        doc.Views.Redraw();
     }
 
-    internal static double[][]? PickRedline(RhinoDoc doc, Func<GetObject, GetResult> pick, string label = "用地红线")
+    internal bool OnSetback(double[] point, double toleranceMetres)
+    {
+        if (!CanMark || Frame is not { } frame) return false;
+        using var curve = new PolylineCurve(setback);
+        var model = frame.ToModel(point);
+        return curve.ClosestPoint(model, out var t) &&
+            model.DistanceTo(curve.PointAt(t)) * frame.MetresPerUnit <= toleranceMetres;
+    }
+
+    internal double[]? PickEntry(string name, int index, int total, Func<Func<GetResult>, GetResult> pick)
+    {
+        if (!CanMark || Frame is not { } frame)
+            throw new InvalidOperationException("请先选定或核对建筑退线。");
+        var doc = RhinoDoc.ActiveDoc ?? throw new InvalidOperationException("请打开 Rhino 文档。");
+        frame.VerifyDocument(doc);
+        RhinoApp.SetFocusToMainWindow(doc);
+        using var curve = new PolylineCurve(setback);
+        using var get = new GetPoint();
+        get.SetCommandPrompt($"沿建筑退线点选〔{name}〕（{index}/{total}）");
+        get.Constrain(curve, false);
+        get.DynamicDraw += (_, e) =>
+        {
+            if (curve.ClosestPoint(e.CurrentPoint, out var parameter))
+                Marker(e.Display, curve.PointAt(parameter), name, staged: true);
+        };
+        var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(60) };
+        timer.Tick += (_, _) => { if (RhinoDoc.ActiveDoc?.RuntimeSerialNumber == frame.Document) doc.Views.Redraw(); };
+        entryGlow = System.Diagnostics.Stopwatch.StartNew();
+        if (System.Windows.SystemParameters.ClientAreaAnimation) timer.Start();
+        doc.Views.Redraw();
+        try
+        {
+            if (pick(get.Get) != GetResult.Point || !curve.ClosestPoint(get.Point(), out var t)) return null;
+            frame.VerifyDocument(RhinoDoc.ActiveDoc);
+            var pt = curve.PointAt(t);
+            return [pt.X * frame.MetresPerUnit, pt.Y * frame.MetresPerUnit];
+        }
+        finally
+        {
+            timer.Stop();
+            entryGlow = null;
+            if (RhinoDoc.ActiveDoc?.RuntimeSerialNumber == frame.Document) doc.Views.Redraw();
+        }
+    }
+
+    internal sealed record PickedSiteCurve(double[][] Ring, Guid ObjectId, string Units, double MetresPerUnit,
+        double[] ModelSpans, double[] MetreSpans, double AreaM2);
+
+    internal static PickedSiteCurve? PickRedline(RhinoDoc doc, Func<GetObject, GetResult> pick, string label = "用地红线")
     {
         using var get = new GetObject();
         get.SetCommandPrompt($"选择代表{label}的闭合折线，使用世界 XY 平面");
         get.GeometryFilter = Rhino.DocObjects.ObjectType.Curve;
         get.SubObjectSelect = false;
         if (pick(get) != GetResult.Object) return null;
-        var curve = get.Object(0).Curve();
-        if (curve is null || !curve.IsClosed || !curve.TryGetPolyline(out var line) ||
-            line.Any(p => Math.Abs(p.Z) > doc.ModelAbsoluteTolerance))
-            throw new InvalidOperationException("请在世界 XY 平面选择闭合折线。");
-        var scale = BoundarySelection.MetreScale(doc);
-        return line.Select(p => new[] { p.X * scale, p.Y * scale }).ToArray();
+        var reference = get.Object(0);
+        return ReadSiteCurve(doc, reference.Curve(), reference.ObjectId, label);
     }
 
-    internal static double[][]? DrawRedline(RhinoDoc doc)
+    internal static PickedSiteCurve ReadSiteCurve(RhinoDoc doc, Curve? curve, Guid objectId, string label)
     {
+        if (curve is null || !curve.IsClosed)
+            throw new InvalidOperationException($"{label}曲线未闭合，请用 Close（闭合）完成多段线，或选择已有的闭合折线。");
+        if (!curve.TryGetPolyline(out var line))
+            throw new InvalidOperationException($"{label}须为由直线段组成的折线。");
+        if (line.Count is < 4 or > 101)
+            throw new InvalidOperationException($"{label}须为 3–100 段的闭合折线。");
+        if (line.Any(p => Math.Abs(p.Z) > doc.ModelAbsoluteTolerance))
+            throw new InvalidOperationException($"{label}须位于世界 XY 平面。");
         var scale = BoundarySelection.MetreScale(doc);
-        var points = new List<Point3d>();
-        while (points.Count <= 100)
-        {
-            using var get = new GetPoint();
-            get.SetCommandPrompt(points.Count == 0 ? "点选红线起点" : "点选下一顶点，至少三点后按 Enter 闭合");
-            get.Constrain(Plane.WorldXY, false);
-            get.AcceptNothing(points.Count >= 3);
-            get.DynamicDraw += (_, e) =>
-            {
-                if (points.Count > 0)
-                    e.Display.DrawPolyline(points.Append(e.CurrentPoint), Red, 2);
-            };
-            var result = get.Get();
-            if (result == GetResult.Nothing && points.Count >= 3) break;
-            if (result != GetResult.Point) return null;
-            if (points.Count >= 3 && get.Point().DistanceTo(points[0]) <= doc.ModelAbsoluteTolerance) break;
-            points.Add(get.Point());
-        }
-        if (points.Count > 100) throw new InvalidOperationException("红线最多支持 100 条边。");
-        return points.Append(points[0]).Select(p => new[]{p.X*scale, p.Y*scale}).ToArray();
+        var spans = new[] { line.Max(p => p.X) - line.Min(p => p.X), line.Max(p => p.Y) - line.Min(p => p.Y) };
+        var ring = line.Select(p => new[] { p.X * scale, p.Y * scale }).ToArray();
+        ring[^1] = ring[0];
+        return new PickedSiteCurve(ring, objectId, doc.ModelUnitSystem.ToString(), scale,
+            spans, spans.Select(span => span * scale).ToArray(), BoundarySelection.PolygonArea(ring));
     }
 
-    // Use the nearest redline segment, including both incident edges when the entry is on a corner.
+    // Include both incident edges when the entry is on a corner.
     internal static Vector3d InwardNormal(Point3d[] ring, Point3d point, bool ccw)
     {
         var distance = double.PositiveInfinity;
@@ -108,15 +160,15 @@ internal sealed class FloorSitePreview : DisplayConduit
         return ccw ? inward : -inward;
     }
 
-    private void Marker(DisplayPipeline display, Point3d point, string name)
+    private void Marker(DisplayPipeline display, Point3d point, string name, bool staged = false)
     {
-        var inward = InwardNormal(outline, point, counterClockwise);
+        var inward = InwardNormal(setback, point, setbackCounterClockwise);
         if (inward.IsZero || !display.Viewport.GetWorldToScreenScale(point, out var pixels) || pixels <= 0) return;
         var depth = 32 / pixels;
         var back = point - inward * depth;
         var side = new Vector3d(-inward.Y, inward.X, 0) * (depth * .48);
         Point3d[] triangle = [point, back + side, back - side];
-        display.DrawPolygon(triangle, Color.FromArgb(0, 115, 108), true);
+        display.DrawPolygon(triangle, staged ? Color.FromArgb(162, 94, 21) : Color.FromArgb(0, 115, 108), true);
         display.DrawPolygon(triangle, Color.WhiteSmoke, false);
         var tip = display.Viewport.WorldToClient(point);
         var tail = display.Viewport.WorldToClient(back);
@@ -139,35 +191,35 @@ internal sealed class FloorSitePreview : DisplayConduit
     protected override void PostDrawObjects(DrawEventArgs e)
     {
         if (Frame is not { } f || e.RhinoDoc?.RuntimeSerialNumber != f.Document || e.RhinoDoc.ModelUnitSystem != f.Units) return;
-        var pts = outline;
-        e.Display.DrawPolyline(pts, Red, 2);
-        if (setback.Length > 2) e.Display.DrawPatternedPolyline(setback, Color.RoyalBlue, 0x00ff00ff, 2, true);
-        if (footprint.Length > 2) e.Display.DrawPolyline(footprint, Color.SlateGray, 1);
-        for (int i = 0; i < pts.Length-1; i++)
+        if (drawBoundaries)
         {
-            var edge = pts[i+1]-pts[i];
-            if (!edge.Unitize()) continue;
-            var normal = new Vector3d(edge.Y, -edge.X, 0) * (counterClockwise ? 1 : -1);
-            var offset = normal * (4 / f.MetresPerUnit);
-            var a = pts[i]+offset;
-            var b = pts[i+1]+offset;
-            e.Display.DrawLine(a, b, Ink, 1);
-            e.Display.DrawLine(pts[i], a+offset*.2, Ink, 1);
-            e.Display.DrawLine(pts[i+1], b+offset*.2, Ink, 1);
-            var tick = (edge+normal) / f.MetresPerUnit;
-            e.Display.DrawLine(a-tick, a+tick, Ink, 1);
-            e.Display.DrawLine(b-tick, b+tick, Ink, 1);
-            var center = (a + b) * .5;
-            var scale = e.Display.Viewport.GetWorldToScreenScale(center, out var pixels) ? pixels : 1;
-            if (entries.Any(entry => entry.Position.DistanceTo(center - offset) * scale < 65))
-                center = a + (b - a) * .32;
-            e.Display.Draw2dText($"{f.EdgeLength(i):0.##} m", Ink, center + offset * .35, true, 13);
+            SiteBoundaryStyle.Draw(e.Display, outline, setback: false);
+            SiteBoundaryStyle.Draw(e.Display, setback, setback: true);
+        }
+        if (footprint.Length > 2) e.Display.DrawPolyline(footprint, Color.SlateGray, 1);
+        if (drawBoundaries)
+        {
+            SiteBoundaryStyle.DrawDimensions(e.Display, redlineDimensions, setback: false, NearEntry);
+            SiteBoundaryStyle.DrawDimensions(e.Display, setbackDimensions, setback: true, NearEntry);
         }
     }
+
+    private bool NearEntry(Point3d point, double pixels) =>
+        pixels > 0 && (entries.Any(entry => entry.Position.DistanceTo(point) * pixels < 65) ||
+                       pending.Any(entry => entry.Position.DistanceTo(point) * pixels < 65));
 
     protected override void DrawForeground(DrawEventArgs e)
     {
         if (Frame is not { } f || e.RhinoDoc?.RuntimeSerialNumber != f.Document || e.RhinoDoc.ModelUnitSystem != f.Units) return;
-        foreach (var (name, point) in entries) Marker(e.Display, point, name);
+        if (entryGlow is { } glow)
+        {
+            var strength = System.Windows.SystemParameters.ClientAreaAnimation
+                ? .5 + .5 * Math.Cos(glow.Elapsed.TotalSeconds * Math.Tau / 1.45) : .65;
+            e.Display.DrawPolyline(setback, Color.FromArgb(40 + (int)(45 * strength), 118 + (int)(72 * strength), 220),
+                strength > .55 ? 4 : 3);
+        }
+        for (var i = 0; i < entries.Length; i++)
+            if (!replaced.Contains(entryIds[i])) Marker(e.Display, entries[i].Position, entries[i].Name);
+        foreach (var (_, name, point) in pending) Marker(e.Display, point, name, staged: true);
     }
 }

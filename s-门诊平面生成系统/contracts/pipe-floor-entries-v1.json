@@ -1,0 +1,75 @@
+[
+  {
+    "name": "floor_entry_types_before_point_picking",
+    "operation": "requirements",
+    "request": {
+      "action": "suggest_entries",
+      "draft": {"$file": "contracts/examples/floor-entries-v1.json"}
+    },
+    "exit": 0,
+    "absent_from_result": ["draft"],
+    "events": [
+      {"kind": "stage", "stage": "task", "status": "running", "tools": ["suggest_entries"]},
+      {"kind": "stage", "stage": "task", "status": "completed"},
+      {"kind": "result", "status": "entry_suggestions", "entry_tolerance_m": 0.000001,
+        "entry_suggestions": [
+          {"id": "entry-1", "name": "门诊主入口", "audience": "患者及陪同人员", "basis": "任务书 场地表第2行 · 患者到达", "selected": false, "reusable": false},
+          {"id": "entry-2", "name": "后勤入口", "audience": "后勤人员、物资", "basis": "任务书 场地表第3行 · 独立补给", "selected": false, "reusable": false},
+          {"id": "entry-option-staff", "name": "医护及工作人员出入口", "audience": "医护及工作人员", "basis": "核对医护和员工是否独立到达。", "selected": false, "reusable": false},
+          {"id": "entry-option-emergency", "name": "急诊／急救出入口", "audience": "急诊患者、急救人员", "basis": "备选入口 · 按场地与运营需求采用", "selected": false, "reusable": false},
+          {"id": "entry-option-inpatient", "name": "住院出入口", "audience": "住院患者、探视人员", "basis": "备选入口 · 按场地与运营需求采用", "selected": false, "reusable": false},
+          {"id": "entry-option-waste", "name": "污物外运出口", "audience": "污物收运人员、转运车辆", "basis": "备选入口 · 按场地与运营需求采用", "selected": false, "reusable": false}
+        ]
+      }
+    ]
+  },
+  {
+    "name": "floor_entry_confirm_rejects_old_redline_point",
+    "operation": "requirements",
+    "request": {
+      "action": "confirm_entries",
+      "draft": {"$file": "contracts/examples/floor-entries-v1.json"},
+      "entries": [{"id": "entry-1"}, {"id": "entry-2"}],
+      "entry_points": {"entry-1": [20,0], "entry-2": [20,26]}
+    },
+    "exit": 1,
+    "events": [
+      {"kind": "stage", "stage": "task", "status": "running", "tools": ["confirm_entries"]},
+      {"kind": "error", "message": "「门诊主入口」须落在建筑退线上。"}
+    ]
+  },
+  {
+    "name": "floor_entry_custom_name_only",
+    "operation": "requirements",
+    "request": {
+      "action": "confirm_entries",
+      "draft": {"$file": "contracts/examples/floor-entries-v1.json"},
+      "entries": [{"id": "entry-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "name": "员工东门"}],
+      "entry_points": {"entry-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": [20,4]}
+    },
+    "exit": 0,
+    "events": [
+      {"kind": "stage", "stage": "task", "status": "running", "tools": ["confirm_entries"]},
+      {"kind": "stage", "stage": "task", "status": "completed"},
+      {"kind": "result", "draft": {"site": {"entries": [
+        {"id": "entry-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "name": "员工东门", "status": "confirmed",
+         "point_m": [20,4], "audience": "医护及工作人员"}
+      ]}}}
+    ]
+  },
+  {
+    "name": "floor_site_dialogue_starts_with_site_conditions",
+    "operation": "requirements",
+    "request": {
+      "action": "site_dialogue",
+      "draft": {"$file": "contracts/examples/floor-entries-v1.json"}
+    },
+    "exit": 0,
+    "absent_from_result": ["draft"],
+    "events": [
+      {"kind": "stage", "stage": "task", "status": "running", "tools": ["site_dialogue"]},
+      {"kind": "stage", "stage": "task", "status": "completed"},
+      {"kind": "result", "status": "site_dialogue", "dialogue": {"phase": "collect", "asked": "location"}}
+    ]
+  }
+]

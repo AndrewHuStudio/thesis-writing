@@ -23,6 +23,7 @@ internal sealed class PromptSuggestions : Panel
             var text = item.ValueKind == JsonValueKind.String ? item.GetString() : item.String("text");
             if (string.IsNullOrWhiteSpace(text)) continue;
             var action = ResolveAction(text, item.String("action"));
+            if (action == "collect_site") text = "录入场地并拟定首层需求";
             var button = ChatChrome.FollowUpButton(text);
             button.Click += (_, _) => select(text, action);
             choices.Items.Add(new StackLayoutItem(button, HorizontalAlignment.Left));
@@ -32,7 +33,7 @@ internal sealed class PromptSuggestions : Panel
 
     private static string? ResolveAction(string text, string? action)
     {
-        if (action is "pick_boundary" or "pick_site_redline" or "pick_setback" or "attach_brief") return action;
+        if (action is "analyze_site" or "collect_site" or "collect_setback" or "pick_boundary" or "pick_site_redline" or "pick_setback" or "attach_brief") return action;
         // Archived suggestions used text only. Interpret short, explicit requests from those replies.
         var caption = string.Concat(text.Where(ch => !char.IsWhiteSpace(ch))).TrimEnd('。', '！', '.', '!');
         if (caption is "选择建筑退线" or "更换建筑退线") return "pick_setback";

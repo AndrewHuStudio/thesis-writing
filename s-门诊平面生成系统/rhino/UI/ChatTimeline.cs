@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Eto.Drawing;
 using Eto.Forms;
 using DependencyObject = System.Windows.DependencyObject;
@@ -23,21 +24,23 @@ internal sealed class ChatTimeline : Scrollable
     private readonly StackLayout stream = ChatLayout.Column(2);
     private bool followsLatest = true;
     private bool followPending;
+    private (ScrollViewer Viewer, FrameworkElement Row, double Top, double Offset)? resizeAnchor;
     private bool released;
     private ScrollViewer? wheelViewer;
     private double wheelTarget;
     private DispatcherOperation? wheelApply, wheelReset;
 
-    internal static readonly Color Ink = Color.FromArgb(30, 30, 30);
-    internal static readonly Color Muted = Color.FromArgb(76, 76, 76);
+    internal static readonly Color Ink = Color.FromArgb(37, 37, 37);
+    internal static readonly Color Muted = Color.FromArgb(98, 98, 98);
+    internal static readonly Color Background = Color.FromGrayscale(ChatChrome.TranscriptGray / 255f);
     private static readonly Color UserSurface = Color.FromArgb(240, 240, 240);
-    internal static readonly Color CardSurface = Color.FromArgb(246, 246, 246);
-    private static readonly Color ResultSurface = Color.FromArgb(246, 246, 246);
+    internal static readonly Color CardSurface = Colors.White;
+    private static readonly Color ResultSurface = Colors.White;
 
     internal ChatTimeline()
     {
         Border = BorderType.None;
-        BackgroundColor = Colors.White;
+        BackgroundColor = Background;
         ExpandContentWidth = true;
         MinimumSize = new Size(140, 96);
         stream.Padding = new Padding(8, 5, 8, 10);
@@ -52,6 +55,7 @@ internal sealed class ChatTimeline : Scrollable
         {
             foreach (var bubble in bubbles)
                 bubble.Surface.MaxWidth = BubbleWidth(bubble.Indent);
+            Follow();
         };
     }
 
@@ -69,6 +73,7 @@ internal sealed class ChatTimeline : Scrollable
         viewer.PreviewKeyDown -= OnScrollKey;
         viewer.PreviewKeyDown += OnScrollKey;
         viewer.VerticalScrollBarVisibility = System.Windows.Controls.ScrollBarVisibility.Auto;
+        viewer.Background = ChatChrome.TranscriptGround;
         viewer.Template = TranscriptTemplate;
         viewer.ApplyTemplate();
         if (viewer.Template.FindName("PART_VerticalScrollBar", viewer) is ScrollBar bar)
@@ -103,7 +108,7 @@ internal sealed class ChatTimeline : Scrollable
         wheelTarget = target;
         wheelReset?.Abort();
         wheelReset = null;
-        wheelApply ??= viewer.Dispatcher.InvokeAsync(ApplyWheelScroll, DispatcherPriority.Loaded);
+        wheelApply ??= viewer.Dispatcher.InvokeAsync(ApplyWheelScroll, DispatcherPriority.Render);
     }
 
     private void ApplyWheelScroll()
@@ -188,20 +193,26 @@ internal sealed class ChatTimeline : Scrollable
         AddMarkdownReply().Update(text, true);
     }
 
-    internal MarkdownReply AddMarkdownReply()
+    internal MarkdownReply AddMarkdownReply(Control? before = null)
     {
         var reply = new MarkdownReply(change =>
         {
-            change();
+            ResizeTranscriptRow(change);
             Follow();
         }, ScrollBy);
-        Add(reply);
+        var index = before == null ? -1 : messages.Items.ToList().FindIndex(row => row.Control == before);
+        if (index < 0) Add(reply);
+        else
+        {
+            messages.Items.Insert(index, new StackLayoutItem(reply));
+            Follow();
+        }
         return reply;
     }
 
     internal HashSet<Control> CurrentRows() => messages.Items.Select(item => item.Control).OfType<Control>().ToHashSet();
 
-    internal IEnumerable<Dictionary<string, object?>> Capture(RequirementAnalysisCard? active, AgentProgressCard? resultRun,
+    internal IEnumerable<Dictionary<string, object?>> Capture(RequirementAnalysisCard? active,
         HashSet<Control>? except = null, Panel? boundaryCard = null)
     {
         foreach (var row in messages.Items.Select(item => item.Control))
@@ -209,12 +220,12 @@ internal sealed class ChatTimeline : Scrollable
             if (row != null && except?.Contains(row) == true) continue;
             var (kind, value) = row switch
             {
+                Panel { Tag: JsonElement graph } when graph.String("schema_version") == "space_topology.v1" => ("topology", (object?)graph),
                 SiteMapCard map => ("siteMap", (object?)map.Snapshot),
                 FloorStreamMessage floor => ("floorMessage", floor.Capture()),
                 Panel panel when panel == boundaryCard => ("boundary", (object?)null),
                 CoordinatorTurn turn => ("coordinator", (object?)turn.Capture(active)),
                 RequirementAnalysisCard card => ("requirements", card.Capture(card == active)),
-                AgentProgressCard card => (card == resultRun ? "resultRun" : "generation", card.Capture()),
                 MarkdownReply reply => ("reply", reply.Capture()),
                 PromptSuggestions suggestions when row == messages.Items.LastOrDefault()?.Control => ("suggestions", suggestions.Items),
                 StackLayout { Tag: string text } => ("user", text),
@@ -290,11 +301,10 @@ internal sealed class ChatTimeline : Scrollable
 
     private double BubbleWidth(int indent) => Math.Clamp(Width > 0 ? Width - indent - 36 : 190, 84, 460);
 
-    internal Panel Card(Control content, bool result = false, AgentProgressCard? owner = null)
+    internal Panel Card(Control content, bool result = false)
     {
         var panel = ChatChrome.Rounded(content, result ? ResultSurface : CardSurface, new Padding(11, 8), 10);
-        if (owner is null) Add(panel);
-        else { owner.AttachResult(panel); Follow(); }
+        Add(panel);
         return panel;
     }
 
@@ -314,44 +324,51 @@ internal sealed class ChatTimeline : Scrollable
     }
     internal void ResizeTranscriptRow(Action resize)
     {
-        if (followsLatest || wheelViewer != null || NativeViewer is not { IsLoaded: true } viewer)
+        if (!followsLatest && wheelViewer == null && resizeAnchor == null && NativeViewer is { IsLoaded: true } viewer)
         {
-            resize();
-            return;
+            var anchor = messages.Items.Select(item => item.Control?.ControlObject).OfType<FrameworkElement>()
+                .FirstOrDefault(row => row.IsVisible && row.TranslatePoint(new System.Windows.Point(0, row.ActualHeight), viewer).Y > 0);
+            if (anchor != null)
+                resizeAnchor = (viewer, anchor, TranscriptTop(anchor), viewer.VerticalOffset);
         }
-        var anchor = messages.Items.Select(item => item.Control?.ControlObject).OfType<FrameworkElement>()
-            .FirstOrDefault(row => row.IsVisible && row.TranslatePoint(new System.Windows.Point(0, row.ActualHeight), viewer).Y > 0);
-        var offset = viewer.VerticalOffset;
-        var streamRoot = (FrameworkElement)messages.ControlObject;
-        var top = anchor?.TranslatePoint(new System.Windows.Point(), streamRoot).Y;
         resize();
-        if (anchor == null || top == null) return;
-        viewer.UpdateLayout();
-        var shift = anchor.TranslatePoint(new System.Windows.Point(), streamRoot).Y - top.Value;
-        if (Math.Abs(shift) >= 1) viewer.ScrollToVerticalOffset(offset + shift);
+        if (resizeAnchor != null) Follow();
     }
+
+    private double TranscriptTop(FrameworkElement row) =>
+        row.TranslatePoint(new System.Windows.Point(), (FrameworkElement)messages.ControlObject).Y;
 
     internal void HoldReadingPosition() => followsLatest = false;
     internal bool FollowsLatest => followsLatest;
 
     internal void Follow()
     {
-        if (released || !followsLatest || followPending || wheelViewer != null) return;
+        if (released || (!followsLatest && resizeAnchor == null) || followPending || wheelViewer != null) return;
         followPending = true;
-        Application.Instance.AsyncInvoke(() =>
+        var surface = (FrameworkElement)ControlObject;
+        surface.Dispatcher.InvokeAsync(() =>
         {
             followPending = false;
-            if (released || !followsLatest || wheelViewer != null) return;
-            if (ControlObject is FrameworkElement surface)
-                surface.UpdateLayout();
+            var anchor = resizeAnchor;
+            resizeAnchor = null;
+            if (released || !surface.IsLoaded || wheelViewer != null) return;
+            if (!followsLatest)
+            {
+                if (anchor is { } saved && saved.Row.IsLoaded && Math.Abs(saved.Viewer.VerticalOffset - saved.Offset) < 1)
+                {
+                    var shift = TranscriptTop(saved.Row) - saved.Top;
+                    if (Math.Abs(shift) >= 1) saved.Viewer.ScrollToVerticalOffset(saved.Offset + shift);
+                }
+                return;
+            }
             if (NativeViewer is { } viewer)
             {
-                viewer.ScrollToBottom();
+                if (viewer.ScrollableHeight - viewer.VerticalOffset > 1) viewer.ScrollToBottom();
                 return;
             }
             var height = Math.Max(0, Math.Max(messages.Height, ScrollSize.Height) - Height);
             ScrollPosition = new Point(0, height);
-        });
+        }, DispatcherPriority.Loaded);
     }
 
     private ScrollViewer? NativeViewer => ControlObject is DependencyObject root ? FindViewer(root, 0) : null;

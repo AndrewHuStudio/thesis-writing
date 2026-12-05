@@ -1,5 +1,3 @@
-import { FLOOR, EDGE, u } from "./crew-effects";
-
 /* ---------- Styles ---------- */
 
 export const css = /* css */ `
@@ -13,22 +11,20 @@ export const css = /* css */ `
   --ui-acrc-line: var(--aui-border, rgba(0, 0, 0, 0.06));
   --ui-acrc-fill: var(--aui-subtle, rgba(0, 0, 0, 0.06));
   --ui-acrc-tag: rgba(0, 0, 0, 0.035);
-  --ui-acrc-blue: rgba(0, 96, 226, 0.78);
-  /* The connectors: Agent Tree's soft blue with hollow dots; the handoff light a deeper blue */
-  --ui-acrc-link: #83c7fe;
-  --ui-acrc-light: var(--aui-blue, #0190fe);
-  --ui-acrc-brand-bg: #008ff519;
-  --ui-acrc-brand-fg: #006dcbf2;
-  --ui-acrc-ok-bg: #00a43319;
-  --ui-acrc-ok-fg: #007d2ee0;
-  --ui-acrc-warn-bg: #ff9c0029;
-  --ui-acrc-warn-fg: var(--aui-warning, #b25e00);
-  --ui-acrc-danger-bg: #f52b0018;
-  --ui-acrc-danger-fg: #d72400da;
-  --ui-acrc-orange: var(--aui-orange, #f28a2e);
-  --ui-acrc-red: var(--aui-red, #f04438);
-  --ui-acrc-focus: var(--aui-focus, #666);
-  --ui-acrc-floor-veil: rgba(255, 255, 255, 0.4);
+  --ui-acrc-blue: #626262;
+  --ui-acrc-link: #a6a6a6;
+  --ui-acrc-light: #626262;
+  --ui-acrc-brand-bg: #e5e5e5;
+  --ui-acrc-brand-fg: #252525;
+  --ui-acrc-ok-bg: #f1f1f1;
+  --ui-acrc-ok-fg: #454545;
+  --ui-acrc-warn-bg: #dedede;
+  --ui-acrc-warn-fg: #353535;
+  --ui-acrc-danger-bg: #e1e1e1;
+  --ui-acrc-danger-fg: #252525;
+  --ui-acrc-orange: #626262;
+  --ui-acrc-red: #454545;
+  --ui-acrc-focus: #626262;
   --ui-acrc-shadow: 0 0 0 0.5px var(--aui-border, rgba(0, 0, 0, 0.06)), 0 1px 1px -1px rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --ui-acrc-card-w: 208px;
   --ui-acrc-indent: 28px;
@@ -56,14 +52,11 @@ export const css = /* css */ `
 /* ----- The tree ----- */
 .ui-acrc__tree { position: relative; display: grid; justify-items: center; }
 .ui-acrc__links { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
-/* Each connector in its parent agent's color, lightened like Agent Tree's soft blue */
-.ui-acrc__link { fill: none; stroke: var(--aui-border-strong, #aaa); stroke-width: 1.5; stroke-linecap: round; transition: opacity 500ms ease; }
+.ui-acrc__link { fill: none; stroke: color-mix(in srgb, var(--ui-acrc-lc, #aaa) 40%, var(--ui-acrc-card)); stroke-width: 1.5; stroke-linecap: round; transition: opacity 500ms ease; }
 .ui-acrc__link[data-rest] { opacity: 0.55; }
 .ui-acrc__dots { z-index: 2; }
-.ui-acrc__dot { fill: var(--ui-acrc-card); stroke: var(--aui-border-strong, #aaa); stroke-width: 1.5; }
-/* A handoff: a short, deeper blue light with a soft glow, running along the connector */
-/* Each of the stacked dashes is faint – together they run from 0% at the ends to full in the middle */
-.ui-acrc__light path { fill: none; stroke: var(--ui-acrc-lc, var(--ui-acrc-light)); filter: drop-shadow(0 0 1.5px color-mix(in srgb, var(--ui-acrc-lc, var(--ui-acrc-light)) 30%, transparent)); stroke-width: 1.5; stroke-linecap: butt; stroke-opacity: 0.2; opacity: 0; }
+.ui-acrc__dot { fill: var(--ui-acrc-card); stroke: var(--ui-acrc-lc, #aaa); stroke-width: 1.5; }
+.ui-acrc__light path { fill: none; stroke: var(--ui-acrc-lc, var(--ui-acrc-light)); stroke-width: 3; stroke-linecap: round; opacity: 0; filter: drop-shadow(0 0 4px var(--ui-acrc-lc, var(--ui-acrc-light))); }
 
 .ui-acrc__root { position: relative; z-index: 1; }
 .ui-acrc__level { position: relative; z-index: 1; display: flex; align-items: flex-start; justify-content: center; gap: 8px; width: 100%; margin-top: 40px; }
@@ -83,36 +76,16 @@ export const css = /* css */ `
 .ui-acrc__node:focus-visible { outline: 2px solid var(--ui-acrc-focus); outline-offset: 2px; }
 .ui-acrc__node { cursor: pointer; }
 .ui-acrc__node:hover, .ui-acrc__node[data-open] { box-shadow: 0 0 0 0.5px var(--aui-border-strong, rgba(0, 0, 0, 0.1)), 0 2px 6px -2px rgba(0, 0, 0, 0.12); }
-/* A handoff arrives: a soft blue floor of light starts full where the connector enters, spreads across the card and fades */
-/* Affectui's Gradient Floor, turned toward the edge the light came in by: it arrives full, rises across the card and fades */
-/* Its colors come from the agent it reaches: a light tint at the crest, the color itself, a deeper shade below */
-.ui-acrc__got {
-  --ui-acrc-floor-1: color-mix(in srgb, color-mix(in srgb, var(--ui-acrc-c) 55%, #fff) 55%, transparent);
-  --ui-acrc-floor-2: color-mix(in srgb, var(--ui-acrc-c) 50%, transparent);
-  --ui-acrc-floor-3: color-mix(in srgb, color-mix(in srgb, var(--ui-acrc-c) 85%, #000) 45%, transparent);
-}
-.ui-acrc__got { position: absolute; inset: 0; z-index: 0; overflow: hidden; border-radius: inherit; pointer-events: none; container-type: size; isolation: isolate; }
-.ui-acrc__floor { position: absolute; top: 0; left: 0; width: 100cqw; height: 100cqh; container-type: inline-size; animation: ui-acrc-got ${FLOOR}ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-.ui-acrc__floor-turn { position: absolute; inset: 0; container-type: inline-size; }
-.ui-acrc__got[data-side="top"] .ui-acrc__floor-turn { transform: rotate(180deg); }
-.ui-acrc__got[data-side="left"] .ui-acrc__floor-turn { inset: auto; top: 0; left: 0; width: 100cqh; height: 100cqw; transform-origin: 0 0; transform: translateX(100cqw) rotate(90deg); }
-/* One size whichever edge it comes in by – the same width along the edge, the same rise – so it looks alike from the top, the side or below */
-.ui-acrc__floor-rise { position: absolute; top: 0; bottom: 0; left: 50%; width: ${EDGE}px; margin-left: -${EDGE / 2}px; container-type: inline-size; }
-.ui-acrc__gf { position: absolute; pointer-events: none; }
-/* A white veil over the floor – the blues come out lighter, as if seen through frosted white */
-.ui-acrc__floor::after { content: ""; position: absolute; inset: 0; background: var(--ui-acrc-floor-veil); }
-.ui-acrc__gf--color { left: ${u(-290)}; bottom: ${u(-484.5)}; width: ${u(2864.5)}; height: ${u(931.5)}; }
-.ui-acrc__gf--light { left: ${u(-65)}; bottom: ${u(-507)}; width: ${u(2414)}; height: ${u(785)}; mix-blend-mode: plus-lighter; }
-.ui-acrc__gf-bleed { position: absolute; inset: -31.27% -10.17%; transform-origin: 50% 70%; }
-.ui-acrc__gf-bleed svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
-.ui-acrc__gf--color svg { filter: blur(${u(145.65)}); }
-.ui-acrc__gf--light svg { filter: blur(${u(122.74)}); }
-.ui-acrc__gf--color .ui-acrc__gf-bleed { animation: ui-acrc-gf-color ${FLOOR}ms ease-in-out both; }
-.ui-acrc__gf--light .ui-acrc__gf-bleed { animation: ui-acrc-gf-light ${FLOOR}ms ease-in-out both; }
+.ui-acrc__got { position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(var(--ui-acrc-entry, to top), color-mix(in srgb, var(--ui-acrc-c) 26%, transparent), transparent 68%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ui-acrc-c) 58%, transparent);
+  animation: ui-acrc-got 850ms ease-out both; }
+.ui-acrc__got[data-side="top"] { --ui-acrc-entry: to bottom; }
+.ui-acrc__got[data-side="left"] { --ui-acrc-entry: to right; }
 .ui-acrc__node > :not(.ui-acrc__got) { position: relative; z-index: 1; }
 
 .ui-acrc__top { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.ui-acrc__avatar { display: grid; flex: none; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--ui-acrc-card); box-shadow: var(--ui-acrc-shadow); }
+.ui-acrc__avatar { display: grid; flex: none; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: color-mix(in srgb, var(--ui-acrc-c) 12%, var(--ui-acrc-card)); box-shadow: var(--ui-acrc-shadow); }
 .ui-acrc__avatar > svg { width: 13px; height: 13px; }
 .ui-acrc__mark { display: grid; grid-template-columns: repeat(3, 3px); grid-auto-rows: 3px; gap: 1.5px; place-content: center; width: 16px; height: 16px; }
 .ui-acrc__mark i { border-radius: 0.75px; background: var(--ui-acrc-c); opacity: 0; }
@@ -124,7 +97,7 @@ export const css = /* css */ `
 .ui-acrc__model { overflow: hidden; font-size: 11px; line-height: 14px; color: var(--ui-acrc-muted); white-space: nowrap; text-overflow: ellipsis; }
 .ui-acrc__status { display: inline-flex; flex: none; align-self: start; align-items: center; gap: 4px; height: 18px; padding: 0 6px 0 4px; border-radius: calc(var(--aui-radius-sm, 5px) - 1px); background: var(--ui-acrc-fill); font-size: 11px; font-weight: 500; line-height: 16px; color: var(--ui-acrc-text); white-space: nowrap; }
 .ui-acrc__status[data-icon] { width: 18px; padding: 0; justify-content: center; align-self: center; }
-.ui-acrc__status[data-status="active"] { background: var(--ui-acrc-brand-bg); color: var(--ui-acrc-brand-fg); }
+.ui-acrc__status[data-status="active"] { background: color-mix(in srgb, var(--ui-acrc-c) 14%, var(--ui-acrc-card)); color: var(--ui-acrc-strong); }
 .ui-acrc__status[data-status="waiting"] { background: var(--ui-acrc-warn-bg); color: var(--ui-acrc-warn-fg); }
 .ui-acrc__status[data-status="done"] { background: var(--ui-acrc-ok-bg); color: var(--ui-acrc-ok-fg); }
 .ui-acrc__status[data-status="failed"] { background: var(--ui-acrc-danger-bg); color: var(--ui-acrc-danger-fg); }
@@ -230,10 +203,7 @@ export const css = /* css */ `
 @keyframes ui-acrc-pixel { 0%, 100% { opacity: 1; } 50% { opacity: 0.2; } }
 @keyframes ui-acrc-shine { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @keyframes ui-acrc-spin { to { transform: rotate(360deg); } }
-/* Arrives at full strength at the edge, rises across the card while it fades */
 @keyframes ui-acrc-got { 0%, 30% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes ui-acrc-gf-color { 0% { transform: translate(0, 0) scale(1, 1); } 100% { transform: translate(${u(-120)}, ${u(-860)}) scale(1.08, 2); } }
-@keyframes ui-acrc-gf-light { 0% { transform: translate(0, 0) scale(1, 1); } 100% { transform: translate(${u(-100)}, ${u(-760)}) scale(1.04, 1.8); } }
 
 /* Touch screens: buttons, the close button and the projects big enough to tap */
 @media (hover: none) and (pointer: coarse) {
@@ -264,23 +234,20 @@ export const css = /* css */ `
   --ui-acrc-line: var(--aui-border, rgba(255, 255, 255, 0.08));
   --ui-acrc-fill: var(--aui-subtle, rgba(255, 255, 255, 0.07));
   --ui-acrc-tag: rgba(255, 255, 255, 0.05);
-  --ui-acrc-blue: rgba(77, 141, 255, 0.85);
-  --ui-acrc-link: rgba(79, 176, 254, 0.55);
-  --ui-acrc-light: #4fb0fe;
-  --ui-acrc-brand-bg: rgba(79, 176, 254, 0.14);
-  --ui-acrc-brand-fg: #6cbcff;
-  --ui-acrc-ok-bg: rgba(70, 200, 120, 0.14);
-  --ui-acrc-ok-fg: #6fd398;
-  --ui-acrc-warn-bg: rgba(255, 170, 60, 0.16);
-  --ui-acrc-warn-fg: #ffb35c;
-  --ui-acrc-danger-bg: rgba(255, 90, 70, 0.15);
-  --ui-acrc-danger-fg: #ff7a6b;
-  --ui-acrc-orange: #f2a15c;
-  --ui-acrc-red: #ff6b61;
-  --ui-acrc-focus: rgba(77, 141, 255, 0.8);
+  --ui-acrc-blue: #aaa;
+  --ui-acrc-link: #999;
+  --ui-acrc-light: #ccc;
+  --ui-acrc-brand-bg: #343434;
+  --ui-acrc-brand-fg: #f7f7f7;
+  --ui-acrc-ok-bg: #292929;
+  --ui-acrc-ok-fg: #dedede;
+  --ui-acrc-warn-bg: #404040;
+  --ui-acrc-warn-fg: #f7f7f7;
+  --ui-acrc-danger-bg: #383838;
+  --ui-acrc-danger-fg: #fff;
+  --ui-acrc-orange: #bbb;
+  --ui-acrc-red: #eee;
+  --ui-acrc-focus: #bbb;
   --ui-acrc-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.08), 0 1px 2px rgba(0, 0, 0, 0.4);
 }
-/* On a dark card the white layer would wash the floor out – it only lifts it a little */
-:where(.dark, [data-theme="dark"]) .ui-acrc__gf--light { opacity: 0.2; }
-:where(.dark, [data-theme="dark"]) .ui-acrc { --ui-acrc-floor-veil: transparent; }
 `;

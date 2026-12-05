@@ -18,7 +18,7 @@ public sealed partial class OutpatientPanel
             composer.Text = string.IsNullOrWhiteSpace(composer.Text) ? pasted : composer.Text + Environment.NewLine + pasted;
     }
 
-    private Control? RestoreLegacyTranscript(object previous, bool hasResult, Control? priorRun)
+    private void RestoreLegacyTranscript(object previous, bool hasResult, Control? priorRun)
     {
         if (LiveStateValues.Read(LiveStateValues.Read(previous, "chat"), "messages") is StackLayout messages)
         {
@@ -29,10 +29,9 @@ public sealed partial class OutpatientPanel
             var showSuggestions = lastSuggestions?.GetType().Name == nameof(PromptSuggestions);
             var anchor = priorRun ?? LiveStateValues.Read(previous, "currentResultCard") as Control;
             var position = anchor == null ? -1 : rows.IndexOf(anchor);
-            if (hasResult && priorRun == null && position > 0 && rows[position - 1]?.GetType().Name == nameof(AgentProgressCard))
+            if (hasResult && priorRun == null && position > 0 && rows[position - 1]?.GetType().Name == "AgentProgressCard")
             {
-                priorRun = rows[--position];
-                anchor = priorRun;
+                position--;
             }
             // Older panels put these preparation messages immediately before the run.
             var firstNote = position;
@@ -46,9 +45,8 @@ public sealed partial class OutpatientPanel
             for (var i = 0; i < rows.Count; i++)
             {
                 var control = rows[i];
-                if (hasResult && i >= firstNote && i < position) continue;
-                if (hasResult && control == anchor) currentResultRun = BeginProgress("平面生成记录");
-                else if (control?.GetType().Name == nameof(CoordinatorTurn))
+                if (hasResult && (i >= firstNote && i < position || control == anchor)) continue;
+                if (control?.GetType().Name == nameof(CoordinatorTurn))
                 {
                     var turn = new CoordinatorTurn();
                     chat.Add(turn);
@@ -61,18 +59,12 @@ public sealed partial class OutpatientPanel
                     owner.Restore(control);
                     if (ReferenceEquals(control, LiveStateValues.Read(previous, "briefAnalysis"))) briefAnalysis = owner;
                 }
-                else if (control?.GetType().Name == nameof(AgentProgressCard)
+                else if (control?.GetType().Name == "AgentProgressCard"
                     && RequirementAnalysisCard.LegacyAction(control) is { } action)
                 {
                     var owner = action is "extract" or "resume" ? NewAnalysis() : briefAnalysis ?? NewAnalysis();
                     owner.RestoreLegacy(control, action);
                     if (LiveStateValues.Read(control, "title") as string is not ("运行失败" or "已取消")) briefAnalysis = owner;
-                }
-                else if (control?.GetType().Name == nameof(AgentProgressCard))
-                {
-                    var summary = LiveStateValues.Read(control, "title") as string;
-                    var recorded = BeginProgress("执行记录");
-                    recorded.RestoreGeneration(control, string.IsNullOrEmpty(summary) ? "执行记录" : summary);
                 }
                 else if (showSuggestions && ReferenceEquals(control, lastSuggestions))
                 {
@@ -95,6 +87,5 @@ public sealed partial class OutpatientPanel
                     chat.RestoreMessage(markdown, false);
             }
         }
-        return priorRun;
     }
 }
