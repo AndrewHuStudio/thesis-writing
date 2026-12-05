@@ -1,0 +1,103 @@
+"""Headless V2 entry point. Checkpointed state is keyed by the LangGraph thread ID."""
+
+import argparse
+import asyncio
+import sqlite3
+import sys
+from pathlib import Path
+from uuid import UUID, uuid4
+
+from langgraph.checkpoint.sqlite import SqliteSaver
+from langgraph.types import Command
+from langsmith import APIError
+from langsmith.utils import LangSmithError
+
+from agents.lead import mediplan
+from core.model import ApiyiModel, decode, encode
+from core.observability import observe, settings, trace_url
+from core.store import Store
+
+
+def graph_config(task_id):
+    return {"configurable": {"thread_id": task_id}, "recursion_limit": 180,
+            "metadata": {"thread_id": task_id, "task_id": task_id, "application": "mediplan-v2"}}
+
+
+def continue_graph(snapshot, message):
+    status = snapshot.values.get("status")
+    if not snapshot.values:
+        raise ValueError("No saved task matched this ID in the selected project database")
+    if snapshot.interrupts:
+        if status == "needs_input" and message is None:
+            return False, None
+        return True, Command(resume=message or "")
+    if snapshot.next:
+        if message:
+            raise ValueError("Resume the unfinished graph step before adding a follow-up message")
+        return True, None
+    return (True, {"goal": message}) if message else (False, None)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--db", type=Path, required=True, help="Project-local SQLite file")
+    parser.add_argument("--env-file", type=Path, help="Use this file instead of the default local settings")
+    parser.add_argument("--events", action="store_true", help="Emit JSONL graph events to stderr")
+    parser.add_argument("--trace", action="store_true", help="Send private-payload traces to MediPlan-V2 and verify the link")
+    parser.add_argument("--synthetic-trace", action="store_true",
+                        help="Include input/output content; use only with synthetic test data")
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("seed").add_argument("context", type=Path)
+    commands.add_parser("start").add_argument("goal")
+    resume = commands.add_parser("resume")
+    resume.add_argument("task_id", type=UUID)
+    resume.add_argument("--message")
+    commands.add_parser("inspect").add_argument("task_id", type=UUID)
+    args = parser.parse_args(argv)
+    try:
+        store = Store(args.db)
+        if args.command == "seed":
+            context = decode(args.context.read_text(encoding="utf-8-sig"))
+            store.seed(context)
+            print(encode({"keys": list(context)}))
+            return 0
+        values = settings(args.env_file)
+        model = None if args.command == "inspect" else ApiyiModel.from_env(values)
+        task_id = str(getattr(args, "task_id", None) or uuid4())
+        config = graph_config(task_id)
+        with SqliteSaver.from_conn_string(str(args.db)) as saver:
+            graph = mediplan(model, store, checkpointer=saver)
+            snapshot = graph.get_state(config)
+            if args.command == "inspect":
+                if not snapshot.values:
+                    raise ValueError("Task not found in this project")
+                print(encode(dict(snapshot.values) | {"pending_nodes": list(snapshot.next)}))
+                return 0
+            ready, graph_input = ((True, {"goal": args.goal}) if args.command == "start"
+                                  else continue_graph(snapshot, args.message))
+            run_info = None
+            if ready:
+                print(encode({"kind": "task_started", "task_id": task_id}), file=sys.stderr, flush=True)
+                enabled = args.trace or args.synthetic_trace or values.get("LANGSMITH_TRACING", "").lower() == "true"
+                with observe(values, task_id, enabled=enabled, synthetic=args.synthetic_trace) as run_info:
+                    for namespace, event in graph.stream(graph_input, config, stream_mode="custom",
+                                                         subgraphs=True, durability="sync", version="v1"):
+                        if args.events:
+                            print(encode(dict(event, namespace=list(namespace))), file=sys.stderr, flush=True)
+                snapshot = graph.get_state(config)
+            result = {"task_id": task_id, "model": model.name, "status": snapshot.values.get("status"),
+                      "result": snapshot.values.get("result")}
+            if run_info:
+                result["trace_url"] = asyncio.run(trace_url(*run_info))
+            print(encode(result))
+            return 1 if result["status"] in {"failed", "limit_reached"} else 0
+    except (ValueError, OSError, sqlite3.Error, LangSmithError, APIError) as error:
+        print(f"MediPlan: {error}", file=sys.stderr)
+        return 2
+    except KeyboardInterrupt:
+        print("MediPlan: interrupted; use the task ID from task_started to resume", file=sys.stderr)
+        return 130
+
+
+if __name__ == "__main__":
+    sys.exit(main())
