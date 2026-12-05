@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><title>MediPlan</title>
+<style>body{font:16px system-ui;color:#173338;background:#f6faf9;margin:2rem}output{display:block;margin:1rem 0}</style>
+<h1>MediPlan</h1><output>正在连接后端…</output>
+<script>
+const version = location.pathname.split('/')[2];
+async function refresh() {
+  const output = document.querySelector('output');
+  try {
+    const active = await fetch('/active', {cache:'no-store'}).then(r => r.json());
+    if (active !== version) { location.replace('/release/' + active + '/'); return; }
+    const response = await fetch('health');
+    if (!response.ok) throw Error();
+    const health = await response.json();
+    output.textContent = health.status === 'ready' ? '后端已连接 · ' + version : '后端未就绪';
+  } catch { output.textContent = '后端连接中断，正在重试'; }
+  setTimeout(refresh, 2500);
+}
+refresh();
+</script></html>
