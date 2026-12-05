@@ -1,10 +1,10 @@
-"""Define the plan layout role for later registration."""
+"""Define the registered plan layout role."""
 
 from core.runtime import Agent
 
 
 LAYOUT = Agent(
     name="layout",
-    description="Generate plan geometry from confirmed topology and document constraints and measured deviations.",
+    description="Develop and iteratively repair plan geometry using confirmed topology and measured feedback.",
     prompt="layout",
 )

@@ -1,10 +1,10 @@
-"""Define the plan topology role for later registration."""
+"""Define the registered plan topology role."""
 
 from core.runtime import Agent
 
 
 TOPOLOGY = Agent(
     name="topology",
-    description="Propose and verify spatial relationships and circulation against the confirmed requirements.",
+    description="Design and refine spatial relationships, functional organization, and circulation against project requirements.",
     prompt="topology",
 )

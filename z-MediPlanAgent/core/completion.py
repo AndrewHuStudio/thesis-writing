@@ -1,7 +1,7 @@
 """Contracts and runtime evidence for task completion."""
 
 from dataclasses import dataclass
-from typing import Callable, TypedDict
+from typing import Callable, NotRequired, TypedDict
 
 
 StateReader = Callable[[list[str]], dict[str, tuple[int, object]]]
@@ -13,6 +13,7 @@ class ExecutionEvidence(TypedDict):
     call_id: str
     arguments: dict
     receipt: dict
+    artifact: NotRequired[dict]
 
 
 @dataclass(frozen=True)
@@ -40,13 +41,17 @@ def check_read(context):
     current = context.read(keys)
     seen = set()
     for item in context.evidence:
-        if item["tool"] != "read_state" or not item["receipt"]["ok"]:
+        if not item["receipt"]["ok"]:
             continue
-        for key, result in item["receipt"]["data"].items():
-            if key in current and result["revision"] == current[key][0]:
+        data = item["receipt"]["data"]
+        if item["tool"] == "read_state":
+            seen.update(key for key, result in data.items() if key in current and result["revision"] == current[key][0])
+        if item["tool"] == "read_artifact":
+            key = data["artifact"]["key"]
+            if key in current and data["artifact"]["revision"] == current[key][0]:
                 seen.add(key)
     missing = [f"{key} (revision {current[key][0]})" for key in keys if key not in seen]
-    return CompletionCheck(reason="Missing current read_state receipts for " + ", ".join(missing)
+    return CompletionCheck(reason="Missing current read receipts for " + ", ".join(missing)
                            if missing else None)
 
 

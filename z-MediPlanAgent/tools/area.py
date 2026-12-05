@@ -4,6 +4,7 @@ from math import fsum
 
 from jsonschema import Draft202012Validator
 
+from core.artifacts import PAGE_BYTES, byte_size
 from core.runtime import Artifact, SHORT_TEXT, Tool, ToolError, object_schema
 
 
@@ -53,18 +54,25 @@ def validate_area_memo(value, read):
         raise ToolError("invalid_artifact", f"area_memo.net_m2 must equal the verified total {result['net_m2']} m²")
 
 
-AREA_MEMO_SCHEMA = object_schema(source={"enum": list(SCHEDULES)},
-                                 source_revision={"type": "integer", "minimum": 1},
-                                 net_m2={"type": "number", "minimum": 0})
-AREA_MEMO_SCHEMA["properties"]["evidence"] = SHORT_TEXT
+AREA_MEMO_SCHEMA = object_schema(
+    source={"enum": list(SCHEDULES), "description": "Project key of the schedule used for the calculation."},
+    source_revision={"type": "integer", "minimum": 1, "description": "Current revision of the verified source schedule."},
+    net_m2={"type": "number", "minimum": 0, "description": "Verified total net area in square metres for that schedule."},
+)
+AREA_MEMO_SCHEMA["properties"]["evidence"] = SHORT_TEXT | {"description": "Optional note about the supporting review."}
 AREA_MEMO = Artifact(AREA_MEMO_SCHEMA, validate_area_memo)
 
 
 def area_tool(store):
     def check(args):
-        return check_schedule(store.read, args["schedule"], args["expected_revision"])
+        result = check_schedule(store.read, args["schedule"], args["expected_revision"])
+        if byte_size(result) > PAGE_BYTES:
+            missing = result.pop("missing_ids")
+            result.update(missing_count=len(missing), missing_ids_sample=missing[:5])
+        return result
 
-    return Tool("check_area", "Check a saved schedule and calculate sum(count × target_net_m2). "
-                "Returns a verified total, missing space IDs, or a validation error for the selected revision.",
+    return Tool("check_area", "Review a saved schedule and calculate sum(count × target_net_m2) without modifying state. "
+                "Returns verified totals, missing IDs (a count and sample for long lists), or a validation error.",
                 object_schema(schedule={"enum": list(SCHEDULES)},
-                              expected_revision={"type": "integer", "minimum": 1}), check)
+                              expected_revision={"type": "integer", "minimum": 1,
+                                                 "description": "Current revision of the selected schedule."}), check)

@@ -5,6 +5,7 @@ from jsonschema import Draft202012Validator
 from core.completion import CompletionCheck, CompletionStandard
 from core.runtime import ToolError, object_schema
 from tools.area import AREA_MEMO, SCHEDULES
+from tools.area_report import AREA_FINDINGS, AREA_REPORT_KEY, PUBLISH_AREA_REVIEW
 
 
 SCHEDULE_SCOPE = object_schema(schedules={
@@ -14,9 +15,21 @@ SCHEDULE_SCOPE = object_schema(schedules={
 
 def check_review(context):
     schedules = context.scope["schedules"]
-    current = context.read(schedules)
+    current = context.read([*schedules, AREA_REPORT_KEY])
+    report_revision, report = current[AREA_REPORT_KEY]
     reviewed = {}
     for item in context.evidence:
+        if item["tool"] == PUBLISH_AREA_REVIEW.name:
+            ref = item.get("artifact")
+            if report_revision and ref == {"key": AREA_REPORT_KEY, "revision": report_revision}:
+                for row in report["reviews"]:
+                    key = row["source"]
+                    if key in schedules and row["source_revision"] == current[key][0]:
+                        review = {name: value for name, value in row.items() if name != "missing_ids"}
+                        if "missing_ids" in row:
+                            review["missing_count"] = len(row["missing_ids"])
+                        reviewed[key] = review | {"report": ref}
+            continue
         if item["tool"] != "check_area":
             continue
         key = item["arguments"]["schedule"]
@@ -28,12 +41,12 @@ def check_review(context):
             data = receipt["data"]
             if (data["source"], data["source_revision"]) == (key, revision):
                 reviewed[key] = data
-        elif receipt["error"]["code"] in {"invalid_schedule", "duplicate_space"}:
+        elif receipt["error"]["code"] in AREA_FINDINGS:
             reviewed[key] = {"source": key, "source_revision": revision, "status": "issues_found",
                              "error": receipt["error"]}
     missing = [f"{key} (revision {current[key][0]})" for key in schedules if key not in reviewed]
     if missing:
-        return CompletionCheck("Missing current check_area results for " + ", ".join(missing))
+        return CompletionCheck("Missing current area review evidence for " + ", ".join(missing))
     return CompletionCheck(result={"reviews": [reviewed[key] for key in schedules]})
 
 
@@ -60,7 +73,8 @@ def check_delivery(context):
 
 
 AREA_REVIEW = CompletionStandard(
-    "Produce a current check_area result for every scoped schedule. Findings and incomplete inputs can be "
+    "Produce current review evidence through check_area or publish_area_review for every scoped schedule. "
+    "Findings and incomplete inputs can be "
     "valid review outcomes; they do not establish that the plan passed review.",
     SCHEDULE_SCOPE, check_review,
 )

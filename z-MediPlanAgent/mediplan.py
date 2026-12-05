@@ -12,14 +12,18 @@ from langgraph.types import Command
 from langsmith import APIError
 from langsmith.utils import LangSmithError
 
+from agents.analyst import ANALYST
 from agents.area_completion import AREA_DELIVERY, AREA_REVIEW
+from agents.layout import LAYOUT
 from agents.lead import LEAD
 from agents.reviewer import REVIEWER
+from agents.topology import TOPOLOGY
 from core.model import ApiyiModel, decode, encode
 from core.observability import observe, settings, trace_url
 from core.runtime import Runtime
 from core.store import Store
 from tools.area import AREA_MEMO, area_tool
+from tools.area_report import AREA_REPORT, AREA_REPORT_KEY, PUBLISH_AREA_REVIEW
 
 
 PROMPTS = Path(__file__).resolve().parent / "prompts"
@@ -32,8 +36,9 @@ def load_prompt(name):
 
 
 def mediplan(model, store, *, checkpointer=None, **limits):
-    runtime = Runtime(model, store, (LEAD, REVIEWER), (area_tool(store),),
-                      load_prompt=load_prompt, artifacts={"area_memo": AREA_MEMO},
+    runtime = Runtime(model, store, (LEAD, ANALYST, TOPOLOGY, LAYOUT, REVIEWER),
+                      (area_tool(store), PUBLISH_AREA_REVIEW),
+                      load_prompt=load_prompt, artifacts={"area_memo": AREA_MEMO, AREA_REPORT_KEY: AREA_REPORT},
                       completion_standards=AREA_COMPLETION, **limits)
     return runtime.graph(LEAD.name, checkpointer=checkpointer)
 

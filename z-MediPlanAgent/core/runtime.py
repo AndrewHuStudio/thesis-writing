@@ -2,8 +2,9 @@
 
 import operator
 from dataclasses import dataclass
+from functools import partial
 from time import perf_counter, sleep
-from typing import Annotated, Callable, NotRequired, TypedDict
+from typing import Annotated, NotRequired, TypedDict
 from uuid import NAMESPACE_URL, uuid4, uuid5
 
 from jsonschema import Draft202012Validator
@@ -13,37 +14,15 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.types import interrupt
 from langsmith import trace, tracing_context
 
-from .completion import CONVERSATION, READ_STATE, CompletionCheck, CompletionContext, ExecutionEvidence, StateReader
+from .artifacts import Artifact, handoff_artifacts, read_state, read_tool, validate_value
+from .completion import CONVERSATION, READ_STATE, CompletionCheck, CompletionContext, ExecutionEvidence
 from .model import ModelError, decode, encode
 from .store import StaleState
+from .tools import RESULT_LIMIT, REVISION, SHORT_TEXT, Tool, ToolError, object_schema
 
 
-class ToolError(ValueError):
-    def __init__(self, code, message):
-        super().__init__(message)
-        self.code = code
-
-
-def object_schema(**properties):
-    return {"type": "object", "properties": properties,
-            "required": list(properties), "additionalProperties": False}
-
-
-SHORT_TEXT = {"type": "string", "minLength": 1, "maxLength": 4000, "pattern": r"\S"}
 TERMINAL = ("completed", "needs_input", "blocked")
 PAUSE = ("needs_input", "failed", "limit_reached")
-
-
-@dataclass(frozen=True)
-class Tool:
-    name: str
-    description: str
-    parameters: dict
-    run: Callable[[dict], object]
-
-    def definition(self):
-        return {"type": "function", "function": {"name": self.name, "description": self.description,
-                                                 "parameters": self.parameters}}
 
 
 @dataclass(frozen=True)
@@ -56,12 +35,6 @@ class Agent:
     write_keys: tuple[str, ...] = ()
     delegates: tuple[str, ...] = ()
     delegated_task_type: str | None = None
-
-
-@dataclass(frozen=True)
-class Artifact:
-    schema: dict
-    validate: Callable[[object, StateReader], None] | None = None
 
 
 class Goal(TypedDict):
@@ -129,17 +102,20 @@ class Runtime:
         self.agents = {agent.name: agent for agent in agents}
         self.tools = {tool.name: tool for tool in tools}
         self.artifacts = dict(artifacts or {})
+        self.published_keys = frozenset(tool.publishes for tool in tools if tool.publishes is not None)
+        professional_standards = completion_standards or {}
         self.completion_standards = {"conversation": CONVERSATION, "read_state": READ_STATE}
-        if self.completion_standards.keys() & (completion_standards or {}).keys():
+        if self.completion_standards.keys() & professional_standards.keys():
             raise ValueError("Application completion standards cannot replace core standards")
-        self.completion_standards.update(completion_standards or {})
+        self.completion_standards.update(professional_standards)
         self.max_steps, self.retry_delay = max_steps, retry_delay
         if len(self.agents) != len(agents) or len(self.tools) != len(tools):
             raise ValueError("Agent and tool names must be unique")
-        if self.tools.keys() & {"finish", "read_state", "write_state", "delegate"}:
+        if self.tools.keys() & {"finish", "read_state", "read_artifact", "write_state", "delegate"}:
             raise ValueError("Application tool names cannot replace core operations")
         if max_steps < 1 or retry_delay < 0:
             raise ValueError("Runtime limits are invalid")
+        delegation_targets = {name for agent in agents for name in agent.delegates}
         for agent in agents:
             if set(agent.tools) - self.tools.keys() or set(agent.delegates) - self.agents.keys():
                 raise ValueError(f"Unknown tool or delegate configured for {agent.name}")
@@ -150,8 +126,31 @@ class Runtime:
                 raise ValueError(f"No artifact schema registered for {agent.name}: {', '.join(sorted(missing))}")
             if agent.delegated_task_type and agent.delegated_task_type not in self.completion_standards:
                 raise ValueError(f"Unknown delegated task type for {agent.name}")
+            output_keys = set(agent.write_keys)
+            for name in agent.tools:
+                key = self.tools[name].publishes
+                if key is not None:
+                    if key not in agent.read_keys:
+                        raise ValueError(f"{agent.name} cannot read the artifact {key} published by {name}")
+                    output_keys.add(key)
+            if agent.name in delegation_targets:
+                missing_capabilities = [
+                    label for configured, label in (
+                        (agent.tools, "professional tools"),
+                        (output_keys, "validated artifact output"),
+                        (agent.delegated_task_type in professional_standards, "professional completion standard"),
+                    ) if not configured
+                ]
+                if missing_capabilities:
+                    raise ValueError(f"Cannot delegate to {agent.name}: missing {', '.join(missing_capabilities)}")
         for tool in tools:
             Draft202012Validator.check_schema(tool.parameters)
+            if tool.publishes is not None and (
+                tool.publishes not in self.artifacts
+                or "expected_revision" not in tool.parameters.get("required", ())
+                or tool.parameters.get("properties", {}).get("expected_revision") != REVISION
+            ):
+                raise ValueError(f"Publication tool {tool.name} requires a registered artifact and expected_revision")
         for artifact in self.artifacts.values():
             Draft202012Validator.check_schema(artifact.schema)
         for standard in self.completion_standards.values():
@@ -194,48 +193,31 @@ class Runtime:
         if agent.read_keys:
             schema = {"type": "array", "items": {"enum": list(agent.read_keys)}, "minItems": 1,
                       "maxItems": len(agent.read_keys), "uniqueItems": True}
-            tools["read_state"] = Tool("read_state", "Read project values and revisions. Revision 0 means missing.",
-                                       object_schema(keys=schema), self.read_state)
+            tools["read_state"] = Tool("read_state", "Read project values and revisions. Revision 0 means missing. "
+                                       "Published or large values return a reference for read_artifact.",
+                                       object_schema(keys=schema),
+                                       lambda args: read_state(self.store.read, args["keys"], self.published_keys))
+            tools["read_artifact"] = read_tool(self.store.read, agent.read_keys)
         if agent.write_keys:
             schemas = [self.artifacts[key].schema | {"title": key} for key in agent.write_keys]
             tools["write_state"] = Tool(
                 "write_state", "Save a requested project artifact using its current revision. "
                 "Revision 0 is valid only for missing keys. Use the value schema titled with the chosen key.",
                 object_schema(key={"enum": list(agent.write_keys)},
-                              expected_revision={"type": "integer", "minimum": 0},
+                              expected_revision=REVISION,
                               value=schemas[0] if len(schemas) == 1 else {"anyOf": schemas}), dict)
         if agent.delegates and allow_delegation:
             specialists = [self.agents[name] for name in agent.delegates]
             options = ", ".join(f"{role.name}: {role.description}" for role in specialists)
-            schemas = [self.completion_standards[role.delegated_task_type].scope_schema
-                       if role.delegated_task_type else object_schema() for role in specialists]
+            schemas = [self.completion_standards[role.delegated_task_type].scope_schema for role in specialists]
             tools["delegate"] = Tool("delegate", f"Assign independent work to a specialist. Available: {options}",
                                      object_schema(agent={"enum": list(agent.delegates)}, assignment=SHORT_TEXT,
                                                    task_scope=schemas[0] if len(schemas) == 1 else {"anyOf": schemas}),
                                      dict)
         return tools
 
-    def read_state(self, args):
-        return {key: {"revision": revision, "value": value}
-                for key, (revision, value) in self.store.read(args["keys"]).items()}
-
-    def write_state(self, state, call, args):
-        key = args["key"]
-        artifact = self.artifacts[key]
-
-        def validate(value, read):
-            issue = next(Draft202012Validator(artifact.schema).iter_errors(value), None)
-            if issue:
-                path = f"{key}{issue.json_path[1:]}"
-                detail = issue.validator
-                if issue.validator == "required":
-                    missing = (name for name in issue.validator_value if name not in issue.instance)
-                    detail = f"missing required fields: {', '.join(missing)}"
-                raise ToolError("invalid_artifact", f"{path} failed schema validation ({detail})")
-            if artifact.validate:
-                artifact.validate(value, read)
-
-        return self.store.commit(self.operation_id(state, call), validate=validate, **args)
+    def artifact_validator(self, key):
+        return partial(validate_value, key, self.artifacts[key])
 
     def graph(self, entry, *, checkpointer=None, child=False):
         agent = self.agents[entry]
@@ -384,8 +366,14 @@ class Runtime:
                 # The store validates the artifact after checking for a committed operation.
                 parameters = tool.parameters | {"properties": tool.parameters["properties"] | {"value": {}}}
                 args = parse(parameters, call)
-                return self.write_state(state, call, args)
+                return self.store.commit(self.operation_id(state, call),
+                                         validate=self.artifact_validator(args["key"]), **args)
             args = parse(tool.parameters, call)
+            if tool.publishes is not None:
+                return self.store.publish(self.operation_id(state, call), key=tool.publishes,
+                                          expected_revision=args["expected_revision"], request=[name, args],
+                                          produce=partial(tool.run, args),
+                                          validate=self.artifact_validator(tool.publishes))
             if name == "finish" and args["status"] == "completed":
                 result = self.validate_completion(state)
                 return args | ({"completion": result} if result is not None else {})
@@ -398,6 +386,8 @@ class Runtime:
         elif name != "finish" and args is not None:
             item = ExecutionEvidence(tool=name, agent=state["agent"], call_id=call["id"],
                                      arguments=args, receipt=receipt)
+            if receipt["ok"] and (name == "write_state" or tool.publishes is not None):
+                item["artifact"] = receipt["data"]
             updates["evidence"] = [*state.get("evidence", ()), item]
         return updates
 
@@ -419,7 +409,10 @@ class Runtime:
                                          "parent_task_id": state["task_id"], "task_scope": scope})
                 child_evidence.extend(child.get("evidence", ()))
                 result = {key: child[key] for key in ("task_id", "agent", "status", "result")}
-                if child.get("completion_result") is not None:
+                refs = handoff_artifacts(child_evidence, child["agent"], role.read_keys)
+                allowed = self.agents[state["agent"]].read_keys
+                result["artifacts"] = [ref for ref in refs if ref["key"] in allowed]
+                if not refs and child.get("completion_result") is not None:
                     result["completion"] = child["completion_result"]
                 return result
 
@@ -442,7 +435,7 @@ class Runtime:
         with tracing_context(metadata=metadata), trace(name=name, run_type="tool", inputs=inputs) as span:
             try:
                 data = run()
-                if len(encode(data).encode()) > 48_000:
+                if len(encode(data).encode()) > RESULT_LIMIT:
                     raise ToolError("result_too_large", "Tool result exceeds the receipt size limit")
                 receipt = {"ok": True, "data": data}
             except ToolError as error:

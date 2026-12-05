@@ -8,8 +8,8 @@ from .model import decode, encode
 
 
 class StaleState(ValueError):
-    def __init__(self, key, actual):
-        super().__init__(f"State {key!r} has revision {actual}; read it again before updating")
+    def __init__(self, key, actual, message=None):
+        super().__init__(message or f"State {key!r} has revision {actual}; read it again before updating")
         self.actual = actual
 
 
@@ -37,7 +37,7 @@ class Store:
             raise ValueError("The initial project context must be a JSON object")
         with self.connection(write=True) as db:
             for key, value in values.items():
-                self.write(db, key, 0, value)
+                self._write(db, key, 0, lambda _: value)
 
     def read(self, keys):
         with self.connection() as db:
@@ -52,20 +52,33 @@ class Store:
         return values
 
     @staticmethod
-    def write(db, key, expected, value, *, validate=None):
+    def _write(db, key, expected, produce, *, validate=None):
         row = db.execute("SELECT revision FROM project_state WHERE key = ?", (key,)).fetchone()
         actual = row[0] if row else 0
         if actual != expected:
             raise StaleState(key, actual)
+
+        def read(keys):
+            return Store.read_values(db, keys)
+
+        value = produce(read)
         if validate is not None:
-            validate(value, lambda keys: Store.read_values(db, keys))
+            validate(value, read)
         db.execute("""INSERT INTO project_state VALUES (?, ?, ?)
                    ON CONFLICT(key) DO UPDATE SET revision = excluded.revision, value = excluded.value""",
                    (key, actual + 1, encode(value)))
         return actual + 1
 
     def commit(self, operation_id, *, key, expected_revision, value, validate=None):
-        request = encode([key, expected_revision, value])
+        return self._commit(operation_id, key, expected_revision, encode([key, expected_revision, value]),
+                            lambda _: value, validate)
+
+    def publish(self, operation_id, *, key, expected_revision, request, produce, validate):
+        # Include the publishing tool's request in its durable identity without storing a copy of the output.
+        fingerprint = encode(["publication", key, expected_revision, request])
+        return self._commit(operation_id, key, expected_revision, fingerprint, produce, validate)
+
+    def _commit(self, operation_id, key, expected_revision, request, produce, validate):
         with self.connection(write=True) as db:
             row = db.execute("SELECT request, revision FROM state_writes WHERE operation_id = ?",
                              (operation_id,)).fetchone()
@@ -73,6 +86,6 @@ class Store:
                 if request != row[0]:
                     raise ValueError("A durable operation ID cannot be reused with different arguments")
                 return {"key": key, "revision": row[1]}
-            revision = self.write(db, key, expected_revision, value, validate=validate)
+            revision = self._write(db, key, expected_revision, produce, validate=validate)
             db.execute("INSERT INTO state_writes VALUES (?, ?, ?)", (operation_id, request, revision))
             return {"key": key, "revision": revision}
