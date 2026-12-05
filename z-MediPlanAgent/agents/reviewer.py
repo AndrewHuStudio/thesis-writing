@@ -12,4 +12,5 @@ REVIEWER = Agent(
     tools=("check_area", PUBLISH_AREA_REVIEW.name),
     read_keys=("project", *SCHEDULES, AREA_REPORT_KEY),
     delegated_task_type="area_review",
+    parallel_tools=("check_area",),
 )

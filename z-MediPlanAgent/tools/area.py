@@ -24,12 +24,14 @@ def check_schedule(read, key, expected_revision):
     issue = next(SCHEDULE.iter_errors(rows), None)
     if issue:
         location = ".".join(map(str, issue.absolute_path)) or "schedule"
-        raise ToolError("invalid_schedule", f"Invalid schedule data at {location} ({issue.validator})")
+        raise ToolError("invalid_schedule", f"Invalid schedule data at {location} ({issue.validator})",
+                        affected_entities=(location,))
     ids, missing, areas = set(), [], []
     for row in rows:
         identifier = row["id"].strip()
         if identifier in ids:
-            raise ToolError("duplicate_space", f"Space ID {identifier} occurs more than once in {key}")
+            raise ToolError("duplicate_space", f"Space ID {identifier} occurs more than once in {key}",
+                            affected_entities=(identifier,))
         ids.add(identifier)
         count, area = row["count"], row["target_net_m2"]
         if count is None or area is None:
@@ -60,7 +62,7 @@ AREA_MEMO_SCHEMA = object_schema(
     net_m2={"type": "number", "minimum": 0, "description": "Verified total net area in square metres for that schedule."},
 )
 AREA_MEMO_SCHEMA["properties"]["evidence"] = SHORT_TEXT | {"description": "Optional note about the supporting review."}
-AREA_MEMO = Artifact(AREA_MEMO_SCHEMA, validate_area_memo)
+AREA_MEMO = Artifact(AREA_MEMO_SCHEMA, validate_area_memo, lambda value: [(value["source"], value["source_revision"])])
 
 
 def area_tool(store):

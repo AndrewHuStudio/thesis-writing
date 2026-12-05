@@ -16,6 +16,8 @@
 
 启用新委派对象时，先配置专业工具和共享状态权限，注册可写入或发布的成果及其校验结构，并指定已注册的专业任务完成标准。随后在调用方的 `delegates` 中授予权限。Core 在组装时校验名单中的每个目标。配置缺失会明确报错，校验通过后从同一名单生成工具选项与 LangGraph 子图。
 
+`delegate_parallel` 用 LangGraph `Send` 调度两到三个独立任务，按委派顺序汇总回执。角色通过 `parallel_tools` 声明并行子图可用的只读专业工具，写入和发布走原有单任务委派。当前入口可并行核验主清单和备选清单，合并时保留各任务自己的状态、编号和证据。并行子图达到自身步数上限时，Lead 会收到该分支的状态。
+
 ## 执行与恢复
 
 ```mermaid
@@ -57,7 +59,14 @@ flowchart LR
 - 专业模块可把发布工具绑定到已注册成果键。获得该工具授权的智能体提交来源版本和目标的期望版本，程序生成成果并在 SQLite 写事务内校验和保存。发布函数使用事务内的只读查询，适用于确定性的本地计算。工具回执只有目标键与实际保存版本。原操作重放返回首次保存的版本，无需重新生成。
 - 子图仍通过 `result` 返回文字摘要。Core 从子图的真实写入回执生成交接字段 `artifacts`，接收方只会收到它有权读取的键。带有成果发布的交接使用版本引用传递明细。只读审查可以继续返回简明的结构化审查结论。
 - `read_state` 保留小值的原有格式，发布成果和超过预算的大值返回引用。`read_artifact` 按键和版本读取，使用 `path` 定位嵌套对象、数组或文本，再使用 `offset`、`limit` 和回执的 `next_offset` 分页。单个大条目返回 `expand`，调用方可以按条目的键或索引继续下钻。分页限制模型收到的字节数，SQLite 仍按整条 JSON 值读取。
-- 项目库保留每个键的最新版本。引用版本已被替换时，`read_artifact` 返回 `stale_revision` 和 `current_revision`，调用方需要明确选择重新读取当前版或重新生成所需成果。使用同一个版本继续翻页，可以在中途发生更新时识别过期引用。
+- SQLite 在写入事务中保存成果快照、精确的来源版本和幂等回执。已接入依赖的成果为面积备忘和面积报告。上游产生新版本时，运行时沿依赖链将旧的下游成果标为 `stale`，当前读取会报告失效，重新生成时要求来源版本有效。`read_artifact` 默认读取当前有效版本，显式传入 `historical: true` 可读取可用的旧快照、依赖和失效状态。历史查询用于比较，完成校验使用当前有效版本的专业证据。
+- 项目库从 V2 表迁移时保存当时仍存在的版本，并从有效的成果数据恢复已知依赖。此前已覆盖的版本只能利用已有外部副本恢复。所有通过升级后写入的版本均保留快照。
+
+## 专业反馈与复验
+
+- Reviewer 完成核验后，Core 在交接回执里传递 `feedback` 和适用的 `revisions`。反馈包含稳定的问题编号、来源角色、受影响对象、成果版本、严重程度、建议处理角色、状态，以及实际工具调用标识。大量缺项的明细仍从报告按需读取。Lead 根据已授权工具决定后续步骤。
+- 检查当前清单时，对照同一来源此前两个不同版本的已发布报告。复验区分问题解决、缺项减少、内容变化和未改善。相同问题连续两个修订版本均无改善时标记 `stalled`，Lead 据此换策略或报告仍待解决的约束。重复发布同一来源版本只计一次。清单版本改变后，旧报告在等待新一轮 Reviewer 核验期间处于失效状态。
+- 这条流程使用真实面积检查。需求清单的修订来自有权限的项目写入，Reviewer 负责独立复验。Analyst、Topology、Layout 的专业规则及 GCN、Rhino 工具接入属于后续阶段。
 
 ## V1 资产迁移
 
@@ -77,6 +86,8 @@ Tracing Project 为 `MediPlan-V2`。Tag 区分私有载荷和合成验收。`thr
 模型和工具 span 从当前图状态设置各自的追踪上下文。父子 span 共享 `thread_id`，子任务的 `task_id` 与 `agent` 取自实际执行状态，`parent_task_id` 指向上一级任务。每次申请完成时，`finish` 下的 `validate_completion` span 记录任务类型、证据数量和校验结果。合成验收可以回读拒绝原因和结构化结论。
 
 ## 验收记录
+
+四项协同机制的面积审查流程通过 41 项本地测试，覆盖并行分支重叠与部分失败、跨角色反馈、历史版本回读、依赖级联失效和拒绝循环依赖，以及连续两轮修订无改善后标记 `stalled`。使用合成资料与 `gpt-6.1-sol` 实跑两个 Reviewer 子任务，LangSmith 显示模型调用重叠。主清单返回 A-01 缺项，备选清单核算为 65 m²。提交主清单第 2 版后，旧报告标为失效，Reviewer 重查并发布新报告，确认净面积 50 m²、未解决问题由 1 项降为 0 项。隔离的 Studio `/ok` 和 `/runs/wait` 返回 HTTP 200，并分别验证历史第 1 版和当前第 2 版读取。[并行审查 Trace](https://smith.langchain.com/o/7e770326-3722-46a1-a8d0-bbf1a98889f2/projects/p/aefda7fa-ddf6-4d82-a856-55f773bf9c15/trace/93967e95-6ba5-4737-a748-2da482a1107a/run/93967e95-6ba5-4737-a748-2da482a1107a?start_time=2026-12-05+16%3A10%3A23.661325%2B00%3A00) [独立复验 Trace](https://smith.langchain.com/o/7e770326-3722-46a1-a8d0-bbf1a98889f2/projects/p/aefda7fa-ddf6-4d82-a856-55f773bf9c15/trace/44f14c2c-cf29-446d-a8f7-999de01de097/run/44f14c2c-cf29-446d-a8f7-999de01de097?start_time=2026-12-05+16%3A11%3A07.102627%2B00%3A00)
 
 单对话工作记录与相关性选择通过 35 项本地测试。测试覆盖工作记录的原文校验、任务暂停与恢复、同线程后续任务继承设计决策、线程隔离，以及压缩时优先保留与任务范围匹配的较早成果。`gpt-6.1-sol` 使用合成资料续跑时，模型请求从 274,553 字节降至 111,714 字节。模型沿用北侧入口要求，读取合成清单、更新工作记录并清空已完成待办，通过完成校验。隔离的 Studio `/ok` 和 `/runs/wait` 返回 HTTP 200，保存了用户确认的原文并读取清单第 1 版。[单对话续跑 Trace](https://smith.langchain.com/o/7e770326-3722-46a1-a8d0-bbf1a98889f2/projects/p/aefda7fa-ddf6-4d82-a856-55f773bf9c15/trace/4ee48f66-35d3-4552-a9d4-517a1833d1a6/run/4ee48f66-35d3-4552-a9d4-517a1833d1a6?start_time=2026-12-05+15%3A33%3A12.204129%2B00%3A00)
 
@@ -120,7 +131,7 @@ Tracing Project 为 `MediPlan-V2`。Tag 区分私有载荷和合成验收。`thr
 
 [委派与备选核算 Trace](https://smith.langchain.com/o/7e770326-3722-46a1-a8d0-bbf1a98889f2/projects/p/aefda7fa-ddf6-4d82-a856-55f773bf9c15/trace/1a4058b0-7b05-404c-a2f1-972ea42c6721/run/1a4058b0-7b05-404c-a2f1-972ea42c6721?start_time=2026-12-05+12%3A03%3A26.455838%2B00%3A00) · [资料补齐后恢复 Trace](https://smith.langchain.com/o/7e770326-3722-46a1-a8d0-bbf1a98889f2/projects/p/aefda7fa-ddf6-4d82-a856-55f773bf9c15/trace/6ce48ddf-08fb-41f3-ab90-9cd15bea8636/run/6ce48ddf-08fb-41f3-ab90-9cd15bea8636?start_time=2026-12-05+12%3A07%3A35.906382%2B00%3A00)
 
-本机的合成验收项目库为 `.acceptance-live.sqlite3`、`.acceptance-missing.sqlite3`。Studio 另用 `.studio.sqlite3`。这些数据库均由 Git 忽略。CLI 正常任务建议由单个进程推进同一线程。共享产物的修订检查可拒绝来自其他任务的过期写入。
+本机的合成验收项目库为 `workspace/acceptance/live.sqlite3`、`workspace/acceptance/missing.sqlite3`。Studio 项目状态库为 `workspace/state/studio.sqlite3`，调试线程保存在同目录的 `.langgraph_api/`。这些数据库均由 Git 忽略。CLI 正常任务建议由单个进程推进同一线程。共享产物的修订检查可拒绝来自其他任务的过期写入。
 
 ## 第一阶段范围
 

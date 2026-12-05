@@ -9,9 +9,9 @@ from uuid import uuid4
 from dotenv import dotenv_values
 from langsmith import Client, NotFoundError, trace, tracing_context
 from langsmith.utils import LangSmithNotFoundError
+from .workspace import ROOT
 
 
-ROOT = Path(__file__).resolve().parents[1]
 PROJECT = "MediPlan-V2"
 CONFIG_KEYS = {"APIYI_BASE_URL", "APIYI_API_KEY", "APIYI_MODEL", "LANGSMITH_API_KEY", "LANGSMITH_ENDPOINT",
                "LANGSMITH_WORKSPACE_ID", "LANGSMITH_TRACING", "MEDIPLAN_STUDIO_DB"}

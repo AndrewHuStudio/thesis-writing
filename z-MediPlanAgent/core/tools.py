@@ -12,9 +12,10 @@ REVISION = {"type": "integer", "minimum": 0}
 
 
 class ToolError(ValueError):
-    def __init__(self, code, message):
+    def __init__(self, code, message, *, affected_entities=()):
         super().__init__(message)
         self.code = code
+        self.affected_entities = affected_entities
 
 
 def object_schema(**properties):

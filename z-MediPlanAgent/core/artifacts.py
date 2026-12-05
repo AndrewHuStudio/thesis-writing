@@ -18,6 +18,7 @@ PAGE_BYTES = 24_000
 class Artifact:
     schema: dict
     validate: Callable[[object, StateReader], None] | None = None
+    dependencies: Callable[[object], list[tuple[str, int]]] | None = None
 
 
 def validate_value(key, artifact, value, read):
@@ -33,21 +34,24 @@ def validate_value(key, artifact, value, read):
         artifact.validate(value, read)
 
 
-def read_state(read, keys, reference_keys=()):
+def read_state(read, keys, reference_keys=(), *, describe=None):
     """Keep small values inline and return references for values that exceed the budget."""
-    values = read(keys)
+    entries = (describe(keys) if describe else
+               {key: (revision, value, False) for key, (revision, value) in read(keys).items()})
     result = {key: {"revision": revision, "value": None} if not revision else
               {"revision": revision, "artifact": {"key": key, "revision": revision}}
-              for key, (revision, _) in values.items()}
-    for key, (revision, value) in values.items():
-        if revision and key not in reference_keys:
+              for key, (revision, _, _) in entries.items()}
+    for key, (revision, value, stale) in entries.items():
+        if stale:
+            result[key]["stale"] = True
+        elif revision and key not in reference_keys:
             inline = result | {key: {"revision": revision, "value": value}}
             if byte_size(inline) <= PAGE_BYTES:
                 result = inline
     return result
 
 
-def read_tool(read, keys):
+def read_tool(read, keys, *, describe=None, read_revision=None):
     schema = object_schema(key={"enum": list(keys)}, revision={"type": "integer", "minimum": 1})
     schema["properties"].update(
         path={"type": "array", "maxItems": 16, "items": {
@@ -56,9 +60,12 @@ def read_tool(read, keys):
         offset={"type": "integer", "minimum": 0},
         limit={"type": "integer", "minimum": 1, "maximum": 2000},
     )
+    if read_revision:
+        schema["properties"]["historical"] = {"type": "boolean", "description": "Read an archived snapshot for comparison."}
     return Tool("read_artifact", "Read a page by exact artifact key and revision. "
                 "Use path with names or indices to select nested values. Continue with next_offset.",
-                schema, lambda args: read_artifact(read, **args))
+                schema, lambda args: read_artifact(read, **args, describe=describe, read_revision=read_revision,
+                                                   allowed_sources=keys))
 
 
 def byte_size(value):
@@ -81,17 +88,30 @@ def select(value, path):
     return value
 
 
-def read_artifact(read, key, revision, path=None, offset=0, limit=50):
+def read_artifact(read, key, revision, path=None, offset=0, limit=50, *, historical=False,
+                  describe=None, read_revision=None, allowed_sources=None):
     revision, offset, limit = int(revision), int(offset), int(limit)
-    actual, value = read([key])[key]
-    if not actual:
-        raise ToolError("missing_artifact", f"No artifact exists at {key!r}")
-    if actual != revision:
-        raise StaleState(key, actual, f"Artifact {key!r} revision {revision} is unavailable. "
-                                      f"The current revision is {actual}. Read a current reference or regenerate.")
+    metadata = {}
+    if historical:
+        snapshot = read_revision(key, revision) if read_revision else None
+        if snapshot is None:
+            raise ToolError("missing_revision", f"No archived snapshot of {key!r} at revision {revision}")
+        value, stale, dependencies = snapshot
+        if allowed_sources is not None:
+            dependencies = [ref for ref in dependencies if ref["key"] in allowed_sources]
+        metadata = {"historical": True, "stale": stale, "dependencies": dependencies}
+    else:
+        actual, value, stale = describe([key])[key] if describe else (*read([key])[key], False)
+        if not actual:
+            raise ToolError("missing_artifact", f"No artifact exists at {key!r}")
+        if actual != revision:
+            raise StaleState(key, actual, f"Artifact {key!r} revision {revision} is unavailable as a current read. "
+                                          f"The current revision is {actual}. Use historical mode for comparison.")
+        if stale:
+            raise ToolError("stale_artifact", f"The sources of {key!r} changed; regenerate it before use")
     path = [segment if isinstance(segment, str) else int(segment) for segment in path or []]
     value = select(value, path)
-    result = {"artifact": {"key": key, "revision": revision}, "path": path}
+    result = {"artifact": {"key": key, "revision": revision}, "path": path} | metadata
     if isinstance(value, (dict, list)):
         return read_collection(value, result, offset, limit)
     if isinstance(value, str):

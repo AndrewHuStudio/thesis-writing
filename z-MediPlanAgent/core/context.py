@@ -102,8 +102,11 @@ def artifact_refs(receipt, allowed, publishing_tools=()):
         return []
     if receipt["tool"] == "read_state":
         candidates = [{"key": key, "revision": data[key]["revision"]} for key in allowed if key in data]
-    elif receipt["tool"] == "delegate":
-        candidates = data.get("artifacts", [])
+    elif receipt["tool"] in ("delegate", "delegate_parallel"):
+        handoffs = [data] if receipt["tool"] == "delegate" else data["assignments"]
+        candidates = [ref for handoff in handoffs for ref in handoff.get("artifacts", ())]
+        candidates.extend(ref for handoff in handoffs for issue in handoff.get("feedback", ())
+                          for ref in issue["artifact_refs"])
     elif receipt["tool"] == "read_artifact":
         candidates = [data["artifact"]]
     elif receipt["tool"] == "write_state" or receipt["tool"] in publishing_tools:
@@ -128,9 +131,11 @@ def preview_page(message, allowed):
     preview = {key: receipt[key] for key in ("ok", "tool", "call_id", "elapsed_ms")}
     preview.update(artifacts=refs, context_preview=True)
     if receipt["tool"] == "read_artifact":
-        preview.update({key: data[key] for key in ("path", "kind", "offset", "next_offset", "total") if key in data})
+        fields = ("path", "kind", "offset", "next_offset", "total", "historical", "stale")
+        preview.update({key: data[key] for key in fields if key in data})
     else:
         preview["missing_keys"] = [key for key in allowed if key in data and data[key]["revision"] == 0]
+        preview["stale_keys"] = [key for key in allowed if key in data and data[key].get("stale")]
     return message | {"content": encode(preview)}
 
 

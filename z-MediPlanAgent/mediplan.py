@@ -7,6 +7,9 @@ import sys
 from pathlib import Path
 from uuid import UUID, uuid4
 
+if __name__ == "__main__":
+    sys.dont_write_bytecode = True
+
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.types import Command
 from langsmith import APIError
@@ -22,6 +25,7 @@ from core.model import ApiyiModel, decode, encode
 from core.observability import observe, settings, trace_url
 from core.runtime import Runtime
 from core.store import Store
+from core.workspace import STATE, prepare_workspace
 from tools.area import AREA_MEMO, area_tool
 from tools.area_report import AREA_REPORT, AREA_REPORT_KEY, PUBLISH_AREA_REVIEW
 
@@ -71,7 +75,8 @@ def continue_graph(snapshot, message, task_options=None):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--db", type=Path, required=True, help="Project-local SQLite file")
+    parser.add_argument("--db", type=Path, default=STATE / "project.sqlite3",
+                        help="Project SQLite file (default: workspace/state/project.sqlite3)")
     parser.add_argument("--env-file", type=Path, help="Use this file instead of the default local settings")
     parser.add_argument("--events", action="store_true", help="Emit JSONL graph events to stderr")
     parser.add_argument("--trace", action="store_true", help="Send private-payload traces to MediPlan-V2 and verify the link")
@@ -90,6 +95,7 @@ def main(argv=None):
     commands.add_parser("inspect").add_argument("task_id", type=UUID)
     args = parser.parse_args(argv)
     try:
+        prepare_workspace()
         store = Store(args.db)
         if args.command == "seed":
             context = decode(args.context.read_text(encoding="utf-8-sig"))

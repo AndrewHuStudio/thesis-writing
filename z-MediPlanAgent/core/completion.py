@@ -11,6 +11,7 @@ class ExecutionEvidence(TypedDict):
     tool: str
     agent: str
     call_id: str
+    task_id: NotRequired[str]
     arguments: dict
     receipt: dict
     artifact: NotRequired[dict]
@@ -21,6 +22,7 @@ class CompletionContext:
     scope: dict
     evidence: tuple[ExecutionEvidence, ...]
     read: StateReader
+    published_history: Callable[[str, str, int], list[tuple[int, object]]] = lambda *_: []
 
 
 @dataclass(frozen=True)
@@ -46,7 +48,7 @@ def check_read(context):
         data = item["receipt"]["data"]
         if item["tool"] == "read_state":
             seen.update(key for key, result in data.items() if key in current and result["revision"] == current[key][0])
-        if item["tool"] == "read_artifact":
+        if item["tool"] == "read_artifact" and not data.get("historical"):
             key = data["artifact"]["key"]
             if key in current and data["artifact"]["revision"] == current[key][0]:
                 seen.add(key)

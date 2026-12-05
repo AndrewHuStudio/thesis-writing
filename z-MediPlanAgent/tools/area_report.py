@@ -9,6 +9,8 @@ AREA_REPORT_KEY = "area_review_report"
 AREA_FINDINGS = ("invalid_schedule", "duplicate_space")
 SOURCE = {"enum": list(SCHEDULES)}
 SOURCE_REVISION = {"type": "integer", "minimum": 1}
+AREA_ERROR = object_schema(code={"enum": list(AREA_FINDINGS)}, message={"type": "string"})
+AREA_ERROR["properties"]["affected_entities"] = {"type": "array", "items": {"type": "string"}}
 AREA_REVIEW_ROW = {
     "oneOf": [
         object_schema(
@@ -21,7 +23,7 @@ AREA_REVIEW_ROW = {
         ),
         object_schema(
             source=SOURCE, source_revision=SOURCE_REVISION, status={"const": "issues_found"},
-            error=object_schema(code={"enum": list(AREA_FINDINGS)}, message={"type": "string"}),
+            error=AREA_ERROR,
         ),
     ]
 }
@@ -34,7 +36,7 @@ def review_schedule(read, key, revision):
         if error.code not in AREA_FINDINGS:
             raise
         return {"source": key, "source_revision": revision, "status": "issues_found",
-                "error": {"code": error.code, "message": str(error)}}
+                "error": {"code": error.code, "message": str(error), "affected_entities": list(error.affected_entities)}}
 
 
 def verify_report(report, read):
@@ -46,6 +48,9 @@ def verify_report(report, read):
             expected = review_schedule(read, row["source"], row["source_revision"])
         except ToolError as error:
             raise ToolError("invalid_artifact", str(error)) from error
+        # Older reports predate the separate affected-entity field.
+        if "error" in row and "affected_entities" not in row["error"] and "error" in expected:
+            expected["error"].pop("affected_entities", None)
         if row != expected:
             raise ToolError("invalid_artifact", f"Area report differs from the check of {row['source']}")
 
@@ -53,6 +58,7 @@ def verify_report(report, read):
 AREA_REPORT = Artifact(
     object_schema(reviews={"type": "array", "minItems": 1, "maxItems": len(SCHEDULES), "items": AREA_REVIEW_ROW}),
     verify_report,
+    lambda value: [(row["source"], row["source_revision"]) for row in value["reviews"]],
 )
 
 

@@ -17,6 +17,8 @@ from langsmith import trace, tracing_context
 from .artifacts import Artifact, handoff_artifacts, read_state, read_tool, validate_value
 from .completion import CONVERSATION, READ_STATE, CompletionCheck, CompletionContext, ExecutionEvidence
 from .context import COMPACT_AT, CONTEXT_LIMIT, PROTOCOL_REMINDER, RECORD_CONTEXT, prepare_context, save_context, task_boundary
+from .delegation import PARALLEL, WORKER, delegation_tools, install_parallel
+from .feedback import visible_feedback
 from .model import ModelError, decode, encode
 from .store import StaleState
 from .tools import RESULT_LIMIT, REVISION, SHORT_TEXT, Tool, ToolError, object_schema
@@ -36,6 +38,7 @@ class Agent:
     write_keys: tuple[str, ...] = ()
     delegates: tuple[str, ...] = ()
     delegated_task_type: str | None = None
+    parallel_tools: tuple[str, ...] = ()
 
 
 class Goal(TypedDict):
@@ -62,6 +65,7 @@ class State(Delegation, total=False):
     completion_scope: dict
     completion_result: dict | None
     evidence: list[ExecutionEvidence]
+    parallel_results: Annotated[list, operator.add]
 
 
 def check_input(value):
@@ -79,7 +83,10 @@ def emit(state, kind, **data):
 
 
 def error_receipt(error, code=None):
-    return {"ok": False, "error": {"code": code or error.code, "message": str(error)}}
+    details = {"code": code or error.code, "message": str(error)}
+    if getattr(error, "affected_entities", ()):
+        details["affected_entities"] = list(error.affected_entities)
+    return {"ok": False, "error": details}
 
 
 def parse(parameters, call):
@@ -114,7 +121,7 @@ class Runtime:
         self.max_steps, self.retry_delay = max_steps, retry_delay
         if len(self.agents) != len(agents) or len(self.tools) != len(tools):
             raise ValueError("Agent and tool names must be unique")
-        if self.tools.keys() & {"finish", "read_state", "read_artifact", "write_state", "delegate", RECORD_CONTEXT.name}:
+        if self.tools.keys() & {"finish", "read_state", "read_artifact", "write_state", "delegate", PARALLEL, RECORD_CONTEXT.name}:
             raise ValueError("Application tool names cannot replace core operations")
         if max_steps < 1 or retry_delay < 0:
             raise ValueError("Runtime limits are invalid")
@@ -146,6 +153,8 @@ class Runtime:
                 ]
                 if missing_capabilities:
                     raise ValueError(f"Cannot delegate to {agent.name}: missing {', '.join(missing_capabilities)}")
+            if set(agent.parallel_tools) - set(agent.tools) or any(self.tools[name].publishes for name in agent.parallel_tools):
+                raise ValueError(f"Parallel tools for {agent.name} must be granted read-only tools")
         for tool in tools:
             Draft202012Validator.check_schema(tool.parameters)
             if tool.publishes is not None and (
@@ -158,6 +167,12 @@ class Runtime:
             Draft202012Validator.check_schema(artifact.schema)
         for standard in self.completion_standards.values():
             Draft202012Validator.check_schema(standard.scope_schema)
+        self.store.backfill_dependencies({key: partial(self.saved_dependencies, artifact)
+                                          for key, artifact in self.artifacts.items() if artifact.dependencies})
+
+    @staticmethod
+    def saved_dependencies(artifact, value):
+        return artifact.dependencies(value) if Draft202012Validator(artifact.schema).is_valid(value) else ()
 
     def completion_scope(self, task_type, scope):
         if scope is None:
@@ -179,7 +194,7 @@ class Runtime:
         standard = self.completion_standards.get(task_type)
         metadata = identity(state) | {"task_type": task_type or "unclassified", "evidence_count": len(evidence)}
         with trace("validate_completion", run_type="chain", inputs={"scope": scope}, metadata=metadata) as span:
-            check = (standard.check(CompletionContext(scope, evidence, self.store.read)) if standard else
+            check = (standard.check(CompletionContext(scope, evidence, self.store.read, self.store.published_history)) if standard else
                      CompletionCheck("The caller must select a task_type and scope before this task can be marked completed"))
             verified = check.reason is None
             span.add_metadata({"verified": verified})
@@ -189,8 +204,8 @@ class Runtime:
             raise ToolError("completion_unverified", check.reason)
         return check.result
 
-    def registry(self, agent, allow_delegation):
-        tools = {name: self.tools[name] for name in agent.tools}
+    def registry(self, agent, allow_delegation, *, read_only=False):
+        tools = {name: self.tools[name] for name in (agent.parallel_tools if read_only else agent.tools)}
         if allow_delegation:
             # A specialist receives a model-generated assignment rather than original user messages.
             tools[RECORD_CONTEXT.name] = RECORD_CONTEXT
@@ -202,9 +217,11 @@ class Runtime:
             tools["read_state"] = Tool("read_state", "Read project values and revisions. Revision 0 means missing. "
                                        "Published or large values return a reference for read_artifact.",
                                        object_schema(keys=schema),
-                                       lambda args: read_state(self.store.read, args["keys"], self.published_keys))
-            tools["read_artifact"] = read_tool(self.store.read, agent.read_keys)
-        if agent.write_keys:
+                                       lambda args: read_state(self.store.read, args["keys"], self.published_keys,
+                                                               describe=self.store.describe))
+            tools["read_artifact"] = read_tool(self.store.read, agent.read_keys, describe=self.store.describe,
+                                               read_revision=self.store.read_revision)
+        if agent.write_keys and not read_only:
             schemas = [self.artifacts[key].schema | {"title": key} for key in agent.write_keys]
             tools["write_state"] = Tool(
                 "write_state", "Save a requested project artifact using its current revision. "
@@ -214,20 +231,15 @@ class Runtime:
                               value=schemas[0] if len(schemas) == 1 else {"anyOf": schemas}), dict)
         if agent.delegates and allow_delegation:
             specialists = [self.agents[name] for name in agent.delegates]
-            options = ", ".join(f"{role.name}: {role.description}" for role in specialists)
-            schemas = [self.completion_standards[role.delegated_task_type].scope_schema for role in specialists]
-            tools["delegate"] = Tool("delegate", f"Assign independent work to a specialist. Available: {options}",
-                                     object_schema(agent={"enum": list(agent.delegates)}, assignment=SHORT_TEXT,
-                                                   task_scope=schemas[0] if len(schemas) == 1 else {"anyOf": schemas}),
-                                     dict)
+            tools.update(delegation_tools(specialists, self.completion_standards))
         return tools
 
     def artifact_validator(self, key):
         return partial(validate_value, key, self.artifacts[key])
 
-    def graph(self, entry, *, checkpointer=None, child=False):
+    def graph(self, entry, *, checkpointer=None, child=False, read_only=False):
         agent = self.agents[entry]
-        tools = self.registry(agent, not child)
+        tools = self.registry(agent, not child, read_only=read_only)
         builder = StateGraph(State, input_schema=Delegation if child else Goal)
 
         def intake(state: State, config: RunnableConfig):
@@ -267,6 +279,8 @@ class Runtime:
                     return "specialist_" + parse(tools["delegate"].parameters, calls[0])["agent"]
                 except ToolError:
                     pass
+            if len(calls) == 1 and calls[0]["function"]["name"] == PARALLEL and PARALLEL in tools:
+                return parallel_route(state, calls[0])
             return "execute"
 
         builder.add_node("intake", intake)
@@ -280,6 +294,10 @@ class Runtime:
             builder.add_edge("wait", "choose")
             outcomes.append("wait")
         branches = [*outcomes, "execute"]
+        if PARALLEL in tools:
+            parallel_route = install_parallel(builder, self, [self.agents[name] for name in agent.delegates],
+                                              tools[PARALLEL], parse, identity, after_action, outcomes)
+            branches.append(WORKER)
         for specialist in agent.delegates if not child else ():
             node = "specialist_" + specialist
             subgraph = self.graph(specialist, child=True)
@@ -389,8 +407,11 @@ class Runtime:
                 parameters = tool.parameters | {"properties": tool.parameters["properties"] | {"value": {}}}
                 args = parse(parameters, call)
                 return self.store.commit(self.operation_id(state, call),
-                                         validate=self.artifact_validator(args["key"]), **args)
+                                         validate=self.artifact_validator(args["key"]),
+                                         dependencies=self.artifacts[args["key"]].dependencies, **args)
             args = parse(tool.parameters, call)
+            if name == PARALLEL:
+                raise ToolError("invalid_input", "Parallel assignments must have distinct scopes for the same agent")
             if name == RECORD_CONTEXT.name:
                 history = state["messages"]
                 start = state["task_start"] if "task_start" in state else task_boundary(history, state["goal"])
@@ -400,7 +421,8 @@ class Runtime:
                 return self.store.publish(self.operation_id(state, call), key=tool.publishes,
                                           expected_revision=args["expected_revision"], request=[name, args],
                                           produce=partial(tool.run, args),
-                                          validate=self.artifact_validator(tool.publishes))
+                                          validate=self.artifact_validator(tool.publishes),
+                                          dependencies=self.artifacts[tool.publishes].dependencies)
             if name == "finish" and args["status"] == "completed":
                 result = self.validate_completion(state)
                 return args | ({"completion": result} if result is not None else {})
@@ -413,13 +435,43 @@ class Runtime:
         elif name == RECORD_CONTEXT.name:
             if receipt["ok"]:
                 updates["working_context"] = working
-        elif name != "finish" and args is not None:
-            item = ExecutionEvidence(tool=name, agent=state["agent"], call_id=call["id"],
+        elif name not in ("finish", PARALLEL) and args is not None:
+            item = ExecutionEvidence(tool=name, agent=state["agent"], call_id=call["id"], task_id=state["task_id"],
                                      arguments=args, receipt=receipt)
             if receipt["ok"] and (name == "write_state" or tool.publishes is not None):
                 item["artifact"] = receipt["data"]
             updates["evidence"] = [*state.get("evidence", ()), item]
         return updates
+
+    def assignment_scope(self, args):
+        role = self.agents[args["agent"]]
+        try:
+            return self.completion_scope(role.delegated_task_type, args["task_scope"])
+        except ValueError as error:
+            raise ToolError("invalid_input", str(error)) from error
+
+    def run_assignment(self, state, subgraph, args, scope, child_id):
+        emit(state, "delegated", specialist=args["agent"], child_id=child_id)
+        child = subgraph.invoke({"goal": args["assignment"], "task_id": child_id,
+                                 "parent_task_id": state["task_id"], "task_scope": scope})
+        evidence = child.get("evidence", [])
+        result = {key: child[key] for key in ("task_id", "agent", "status", "result")}
+        refs = handoff_artifacts(evidence, child["agent"], self.agents[child["agent"]].read_keys)
+        allowed = self.agents[state["agent"]].read_keys
+        result["artifacts"] = [ref for ref in refs if ref["key"] in allowed]
+        completion = child.get("completion_result")
+        if isinstance(completion, dict):
+            feedback = visible_feedback(completion, allowed)
+            revisions = [row for row in completion.get("revisions", ())
+                         if row["before"]["key"] in allowed and row["after"]["key"] in allowed]
+            if feedback:
+                result["feedback"] = feedback
+            if revisions:
+                result["revisions"] = revisions
+        if not refs and completion is not None:
+            result["completion"] = ({key: value for key, value in completion.items() if key not in ("feedback", "revisions")}
+                                    if isinstance(completion, dict) else completion)
+        return result, evidence
 
     def handoff(self, tool, subgraph):
         def invoke(state):
@@ -428,22 +480,9 @@ class Runtime:
 
             def run():
                 args = parse(tool.parameters, call)
-                role = self.agents[args["agent"]]
-                try:
-                    scope = self.completion_scope(role.delegated_task_type, args["task_scope"])
-                except ValueError as error:
-                    raise ToolError("invalid_input", str(error)) from error
-                child_id = self.operation_id(state, call)
-                emit(state, "delegated", specialist=args["agent"], child_id=child_id)
-                child = subgraph.invoke({"goal": args["assignment"], "task_id": child_id,
-                                         "parent_task_id": state["task_id"], "task_scope": scope})
-                child_evidence.extend(child.get("evidence", ()))
-                result = {key: child[key] for key in ("task_id", "agent", "status", "result")}
-                refs = handoff_artifacts(child_evidence, child["agent"], role.read_keys)
-                allowed = self.agents[state["agent"]].read_keys
-                result["artifacts"] = [ref for ref in refs if ref["key"] in allowed]
-                if not refs and child.get("completion_result") is not None:
-                    result["completion"] = child["completion_result"]
+                result, evidence = self.run_assignment(state, subgraph, args, self.assignment_scope(args),
+                                                       self.operation_id(state, call))
+                child_evidence.extend(evidence)
                 return result
 
             updates, receipt = self.run_tool(state, call, run)

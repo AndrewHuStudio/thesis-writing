@@ -556,7 +556,7 @@ class GraphTests(unittest.TestCase):
 
     def test_rejects_future_schema_version(self):
         with closing(sqlite3.connect(self.path)) as connection:
-            connection.execute("PRAGMA user_version = 3")
+            connection.execute("PRAGMA user_version = 4")
         with self.assertRaisesRegex(ValueError, "Unsupported project database schema"):
             Store(self.path)
 

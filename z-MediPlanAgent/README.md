@@ -16,11 +16,13 @@ APIYI 至少需要 `APIYI_API_KEY`。默认服务地址为 `https://api.apiyi.co
 
 ```powershell
 $mp = '.venv/Scripts/python.exe'
-& $mp -X utf8 mediplan.py --db example.sqlite3 seed tests/acceptance-context.json
-& $mp -X utf8 mediplan.py --db example.sqlite3 --events --synthetic-trace start --task-type area_delivery --task-scope '{\"schedules\":[\"area_schedule\",\"area_alternative\"]}' '主表请交同事独立复核；若不能用就核验备选，并保存结果和来源。'
-& $mp -X utf8 mediplan.py --db example.sqlite3 inspect '<task_id>'
-& $mp -X utf8 mediplan.py --db example.sqlite3 resume '<task_id>' --task-type read_state --task-scope '{\"keys\":[\"area_memo\",\"area_alternative\"]}' --message '读取已存成果，确认来源版本。'
+& $mp -X utf8 mediplan.py --db workspace/acceptance/example.sqlite3 seed tests/acceptance-context.json
+& $mp -X utf8 mediplan.py --db workspace/acceptance/example.sqlite3 --events --synthetic-trace start --task-type area_delivery --task-scope '{\"schedules\":[\"area_schedule\",\"area_alternative\"]}' '主表请交同事独立复核；若不能用就核验备选，并保存结果和来源。'
+& $mp -X utf8 mediplan.py --db workspace/acceptance/example.sqlite3 inspect '<task_id>'
+& $mp -X utf8 mediplan.py --db workspace/acceptance/example.sqlite3 resume '<task_id>' --task-type read_state --task-scope '{\"keys\":[\"area_memo\",\"area_alternative\"]}' --message '读取已存成果，确认来源版本。'
 ```
+
+CLI 默认使用 `workspace/state/project.sqlite3`。使用 `--db` 可指定其他数据库，相对路径按当前工作目录解析。
 
 `seed` 只可写入此前缺失的键。调用方用 `--task-type` 和 `--task-scope` 声明完成标准。上面命令的 JSON 转义适用于 Windows PowerShell 5.1。使用 PowerShell 7.3 或更新版本的标准原生命令参数传递时，单引号内的 JSON 双引号直接书写。
 
@@ -43,6 +45,10 @@ $mp = '.venv/Scripts/python.exe'
 .venv/Scripts/python.exe -X utf8 studio.py --port 2024
 ```
 
-打开 [LangGraph Studio](https://smith.langchain.com/studio/?baseUrl=http://127.0.0.1:2024)。同机的 [本地 API 文档](http://127.0.0.1:2024/docs) 和 [健康检查](http://127.0.0.1:2024/ok) 可用于验证服务。Studio 输入为 `goal`、`task_type` 及适用的 `task_scope`，例如 `{"goal":"审查主清单","task_type":"area_review","task_scope":{"schedules":["area_schedule"]}}`。默认项目状态库为 `.studio.sqlite3`，可用 `MEDIPLAN_STUDIO_DB` 指定。Studio 调试线程由本地 Agent Server 管理，命令行线程用 SQLite Checkpointer 保存。如果需要在 Studio 里演练备选路径，可先对 Studio 的项目状态库运行上面的合成 `seed`。加 `--trace` 开启隐藏输入和输出的 Studio 追踪。
+打开 [LangGraph Studio](https://smith.langchain.com/studio/?baseUrl=http://127.0.0.1:2024)。同机的 [本地 API 文档](http://127.0.0.1:2024/docs) 和 [健康检查](http://127.0.0.1:2024/ok) 可用于验证服务。Studio 输入为 `goal`、`task_type` 及适用的 `task_scope`，例如 `{"goal":"审查主清单","task_type":"area_review","task_scope":{"schedules":["area_schedule"]}}`。默认项目状态库为 `workspace/state/studio.sqlite3`，可用 `MEDIPLAN_STUDIO_DB` 指定，相对路径按项目根目录解析。Studio 调试线程由本地 Agent Server 保存到 `workspace/state/.langgraph_api/`，命令行线程用 SQLite Checkpointer 保存。如果需要在 Studio 里演练备选路径，可先对 Studio 的项目状态库运行上面的合成 `seed`。加 `--trace` 开启隐藏输入和输出的 Studio 追踪。
+
+## 旧工作副本迁移
+
+停止 Studio 和相关数据库写入进程，先备份再迁移。将 `.studio.sqlite3` 改名为 `workspace/state/studio.sqlite3`，将 `.langgraph_api/` 整体移入 `workspace/state/`。将 `.acceptance-*.sqlite3` 移入 `workspace/acceptance/` 并去掉文件名的 `.acceptance-` 前缀。保留 SQLite 的伴随文件并使用相同的新文件名前缀。旧启动日志移到 `workspace/logs/`。如有显式数据库路径，在重启前更新配置。迁移后核对 SQLite 完整性、Studio 健康检查和已有线程。
 
 参见 [架构与验收](docs/architecture.md)。
