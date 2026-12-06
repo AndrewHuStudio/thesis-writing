@@ -1,0 +1,137 @@
+{
+  "annotation_mode": "full_names",
+  "name_items": [
+    {
+      "review_id": "02",
+      "space_id": "S019",
+      "status": "confirmed",
+      "candidate": "卫生间",
+      "alternative": "清洁间",
+      "evidence": "靠职员入口的小间内可见小型卫浴样器具及门扇。把握低。",
+      "answer": "剩余的 02 就是合在一起的卫生间",
+      "confirmed_name": "卫生间",
+      "applied": true,
+      "scope_note": "02 内部合记为单一卫生间。上方已有单独围合的 WC，中间隔有入口通道。"
+    }
+  ],
+  "connectivity_items": [],
+  "checks": {
+    "individual_outline_reviewed": true,
+    "region_outline_reviewed": false,
+    "connectivity_reviewed": true,
+    "visual_reviewed": true
+  },
+  "layout_inferences": [
+    {
+      "source": "S002",
+      "target": "S003",
+      "reason": "按连续空间或图绘动线建立概念衔接。门位单独保留待核。"
+    },
+    {
+      "source": "S003",
+      "target": "S009",
+      "reason": "按连续空间或图绘动线建立概念衔接。门位单独保留待核。"
+    },
+    {
+      "source": "S003",
+      "target": "S006",
+      "reason": "按连续空间或图绘动线建立概念衔接。门位单独保留待核。"
+    },
+    {
+      "source": "S006",
+      "target": "S012",
+      "reason": "按连续空间或图绘动线建立概念衔接。门位单独保留待核。"
+    },
+    {
+      "source": "S013",
+      "target": "S020",
+      "reason": "按连续空间或图绘动线建立概念衔接。门位单独保留待核。"
+    },
+    {
+      "source": "S006",
+      "target": "S013",
+      "reason": "按连续空间或图绘动线建立概念衔接。门位单独保留待核。"
+    }
+  ],
+  "scope_note": "采用唯一入库图 Ground floor（首层）。范围为诊所及图上标注的三个花园。英文名称按原图保留。",
+  "image_signature": {
+    "file": "80_Y诊所_原图.png",
+    "width": 703,
+    "height": 477,
+    "sha256": "979fe9df637bb484f8dee373fb6ce5e8919eed2cb8067432ce6b3648f75bf66f"
+  },
+  "merged_spaces": [
+    {
+      "previous_id": "S005",
+      "retained_id": "S009",
+      "user_answer": "80中01就和下面的wating roon的一部分，所以和waiting room算一个房间",
+      "previous_space": {
+        "id": "S005",
+        "name": "名称未确认",
+        "type": "unknown",
+        "level": "room",
+        "scope": "ordinary_outpatient",
+        "polygon_px": [
+          [
+            491.0,
+            40.0
+          ],
+          [
+            626.0,
+            40.0
+          ],
+          [
+            626.0,
+            123.0
+          ],
+          [
+            491.0,
+            123.0
+          ]
+        ],
+        "area_ratio": 0.06597813
+      },
+      "name_review": [
+        {
+          "review_id": "01",
+          "space_id": "S005",
+          "status": "pending",
+          "candidate": "候诊相关空间",
+          "alternative": "暂无可靠备选",
+          "evidence": "邻接 waiting room-2，可见玻璃线及边界，图内无家具或房名可供进一步区分。把握低。"
+        }
+      ],
+      "access_review": [
+        {
+          "review_id": "K01",
+          "source": "S005",
+          "target": "S009",
+          "status": "pending",
+          "question": "右上方未具名空间 S005 是否直接连向 waiting room-2（S009）？",
+          "reason": "水平分界上可见连续细线和重叠线段，暂留待判定。"
+        }
+      ]
+    }
+  ],
+  "opening_review": [
+    {
+      "previous_relation": {
+        "id": "R020",
+        "source": "S019",
+        "target": "S008",
+        "type": "access",
+        "openings": [
+          {
+            "id": "P018",
+            "kind": "door",
+            "position_px": [
+              103.0,
+              298.0
+            ]
+          }
+        ]
+      },
+      "reason": "放大复查发现 S019 右侧为连续边线，旁边门扇通向 doctor room。原 P018 缺少门洞依据，S019 的人员通行方向保留未知。"
+    }
+  ]
+}
