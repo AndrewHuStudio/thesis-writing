@@ -29,8 +29,9 @@ from core.store import Store
 from core.workspace import STATE, prepare_workspace
 from tools.area import AREA_MEMO, area_tool
 from tools.area_report import AREA_REPORT, AREA_REPORT_KEY, PUBLISH_AREA_REVIEW
-from tools.design_brief import BRIEF_KEY, DESIGN_BRIEF, PUBLISH_BRIEF
-from tools.design_brief_draft import DRAFT, DRAFT_KEY, PROMOTE_BRIEF, STAGE_BRIEF
+from tools.design_brief import BRIEF_KEY, DESIGN_BRIEF
+from tools.design_brief_draft import CREATE_BRIEF_DRAFT, DRAFT, DRAFT_KEY, PUBLISH_BRIEF, UPDATE_BRIEF_DRAFT
+from tools.read_brief_draft import read_brief_draft_tool
 from tools.requirements_analysis import REPORT_ANALYSIS
 
 
@@ -45,7 +46,8 @@ def load_prompt(name):
 
 def mediplan(model, store, *, checkpointer=None, **limits):
     runtime = Runtime(model, store, (LEAD, ANALYST, TOPOLOGY, LAYOUT, REVIEWER),
-                      (area_tool(store), PUBLISH_AREA_REVIEW, REPORT_ANALYSIS, PUBLISH_BRIEF, STAGE_BRIEF, PROMOTE_BRIEF),
+                      (area_tool(store), PUBLISH_AREA_REVIEW, REPORT_ANALYSIS, CREATE_BRIEF_DRAFT,
+                       read_brief_draft_tool(store), UPDATE_BRIEF_DRAFT, PUBLISH_BRIEF),
                       load_prompt=load_prompt,
                       artifacts={"area_memo": AREA_MEMO, AREA_REPORT_KEY: AREA_REPORT, BRIEF_KEY: DESIGN_BRIEF,
                                  DRAFT_KEY: DRAFT},

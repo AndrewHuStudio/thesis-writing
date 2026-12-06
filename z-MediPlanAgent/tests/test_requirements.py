@@ -9,7 +9,8 @@ from langsmith import tracing_context
 from core.store import Store
 from mediplan import continue_graph, graph_config, mediplan
 from test_runtime import ScriptedModel, call, finish, reply
-from tools.design_brief import BRIEF_KEY, PUBLISH_BRIEF
+from tools.design_brief import BRIEF_KEY
+from tools.design_brief_draft import CREATE_BRIEF_DRAFT, PUBLISH_BRIEF, UPDATE_BRIEF_DRAFT
 from tools.requirements_analysis import REPORT_ANALYSIS
 
 
@@ -41,8 +42,20 @@ def delegate(operation, **confirmed_inputs):
                                    "task_scope": {"operation": operation, **confirmed_inputs}}))
 
 
-def publish(**arguments):
-    return reply(call(PUBLISH_BRIEF.name, arguments))
+def create(expected_revision, base_revision, patch=None, **options):
+    if patch is not None:
+        options["patch"] = patch
+    return reply(call(CREATE_BRIEF_DRAFT.name, {
+        "expected_revision": expected_revision, "base_revision": base_revision, **options,
+    }))
+
+
+def update(expected_revision, patch):
+    return reply(call(UPDATE_BRIEF_DRAFT.name, {"expected_revision": expected_revision, "patch": patch}))
+
+
+def publish(expected_revision, draft_revision):
+    return reply(call(PUBLISH_BRIEF.name, {"expected_revision": expected_revision, "draft_revision": draft_revision}))
 
 
 def report():
@@ -79,7 +92,7 @@ class RequirementsTests(unittest.TestCase):
         confirmed_rooms = [{"name": "普通诊室", "count": 20, "unit_net_m2": 18}]
         draft, events = self.run_turn(
             [delegate("draft", confirmed_site_m2=3000, confirmed_rooms=confirmed_rooms), finish(),
-             publish(expected_revision=0, draft=brief), finish(), finish()],
+             create(0, 0, brief), publish(0, 1), finish(), finish()],
             "20间普通诊室，每间18平方米", "requirements", {"operation": "draft"},
         )
         self.assertEqual(draft["status"], "completed")
@@ -92,7 +105,7 @@ class RequirementsTests(unittest.TestCase):
         revised, _ = self.run_turn(
             [delegate("revise", confirmed_rooms=[{"room_id": "exam", "unit_net_m2": 20}]),
              reply(call("read_artifact", {"key": BRIEF_KEY, "revision": 1})),
-             publish(expected_revision=1, changes={"edit_rooms": [{"id": "exam", "unit_net_m2": area}]}),
+             create(1, 1, {"rooms": [{"id": "exam", "unit_net_m2": area}]}), publish(1, 2),
              finish(), finish()],
             "仅修改普通诊室面积", "requirements", {"operation": "revise"},
         )
@@ -117,15 +130,14 @@ class RequirementsTests(unittest.TestCase):
         brief = example_brief()
         bad = brief | {"rooms": [brief["rooms"][0] | {"group_id": "missing"}]}
         draft, _ = self.run_turn(
-            [delegate("draft"), publish(expected_revision=0, draft=bad),
-             publish(expected_revision=0, draft=brief), finish(), finish()],
+            [delegate("draft"), create(0, 0, bad), publish(0, 1),
+             update(1, {"rooms": brief["rooms"]}), publish(0, 2), finish(), finish()],
             "生成任务书", "requirements", {"operation": "draft"},
         )
-        self.assertEqual(draft["evidence"][0]["receipt"]["error"]["code"], "invalid_artifact")
+        self.assertEqual(draft["evidence"][1]["receipt"]["error"]["code"], "invalid_artifact")
 
-        changes = {"edit_rooms": [{"id": "exam", "count": confirmed(21, "用户修订")}]}
         revised, _ = self.run_turn(
-            [delegate("revise"), publish(expected_revision=2, changes=changes), finish("blocked"), finish("blocked")],
+            [delegate("revise"), publish(2, 2), finish("blocked"), finish("blocked")],
             "尝试修改旧任务书", "requirements", {"operation": "revise"},
         )
         self.assertEqual(revised["evidence"][0]["receipt"]["error"]["code"], "stale_revision")
@@ -135,21 +147,22 @@ class RequirementsTests(unittest.TestCase):
         brief = example_brief()
         draft, _ = self.run_turn(
             [delegate("draft", confirmed_rooms=[{"name": "普通诊室", "unit_net_m2": 20}]),
-             publish(expected_revision=0, draft=brief), finish(),
-             publish(expected_revision=1, changes={
-                 "edit_rooms": [{"id": "exam", "unit_net_m2": confirmed(20, "用户要求单间20平方米")}],
-             }), finish(), finish()],
+             create(0, 0, brief, coverage={"confirmed_rooms": [{"room_id": "exam", "unit_net_m2": 20}]}),
+             publish(0, 1),
+             update(1, {"rooms": [{"id": "exam", "unit_net_m2": confirmed(20, "用户要求单间20平方米")}]}),
+             publish(0, 2), finish(), finish()],
             "按已有场地初拟门诊策划", "requirements", {"operation": "draft"},
         )
         self.assertEqual(draft["status"], "completed")
-        self.assertEqual(draft["completion_result"]["artifact"]["revision"], 2)
+        self.assertEqual(draft["completion_result"]["artifact"]["revision"], 1)
+        self.assertEqual(draft["evidence"][1]["receipt"]["error"]["code"], "draft_incomplete")
 
     def test_read_only_analysis_can_report_and_cannot_publish_directly_or_through_delegation(self):
         brief = example_brief()
         self.store.seed({BRIEF_KEY: brief})
         state, events = self.run_turn(
             [delegate("revise"), delegate("analyze"),
-             publish(expected_revision=1, changes={"summary": "越权写入"}), finish(), report(), finish(), finish()],
+             publish(1, 1), finish(), report(), finish(), finish()],
             "评估诊室需求冲突，只做分析", "requirements", {"operation": "analyze"},
         )
         receipts = [event["receipt"] for event in events if event["kind"] == "tool_result"]
@@ -171,9 +184,8 @@ class RequirementsTests(unittest.TestCase):
         self.assertEqual(self.store.read([BRIEF_KEY])[BRIEF_KEY][0], 1)
         resumed, events = self.run_turn(
             [delegate("revise", confirmed_rooms=[{"room_id": "exam", "unit_net_m2": 22}]),
-             publish(expected_revision=1, changes={
-                 "edit_rooms": [{"id": "exam", "unit_net_m2": confirmed(22, "用户恢复时确认22平方米")}],
-             }), finish(), finish()],
+             create(0, 1, {"rooms": [{"id": "exam", "unit_net_m2": confirmed(22, "用户恢复时确认22平方米")}]}),
+             publish(1, 1), finish(), finish()],
             "我确认22平方米",
         )
         self.assertEqual(resumed["status"], "completed")
@@ -188,7 +200,7 @@ class RequirementsTests(unittest.TestCase):
     def test_history_query_does_not_accept_a_stale_brief(self):
         self.store.seed({"project": {"site_m2": 3000}})
         brief = example_brief() | {"project_revision": 1}
-        self.run_turn([delegate("draft"), publish(expected_revision=0, draft=brief), finish(), finish()],
+        self.run_turn([delegate("draft"), create(0, 0, brief), publish(0, 1), finish(), finish()],
                       "根据项目地块编制任务书", "requirements", {"operation": "draft"})
         self.store.commit("site-updated", key="project", expected_revision=1, value={"site_m2": 2600})
         restored, events = self.run_turn(

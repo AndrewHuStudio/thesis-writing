@@ -3,45 +3,15 @@
 from core.artifacts import validate_value
 from core.completion import CompletionCheck, CompletionStandard
 from core.tools import ToolError, object_schema
-from tools.design_brief import AREA, BRIEF_KEY, COUNT, DESIGN_BRIEF, IDENTIFIER, PUBLISH_BRIEF, entries
-from tools.design_brief_draft import PROMOTE_BRIEF
+from tools.design_brief import AREA, BRIEF_KEY, DESIGN_BRIEF, ROOM_INPUT, check_confirmed_inputs, entries
+from tools.design_brief_draft import PUBLISH_BRIEF
 from tools.requirements_analysis import REPORT_ANALYSIS
 
 
 TASK_TYPE = "requirements"
-ROOM_INPUT = {
-    "type": "object", "additionalProperties": False,
-    "properties": {
-        "room_id": IDENTIFIER, "name": {"type": "string", "minLength": 1, "maxLength": 120},
-        "count": COUNT, "unit_net_m2": AREA,
-    },
-    "allOf": [
-        {"anyOf": [{"required": ["room_id"]}, {"required": ["name"]}]},
-        {"anyOf": [{"required": ["count"]}, {"required": ["unit_net_m2"]}]},
-    ],
-}
 SCOPE = object_schema(operation={"enum": ["analyze", "draft", "revise"]},
                       confirmed_site_m2=AREA, confirmed_rooms=entries(ROOM_INPUT, 1))
 SCOPE["required"] = ["operation"]
-
-
-def check_confirmed_inputs(scope, brief):
-    area = brief["site"]["site_m2"]
-    if "confirmed_site_m2" in scope and (area["value"], area["status"]) != (
-        scope["confirmed_site_m2"], "user_confirmed"
-    ):
-        return "The design brief must preserve the confirmed site area"
-    for expected in scope.get("confirmed_rooms", ()):
-        identity_key = "id" if "room_id" in expected else "name"
-        identity = expected.get("room_id", expected.get("name"))
-        matching = [room for room in brief["rooms"] if room[identity_key] == identity]
-        if len(matching) != 1:
-            return f"Expected exactly one room entry for confirmed requirements: {identity}"
-        for field in ("count", "unit_net_m2"):
-            value = matching[0][field]
-            if field in expected and (value["value"], value["status"]) != (expected[field], "user_confirmed"):
-                return f"Room {identity} must preserve its confirmed {field}"
-    return None
 
 
 def check_requirements(context):
@@ -56,7 +26,7 @@ def check_requirements(context):
     draft = context.scope["operation"] == "draft"
     ref = {"key": BRIEF_KEY, "revision": revision}
     publications = [item for item in context.evidence if item["agent"] == "analyst"
-                    and item["tool"] in (PUBLISH_BRIEF.name, PROMOTE_BRIEF.name) and item.get("artifact")]
+                    and item["tool"] in (PUBLISH_BRIEF.name, "publish_staged_design_brief") and item.get("artifact")]
     current = any(item["artifact"] == ref and (draft or item["arguments"]["expected_revision"] > 0)
                   for item in publications)
     if not current or (draft and not any(item["arguments"]["expected_revision"] == 0 for item in publications)):

@@ -56,9 +56,12 @@ def apply_patch(previous, patch):
     if "site" in patch:
         updated["site"] = previous.get("site", {}) | patch["site"]
     for key, removal_key in COLLECTIONS.items():
-        updated[key] = merge_rows(previous.get(key, []), patch.get(key, []), patch.get(removal_key, []))
-    updated["relationships"] = merge_relationships(previous.get("relationships", []), patch.get("relationships", []),
-                                                    patch.get("remove_relationships", []))
+        if key in patch or removal_key in patch:
+            updated[key] = merge_rows(previous.get(key, []), patch.get(key, []), patch.get(removal_key, []))
+    if "relationships" in patch or "remove_relationships" in patch:
+        updated["relationships"] = merge_relationships(previous.get("relationships", []),
+                                                       patch.get("relationships", []),
+                                                       patch.get("remove_relationships", []))
     return updated
 
 
