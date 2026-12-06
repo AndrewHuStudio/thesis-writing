@@ -36,6 +36,8 @@ CLI 默认使用 `workspace/state/project.sqlite3`。使用 `--db` 可指定其�
 
 `resume` 使用原任务 ID。资料中断时传入 `--message`，连接失败时可直接重试。未指定任务类型的任务可以等待输入或停止。若它因为需要任务类型而暂停，恢复时可以随消息提供类型和范围。已分类任务恢复时沿用其标准，完成后可以用原 ID 启动新的委托并声明新标准。
 
+大型任务书沿用相同的 `requirements` 入口。Analyst 可以先分批构建私有草稿，再校验并发布正式 `design_brief`。正式成果读取命令始终使用 `design_brief`。继续未发布任务时，使用原项目库、任务 ID，并在消息中说明继续已有草稿。
+
 需要共享审查明细时，在委托中说明要发布报告。Reviewer 可以保存完整的 `area_review_report`，Lead 的交接回执会收到摘要及 `artifacts` 中的版本引用。模型可用 `read_artifact` 读取所需部分。例如，`{"key":"area_review_report","revision":1,"path":["reviews",0,"missing_ids"],"limit":10}` 读取首份审查报告的前十条缺项。若返回 `next_offset`，以同一版本和路径继续读取。引用过期时工具返回 `stale_revision` 和当前版本，任务应按原要求重新核对来源。
 
 `--events` 将实时模型文本和工具回执输出到 stderr。`--trace` 或 `LANGSMITH_TRACING=true` 默认隐藏设计载荷。`--synthetic-trace` 会把输入和输出上传到 LangSmith，仅用于合成资料。正文还会进入本地 SQLite 和必要的模型请求，按项目管理数据库文件和发送内容。

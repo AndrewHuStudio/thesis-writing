@@ -1,0 +1,155 @@
+"""Assemble a private, versioned brief in batches and promote it atomically."""
+
+from core.artifacts import Artifact, validate_value
+from core.tools import REVISION, SHORT_TEXT, Tool, ToolError, object_schema
+from tools.design_brief import (
+    AREA, BRIEF_KEY, BRIEF_SCHEMA, COUNT, DESIGN_BRIEF, IDENTIFIER, RELATIONSHIP, ROOM_INPUT,
+    check_confirmed_inputs, entries, merge_rows,
+)
+
+
+DRAFT_KEY = "design_brief_draft"
+COVERAGE = object_schema(room_types=COUNT, room_names=entries(SHORT_TEXT, 1) | {"uniqueItems": True},
+                         room_specific_requirements={"type": "boolean"}, confirmed_site_m2=AREA,
+                         confirmed_rooms=entries(ROOM_INPUT, 1)) | {"required": []}
+COLLECTIONS = {"groups": "remove_group_ids", "rooms": "remove_room_ids",
+               "requirements": "remove_requirement_ids"}
+RELATION_KEYS = ("from_id", "to_id", "relation")
+LINK_ID = object_schema(**{key: RELATIONSHIP["properties"][key] for key in RELATION_KEYS})
+
+
+def partial_row(schema, *identity):
+    return schema | {"required": list(identity), "minProperties": len(identity) + 1}
+
+
+PARTIAL_FIELDS = BRIEF_SCHEMA["properties"] | {
+    key: entries(partial_row(BRIEF_SCHEMA["properties"][key]["items"], "id"))
+    for key in COLLECTIONS
+} | {"site": partial_row(BRIEF_SCHEMA["properties"]["site"]),
+     "relationships": entries(partial_row(RELATIONSHIP, *RELATION_KEYS))}
+PARTIAL_BRIEF = object_schema(**PARTIAL_FIELDS) | {"required": []}
+DRAFT = Artifact(object_schema(base_revision=REVISION, coverage=COVERAGE, brief=PARTIAL_BRIEF))
+REMOVALS = {key: entries(IDENTIFIER, 1) | {"uniqueItems": True} for key in COLLECTIONS.values()}
+PATCH = object_schema(**PARTIAL_FIELDS, **REMOVALS,
+                      remove_relationships=entries(LINK_ID, 1)) | {"required": [], "minProperties": 1}
+
+
+def merge_relationships(rows, additions, removals):
+    def identity(row):
+        return tuple(row[key] for key in RELATION_KEYS)
+
+    result = {identity(row): row for row in rows}
+    removed = {identity(row) for row in removals}
+    updates = {identity(row): row for row in additions}
+    if removed - result.keys() or removed & updates.keys():
+        raise ToolError("invalid_input", "Relationship removals must exist and cannot also be updated")
+    if len(updates) != len(additions):
+        raise ToolError("invalid_input", "Relationship updates must have distinct identities")
+    for key, row in updates.items():
+        result[key] = result.get(key, {}) | row
+    return [row for key, row in result.items() if key not in removed]
+
+
+def apply_patch(previous, patch):
+    merged_keys = {*COLLECTIONS, "relationships", "site"}
+    updated = previous | {key: value for key, value in patch.items() if key in PARTIAL_FIELDS and key not in merged_keys}
+    if "site" in patch:
+        updated["site"] = previous.get("site", {}) | patch["site"]
+    for key, removal_key in COLLECTIONS.items():
+        updated[key] = merge_rows(previous.get(key, []), patch.get(key, []), patch.get(removal_key, []))
+    updated["relationships"] = merge_relationships(previous.get("relationships", []), patch.get("relationships", []),
+                                                    patch.get("remove_relationships", []))
+    return updated
+
+
+def create_brief(args, read):
+    base_revision, current = read([BRIEF_KEY])[BRIEF_KEY]
+    if args["base_revision"] != base_revision:
+        raise ToolError("stale_brief", f"The current formal brief is revision {base_revision}")
+    if base_revision:
+        validate_value(BRIEF_KEY, DESIGN_BRIEF, current, read)
+    previous = current if base_revision else {
+        "groups": [], "rooms": [], "requirements": [], "relationships": [], "open_questions": [],
+        "project_revision": None,
+    }
+    return {"base_revision": base_revision, "coverage": args.get("coverage", {}),
+            "brief": apply_patch(previous, args.get("patch", {}))}
+
+
+def update_brief(args, read):
+    state = read([DRAFT_KEY, BRIEF_KEY])
+    draft_revision, draft = state[DRAFT_KEY]
+    if not draft_revision:
+        raise ToolError("missing_draft", "Create a working draft first")
+    validate_value(DRAFT_KEY, DRAFT, draft, read)
+    base_revision = state[BRIEF_KEY][0]
+    if draft["base_revision"] != base_revision:
+        raise ToolError("stale_brief", f"The formal brief is now revision {base_revision}; start from that version")
+    previous = draft["brief"]
+    updated = apply_patch(previous, args["patch"])
+    if updated == previous:
+        raise ToolError("no_changes", "The batch does not change this draft")
+    return draft | {"brief": updated}
+
+
+def check_coverage(coverage, brief):
+    rooms = brief["rooms"]
+    names = {row["name"] for row in rooms}
+    missing_names = sorted(set(coverage.get("room_names", ())) - names)
+    if missing_names:
+        raise ToolError("draft_incomplete", f"Draft is missing {len(missing_names)} planned room types",
+                        affected_entities=missing_names[:20])
+    expected = coverage.get("room_types")
+    if expected is not None and len(rooms) != expected:
+        raise ToolError("draft_incomplete", f"Expected {expected} room types, found {len(rooms)}")
+    if coverage.get("room_specific_requirements"):
+        covered = {row["entity_ids"][0] for row in brief["requirements"] if len(row["entity_ids"]) == 1}
+        missing_ids = sorted({row["id"] for row in rooms} - covered)
+        if missing_ids:
+            raise ToolError("draft_incomplete", f"Missing dedicated requirements for {len(missing_ids)} room types",
+                            affected_entities=missing_ids[:20])
+
+
+def promote_brief(args, read):
+    state = read([DRAFT_KEY, BRIEF_KEY])
+    draft_revision, draft = state[DRAFT_KEY]
+    if not draft_revision or draft_revision != args["draft_revision"]:
+        raise ToolError("stale_draft", f"Read the working draft again. Its current revision is {draft_revision}")
+    validate_value(DRAFT_KEY, DRAFT, draft, read)
+    base_revision, base = state[BRIEF_KEY]
+    if draft["base_revision"] != base_revision:
+        raise ToolError("stale_brief", f"The draft predates formal brief revision {base_revision}")
+    brief = draft["brief"]
+    validate_value(BRIEF_KEY, DESIGN_BRIEF, brief, read)
+    check_coverage(draft["coverage"], brief)
+    if reason := check_confirmed_inputs(draft["coverage"], brief):
+        raise ToolError("draft_incomplete", reason)
+    if brief == base:
+        raise ToolError("no_changes", "The draft does not change the current formal brief")
+    return brief
+
+
+CREATE_BRIEF_DRAFT = Tool(
+    "create_brief_draft",
+    "Create the working design brief draft from the current formal base (0 for a new brief). Supply the current "
+    "working draft revision or 0 if absent. Record known delivery coverage and confirmed values. An optional small "
+    "initial patch can seed the draft. Creating again replaces the working draft and retains its history.",
+    object_schema(expected_revision=REVISION, base_revision=REVISION, coverage=COVERAGE, patch=PATCH)
+    | {"required": ["expected_revision", "base_revision"]},
+    create_brief, publishes=DRAFT_KEY,
+)
+UPDATE_BRIEF_DRAFT = Tool(
+    "update_brief_draft",
+    "Apply only changed fields to the current working draft. Groups, rooms and requirements merge by ID, "
+    "relationships by endpoints and relation, and site by field. Use explicit removal IDs to delete entries. "
+    "When changing a measurement, give the value, status and basis together.",
+    object_schema(expected_revision=REVISION, patch=PATCH),
+    update_brief, publishes=DRAFT_KEY,
+)
+PUBLISH_BRIEF = Tool(
+    "publish_design_brief",
+    "Validate and atomically publish the exact current working draft as the formal design brief. "
+    "Use the current formal expected_revision and the separate working draft revision.",
+    object_schema(expected_revision=REVISION, draft_revision=REVISION | {"minimum": 1}),
+    promote_brief, publishes=BRIEF_KEY,
+)

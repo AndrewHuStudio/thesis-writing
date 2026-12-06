@@ -4,6 +4,7 @@ from core.artifacts import validate_value
 from core.completion import CompletionCheck, CompletionStandard
 from core.tools import ToolError, object_schema
 from tools.design_brief import AREA, BRIEF_KEY, COUNT, DESIGN_BRIEF, IDENTIFIER, PUBLISH_BRIEF, entries
+from tools.design_brief_draft import PROMOTE_BRIEF
 from tools.requirements_analysis import REPORT_ANALYSIS
 
 
@@ -54,10 +55,11 @@ def check_requirements(context):
     revision, brief = state[BRIEF_KEY]
     draft = context.scope["operation"] == "draft"
     ref = {"key": BRIEF_KEY, "revision": revision}
-    publications = [item for item in context.evidence
-                    if item["agent"] == "analyst" and item["tool"] == PUBLISH_BRIEF.name and item.get("artifact")]
-    current = any(item["artifact"] == ref and (draft or "changes" in item["arguments"]) for item in publications)
-    if not current or (draft and not any("draft" in item["arguments"] for item in publications)):
+    publications = [item for item in context.evidence if item["agent"] == "analyst"
+                    and item["tool"] in (PUBLISH_BRIEF.name, PROMOTE_BRIEF.name) and item.get("artifact")]
+    current = any(item["artifact"] == ref and (draft or item["arguments"]["expected_revision"] > 0)
+                  for item in publications)
+    if not current or (draft and not any(item["arguments"]["expected_revision"] == 0 for item in publications)):
         return CompletionCheck("Missing an Analyst publication of the current design brief for this operation")
     try:
         validate_value(BRIEF_KEY, DESIGN_BRIEF, brief, context.read)

@@ -1,7 +1,7 @@
 """Validate and publish outpatient programming artifacts through the Core store."""
 
-from core.artifacts import Artifact, validate_value
-from core.tools import REVISION, SHORT_TEXT, Tool, ToolError, object_schema
+from core.artifacts import Artifact
+from core.tools import SHORT_TEXT, ToolError, object_schema
 
 
 BRIEF_KEY = "design_brief"
@@ -9,6 +9,15 @@ IDENTIFIER = {"type": "string", "pattern": r"^[A-Za-z][A-Za-z0-9_-]{0,39}$"}
 STATUS = {"enum": ["user_confirmed", "project_record", "inferred", "assumption", "pending"]}
 AREA = {"type": "number", "exclusiveMinimum": 0}
 COUNT = {"type": "integer", "minimum": 1}
+ROOM_INPUT = {
+    "type": "object", "additionalProperties": False,
+    "properties": {"room_id": IDENTIFIER, "name": {"type": "string", "minLength": 1, "maxLength": 120},
+                   "count": COUNT, "unit_net_m2": AREA},
+    "allOf": [
+        {"anyOf": [{"required": ["room_id"]}, {"required": ["name"]}]},
+        {"anyOf": [{"required": ["count"]}, {"required": ["unit_net_m2"]}]},
+    ],
+}
 
 
 def entries(item, minimum=0):
@@ -88,43 +97,34 @@ def dependencies(value):
 
 
 DESIGN_BRIEF = Artifact(BRIEF_SCHEMA, validate_brief, dependencies)
-EDIT_ROOM = object_schema(**ROOM["properties"]) | {"required": ["id"], "minProperties": 2}
-CHANGES = object_schema(**{key: schema for key, schema in BRIEF_SCHEMA["properties"].items() if key != "rooms"},
-                        edit_rooms=entries(EDIT_ROOM, 1),
-                        remove_room_ids=entries(IDENTIFIER, 1) | {"uniqueItems": True})
-CHANGES = CHANGES | {"required": [], "minProperties": 1}
 
 
-def publish_brief(args, read):
-    if "draft" in args:
-        return args["draft"]
-    _, previous = read([BRIEF_KEY])[BRIEF_KEY]
-    validate_value(BRIEF_KEY, DESIGN_BRIEF, previous, read)
-    changes = args["changes"]
-    edits = by_id(changes.get("edit_rooms", []))
-    removed = set(changes.get("remove_room_ids", []))
-    rooms = by_id(previous["rooms"])
-    if removed - rooms.keys() or removed & edits.keys():
+def check_confirmed_inputs(scope, brief):
+    area = brief["site"]["site_m2"]
+    if "confirmed_site_m2" in scope and (area["value"], area["status"]) != (
+        scope["confirmed_site_m2"], "user_confirmed"
+    ):
+        return "The design brief must preserve the confirmed site area"
+    for expected in scope.get("confirmed_rooms", ()):
+        identity_key = "id" if "room_id" in expected else "name"
+        identity = expected.get("room_id", expected.get("name"))
+        matching = [room for room in brief["rooms"] if room[identity_key] == identity]
+        if len(matching) != 1:
+            return f"Expected exactly one room entry for confirmed requirements: {identity}"
+        for field in ("count", "unit_net_m2"):
+            value = matching[0][field]
+            if field in expected and (value["value"], value["status"]) != (expected[field], "user_confirmed"):
+                return f"Room {identity} must preserve its confirmed {field}"
+    return None
+
+
+def merge_rows(rows, updates, removals=()):
+    current, edits = by_id(rows), by_id(updates)
+    removed = set(removals)
+    if removed - current.keys() or removed & edits.keys():
         raise ToolError("invalid_input", "Removal IDs must exist and cannot also be edited")
-    for room_id in removed:
-        del rooms[room_id]
-    for room_id, edit in edits.items():
-        rooms[room_id] = rooms.get(room_id, {}) | edit
-    updated = previous | {key: value for key, value in changes.items() if key in previous}
-    updated["rooms"] = list(rooms.values())
-    if updated == previous:
-        raise ToolError("no_changes", "The revision does not change the current design brief")
-    return updated
-
-
-PUBLISH_BRIEF = Tool(
-    "publish_design_brief",
-    "Publish an initial outpatient design brief or revise an existing one. For edits, send only changed "
-    "sections and room fields. Use existing room IDs to edit rooms, newly assigned IDs to add rooms, "
-    "and explicit IDs to remove rooms. Any included non-room collection replaces that entire collection.",
-    {"type": "object", "properties": {"expected_revision": REVISION}, "required": ["expected_revision"], "oneOf": [
-        object_schema(expected_revision=REVISION | {"const": 0}, draft=BRIEF_SCHEMA),
-        object_schema(expected_revision=REVISION | {"minimum": 1}, changes=CHANGES),
-    ]},
-    publish_brief, publishes=BRIEF_KEY,
-)
+    for row_id in removed:
+        del current[row_id]
+    for row_id, edit in edits.items():
+        current[row_id] = current.get(row_id, {}) | edit
+    return list(current.values())
