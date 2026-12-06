@@ -237,6 +237,15 @@ class Runtime:
     def artifact_validator(self, key):
         return partial(validate_value, key, self.artifacts[key])
 
+    def scope_is_read_only(self, task_type, scope):
+        standard = self.completion_standards.get(task_type)
+        return bool(standard and standard.read_only and standard.read_only(scope))
+
+    def scoped_tools(self, state, tools):
+        if self.scope_is_read_only(state.get("completion_type"), state.get("completion_scope", {})):
+            return {name: tool for name, tool in tools.items() if name != "write_state" and tool.publishes is None}
+        return tools
+
     def graph(self, entry, *, checkpointer=None, child=False, read_only=False):
         agent = self.agents[entry]
         tools = self.registry(agent, not child, read_only=read_only)
@@ -256,10 +265,10 @@ class Runtime:
                     "messages": [{"role": "user", "content": check_input(state["goal"])}]}
 
         def choose(state):
-            return self.choose(state, agent, tools)
+            return self.choose(state, agent, self.scoped_tools(state, tools))
 
         def execute(state):
-            return self.execute(state, tools)
+            return self.execute(state, self.scoped_tools(state, tools))
 
         def after_action(state):
             if state["status"] == "running":
@@ -480,7 +489,12 @@ class Runtime:
 
             def run():
                 args = parse(tool.parameters, call)
-                result, evidence = self.run_assignment(state, subgraph, args, self.assignment_scope(args),
+                scope = self.assignment_scope(args)
+                task_type = self.agents[args["agent"]].delegated_task_type
+                if (self.scope_is_read_only(state.get("completion_type"), state.get("completion_scope", {}))
+                        and not self.scope_is_read_only(task_type, scope)):
+                    raise ToolError("permission_denied", "A read-only task can only delegate a read-only scope")
+                result, evidence = self.run_assignment(state, subgraph, args, scope,
                                                        self.operation_id(state, call))
                 child_evidence.extend(evidence)
                 return result

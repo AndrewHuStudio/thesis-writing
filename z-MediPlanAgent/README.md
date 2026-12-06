@@ -1,6 +1,6 @@
 # MediPlan V2
 
-当前注册 Lead、Analyst、Topology、Layout 和 Reviewer。Lead 是运行入口，当前可委派 Reviewer 做净面积核算与复核。项目提供版本化共享状态和本地 Studio。Analyst、Topology 和 Layout 的专业能力待接入。
+Lead 是运行入口，可委派 Analyst 处理门诊策划咨询、场地与需求冲突分析、任务书编制及修订，也可委派 Reviewer 做净面积核算与复核。项目提供版本化共享状态和本地 Studio。Topology 和 Layout 已注册角色，待接入专业能力。
 
 ## 本地运行
 
@@ -32,12 +32,27 @@ CLI 默认使用 `workspace/state/project.sqlite3`。使用 `--db` 可指定其�
 | `read_state` | `keys` 为要查询的键。必须有这些键的当前版本读取回执，缺失键可报告版本 0。 |
 | `area_review` | `schedules` 为待审查清单。每份清单都要有当前版本的审查结果，可以报告发现问题或资料不全。 |
 | `area_delivery` | `schedules` 为允许采用的清单。备忘须在当前任务保存，且与所采用清单的当前版本和净面积一致。 |
+| `requirements` | `operation` 为 `analyze`（专业分析）、`draft`（初建）或 `revise`（修订）。分析返回可直接交付的结构化发现，编制和修订交付当前任务书版本。发布任务可选传入 `confirmed_site_m2` 和 `confirmed_rooms` 核对已确认数值。 |
 
 `resume` 使用原任务 ID。资料中断时传入 `--message`，连接失败时可直接重试。未指定任务类型的任务可以等待输入或停止。若它因为需要任务类型而暂停，恢复时可以随消息提供类型和范围。已分类任务恢复时沿用其标准，完成后可以用原 ID 启动新的委托并声明新标准。
 
 需要共享审查明细时，在委托中说明要发布报告。Reviewer 可以保存完整的 `area_review_report`，Lead 的交接回执会收到摘要及 `artifacts` 中的版本引用。模型可用 `read_artifact` 读取所需部分。例如，`{"key":"area_review_report","revision":1,"path":["reviews",0,"missing_ids"],"limit":10}` 读取首份审查报告的前十条缺项。若返回 `next_offset`，以同一版本和路径继续读取。引用过期时工具返回 `stale_revision` 和当前版本，任务应按原要求重新核对来源。
 
 `--events` 将实时模型文本和工具回执输出到 stderr。`--trace` 或 `LANGSMITH_TRACING=true` 默认隐藏设计载荷。`--synthetic-trace` 会把输入和输出上传到 LangSmith，仅用于合成资料。正文还会进入本地 SQLite 和必要的模型请求，按项目管理数据库文件和发送内容。
+
+### 需求策划 CLI
+
+以下命令沿用 Windows PowerShell 5.1 的 JSON 参数写法。把 `$taskId` 替换为首次运行返回的任务 ID。同一数据库保存任务书版本，同一任务 ID 继续原对话。
+
+```powershell
+$mp = '.venv/Scripts/python.exe'
+$db = 'workspace/acceptance/requirements-demo.sqlite3'
+& $mp -X utf8 mediplan.py --db $db --events --trace start --task-type requirements --task-scope '{\"operation\":\"analyze\"}' '门诊一般有哪些功能分区？我只需要分区分析。'
+& $mp -X utf8 mediplan.py --db $db --events --trace start --task-type requirements --task-scope '{\"operation\":\"draft\"}' '为社区医院策划单层门诊。需要20间普通诊室，每间净面积18平方米。'
+$taskId = '<task_id>'
+& $mp -X utf8 mediplan.py --db $db --events --trace resume $taskId --task-type requirements --task-scope '{\"operation\":\"revise\"}' --message '普通诊室单间净面积改成20平方米，其他要求照旧。'
+& $mp -X utf8 mediplan.py --db $db --trace resume $taskId --task-type read_state --task-scope '{\"keys\":[\"design_brief\"]}' --message '现在普通诊室有几间？单间净面积是多少？'
+```
 
 ## Studio
 

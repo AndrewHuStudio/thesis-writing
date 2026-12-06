@@ -36,6 +36,7 @@ class CompletionStandard:
     description: str
     scope_schema: dict
     check: Callable[[CompletionContext], CompletionCheck]
+    read_only: Callable[[dict], bool] | None = None
 
 
 def check_read(context):
@@ -47,7 +48,8 @@ def check_read(context):
             continue
         data = item["receipt"]["data"]
         if item["tool"] == "read_state":
-            seen.update(key for key, result in data.items() if key in current and result["revision"] == current[key][0])
+            seen.update(key for key, result in data.items()
+                        if key in current and not result.get("stale") and result["revision"] == current[key][0])
         if item["tool"] == "read_artifact" and not data.get("historical"):
             key = data["artifact"]["key"]
             if key in current and data["artifact"]["revision"] == current[key][0]:
@@ -69,4 +71,5 @@ READ_STATE = CompletionStandard(
         "minItems": 1, "maxItems": 20, "uniqueItems": True,
     }}, "required": ["keys"], "additionalProperties": False},
     check_read,
+    read_only=lambda _: True,
 )

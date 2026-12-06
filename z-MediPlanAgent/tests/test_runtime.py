@@ -99,16 +99,17 @@ class GraphTests(unittest.TestCase):
             graph = mediplan(None, self.store)
         self.assertEqual(assemble.call_args.args[2], (LEAD, ANALYST, TOPOLOGY, LAYOUT, REVIEWER))
         nodes = graph.get_graph().nodes
-        self.assertEqual({name for name in nodes if name.startswith("specialist_")}, {"specialist_reviewer"})
+        self.assertEqual({name for name in nodes if name.startswith("specialist_")},
+                         {"specialist_reviewer", "specialist_analyst"})
 
     def test_delegate_requests_for_registered_drafts_are_rejected(self):
         requests = [
             reply(call("delegate", {"agent": role.name, "assignment": "尝试委派", "task_scope": {}}))
-            for role in (ANALYST, TOPOLOGY, LAYOUT)
+            for role in (TOPOLOGY, LAYOUT)
         ]
-        model = ScriptedModel(*requests, finish(text="当前可委派 Reviewer。"))
+        model = ScriptedModel(*requests, finish(text="当前可委派 Reviewer 和 Analyst。"))
         task, events = self.run_graph(model, {"goal": "检查委派权限", "task_type": "conversation"})
-        self.assertEqual([r["error"]["code"] for r in self.receipts(task)[:3]], ["invalid_input"] * 3)
+        self.assertEqual([r["error"]["code"] for r in self.receipts(task)[:2]], ["invalid_input"] * 2)
         self.assertFalse(any(event["kind"] == "delegated" for _, event in events))
         self.assertEqual(task.values["status"], "completed")
 

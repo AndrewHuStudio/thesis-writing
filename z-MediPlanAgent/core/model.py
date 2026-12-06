@@ -56,7 +56,7 @@ class ApiyiModel:
 
     def complete(self, messages, tools, publish):
         body = {"model": self.name, "messages": messages, "tools": tools,
-                "stream": True, "stream_options": {"include_usage": True}, "max_completion_tokens": 4500}
+                "stream": True, "stream_options": {"include_usage": True}, "max_completion_tokens": 9000}
         request = Request("https://api.apiyi.com/v1/chat/completions", data=encode(body).encode(),
                           headers={"Authorization": f"Bearer {self.key}", "Content-Type": "application/json"})
         try:
@@ -84,6 +84,8 @@ class ApiyiModel:
 def verified_message(message, reason):
     content = message.get("content") or ""
     calls = message.get("tool_calls") or []
+    if reason == "length":
+        raise ModelError("Model response reached the completion token limit")
     if reason != ("tool_calls" if calls else "stop"):
         raise ModelError("Model did not finish a complete response", retryable=reason is None)
     if not isinstance(content, str) or not isinstance(calls, list):

@@ -19,6 +19,7 @@ from agents.analyst import ANALYST
 from agents.area_completion import AREA_DELIVERY, AREA_REVIEW
 from agents.layout import LAYOUT
 from agents.lead import LEAD
+from agents.requirements_completion import REQUIREMENTS, TASK_TYPE
 from agents.reviewer import REVIEWER
 from agents.topology import TOPOLOGY
 from core.model import ApiyiModel, decode, encode
@@ -28,10 +29,12 @@ from core.store import Store
 from core.workspace import STATE, prepare_workspace
 from tools.area import AREA_MEMO, area_tool
 from tools.area_report import AREA_REPORT, AREA_REPORT_KEY, PUBLISH_AREA_REVIEW
+from tools.design_brief import BRIEF_KEY, DESIGN_BRIEF, PUBLISH_BRIEF
+from tools.requirements_analysis import REPORT_ANALYSIS
 
 
 PROMPTS = Path(__file__).resolve().parent / "prompts"
-AREA_COMPLETION = {"area_review": AREA_REVIEW, "area_delivery": AREA_DELIVERY}
+COMPLETION_STANDARDS = {"area_review": AREA_REVIEW, "area_delivery": AREA_DELIVERY, TASK_TYPE: REQUIREMENTS}
 
 
 def load_prompt(name):
@@ -41,9 +44,10 @@ def load_prompt(name):
 
 def mediplan(model, store, *, checkpointer=None, **limits):
     runtime = Runtime(model, store, (LEAD, ANALYST, TOPOLOGY, LAYOUT, REVIEWER),
-                      (area_tool(store), PUBLISH_AREA_REVIEW),
-                      load_prompt=load_prompt, artifacts={"area_memo": AREA_MEMO, AREA_REPORT_KEY: AREA_REPORT},
-                      completion_standards=AREA_COMPLETION, **limits)
+                      (area_tool(store), PUBLISH_AREA_REVIEW, REPORT_ANALYSIS, PUBLISH_BRIEF),
+                      load_prompt=load_prompt,
+                      artifacts={"area_memo": AREA_MEMO, AREA_REPORT_KEY: AREA_REPORT, BRIEF_KEY: DESIGN_BRIEF},
+                      completion_standards=COMPLETION_STANDARDS, **limits)
     return runtime.graph(LEAD.name, checkpointer=checkpointer)
 
 
@@ -90,8 +94,8 @@ def main(argv=None):
     resume.add_argument("task_id", type=UUID)
     resume.add_argument("--message")
     for task in (start, resume):
-        task.add_argument("--task-type", choices=["conversation", "read_state", *AREA_COMPLETION])
-        task.add_argument("--task-scope", help="JSON object with the requested keys or schedules")
+        task.add_argument("--task-type", choices=["conversation", "read_state", *COMPLETION_STANDARDS])
+        task.add_argument("--task-scope", help="JSON scope for the selected task type")
     commands.add_parser("inspect").add_argument("task_id", type=UUID)
     args = parser.parse_args(argv)
     try:
