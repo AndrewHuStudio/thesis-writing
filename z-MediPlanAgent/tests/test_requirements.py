@@ -50,8 +50,8 @@ def create(expected_revision, base_revision, patch=None, **options):
     }))
 
 
-def update(expected_revision, patch):
-    return reply(call(UPDATE_BRIEF_DRAFT.name, {"expected_revision": expected_revision, "patch": patch}))
+def update(expected_revision, patch, **options):
+    return reply(call(UPDATE_BRIEF_DRAFT.name, {"expected_revision": expected_revision, "patch": patch, **options}))
 
 
 def publish(expected_revision, draft_revision):

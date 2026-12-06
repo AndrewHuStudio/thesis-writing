@@ -9,9 +9,11 @@ from tools.design_brief import (
 
 
 DRAFT_KEY = "design_brief_draft"
-COVERAGE = object_schema(room_types=COUNT, room_names=entries(SHORT_TEXT, 1) | {"uniqueItems": True},
-                         room_specific_requirements={"type": "boolean"}, confirmed_site_m2=AREA,
-                         confirmed_rooms=entries(ROOM_INPUT, 1)) | {"required": []}
+COVERAGE = object_schema(room_types=COUNT | {"type": ["integer", "null"]},
+                         room_names=entries(SHORT_TEXT) | {"uniqueItems": True},
+                         room_specific_requirements={"type": "boolean"},
+                         confirmed_site_m2=AREA | {"type": ["number", "null"]},
+                         confirmed_rooms=entries(ROOM_INPUT)) | {"required": []}
 COLLECTIONS = {"groups": "remove_group_ids", "rooms": "remove_room_ids",
                "requirements": "remove_requirement_ids"}
 RELATION_KEYS = ("from_id", "to_id", "relation")
@@ -89,10 +91,11 @@ def update_brief(args, read):
     if draft["base_revision"] != base_revision:
         raise ToolError("stale_brief", f"The formal brief is now revision {base_revision}; start from that version")
     previous = draft["brief"]
-    updated = apply_patch(previous, args["patch"])
-    if updated == previous:
+    updated = apply_patch(previous, args.get("patch", {}))
+    coverage = draft["coverage"] | args.get("coverage", {})
+    if updated == previous and coverage == draft["coverage"]:
         raise ToolError("no_changes", "The batch does not change this draft")
-    return draft | {"brief": updated}
+    return draft | {"brief": updated, "coverage": coverage}
 
 
 def check_coverage(coverage, brief):
@@ -145,8 +148,10 @@ UPDATE_BRIEF_DRAFT = Tool(
     "update_brief_draft",
     "Apply only changed fields to the current working draft. Groups, rooms and requirements merge by ID, "
     "relationships by endpoints and relation, and site by field. Use explicit removal IDs to delete entries. "
-    "When changing a measurement, give the value, status and basis together.",
-    object_schema(expected_revision=REVISION, patch=PATCH),
+    "When changing a measurement, give the value, status and basis together. Update coverage when the agreed "
+    "delivery scope changes.",
+    object_schema(expected_revision=REVISION, patch=PATCH, coverage=COVERAGE | {"minProperties": 1})
+    | {"required": ["expected_revision"], "anyOf": [{"required": ["patch"]}, {"required": ["coverage"]}]},
     update_brief, publishes=DRAFT_KEY,
 )
 PUBLISH_BRIEF = Tool(

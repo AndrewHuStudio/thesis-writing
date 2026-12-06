@@ -20,10 +20,9 @@ def summarize_areas(rooms):
     subtotals = []
     try:
         for room in rooms:
-            count = room.get("count", {}).get("value")
-            area = room.get("unit_net_m2", {}).get("value")
-            if count is not None and area is not None:
-                subtotals.append(count * area)
+            count, area = room.get("count", {}), room.get("unit_net_m2", {})
+            if all(item.get("value") is not None and item["status"] != "pending" for item in (count, area)):
+                subtotals.append(count["value"] * area["value"])
         known = round(fsum(subtotals), 5)
         if not isfinite(known):
             raise OverflowError
@@ -44,10 +43,6 @@ def read_draft(args, read):
     if offset and "revision" not in args:
         raise ToolError("invalid_input", "Use the revision from the previous page when continuing")
     brief, view = draft["brief"], args["view"]
-    if "group_id" in args and view not in ("group", "rooms", "areas"):
-        raise ToolError("invalid_input", "group_id applies to group, rooms and areas views")
-    if "requirement_id" in args and view != "requirements":
-        raise ToolError("invalid_input", "requirement_id applies to the requirements view")
     result = {"artifact": {"key": DRAFT_KEY, "revision": revision}, "base_revision": draft["base_revision"],
               "view": view}
     if view == "summary":

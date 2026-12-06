@@ -25,6 +25,7 @@ def check_requirements(context):
     revision, brief = state[BRIEF_KEY]
     draft = context.scope["operation"] == "draft"
     ref = {"key": BRIEF_KEY, "revision": revision}
+    # Resumed checkpoints can still contain receipts from the previous staged publisher.
     publications = [item for item in context.evidence if item["agent"] == "analyst"
                     and item["tool"] in (PUBLISH_BRIEF.name, "publish_staged_design_brief") and item.get("artifact")]
     current = any(item["artifact"] == ref and (draft or item["arguments"]["expected_revision"] > 0)

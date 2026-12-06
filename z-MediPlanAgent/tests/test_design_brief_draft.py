@@ -120,9 +120,10 @@ class DraftTests(unittest.TestCase):
         self.store.commit("downstream", key="example_topology", expected_revision=0, value={"nodes": []},
                           dependencies=lambda _: [(BRIEF_KEY, 1)])
         state, receipts = self.run_turn("修改依据与面积", [
-            delegate("revise"), create(0, 1),
+            delegate("revise"), create(0, 1, coverage={"room_types": 2}),
             reply(call(READ_BRIEF_DRAFT, {"view": "summary"})),
-            reply(call(READ_BRIEF_DRAFT, {"view": "group", "group_id": "clinical", "limit": 1})),
+            reply(call(READ_BRIEF_DRAFT, {"view": "group", "group_id": "clinical", "limit": 1,
+                                         "requirement_id": "unused_filter"})),
             reply(call(READ_BRIEF_DRAFT, {"view": "group", "group_id": "clinical", "limit": 1,
                                          "offset": 1, "revision": 1})),
             reply(call(READ_BRIEF_DRAFT, {"view": "areas", "group_id": "clinical"})),
@@ -146,7 +147,7 @@ class DraftTests(unittest.TestCase):
             delegate("revise"),
             update(2, {"remove_room_ids": ["wait"],
                        "remove_relationships": [{"from_id": "wait", "to_id": "exam", "relation": "near"}],
-                       "site": {"site_m2": confirmed(3200, "Updated site area")}}),
+                       "site": {"site_m2": confirmed(3200, "Updated site area")}}, coverage={"room_types": 1}),
             publish(1, 3), finish(), finish(),
         ], operation="revise")
         self.assertEqual(state["status"], "completed")

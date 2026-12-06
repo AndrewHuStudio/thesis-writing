@@ -101,9 +101,8 @@ DESIGN_BRIEF = Artifact(BRIEF_SCHEMA, validate_brief, dependencies)
 
 def check_confirmed_inputs(scope, brief):
     area = brief["site"]["site_m2"]
-    if "confirmed_site_m2" in scope and (area["value"], area["status"]) != (
-        scope["confirmed_site_m2"], "user_confirmed"
-    ):
+    confirmed_site = scope.get("confirmed_site_m2")
+    if confirmed_site is not None and (area["value"], area["status"]) != (confirmed_site, "user_confirmed"):
         return "The design brief must preserve the confirmed site area"
     for expected in scope.get("confirmed_rooms", ()):
         identity_key = "id" if "room_id" in expected else "name"

@@ -345,6 +345,14 @@ T13 执行证据：[暂停并等待确认](https://smith.langchain.com/o/7e77032
 
 运行证据：[60 种空间直接发布基线](https://smith.langchain.com/o/7e770326-3722-46a1-a8d0-bbf1a98889f2/projects/p/aefda7fa-ddf6-4d82-a856-55f773bf9c15/trace/e6ccb43b-1c7a-43d3-9fe7-2776c7dc3800/run/e6ccb43b-1c7a-43d3-9fe7-2776c7dc3800) · [60 种空间分批发布与续办](https://smith.langchain.com/o/7e770326-3722-46a1-a8d0-bbf1a98889f2/projects/p/aefda7fa-ddf6-4d82-a856-55f773bf9c15/trace/5a2eac43-d782-4989-b9c4-065cc0cf27e0/run/5a2eac43-d782-4989-b9c4-065cc0cf27e0) · [简短任务直接发布](https://smith.langchain.com/o/7e770326-3722-46a1-a8d0-bbf1a98889f2/projects/p/aefda7fa-ddf6-4d82-a856-55f773bf9c15/trace/063efa22-aab2-4a23-a2c4-9f2805d8e05e/run/063efa22-aab2-4a23-a2c4-9f2805d8e05e)。
 
+### 5.2.3 任务书四项操作验收
+
+四项操作统一通过 Analyst 和现有 Store。52 项自动化回归通过，包括 60 种空间的六批增量编辑、草稿分页与面积缺项、基线冲突、覆盖条件、增量修改与删除。依赖回归确认编辑草稿保留原正式任务书和下游有效状态。正式发布下一版本时，Core 将依赖原版本的示例拓扑标为失效。隔离 Studio 健康检查返回 HTTP 200。
+
+真实 CLI 先创建并发布 3 种空间的第 1 版任务书。首次修订暴露模型会补入与所选视图无关的筛选字段，已改为按视图采用适用的筛选条件。使用第 1 版的独立副本复测后，Analyst 创建修订草稿，定向读取诊疗组房间和净面积，局部更新并发布第 2 版。两间普通诊室的单间净面积从 18 m² 调为 20 m²，诊疗组净面积从 36 m² 增至 40 m²，其余房间数据一致。旧压力测试的 60 种空间草稿也通过新读取操作分页复核。运行日志和独立数据库保存在 `workspace/acceptance/brief-operations-20261206/`。
+
+运行证据：[初建并发布第 1 版](https://smith.langchain.com/o/7e770326-3722-46a1-a8d0-bbf1a98889f2/projects/p/aefda7fa-ddf6-4d82-a856-55f773bf9c15/trace/c830c099-9f50-40ac-af57-a21ac7a63946/run/c830c099-9f50-40ac-af57-a21ac7a63946) · [定向读取、局部更新和正式发布](https://smith.langchain.com/o/7e770326-3722-46a1-a8d0-bbf1a98889f2/projects/p/aefda7fa-ddf6-4d82-a856-55f773bf9c15/trace/e50d2671-294f-49c4-a249-bf6b662b992b/run/e50d2671-294f-49c4-a249-bf6b662b992b)。
+
 ### 5.3 Topology 验收计划
 
 | 编号 | 验收内容                   | 状态   |
