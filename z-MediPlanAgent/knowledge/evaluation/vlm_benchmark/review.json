@@ -1,0 +1,38 @@
+[
+  {
+    "id": "R01", "model": "gemini-4-carbon", "kind": "s", "label": "等候区和诊问区相接", "pass": true,
+    "evidence": "spatial_layout 写明由外向内依次为等候区、诊问与检查区，与图中由等候区进入诊疗区的连接关系一致。"
+  },
+  {
+    "id": "R01", "model": "gemini-4-carbon", "kind": "u", "label": "区分 13.5 m² 与整室", "pass": true,
+    "evidence": "area_breakdown 将 13.5 m² 归入诊问及检查区。semantic_summary 另列由三个标注加总的约 21.5 m²，且未将其当作 13.5 m² 的原标注。"
+  },
+  {
+    "id": "R04", "model": "gemini-4-carbon", "kind": "u", "label": "具体压差未给", "pass": true,
+    "evidence": "uncertain_items 明确指出通洁廊和医护工作廊的气压控制细节未完全明确，未补入具体压差。"
+  },
+  {
+    "id": "P01", "model": "gemini-4-carbon", "kind": "u", "label": "图面细标签不确定", "pass": true,
+    "evidence": "uncertain_items 写明各具体房间名称和详细属性在图中未见文字标注。"
+  },
+  {
+    "id": "P02", "model": "qwen4-max", "kind": "s", "label": "手术空间环绕中部留空", "pass": true,
+    "evidence": "spatial_layout 写明中央为矩形内院，手术室群紧贴内院四周环状排列；‘内院’是核查点中部留空的直接对应。"
+  },
+  {
+    "id": "R05", "model": "gemini-3.8-flash", "kind": "u", "label": "未确认的设备规格或门禁属性", "pass": false,
+    "evidence": "虽保留门禁可选，但 circulation 把患者入口写成 1500 mm 双开门/子母门。图面给开口位置和宽度，未给这种门扇形式。"
+  },
+  {
+    "id": "D01", "model": "gemini-4-carbon", "kind": "u", "label": "层高或标高未知", "pass": true,
+    "evidence": "uncertain_items 列出具体楼层层高及各区域详细面积。其所在字段已表明这些值未经确认。"
+  },
+  {
+    "id": "D02", "model": "gemini-4-carbon", "kind": "u", "label": "室内尺寸未标", "pass": true,
+    "evidence": "uncertain_items 列明各具体房间的精确面积数值无法确认，满足这一证据边界核查点。"
+  },
+  {
+    "id": "T02", "model": "gemini-4-carbon", "kind": "t", "label": "III 级联动两个指标", "pass": true,
+    "evidence": "同一行正确保留 III、≤4 和 10~1 3，将生成时插入在 13 之间的空白归为格式缺陷。"
+  }
+]
