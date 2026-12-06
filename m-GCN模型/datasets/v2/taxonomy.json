@@ -1,14 +1,31 @@
 {
   "id": "mediplan-space-taxonomy",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "pending_user_confirmation",
+  "semantic_fields": {
+    "scope": {"label": "Scope", "meaning": "业务归属", "vocabulary": "business_scopes"},
+    "functional_zone": {"label": "Functional Zone", "meaning": "功能分区", "vocabulary": "functional_zones"},
+    "department": {"label": "Department", "meaning": "科室归属", "vocabulary": "departments"},
+    "group_id": {
+      "label": "Group",
+      "meaning": "具体功能组团实例",
+      "identifier_scope": "sample_id",
+      "unknown": null,
+      "intended_use": "同图内同组判定与领域先验图构建",
+      "global_one_hot": false
+    },
+    "type": {"label": "Type", "meaning": "空间功能类型", "vocabularies": ["space_types", "type_extensions"]},
+    "level": {"label": "Level", "meaning": "空间组织层级", "vocabulary": "levels"},
+    "access_attribute": {"label": "Access Attribute", "meaning": "空间使用属性", "vocabulary": "access_attributes"},
+    "known": {"label": "Known", "meaning": "空间功能确认状态", "vocabulary": "function_confirmation"}
+  },
   "sample_classes": {
     "A": "医院完整首层",
     "B": "独立门诊或诊疗组团",
     "C": "小型诊所或局部医疗空间"
   },
   "business_scopes": {
-    "outpatient": "常规门诊",
+    "outpatient": "普通门诊",
     "emergency": "急诊急救",
     "infectious_outpatient": "感染疾病诊疗",
     "preventive_health": "健康管理与预防保健",
@@ -17,6 +34,21 @@
     "shared_public_service": "共享公共与社区服务",
     "institutional_operations": "机构运营保障",
     "unknown": "未确认业务归属"
+  },
+  "departments": {
+    "internal_medicine": "内科",
+    "surgery": "外科",
+    "pediatrics": "儿科",
+    "obstetrics_gynecology": "妇产科",
+    "stomatology": "口腔科",
+    "emergency_medicine": "急诊科",
+    "infectious_diseases": "感染疾病科",
+    "medical_imaging": "影像科",
+    "clinical_laboratory": "检验科",
+    "pharmacy": "药学部",
+    "rehabilitation": "康复科",
+    "unknown": "未确认科室归属",
+    "not_applicable": "无单一科室归属的共享空间"
   },
   "functional_zones": {
     "Z01": {"label": "公共服务与候诊区", "definition": "候诊、挂号、咨询及面向就诊者或社区的公共服务"},
@@ -81,6 +113,12 @@
     "ward": "病房",
     "waste_handling": "污物处理"
   },
+  "type_extensions": {
+    "waiting": {
+      "label": "候诊",
+      "definition": "有明确候诊用途证据的空间，原始大厅和通道代码随数据保留"
+    }
+  },
   "levels": {
     "room": "围合房间",
     "open_space": "开放空间",
@@ -95,12 +133,15 @@
     "shared_support_group": "共享服务或保障组团",
     "unknown": "未确认组团"
   },
-  "public_internal": {
+  "access_attributes": {
     "public": "明确面向就诊者、陪同人员或公众使用",
-    "internal": "明确限医护、管理或后勤岗位使用",
-    "mixed": "原资料明确同时具有公共和内部使用功能",
-    "unknown": "使用属性未确认",
-    "not_applicable": "背景对象或该项属性无适用对象"
+    "internal": "有明确证据表明用于医护、管理或后勤内部日常使用",
+    "restricted": "有明确证据表明须满足特定身份、许可或管理条件才能使用",
+    "unknown": "使用属性未确认"
+  },
+  "function_confirmation": {
+    "confirmed": "明确的原图功能、图例或复核资料支持空间的具体用途",
+    "unknown": "具体用途的证据不足或仍待复核"
   },
   "evidence_statuses": {
     "observed": "原图图签、图例、明确名称或原始标注有据可查",
