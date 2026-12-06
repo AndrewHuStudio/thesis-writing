@@ -8,11 +8,11 @@ import pytest
 pymupdf = pytest.importorskip("pymupdf")
 pytest.importorskip("filelock")
 
-from knowledge.ingestion.evidence import _restore_reviewed_clauses, normalized_box
-from knowledge.ingestion.parsing import LocalParser, read_bundle
-from knowledge.ingestion.pipeline import _recover_completed_build, reusable
-from knowledge.ingestion.segmentation import _room_identity, _segment_clauses
-from knowledge.ingestion.source import Source, sha256, snapshot, write_json
+from knowledge.ingestion.text.evidence import _restore_reviewed_clauses, normalized_box
+from knowledge.ingestion.text.parsing import LocalParser, read_bundle
+from knowledge.ingestion.text.pipeline import _recover_completed_build, reusable
+from knowledge.ingestion.text.segmentation import _room_identity, _segment_clauses
+from knowledge.ingestion.text.source import Source, sha256, snapshot, write_json
 
 
 def write_pdf(path, content):

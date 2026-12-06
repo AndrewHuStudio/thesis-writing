@@ -29,17 +29,17 @@ powershell -NoProfile -File .\m-GCN模型\开始Windows训练.ps1
 希望在当前终端直接查看任务完成消息时，运行以下命令。
 
 ```powershell
-.venv/gcn-win/Scripts/python.exe -X utf8 m-GCN模型/relation_prediction/windows_batch.py --device cuda:1 --epochs 120
+.venv/gcn-win/Scripts/python.exe -X utf8 m-GCN模型/baselines/relation_prediction/windows_batch.py --device cuda:1 --epochs 120
 ```
 
-结果位于`e-实验评估/20261114_Windows显卡训练/batch_时间戳/`。批次`status.json`保存当前种子和已完成结果。每次训练的`seed_数字.log`记录进度，`seed_数字/`保存权重、配置、曲线、预测及哈希核验。
+结果位于`m-GCN模型/experiments/20261114_Windows显卡训练/batch_时间戳/`。批次`status.json`保存当前种子和已完成结果。每次训练的`seed_数字.log`记录进度，`seed_数字/`保存权重、配置、曲线、预测及哈希核验。
 
 ## 查看进度
 
 在项目根目录运行以下命令。
 
 ```powershell
-$batch = Get-ChildItem -LiteralPath 'e-实验评估/20261114_Windows显卡训练' -Directory -Filter 'batch_*' | Sort-Object Name | Select-Object -Last 1
+$batch = Get-ChildItem -LiteralPath 'm-GCN模型/experiments/20261114_Windows显卡训练' -Directory -Filter 'batch_*' | Sort-Object Name | Select-Object -Last 1
 Get-Content -Encoding UTF8 -LiteralPath (Join-Path $batch.FullName 'status.json')
 nvidia-smi
 ```
@@ -60,7 +60,7 @@ nvidia-smi
 
 训练循环耗时取各自`progress.jsonl`最后一轮的`elapsed_seconds`。计时从初始诊断之后开始，覆盖逐轮训练及此前轮次的周期诊断，最后一轮耗时字段在该轮诊断之前写入。数据加载、初始诊断、最终评价、结果导出和权重重载核验另需时间。批次目录时间为10时31分53秒，至完成状态写入约3分57秒。
 
-结果、配置、逐轮日志和训练曲线见[本轮结果目录](../e-实验评估/20261114_Windows显卡训练/batch_20261114_103153_574675/)，汇总状态见[批次状态](../e-实验评估/20261114_Windows显卡训练/batch_20261114_103153_574675/status.json)。
+结果、配置、逐轮日志和训练曲线见[本轮结果目录](../m-GCN模型/experiments/20261114_Windows显卡训练/batch_20261114_103153_574675/)，汇总状态见[批次状态](../m-GCN模型/experiments/20261114_Windows显卡训练/batch_20261114_103153_574675/status.json)。
 
 ### 训练较快的原因与结果范围
 

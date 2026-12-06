@@ -573,3 +573,13 @@ MediPlan V2 已通过 Core 基础机制的阶段性验收，具有继续开展�
 ## 13. MediPlan Knowledge 视觉模型选型
 
 在 APIYI 上以 18 个已加工样本对照 Gemini 3.8 Flash、Gemini 4 Carbon 和 Qwen4-Max。实验输入、证据核对、原始回执、模型推荐及费用估算见 [VLM 模型选型测试报告](../knowledge/evaluation/VLM模型选型测试报告.md)。
+
+## 14. MediPlan Knowledge 视觉增强验收
+
+基础阶段迁入 `knowledge/ingestion/text/` 后，8 份资料的活动签名匹配，842 页经原缓存入口复用，解析调用为 0。视觉阶段从同一库存版本读取证据，其真实筛选、结构提取、复核和增量重跑见 [视觉增强验收报告](../knowledge/evaluation/VLM图文增强验收报告.md)。
+
+## 15. Core 运行时版本错配修复
+
+工作区中的 `core/runtime.py` 缺少当前角色声明使用的 `parallel_tools`，也缺少配套的并行路由、只读工具授权和上下文字段。原始导入复现报 `Agent.__init__() got an unexpected keyword argument 'parallel_tools'`。仅在临时模块补字段后，并行测试仍把委派回执判为 `permission_denied`，与预期的重复范围校验结果不符。
+
+将旧文件留档后恢复与当前仓库配套的 `runtime.py`。全套 66 项测试通过。独立 Studio 用真实模型跑通 `/ok` 和 `/runs/wait`，均返回 HTTP 200。V2 CLI 对两份合成清单执行了两次 Reviewer 只读委派，完成审查并回读 LangSmith Trace。 [本机验收证据](../workspace/acceptance/core-runtime-recovery-20261206/)

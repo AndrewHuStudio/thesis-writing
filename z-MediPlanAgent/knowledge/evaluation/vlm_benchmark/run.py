@@ -31,13 +31,16 @@ def write_json(path, data):
 
 def connection():
     values = {**dotenv_values(APP.parent / ".env"), **dotenv_values(APP / ".env"), **os.environ}
-    base = values["APIYI_BASE_URL"].rstrip("/")
+    base, key = values.get("APIYI_BASE_URL"), values.get("APIYI_API_KEY")
+    if not base or not key:
+        raise ValueError("Set APIYI_BASE_URL and APIYI_API_KEY for model calls")
+    base = base.rstrip("/")
     if not base.endswith("/v1"):
         base += "/v1"
     url = urlsplit(base)
     if url.scheme != "https" or url.username or url.password or url.query or url.fragment:
         raise ValueError("APIYI_BASE_URL must be HTTPS without embedded credentials")
-    return base, values["APIYI_API_KEY"]
+    return base, key
 
 
 def image_part(data, mime="image/png"):
@@ -45,54 +48,61 @@ def image_part(data, mime="image/png"):
     return {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{encoded}"}}
 
 
+def request(base, key, model, payload, timeout=(20, 120)):
+    """Send one multimodal completion and return sanitized evidence."""
+    stamp = datetime.now(timezone.utc).isoformat()
+    start = time.perf_counter()
+    response, body, raw, failure = None, None, None, None
+    try:
+        response = requests.post(
+            base + "/chat/completions",
+            headers={"Authorization": f"Bearer {key}"},
+            json={**payload, "model": model},
+            timeout=timeout,
+            allow_redirects=False,
+        )
+        raw = response.text.replace(key, "[REDACTED]")
+        try:
+            body = json.loads(raw)
+        except ValueError:
+            failure = "non_json_http_body"
+    except requests.RequestException as error:
+        failure = type(error).__name__
+    status = response.status_code if response is not None else None
+    body = body if isinstance(body, dict) else {}
+    choices = body.get("choices") or []
+    choice = choices[0] if isinstance(choices, list) and choices and isinstance(choices[0], dict) else {}
+    message = choice.get("message")
+    output = message.get("content") if isinstance(message, dict) else None
+    ok = status == 200 and isinstance(output, str) and bool(output.strip())
+    record = {
+        "started_utc": stamp, "elapsed_s": round(time.perf_counter() - start, 3), "status": status,
+        "ok": ok, "failure": failure or (None if ok else "http_or_missing_content"),
+        "response_model": body.get("model"), "response_id": body.get("id"),
+        "usage": body.get("usage"), "finish_reason": choice.get("finish_reason"),
+        "provider_cost": body.get("cost", body.get("total_cost")),
+    }
+    if response is not None and response.headers.get("x-shellapi-request-id"):
+        record["request_id"] = response.headers["x-shellapi-request-id"]
+    return record, output if ok else None, raw
+
+
 def submit(base, key, model, payload, ID, input_hash):
     folder = WORK / "raw" / ID / model
     events = []
     for attempt in range(1, 3):
-        stamp = datetime.now(timezone.utc).isoformat()
-        start = time.perf_counter()
-        response = None
-        body = None
-        failure = None
-        try:
-            response = requests.post(
-                base + "/chat/completions",
-                headers={"Authorization": f"Bearer {key}"},
-                json={**payload, "model": model},
-                timeout=(20, 120),
-                allow_redirects=False,
-            )
-            elapsed = time.perf_counter() - start
-            raw = response.text.replace(key, "[REDACTED]")
-            try:
-                body = json.loads(raw)
-            except ValueError:
-                failure = "non_json_http_body"
+        record, output, raw = request(base, key, model, payload)
+        if raw is not None:
             folder.mkdir(parents=True, exist_ok=True)
             (folder / f"attempt-{attempt}.body").write_bytes(raw.encode("utf-8"))
-        except requests.RequestException as error:
-            elapsed = time.perf_counter() - start
-            failure = type(error).__name__
-        status = response.status_code if response is not None else None
-        body = body if isinstance(body, dict) else {}
-        choices = body.get("choices") or []
-        choice = choices[0] if choices and isinstance(choices[0], dict) else {}
-        output = (choice.get("message") or {}).get("content")
-        ok = status == 200 and isinstance(output, str) and bool(output.strip())
-        record = {
-            "started_utc": stamp, "elapsed_s": round(elapsed, 3), "status": status,
-            "ok": ok, "failure": failure or (None if ok else "http_or_missing_content"),
-            "response_model": body.get("model"), "response_id": body.get("id"),
-            "usage": body.get("usage"), "finish_reason": choice.get("finish_reason"),
-            "provider_cost": body.get("cost") or body.get("total_cost"),
-        }
         events.append(record)
         write_json(folder / "result.json", {
             "sample": ID, "model": model, "input_sha256": input_hash,
-            "attempts": events, "output": output if ok else None,
+            "attempts": events, "output": output,
         })
-        print(f"{ID} {model} {status} {elapsed:.1f}s {record['finish_reason']}", flush=True)
-        if ok or (status is not None and status not in {408, 429, 500, 502, 503, 504}):
+        status = record["status"]
+        print(f"{ID} {model} {status} {record['elapsed_s']:.1f}s {record['finish_reason']}", flush=True)
+        if record["ok"] or (status is not None and status not in {408, 429, 500, 502, 503, 504}):
             break
         if attempt == 1:
             time.sleep(4)

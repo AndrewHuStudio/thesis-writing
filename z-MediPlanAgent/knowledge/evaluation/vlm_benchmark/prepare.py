@@ -102,7 +102,7 @@ def verify_pdf():
     import pymupdf
 
     sys.path.insert(0, str(APP))
-    from knowledge.ingestion.evidence import render
+    from knowledge.ingestion.text.evidence import render
 
     samples = json.loads((WORK / "samples.json").read_text("utf-8"))
     grouped = defaultdict(list)

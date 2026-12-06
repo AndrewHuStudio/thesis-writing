@@ -29,7 +29,7 @@ git status --short
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-pilot.txt
 .\.venv\Scripts\python.exe -X utf8 -c "import numpy, PIL; from zoneinfo import ZoneInfo; print(numpy.__version__, PIL.__version__, ZoneInfo('Asia/Shanghai'))"
-.\.venv\Scripts\python.exe -X utf8 -m unittest discover -s m-GCN模型/room_layout_pilot -p 'test_*.py' -v
+.\.venv\Scripts\python.exe -X utf8 -m unittest discover -s m-GCN模型/legacy/room_layout_pilot -p 'test_*.py' -v
 ```
 
 `requirements-pilot.txt` 对应目前已有的 NumPy/Pillow 小试验，`tzdata` 为 Windows 的时区支持。该试验只需 CPU，不依赖 CUDA 或 PyTorch。此依赖文件不覆盖未来 Rhino、Grasshopper 或其他模型实验的环境。
@@ -37,11 +37,11 @@ py -3.13 -m venv .venv
 先做短运行以检查读写和结果输出，再进行完整试验：
 
 ```powershell
-.\.venv\Scripts\python.exe -X utf8 m-GCN模型/room_layout_pilot/run.py --project-root . --epochs 20 --seeds 7
-.\.venv\Scripts\python.exe -X utf8 m-GCN模型/room_layout_pilot/run.py --project-root . --epochs 6000 --seeds 7 19 43
+.\.venv\Scripts\python.exe -X utf8 m-GCN模型/legacy/room_layout_pilot/run.py --project-root . --epochs 20 --seeds 7
+.\.venv\Scripts\python.exe -X utf8 m-GCN模型/legacy/room_layout_pilot/run.py --project-root . --epochs 6000 --seeds 7 19 43
 ```
 
-每次运行在 `e-实验评估/20261103_09体检区_GCN复原/run_时间戳/` 创建独立结果，包含代码快照、权重、预测、指标、源文件哈希和说明。20 步只用于检查运行链路，不用于论文性能结论。现有实验是 09 号体检区的同图拟合诊断，没有独立测试集。
+每次运行在 `m-GCN模型/experiments/20261103_09体检区_GCN复原/run_时间戳/` 创建独立结果，包含代码快照、权重、预测、指标、源文件哈希和说明。20 步只用于检查运行链路，不用于论文性能结论。现有实验是 09 号体检区的同图拟合诊断，没有独立测试集。
 
 当前 PNG 绘图仅自动查找 macOS 字体，Windows 的中文可能显示为方框。可用浏览器打开输出 SVG 查看中文，指标和 JSON 仍可核查；Windows PNG 中文字体尚待适配。`-X utf8` 用于避免 Windows 默认编码影响中文 JSON 和说明文件。
 
