@@ -51,4 +51,4 @@ CLI 默认使用 `workspace/state/project.sqlite3`。使用 `--db` 可指定其�
 
 停止 Studio 和相关数据库写入进程，先备份再迁移。将 `.studio.sqlite3` 改名为 `workspace/state/studio.sqlite3`，将 `.langgraph_api/` 整体移入 `workspace/state/`。将 `.acceptance-*.sqlite3` 移入 `workspace/acceptance/` 并去掉文件名的 `.acceptance-` 前缀。保留 SQLite 的伴随文件并使用相同的新文件名前缀。旧启动日志移到 `workspace/logs/`。如有显式数据库路径，在重启前更新配置。迁移后核对 SQLite 完整性、Studio 健康检查和已有线程。
 
-参见 [架构与验收](docs/architecture.md)。
+参见 [系统架构](docs/architecture.md)、[专业智能体开发规范](docs/development.md) 和 [历史验收](docs/acceptance.md)。
