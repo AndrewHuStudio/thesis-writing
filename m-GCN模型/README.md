@@ -1,6 +1,6 @@
 # MediPlan GCN V2
 
-本工程研究如何依据门诊空间的领域先验图预测候选连通关系。研究问题与阶段验收见 [研究总纲](docs/GCN-V2研究总纲.md)；当前进度见 [P0 数据审计报告](experiments/GCN-V2/P0/P0审计报告.md) 与 [P1 待确认方案](experiments/GCN-V2/P0/P1待确认方案.md)。
+本工程研究如何依据门诊空间的领域先验图预测候选连通关系。研究问题与阶段验收见 [研究总纲](docs/GCN-V2研究总纲.md)。当前进度见 [P0 数据审计报告](experiments/GCN-V2/P0/P0审计报告.md) 与 [P1 第 01–02 步核对记录](experiments/GCN-V2/P1/01-02阶段核对.md)。
 
 | 目录 | 职责 |
 | --- | --- |
