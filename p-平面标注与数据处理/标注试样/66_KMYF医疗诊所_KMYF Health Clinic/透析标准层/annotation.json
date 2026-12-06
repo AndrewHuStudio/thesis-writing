@@ -1,0 +1,271 @@
+{
+  "image": {
+    "file": "66_KMYF医疗中心_透析标准层_原图.jpg",
+    "width": 1200,
+    "height": 848
+  },
+  "spaces": [
+    {
+      "id": "S001",
+      "name": "检查室",
+      "type": "examination",
+      "level": "room",
+      "scope": "ordinary_outpatient",
+      "polygon_px": [
+        [
+          804.0,
+          190.8
+        ],
+        [
+          804.0,
+          346.8
+        ],
+        [
+          724.8,
+          346.8
+        ],
+        [
+          724.8,
+          190.8
+        ]
+      ],
+      "area_ratio": 0.0863657
+    },
+    {
+      "id": "S002",
+      "name": "卫生间",
+      "type": "toilet",
+      "level": "room",
+      "scope": "ordinary_outpatient",
+      "polygon_px": [
+        [
+          798.0,
+          150.0
+        ],
+        [
+          798.0,
+          189.6
+        ],
+        [
+          724.8,
+          189.6
+        ],
+        [
+          724.8,
+          150.0
+        ]
+      ],
+      "area_ratio": 0.02026272
+    },
+    {
+      "id": "S003",
+      "name": "楼梯及电梯",
+      "type": "vertical_core",
+      "level": "core_block",
+      "scope": "ordinary_outpatient",
+      "polygon_px": [
+        [
+          805.2,
+          148.8
+        ],
+        [
+          925.2,
+          148.8
+        ],
+        [
+          925.2,
+          201.6
+        ],
+        [
+          955.2,
+          201.6
+        ],
+        [
+          955.2,
+          346.8
+        ],
+        [
+          805.2,
+          346.8
+        ]
+      ],
+      "area_ratio": 0.19653732
+    },
+    {
+      "id": "S004",
+      "name": "更衣与储物柜室",
+      "type": "staff_support",
+      "level": "room",
+      "scope": "ordinary_outpatient",
+      "polygon_px": [
+        [
+          984.0,
+          150.0
+        ],
+        [
+          984.0,
+          201.6
+        ],
+        [
+          925.2,
+          201.6
+        ],
+        [
+          925.2,
+          150.0
+        ]
+      ],
+      "area_ratio": 0.02120892
+    },
+    {
+      "id": "S005",
+      "name": "碳酸氢盐存放间",
+      "type": "storage",
+      "level": "room",
+      "scope": "ordinary_outpatient",
+      "polygon_px": [
+        [
+          1044.0,
+          150.0
+        ],
+        [
+          1044.0,
+          202.8
+        ],
+        [
+          986.4,
+          202.8
+        ],
+        [
+          986.4,
+          150.0
+        ]
+      ],
+      "area_ratio": 0.02125925
+    },
+    {
+      "id": "S006",
+      "name": "透析室",
+      "type": "treatment",
+      "level": "room",
+      "scope": "ordinary_outpatient",
+      "polygon_px": [
+        [
+          726.0,
+          346.8
+        ],
+        [
+          955.2,
+          346.8
+        ],
+        [
+          955.2,
+          208.8
+        ],
+        [
+          1042.8,
+          208.8
+        ],
+        [
+          1042.8,
+          597.6
+        ],
+        [
+          1020.0,
+          604.8
+        ],
+        [
+          750.0,
+          604.8
+        ],
+        [
+          726.0,
+          594.0
+        ]
+      ],
+      "area_ratio": 0.6543661
+    }
+  ],
+  "relations": [
+    {
+      "id": "R001",
+      "source": "S001",
+      "target": "S002",
+      "type": "access",
+      "openings": [
+        {
+          "id": "P001",
+          "kind": "door",
+          "position_px": [
+            775.2,
+            189.6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R002",
+      "source": "S001",
+      "target": "S006",
+      "type": "access",
+      "openings": [
+        {
+          "id": "P002",
+          "kind": "door",
+          "position_px": [
+            783.6,
+            346.8
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R003",
+      "source": "S003",
+      "target": "S006",
+      "type": "access",
+      "openings": [
+        {
+          "id": "P003",
+          "kind": "door",
+          "position_px": [
+            915.6,
+            346.8
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R004",
+      "source": "S004",
+      "target": "S006",
+      "type": "access",
+      "openings": [
+        {
+          "id": "P004",
+          "kind": "door",
+          "position_px": [
+            970.8,
+            204.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "R005",
+      "source": "S005",
+      "target": "S006",
+      "type": "access",
+      "openings": [
+        {
+          "id": "P005",
+          "kind": "door",
+          "position_px": [
+            999.6,
+            204.0
+          ]
+        }
+      ]
+    }
+  ]
+}
