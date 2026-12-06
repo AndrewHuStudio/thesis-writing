@@ -1,22 +1,13 @@
-# 单层医院训练数据准备
+# GCN V2 数据审计
 
-本模块从逐图原始标注和已核验的概念边界导出布局监督数据。[米制标定数据包](../datasets/单层医院_米制标定_v1/README.md) 包含标定台账、复核口径、房间面积示意图和验证结果。[单层医院_v1](../datasets/单层医院_v1/README.md) 提供原始共享词表、核验边界、几何有效标记与反馈记录。
-
-- `calibration.py` 按原审计哈希在当前仓库定位源文件，核对端点、尺度、复核差及标注坐标系。
-- `geometry.py` 处理等比例归一化、坐标还原及边界几何。
-- `export.py` 将既有标注转为独立的输入、监督目标和有效掩码。
-- `build.py` 读取台账、原标注及 v1 核验记录，导出新边界、词表、JSON、NPZ 和索引。
-- `preview.py --metric` 为已标定样本绘制测量与面积证据，输出全图核查表和需补资料清单。
-- `validate_dataset.py` 核验源文件、尺度、面积、JSON/NPZ 和 v1 字段一致性。
-- `test_preparation.py` 覆盖坐标、房间范围与关系掩码、尺度未知和平方米换算。
-
-从仓库根目录运行以下命令。默认读取米制数据包的 `calibration.json` 并向该包导出。
+从仓库根目录运行以下命令。前两条使用配置了 Pillow、Shapely 和 PyTorch 的 GCN 环境，制图使用安装了 Matplotlib 的 Python。
 
 ```powershell
-python -X utf8 -m unittest discover -s "m-GCN模型/data_processing" -p "test_preparation.py" -v
-python -X utf8 "m-GCN模型/data_processing/build.py" --stage export
-python -X utf8 "m-GCN模型/data_processing/validate_dataset.py"
-python -X utf8 "m-GCN模型/data_processing/preview.py" --metric
+.venv/gcn-win/Scripts/python.exe -X utf8 'm-GCN模型/data_processing/audit_p0.py'
+.venv/gcn-win/Scripts/python.exe -X utf8 'm-GCN模型/data_processing/audit_p0_history.py'
+python -X utf8 'm-GCN模型/data_processing/plot_p0.py'
 ```
 
-`--stage boundaries` 可单独生成携带尺度的已核验边界；发布整包时直接使用 `--stage export`。两者均支持 `--output` 与 `--calibrations`。验证和米制示意图支持 `--output`。示意图需要中文字体，Windows 默认使用微软雅黑，其他环境可用 `PLAN_PREVIEW_FONT` 指定字体文件。
+`audit_p0.py` 读取原始图纸和现有标注，对实际审计文件逐一计算 SHA-256 并在结束时复核，结果写入 [P0 档案](../experiments/GCN-V2/P0/)。使用 `--output` 可在其他目录复跑以比对结果。历史复现入口从已记录的 Git 版本读取样本、权重和预测，当前工作树无需恢复历史训练数据。制图读取已存统计，输出 PNG 和 SVG。
+
+生产词表、关系掩码及训练划分将在 [P1 方案](../experiments/GCN-V2/P0/P1待确认方案.md) 获确认后固化。

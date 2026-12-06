@@ -1,0 +1,181 @@
+{
+  "archive_commit": "3446fe4fd02cb943b09bb16da8e143eedc395e4f",
+  "weights_sha256": "213bec37ee1473eef9ebfd2c7b6d2b9ff720aa6a6710878ef85952121928f797",
+  "replay_device": "cpu",
+  "replay_torch_version": "2.11.0+cu128",
+  "seed": 7,
+  "averaging_metric": "group_macro_recall_at_n",
+  "replayed_training_pool_examples": [
+    {
+      "plan_id": "01_山东省立医院儿科综合楼",
+      "input_sha256": "8c83046c8f0dc15f1d09085babab8e82fe0f8c2a4cc471713d60519d68a6715a",
+      "archived_prediction_sha256": "cdffb6ceda11e334ffa1fee807b6c18734084c205140df6bd6980ad24fcf3d14",
+      "pairs": 3741,
+      "max_score_error": 1.341104507446289e-07,
+      "observed_positive_recall_at_n": 0.1276595744680851,
+      "observed_positive_recall_at_positive_count": 0.1276595744680851
+    },
+    {
+      "plan_id": "44_桂平市人民医院新门诊楼（原农机公司大楼）",
+      "input_sha256": "c129ea4136c15bc0b0ecbe0a84907735da2671a7f7bacd5739c7960d9186c7c7",
+      "archived_prediction_sha256": "8c3f09cce6800472b6b142e0cda1ffa4d25051b743329a66fdcccb723f40f3eb",
+      "pairs": 561,
+      "max_score_error": 2.682209014892578e-07,
+      "observed_positive_recall_at_n": 0.6,
+      "observed_positive_recall_at_positive_count": 0.5357142857142857
+    },
+    {
+      "plan_id": "53_海南省琼中县人民医院",
+      "input_sha256": "c53780d253b4ca1633c4e56315b7a5b6710563a7a2c90bfea6fae3428f7f087f",
+      "archived_prediction_sha256": "4340e4f4843de719d8f26c0cdbffa8d9e175e19905dbda6ff75d5b70d58b23e3",
+      "pairs": 7750,
+      "max_score_error": 8.940696716308594e-08,
+      "observed_positive_recall_at_n": 0.08721765243504374,
+      "observed_positive_recall_at_positive_count": 0.08356182269225748
+    }
+  ],
+  "grouped_archive": [
+    {
+      "model": "frequency",
+      "seed": null,
+      "recall": 0.08649039715578653
+    },
+    {
+      "model": "mlp",
+      "seed": 7,
+      "recall": 0.11472403125254142
+    },
+    {
+      "model": "gcn",
+      "seed": 7,
+      "recall": 0.1181386451382465
+    },
+    {
+      "model": "mlp",
+      "seed": 19,
+      "recall": 0.11032921078685363
+    },
+    {
+      "model": "gcn",
+      "seed": 19,
+      "recall": 0.11971701602471008
+    },
+    {
+      "model": "mlp",
+      "seed": 43,
+      "recall": 0.10724779475573072
+    },
+    {
+      "model": "gcn",
+      "seed": 43,
+      "recall": 0.11112966049150819
+    }
+  ],
+  "scope_summary_sha256": "7923720b67ced12197bfe5db5de53e306a53b8552040e31a79d1f8c0a702ec41",
+  "scope_archive": [
+    {
+      "seed": 7,
+      "recall": 0.22952781765586813
+    },
+    {
+      "seed": 19,
+      "recall": 0.22522964320857797
+    },
+    {
+      "seed": 43,
+      "recall": 0.2267333999148904
+    }
+  ],
+  "scope_encoding_coverage": [
+    {
+      "fold": 0,
+      "vocabulary_size": 66,
+      "train": {
+        "nodes": 5071,
+        "encoded_nodes": 4912
+      },
+      "validation": {
+        "nodes": 1667,
+        "encoded_nodes": 1243
+      },
+      "test": {
+        "nodes": 1693,
+        "encoded_nodes": 1096
+      },
+      "test_duplicate_nodes_before": 1614,
+      "test_duplicate_nodes_after": 1504
+    },
+    {
+      "fold": 1,
+      "vocabulary_size": 63,
+      "train": {
+        "nodes": 5098,
+        "encoded_nodes": 4609
+      },
+      "validation": {
+        "nodes": 1666,
+        "encoded_nodes": 1475
+      },
+      "test": {
+        "nodes": 1667,
+        "encoded_nodes": 1252
+      },
+      "test_duplicate_nodes_before": 1574,
+      "test_duplicate_nodes_after": 1440
+    },
+    {
+      "fold": 2,
+      "vocabulary_size": 73,
+      "train": {
+        "nodes": 5068,
+        "encoded_nodes": 4634
+      },
+      "validation": {
+        "nodes": 1697,
+        "encoded_nodes": 1400
+      },
+      "test": {
+        "nodes": 1666,
+        "encoded_nodes": 1491
+      },
+      "test_duplicate_nodes_before": 1546,
+      "test_duplicate_nodes_after": 1386
+    },
+    {
+      "fold": 3,
+      "vocabulary_size": 77,
+      "train": {
+        "nodes": 5026,
+        "encoded_nodes": 4691
+      },
+      "validation": {
+        "nodes": 1708,
+        "encoded_nodes": 1421
+      },
+      "test": {
+        "nodes": 1697,
+        "encoded_nodes": 1328
+      },
+      "test_duplicate_nodes_before": 1573,
+      "test_duplicate_nodes_after": 1426
+    },
+    {
+      "fold": 4,
+      "vocabulary_size": 73,
+      "train": {
+        "nodes": 5030,
+        "encoded_nodes": 4971
+      },
+      "validation": {
+        "nodes": 1693,
+        "encoded_nodes": 1124
+      },
+      "test": {
+        "nodes": 1708,
+        "encoded_nodes": 1465
+      },
+      "test_duplicate_nodes_before": 1600,
+      "test_duplicate_nodes_after": 1446
+    }
+  ]
+}

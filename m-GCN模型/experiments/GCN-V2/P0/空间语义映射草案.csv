@@ -1,0 +1,23 @@
+原始字段,原始值示例,目标维度,处理建议,审核状态
+type,consultation,空间用途,直接沿用稳定原始类别,可用于P1
+level,room,标注粒度,直接沿用并单独记录图级粒度,可用于P1
+type,unknown,空间用途,未知编码并保留掩码,可用于P1
+name,儿科候诊,空间用途与组团线索,候诊用途与儿科归属可分别复核,待确认
+scope,public_service,功能分区01 公共服务与候诊,结合用途区分共享候诊与科室候诊,待确认
+scope,ordinary_outpatient,业务归属与功能分区02 门诊诊察,业务先保留且诊察用途另验,待确认
+scope,medical_imaging / imaging / radiology,功能分区03 检查检验与医技,同义归并候选且保留科室原值,待确认
+scope,infusion_center,功能分区04 治疗处置与康复,需区分其门诊或急诊业务,待确认
+scope,outpatient_pharmacy,功能分区05 药事服务,用药服务与配液支持分别核对,待确认
+scope,emergency,业务归属与功能分区06 急诊急救,内部候诊办公和通道仍保留各自用途,待确认
+scope,fever_outpatient / infectious_outpatient,业务归属与功能分区07 感染疾病门诊,用途及公共内部状态单列,待确认
+scope,health_examination,功能分区08 健康管理与预防保健,体检需保留原始科室证据,待确认
+scope,inpatient / inpatient_support,功能分区09 住院服务与病区,病房和住院入口支持需可区分,待确认
+scope,interventional,功能分区10 手术与介入,科室实例仅在图例边界或明确说明可用时编码,待确认
+scope,administration / conference_support,功能分区11 医护办公与行政教学,通用行政与临床科室内部办公保留归属差别,待确认
+scope,sterile_supply / logistics_support,功能分区12 医疗辅助与后勤保障,区分临床专属支持与全院后勤,待确认
+scope,building_support,功能分区13 建筑设备与运行管理,以明确设备运维用途为依据,待确认
+scope,public_circulation,功能分区14 交通与出入接口,交通用途可保留且入口角色不进入新增特征,待确认
+scope,middle_south_scope_unconfirmed,业务及功能分区,未知且保留原值和复核线索,待确认
+scope,pediatric_outpatient,科室／组团,可提示科室类别但不建立实际组团实例,待确认
+name,工作人员更衣室,公共或内部,可作为内部候选且核对原图文字和使用语义,待确认
+type,toilet / corridor,公共或内部,用途本身不能判定有无公众使用权限,待确认
