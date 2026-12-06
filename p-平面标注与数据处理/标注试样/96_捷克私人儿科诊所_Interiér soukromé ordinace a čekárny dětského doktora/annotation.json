@@ -1,0 +1,103 @@
+{
+  "image": {
+    "file": "96_捷克私人儿科诊所_原图.jpg",
+    "width": 1600,
+    "height": 1034
+  },
+  "spaces": [
+    {
+      "id": "S001",
+      "name": "儿科候诊室",
+      "type": "hall",
+      "level": "open_space",
+      "scope": "ordinary_outpatient",
+      "polygon_px": [
+        [
+          199.4,
+          113.2
+        ],
+        [
+          577.2,
+          113.2
+        ],
+        [
+          577.2,
+          950.3
+        ],
+        [
+          199.4,
+          950.3
+        ]
+      ],
+      "area_ratio": 0.32552128
+    },
+    {
+      "id": "S002",
+      "name": "儿科诊室",
+      "type": "consultation",
+      "level": "room",
+      "scope": "ordinary_outpatient",
+      "polygon_px": [
+        [
+          577.2,
+          113.2
+        ],
+        [
+          1360.0,
+          113.2
+        ],
+        [
+          1360.0,
+          950.3
+        ],
+        [
+          577.2,
+          950.3
+        ]
+      ],
+      "area_ratio": 0.67447872
+    }
+  ],
+  "relations": [
+    {
+      "id": "R001",
+      "source": "S001",
+      "target": "S002",
+      "type": "access",
+      "openings": [
+        {
+          "id": "P001",
+          "kind": "door",
+          "position_px": [
+            577.2,
+            493.6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "E001",
+      "source": null,
+      "target": "S001",
+      "type": "entrance",
+      "name": "候诊室入口",
+      "entrance_type": "main",
+      "position_px": [
+        388.9,
+        950.3
+      ]
+    },
+    {
+      "id": "E002",
+      "source": null,
+      "target": "S002",
+      "type": "entrance",
+      "name": "诊室侧门",
+      "entrance_type": "secondary",
+      "position_px": [
+        1168.0,
+        950.3
+      ]
+    }
+  ]
+}
