@@ -15,7 +15,7 @@ from boundary_layout.model import BoundaryLayoutModel
 from room_layout_pilot.evaluate import boxes
 
 
-def predict(checkpoint_path, source, device='cpu'):
+def predict(checkpoint_path, source, device='cpu', *, candidate_seed=None, candidate_count=None):
     checkpoint = torch.load(checkpoint_path, map_location='cpu', weights_only=True)
     if source.get('feature_order', checkpoint['feature_order']) != checkpoint['feature_order']:
         raise ValueError('Input feature order differs from the trained vocabulary')
@@ -26,7 +26,9 @@ def predict(checkpoint_path, source, device='cpu'):
         raise ValueError('Node IDs must be unique and match the program length')
     model = BoundaryLayoutModel(**checkpoint['model_specification']).to(device)
     model.load_state_dict(checkpoint['state_dict'])
-    prediction, selection = generate(model, inputs, checkpoint['candidates'])
+    count = checkpoint['candidates'] if candidate_count is None else candidate_count
+    options = {} if candidate_seed is None else {'seed': candidate_seed}
+    prediction, selection = generate(model, inputs, count, **options)
     polygons = [[[float(x0), float(y0)], [float(x1), float(y0)],
                  [float(x1), float(y1)], [float(x0), float(y1)]]
                 for x0, y0, x1, y1 in boxes(prediction.cpu().numpy())]
