@@ -1,10 +1,26 @@
-# GCN布局预测研究
+# MediPlan GCN V2
 
-- [多粒度GCN训练思路](多粒度GCN训练思路.md)：记录房间级与功能空间／功能区级数据共同训练的方向、监督边界和验证方法。
-- [room_layout_pilot](room_layout_pilot/README.md)：已有09号体检区同图拟合小试验，尚未实现或验证多粒度联合训练。
-- [training_data_prep](training_data_prep/README.md)：53图概念边界适配及统一尺度、掩码的布局训练数据导出。
-- [relation_prediction](relation_prediction/README.md)为53图access关系评分基线试跑入口，已完成120轮探索训练并保存权重及逐图结果。当前研究阶段与后续模型验证工作见[实际记录](../w-论文正文/GCN_train/03_53图首轮关系训练.md)。
-- [layout_evaluation/run.py](layout_evaluation/run.py)自动复测既有09号布局预测的位置、面积、轮廓IoU、房间重叠及建筑越界，并检查53图留出候选关系图的连通性。运行`.venv/gcn-win/Scripts/python.exe -X utf8 m-GCN模型/layout_evaluation/run.py`，结果保存至`e-实验评估/20261116_布局与连通性复测/`。该入口记录历史原型与关系图诊断，边界条件布局预测和留出评分见下方`boundary_layout`入口。
-- [boundary_layout](boundary_layout/README.md)实现建筑边界与50维空间清单条件下的矩形布局基线，使用随机空间槽位、按输入类别匹配的监督、面积与几何惩罚，并提供来源分组训练、留出评分和独立预测入口。
+本工程研究如何依据门诊空间的领域先验图预测候选连通关系。研究问题、数据分层和阶段验收见 [研究总纲](docs/GCN-V2研究总纲.md) 与 [P0 审计方案](docs/P0数据集与模型审计方案.md)。
 
-研究目标与数据粒度以思路记录为准；是否采用双模式输出或层级生成，待具体实验方案明确。
+| 目录 | 职责 |
+| --- | --- |
+| [docs/](docs/) | 研究总纲、阶段方案和工程迁移记录 |
+| [datasets/](datasets/) | 标准化训练样本、词表、清单和数据划分。现有两套数据是历史版本 |
+| [data_processing/](data_processing/) | 数据适配、审计、特征编码与先验图构建。当前保留米制历史数据的导出与校验入口 |
+| [models/](models/) | P3 的领域先验图 GCN |
+| [baselines/](baselines/relation_prediction/) | 原始全连接关系 GCN、空间对 MLP、关系频率统计模型及复现入口 |
+| [training/](training/) | P2–P3 的训练流程、损失和运行配置 |
+| [inference/](inference/) | P3/P5 的候选关系图生成与推理接口 |
+| [checkpoints/](checkpoints/) | 正式模型权重、模型配置和数据版本引用 |
+| [evaluation/](evaluation/) | 评价程序、指标和实验执行代码 |
+| [experiments/](experiments/) | 数据审计报告、运行配置、结果、图表及历史运行快照 |
+| [tests/](tests/) | 跨模块回归与数据验证。旧模块已有测试随各模块保留 |
+| [legacy/](legacy/) | 历史几何布局与复测程序，其中边界布局仍供旧版 MediPlan 调用 |
+
+原始标注在 [标注试样](../p-平面标注与数据处理/标注试样/)。旧版平面生成及设计条件试验归入 [MediPlan 实验档案](../z-MediPlanAgent/experiments/)。[迁移记录](docs/工程迁移与旧代码处置.md) 列明旧入口、新路径和归档依据。
+
+从仓库根目录可运行原始基线测试。环境依赖和训练命令见 [原始基线说明](baselines/relation_prediction/README.md) 与 [Windows 训练记录](../docs/Windows-GCN-training.md)。
+
+```powershell
+.venv/gcn-win/Scripts/python.exe -X utf8 -m unittest discover -s 'm-GCN模型/baselines/relation_prediction' -p 'test_*.py' -v
+```
