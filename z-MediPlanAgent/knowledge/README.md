@@ -4,7 +4,7 @@
 | --- | --- |
 | `documents/` | 原始资料。分为建筑设计规范（`standards/`）、专业书籍（`books/`）、学术文献（`papers/`）和设计指南（`guidelines/`）。 |
 | `processed/` | 加工成果。基础阶段写入 `markdown/`、`tables/`、`figures/`、`metadata/`、`chunks/`，视觉阶段写入 `vision/`。 |
-| `indexes/` | 本地持久化索引。分为向量索引（`vector/`）和 BM25 关键词索引（`bm25/`）。 |
+| `indexes/` | 本地持久化索引。`retrieval.sqlite3` 保存语料、向量缓存、BM25 索引及构建版本。 |
 | `ingestion/text/` | 基础知识加工，负责文档扫描、版本固化、本地解析、切分、证据和质量检查。 |
 | `ingestion/vision/` | 视觉增强，读取通过验收的基础知识版本，判断图表的专业价值并提取带证据的结构化知识。 |
 | `retrieval/` | 专业知识检索引擎，负责关键词检索、语义检索、混合召回、重排序和证据溯源。 |
@@ -62,16 +62,21 @@ python -m pytest -q tests/test_knowledge_ingestion.py tests/test_knowledge_visio
 
 真实运行与证据核对见 [VLM 图文增强验收报告](evaluation/VLM图文增强验收报告.md)。
 
-### 下一阶段 RAG 检索
+## 统一语料与检索
 
-第一个可验收版本应从 `inventory.json` 增量构建索引。索引键使用来源版本和知识单元 ID，按文档版本整批替换。先把条文编号、标准编号、房间编码和常用术语做成精确查询与 BM25 基线，再增加本地中文向量检索，用同一评测集判断混合召回及重排是否改善结果。表格和图纸随所属条文或房间返回，避免只命中脱离上下文的一行。
+从 `z-MediPlanAgent/` 使用 Python 3.12 或更高版本。模型通过 APIYI 调用，沿用 `.env` 的 `APIYI_BASE_URL` 与 `APIYI_API_KEY`。可用 `APIYI_EMBEDDING_MODEL` 和 `APIYI_RERANK_MODEL` 单独配置，默认分别为 `text-embedding-3-large` 和 `qwen3.7-text-rerank`。智能体仍读取 `APIYI_MODEL`。
 
-本轮视觉增强语料以[全库汇总](../workspace/acceptance/vision-bulk-continuation-20261206/final-summary.json)为准。按条目状态 `enhanced` 选取 699 项。69 项 `needs_review` 保留原始证据和回执，排除在本轮 RAG 语料之外，本轮停止修复。543 项 `skipped` 保留筛选记录。基础正文、表格和原图证据沿用各自的入库及引用口径。
+```powershell
+python -m pip install -r knowledge/requirements-retrieval.txt
+python -m knowledge.retrieval build
+python -m knowledge.retrieval status
+python -m knowledge.retrieval search "双入口急诊诊室的平面详图" --kind drawing
+python -m knowledge.retrieval search "GB 51039-2014 第 5.7.3A 条" --normative --mode bm25
+```
 
-基线可用 SQLite 保存单元、结构化过滤字段和关键词索引。中文按专业术语及字对分词，条款编号保留原样并同时存储归一化写法。检索入口接受自然语言、资料类型、适用版本和结果数量。具备语义索引后，先融合关键词与向量结果，再以同一条文或房间为单位去重，并保留各路召回依据。
+- **语料。** 构建读取 `inventory.json` 中通过质量门禁的活动版本、现有知识单元、表格和图纸证据。视觉增强默认读取本轮全库汇总，可用 `build --vision-summary` 指定新版清单。699 项 `enhanced` 并入对应图表。69 项 `needs_review` 和 543 项 `skipped` 的增强内容留在加工记录。原件仍可通过基础证据定位。 [全库汇总](../workspace/acceptance/vision-bulk-continuation-20261206/final-summary.json)
+- **更新。** 重复执行 `build` 即可增量更新。来源版本、记录和模型配置参与构建签名。文本相同且模型配置一致时复用向量，新增或变化的文本分批调用 API。一个事务发布记录、分段和 BM25 的变更。若构建失败，已发布版本仍可读，已成功缓存的批次可续用。更换 Embedding 配置后需重建向量。更换 Rerank 配置即时生效。可在子命令前加 `--index` 指定其他数据库。
+- **检索。** 默认融合 FTS5 BM25 与向量余弦召回，再用 APIYI Rerank 对候选评分。最终结果融合候选原排名和重排排名。可用 `--mode bm25` 离线查找，用 `--mode dense` 单独检查语义召回，或用 `--no-rerank` 检查召回排序。支持按 `--kind` 与清单相对路径 `--source` 筛选。条文号、表号和房间编码可用原格式查询，匹配时统一全角字符和编号中的空格。
+- **证据。** 结果带来源 SHA-256、原件快照、原知识单元 ID、PDF 物理页码、区域与证据图路径。路径相对于 `knowledge/processed/`。图表命中保留对应的原图或续页区域。房间编码冲突在房间结果中保留两类来源和页码。`--normative` 只返回已锁定本地版本的有效正文条文。引用图纸尺寸或表中关键值时用原图核对。
 
-检索结果至少返回单元 ID、资料身份、引用状态、物理页码、证据区域和待复核状态。查询规范要求时只将经版本门禁的正文条文列为依据。删除条文可以解释版本差异，条文说明可以补充语境。图纸 OCR 和模型描述用于找图，引用尺寸、设备数量等关键值时回看原图。
-
-对编码冲突，两种印刷值都用于查找同一个房间，结果并列展示对应页码和证据，并提示待复核状态。
-
-建议为规范编号、跨页条文、多条约束联合查询、房间编码、同名房间、图文定位、版本冲突和无答案各准备人工标注题。先验收引用页和证据区域，再报告 Recall@5、MRR@10、来源版本命中率与无答案误答率。首轮门槛应包含旧版误引、删除条文误用和未复核尺寸作为确定值三项均为零。检索和证据读通后，再通过 `service/` 与现有工具接入 Analyst。
+[统一索引验收报告](evaluation/RAG统一索引验收报告.md)

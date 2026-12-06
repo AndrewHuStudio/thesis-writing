@@ -15,7 +15,6 @@ def main():
     taxonomy_path = DATASET / 'taxonomy.json'
     manifest = read_json(manifest_path)
     taxonomy = read_json(taxonomy_path)
-    decisions = read_json(DATASET / 'semantic_decisions.json')
     samples = manifest['samples']
     if len({sample['sample_id'] for sample in samples}) != manifest['sample_count'] or len(samples) != 110:
         raise ValueError('The approved inventory must contain 110 distinct plans')
@@ -38,11 +37,6 @@ def main():
         if findings:
             raise ValueError(f'{sample["sample_id"]}: {findings}')
         sample['annotation_counts'] = {key: counts[key] for key in COUNT_FIELDS}
-        review = decisions['plan_review'].get(sample['sample_id'], {})
-        if 'floor' in review:
-            sample['floor'] = review['floor']
-            sample['floor_evidence'] = {'path': sample['files']['image']['path'],
-                                        'text': review['coverage_note']}
 
     manifest['files_indexed'] = len(seen)
     manifest['class_counts'] = dict(sorted(Counter(row['sample_class'] for row in samples).items()))

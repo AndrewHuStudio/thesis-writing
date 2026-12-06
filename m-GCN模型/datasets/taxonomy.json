@@ -1,31 +1,8 @@
 {
   "id": "mediplan-space-taxonomy",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "status": "active",
   "semantic_fields": {
-    "scope": {
-      "label": "Scope",
-      "meaning": "业务归属",
-      "vocabulary": "business_scopes"
-    },
-    "functional_zone": {
-      "label": "Functional Zone",
-      "meaning": "功能分区",
-      "vocabulary": "functional_zones"
-    },
-    "department": {
-      "label": "Department",
-      "meaning": "科室归属",
-      "vocabulary": "departments"
-    },
-    "group_id": {
-      "label": "Group",
-      "meaning": "具体功能组团实例",
-      "identifier_scope": "sample_id",
-      "unknown": null,
-      "intended_use": "同图内同组判定与领域先验图构建",
-      "global_one_hot": false
-    },
     "type": {
       "label": "Type",
       "meaning": "空间功能类型",
@@ -36,19 +13,24 @@
       "meaning": "空间组织层级",
       "vocabulary": "levels"
     },
-    "access_attribute": {
-      "label": "Access Attribute",
-      "meaning": "空间使用属性",
-      "vocabulary": "access_attributes"
-    },
     "known": {
       "label": "Known",
       "meaning": "空间功能确认状态",
       "vocabulary": "function_confirmation"
+    },
+    "scope": {
+      "label": "Scope",
+      "meaning": "业务归属",
+      "vocabulary": "business_scopes"
+    },
+    "functional_zone": {
+      "label": "Functional Zone",
+      "meaning": "功能分区",
+      "vocabulary": "functional_zones"
     }
   },
   "sample_classes": {
-    "A": "医院完整首层",
+    "A": "医院整层平面",
     "B": "独立门诊或诊疗组团",
     "C": "小型诊所或局部医疗空间"
   },
@@ -64,34 +46,6 @@
     "unknown": "未确认业务归属",
     "shared_clinical": "多业务共享诊疗服务",
     "not_applicable": "背景空间无业务归属"
-  },
-  "departments": {
-    "internal_medicine": "内科",
-    "surgery": "外科",
-    "pediatrics": "儿科",
-    "obstetrics_gynecology": "妇产科",
-    "stomatology": "口腔科",
-    "emergency_medicine": "急诊科",
-    "infectious_diseases": "感染疾病科",
-    "medical_imaging": "影像科",
-    "clinical_laboratory": "检验科",
-    "pharmacy": "药学部",
-    "rehabilitation": "康复科",
-    "unknown": "未确认科室归属",
-    "not_applicable": "共享、非科室或背景空间无单一科室归属",
-    "family_medicine": "全科与家庭医学",
-    "orthopedics": "骨科",
-    "plastic_surgery": "整形外科",
-    "dermatology": "皮肤科",
-    "ophthalmology": "眼科与视光",
-    "otolaryngology": "耳鼻咽喉科",
-    "mental_health": "精神心理专科",
-    "cardiology": "心血管内科",
-    "geriatrics": "老年医学",
-    "traditional_chinese_medicine": "中医科",
-    "podiatry": "足病专科",
-    "nephrology": "肾内科与透析专科",
-    "endoscopy": "内镜中心"
   },
   "functional_zones": {
     "Z01": {
@@ -211,18 +165,6 @@
     "core_block": "交通核块",
     "functional_block": "功能块",
     "landscape": "景观空间"
-  },
-  "group_kinds": {
-    "department_unit": "科室单元",
-    "care_group": "跨职能诊疗组团",
-    "shared_support_group": "共享服务或保障组团",
-    "unknown": "未确认组团"
-  },
-  "access_attributes": {
-    "public": "明确面向就诊者、陪同人员或公众使用",
-    "internal": "有明确证据表明用于医护、管理或后勤内部日常使用",
-    "restricted": "有明确证据表明须满足特定身份、许可或管理条件才能使用",
-    "unknown": "使用属性未确认"
   },
   "function_confirmation": {
     "confirmed": "有可定位的原图、原始名称或复核资料支持规范用途所表达的粒度",

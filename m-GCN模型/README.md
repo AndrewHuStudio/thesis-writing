@@ -1,12 +1,12 @@
 # MediPlan GCN V2
 
-本工程研究如何依据门诊空间的领域先验图预测候选连通关系。研究问题与阶段验收见 [研究总纲](docs/GCN-V2研究总纲.md)。当前进度见 [P0 数据审计报告](experiments/GCN-V2/P0/P0审计报告.md) 与 [P1 第 03 步验收记录](datasets/03阶段验收.md)。
+本工程研究如何依据门诊空间的领域先验图预测候选连通关系。研究问题与阶段验收见 [研究总纲](docs/GCN-V2研究总纲.md)。当前进度见 [P0 数据审计报告](experiments/GCN-V2/P0/P0审计报告.md) 与 [P1 第 04 步验收记录](datasets/04阶段验收.md)。
 
 | 目录 | 职责 |
 | --- | --- |
 | [docs/](docs/) | 研究总纲与阶段方案 |
-| [datasets/](datasets/) | P1 空间语义、词表、清单及后续特征、图结构和划分 |
-| [data_processing/](data_processing/) | P0 原始样本审计、历史基线复放、P1 清单及语义提取 |
+| [datasets/](datasets/) | P1 单层样本清单、五项空间语义、节点特征及后续图结构和划分 |
+| [data_processing/](data_processing/) | P0 原始样本审计、历史基线复放、P1 清单、语义提取及节点特征编码 |
 | [models/](models/) | P3 的领域先验图 GCN |
 | [baselines/](baselines/relation_prediction/) | 原始全连接关系 GCN、空间对 MLP、关系频率统计模型及复现入口 |
 | [training/](training/) | P2–P3 的训练流程、损失和运行配置 |

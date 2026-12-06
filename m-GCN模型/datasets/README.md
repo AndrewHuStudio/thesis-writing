@@ -1,15 +1,17 @@
 # GCN V2 数据目录
 
-本目录统一管理固定 110 张医疗建筑平面的清单、空间语义、后续节点特征、图结构及来源划分。
+110 张单层医疗建筑平面样本分别独立处理。A/B/C 表示样本粒度。实际建筑楼层留在来源台账，节点输入统一使用五项空间语义。
 
 | 文件 | 内容 |
 | --- | --- |
-| [manifest.json](manifest.json) | 已确认的 A/B/C 入库类别、楼层证据、原始文件路径与 SHA-256 |
-| [taxonomy.json](taxonomy.json) | 43 项空间用途、6 项层级、14 类功能分区及其他语义词表 |
-| [semantic_decisions.json](semantic_decisions.json) | Codex 判读结果、已有片区轮廓取舍、局部组团、名称映射与范围说明 |
-| [space_semantics.jsonl](space_semantics.jsonl) | 每行一个空间，以 `sample_id` 与 `space_id` 唯一定位，含原值、规范属性和字段依据 |
-| [groups.json](groups.json) | 图内组团类别、名称、定位依据及成员 |
-| [semantic_summary.json](semantic_summary.json) | 完整 110 图的原始统计、分类与覆盖率、分图结果和产物指纹 |
-| [03阶段验收.md](03阶段验收.md) | 代表性案例、复核结果与主要问题 |
+| [manifest.json](manifest.json) | 固定样本池、A/B/C、原始文件路径、来源资料和 SHA-256 |
+| [taxonomy.json](taxonomy.json) | 用途、层级、功能确认状态、业务归属及功能分区词典 |
+| [semantic_decisions.json](semantic_decisions.json) | 五项语义所需的片区、局部范围与名称判读 |
+| [space_semantics.jsonl](space_semantics.jsonl) | 每行一个空间，含五项规范值、原始语义和判读依据 |
+| [semantic_summary.json](semantic_summary.json) | 按图和样本类别统计的有效语义覆盖率、原始计数及指纹 |
+| [features/node_features.npy](features/node_features.npy) | 10,523 × 74 的二元节点特征矩阵 |
+| [features/node_features_index.json](features/node_features_index.json) | 矩阵行定位、列序、分块统计和输入／输出指纹 |
+| [04阶段验收.md](04阶段验收.md) | 编码方案、验证结果与研究限制 |
+| [03阶段验收.md](03阶段验收.md) | 八项语义版本的历史记录与归档引用 |
 
-原始资料由 [标注试样](../../p-平面标注与数据处理/标注试样/) 管理。读取方法见 [数据处理说明](../data_processing/README.md)。
+图结构和来源划分分别由 05、06 阶段建立。原始资料由 [标注试样](../../p-平面标注与数据处理/标注试样/) 管理。生成与读取命令见 [数据处理说明](../data_processing/README.md)。
