@@ -29,6 +29,7 @@ class CompletionContext:
 class CompletionCheck:
     reason: str | None = None
     result: dict | None = None
+    message: str | None = None
 
 
 @dataclass(frozen=True)

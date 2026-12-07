@@ -599,3 +599,7 @@ MediPlan V2 已通过 Core 基础机制的阶段性验收，具有继续开展�
 工作区中的 `core/runtime.py` 缺少当前角色声明使用的 `parallel_tools`，也缺少配套的并行路由、只读工具授权和上下文字段。原始导入复现报 `Agent.__init__() got an unexpected keyword argument 'parallel_tools'`。仅在临时模块补字段后，并行测试仍把委派回执判为 `permission_denied`，与预期的重复范围校验结果不符。
 
 将旧文件留档后恢复与当前仓库配套的 `runtime.py`。全套 66 项测试通过。独立 Studio 用真实模型跑通 `/ok` 和 `/runs/wait`，均返回 HTTP 200。V2 CLI 对两份合成清单执行了两次 Reviewer 只读委派，完成审查并回读 LangSmith Trace。 [本机验收证据](../workspace/acceptance/core-runtime-recovery-20261206/)
+
+## Core 稳定版本接入 Topology
+
+Topology 接入 `mediplan-v2-core-stable-20261207` 同一 Core 源码及运行预算配置。隔离工作区通过 102 项测试和 15 个子测试，原有拓扑成果契约继续使用。真实运行由 Lead 委派 Topology，读取正式任务书第 1 版后发布结构化拓扑第 1 版，核对了版本依赖、患者通行和实际执行回执。Core 结项记录随稳定标签保存。 [Topology 接入 Trace](https://smith.langchain.com/o/7e770326-3722-46a1-a8d0-bbf1a98889f2/projects/p/aefda7fa-ddf6-4d82-a856-55f773bf9c15/trace/4381c42d-64fc-4d31-a36b-0bc8a4c7a316/run/4381c42d-64fc-4d31-a36b-0bc8a4c7a316?start_time=2026-12-07+06%3A52%3A17.986982%2B00%3A00)

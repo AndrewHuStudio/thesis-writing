@@ -56,7 +56,7 @@ class ApiyiModel:
 
     def complete(self, messages, tools, publish):
         body = {"model": self.name, "messages": messages, "tools": tools,
-                "stream": True, "stream_options": {"include_usage": True}, "max_completion_tokens": 9000}
+                "parallel_tool_calls": False, "stream": True, "stream_options": {"include_usage": True}, "max_completion_tokens": 9000}
         request = Request("https://api.apiyi.com/v1/chat/completions", data=encode(body).encode(),
                           headers={"Authorization": f"Bearer {self.key}", "Content-Type": "application/json"})
         try:

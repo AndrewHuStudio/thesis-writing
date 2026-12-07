@@ -40,7 +40,23 @@ class Store:
             raise ValueError("The initial project context must be a JSON object")
         with self.connection(write=True) as db:
             for key, value in values.items():
+                if key.startswith("_core_execution:"):
+                    raise ValueError("Project data cannot use reserved Core execution keys")
                 self._write(db, key, 0, lambda _: value)
+
+    def execution_record(self, work_id, change=None):
+        """Read or atomically update private Core state in the existing project database."""
+        key = "_core_execution:" + work_id
+        with self.connection(write=change is not None) as db:
+            row = db.execute("SELECT value FROM project_state WHERE key = ?", (key,)).fetchone()
+            current = decode(row[0]) if row is not None else None
+            if change is None:
+                return current
+            updated, result = change(current)
+            if updated != current:
+                db.execute("""INSERT INTO project_state VALUES (?, 1, ?)
+                    ON CONFLICT(key) DO UPDATE SET value = excluded.value""", (key, encode(updated)))
+            return result
 
     def read(self, keys):
         with self.connection() as db:

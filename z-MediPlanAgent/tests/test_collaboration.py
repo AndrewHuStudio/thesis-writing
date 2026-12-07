@@ -47,7 +47,7 @@ class CollaborationTests(unittest.TestCase):
                 names = {tool["function"]["name"] for tool in tools}
                 if "delegate_parallel" in names:
                     return finish() if messages[-1]["role"] == "tool" else reply(call("delegate_parallel", {"assignments": jobs}))
-                assert names == {"finish", "check_area", "read_state", "read_artifact"}
+                assert names == {"finish", "check_area", "read_state", "read_artifact", "record_context"}
                 if messages[-1]["role"] == "tool":
                     return finish()
                 barrier.wait()

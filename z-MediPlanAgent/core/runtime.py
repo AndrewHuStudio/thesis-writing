@@ -5,21 +5,23 @@ from dataclasses import dataclass
 from functools import partial
 from time import perf_counter, sleep
 from typing import Annotated, NotRequired, TypedDict
-from uuid import NAMESPACE_URL, uuid4, uuid5
+from uuid import NAMESPACE_URL, uuid5
 
 from jsonschema import Draft202012Validator
-from langchain_core.runnables import RunnableConfig
 from langgraph.config import get_stream_writer
 from langgraph.graph import END, START, StateGraph
-from langgraph.types import interrupt
 from langsmith import trace, tracing_context
 
 from .artifacts import Artifact, handoff_artifacts, read_state, read_tool, validate_value
+from .budget import DEFAULT_TASK_STEPS, ROLE_BUDGET, TASK_BUDGET, TaskBudget, positive_steps, task_identity
 from .completion import CONVERSATION, READ_STATE, CompletionCheck, CompletionContext, ExecutionEvidence
 from .context import COMPACT_AT, CONTEXT_LIMIT, PROTOCOL_REMINDER, RECORD_CONTEXT, prepare_context, save_context, task_boundary
+from .continuity import (RESUMABLE, completed_assignment, current_references, pending_assignments,
+                         preceding_assignment, prepare_handoff)
 from .delegation import PARALLEL, WORKER, delegation_tools, install_parallel
 from .feedback import visible_feedback
 from .model import ModelError, decode, encode
+from .task import intake, wait
 from .store import StaleState
 from .tools import RESULT_LIMIT, REVISION, SHORT_TEXT, Tool, ToolError, object_schema
 
@@ -45,11 +47,18 @@ class Goal(TypedDict):
     goal: str
     task_type: NotRequired[str | None]
     task_scope: NotRequired[dict | None]
+    task_budget: NotRequired[int | None]
 
 
 class Delegation(Goal, total=False):
     task_id: str
     parent_task_id: str
+    work_id: str
+    task_step_limit: int
+    role_step_limits: dict[str, int]
+    handoff_context: dict
+    inherited_evidence: list[ExecutionEvidence]
+    delegation_read_only: bool
 
 
 class State(Delegation, total=False):
@@ -59,23 +68,19 @@ class State(Delegation, total=False):
     turn_id: str
     agent: str
     status: str
+    stop_reason: str | None
     result: str
     steps: int
     completion_type: str | None
     completion_scope: dict
     completion_result: dict | None
     evidence: list[ExecutionEvidence]
+    continuations: dict
     parallel_results: Annotated[list, operator.add]
 
 
-def check_input(value):
-    if not isinstance(value, str) or not value.strip() or len(value) > 16_000:
-        raise ValueError("Task input must contain 1 to 16000 characters")
-    return value
-
-
 def identity(state):
-    return {key: state[key] for key in ("task_id", "parent_task_id", "agent", "turn_id")}
+    return {key: state[key] for key in ("task_id", "parent_task_id", "agent", "turn_id", "work_id") if key in state}
 
 
 def emit(state, kind, **data):
@@ -106,7 +111,8 @@ def parse(parameters, call):
 
 class Runtime:
     def __init__(self, model, store, agents, tools=(), *, load_prompt, artifacts=None,
-                 completion_standards=None, max_steps=14, retry_delay=0.5):
+                 completion_standards=None, max_steps=14, agent_step_budgets=None, task_step_limit=DEFAULT_TASK_STEPS,
+                 task_context=None, retry_delay=0.5):
         agents, tools = tuple(agents), tuple(tools)
         self.model, self.store, self.load_prompt = model, store, load_prompt
         self.agents = {agent.name: agent for agent in agents}
@@ -118,12 +124,18 @@ class Runtime:
         if self.completion_standards.keys() & professional_standards.keys():
             raise ValueError("Application completion standards cannot replace core standards")
         self.completion_standards.update(professional_standards)
-        self.max_steps, self.retry_delay = max_steps, retry_delay
+        self.retry_delay = retry_delay
+        configured_steps = dict(agent_step_budgets or {})
+        if configured_steps.keys() - self.agents.keys():
+            raise ValueError("Step budgets must refer to registered agents")
+        self.agent_step_budgets = {name: positive_steps(configured_steps.get(name, max_steps)) for name in self.agents}
+        self.task_budget = TaskBudget(store, task_step_limit)
+        self.task_context = task_context
         if len(self.agents) != len(agents) or len(self.tools) != len(tools):
             raise ValueError("Agent and tool names must be unique")
         if self.tools.keys() & {"finish", "read_state", "read_artifact", "write_state", "delegate", PARALLEL, RECORD_CONTEXT.name}:
             raise ValueError("Application tool names cannot replace core operations")
-        if max_steps < 1 or retry_delay < 0:
+        if retry_delay < 0:
             raise ValueError("Runtime limits are invalid")
         delegation_targets = {name for agent in agents for name in agent.delegates}
         for agent in agents:
@@ -202,13 +214,17 @@ class Runtime:
         emit(state, "completion_checked", task_type=task_type, verified=verified, reason=check.reason)
         if not verified:
             raise ToolError("completion_unverified", check.reason)
-        return check.result
+        return check
 
     def registry(self, agent, allow_delegation, *, read_only=False):
         tools = {name: self.tools[name] for name in (agent.parallel_tools if read_only else agent.tools)}
         if allow_delegation:
-            # A specialist receives a model-generated assignment rather than original user messages.
             tools[RECORD_CONTEXT.name] = RECORD_CONTEXT
+        else:
+            # A specialist can save working notes. Original user confirmations enter via the handoff.
+            notes = {key: RECORD_CONTEXT.parameters["properties"][key] for key in ("decisions", "pending")}
+            tools[RECORD_CONTEXT.name] = Tool(RECORD_CONTEXT.name, "Save your current decisions or pending work.",
+                                              object_schema(**notes) | {"required": [], "minProperties": 1}, dict)
         tools["finish"] = Tool("finish", "Return the final message with the actual task outcome.",
                                object_schema(status={"enum": list(TERMINAL)}, message=SHORT_TEXT), dict)
         if agent.read_keys:
@@ -250,25 +266,17 @@ class Runtime:
         agent = self.agents[entry]
         tools = self.registry(agent, not child, read_only=read_only)
         builder = StateGraph(State, input_schema=Delegation if child else Goal)
+        restricted = self.registry(agent, False, read_only=True) if child and not read_only else tools
 
-        def intake(state: State, config: RunnableConfig):
-            task_id = state.get("task_id") or config.get("configurable", {}).get("thread_id") or uuid4().hex
-            task_type = agent.delegated_task_type if child else state.get("task_type")
-            scope = self.completion_scope(task_type, state.get("task_scope"))
-            working = state.get("working_context", {})
-            return {"task_id": task_id, "parent_task_id": state.get("parent_task_id"), "agent": agent.name,
-                    "turn_id": uuid4().hex, "status": "running", "result": "", "steps": 0,
-                    "task_start": len(state.get("messages", ())),
-                    "working_context": {key: working[key] for key in ("confirmed_requirements", "decisions") if key in working},
-                    "task_type": None, "task_scope": None, "completion_type": task_type, "completion_scope": scope,
-                    "completion_result": None, "evidence": [],
-                    "messages": [{"role": "user", "content": check_input(state["goal"])}]}
+        def available(state):
+            registered = restricted if state.get("delegation_read_only") else tools
+            return self.scoped_tools(state, registered)
 
         def choose(state):
-            return self.choose(state, agent, self.scoped_tools(state, tools))
+            return self.choose(state, agent, available(state))
 
         def execute(state):
-            return self.execute(state, self.scoped_tools(state, tools))
+            return self.execute(state, available(state))
 
         def after_action(state):
             if state["status"] == "running":
@@ -292,14 +300,14 @@ class Runtime:
                 return parallel_route(state, calls[0])
             return "execute"
 
-        builder.add_node("intake", intake)
+        builder.add_node("intake", partial(intake, self, agent, child))
         builder.add_node("choose", choose)
         builder.add_node("execute", execute)
         builder.add_edge(START, "intake")
         builder.add_edge("intake", "choose")
         outcomes = ["choose", END]
         if not child:
-            builder.add_node("wait", self.wait)
+            builder.add_node("wait", partial(wait, self, emit))
             builder.add_edge("wait", "choose")
             outcomes.append("wait")
         branches = [*outcomes, "execute"]
@@ -317,29 +325,34 @@ class Runtime:
         builder.add_conditional_edges("execute", after_action, outcomes)
         return builder.compile(checkpointer=checkpointer, name=entry)
 
-    def wait(self, state):
-        answer = interrupt({"status": state["status"], "question": state["result"], "task_id": state["task_id"]})
-        updates = {}
-        if isinstance(answer, dict):
-            if state.get("completion_type") is not None:
-                raise ValueError("An active task's completion standard cannot be changed")
-            task_type = answer.get("task_type")
-            updates.update(completion_type=task_type, completion_scope=self.completion_scope(
-                task_type, answer.get("task_scope")))
-            answer = answer.get("message")
-        messages = []
-        if state["status"] == "needs_input" or answer:
-            messages.append({"role": "user", "content": check_input(answer)})
-        return updates | {"messages": messages, "status": "running", "steps": 0,
-                          "turn_id": uuid4().hex, "result": ""}
+    @staticmethod
+    def stop_for_task_budget(state, budget):
+        emit(state, "task_budget_exhausted", budget=budget, stop_reason=TASK_BUDGET)
+        return {"status": "limit_reached", "stop_reason": TASK_BUDGET,
+                "result": "The total task budget is exhausted. Authorize additional model steps to continue."}
 
     def choose(self, state, agent, tools):
-        if state["steps"] >= self.max_steps:
-            return {"status": "limit_reached", "result": "This turn used its model step allowance"}
+        role_limit = state.get("role_step_limits", {}).get(agent.name, self.agent_step_budgets[agent.name])
+        if state["steps"] >= role_limit:
+            total = self.task_budget.inspect(state)
+            if total and total["remaining"] == 0:
+                return self.stop_for_task_budget(state, total)
+            emit(state, "step_budget_exhausted", steps=state["steps"], budget=role_limit, stop_reason=ROLE_BUDGET)
+            return {"status": "limit_reached", "stop_reason": ROLE_BUDGET,
+                    "result": "This turn used its model step allowance"}
         task_type = state.get("completion_type")
         standard = self.completion_standards.get(task_type)
+        task_limit = state.get("task_step_limit", self.task_budget.default_limit)
+        available = self.task_budget.inspect(state) or {"limit": task_limit, "used": 0, "remaining": task_limit}
         contract = {"task_type": task_type, "scope": state.get("completion_scope", {}),
-                    "criteria": standard.description if standard else "Caller has not selected a task type"}
+                    "criteria": standard.description if standard else "Caller has not selected a task type",
+                    "budget": {"task": available, "role": {"limit": role_limit, "used": state["steps"]}}}
+        if self.task_context and (context := self.task_context(state)):
+            contract["project_work"] = context
+        if state.get("handoff_context"):
+            contract["handoff"] = state["handoff_context"]
+        if resumable := pending_assignments(state, agent.delegates):
+            contract["resumable_assignments"] = resumable
         system = {"role": "system", "content": self.load_prompt(agent.prompt)
                   + "\n\nCurrent task completion standard: " + encode(contract)}
         definitions = [tool.definition() for tool in tools.values()]
@@ -354,8 +367,12 @@ class Runtime:
         if prepared.original_bytes > COMPACT_AT:
             emit(state, "context_prepared", **context_metrics)
         if prepared.request_bytes > CONTEXT_LIMIT:
-            return {"status": "blocked", "result": "Required task context exceeds the model request allowance. "
-                    "Continue with narrower inputs and saved artifact references."}
+            return {"status": "blocked", "stop_reason": "context_limit",
+                    "result": "Required task context exceeds the model request allowance. "
+                              "Continue with narrower inputs and saved artifact references."}
+        accepted, budget = self.task_budget.claim(state)
+        if not accepted:
+            return self.stop_for_task_budget(state, budget)
         messages = prepared.messages
         for attempt in (1, 2):
             streamed = False
@@ -384,8 +401,9 @@ class Runtime:
                 if retry:
                     sleep(self.retry_delay)
                     continue
-                return {"status": "failed", "result": str(error)}
-            emit(state, "model_finished", model=model_name, usage=usage, attempt=attempt)
+                return {"status": "failed", "stop_reason": "model_error",
+                        "result": str(error), "steps": state["steps"] + 1}
+            emit(state, "model_finished", model=model_name, usage=usage, attempt=attempt, budget=budget)
             updates = [message]
             if not message.get("tool_calls"):
                 updates.append({"role": "user", "content": PROTOCOL_REMINDER})
@@ -433,13 +451,16 @@ class Runtime:
                                           validate=self.artifact_validator(tool.publishes),
                                           dependencies=self.artifacts[tool.publishes].dependencies)
             if name == "finish" and args["status"] == "completed":
-                result = self.validate_completion(state)
-                return args | ({"completion": result} if result is not None else {})
+                check = self.validate_completion(state)
+                return args | {"message": check.message or args["message"]} | (
+                    {"completion": check.result} if check.result is not None else {})
             return tool.run(args)
 
         updates, receipt = self.run_tool(state, call, run)
         if name == "finish" and receipt["ok"]:
-            updates.update(status=receipt["data"]["status"], result=receipt["data"]["message"],
+            status = receipt["data"]["status"]
+            updates.update(status=status, result=receipt["data"]["message"],
+                           stop_reason=None if status == "completed" else status,
                            completion_result=receipt["data"].get("completion"))
         elif name == RECORD_CONTEXT.name:
             if receipt["ok"]:
@@ -452,22 +473,40 @@ class Runtime:
             updates["evidence"] = [*state.get("evidence", ()), item]
         return updates
 
-    def assignment_scope(self, args):
+    def assignment_scope(self, args, state=None):
         role = self.agents[args["agent"]]
+        previous = preceding_assignment(state, args) if state is not None else None
+        requested = args.get("task_scope", previous["scope"] if previous else None)
+        if previous and requested != previous["scope"]:
+            raise ToolError("invalid_continuation", "The scope changed; assign new work instead of inheriting receipts")
         try:
-            return self.completion_scope(role.delegated_task_type, args["task_scope"])
+            return self.completion_scope(role.delegated_task_type, requested)
         except ValueError as error:
             raise ToolError("invalid_input", str(error)) from error
 
-    def run_assignment(self, state, subgraph, args, scope, child_id):
-        emit(state, "delegated", specialist=args["agent"], child_id=child_id)
+    def run_assignment(self, state, subgraph, args, scope, child_id, *, prepared=None, read_only=False):
+        child_keys = self.agents[args["agent"]].read_keys
+        previous = preceding_assignment(state, args)
+        read_only = read_only or bool(previous and previous.get("read_only"))
+        handoff, inherited = prepared if prepared is not None else prepare_handoff(self.store, state, args, child_keys)
+        emit(state, "delegated", specialist=args["agent"], child_id=child_id, resume_from=args.get("resume_from"))
         child = subgraph.invoke({"goal": args["assignment"], "task_id": child_id,
-                                 "parent_task_id": state["task_id"], "task_scope": scope})
+                                 "parent_task_id": state["task_id"], "task_scope": scope,
+                                 "work_id": task_identity(state), "handoff_context": handoff,
+                                 "inherited_evidence": inherited, "delegation_read_only": read_only,
+                                 "task_step_limit": state.get("task_step_limit", self.task_budget.default_limit),
+                                 "role_step_limits": state.get("role_step_limits", self.agent_step_budgets)})
         evidence = child.get("evidence", [])
-        result = {key: child[key] for key in ("task_id", "agent", "status", "result")}
-        refs = handoff_artifacts(evidence, child["agent"], self.agents[child["agent"]].read_keys)
+        result = {key: child.get(key) for key in ("task_id", "agent", "status", "stop_reason", "result")}
+        result["budget"] = self.task_budget.inspect(child)
+        result["role_budget"] = {"used": child["steps"], "limit": child.get("role_step_limits", {}).get(
+            child["agent"], self.agent_step_budgets[child["agent"]])}
+        result["resumable"] = result["status"] in RESUMABLE
+        refs = handoff_artifacts(evidence, child["agent"], child_keys)
         allowed = self.agents[state["agent"]].read_keys
-        result["artifacts"] = [ref for ref in refs if ref["key"] in allowed]
+        result["artifacts"], changed = current_references(self.store, refs, allowed)
+        if changed:
+            result["changed_artifacts"] = changed
         completion = child.get("completion_result")
         if isinstance(completion, dict):
             feedback = visible_feedback(completion, allowed)
@@ -480,28 +519,31 @@ class Runtime:
         if not refs and completion is not None:
             result["completion"] = ({key: value for key, value in completion.items() if key not in ("feedback", "revisions")}
                                     if isinstance(completion, dict) else completion)
-        return result, evidence
+        saved = completed_assignment(child, scope, evidence, child_keys)
+        return result, [item for item in evidence if item not in inherited], saved
 
     def handoff(self, tool, subgraph):
         def invoke(state):
             call = state["messages"][-1]["tool_calls"][0]
-            child_evidence = []
+            child_evidence, continued = [], {}
 
             def run():
                 args = parse(tool.parameters, call)
-                scope = self.assignment_scope(args)
+                scope = self.assignment_scope(args, state)
                 task_type = self.agents[args["agent"]].delegated_task_type
                 if (self.scope_is_read_only(state.get("completion_type"), state.get("completion_scope", {}))
                         and not self.scope_is_read_only(task_type, scope)):
                     raise ToolError("permission_denied", "A read-only task can only delegate a read-only scope")
-                result, evidence = self.run_assignment(state, subgraph, args, scope,
-                                                       self.operation_id(state, call))
+                result, evidence, saved = self.run_assignment(state, subgraph, args, scope,
+                                                              self.operation_id(state, call))
                 child_evidence.extend(evidence)
+                continued[result["task_id"]] = saved
                 return result
 
             updates, receipt = self.run_tool(state, call, run)
             if receipt["ok"]:
                 updates["evidence"] = [*state.get("evidence", ()), *child_evidence]
+                updates["continuations"] = state.get("continuations", {}) | continued
             return updates
         return invoke
 

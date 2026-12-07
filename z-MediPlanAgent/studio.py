@@ -18,7 +18,7 @@ from core.model import ApiyiModel
 from core.observability import PROJECT, settings
 from core.store import Store
 from core.workspace import LOGS, ROOT, STATE, TEMP, prepare_workspace
-from mediplan import mediplan
+from mediplan import DEFAULT_RECURSION_LIMIT, mediplan
 
 
 def studio_db(values):
@@ -109,4 +109,6 @@ if __name__ == "__main__":
 else:
     prepare_workspace()
     configuration = settings()
-    graph = mediplan(ApiyiModel.from_env(configuration), Store(studio_db(configuration)))
+    graph = mediplan(ApiyiModel.from_env(configuration), Store(studio_db(configuration))).with_config(
+        recursion_limit=DEFAULT_RECURSION_LIMIT,
+    )

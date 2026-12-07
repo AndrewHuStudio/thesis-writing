@@ -23,6 +23,10 @@ from agents.requirements_completion import REQUIREMENTS, TASK_TYPE as REQUIREMEN
 from agents.reviewer import REVIEWER
 from agents.topology import TOPOLOGY
 from agents.topology_completion import TOPOLOGY_COMPLETION, TASK_TYPE as TOPOLOGY_TASK
+from core.budget import TASK_BUDGET, TaskBudget, positive_steps
+from core.budget import TASK_BUDGET, TaskBudget, positive_steps
+from core.budget import TASK_BUDGET, TaskBudget, positive_steps
+from core.budget import TASK_BUDGET, TaskBudget, positive_steps
 from core.model import ApiyiModel, decode, encode
 from core.observability import observe, settings, trace_url
 from core.runtime import Runtime
@@ -43,6 +47,22 @@ from tools.topology_semantics import READ_TAXONOMY
 from tools.web_search import SEARCH_EXTERNAL_CASES
 
 
+ROLE_STEP_BUDGETS = {'lead': 40, 'analyst': 60, 'topology': 80, 'layout': 100, 'reviewer': 40}
+DEFAULT_RECURSION_LIMIT = 1000
+
+
+ROLE_STEP_BUDGETS = {'lead': 40, 'analyst': 60, 'topology': 80, 'layout': 100, 'reviewer': 40}
+DEFAULT_RECURSION_LIMIT = 1000
+
+
+ROLE_STEP_BUDGETS = {'lead': 40, 'analyst': 60, 'topology': 80, 'layout': 100, 'reviewer': 40}
+DEFAULT_RECURSION_LIMIT = 1000
+
+
+ROLE_STEP_BUDGETS = {'lead': 40, 'analyst': 60, 'topology': 80, 'layout': 100, 'reviewer': 40}
+DEFAULT_RECURSION_LIMIT = 1000
+
+
 PROMPTS = Path(__file__).resolve().parent / "prompts"
 COMPLETION_STANDARDS = {"area_review": AREA_REVIEW, "area_delivery": AREA_DELIVERY,
                         REQUIREMENTS_TASK: REQUIREMENTS, TOPOLOGY_TASK: TOPOLOGY_COMPLETION}
@@ -54,6 +74,14 @@ def load_prompt(name):
 
 
 def mediplan(model, store, *, checkpointer=None, **limits):
+    if "max_steps" not in limits:
+        limits.setdefault("agent_step_budgets", ROLE_STEP_BUDGETS)
+    if "max_steps" not in limits:
+        limits.setdefault("agent_step_budgets", ROLE_STEP_BUDGETS)
+    if "max_steps" not in limits:
+        limits.setdefault("agent_step_budgets", ROLE_STEP_BUDGETS)
+    if "max_steps" not in limits:
+        limits.setdefault("agent_step_budgets", ROLE_STEP_BUDGETS)
     runtime = Runtime(model, store, (LEAD, ANALYST, TOPOLOGY, LAYOUT, REVIEWER),
                       (area_tool(store), PUBLISH_AREA_REVIEW, REPORT_ANALYSIS, CREATE_BRIEF_DRAFT,
                        read_brief_draft_tool(store), read_brief_areas_tool(store), UPDATE_BRIEF_DRAFT, PUBLISH_BRIEF,
@@ -66,16 +94,30 @@ def mediplan(model, store, *, checkpointer=None, **limits):
 
 
 def graph_config(task_id):
-    return {"configurable": {"thread_id": task_id}, "recursion_limit": 180,
+    return {"configurable": {"thread_id": task_id}, "recursion_limit": DEFAULT_RECURSION_LIMIT,
             "metadata": {"thread_id": task_id, "task_id": task_id, "application": "mediplan-v2"}}
 
 
-def continue_graph(snapshot, message, task_options=None):
+def continue_graph(snapshot, message, task_options=None, *, additional_steps=None):
     status = snapshot.values.get("status")
     task_options = task_options or {}
     if not snapshot.values:
         raise ValueError("No saved task matched this ID in the selected project database")
+    exhausted = bool(snapshot.interrupts) and snapshot.values.get("stop_reason") == TASK_BUDGET
+    if additional_steps is not None:
+        positive_steps(additional_steps)
+        if not exhausted:
+            raise ValueError("Use --extend-steps only for an exhausted task budget")
+        if task_options:
+            raise ValueError("Continue the same task when authorizing additional steps")
+        return True, Command(resume={"message": message, "additional_steps": additional_steps})
+    if exhausted:
+        if message or task_options:
+            raise ValueError("Use --extend-steps to authorize a budget extension for this task")
+        return False, None
     if snapshot.interrupts:
+        if "task_budget" in task_options:
+            raise ValueError("The starting budget cannot change when resuming an interrupted task")
         if status == "needs_input" and message is None:
             return False, None
         if task_options and snapshot.values.get("completion_type"):
@@ -107,9 +149,11 @@ def main(argv=None):
     resume = commands.add_parser("resume")
     resume.add_argument("task_id", type=UUID)
     resume.add_argument("--message")
+    resume.add_argument("--extend-steps", type=int, help="Authorize additional model steps for an exhausted task")
     for task in (start, resume):
         task.add_argument("--task-type", choices=["conversation", "read_state", *COMPLETION_STANDARDS])
         task.add_argument("--task-scope", help="JSON scope for the selected task type")
+        task.add_argument("--task-steps", type=int, help="Cumulative model step budget for a new task")
     commands.add_parser("inspect").add_argument("task_id", type=UUID)
     args = parser.parse_args(argv)
     try:
@@ -130,15 +174,19 @@ def main(argv=None):
             if args.command == "inspect":
                 if not snapshot.values:
                     raise ValueError("Task not found in this project")
-                print(encode(dict(snapshot.values) | {"pending_nodes": list(snapshot.next)}))
+                print(encode(dict(snapshot.values) | {"pending_nodes": list(snapshot.next),
+                                                      "budget": TaskBudget(store).inspect(snapshot.values)}))
                 return 0
             task_options = {}
             if args.task_type is not None:
                 task_options["task_type"] = args.task_type
             if args.task_scope is not None:
                 task_options["task_scope"] = decode(args.task_scope)
+            if args.task_steps is not None:
+                task_options["task_budget"] = positive_steps(args.task_steps)
             ready, graph_input = ((True, {"goal": args.goal, **task_options}) if args.command == "start"
-                                  else continue_graph(snapshot, args.message, task_options))
+                                  else continue_graph(snapshot, args.message, task_options,
+                                                      additional_steps=args.extend_steps))
             run_info = None
             if ready:
                 print(encode({"kind": "task_started", "task_id": task_id}), file=sys.stderr, flush=True)
@@ -150,7 +198,8 @@ def main(argv=None):
                             print(encode(dict(event, namespace=list(namespace))), file=sys.stderr, flush=True)
                 snapshot = graph.get_state(config)
             result = {"task_id": task_id, "model": model.name, "status": snapshot.values.get("status"),
-                      "result": snapshot.values.get("result")}
+                      "result": snapshot.values.get("result"), "stop_reason": snapshot.values.get("stop_reason"),
+                      "budget": TaskBudget(store).inspect(snapshot.values)}
             if snapshot.values.get("completion_result") is not None:
                 result["completion"] = snapshot.values["completion_result"]
             if run_info:
