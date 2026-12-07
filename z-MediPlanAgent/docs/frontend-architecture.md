@@ -19,7 +19,7 @@ Python、前端和 C# 测试分别使用 `tests/`、`frontend/tests/` 和 `rhino
 | --- | --- |
 | `App.tsx`、`main.tsx`、`app/` | 应用入口、React 挂载和应用级布局 |
 | `components/`、`hooks/`、`stores/` | 通用组件、可复用交互与共享界面状态 |
-| `features/welcome/`、`chat/`、`crew/`、`decision/`、`history/`、`settings/` | 欢迎页、聊天、Agent Crew、Decision Card、会话历史和设置 |
+| `features/welcome/`、`chat/`、`execution/`、`crew/`、`decision/`、`history/`、`settings/` | 欢迎页、聊天、工具活动、Agent Crew、Decision Card、会话历史和设置 |
 | `features/artifacts/` | `brief/` 任务书、`site/` 场地、`cases/` 案例、`topology/` 拓扑、`floorplan/` 平面、`review/` 审查 |
 | `bridge/`、`contracts/`、`mocks/` | 环境适配、前端通信类型、本地数据和执行事件 |
 | `styles/`、`assets/` | 全局样式、设计系统及视觉资源 |
@@ -40,9 +40,9 @@ F01 首页在浏览器本地实现文件选择与场地标记。F02 发送消息
 
 ## F02 对话事件
 
-`features/chat/runEvents.ts` 定义前端事件类型，并将事件归入对应轮次。文字增量和新工具调用按到达顺序进入信息流，同一工具的后续状态更新留在原摘要行。协作树在本轮首次协作事件的位置展示，后续委派和交接更新同一棵树。结束后自动折叠，历史关系可重新查看。
+`features/chat/runEvents.ts` 定义前端事件类型，并将事件归入对应轮次。文字增量和新工具调用按到达顺序进入信息流，工具调用按本轮调用 ID 保存，摘要行引用该 ID 并在原位置更新。协作图按所属智能体的调用 ID 挂载工具节点，保留完成、失败、取消的调用。两个入口共用同一份回执，重试使用新调用 ID 并关联原调用。协作树在本轮首次协作事件的位置展示，后续委派和交接更新同一棵树。结束后自动折叠，历史关系可重新查看。
 
-`useConversation` 回放模拟事件，`AgentCrew` 只读取本轮节点和交接记录。交接动画的完成回调只维护动画状态。接入 Bridge 时可将 Core 事件映射为前端视图事件，再交给同一归并逻辑。角色、模拟模型、Token 数量和示例证据来自本地场景。
+`useConversation` 回放模拟事件，`AgentCrew` 接收本轮节点、交接记录和工具回执渲染入口。工具摘要、回执及协作图共用 `features/execution/tool-registry.ts`。注册表按执行事件的工具标识解析中文名称和图标，未知标识使用原始名称和通用图标。合并摘要使用首个工具的图标，展开后各项显示各自的图标。交接动画的完成回调只维护动画状态。接入 Bridge 时可将 Core 事件映射为前端视图事件，再交给同一归并逻辑。角色、模拟模型、Token 数量和示例证据来自本地场景。
 
 ## 初始化验收
 

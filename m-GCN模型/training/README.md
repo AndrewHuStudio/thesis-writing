@@ -125,3 +125,21 @@ python -B -X utf8 -m evaluation.plot_phase08a $analysis08a 'docs/figures/gcn-08a
 ```
 
 诊断读取冻结的折外预测及表示档案。其产物包含六档预算、节点排序、分层召回、条件领先模型、互补性与语义相似度。 [08-A 协议](../experiments/08-A五折稳健性与差异诊断协议.md)
+
+## 08-B 分区条件专家融合
+
+在 `m-GCN模型/` 依次生成 10 组双折留出缓存、拟合融合权重并用原 08-A 外折预测评价。每次从剩余三折的来源池做内层择轮。生成的专家仅用于内层预测。完整的缓存分组可在重跑时验签复用。
+
+```powershell
+$crossfit08b = '../.venv/gcn-runs/phase08b-crossfit'
+$analysis08b = '../.venv/gcn-runs/phase08b-fusion'
+& '../.venv/gcn-win/Scripts/python.exe' -B -X utf8 -m training.phase08b_cache --output $crossfit08b
+if ($LASTEXITCODE) { throw '08-B cross-fitting failed' }
+$env:OPENBLAS_NUM_THREADS = '1'
+$env:OMP_NUM_THREADS = '1'
+& '../.venv/gcn-win/Scripts/python.exe' -B -X utf8 -m evaluation.phase08b --cache $crossfit08b --output $analysis08b
+if ($LASTEXITCODE) { throw '08-B evaluation failed' }
+python -B -X utf8 -m evaluation.plot_phase08b $analysis08b 'docs/figures/gcn-08b-fusion.png'
+```
+
+分析目录保存逐折逐种子权重、每图入选统计、融合优先分数、配对差与门槛判定。 [08-B 预登记](../experiments/08-B分区条件专家融合预登记.md)

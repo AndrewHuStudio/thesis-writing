@@ -1,28 +1,19 @@
 import type { CrewAgent, CrewHandoff } from '../crew/crew-shared'
+import type { ToolCall } from '../execution/tool-call'
 
 export type Message = { text: string; attachments: string[] }
-
-export type ToolCall = {
-  id: string
-  agent: string
-  name: string
-  status: 'running' | 'done' | 'failed' | 'stopped'
-  result?: string
-  source?: string
-  error?: string
-}
 
 export type RunEvent =
   | { type: 'status'; status: 'running' | 'paused' | 'waiting' | 'done' | 'failed' | 'stopped'; label?: string }
   | { type: 'thinking'; label: string }
   | { type: 'text'; id: string; delta: string }
   | { type: 'crew'; label: string }
-  | { type: 'agent'; agent: Omit<CrewAgent, 'children'>; parent?: string }
+  | { type: 'agent'; agent: Omit<CrewAgent, 'children' | 'toolId' | 'toolIcon'>; parent?: string }
   | { type: 'handoff'; handoff: CrewHandoff }
   | { type: 'tool'; tool: ToolCall }
 
 type StreamText = { kind: 'text'; id: string; stream: string; text: string }
-type Tools = { kind: 'tools'; id: string; calls: ToolCall[] }
+type Tools = { kind: 'tools'; id: string; callIds: string[] }
 type Collaboration = { kind: 'crew'; id: 'crew' }
 type CrewNode = { agent: CrewAgent; parent?: string }
 
@@ -37,13 +28,14 @@ export type Turn = {
   streaming?: string
   crewLabel: string
   nodes: CrewNode[]
+  tools: ReadonlyMap<string, ToolCall>
   handoffs: CrewHandoff[]
   blocks: (StreamText | Tools | Collaboration)[]
 }
 
 export function createTurn(id: string, message: Message, now: number): Turn {
   return { id, message, started: now, status: 'running', thinking: '正在思考', crewLabel: '',
-    nodes: [], handoffs: [], blocks: [] }
+    nodes: [], tools: new Map(), handoffs: [], blocks: [] }
 }
 
 export function isTerminal(status: Turn['status']) {
@@ -61,12 +53,10 @@ export function applyEvent(turn: Turn, event: RunEvent, now: number): Turn {
         if (!['active', 'paused', 'waiting', 'dispatched', 'received'].includes(node.agent.status)) return node
         return { ...node, agent: { ...node.agent, status: finishStatus } }
       }) : turn.nodes
-      const blocks = terminal ? turn.blocks.map(block => block.kind !== 'tools' ? block : {
-        ...block, calls: block.calls.map(call => call.status !== 'running' ? call : {
-          ...call, status: finishStatus,
-        }),
-      }) : turn.blocks
-      return { ...turn, nodes, blocks, status: event.status, statusLabel: event.label,
+      const tools = terminal ? new Map([...turn.tools].map(([id, call]) => [
+        id, call.status === 'running' ? { ...call, status: 'cancelled' as const } : call,
+      ])) : turn.tools
+      return { ...turn, nodes, tools, status: event.status, statusLabel: event.label,
         thinking: '', streaming: undefined, ended: terminal ? now : undefined }
     }
     case 'thinking':
@@ -93,25 +83,15 @@ export function applyEvent(turn: Turn, event: RunEvent, now: number): Turn {
         ? turn.handoffs : [...turn.handoffs, event.handoff] }
     case 'tool': {
       const tool = event.tool
-      const existing = turn.blocks.some(block => block.kind === 'tools' && block.calls.some(call => call.id === tool.id))
-      if (existing) return { ...turn, blocks: turn.blocks.map(block => block.kind !== 'tools' ? block :
-        { ...block, calls: block.calls.map(call => call.id === tool.id ? tool : call) }) }
+      const existing = turn.tools.get(tool.id)
+      if (existing && (existing.agentId !== tool.agentId ||
+        (existing.status !== 'running' && existing.status !== tool.status))) return turn
+      const tools = new Map(turn.tools).set(tool.id, tool)
+      if (existing) return { ...turn, tools }
       const blocks = last?.kind === 'tools'
-        ? [...turn.blocks.slice(0, -1), { ...last, calls: [...last.calls, tool] }]
-        : [...turn.blocks, { kind: 'tools' as const, id: tool.id, calls: [tool] }]
-      return { ...turn, blocks, streaming: undefined, thinking: '' }
+        ? [...turn.blocks.slice(0, -1), { ...last, callIds: [...last.callIds, tool.id] }]
+        : [...turn.blocks, { kind: 'tools' as const, id: tool.id, callIds: [tool.id] }]
+      return { ...turn, tools, blocks, streaming: undefined, thinking: '' }
     }
   }
-}
-
-export function crewRoot(nodes: Turn['nodes']): CrewAgent | undefined {
-  const root = nodes.find(node => !node.parent)
-  if (!root) return
-  function branch(node: CrewNode, path: Set<string>): CrewAgent {
-    const next = new Set(path).add(node.agent.id)
-    return { ...node.agent,
-      children: nodes.filter(child => child.parent === node.agent.id && !next.has(child.agent.id))
-        .map(child => branch(child, next)) }
-  }
-  return branch(root, new Set())
 }

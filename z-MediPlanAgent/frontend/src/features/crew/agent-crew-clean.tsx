@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { STATUS, resting, walk, depthOf, pct, kTokens, used, reduced, WAVE, pattern, StatusIcon } from "./crew-shared";
 import type { CrewAgent, CrewHandoff, Side, Link, Pulse } from "./crew-shared";
+import { ExecutionIcon } from "../execution/ExecutionIcon";
 import { Light, HandoffHighlight } from "./crew-effects";
 import { CrewDetails } from "./CrewDetails";
 import { css } from "./crew-styles";
@@ -8,7 +9,12 @@ export type { CrewAgent, CrewHandoff, CrewStatus } from "./crew-shared";
 
 /* ---------- Component ---------- */
 
-export function AgentCrew({ root, handoffs, suspended }: { root: CrewAgent; handoffs: CrewHandoff[]; suspended: boolean }) {
+export function AgentCrew({ root, handoffs, suspended, renderToolReceipt }: {
+  root: CrewAgent;
+  handoffs: CrewHandoff[];
+  suspended: boolean;
+  renderToolReceipt: (id: string) => ReactNode;
+}) {
   const boxRef = useRef<HTMLDivElement>(null);
   const all = walk(root);
   const colorOf = new Map(all.map(a => [a.id, a.color]));
@@ -173,6 +179,8 @@ export function AgentCrew({ root, handoffs, suspended }: { root: CrewAgent; hand
       panel.querySelector("button")?.focus({ preventScroll: true });
     }
     const r = el.getBoundingClientRect();
+    const width = Math.round(Math.min(window.innerWidth - 16, Math.max(r.width, el.dataset.kind === "tool" ? 244 : 0)));
+    panel.style.width = `${width}px`;
     const h = panel.offsetHeight;
     // It stays inside the crew where it can: under the card while there's room, else above it; if neither fits, under
     // the card (reaching a little past the crew) as long as the screen has room
@@ -182,7 +190,7 @@ export function AgentCrew({ root, handoffs, suspended }: { root: CrewAgent; hand
     const fitsBelow = r.bottom + 6 + h <= floor;
     const fitsAbove = r.top - 6 - h >= ceil;
     const up = !fitsBelow && (fitsAbove || r.bottom + 6 + h > window.innerHeight - 8);
-    const next = { x: Math.round(r.left), y: Math.round(Math.max(8, Math.min(window.innerHeight - h - 8, up ? r.top - 6 - h : r.bottom + 6))), w: Math.round(r.width), up };
+    const next = { x: Math.round(Math.max(8, Math.min(r.left, window.innerWidth - width - 8))), y: Math.round(Math.max(8, Math.min(window.innerHeight - h - 8, up ? r.top - 6 - h : r.bottom + 6))), w: width, up };
     setPanelAt((p) => (p && p.x === next.x && p.y === next.y && p.w === next.w && p.up === next.up ? p : next));
   };
   const placeRef = useRef(place);
@@ -231,16 +239,17 @@ export function AgentCrew({ root, handoffs, suspended }: { root: CrewAgent; hand
   };
 
   /* ----- One agent ----- */
-  const card = (a: CrewAgent, depth: number) => {
+  const card = (a: CrewAgent) => {
     const c = pct(a.context);
     const tone = c >= 95 ? "red" : c >= 80 ? "orange" : undefined;
-    const small = depth >= 2;
+    const isTool = a.toolId !== undefined;
     return (
       <div
         className="ui-acrc__node"
         data-status={a.status}
         data-rest={resting(a.status) ? "" : undefined}
-        data-small={small ? "" : undefined}
+        data-kind={isTool ? "tool" : "agent"}
+        data-call-id={a.toolId}
         data-open={openId === a.id ? "" : undefined}
         role="button"
         aria-expanded={openId === a.id}
@@ -261,17 +270,19 @@ export function AgentCrew({ root, handoffs, suspended }: { root: CrewAgent; hand
         ) : null}
         <div className="ui-acrc__top">
           <span className="ui-acrc__avatar" aria-hidden="true">
+            {a.toolIcon ? <ExecutionIcon name={a.toolIcon} /> : (
               <span className="ui-acrc__mark" data-busy={a.status === "active" ? "" : undefined}>
-                {pattern(a.id).map((on, i) => (
+                {pattern(a.name).map((on, i) => (
                   <i key={i} data-on={on ? "" : undefined} style={{ animationDelay: `${WAVE[i]}ms` }} />
                 ))}
               </span>
+            )}
           </span>
           <span className="ui-acrc__who">
             <span className="ui-acrc__name" dir="auto" title={a.name}>
               {a.name}
             </span>
-            {a.model && !small && (
+            {a.model && !isTool && (
               <span className="ui-acrc__model" title={a.model}>
                 {a.model}
               </span>
@@ -279,13 +290,13 @@ export function AgentCrew({ root, handoffs, suspended }: { root: CrewAgent; hand
           </span>
           <span className="ui-acrc__status" data-status={a.status} title={STATUS[a.status]}>
             <StatusIcon status={a.status} />
-            {STATUS[a.status]}
+            <span className={isTool ? "ui-acrc__tool-status-label" : undefined}>{STATUS[a.status]}</span>
           </span>
         </div>
         <p className="ui-acrc__act" dir="auto" data-live={a.status === "active" ? "" : undefined} title={a.activity}>
           {a.activity ?? " "}
         </p>
-        {a.context !== undefined && (
+        {!isTool && a.context !== undefined && (
           <div className="ui-acrc__ctx" data-tone={tone}>
             <span className="ui-acrc__meter" aria-hidden="true">
               <i style={{ width: `${c}%` }} />
@@ -298,7 +309,7 @@ export function AgentCrew({ root, handoffs, suspended }: { root: CrewAgent; hand
   };
   const hang = (a: CrewAgent, depth: number): ReactNode => (
     <div className="ui-acrc__hang" key={a.id} role="treeitem" aria-label={a.name} style={depth === 1 ? ({ "--ui-acrc-col": depthOf(a) } as CSSProperties) : undefined}>
-      {card(a, depth)}
+      {card(a)}
       {!!a.children?.length && (
         <div className="ui-acrc__below" role="group">
           {a.children.map((k) => hang(k, depth + 1))}
@@ -338,14 +349,15 @@ export function AgentCrew({ root, handoffs, suspended }: { root: CrewAgent; hand
         </svg>
 
         <div className="ui-acrc__root" role="treeitem" aria-label={root.name}>
-          {card(root, 0)}
+          {card(root)}
         </div>
         {kids.length > 0 && (
           <div className="ui-acrc__level" role="group">
             {kids.map((k) => hang(k, 1))}
           </div>
         )}
-        {open && <CrewDetails ref={panelRef} agent={open} at={panelAt} onClose={close} />}
+        {open && <CrewDetails ref={panelRef} agent={open} at={panelAt} onClose={close}
+          toolReceipt={open.toolId === undefined ? undefined : renderToolReceipt(open.toolId)} />}
       </div>
     </section>
   );

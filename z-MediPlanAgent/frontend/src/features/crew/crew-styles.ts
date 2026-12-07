@@ -91,13 +91,24 @@ export const css = /* css */ `
 .ui-acrc__name { overflow: hidden; font-weight: 500; line-height: 16px; color: var(--ui-acrc-strong); white-space: nowrap; text-overflow: ellipsis; }
 .ui-acrc__model { overflow: hidden; font-size: 11px; line-height: 14px; color: var(--ui-acrc-muted); white-space: nowrap; text-overflow: ellipsis; }
 .ui-acrc__status { display: inline-flex; flex: none; align-self: start; align-items: center; gap: 4px; height: 18px; padding: 0 6px 0 4px; border-radius: calc(var(--aui-radius-sm, 5px) - 1px); background: var(--ui-acrc-fill); font-size: 11px; font-weight: 500; line-height: 16px; color: var(--ui-acrc-text); white-space: nowrap; }
-.ui-acrc__status[data-icon] { width: 18px; padding: 0; justify-content: center; align-self: center; }
 .ui-acrc__status[data-status="active"] { background: color-mix(in srgb, var(--ui-acrc-c) 14%, var(--ui-acrc-card)); color: var(--ui-acrc-strong); }
 .ui-acrc__status[data-status="waiting"] { background: var(--ui-acrc-warn-bg); color: var(--ui-acrc-warn-fg); }
 .ui-acrc__status[data-status="done"] { background: var(--ui-acrc-ok-bg); color: var(--ui-acrc-ok-fg); }
 .ui-acrc__status[data-status="failed"] { background: var(--ui-acrc-danger-bg); color: var(--ui-acrc-danger-fg); }
 .ui-acrc__status[data-status="paused"] { background: var(--ui-acrc-fill); color: var(--ui-acrc-text); }
 .ui-acrc__spin { animation: ui-acrc-spin 900ms linear infinite; }
+
+/* Tools hang inside the width of their parent's column. */
+.ui-acrc__node[data-kind="tool"] { width: 100%; min-width: 0; gap: 3px; padding: 7px 8px 6px; background: #fbfbfb; }
+.ui-acrc__node[data-kind="tool"] .ui-acrc__top { gap: 5px; }
+.ui-acrc__node[data-kind="tool"] .ui-acrc__avatar { width: 17px; height: 17px; border-radius: 4px; color: var(--ui-acrc-c); box-shadow: none; }
+.ui-acrc__node[data-kind="tool"] .ui-acrc__avatar > svg { width: 12px; height: 12px; }
+.ui-acrc__node[data-kind="tool"] .ui-acrc__name { font-size: 11px; color: var(--ui-acrc-ink); }
+.ui-acrc__node[data-kind="tool"] .ui-acrc__status { font-size: 10px; gap: 2px; padding-inline: 3px; }
+.ui-acrc__node[data-kind="tool"] .ui-acrc__status svg { width: 10px; height: 10px; }
+.ui-acrc__node[data-kind="tool"] .ui-acrc__act { font-size: 11px; }
+.ui-acrc[data-wide] .ui-acrc__tool-status-label { display: none; }
+.ui-acrc[data-wide] .ui-acrc__node[data-kind="tool"] .ui-acrc__status { width: 18px; padding: 0; justify-content: center; }
 
 /* What it does: one line; while it works it shimmers */
 .ui-acrc__act { overflow: hidden; font-size: 12px; line-height: 16px; color: var(--ui-acrc-text); white-space: nowrap; text-overflow: ellipsis; }

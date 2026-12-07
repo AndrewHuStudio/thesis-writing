@@ -1,0 +1,77 @@
+.chat-disclosure {
+  min-width: 0;
+  color: #63666a;
+  font-size: var(--font-size-control);
+}
+
+.chat-disclosure summary {
+  display: inline-grid;
+  grid-template-columns: 15px minmax(0, auto) max-content 12px;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  min-height: 26px;
+  padding: 0 3px 0 0;
+  border-radius: 5px;
+  cursor: pointer;
+  list-style: none;
+  vertical-align: top;
+}
+
+.chat-disclosure summary::-webkit-details-marker { display: none; }
+.chat-disclosure summary:hover { color: #252525; }
+.chat-disclosure summary:focus-visible { outline: 2px solid #636363; outline-offset: 3px; }
+.execution-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.chat-disclosure summary svg, .chat-tool-receipt svg {
+  display: block;
+  flex: none;
+  width: var(--execution-icon-size, 15px);
+  height: var(--execution-icon-size, 15px);
+}
+
+.chat-chevron { transform: rotate(-90deg); transition: transform 150ms; }
+.chat-disclosure[open] .chat-chevron { transform: none; }
+.chat-chevron, .chat-tool-state { --execution-icon-size: 12px; }
+.chat-elapsed { font-variant-numeric: tabular-nums; }
+
+.chat-tool-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  color: #656970;
+}
+
+.chat-tool-state[data-state="done"] { color: #47745e; }
+.chat-tool-state[data-state="failed"], .chat-tool-error { color: #a23f38; }
+.chat-tool-state[data-state="running"] svg { animation: execution-spin 800ms linear infinite; }
+
+.chat-tool-receipts {
+  margin: 4px 0 1px 7px;
+  padding: 2px 0 2px 13px;
+  border-inline-start: 1px solid #dedfe0;
+  list-style: none;
+}
+
+.chat-tool-receipts li + li { margin-top: 10px; }
+.chat-tool-receipt {
+  display: grid;
+  grid-template-columns: 15px minmax(0, 1fr);
+  gap: 7px;
+  color: #62666a;
+}
+
+.chat-tool-receipt > svg { margin-top: 2px; }
+.execution-receipt-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; }
+.execution-receipt-heading strong { font-weight: 600; color: #393c40; }
+.chat-tool-receipt p { margin: 2px 0 0; }
+.chat-tool-source { font-size: var(--font-size-caption); }
+.crew-details .chat-tool-receipt { margin-block: 8px; }
+
+@keyframes execution-spin { to { transform: rotate(1turn); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-tool-state[data-state="running"] svg { animation: none; }
+  .chat-chevron { transition: none; }
+}
