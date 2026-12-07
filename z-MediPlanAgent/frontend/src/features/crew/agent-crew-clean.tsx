@@ -7,7 +7,7 @@ import { CrewDetails } from "./CrewDetails";
 import { css } from "./crew-styles";
 export type { CrewAgent, CrewHandoff, CrewStatus } from "./crew-shared";
 
-/* ---------- Component ---------- */
+const minimumZoom = 0.85;
 
 export function AgentCrew({ root, handoffs, suspended, renderToolReceipt }: {
   root: CrewAgent;
@@ -15,16 +15,16 @@ export function AgentCrew({ root, handoffs, suspended, renderToolReceipt }: {
   suspended: boolean;
   renderToolReceipt: (id: string) => ReactNode;
 }) {
+  const viewportRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const all = walk(root);
   const colorOf = new Map(all.map(a => [a.id, a.color]));
   const parentOf = new Map<string, string>();
   all.forEach((a) => (a.children ?? []).forEach((k) => parentOf.set(k.id, a.id)));
 
-  /* ----- Wide or narrow ----- */
-  const [room, setRoom] = useState<{ w: number; card: number; indent: number } | null>(null);
   const kids = root.children ?? [];
-  const wide = !room || room.w >= kids.reduce((s, k) => s + room.card + room.indent * depthOf(k), 0) + Math.max(0, kids.length - 1) * 8;
+  const [zoom, setZoom] = useState(1);
+  const overflowed = useRef(false);
 
   /* ----- The connectors, measured from the cards ----- */
   const nodes = useRef(new Map<string, HTMLElement>());
@@ -53,7 +53,7 @@ export function AgentCrew({ root, handoffs, suspended, renderToolReceipt }: {
           const q = at(ce);
           const id = `${a.id}>${k.id}`;
           const rest = resting(k.status);
-          if (wide && depth === 0) {
+          if (depth === 0) {
             // Down from the lead, along a bar, and into each card – both bends rounded
             const x1 = p.x + p.w / 2;
             const y1 = p.y + p.h;
@@ -81,9 +81,8 @@ export function AgentCrew({ root, handoffs, suspended, renderToolReceipt }: {
       }
     };
     visit(root, 0);
-    const ends = [...nodes.current.values()].map(at);
-    const w = Math.ceil(Math.max(box.clientWidth, ...ends.map((e) => e.x + e.w)));
-    const h = Math.ceil(Math.max(box.clientHeight, ...ends.map((e) => e.y + e.h)));
+    const w = box.offsetWidth;
+    const h = box.offsetHeight;
     const key = JSON.stringify([next, w, h]);
     if (key === drawn.current) return;
     drawn.current = key;
@@ -92,18 +91,31 @@ export function AgentCrew({ root, handoffs, suspended, renderToolReceipt }: {
   };
   const latest = useRef(measure);
   latest.current = measure;
-  useLayoutEffect(() => latest.current());
+  useLayoutEffect(() => {
+    latest.current();
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    const overflow = viewport.scrollWidth - viewport.clientWidth;
+    const needsScroll = zoom === minimumZoom && overflow > 1;
+    if (needsScroll && !overflowed.current) viewport.scrollLeft = overflow / 2;
+    overflowed.current = needsScroll;
+  });
   useLayoutEffect(() => {
     const box = boxRef.current;
-    if (!box) return;
-    const ro = new ResizeObserver(() => {
-      const cs = getComputedStyle(box);
-      setRoom({ w: box.offsetWidth, card: parseFloat(cs.getPropertyValue("--ui-acrc-card-w")) || 208, indent: parseFloat(cs.getPropertyValue("--ui-acrc-indent")) || 28 });
+    const viewport = viewportRef.current;
+    if (!box || !viewport) return;
+    const fit = () => {
+      if (box.offsetWidth > 0 && viewport.clientWidth > 0) {
+        setZoom(Math.min(1, Math.max(minimumZoom, viewport.clientWidth / box.offsetWidth)));
+      }
       latest.current();
-    });
-    ro.observe(box);
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(viewport);
+    observer.observe(box);
     document.fonts?.ready.then(() => latest.current());
-    return () => ro.disconnect();
+    return () => observer.disconnect();
   }, []);
 
   /* ----- Handoffs: a light along the connectors, up to where the two meet, then down ----- */
@@ -150,7 +162,7 @@ export function AgentCrew({ root, handoffs, suspended, renderToolReceipt }: {
     const hop = p.hops[p.hops.length - 1];
     if (!hop || hop.back) return "bottom";
     const [from] = hop.id.split(">");
-    return wide && from === root.id ? "top" : "left";
+    return from === root.id ? "top" : "left";
   };
   const arrived = (p: Pulse) => setRang((r) => ({ ...r, [p.to]: { n: (r[p.to]?.n ?? 0) + 1, side: entry(p) } }));
   const finished = (p: Pulse) => setPulses((list) => list.filter((x) => x.key !== p.key));
@@ -173,13 +185,20 @@ export function AgentCrew({ root, handoffs, suspended, renderToolReceipt }: {
   const place = () => {
     const el = openId ? nodes.current.get(openId) : undefined;
     const panel = panelRef.current;
-    if (!el || !panel) return;
+    const viewport = viewportRef.current;
+    if (!el || !panel || !viewport) return;
+    const r = el.getBoundingClientRect();
+    const view = viewport.getBoundingClientRect();
+    if (r.right <= view.left || r.left >= view.right) {
+      if (panel.contains(document.activeElement)) viewport.focus({ preventScroll: true });
+      setOpenId(null);
+      return;
+    }
     if (!panel.matches(":popover-open")) {
       panel.showPopover();
       panel.querySelector("button")?.focus({ preventScroll: true });
     }
-    const r = el.getBoundingClientRect();
-    const width = Math.round(Math.min(window.innerWidth - 16, Math.max(r.width, el.dataset.kind === "tool" ? 244 : 0)));
+    const width = Math.round(Math.min(window.innerWidth - 16, Math.max(el.offsetWidth, el.dataset.kind === "tool" ? 244 : 0)));
     panel.style.width = `${width}px`;
     const h = panel.offsetHeight;
     // It stays inside the crew where it can: under the card while there's room, else above it; if neither fits, under
@@ -190,7 +209,7 @@ export function AgentCrew({ root, handoffs, suspended, renderToolReceipt }: {
     const fitsBelow = r.bottom + 6 + h <= floor;
     const fitsAbove = r.top - 6 - h >= ceil;
     const up = !fitsBelow && (fitsAbove || r.bottom + 6 + h > window.innerHeight - 8);
-    const next = { x: Math.round(Math.max(8, Math.min(r.left, window.innerWidth - width - 8))), y: Math.round(Math.max(8, Math.min(window.innerHeight - h - 8, up ? r.top - 6 - h : r.bottom + 6))), w: width, up };
+    const next = { x: Math.round(Math.max(8, Math.min(Math.max(r.left, view.left), window.innerWidth - width - 8))), y: Math.round(Math.max(8, Math.min(window.innerHeight - h - 8, up ? r.top - 6 - h : r.bottom + 6))), w: width, up };
     setPanelAt((p) => (p && p.x === next.x && p.y === next.y && p.w === next.w && p.up === next.up ? p : next));
   };
   const placeRef = useRef(place);
@@ -327,38 +346,40 @@ export function AgentCrew({ root, handoffs, suspended, renderToolReceipt }: {
   const byLink = new Map(links.map((l) => [l.id, l]));
 
   return (
-    <section className="ui-acrc" data-wide={wide ? "" : undefined} aria-label="本轮协作">
+    <section className="ui-acrc" aria-label="本轮协作">
       <style href="ui-agent-crew-clean" precedence="default">
         {css}
       </style>
-      <div ref={boxRef} className="ui-acrc__tree" role="tree" aria-label="本轮协作">
-        <svg className="ui-acrc__links" width={size.w} height={size.h} aria-hidden="true">
-          {links.map((l) => (
-            <path key={l.id} d={l.d} pathLength={1} className="ui-acrc__link" data-rest={l.rest ? "" : undefined} style={{ "--ui-acrc-lc": l.color } as CSSProperties} />
-          ))}
-          {pulses.map((p) => (
-            <Light key={p.key} hops={p.hops.map((h) => ({
-              d: byLink.get(h.id)?.d, back: h.back, color: colorOf.get(h.id.split(">")[h.back ? 1 : 0])
-            }))} onArrive={() => arrived(p)} onDone={() => finished(p)} />
-          ))}
-        </svg>
-        <svg className="ui-acrc__links ui-acrc__dots" width={size.w} height={size.h} aria-hidden="true">
-          {[...dots.values()].map((d) => (
-            <circle key={d.at.join(",")} cx={d.at[0]} cy={d.at[1]} r="3" className="ui-acrc__dot" data-rest={d.rest ? "" : undefined} style={{ "--ui-acrc-lc": d.color } as CSSProperties} />
-          ))}
-        </svg>
+      <div ref={viewportRef} className="ui-acrc__viewport" tabIndex={-1}>
+        <div ref={boxRef} className="ui-acrc__tree" style={{ zoom }} role="tree" aria-label="本轮协作">
+          <svg className="ui-acrc__links" width={size.w} height={size.h} aria-hidden="true">
+            {links.map((l) => (
+              <path key={l.id} d={l.d} pathLength={1} className="ui-acrc__link" data-rest={l.rest ? "" : undefined} style={{ "--ui-acrc-lc": l.color } as CSSProperties} />
+            ))}
+            {pulses.map((p) => (
+              <Light key={p.key} hops={p.hops.map((h) => ({
+                d: byLink.get(h.id)?.d, back: h.back, color: colorOf.get(h.id.split(">")[h.back ? 1 : 0])
+              }))} onArrive={() => arrived(p)} onDone={() => finished(p)} />
+            ))}
+          </svg>
+          <svg className="ui-acrc__links ui-acrc__dots" width={size.w} height={size.h} aria-hidden="true">
+            {[...dots.values()].map((d) => (
+              <circle key={d.at.join(",")} cx={d.at[0]} cy={d.at[1]} r="3" className="ui-acrc__dot" data-rest={d.rest ? "" : undefined} style={{ "--ui-acrc-lc": d.color } as CSSProperties} />
+            ))}
+          </svg>
 
-        <div className="ui-acrc__root" role="treeitem" aria-label={root.name}>
-          {card(root)}
-        </div>
-        {kids.length > 0 && (
-          <div className="ui-acrc__level" role="group">
-            {kids.map((k) => hang(k, 1))}
+          <div className="ui-acrc__root" role="treeitem" aria-label={root.name}>
+            {card(root)}
           </div>
-        )}
-        {open && <CrewDetails ref={panelRef} agent={open} at={panelAt} onClose={close}
-          toolReceipt={open.toolId === undefined ? undefined : renderToolReceipt(open.toolId)} />}
+          {kids.length > 0 && (
+            <div className="ui-acrc__level" role="group">
+              {kids.map((k) => hang(k, 1))}
+            </div>
+          )}
+        </div>
       </div>
+      {open && <CrewDetails ref={panelRef} agent={open} at={panelAt} onClose={close}
+        toolReceipt={open.toolId === undefined ? undefined : renderToolReceipt(open.toolId)} />}
     </section>
   );
 }

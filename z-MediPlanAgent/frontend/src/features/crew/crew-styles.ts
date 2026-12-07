@@ -45,7 +45,15 @@ export const css = /* css */ `
 
 
 /* ----- The tree ----- */
-.ui-acrc__tree { position: relative; display: grid; justify-items: center; }
+.ui-acrc__viewport {
+  width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.ui-acrc__viewport::-webkit-scrollbar { display: none; }
+/* The cards determine the logical width; zoom scales both the drawing and its occupied space. */
+.ui-acrc__tree { position: relative; display: grid; justify-items: center; width: max-content; margin-inline: auto; padding: 5px; }
 .ui-acrc__links { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
 .ui-acrc__link { fill: none; stroke: color-mix(in srgb, var(--ui-acrc-lc, #aaa) 40%, var(--ui-acrc-card)); stroke-width: 1.5; stroke-linecap: round; transition: opacity 500ms ease; }
 .ui-acrc__link[data-rest] { opacity: 0.55; }
@@ -54,17 +62,11 @@ export const css = /* css */ `
 .ui-acrc__light path { fill: none; stroke: var(--ui-acrc-lc, var(--ui-acrc-light)); stroke-width: 3; stroke-linecap: round; opacity: 0; filter: drop-shadow(0 0 4px var(--ui-acrc-lc, var(--ui-acrc-light))); }
 
 .ui-acrc__root { position: relative; z-index: 1; }
-.ui-acrc__level { position: relative; z-index: 1; display: flex; align-items: flex-start; justify-content: center; gap: 8px; width: 100%; margin-top: 40px; }
+.ui-acrc__level { position: relative; z-index: 1; display: flex; align-items: flex-start; justify-content: center; gap: 8px; width: max-content; margin-top: 40px; }
 .ui-acrc__level > .ui-acrc__hang { flex: none; width: calc(var(--ui-acrc-card-w) + var(--ui-acrc-indent) * var(--ui-acrc-col, 0)); }
-.ui-acrc[data-wide] .ui-acrc__root { margin-right: 0; }
 .ui-acrc__hang { display: grid; align-content: start; gap: 10px; }
 .ui-acrc__below { display: grid; gap: 10px; padding-left: var(--ui-acrc-indent); }
 .ui-acrc__node { width: var(--ui-acrc-card-w); }
-/* Narrow: every level indented under its parent, the cards as wide as there is room */
-.ui-acrc:not([data-wide]) .ui-acrc__tree { justify-items: stretch; container-type: inline-size; }
-.ui-acrc:not([data-wide]) .ui-acrc__level { display: grid; justify-content: stretch; gap: 10px; margin-top: 10px; padding-left: var(--ui-acrc-indent); }
-.ui-acrc:not([data-wide]) .ui-acrc__level > .ui-acrc__hang { width: auto; }
-.ui-acrc:not([data-wide]) .ui-acrc__node { width: auto; }
 
 /* ----- One agent: a small white card ----- */
 .ui-acrc__node { position: relative; display: grid; gap: 6px; padding: 10px 10px 9px; border-radius: calc(var(--aui-radius-lg, 10px) - 2px); background: var(--aui-surface, var(--ui-acrc-card)); box-shadow: var(--aui-shadow-card, var(--ui-acrc-shadow)); outline: none; transition: box-shadow 200ms ease; }
@@ -107,8 +109,8 @@ export const css = /* css */ `
 .ui-acrc__node[data-kind="tool"] .ui-acrc__status { font-size: 10px; gap: 2px; padding-inline: 3px; }
 .ui-acrc__node[data-kind="tool"] .ui-acrc__status svg { width: 10px; height: 10px; }
 .ui-acrc__node[data-kind="tool"] .ui-acrc__act { font-size: 11px; }
-.ui-acrc[data-wide] .ui-acrc__tool-status-label { display: none; }
-.ui-acrc[data-wide] .ui-acrc__node[data-kind="tool"] .ui-acrc__status { width: 18px; padding: 0; justify-content: center; }
+.ui-acrc__tool-status-label { display: none; }
+.ui-acrc__node[data-kind="tool"] .ui-acrc__status { width: 18px; padding: 0; justify-content: center; }
 
 /* What it does: one line; while it works it shimmers */
 .ui-acrc__act { overflow: hidden; font-size: 12px; line-height: 16px; color: var(--ui-acrc-text); white-space: nowrap; text-overflow: ellipsis; }
