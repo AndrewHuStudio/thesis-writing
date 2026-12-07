@@ -1,0 +1,5681 @@
+{
+  "protocol": {
+    "version": 1,
+    "selection_split": "val",
+    "evaluation_split": "test",
+    "checkpoint_objective": "maximum micro known-positive recall over all validation candidates",
+    "epoch_ties": "earliest epoch",
+    "budget_per_node": 1.0,
+    "budget": "min(node count, undirected within-plan candidate count)",
+    "cutoff_ties": "uniform fractional weights at the cutoff",
+    "precision": "known positives selected / all known pairs selected",
+    "average_precision": "pooled stepwise AP on all verified pairs, grouped by score ties",
+    "unknown_share": "unknown pairs selected / budget",
+    "without_prior_recall": "positive recall restricted to pairs without a prior edge",
+    "strata": [
+      "A",
+      "B",
+      "C"
+    ]
+  },
+  "split_sha256": "960e619a73f45e19de3a7ef544e2e596cd6683a15bb893a2de2d179e06dade72",
+  "freeze": {
+    "run_sha256": "a12e4e87cd93320a7deaa37913050bb1af3be2040933d0facf7fd9dac74f5a8b",
+    "checkpoints": {
+      "Frequency": "ea96fb7d76dd62d22cde0f4d841589f83a7578135300df37bae7dd436b9efed8",
+      "MLP": "3690bdc56e4512b97ac37aadac89e68e0373dd6f4f0bd2c5a0ffb6f4d23db14e",
+      "GCN": "614d6aed88ed4ace66a05ad4b758e63959148f2d5b5541419807f39d8a850304"
+    }
+  },
+  "device": "cuda:0",
+  "torch": "2.11.0+cu128",
+  "sample_ids": [
+    "04",
+    "09",
+    "20",
+    "35",
+    "40",
+    "55",
+    "60",
+    "63",
+    "64",
+    "65",
+    "88",
+    "94"
+  ],
+  "source_groups": [
+    "G004",
+    "G009",
+    "G020",
+    "G035",
+    "G040",
+    "G055",
+    "G060",
+    "G063",
+    "G064",
+    "G065",
+    "G088",
+    "G094"
+  ],
+  "models": {
+    "Frequency": {
+      "epoch": null,
+      "checkpoint_sha256": "ea96fb7d76dd62d22cde0f4d841589f83a7578135300df37bae7dd436b9efed8",
+      "test": {
+        "overall": {
+          "nodes": 1151,
+          "candidates": 92838,
+          "budget": 1151,
+          "positive": 1207,
+          "labeled": 3134,
+          "hits": 189.81051587301587,
+          "selected_labeled": 287.8174603174603,
+          "selected_unknown": 863.1825396825399,
+          "cross_zone_positive": 184,
+          "cross_zone_hits": 27.0,
+          "expected_covered_nodes": 438.41509702407546,
+          "binary_loss_sum": 2093.1455069750473,
+          "plans": 12,
+          "binary_bce": 0.6678830590220317,
+          "recall": 0.15725809102983918,
+          "precision": 0.6594822831931615,
+          "f1": 0.2539581198532496,
+          "unknown_share": 0.7499413898197567,
+          "node_coverage": 0.3808993023667033,
+          "cross_zone_recall": 0.14673913043478262
+        },
+        "by_class": {
+          "A": {
+            "nodes": 833,
+            "candidates": 80315,
+            "budget": 833,
+            "positive": 889,
+            "labeled": 1412,
+            "hits": 139.39523809523808,
+            "selected_labeled": 178.39523809523808,
+            "selected_unknown": 654.604761904762,
+            "cross_zone_positive": 103,
+            "cross_zone_hits": 18.0,
+            "expected_covered_nodes": 279.12359550561797,
+            "binary_loss_sum": 732.2683890852798,
+            "plans": 5,
+            "binary_bce": 0.5186036749895749,
+            "recall": 0.15680004285178636,
+            "precision": 0.7813842991751861,
+            "f1": 0.26118767092120115,
+            "unknown_share": 0.7858400503058367,
+            "node_coverage": 0.3350823475457599,
+            "cross_zone_recall": 0.17475728155339806
+          },
+          "B": {
+            "nodes": 228,
+            "candidates": 11449,
+            "budget": 228,
+            "positive": 225,
+            "labeled": 1552,
+            "hits": 22.90416666666667,
+            "selected_labeled": 81.91111111111111,
+            "selected_unknown": 146.08888888888887,
+            "cross_zone_positive": 63,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 102.32091328316342,
+            "binary_loss_sum": 1273.9394337871372,
+            "plans": 3,
+            "binary_bce": 0.8208372640381039,
+            "recall": 0.1017962962962963,
+            "precision": 0.2796222192078134,
+            "f1": 0.14925602780392444,
+            "unknown_share": 0.6407407407407407,
+            "node_coverage": 0.44877593545247113,
+            "cross_zone_recall": 0.0
+          },
+          "C": {
+            "nodes": 90,
+            "candidates": 1074,
+            "budget": 90,
+            "positive": 93,
+            "labeled": 170,
+            "hits": 27.511111111111113,
+            "selected_labeled": 27.511111111111113,
+            "selected_unknown": 62.488888888888894,
+            "cross_zone_positive": 18,
+            "cross_zone_hits": 9.0,
+            "expected_covered_nodes": 56.970588235294116,
+            "binary_loss_sum": 86.93768410263063,
+            "plans": 4,
+            "binary_bce": 0.5113981417801802,
+            "recall": 0.29581839904420554,
+            "precision": 1.0,
+            "f1": 0.45657385211137747,
+            "unknown_share": 0.694320987654321,
+            "node_coverage": 0.6330065359477124,
+            "cross_zone_recall": 0.5
+          }
+        },
+        "by_sample": {
+          "04": {
+            "nodes": 246,
+            "candidates": 30135,
+            "budget": 246,
+            "positive": 246,
+            "labeled": 491,
+            "hits": 29.299999999999997,
+            "selected_labeled": 29.299999999999997,
+            "selected_unknown": 216.7,
+            "cross_zone_positive": 42,
+            "cross_zone_hits": 8.0,
+            "expected_covered_nodes": 67.0,
+            "binary_loss_sum": 198.08124229446855,
+            "plans": 1,
+            "binary_bce": 0.4034241187260052,
+            "recall": 0.11910569105691056,
+            "precision": 1.0,
+            "f1": 0.21285869960043585,
+            "unknown_share": 0.8808943089430894,
+            "node_coverage": 0.27235772357723576,
+            "cross_zone_recall": 0.19047619047619047
+          },
+          "09": {
+            "nodes": 237,
+            "candidates": 27966,
+            "budget": 237,
+            "positive": 308,
+            "labeled": 324,
+            "hits": 26.0,
+            "selected_labeled": 26.0,
+            "selected_unknown": 211.0,
+            "cross_zone_positive": 15,
+            "cross_zone_hits": 7.0,
+            "expected_covered_nodes": 76.12359550561797,
+            "binary_loss_sum": 134.56300044358187,
+            "plans": 1,
+            "binary_bce": 0.41531790260364776,
+            "recall": 0.08441558441558442,
+            "precision": 1.0,
+            "f1": 0.15568862275449102,
+            "unknown_share": 0.890295358649789,
+            "node_coverage": 0.3211966055089366,
+            "cross_zone_recall": 0.4666666666666667
+          },
+          "20": {
+            "nodes": 100,
+            "candidates": 4950,
+            "budget": 100,
+            "positive": 98,
+            "labeled": 99,
+            "hits": 13.0,
+            "selected_labeled": 13.0,
+            "selected_unknown": 87.0,
+            "cross_zone_positive": 15,
+            "cross_zone_hits": 2.0,
+            "expected_covered_nodes": 48.0,
+            "binary_loss_sum": 49.57214242389332,
+            "plans": 1,
+            "binary_bce": 0.5007287113524578,
+            "recall": 0.1326530612244898,
+            "precision": 1.0,
+            "f1": 0.23423423423423423,
+            "unknown_share": 0.87,
+            "node_coverage": 0.48,
+            "cross_zone_recall": 0.13333333333333333
+          },
+          "35": {
+            "nodes": 83,
+            "candidates": 3403,
+            "budget": 83,
+            "positive": 83,
+            "labeled": 84,
+            "hits": 12.428571428571429,
+            "selected_labeled": 12.428571428571429,
+            "selected_unknown": 70.57142857142858,
+            "cross_zone_positive": 16,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 16.0,
+            "binary_loss_sum": 26.329744456855387,
+            "plans": 1,
+            "binary_bce": 0.3134493387720879,
+            "recall": 0.14974182444061962,
+            "precision": 1.0,
+            "f1": 0.26047904191616766,
+            "unknown_share": 0.8502581755593805,
+            "node_coverage": 0.1927710843373494,
+            "cross_zone_recall": 0.0
+          },
+          "40": {
+            "nodes": 167,
+            "candidates": 13861,
+            "budget": 167,
+            "positive": 154,
+            "labeled": 414,
+            "hits": 58.666666666666664,
+            "selected_labeled": 97.66666666666666,
+            "selected_unknown": 69.33333333333333,
+            "cross_zone_positive": 15,
+            "cross_zone_hits": 1.0,
+            "expected_covered_nodes": 72.0,
+            "binary_loss_sum": 323.72225946648064,
+            "plans": 1,
+            "binary_bce": 0.7819378247982625,
+            "recall": 0.38095238095238093,
+            "precision": 0.6006825938566553,
+            "f1": 0.4662251655629139,
+            "unknown_share": 0.4151696606786427,
+            "node_coverage": 0.4311377245508982,
+            "cross_zone_recall": 0.06666666666666667
+          },
+          "55": {
+            "nodes": 35,
+            "candidates": 595,
+            "budget": 35,
+            "positive": 38,
+            "labeled": 77,
+            "hits": 6.111111111111112,
+            "selected_labeled": 6.111111111111111,
+            "selected_unknown": 28.888888888888893,
+            "cross_zone_positive": 2,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 17.970588235294116,
+            "binary_loss_sum": 46.47397011992773,
+            "plans": 1,
+            "binary_bce": 0.6035580535055549,
+            "recall": 0.16081871345029242,
+            "precision": 1.0000000000000002,
+            "f1": 0.2770780856423174,
+            "unknown_share": 0.8253968253968255,
+            "node_coverage": 0.5134453781512605,
+            "cross_zone_recall": 0.0
+          },
+          "60": {
+            "nodes": 138,
+            "candidates": 9453,
+            "budget": 138,
+            "positive": 141,
+            "labeled": 170,
+            "hits": 15.8,
+            "selected_labeled": 15.8,
+            "selected_unknown": 122.19999999999999,
+            "cross_zone_positive": 60,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 46.992340518656306,
+            "binary_loss_sum": 34.268223979712765,
+            "plans": 1,
+            "binary_bce": 0.20157778811595745,
+            "recall": 0.11205673758865249,
+            "precision": 1.0,
+            "f1": 0.20153061224489796,
+            "unknown_share": 0.8855072463768116,
+            "node_coverage": 0.34052420665692973,
+            "cross_zone_recall": 0.0
+          },
+          "63": {
+            "nodes": 17,
+            "candidates": 136,
+            "budget": 17,
+            "positive": 17,
+            "labeled": 18,
+            "hits": 7.0,
+            "selected_labeled": 7.0,
+            "selected_unknown": 10.0,
+            "cross_zone_positive": 2,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 10.0,
+            "binary_loss_sum": 6.769525946592731,
+            "plans": 1,
+            "binary_bce": 0.3760847748107073,
+            "recall": 0.4117647058823529,
+            "precision": 1.0,
+            "f1": 0.5833333333333334,
+            "unknown_share": 0.5882352941176471,
+            "node_coverage": 0.5882352941176471,
+            "cross_zone_recall": 0.0
+          },
+          "64": {
+            "nodes": 20,
+            "candidates": 190,
+            "budget": 20,
+            "positive": 17,
+            "labeled": 53,
+            "hits": 3.0,
+            "selected_labeled": 3.0,
+            "selected_unknown": 17.0,
+            "cross_zone_positive": 8,
+            "cross_zone_hits": 3.0,
+            "expected_covered_nodes": 11.0,
+            "binary_loss_sum": 15.512927821120845,
+            "plans": 1,
+            "binary_bce": 0.29269675134190276,
+            "recall": 0.17647058823529413,
+            "precision": 1.0,
+            "f1": 0.3,
+            "unknown_share": 0.85,
+            "node_coverage": 0.55,
+            "cross_zone_recall": 0.375
+          },
+          "65": {
+            "nodes": 49,
+            "candidates": 1176,
+            "budget": 49,
+            "positive": 50,
+            "labeled": 821,
+            "hits": 5.104166666666667,
+            "selected_labeled": 38.111111111111114,
+            "selected_unknown": 10.88888888888889,
+            "cross_zone_positive": 0,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 33.328572764507115,
+            "binary_loss_sum": 954.9624970099992,
+            "plans": 1,
+            "binary_bce": 1.163169911096223,
+            "recall": 0.10208333333333335,
+            "precision": 0.13392857142857142,
+            "f1": 0.11585750315258513,
+            "unknown_share": 0.22222222222222224,
+            "node_coverage": 0.6801749543776963,
+            "cross_zone_recall": null
+          },
+          "88": {
+            "nodes": 18,
+            "candidates": 153,
+            "budget": 18,
+            "positive": 21,
+            "labeled": 22,
+            "hits": 11.4,
+            "selected_labeled": 11.4,
+            "selected_unknown": 6.6000000000000005,
+            "cross_zone_positive": 6,
+            "cross_zone_hits": 6.0,
+            "expected_covered_nodes": 18.0,
+            "binary_loss_sum": 18.181260214989326,
+            "plans": 1,
+            "binary_bce": 0.8264209188631512,
+            "recall": 0.5428571428571429,
+            "precision": 1.0,
+            "f1": 0.7037037037037037,
+            "unknown_share": 0.3666666666666667,
+            "node_coverage": 1.0,
+            "cross_zone_recall": 1.0
+          },
+          "94": {
+            "nodes": 41,
+            "candidates": 820,
+            "budget": 41,
+            "positive": 34,
+            "labeled": 561,
+            "hits": 2.0,
+            "selected_labeled": 28.0,
+            "selected_unknown": 13.0,
+            "cross_zone_positive": 3,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 22.0,
+            "binary_loss_sum": 284.70871279742516,
+            "plans": 1,
+            "binary_bce": 0.5075021618492427,
+            "recall": 0.058823529411764705,
+            "precision": 0.07142857142857142,
+            "f1": 0.06451612903225806,
+            "unknown_share": 0.3170731707317073,
+            "node_coverage": 0.5365853658536586,
+            "cross_zone_recall": 0.0
+          }
+        }
+      },
+      "selection": {
+        "budgets": {
+          "0.5": {
+            "nodes": 1151,
+            "candidates": 92838,
+            "budget": 579,
+            "positive": 1207,
+            "labeled": 3134,
+            "hits": 96.51586483543942,
+            "selected_labeled": 164.35614261321717,
+            "selected_unknown": 414.64385738678277,
+            "cross_zone_positive": 184,
+            "cross_zone_hits": 12.98913043478261,
+            "expected_covered_nodes": 255.8527375631252,
+            "binary_loss_sum": 2093.1455069750473,
+            "plans": 12,
+            "binary_bce": 0.6678830590220317,
+            "recall": 0.07996343399787856,
+            "precision": 0.5872361282083157,
+            "f1": 0.14075973678365059,
+            "unknown_share": 0.7161379229478113,
+            "node_coverage": 0.22228734801314093,
+            "cross_zone_recall": 0.07059310018903592,
+            "average_precision": 0.6505084106775706,
+            "threshold_precision": 0.6917585983127839,
+            "threshold_recall": 0.8831814415907208,
+            "threshold_f1": 0.7758369723435226
+          },
+          "1.0": {
+            "nodes": 1151,
+            "candidates": 92838,
+            "budget": 1151,
+            "positive": 1207,
+            "labeled": 3134,
+            "hits": 189.81051587301587,
+            "selected_labeled": 287.8174603174603,
+            "selected_unknown": 863.1825396825399,
+            "cross_zone_positive": 184,
+            "cross_zone_hits": 27.0,
+            "expected_covered_nodes": 438.41509702407546,
+            "binary_loss_sum": 2093.1455069750473,
+            "plans": 12,
+            "binary_bce": 0.6678830590220317,
+            "recall": 0.15725809102983918,
+            "precision": 0.6594822831931615,
+            "f1": 0.2539581198532496,
+            "unknown_share": 0.7499413898197567,
+            "node_coverage": 0.3808993023667033,
+            "cross_zone_recall": 0.14673913043478262,
+            "average_precision": 0.6505084106775706,
+            "threshold_precision": 0.6917585983127839,
+            "threshold_recall": 0.8831814415907208,
+            "threshold_f1": 0.7758369723435226
+          },
+          "2.0": {
+            "nodes": 1151,
+            "candidates": 92838,
+            "budget": 2302,
+            "positive": 1207,
+            "labeled": 3134,
+            "hits": 307.5947388632872,
+            "selected_labeled": 476.6086277521762,
+            "selected_unknown": 1825.391372247824,
+            "cross_zone_positive": 184,
+            "cross_zone_hits": 64.49285714285713,
+            "expected_covered_nodes": 623.7917991999711,
+            "binary_loss_sum": 2093.1455069750473,
+            "plans": 12,
+            "binary_bce": 0.6678830590220317,
+            "recall": 0.2548423685694177,
+            "precision": 0.6453822296797117,
+            "f1": 0.36539933781874695,
+            "unknown_share": 0.7929588932440591,
+            "node_coverage": 0.5419563850564476,
+            "cross_zone_recall": 0.3505046583850931,
+            "average_precision": 0.6505084106775706,
+            "threshold_precision": 0.6917585983127839,
+            "threshold_recall": 0.8831814415907208,
+            "threshold_f1": 0.7758369723435226
+          }
+        },
+        "macro_by_plan": {
+          "recall": 0.20264527440406818,
+          "precision": 0.8171699780594831,
+          "f1": 0.29795876093144485,
+          "binary_bce": 0.5321556879862667,
+          "unknown_share": 0.6634765774452318,
+          "node_coverage": 0.49220236142763435,
+          "cross_zone_recall": 0.20292207792207792,
+          "average_precision": 0.7904808026439923,
+          "threshold_precision": 0.7845741945109045,
+          "threshold_recall": 0.827074075625247,
+          "threshold_f1": 0.7662502602585235,
+          "defined_counts": {
+            "recall": 12,
+            "precision": 12,
+            "f1": 12,
+            "binary_bce": 12,
+            "unknown_share": 12,
+            "node_coverage": 12,
+            "cross_zone_recall": 11,
+            "average_precision": 12,
+            "threshold_precision": 12,
+            "threshold_recall": 12,
+            "threshold_f1": 12
+          }
+        },
+        "macro_by_source": {
+          "recall": 0.20264527440406818,
+          "precision": 0.8171699780594831,
+          "f1": 0.29795876093144485,
+          "binary_bce": 0.5321556879862667,
+          "unknown_share": 0.6634765774452318,
+          "node_coverage": 0.49220236142763435,
+          "cross_zone_recall": 0.20292207792207792,
+          "average_precision": 0.7904808026439923,
+          "threshold_precision": 0.7845741945109045,
+          "threshold_recall": 0.827074075625247,
+          "threshold_f1": 0.7662502602585235,
+          "defined_counts": {
+            "recall": 12,
+            "precision": 12,
+            "f1": 12,
+            "binary_bce": 12,
+            "unknown_share": 12,
+            "node_coverage": 12,
+            "cross_zone_recall": 11,
+            "average_precision": 12,
+            "threshold_precision": 12,
+            "threshold_recall": 12,
+            "threshold_f1": 12
+          }
+        },
+        "by_source": {
+          "G004": {
+            "nodes": 246,
+            "candidates": 30135,
+            "budget": 246,
+            "positive": 246,
+            "labeled": 491,
+            "hits": 29.299999999999997,
+            "selected_labeled": 29.299999999999997,
+            "selected_unknown": 216.7,
+            "cross_zone_positive": 42,
+            "cross_zone_hits": 8.0,
+            "expected_covered_nodes": 67.0,
+            "binary_loss_sum": 198.08124229446855,
+            "plans": 1,
+            "binary_bce": 0.4034241187260052,
+            "recall": 0.11910569105691056,
+            "precision": 1.0,
+            "f1": 0.21285869960043585,
+            "unknown_share": 0.8808943089430894,
+            "node_coverage": 0.27235772357723576,
+            "cross_zone_recall": 0.19047619047619047,
+            "average_precision": 0.9066847360527447,
+            "threshold_precision": 0.7269736842105263,
+            "threshold_recall": 0.8983739837398373,
+            "threshold_f1": 0.8036363636363636
+          },
+          "G009": {
+            "nodes": 237,
+            "candidates": 27966,
+            "budget": 237,
+            "positive": 308,
+            "labeled": 324,
+            "hits": 26.0,
+            "selected_labeled": 26.0,
+            "selected_unknown": 211.0,
+            "cross_zone_positive": 15,
+            "cross_zone_hits": 7.0,
+            "expected_covered_nodes": 76.12359550561797,
+            "binary_loss_sum": 134.56300044358187,
+            "plans": 1,
+            "binary_bce": 0.41531790260364776,
+            "recall": 0.08441558441558442,
+            "precision": 1.0,
+            "f1": 0.15568862275449102,
+            "unknown_share": 0.890295358649789,
+            "node_coverage": 0.3211966055089366,
+            "cross_zone_recall": 0.4666666666666667,
+            "average_precision": 0.9958933890899195,
+            "threshold_precision": 0.9927272727272727,
+            "threshold_recall": 0.8863636363636364,
+            "threshold_f1": 0.9365351629502573
+          },
+          "G020": {
+            "nodes": 100,
+            "candidates": 4950,
+            "budget": 100,
+            "positive": 98,
+            "labeled": 99,
+            "hits": 13.0,
+            "selected_labeled": 13.0,
+            "selected_unknown": 87.0,
+            "cross_zone_positive": 15,
+            "cross_zone_hits": 2.0,
+            "expected_covered_nodes": 48.0,
+            "binary_loss_sum": 49.57214242389332,
+            "plans": 1,
+            "binary_bce": 0.5007287113524578,
+            "recall": 0.1326530612244898,
+            "precision": 1.0,
+            "f1": 0.23423423423423423,
+            "unknown_share": 0.87,
+            "node_coverage": 0.48,
+            "cross_zone_recall": 0.13333333333333333,
+            "average_precision": 0.9995834635009893,
+            "threshold_precision": 1.0,
+            "threshold_recall": 0.8673469387755102,
+            "threshold_f1": 0.9289617486338798
+          },
+          "G035": {
+            "nodes": 83,
+            "candidates": 3403,
+            "budget": 83,
+            "positive": 83,
+            "labeled": 84,
+            "hits": 12.428571428571429,
+            "selected_labeled": 12.428571428571429,
+            "selected_unknown": 70.57142857142858,
+            "cross_zone_positive": 16,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 16.0,
+            "binary_loss_sum": 26.329744456855387,
+            "plans": 1,
+            "binary_bce": 0.3134493387720879,
+            "recall": 0.14974182444061962,
+            "precision": 1.0,
+            "f1": 0.26047904191616766,
+            "unknown_share": 0.8502581755593805,
+            "node_coverage": 0.1927710843373494,
+            "cross_zone_recall": 0.0,
+            "average_precision": 0.99956620908722,
+            "threshold_precision": 1.0,
+            "threshold_recall": 0.8795180722891566,
+            "threshold_f1": 0.9358974358974359
+          },
+          "G040": {
+            "nodes": 167,
+            "candidates": 13861,
+            "budget": 167,
+            "positive": 154,
+            "labeled": 414,
+            "hits": 58.666666666666664,
+            "selected_labeled": 97.66666666666666,
+            "selected_unknown": 69.33333333333333,
+            "cross_zone_positive": 15,
+            "cross_zone_hits": 1.0,
+            "expected_covered_nodes": 72.0,
+            "binary_loss_sum": 323.72225946648064,
+            "plans": 1,
+            "binary_bce": 0.7819378247982625,
+            "recall": 0.38095238095238093,
+            "precision": 0.6006825938566553,
+            "f1": 0.4662251655629139,
+            "unknown_share": 0.4151696606786427,
+            "node_coverage": 0.4311377245508982,
+            "cross_zone_recall": 0.06666666666666667,
+            "average_precision": 0.6175152416596229,
+            "threshold_precision": 0.7801047120418848,
+            "threshold_recall": 0.9675324675324676,
+            "threshold_f1": 0.863768115942029
+          },
+          "G055": {
+            "nodes": 35,
+            "candidates": 595,
+            "budget": 35,
+            "positive": 38,
+            "labeled": 77,
+            "hits": 6.111111111111112,
+            "selected_labeled": 6.111111111111111,
+            "selected_unknown": 28.888888888888893,
+            "cross_zone_positive": 2,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 17.970588235294116,
+            "binary_loss_sum": 46.47397011992773,
+            "plans": 1,
+            "binary_bce": 0.6035580535055549,
+            "recall": 0.16081871345029242,
+            "precision": 1.0000000000000002,
+            "f1": 0.2770780856423174,
+            "unknown_share": 0.8253968253968255,
+            "node_coverage": 0.5134453781512605,
+            "cross_zone_recall": 0.0,
+            "average_precision": 0.772855575904473,
+            "threshold_precision": 0.7272727272727273,
+            "threshold_recall": 0.631578947368421,
+            "threshold_f1": 0.676056338028169
+          },
+          "G060": {
+            "nodes": 138,
+            "candidates": 9453,
+            "budget": 138,
+            "positive": 141,
+            "labeled": 170,
+            "hits": 15.8,
+            "selected_labeled": 15.8,
+            "selected_unknown": 122.19999999999999,
+            "cross_zone_positive": 60,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 46.992340518656306,
+            "binary_loss_sum": 34.268223979712765,
+            "plans": 1,
+            "binary_bce": 0.20157778811595745,
+            "recall": 0.11205673758865249,
+            "precision": 1.0,
+            "f1": 0.20153061224489796,
+            "unknown_share": 0.8855072463768116,
+            "node_coverage": 0.34052420665692973,
+            "cross_zone_recall": 0.0,
+            "average_precision": 0.9981960976954718,
+            "threshold_precision": 1.0,
+            "threshold_recall": 0.9645390070921985,
+            "threshold_f1": 0.9819494584837545
+          },
+          "G063": {
+            "nodes": 17,
+            "candidates": 136,
+            "budget": 17,
+            "positive": 17,
+            "labeled": 18,
+            "hits": 7.0,
+            "selected_labeled": 7.0,
+            "selected_unknown": 10.0,
+            "cross_zone_positive": 2,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 10.0,
+            "binary_loss_sum": 6.769525946592731,
+            "plans": 1,
+            "binary_bce": 0.3760847748107073,
+            "recall": 0.4117647058823529,
+            "precision": 1.0,
+            "f1": 0.5833333333333334,
+            "unknown_share": 0.5882352941176471,
+            "node_coverage": 0.5882352941176471,
+            "cross_zone_recall": 0.0,
+            "average_precision": 1.0,
+            "threshold_precision": 1.0,
+            "threshold_recall": 0.8823529411764706,
+            "threshold_f1": 0.9375
+          },
+          "G064": {
+            "nodes": 20,
+            "candidates": 190,
+            "budget": 20,
+            "positive": 17,
+            "labeled": 53,
+            "hits": 3.0,
+            "selected_labeled": 3.0,
+            "selected_unknown": 17.0,
+            "cross_zone_positive": 8,
+            "cross_zone_hits": 3.0,
+            "expected_covered_nodes": 11.0,
+            "binary_loss_sum": 15.512927821120845,
+            "plans": 1,
+            "binary_bce": 0.29269675134190276,
+            "recall": 0.17647058823529413,
+            "precision": 1.0,
+            "f1": 0.3,
+            "unknown_share": 0.85,
+            "node_coverage": 0.55,
+            "cross_zone_recall": 0.375,
+            "average_precision": 0.9100438704893722,
+            "threshold_precision": 0.875,
+            "threshold_recall": 0.8235294117647058,
+            "threshold_f1": 0.8484848484848485
+          },
+          "G065": {
+            "nodes": 49,
+            "candidates": 1176,
+            "budget": 49,
+            "positive": 50,
+            "labeled": 821,
+            "hits": 5.104166666666667,
+            "selected_labeled": 38.111111111111114,
+            "selected_unknown": 10.88888888888889,
+            "cross_zone_positive": 0,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 33.328572764507115,
+            "binary_loss_sum": 954.9624970099992,
+            "plans": 1,
+            "binary_bce": 1.163169911096223,
+            "recall": 0.10208333333333335,
+            "precision": 0.13392857142857142,
+            "f1": 0.11585750315258513,
+            "unknown_share": 0.22222222222222224,
+            "node_coverage": 0.6801749543776963,
+            "cross_zone_recall": null,
+            "average_precision": 0.14469538211403532,
+            "threshold_precision": 0.16591928251121077,
+            "threshold_recall": 0.74,
+            "threshold_f1": 0.27106227106227104
+          },
+          "G088": {
+            "nodes": 18,
+            "candidates": 153,
+            "budget": 18,
+            "positive": 21,
+            "labeled": 22,
+            "hits": 11.4,
+            "selected_labeled": 11.4,
+            "selected_unknown": 6.6000000000000005,
+            "cross_zone_positive": 6,
+            "cross_zone_hits": 6.0,
+            "expected_covered_nodes": 18.0,
+            "binary_loss_sum": 18.181260214989326,
+            "plans": 1,
+            "binary_bce": 0.8264209188631512,
+            "recall": 0.5428571428571429,
+            "precision": 1.0,
+            "f1": 0.7037037037037037,
+            "unknown_share": 0.3666666666666667,
+            "node_coverage": 1.0,
+            "cross_zone_recall": 1.0,
+            "average_precision": 1.0,
+            "threshold_precision": 1.0,
+            "threshold_recall": 0.6190476190476191,
+            "threshold_f1": 0.7647058823529411
+          },
+          "G094": {
+            "nodes": 41,
+            "candidates": 820,
+            "budget": 41,
+            "positive": 34,
+            "labeled": 561,
+            "hits": 2.0,
+            "selected_labeled": 28.0,
+            "selected_unknown": 13.0,
+            "cross_zone_positive": 3,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 22.0,
+            "binary_loss_sum": 284.70871279742516,
+            "plans": 1,
+            "binary_bce": 0.5075021618492427,
+            "recall": 0.058823529411764705,
+            "precision": 0.07142857142857142,
+            "f1": 0.06451612903225806,
+            "unknown_share": 0.3170731707317073,
+            "node_coverage": 0.5365853658536586,
+            "cross_zone_recall": 0.0,
+            "average_precision": 0.1407356661340597,
+            "threshold_precision": 0.14689265536723164,
+            "threshold_recall": 0.7647058823529411,
+            "threshold_f1": 0.24644549763033174
+          }
+        },
+        "by_sample": {
+          "04": {
+            "source_group": "G004",
+            "class": "A",
+            "ranked_counts": {
+              "nodes": 246,
+              "candidates": 30135,
+              "budget": 246,
+              "positive": 246,
+              "labeled": 491,
+              "hits": 29.299999999999997,
+              "selected_labeled": 29.299999999999997,
+              "selected_unknown": 216.7,
+              "cross_zone_positive": 42,
+              "cross_zone_hits": 8.0,
+              "expected_covered_nodes": 67.0,
+              "binary_loss_sum": 198.08124229446855
+            },
+            "binary_threshold": {
+              "average_precision": 0.9066847360527447,
+              "threshold_precision": 0.7269736842105263,
+              "threshold_recall": 0.8983739837398373,
+              "threshold_f1": 0.8036363636363636
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 1118,
+                "positive": 104,
+                "negative": 27,
+                "hits": 10.0
+              },
+              "without_prior": {
+                "candidates": 29017,
+                "positive": 142,
+                "negative": 218,
+                "hits": 19.3
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 9225,
+                "positive": 39,
+                "negative": 126,
+                "hits": 3.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 20910,
+                "positive": 207,
+                "negative": 119,
+                "hits": 26.299999999999997
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 29189,
+                "positive": 239,
+                "negative": 217,
+                "hits": 29.299999999999997
+              },
+              "no_equivalent_node": {
+                "candidates": 946,
+                "positive": 7,
+                "negative": 28,
+                "hits": 0.0
+              },
+              "known_cross_zone": {
+                "candidates": 24581,
+                "positive": 42,
+                "negative": 22,
+                "hits": 8.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 11025,
+                "positive": 185,
+                "negative": 41,
+                "hits": 23.1
+              }
+            }
+          },
+          "09": {
+            "source_group": "G009",
+            "class": "A",
+            "ranked_counts": {
+              "nodes": 237,
+              "candidates": 27966,
+              "budget": 237,
+              "positive": 308,
+              "labeled": 324,
+              "hits": 26.0,
+              "selected_labeled": 26.0,
+              "selected_unknown": 211.0,
+              "cross_zone_positive": 15,
+              "cross_zone_hits": 7.0,
+              "expected_covered_nodes": 76.12359550561797,
+              "binary_loss_sum": 134.56300044358187
+            },
+            "binary_threshold": {
+              "average_precision": 0.9958933890899195,
+              "threshold_precision": 0.9927272727272727,
+              "threshold_recall": 0.8863636363636364,
+              "threshold_f1": 0.9365351629502573
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 583,
+                "positive": 117,
+                "negative": 0,
+                "hits": 20.0
+              },
+              "without_prior": {
+                "candidates": 27383,
+                "positive": 191,
+                "negative": 16,
+                "hits": 6.0
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 20585,
+                "positive": 151,
+                "negative": 15,
+                "hits": 5.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 7381,
+                "positive": 157,
+                "negative": 1,
+                "hits": 21.0
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 27560,
+                "positive": 302,
+                "negative": 16,
+                "hits": 26.0
+              },
+              "no_equivalent_node": {
+                "candidates": 406,
+                "positive": 6,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "known_cross_zone": {
+                "candidates": 9721,
+                "positive": 15,
+                "negative": 0,
+                "hits": 7.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 5811,
+                "positive": 166,
+                "negative": 0,
+                "hits": 23.0
+              }
+            }
+          },
+          "20": {
+            "source_group": "G020",
+            "class": "A",
+            "ranked_counts": {
+              "nodes": 100,
+              "candidates": 4950,
+              "budget": 100,
+              "positive": 98,
+              "labeled": 99,
+              "hits": 13.0,
+              "selected_labeled": 13.0,
+              "selected_unknown": 87.0,
+              "cross_zone_positive": 15,
+              "cross_zone_hits": 2.0,
+              "expected_covered_nodes": 48.0,
+              "binary_loss_sum": 49.57214242389332
+            },
+            "binary_threshold": {
+              "average_precision": 0.9995834635009893,
+              "threshold_precision": 1.0,
+              "threshold_recall": 0.8673469387755102,
+              "threshold_f1": 0.9289617486338798
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 158,
+                "positive": 24,
+                "negative": 0,
+                "hits": 3.0
+              },
+              "without_prior": {
+                "candidates": 4792,
+                "positive": 74,
+                "negative": 1,
+                "hits": 10.0
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 2672,
+                "positive": 37,
+                "negative": 1,
+                "hits": 5.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 2278,
+                "positive": 61,
+                "negative": 0,
+                "hits": 8.0
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 4625,
+                "positive": 88,
+                "negative": 1,
+                "hits": 13.0
+              },
+              "no_equivalent_node": {
+                "candidates": 325,
+                "positive": 10,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "known_cross_zone": {
+                "candidates": 1556,
+                "positive": 15,
+                "negative": 0,
+                "hits": 2.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 485,
+                "positive": 54,
+                "negative": 0,
+                "hits": 9.0
+              }
+            }
+          },
+          "35": {
+            "source_group": "G035",
+            "class": "A",
+            "ranked_counts": {
+              "nodes": 83,
+              "candidates": 3403,
+              "budget": 83,
+              "positive": 83,
+              "labeled": 84,
+              "hits": 12.428571428571429,
+              "selected_labeled": 12.428571428571429,
+              "selected_unknown": 70.57142857142858,
+              "cross_zone_positive": 16,
+              "cross_zone_hits": 0.0,
+              "expected_covered_nodes": 16.0,
+              "binary_loss_sum": 26.329744456855387
+            },
+            "binary_threshold": {
+              "average_precision": 0.99956620908722,
+              "threshold_precision": 1.0,
+              "threshold_recall": 0.8795180722891566,
+              "threshold_f1": 0.9358974358974359
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 166,
+                "positive": 17,
+                "negative": 0,
+                "hits": 1.4285714285714284
+              },
+              "without_prior": {
+                "candidates": 3237,
+                "positive": 66,
+                "negative": 1,
+                "hits": 11.0
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 2368,
+                "positive": 48,
+                "negative": 0,
+                "hits": 9.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 1035,
+                "positive": 35,
+                "negative": 1,
+                "hits": 3.428571428571429
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 3213,
+                "positive": 79,
+                "negative": 1,
+                "hits": 12.428571428571429
+              },
+              "no_equivalent_node": {
+                "candidates": 190,
+                "positive": 4,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "known_cross_zone": {
+                "candidates": 992,
+                "positive": 16,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 243,
+                "positive": 11,
+                "negative": 0,
+                "hits": 0.0
+              }
+            }
+          },
+          "40": {
+            "source_group": "G040",
+            "class": "A",
+            "ranked_counts": {
+              "nodes": 167,
+              "candidates": 13861,
+              "budget": 167,
+              "positive": 154,
+              "labeled": 414,
+              "hits": 58.666666666666664,
+              "selected_labeled": 97.66666666666666,
+              "selected_unknown": 69.33333333333333,
+              "cross_zone_positive": 15,
+              "cross_zone_hits": 1.0,
+              "expected_covered_nodes": 72.0,
+              "binary_loss_sum": 323.72225946648064
+            },
+            "binary_threshold": {
+              "average_precision": 0.6175152416596229,
+              "threshold_precision": 0.7801047120418848,
+              "threshold_recall": 0.9675324675324676,
+              "threshold_f1": 0.863768115942029
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 256,
+                "positive": 94,
+                "negative": 41,
+                "hits": 58.0
+              },
+              "without_prior": {
+                "candidates": 13605,
+                "positive": 60,
+                "negative": 219,
+                "hits": 0.6666666666666666
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 5986,
+                "positive": 38,
+                "negative": 1,
+                "hits": 0.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 7875,
+                "positive": 116,
+                "negative": 259,
+                "hits": 58.666666666666664
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 13158,
+                "positive": 134,
+                "negative": 260,
+                "hits": 58.666666666666664
+              },
+              "no_equivalent_node": {
+                "candidates": 703,
+                "positive": 20,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "known_cross_zone": {
+                "candidates": 9055,
+                "positive": 15,
+                "negative": 0,
+                "hits": 1.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 1615,
+                "positive": 98,
+                "negative": 42,
+                "hits": 58.666666666666664
+              }
+            }
+          },
+          "55": {
+            "source_group": "G055",
+            "class": "C",
+            "ranked_counts": {
+              "nodes": 35,
+              "candidates": 595,
+              "budget": 35,
+              "positive": 38,
+              "labeled": 77,
+              "hits": 6.111111111111112,
+              "selected_labeled": 6.111111111111111,
+              "selected_unknown": 28.888888888888893,
+              "cross_zone_positive": 2,
+              "cross_zone_hits": 0.0,
+              "expected_covered_nodes": 17.970588235294116,
+              "binary_loss_sum": 46.47397011992773
+            },
+            "binary_threshold": {
+              "average_precision": 0.772855575904473,
+              "threshold_precision": 0.7272727272727273,
+              "threshold_recall": 0.631578947368421,
+              "threshold_f1": 0.676056338028169
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 86,
+                "positive": 18,
+                "negative": 1,
+                "hits": 4.111111111111112
+              },
+              "without_prior": {
+                "candidates": 509,
+                "positive": 20,
+                "negative": 38,
+                "hits": 2.0
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 217,
+                "positive": 8,
+                "negative": 31,
+                "hits": 0.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 378,
+                "positive": 30,
+                "negative": 8,
+                "hits": 6.111111111111111
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 574,
+                "positive": 36,
+                "negative": 30,
+                "hits": 6.111111111111111
+              },
+              "no_equivalent_node": {
+                "candidates": 21,
+                "positive": 2,
+                "negative": 9,
+                "hits": 0.0
+              },
+              "known_cross_zone": {
+                "candidates": 66,
+                "positive": 2,
+                "negative": 4,
+                "hits": 0.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 99,
+                "positive": 19,
+                "negative": 4,
+                "hits": 4.111111111111111
+              }
+            }
+          },
+          "60": {
+            "source_group": "G060",
+            "class": "B",
+            "ranked_counts": {
+              "nodes": 138,
+              "candidates": 9453,
+              "budget": 138,
+              "positive": 141,
+              "labeled": 170,
+              "hits": 15.8,
+              "selected_labeled": 15.8,
+              "selected_unknown": 122.19999999999999,
+              "cross_zone_positive": 60,
+              "cross_zone_hits": 0.0,
+              "expected_covered_nodes": 46.992340518656306,
+              "binary_loss_sum": 34.268223979712765
+            },
+            "binary_threshold": {
+              "average_precision": 0.9981960976954718,
+              "threshold_precision": 1.0,
+              "threshold_recall": 0.9645390070921985,
+              "threshold_f1": 0.9819494584837545
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 306,
+                "positive": 40,
+                "negative": 0,
+                "hits": 15.8
+              },
+              "without_prior": {
+                "candidates": 9147,
+                "positive": 101,
+                "negative": 29,
+                "hits": 0.0
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 5798,
+                "positive": 49,
+                "negative": 28,
+                "hits": 0.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 3655,
+                "positive": 92,
+                "negative": 1,
+                "hits": 15.8
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 9443,
+                "positive": 139,
+                "negative": 29,
+                "hits": 15.8
+              },
+              "no_equivalent_node": {
+                "candidates": 10,
+                "positive": 2,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "known_cross_zone": {
+                "candidates": 4284,
+                "positive": 60,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 1452,
+                "positive": 67,
+                "negative": 0,
+                "hits": 15.8
+              }
+            }
+          },
+          "63": {
+            "source_group": "G063",
+            "class": "C",
+            "ranked_counts": {
+              "nodes": 17,
+              "candidates": 136,
+              "budget": 17,
+              "positive": 17,
+              "labeled": 18,
+              "hits": 7.0,
+              "selected_labeled": 7.0,
+              "selected_unknown": 10.0,
+              "cross_zone_positive": 2,
+              "cross_zone_hits": 0.0,
+              "expected_covered_nodes": 10.0,
+              "binary_loss_sum": 6.769525946592731
+            },
+            "binary_threshold": {
+              "average_precision": 1.0,
+              "threshold_precision": 1.0,
+              "threshold_recall": 0.8823529411764706,
+              "threshold_f1": 0.9375
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 47,
+                "positive": 14,
+                "negative": 0,
+                "hits": 6.0
+              },
+              "without_prior": {
+                "candidates": 89,
+                "positive": 3,
+                "negative": 1,
+                "hits": 1.0
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 0,
+                "positive": 0,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 136,
+                "positive": 17,
+                "negative": 1,
+                "hits": 7.0
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 108,
+                "positive": 15,
+                "negative": 1,
+                "hits": 6.0
+              },
+              "no_equivalent_node": {
+                "candidates": 28,
+                "positive": 2,
+                "negative": 0,
+                "hits": 1.0
+              },
+              "known_cross_zone": {
+                "candidates": 16,
+                "positive": 2,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 31,
+                "positive": 12,
+                "negative": 0,
+                "hits": 6.0
+              }
+            }
+          },
+          "64": {
+            "source_group": "G064",
+            "class": "C",
+            "ranked_counts": {
+              "nodes": 20,
+              "candidates": 190,
+              "budget": 20,
+              "positive": 17,
+              "labeled": 53,
+              "hits": 3.0,
+              "selected_labeled": 3.0,
+              "selected_unknown": 17.0,
+              "cross_zone_positive": 8,
+              "cross_zone_hits": 3.0,
+              "expected_covered_nodes": 11.0,
+              "binary_loss_sum": 15.512927821120845
+            },
+            "binary_threshold": {
+              "average_precision": 0.9100438704893722,
+              "threshold_precision": 0.875,
+              "threshold_recall": 0.8235294117647058,
+              "threshold_f1": 0.8484848484848485
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 19,
+                "positive": 1,
+                "negative": 0,
+                "hits": 1.0
+              },
+              "without_prior": {
+                "candidates": 171,
+                "positive": 16,
+                "negative": 36,
+                "hits": 2.0
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 85,
+                "positive": 4,
+                "negative": 8,
+                "hits": 1.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 105,
+                "positive": 13,
+                "negative": 28,
+                "hits": 2.0
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 154,
+                "positive": 11,
+                "negative": 36,
+                "hits": 1.0
+              },
+              "no_equivalent_node": {
+                "candidates": 36,
+                "positive": 6,
+                "negative": 0,
+                "hits": 2.0
+              },
+              "known_cross_zone": {
+                "candidates": 29,
+                "positive": 8,
+                "negative": 5,
+                "hits": 3.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 0,
+                "positive": 0,
+                "negative": 0,
+                "hits": 0.0
+              }
+            }
+          },
+          "65": {
+            "source_group": "G065",
+            "class": "B",
+            "ranked_counts": {
+              "nodes": 49,
+              "candidates": 1176,
+              "budget": 49,
+              "positive": 50,
+              "labeled": 821,
+              "hits": 5.104166666666667,
+              "selected_labeled": 38.111111111111114,
+              "selected_unknown": 10.88888888888889,
+              "cross_zone_positive": 0,
+              "cross_zone_hits": 0.0,
+              "expected_covered_nodes": 33.328572764507115,
+              "binary_loss_sum": 954.9624970099992
+            },
+            "binary_threshold": {
+              "average_precision": 0.14469538211403532,
+              "threshold_precision": 0.16591928251121077,
+              "threshold_recall": 0.74,
+              "threshold_f1": 0.27106227106227104
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 41,
+                "positive": 8,
+                "negative": 33,
+                "hits": 0.0
+              },
+              "without_prior": {
+                "candidates": 1135,
+                "positive": 42,
+                "negative": 738,
+                "hits": 5.104166666666667
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 1098,
+                "positive": 38,
+                "negative": 705,
+                "hits": 5.104166666666667
+              },
+              "both_nonzero_degree": {
+                "candidates": 78,
+                "positive": 12,
+                "negative": 66,
+                "hits": 0.0
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 1170,
+                "positive": 49,
+                "negative": 766,
+                "hits": 5.104166666666667
+              },
+              "no_equivalent_node": {
+                "candidates": 6,
+                "positive": 1,
+                "negative": 5,
+                "hits": 0.0
+              },
+              "known_cross_zone": {
+                "candidates": 0,
+                "positive": 0,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 0,
+                "positive": 0,
+                "negative": 0,
+                "hits": 0.0
+              }
+            }
+          },
+          "88": {
+            "source_group": "G088",
+            "class": "C",
+            "ranked_counts": {
+              "nodes": 18,
+              "candidates": 153,
+              "budget": 18,
+              "positive": 21,
+              "labeled": 22,
+              "hits": 11.4,
+              "selected_labeled": 11.4,
+              "selected_unknown": 6.6000000000000005,
+              "cross_zone_positive": 6,
+              "cross_zone_hits": 6.0,
+              "expected_covered_nodes": 18.0,
+              "binary_loss_sum": 18.181260214989326
+            },
+            "binary_threshold": {
+              "average_precision": 1.0,
+              "threshold_precision": 1.0,
+              "threshold_recall": 0.6190476190476191,
+              "threshold_f1": 0.7647058823529411
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 0,
+                "positive": 0,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "without_prior": {
+                "candidates": 153,
+                "positive": 21,
+                "negative": 1,
+                "hits": 11.4
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 153,
+                "positive": 21,
+                "negative": 1,
+                "hits": 11.4
+              },
+              "both_nonzero_degree": {
+                "candidates": 0,
+                "positive": 0,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 143,
+                "positive": 17,
+                "negative": 1,
+                "hits": 8.4
+              },
+              "no_equivalent_node": {
+                "candidates": 10,
+                "positive": 4,
+                "negative": 0,
+                "hits": 3.0
+              },
+              "known_cross_zone": {
+                "candidates": 8,
+                "positive": 6,
+                "negative": 0,
+                "hits": 6.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 0,
+                "positive": 0,
+                "negative": 0,
+                "hits": 0.0
+              }
+            }
+          },
+          "94": {
+            "source_group": "G094",
+            "class": "B",
+            "ranked_counts": {
+              "nodes": 41,
+              "candidates": 820,
+              "budget": 41,
+              "positive": 34,
+              "labeled": 561,
+              "hits": 2.0,
+              "selected_labeled": 28.0,
+              "selected_unknown": 13.0,
+              "cross_zone_positive": 3,
+              "cross_zone_hits": 0.0,
+              "expected_covered_nodes": 22.0,
+              "binary_loss_sum": 284.70871279742516
+            },
+            "binary_threshold": {
+              "average_precision": 0.1407356661340597,
+              "threshold_precision": 0.14689265536723164,
+              "threshold_recall": 0.7647058823529411,
+              "threshold_f1": 0.24644549763033174
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 96,
+                "positive": 18,
+                "negative": 63,
+                "hits": 2.0
+              },
+              "without_prior": {
+                "candidates": 724,
+                "positive": 16,
+                "negative": 464,
+                "hits": 0.0
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 225,
+                "positive": 4,
+                "negative": 122,
+                "hits": 0.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 595,
+                "positive": 30,
+                "negative": 405,
+                "hits": 2.0
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 814,
+                "positive": 34,
+                "negative": 526,
+                "hits": 2.0
+              },
+              "no_equivalent_node": {
+                "candidates": 6,
+                "positive": 0,
+                "negative": 1,
+                "hits": 0.0
+              },
+              "known_cross_zone": {
+                "candidates": 165,
+                "positive": 3,
+                "negative": 104,
+                "hits": 0.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 117,
+                "positive": 20,
+                "negative": 76,
+                "hits": 2.0
+              }
+            }
+          }
+        },
+        "by_class": {
+          "A": {
+            "nodes": 833,
+            "candidates": 80315,
+            "budget": 833,
+            "positive": 889,
+            "labeled": 1412,
+            "hits": 139.39523809523808,
+            "selected_labeled": 178.39523809523808,
+            "selected_unknown": 654.604761904762,
+            "cross_zone_positive": 103,
+            "cross_zone_hits": 18.0,
+            "expected_covered_nodes": 279.12359550561797,
+            "binary_loss_sum": 732.2683890852798,
+            "plans": 5,
+            "binary_bce": 0.5186036749895749,
+            "recall": 0.15680004285178636,
+            "precision": 0.7813842991751861,
+            "f1": 0.26118767092120115,
+            "unknown_share": 0.7858400503058367,
+            "node_coverage": 0.3350823475457599,
+            "cross_zone_recall": 0.17475728155339806,
+            "average_precision": 0.8341287675693929,
+            "threshold_precision": 0.8631465517241379,
+            "threshold_recall": 0.9010123734533183,
+            "threshold_f1": 0.8816730875068794,
+            "source_groups": 5
+          },
+          "C": {
+            "nodes": 90,
+            "candidates": 1074,
+            "budget": 90,
+            "positive": 93,
+            "labeled": 170,
+            "hits": 27.511111111111113,
+            "selected_labeled": 27.511111111111113,
+            "selected_unknown": 62.488888888888894,
+            "cross_zone_positive": 18,
+            "cross_zone_hits": 9.0,
+            "expected_covered_nodes": 56.970588235294116,
+            "binary_loss_sum": 86.93768410263063,
+            "plans": 4,
+            "binary_bce": 0.5113981417801802,
+            "recall": 0.29581839904420554,
+            "precision": 1.0,
+            "f1": 0.45657385211137747,
+            "unknown_share": 0.694320987654321,
+            "node_coverage": 0.6330065359477124,
+            "cross_zone_recall": 0.5,
+            "average_precision": 0.9004486856910806,
+            "threshold_precision": 0.8571428571428571,
+            "threshold_recall": 0.7096774193548387,
+            "threshold_f1": 0.7764705882352941,
+            "source_groups": 4
+          },
+          "B": {
+            "nodes": 228,
+            "candidates": 11449,
+            "budget": 228,
+            "positive": 225,
+            "labeled": 1552,
+            "hits": 22.90416666666667,
+            "selected_labeled": 81.91111111111111,
+            "selected_unknown": 146.08888888888887,
+            "cross_zone_positive": 63,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 102.32091328316342,
+            "binary_loss_sum": 1273.9394337871372,
+            "plans": 3,
+            "binary_bce": 0.8208372640381039,
+            "recall": 0.1017962962962963,
+            "precision": 0.2796222192078134,
+            "f1": 0.14925602780392444,
+            "unknown_share": 0.6407407407407407,
+            "node_coverage": 0.44877593545247113,
+            "cross_zone_recall": 0.0,
+            "average_precision": 0.3685421128503615,
+            "threshold_precision": 0.3712686567164179,
+            "threshold_recall": 0.8844444444444445,
+            "threshold_f1": 0.5229960578186597,
+            "source_groups": 3
+          }
+        },
+        "strata": {
+          "with_prior": {
+            "candidates": 2876,
+            "positive": 455,
+            "negative": 165,
+            "hits": 121.33968253968254,
+            "unknown": 2256,
+            "source_groups": 11,
+            "positive_source_groups": 11,
+            "recall": 0.26668062096633527
+          },
+          "without_prior": {
+            "candidates": 89962,
+            "positive": 752,
+            "negative": 1762,
+            "hits": 68.47083333333333,
+            "unknown": 87448,
+            "source_groups": 12,
+            "positive_source_groups": 12,
+            "recall": 0.09105164007092198
+          },
+          "at_least_one_zero_degree": {
+            "candidates": 48412,
+            "positive": 437,
+            "negative": 1038,
+            "hits": 39.50416666666667,
+            "unknown": 46937,
+            "source_groups": 11,
+            "positive_source_groups": 11,
+            "recall": 0.09039855072463769
+          },
+          "both_nonzero_degree": {
+            "candidates": 44426,
+            "positive": 770,
+            "negative": 889,
+            "hits": 150.3063492063492,
+            "unknown": 42767,
+            "source_groups": 11,
+            "positive_source_groups": 11,
+            "recall": 0.19520305091733664
+          },
+          "at_least_one_equivalent_node": {
+            "candidates": 90151,
+            "positive": 1143,
+            "negative": 1884,
+            "hits": 183.81051587301587,
+            "unknown": 87124,
+            "source_groups": 12,
+            "positive_source_groups": 12,
+            "recall": 0.16081409962643559
+          },
+          "no_equivalent_node": {
+            "candidates": 2687,
+            "positive": 64,
+            "negative": 43,
+            "hits": 6.0,
+            "unknown": 2580,
+            "source_groups": 12,
+            "positive_source_groups": 11,
+            "recall": 0.09375
+          },
+          "known_cross_zone": {
+            "candidates": 50473,
+            "positive": 184,
+            "negative": 135,
+            "hits": 27.0,
+            "unknown": 50154,
+            "source_groups": 11,
+            "positive_source_groups": 11,
+            "recall": 0.14673913043478262
+          },
+          "at_least_one_high_degree": {
+            "candidates": 20878,
+            "positive": 632,
+            "negative": 163,
+            "hits": 141.67777777777778,
+            "unknown": 20083,
+            "source_groups": 9,
+            "positive_source_groups": 9,
+            "recall": 0.22417369901547116
+          }
+        },
+        "equivalence": {
+          "equivalent_nodes": 952,
+          "candidate_pairs_with_equivalent_node": 90151,
+          "mixed_label_pair_signatures": 55,
+          "candidate_pairs_with_mixed_signature": 2048,
+          "positive_pairs_with_mixed_signature": 148,
+          "negative_pairs_with_mixed_signature": 1090
+        }
+      }
+    },
+    "MLP": {
+      "epoch": 3,
+      "checkpoint_sha256": "3690bdc56e4512b97ac37aadac89e68e0373dd6f4f0bd2c5a0ffb6f4d23db14e",
+      "test": {
+        "overall": {
+          "nodes": 1151,
+          "candidates": 92838,
+          "budget": 1151,
+          "positive": 1207,
+          "labeled": 3134,
+          "hits": 159.68551587301587,
+          "selected_labeled": 224.40079365079367,
+          "selected_unknown": 926.5992063492063,
+          "cross_zone_positive": 184,
+          "cross_zone_hits": 71.0,
+          "expected_covered_nodes": 398.16970898445277,
+          "binary_loss_sum": 2887.6062307928014,
+          "plans": 12,
+          "binary_bce": 0.921380418249139,
+          "recall": 0.13229951605055168,
+          "precision": 0.7116085165078073,
+          "f1": 0.22311782497442564,
+          "unknown_share": 0.8050384069063478,
+          "node_coverage": 0.34593371762333,
+          "cross_zone_recall": 0.3858695652173913
+        },
+        "by_class": {
+          "A": {
+            "nodes": 833,
+            "candidates": 80315,
+            "budget": 833,
+            "positive": 889,
+            "labeled": 1412,
+            "hits": 83.92857142857143,
+            "selected_labeled": 83.92857142857143,
+            "selected_unknown": 749.0714285714286,
+            "cross_zone_positive": 103,
+            "cross_zone_hits": 47.0,
+            "expected_covered_nodes": 269.0,
+            "binary_loss_sum": 683.4569862979306,
+            "plans": 5,
+            "binary_bce": 0.4840346928455599,
+            "recall": 0.09440784187690825,
+            "precision": 1.0,
+            "f1": 0.17252771455840246,
+            "unknown_share": 0.8992454124506946,
+            "node_coverage": 0.32292917166866747,
+            "cross_zone_recall": 0.4563106796116505
+          },
+          "B": {
+            "nodes": 228,
+            "candidates": 11449,
+            "budget": 228,
+            "positive": 225,
+            "labeled": 1552,
+            "hits": 40.47916666666667,
+            "selected_labeled": 104.19444444444446,
+            "selected_unknown": 123.80555555555556,
+            "cross_zone_positive": 63,
+            "cross_zone_hits": 9.0,
+            "expected_covered_nodes": 60.16970898445277,
+            "binary_loss_sum": 2086.0347379706545,
+            "plans": 3,
+            "binary_bce": 1.3440945476615043,
+            "recall": 0.17990740740740743,
+            "precision": 0.3884964009597441,
+            "f1": 0.2459286136191039,
+            "unknown_share": 0.5430068226120858,
+            "node_coverage": 0.26390223238795074,
+            "cross_zone_recall": 0.14285714285714285
+          },
+          "C": {
+            "nodes": 90,
+            "candidates": 1074,
+            "budget": 90,
+            "positive": 93,
+            "labeled": 170,
+            "hits": 35.27777777777778,
+            "selected_labeled": 36.27777777777778,
+            "selected_unknown": 53.72222222222222,
+            "cross_zone_positive": 18,
+            "cross_zone_hits": 15.0,
+            "expected_covered_nodes": 69.0,
+            "binary_loss_sum": 118.11450652421641,
+            "plans": 4,
+            "binary_bce": 0.6947912148483318,
+            "recall": 0.3793309438470729,
+            "precision": 0.9724349157733537,
+            "f1": 0.5457670820799313,
+            "unknown_share": 0.5969135802469135,
+            "node_coverage": 0.7666666666666667,
+            "cross_zone_recall": 0.8333333333333334
+          }
+        },
+        "by_sample": {
+          "04": {
+            "nodes": 246,
+            "candidates": 30135,
+            "budget": 246,
+            "positive": 246,
+            "labeled": 491,
+            "hits": 21.0,
+            "selected_labeled": 21.0,
+            "selected_unknown": 225.0,
+            "cross_zone_positive": 42,
+            "cross_zone_hits": 15.0,
+            "expected_covered_nodes": 57.0,
+            "binary_loss_sum": 297.58053397817855,
+            "plans": 1,
+            "binary_bce": 0.6060703339677771,
+            "recall": 0.08536585365853659,
+            "precision": 1.0,
+            "f1": 0.15730337078651685,
+            "unknown_share": 0.9146341463414634,
+            "node_coverage": 0.23170731707317074,
+            "cross_zone_recall": 0.35714285714285715
+          },
+          "09": {
+            "nodes": 237,
+            "candidates": 27966,
+            "budget": 237,
+            "positive": 308,
+            "labeled": 324,
+            "hits": 23.0,
+            "selected_labeled": 23.0,
+            "selected_unknown": 214.0,
+            "cross_zone_positive": 15,
+            "cross_zone_hits": 13.0,
+            "expected_covered_nodes": 67.0,
+            "binary_loss_sum": 36.12124551314348,
+            "plans": 1,
+            "binary_bce": 0.11148532565785024,
+            "recall": 0.07467532467532467,
+            "precision": 1.0,
+            "f1": 0.13897280966767372,
+            "unknown_share": 0.9029535864978903,
+            "node_coverage": 0.28270042194092826,
+            "cross_zone_recall": 0.8666666666666667
+          },
+          "20": {
+            "nodes": 100,
+            "candidates": 4950,
+            "budget": 100,
+            "positive": 98,
+            "labeled": 99,
+            "hits": 11.0,
+            "selected_labeled": 11.0,
+            "selected_unknown": 89.0,
+            "cross_zone_positive": 15,
+            "cross_zone_hits": 6.0,
+            "expected_covered_nodes": 69.0,
+            "binary_loss_sum": 7.544619712025351,
+            "plans": 1,
+            "binary_bce": 0.07620827991944798,
+            "recall": 0.11224489795918367,
+            "precision": 1.0,
+            "f1": 0.2018348623853211,
+            "unknown_share": 0.89,
+            "node_coverage": 0.69,
+            "cross_zone_recall": 0.4
+          },
+          "35": {
+            "nodes": 83,
+            "candidates": 3403,
+            "budget": 83,
+            "positive": 83,
+            "labeled": 84,
+            "hits": 10.928571428571429,
+            "selected_labeled": 10.928571428571429,
+            "selected_unknown": 72.07142857142857,
+            "cross_zone_positive": 16,
+            "cross_zone_hits": 3.0,
+            "expected_covered_nodes": 16.0,
+            "binary_loss_sum": 6.246133477031636,
+            "plans": 1,
+            "binary_bce": 0.07435873186942424,
+            "recall": 0.1316695352839931,
+            "precision": 1.0,
+            "f1": 0.23269961977186313,
+            "unknown_share": 0.8683304647160068,
+            "node_coverage": 0.1927710843373494,
+            "cross_zone_recall": 0.1875
+          },
+          "40": {
+            "nodes": 167,
+            "candidates": 13861,
+            "budget": 167,
+            "positive": 154,
+            "labeled": 414,
+            "hits": 18.0,
+            "selected_labeled": 18.0,
+            "selected_unknown": 149.0,
+            "cross_zone_positive": 15,
+            "cross_zone_hits": 10.0,
+            "expected_covered_nodes": 60.0,
+            "binary_loss_sum": 335.9644536175515,
+            "plans": 1,
+            "binary_bce": 0.8115083420713805,
+            "recall": 0.11688311688311688,
+            "precision": 1.0,
+            "f1": 0.20930232558139536,
+            "unknown_share": 0.8922155688622755,
+            "node_coverage": 0.3592814371257485,
+            "cross_zone_recall": 0.6666666666666666
+          },
+          "55": {
+            "nodes": 35,
+            "candidates": 595,
+            "budget": 35,
+            "positive": 38,
+            "labeled": 77,
+            "hits": 8.777777777777779,
+            "selected_labeled": 8.777777777777779,
+            "selected_unknown": 26.22222222222222,
+            "cross_zone_positive": 2,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 15.0,
+            "binary_loss_sum": 67.78669251131105,
+            "plans": 1,
+            "binary_bce": 0.8803466559910526,
+            "recall": 0.23099415204678364,
+            "precision": 1.0,
+            "f1": 0.3752969121140143,
+            "unknown_share": 0.7492063492063492,
+            "node_coverage": 0.42857142857142855,
+            "cross_zone_recall": 0.0
+          },
+          "60": {
+            "nodes": 138,
+            "candidates": 9453,
+            "budget": 138,
+            "positive": 141,
+            "labeled": 170,
+            "hits": 17.75,
+            "selected_labeled": 17.75,
+            "selected_unknown": 120.25,
+            "cross_zone_positive": 60,
+            "cross_zone_hits": 9.0,
+            "expected_covered_nodes": 23.0,
+            "binary_loss_sum": 15.312667766203418,
+            "plans": 1,
+            "binary_bce": 0.09007451627178481,
+            "recall": 0.12588652482269502,
+            "precision": 1.0,
+            "f1": 0.22362204724409449,
+            "unknown_share": 0.8713768115942029,
+            "node_coverage": 0.16666666666666666,
+            "cross_zone_recall": 0.15
+          },
+          "63": {
+            "nodes": 17,
+            "candidates": 136,
+            "budget": 17,
+            "positive": 17,
+            "labeled": 18,
+            "hits": 6.5,
+            "selected_labeled": 6.5,
+            "selected_unknown": 10.5,
+            "cross_zone_positive": 2,
+            "cross_zone_hits": 2.0,
+            "expected_covered_nodes": 17.0,
+            "binary_loss_sum": 1.300581582476368,
+            "plans": 1,
+            "binary_bce": 0.07225453235979823,
+            "recall": 0.38235294117647056,
+            "precision": 1.0,
+            "f1": 0.5531914893617021,
+            "unknown_share": 0.6176470588235294,
+            "node_coverage": 1.0,
+            "cross_zone_recall": 1.0
+          },
+          "64": {
+            "nodes": 20,
+            "candidates": 190,
+            "budget": 20,
+            "positive": 17,
+            "labeled": 53,
+            "hits": 9.0,
+            "selected_labeled": 10.0,
+            "selected_unknown": 10.0,
+            "cross_zone_positive": 8,
+            "cross_zone_hits": 7.0,
+            "expected_covered_nodes": 19.0,
+            "binary_loss_sum": 41.288249107487445,
+            "plans": 1,
+            "binary_bce": 0.7790235680658009,
+            "recall": 0.5294117647058824,
+            "precision": 0.9,
+            "f1": 0.6666666666666666,
+            "unknown_share": 0.5,
+            "node_coverage": 0.95,
+            "cross_zone_recall": 0.875
+          },
+          "65": {
+            "nodes": 49,
+            "candidates": 1176,
+            "budget": 49,
+            "positive": 50,
+            "labeled": 821,
+            "hits": 11.729166666666668,
+            "selected_labeled": 47.44444444444445,
+            "selected_unknown": 1.5555555555555556,
+            "cross_zone_positive": 0,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 19.569708984452767,
+            "binary_loss_sum": 1125.3854479971053,
+            "plans": 1,
+            "binary_bce": 1.3707496321523815,
+            "recall": 0.23458333333333337,
+            "precision": 0.2472189695550351,
+            "f1": 0.24073546180159636,
+            "unknown_share": 0.031746031746031744,
+            "node_coverage": 0.39938181600924016,
+            "cross_zone_recall": null
+          },
+          "88": {
+            "nodes": 18,
+            "candidates": 153,
+            "budget": 18,
+            "positive": 21,
+            "labeled": 22,
+            "hits": 11.0,
+            "selected_labeled": 11.0,
+            "selected_unknown": 7.0,
+            "cross_zone_positive": 6,
+            "cross_zone_hits": 6.0,
+            "expected_covered_nodes": 18.0,
+            "binary_loss_sum": 7.738983322941549,
+            "plans": 1,
+            "binary_bce": 0.3517719692246159,
+            "recall": 0.5238095238095238,
+            "precision": 1.0,
+            "f1": 0.6875,
+            "unknown_share": 0.3888888888888889,
+            "node_coverage": 1.0,
+            "cross_zone_recall": 1.0
+          },
+          "94": {
+            "nodes": 41,
+            "candidates": 820,
+            "budget": 41,
+            "positive": 34,
+            "labeled": 561,
+            "hits": 11.0,
+            "selected_labeled": 39.0,
+            "selected_unknown": 2.0,
+            "cross_zone_positive": 3,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 17.6,
+            "binary_loss_sum": 945.3366222073456,
+            "plans": 1,
+            "binary_bce": 1.685092018194912,
+            "recall": 0.3235294117647059,
+            "precision": 0.28205128205128205,
+            "f1": 0.3013698630136986,
+            "unknown_share": 0.04878048780487805,
+            "node_coverage": 0.4292682926829269,
+            "cross_zone_recall": 0.0
+          }
+        }
+      },
+      "selection": {
+        "budgets": {
+          "0.5": {
+            "nodes": 1151,
+            "candidates": 92838,
+            "budget": 579,
+            "positive": 1207,
+            "labeled": 3134,
+            "hits": 103.31969696969696,
+            "selected_labeled": 135.08333333333331,
+            "selected_unknown": 443.9166666666667,
+            "cross_zone_positive": 184,
+            "cross_zone_hits": 37.75,
+            "expected_covered_nodes": 227.8805165406184,
+            "binary_loss_sum": 2887.6062307928014,
+            "plans": 12,
+            "binary_bce": 0.921380418249139,
+            "recall": 0.0856004117395998,
+            "precision": 0.7648589535079356,
+            "f1": 0.15396912308430472,
+            "unknown_share": 0.7666954519286125,
+            "node_coverage": 0.19798481020036351,
+            "cross_zone_recall": 0.20516304347826086,
+            "average_precision": 0.8037781079184297,
+            "threshold_precision": 0.5958549222797928,
+            "threshold_recall": 0.9527754763877382,
+            "threshold_f1": 0.7331845712464138
+          },
+          "1.0": {
+            "nodes": 1151,
+            "candidates": 92838,
+            "budget": 1151,
+            "positive": 1207,
+            "labeled": 3134,
+            "hits": 159.68551587301587,
+            "selected_labeled": 224.40079365079367,
+            "selected_unknown": 926.5992063492063,
+            "cross_zone_positive": 184,
+            "cross_zone_hits": 71.0,
+            "expected_covered_nodes": 398.16970898445277,
+            "binary_loss_sum": 2887.6062307928014,
+            "plans": 12,
+            "binary_bce": 0.921380418249139,
+            "recall": 0.13229951605055168,
+            "precision": 0.7116085165078073,
+            "f1": 0.22311782497442564,
+            "unknown_share": 0.8050384069063478,
+            "node_coverage": 0.34593371762333,
+            "cross_zone_recall": 0.3858695652173913,
+            "average_precision": 0.8037781079184297,
+            "threshold_precision": 0.5958549222797928,
+            "threshold_recall": 0.9527754763877382,
+            "threshold_f1": 0.7331845712464138
+          },
+          "2.0": {
+            "nodes": 1151,
+            "candidates": 92838,
+            "budget": 2302,
+            "positive": 1207,
+            "labeled": 3134,
+            "hits": 221.59690591212333,
+            "selected_labeled": 344.81912813434553,
+            "selected_unknown": 1957.1808718656541,
+            "cross_zone_positive": 184,
+            "cross_zone_hits": 90.3469059121233,
+            "expected_covered_nodes": 758.3131018814845,
+            "binary_loss_sum": 2887.6062307928014,
+            "plans": 12,
+            "binary_bce": 0.921380418249139,
+            "recall": 0.18359312834475836,
+            "precision": 0.6426467902493699,
+            "f1": 0.2855963068048212,
+            "unknown_share": 0.8502088930780426,
+            "node_coverage": 0.658829801808414,
+            "cross_zone_recall": 0.4910157930006701,
+            "average_precision": 0.8037781079184297,
+            "threshold_precision": 0.5958549222797928,
+            "threshold_recall": 0.9527754763877382,
+            "threshold_f1": 0.7331845712464138
+          }
+        },
+        "macro_by_plan": {
+          "recall": 0.23928386500996246,
+          "precision": 0.8691058543005264,
+          "f1": 0.33237461903287857,
+          "binary_bce": 0.5757453254788522,
+          "unknown_share": 0.6396482828734597,
+          "node_coverage": 0.5108623720339549,
+          "cross_zone_recall": 0.5002705627705628,
+          "average_precision": 0.8182321474261941,
+          "threshold_precision": 0.7115449252250555,
+          "threshold_recall": 0.9211433109625392,
+          "threshold_f1": 0.7524102874103854,
+          "defined_counts": {
+            "recall": 12,
+            "precision": 12,
+            "f1": 12,
+            "binary_bce": 12,
+            "unknown_share": 12,
+            "node_coverage": 12,
+            "cross_zone_recall": 11,
+            "average_precision": 12,
+            "threshold_precision": 12,
+            "threshold_recall": 12,
+            "threshold_f1": 12
+          }
+        },
+        "macro_by_source": {
+          "recall": 0.23928386500996246,
+          "precision": 0.8691058543005264,
+          "f1": 0.33237461903287857,
+          "binary_bce": 0.5757453254788522,
+          "unknown_share": 0.6396482828734597,
+          "node_coverage": 0.5108623720339549,
+          "cross_zone_recall": 0.5002705627705628,
+          "average_precision": 0.8182321474261941,
+          "threshold_precision": 0.7115449252250555,
+          "threshold_recall": 0.9211433109625392,
+          "threshold_f1": 0.7524102874103854,
+          "defined_counts": {
+            "recall": 12,
+            "precision": 12,
+            "f1": 12,
+            "binary_bce": 12,
+            "unknown_share": 12,
+            "node_coverage": 12,
+            "cross_zone_recall": 11,
+            "average_precision": 12,
+            "threshold_precision": 12,
+            "threshold_recall": 12,
+            "threshold_f1": 12
+          }
+        },
+        "by_source": {
+          "G004": {
+            "nodes": 246,
+            "candidates": 30135,
+            "budget": 246,
+            "positive": 246,
+            "labeled": 491,
+            "hits": 21.0,
+            "selected_labeled": 21.0,
+            "selected_unknown": 225.0,
+            "cross_zone_positive": 42,
+            "cross_zone_hits": 15.0,
+            "expected_covered_nodes": 57.0,
+            "binary_loss_sum": 297.58053397817855,
+            "plans": 1,
+            "binary_bce": 0.6060703339677771,
+            "recall": 0.08536585365853659,
+            "precision": 1.0,
+            "f1": 0.15730337078651685,
+            "unknown_share": 0.9146341463414634,
+            "node_coverage": 0.23170731707317074,
+            "cross_zone_recall": 0.35714285714285715,
+            "average_precision": 0.9455854489985064,
+            "threshold_precision": 0.7053571428571429,
+            "threshold_recall": 0.9634146341463414,
+            "threshold_f1": 0.8144329896907216
+          },
+          "G009": {
+            "nodes": 237,
+            "candidates": 27966,
+            "budget": 237,
+            "positive": 308,
+            "labeled": 324,
+            "hits": 23.0,
+            "selected_labeled": 23.0,
+            "selected_unknown": 214.0,
+            "cross_zone_positive": 15,
+            "cross_zone_hits": 13.0,
+            "expected_covered_nodes": 67.0,
+            "binary_loss_sum": 36.12124551314348,
+            "plans": 1,
+            "binary_bce": 0.11148532565785024,
+            "recall": 0.07467532467532467,
+            "precision": 1.0,
+            "f1": 0.13897280966767372,
+            "unknown_share": 0.9029535864978903,
+            "node_coverage": 0.28270042194092826,
+            "cross_zone_recall": 0.8666666666666667,
+            "average_precision": 0.9952974350087915,
+            "threshold_precision": 0.9676375404530745,
+            "threshold_recall": 0.9707792207792207,
+            "threshold_f1": 0.9692058346839546
+          },
+          "G020": {
+            "nodes": 100,
+            "candidates": 4950,
+            "budget": 100,
+            "positive": 98,
+            "labeled": 99,
+            "hits": 11.0,
+            "selected_labeled": 11.0,
+            "selected_unknown": 89.0,
+            "cross_zone_positive": 15,
+            "cross_zone_hits": 6.0,
+            "expected_covered_nodes": 69.0,
+            "binary_loss_sum": 7.544619712025351,
+            "plans": 1,
+            "binary_bce": 0.07620827991944798,
+            "recall": 0.11224489795918367,
+            "precision": 1.0,
+            "f1": 0.2018348623853211,
+            "unknown_share": 0.89,
+            "node_coverage": 0.69,
+            "cross_zone_recall": 0.4,
+            "average_precision": 0.9997938569367141,
+            "threshold_precision": 1.0,
+            "threshold_recall": 0.9795918367346939,
+            "threshold_f1": 0.9896907216494846
+          },
+          "G035": {
+            "nodes": 83,
+            "candidates": 3403,
+            "budget": 83,
+            "positive": 83,
+            "labeled": 84,
+            "hits": 10.928571428571429,
+            "selected_labeled": 10.928571428571429,
+            "selected_unknown": 72.07142857142857,
+            "cross_zone_positive": 16,
+            "cross_zone_hits": 3.0,
+            "expected_covered_nodes": 16.0,
+            "binary_loss_sum": 6.246133477031636,
+            "plans": 1,
+            "binary_bce": 0.07435873186942424,
+            "recall": 0.1316695352839931,
+            "precision": 1.0,
+            "f1": 0.23269961977186313,
+            "unknown_share": 0.8683304647160068,
+            "node_coverage": 0.1927710843373494,
+            "cross_zone_recall": 0.1875,
+            "average_precision": 1.0,
+            "threshold_precision": 1.0,
+            "threshold_recall": 0.927710843373494,
+            "threshold_f1": 0.9625
+          },
+          "G040": {
+            "nodes": 167,
+            "candidates": 13861,
+            "budget": 167,
+            "positive": 154,
+            "labeled": 414,
+            "hits": 18.0,
+            "selected_labeled": 18.0,
+            "selected_unknown": 149.0,
+            "cross_zone_positive": 15,
+            "cross_zone_hits": 10.0,
+            "expected_covered_nodes": 60.0,
+            "binary_loss_sum": 335.9644536175515,
+            "plans": 1,
+            "binary_bce": 0.8115083420713805,
+            "recall": 0.11688311688311688,
+            "precision": 1.0,
+            "f1": 0.20930232558139536,
+            "unknown_share": 0.8922155688622755,
+            "node_coverage": 0.3592814371257485,
+            "cross_zone_recall": 0.6666666666666666,
+            "average_precision": 0.7173673994806083,
+            "threshold_precision": 0.7136150234741784,
+            "threshold_recall": 0.987012987012987,
+            "threshold_f1": 0.8283378746594006
+          },
+          "G055": {
+            "nodes": 35,
+            "candidates": 595,
+            "budget": 35,
+            "positive": 38,
+            "labeled": 77,
+            "hits": 8.777777777777779,
+            "selected_labeled": 8.777777777777779,
+            "selected_unknown": 26.22222222222222,
+            "cross_zone_positive": 2,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 15.0,
+            "binary_loss_sum": 67.78669251131105,
+            "plans": 1,
+            "binary_bce": 0.8803466559910526,
+            "recall": 0.23099415204678364,
+            "precision": 1.0,
+            "f1": 0.3752969121140143,
+            "unknown_share": 0.7492063492063492,
+            "node_coverage": 0.42857142857142855,
+            "cross_zone_recall": 0.0,
+            "average_precision": 0.8519716239719006,
+            "threshold_precision": 0.660377358490566,
+            "threshold_recall": 0.9210526315789473,
+            "threshold_f1": 0.7692307692307693
+          },
+          "G060": {
+            "nodes": 138,
+            "candidates": 9453,
+            "budget": 138,
+            "positive": 141,
+            "labeled": 170,
+            "hits": 17.75,
+            "selected_labeled": 17.75,
+            "selected_unknown": 120.25,
+            "cross_zone_positive": 60,
+            "cross_zone_hits": 9.0,
+            "expected_covered_nodes": 23.0,
+            "binary_loss_sum": 15.312667766203418,
+            "plans": 1,
+            "binary_bce": 0.09007451627178481,
+            "recall": 0.12588652482269502,
+            "precision": 1.0,
+            "f1": 0.22362204724409449,
+            "unknown_share": 0.8713768115942029,
+            "node_coverage": 0.16666666666666666,
+            "cross_zone_recall": 0.15,
+            "average_precision": 1.0,
+            "threshold_precision": 1.0,
+            "threshold_recall": 0.9787234042553191,
+            "threshold_f1": 0.989247311827957
+          },
+          "G063": {
+            "nodes": 17,
+            "candidates": 136,
+            "budget": 17,
+            "positive": 17,
+            "labeled": 18,
+            "hits": 6.5,
+            "selected_labeled": 6.5,
+            "selected_unknown": 10.5,
+            "cross_zone_positive": 2,
+            "cross_zone_hits": 2.0,
+            "expected_covered_nodes": 17.0,
+            "binary_loss_sum": 1.300581582476368,
+            "plans": 1,
+            "binary_bce": 0.07225453235979823,
+            "recall": 0.38235294117647056,
+            "precision": 1.0,
+            "f1": 0.5531914893617021,
+            "unknown_share": 0.6176470588235294,
+            "node_coverage": 1.0,
+            "cross_zone_recall": 1.0,
+            "average_precision": 1.0,
+            "threshold_precision": 0.9444444444444444,
+            "threshold_recall": 1.0,
+            "threshold_f1": 0.9714285714285714
+          },
+          "G064": {
+            "nodes": 20,
+            "candidates": 190,
+            "budget": 20,
+            "positive": 17,
+            "labeled": 53,
+            "hits": 9.0,
+            "selected_labeled": 10.0,
+            "selected_unknown": 10.0,
+            "cross_zone_positive": 8,
+            "cross_zone_hits": 7.0,
+            "expected_covered_nodes": 19.0,
+            "binary_loss_sum": 41.288249107487445,
+            "plans": 1,
+            "binary_bce": 0.7790235680658009,
+            "recall": 0.5294117647058824,
+            "precision": 0.9,
+            "f1": 0.6666666666666666,
+            "unknown_share": 0.5,
+            "node_coverage": 0.95,
+            "cross_zone_recall": 0.875,
+            "average_precision": 0.8882735485676663,
+            "threshold_precision": 0.32,
+            "threshold_recall": 0.9411764705882353,
+            "threshold_f1": 0.47761194029850745
+          },
+          "G065": {
+            "nodes": 49,
+            "candidates": 1176,
+            "budget": 49,
+            "positive": 50,
+            "labeled": 821,
+            "hits": 11.729166666666668,
+            "selected_labeled": 47.44444444444445,
+            "selected_unknown": 1.5555555555555556,
+            "cross_zone_positive": 0,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 19.569708984452767,
+            "binary_loss_sum": 1125.3854479971053,
+            "plans": 1,
+            "binary_bce": 1.3707496321523815,
+            "recall": 0.23458333333333337,
+            "precision": 0.2472189695550351,
+            "f1": 0.24073546180159636,
+            "unknown_share": 0.031746031746031744,
+            "node_coverage": 0.39938181600924016,
+            "cross_zone_recall": null,
+            "average_precision": 0.19275505333833481,
+            "threshold_precision": 0.14624505928853754,
+            "threshold_recall": 0.74,
+            "threshold_f1": 0.24422442244224424
+          },
+          "G088": {
+            "nodes": 18,
+            "candidates": 153,
+            "budget": 18,
+            "positive": 21,
+            "labeled": 22,
+            "hits": 11.0,
+            "selected_labeled": 11.0,
+            "selected_unknown": 7.0,
+            "cross_zone_positive": 6,
+            "cross_zone_hits": 6.0,
+            "expected_covered_nodes": 18.0,
+            "binary_loss_sum": 7.738983322941549,
+            "plans": 1,
+            "binary_bce": 0.3517719692246159,
+            "recall": 0.5238095238095238,
+            "precision": 1.0,
+            "f1": 0.6875,
+            "unknown_share": 0.3888888888888889,
+            "node_coverage": 1.0,
+            "cross_zone_recall": 1.0,
+            "average_precision": 0.9913419913419914,
+            "threshold_precision": 1.0,
+            "threshold_recall": 0.7619047619047619,
+            "threshold_f1": 0.8648648648648649
+          },
+          "G094": {
+            "nodes": 41,
+            "candidates": 820,
+            "budget": 41,
+            "positive": 34,
+            "labeled": 561,
+            "hits": 11.0,
+            "selected_labeled": 39.0,
+            "selected_unknown": 2.0,
+            "cross_zone_positive": 3,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 17.6,
+            "binary_loss_sum": 945.3366222073456,
+            "plans": 1,
+            "binary_bce": 1.685092018194912,
+            "recall": 0.3235294117647059,
+            "precision": 0.28205128205128205,
+            "f1": 0.3013698630136986,
+            "unknown_share": 0.04878048780487805,
+            "node_coverage": 0.4292682926829269,
+            "cross_zone_recall": 0.0,
+            "average_precision": 0.23639941146981686,
+            "threshold_precision": 0.08086253369272237,
+            "threshold_recall": 0.8823529411764706,
+            "threshold_f1": 0.14814814814814814
+          }
+        },
+        "by_sample": {
+          "04": {
+            "source_group": "G004",
+            "class": "A",
+            "ranked_counts": {
+              "nodes": 246,
+              "candidates": 30135,
+              "budget": 246,
+              "positive": 246,
+              "labeled": 491,
+              "hits": 21.0,
+              "selected_labeled": 21.0,
+              "selected_unknown": 225.0,
+              "cross_zone_positive": 42,
+              "cross_zone_hits": 15.0,
+              "expected_covered_nodes": 57.0,
+              "binary_loss_sum": 297.58053397817855
+            },
+            "binary_threshold": {
+              "average_precision": 0.9455854489985064,
+              "threshold_precision": 0.7053571428571429,
+              "threshold_recall": 0.9634146341463414,
+              "threshold_f1": 0.8144329896907216
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 1118,
+                "positive": 104,
+                "negative": 27,
+                "hits": 11.0
+              },
+              "without_prior": {
+                "candidates": 29017,
+                "positive": 142,
+                "negative": 218,
+                "hits": 10.0
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 9225,
+                "positive": 39,
+                "negative": 126,
+                "hits": 0.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 20910,
+                "positive": 207,
+                "negative": 119,
+                "hits": 21.0
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 29189,
+                "positive": 239,
+                "negative": 217,
+                "hits": 21.0
+              },
+              "no_equivalent_node": {
+                "candidates": 946,
+                "positive": 7,
+                "negative": 28,
+                "hits": 0.0
+              },
+              "known_cross_zone": {
+                "candidates": 24581,
+                "positive": 42,
+                "negative": 22,
+                "hits": 15.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 11025,
+                "positive": 185,
+                "negative": 41,
+                "hits": 21.0
+              }
+            }
+          },
+          "09": {
+            "source_group": "G009",
+            "class": "A",
+            "ranked_counts": {
+              "nodes": 237,
+              "candidates": 27966,
+              "budget": 237,
+              "positive": 308,
+              "labeled": 324,
+              "hits": 23.0,
+              "selected_labeled": 23.0,
+              "selected_unknown": 214.0,
+              "cross_zone_positive": 15,
+              "cross_zone_hits": 13.0,
+              "expected_covered_nodes": 67.0,
+              "binary_loss_sum": 36.12124551314348
+            },
+            "binary_threshold": {
+              "average_precision": 0.9952974350087915,
+              "threshold_precision": 0.9676375404530745,
+              "threshold_recall": 0.9707792207792207,
+              "threshold_f1": 0.9692058346839546
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 583,
+                "positive": 117,
+                "negative": 0,
+                "hits": 10.0
+              },
+              "without_prior": {
+                "candidates": 27383,
+                "positive": 191,
+                "negative": 16,
+                "hits": 13.0
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 20585,
+                "positive": 151,
+                "negative": 15,
+                "hits": 7.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 7381,
+                "positive": 157,
+                "negative": 1,
+                "hits": 16.0
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 27560,
+                "positive": 302,
+                "negative": 16,
+                "hits": 22.0
+              },
+              "no_equivalent_node": {
+                "candidates": 406,
+                "positive": 6,
+                "negative": 0,
+                "hits": 1.0
+              },
+              "known_cross_zone": {
+                "candidates": 9721,
+                "positive": 15,
+                "negative": 0,
+                "hits": 13.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 5811,
+                "positive": 166,
+                "negative": 0,
+                "hits": 23.0
+              }
+            }
+          },
+          "20": {
+            "source_group": "G020",
+            "class": "A",
+            "ranked_counts": {
+              "nodes": 100,
+              "candidates": 4950,
+              "budget": 100,
+              "positive": 98,
+              "labeled": 99,
+              "hits": 11.0,
+              "selected_labeled": 11.0,
+              "selected_unknown": 89.0,
+              "cross_zone_positive": 15,
+              "cross_zone_hits": 6.0,
+              "expected_covered_nodes": 69.0,
+              "binary_loss_sum": 7.544619712025351
+            },
+            "binary_threshold": {
+              "average_precision": 0.9997938569367141,
+              "threshold_precision": 1.0,
+              "threshold_recall": 0.9795918367346939,
+              "threshold_f1": 0.9896907216494846
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 158,
+                "positive": 24,
+                "negative": 0,
+                "hits": 4.0
+              },
+              "without_prior": {
+                "candidates": 4792,
+                "positive": 74,
+                "negative": 1,
+                "hits": 7.0
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 2672,
+                "positive": 37,
+                "negative": 1,
+                "hits": 3.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 2278,
+                "positive": 61,
+                "negative": 0,
+                "hits": 8.0
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 4625,
+                "positive": 88,
+                "negative": 1,
+                "hits": 8.0
+              },
+              "no_equivalent_node": {
+                "candidates": 325,
+                "positive": 10,
+                "negative": 0,
+                "hits": 3.0
+              },
+              "known_cross_zone": {
+                "candidates": 1556,
+                "positive": 15,
+                "negative": 0,
+                "hits": 6.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 485,
+                "positive": 54,
+                "negative": 0,
+                "hits": 7.0
+              }
+            }
+          },
+          "35": {
+            "source_group": "G035",
+            "class": "A",
+            "ranked_counts": {
+              "nodes": 83,
+              "candidates": 3403,
+              "budget": 83,
+              "positive": 83,
+              "labeled": 84,
+              "hits": 10.928571428571429,
+              "selected_labeled": 10.928571428571429,
+              "selected_unknown": 72.07142857142857,
+              "cross_zone_positive": 16,
+              "cross_zone_hits": 3.0,
+              "expected_covered_nodes": 16.0,
+              "binary_loss_sum": 6.246133477031636
+            },
+            "binary_threshold": {
+              "average_precision": 1.0,
+              "threshold_precision": 1.0,
+              "threshold_recall": 0.927710843373494,
+              "threshold_f1": 0.9625
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 166,
+                "positive": 17,
+                "negative": 0,
+                "hits": 2.0
+              },
+              "without_prior": {
+                "candidates": 3237,
+                "positive": 66,
+                "negative": 1,
+                "hits": 8.928571428571429
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 2368,
+                "positive": 48,
+                "negative": 0,
+                "hits": 6.928571428571429
+              },
+              "both_nonzero_degree": {
+                "candidates": 1035,
+                "positive": 35,
+                "negative": 1,
+                "hits": 4.0
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 3213,
+                "positive": 79,
+                "negative": 1,
+                "hits": 10.928571428571429
+              },
+              "no_equivalent_node": {
+                "candidates": 190,
+                "positive": 4,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "known_cross_zone": {
+                "candidates": 992,
+                "positive": 16,
+                "negative": 0,
+                "hits": 3.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 243,
+                "positive": 11,
+                "negative": 0,
+                "hits": 2.0
+              }
+            }
+          },
+          "40": {
+            "source_group": "G040",
+            "class": "A",
+            "ranked_counts": {
+              "nodes": 167,
+              "candidates": 13861,
+              "budget": 167,
+              "positive": 154,
+              "labeled": 414,
+              "hits": 18.0,
+              "selected_labeled": 18.0,
+              "selected_unknown": 149.0,
+              "cross_zone_positive": 15,
+              "cross_zone_hits": 10.0,
+              "expected_covered_nodes": 60.0,
+              "binary_loss_sum": 335.9644536175515
+            },
+            "binary_threshold": {
+              "average_precision": 0.7173673994806083,
+              "threshold_precision": 0.7136150234741784,
+              "threshold_recall": 0.987012987012987,
+              "threshold_f1": 0.8283378746594006
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 256,
+                "positive": 94,
+                "negative": 41,
+                "hits": 3.0
+              },
+              "without_prior": {
+                "candidates": 13605,
+                "positive": 60,
+                "negative": 219,
+                "hits": 15.0
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 5986,
+                "positive": 38,
+                "negative": 1,
+                "hits": 3.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 7875,
+                "positive": 116,
+                "negative": 259,
+                "hits": 15.0
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 13158,
+                "positive": 134,
+                "negative": 260,
+                "hits": 14.0
+              },
+              "no_equivalent_node": {
+                "candidates": 703,
+                "positive": 20,
+                "negative": 0,
+                "hits": 4.0
+              },
+              "known_cross_zone": {
+                "candidates": 9055,
+                "positive": 15,
+                "negative": 0,
+                "hits": 10.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 1615,
+                "positive": 98,
+                "negative": 42,
+                "hits": 4.0
+              }
+            }
+          },
+          "55": {
+            "source_group": "G055",
+            "class": "C",
+            "ranked_counts": {
+              "nodes": 35,
+              "candidates": 595,
+              "budget": 35,
+              "positive": 38,
+              "labeled": 77,
+              "hits": 8.777777777777779,
+              "selected_labeled": 8.777777777777779,
+              "selected_unknown": 26.22222222222222,
+              "cross_zone_positive": 2,
+              "cross_zone_hits": 0.0,
+              "expected_covered_nodes": 15.0,
+              "binary_loss_sum": 67.78669251131105
+            },
+            "binary_threshold": {
+              "average_precision": 0.8519716239719006,
+              "threshold_precision": 0.660377358490566,
+              "threshold_recall": 0.9210526315789473,
+              "threshold_f1": 0.7692307692307693
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 86,
+                "positive": 18,
+                "negative": 1,
+                "hits": 8.777777777777779
+              },
+              "without_prior": {
+                "candidates": 509,
+                "positive": 20,
+                "negative": 38,
+                "hits": 0.0
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 217,
+                "positive": 8,
+                "negative": 31,
+                "hits": 0.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 378,
+                "positive": 30,
+                "negative": 8,
+                "hits": 8.777777777777779
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 574,
+                "positive": 36,
+                "negative": 30,
+                "hits": 8.777777777777779
+              },
+              "no_equivalent_node": {
+                "candidates": 21,
+                "positive": 2,
+                "negative": 9,
+                "hits": 0.0
+              },
+              "known_cross_zone": {
+                "candidates": 66,
+                "positive": 2,
+                "negative": 4,
+                "hits": 0.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 99,
+                "positive": 19,
+                "negative": 4,
+                "hits": 8.777777777777779
+              }
+            }
+          },
+          "60": {
+            "source_group": "G060",
+            "class": "B",
+            "ranked_counts": {
+              "nodes": 138,
+              "candidates": 9453,
+              "budget": 138,
+              "positive": 141,
+              "labeled": 170,
+              "hits": 17.75,
+              "selected_labeled": 17.75,
+              "selected_unknown": 120.25,
+              "cross_zone_positive": 60,
+              "cross_zone_hits": 9.0,
+              "expected_covered_nodes": 23.0,
+              "binary_loss_sum": 15.312667766203418
+            },
+            "binary_threshold": {
+              "average_precision": 1.0,
+              "threshold_precision": 1.0,
+              "threshold_recall": 0.9787234042553191,
+              "threshold_f1": 0.989247311827957
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 306,
+                "positive": 40,
+                "negative": 0,
+                "hits": 8.75
+              },
+              "without_prior": {
+                "candidates": 9147,
+                "positive": 101,
+                "negative": 29,
+                "hits": 9.0
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 5798,
+                "positive": 49,
+                "negative": 28,
+                "hits": 0.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 3655,
+                "positive": 92,
+                "negative": 1,
+                "hits": 17.75
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 9443,
+                "positive": 139,
+                "negative": 29,
+                "hits": 16.75
+              },
+              "no_equivalent_node": {
+                "candidates": 10,
+                "positive": 2,
+                "negative": 0,
+                "hits": 1.0
+              },
+              "known_cross_zone": {
+                "candidates": 4284,
+                "positive": 60,
+                "negative": 0,
+                "hits": 9.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 1452,
+                "positive": 67,
+                "negative": 0,
+                "hits": 12.75
+              }
+            }
+          },
+          "63": {
+            "source_group": "G063",
+            "class": "C",
+            "ranked_counts": {
+              "nodes": 17,
+              "candidates": 136,
+              "budget": 17,
+              "positive": 17,
+              "labeled": 18,
+              "hits": 6.5,
+              "selected_labeled": 6.5,
+              "selected_unknown": 10.5,
+              "cross_zone_positive": 2,
+              "cross_zone_hits": 2.0,
+              "expected_covered_nodes": 17.0,
+              "binary_loss_sum": 1.300581582476368
+            },
+            "binary_threshold": {
+              "average_precision": 1.0,
+              "threshold_precision": 0.9444444444444444,
+              "threshold_recall": 1.0,
+              "threshold_f1": 0.9714285714285714
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 47,
+                "positive": 14,
+                "negative": 0,
+                "hits": 4.5
+              },
+              "without_prior": {
+                "candidates": 89,
+                "positive": 3,
+                "negative": 1,
+                "hits": 2.0
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 0,
+                "positive": 0,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 136,
+                "positive": 17,
+                "negative": 1,
+                "hits": 6.5
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 108,
+                "positive": 15,
+                "negative": 1,
+                "hits": 4.5
+              },
+              "no_equivalent_node": {
+                "candidates": 28,
+                "positive": 2,
+                "negative": 0,
+                "hits": 2.0
+              },
+              "known_cross_zone": {
+                "candidates": 16,
+                "positive": 2,
+                "negative": 0,
+                "hits": 2.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 31,
+                "positive": 12,
+                "negative": 0,
+                "hits": 2.5
+              }
+            }
+          },
+          "64": {
+            "source_group": "G064",
+            "class": "C",
+            "ranked_counts": {
+              "nodes": 20,
+              "candidates": 190,
+              "budget": 20,
+              "positive": 17,
+              "labeled": 53,
+              "hits": 9.0,
+              "selected_labeled": 10.0,
+              "selected_unknown": 10.0,
+              "cross_zone_positive": 8,
+              "cross_zone_hits": 7.0,
+              "expected_covered_nodes": 19.0,
+              "binary_loss_sum": 41.288249107487445
+            },
+            "binary_threshold": {
+              "average_precision": 0.8882735485676663,
+              "threshold_precision": 0.32,
+              "threshold_recall": 0.9411764705882353,
+              "threshold_f1": 0.47761194029850745
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 19,
+                "positive": 1,
+                "negative": 0,
+                "hits": 1.0
+              },
+              "without_prior": {
+                "candidates": 171,
+                "positive": 16,
+                "negative": 36,
+                "hits": 8.0
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 85,
+                "positive": 4,
+                "negative": 8,
+                "hits": 1.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 105,
+                "positive": 13,
+                "negative": 28,
+                "hits": 8.0
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 154,
+                "positive": 11,
+                "negative": 36,
+                "hits": 7.0
+              },
+              "no_equivalent_node": {
+                "candidates": 36,
+                "positive": 6,
+                "negative": 0,
+                "hits": 2.0
+              },
+              "known_cross_zone": {
+                "candidates": 29,
+                "positive": 8,
+                "negative": 5,
+                "hits": 7.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 0,
+                "positive": 0,
+                "negative": 0,
+                "hits": 0.0
+              }
+            }
+          },
+          "65": {
+            "source_group": "G065",
+            "class": "B",
+            "ranked_counts": {
+              "nodes": 49,
+              "candidates": 1176,
+              "budget": 49,
+              "positive": 50,
+              "labeled": 821,
+              "hits": 11.729166666666668,
+              "selected_labeled": 47.44444444444445,
+              "selected_unknown": 1.5555555555555556,
+              "cross_zone_positive": 0,
+              "cross_zone_hits": 0.0,
+              "expected_covered_nodes": 19.569708984452767,
+              "binary_loss_sum": 1125.3854479971053
+            },
+            "binary_threshold": {
+              "average_precision": 0.19275505333833481,
+              "threshold_precision": 0.14624505928853754,
+              "threshold_recall": 0.74,
+              "threshold_f1": 0.24422442244224424
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 41,
+                "positive": 8,
+                "negative": 33,
+                "hits": 8.0
+              },
+              "without_prior": {
+                "candidates": 1135,
+                "positive": 42,
+                "negative": 738,
+                "hits": 3.729166666666667
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 1098,
+                "positive": 38,
+                "negative": 705,
+                "hits": 0.729166666666667
+              },
+              "both_nonzero_degree": {
+                "candidates": 78,
+                "positive": 12,
+                "negative": 66,
+                "hits": 11.0
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 1170,
+                "positive": 49,
+                "negative": 766,
+                "hits": 11.729166666666668
+              },
+              "no_equivalent_node": {
+                "candidates": 6,
+                "positive": 1,
+                "negative": 5,
+                "hits": 0.0
+              },
+              "known_cross_zone": {
+                "candidates": 0,
+                "positive": 0,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 0,
+                "positive": 0,
+                "negative": 0,
+                "hits": 0.0
+              }
+            }
+          },
+          "88": {
+            "source_group": "G088",
+            "class": "C",
+            "ranked_counts": {
+              "nodes": 18,
+              "candidates": 153,
+              "budget": 18,
+              "positive": 21,
+              "labeled": 22,
+              "hits": 11.0,
+              "selected_labeled": 11.0,
+              "selected_unknown": 7.0,
+              "cross_zone_positive": 6,
+              "cross_zone_hits": 6.0,
+              "expected_covered_nodes": 18.0,
+              "binary_loss_sum": 7.738983322941549
+            },
+            "binary_threshold": {
+              "average_precision": 0.9913419913419914,
+              "threshold_precision": 1.0,
+              "threshold_recall": 0.7619047619047619,
+              "threshold_f1": 0.8648648648648649
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 0,
+                "positive": 0,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "without_prior": {
+                "candidates": 153,
+                "positive": 21,
+                "negative": 1,
+                "hits": 11.0
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 153,
+                "positive": 21,
+                "negative": 1,
+                "hits": 11.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 0,
+                "positive": 0,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 143,
+                "positive": 17,
+                "negative": 1,
+                "hits": 8.0
+              },
+              "no_equivalent_node": {
+                "candidates": 10,
+                "positive": 4,
+                "negative": 0,
+                "hits": 3.0
+              },
+              "known_cross_zone": {
+                "candidates": 8,
+                "positive": 6,
+                "negative": 0,
+                "hits": 6.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 0,
+                "positive": 0,
+                "negative": 0,
+                "hits": 0.0
+              }
+            }
+          },
+          "94": {
+            "source_group": "G094",
+            "class": "B",
+            "ranked_counts": {
+              "nodes": 41,
+              "candidates": 820,
+              "budget": 41,
+              "positive": 34,
+              "labeled": 561,
+              "hits": 11.0,
+              "selected_labeled": 39.0,
+              "selected_unknown": 2.0,
+              "cross_zone_positive": 3,
+              "cross_zone_hits": 0.0,
+              "expected_covered_nodes": 17.6,
+              "binary_loss_sum": 945.3366222073456
+            },
+            "binary_threshold": {
+              "average_precision": 0.23639941146981686,
+              "threshold_precision": 0.08086253369272237,
+              "threshold_recall": 0.8823529411764706,
+              "threshold_f1": 0.14814814814814814
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 96,
+                "positive": 18,
+                "negative": 63,
+                "hits": 11.0
+              },
+              "without_prior": {
+                "candidates": 724,
+                "positive": 16,
+                "negative": 464,
+                "hits": 0.0
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 225,
+                "positive": 4,
+                "negative": 122,
+                "hits": 0.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 595,
+                "positive": 30,
+                "negative": 405,
+                "hits": 11.0
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 814,
+                "positive": 34,
+                "negative": 526,
+                "hits": 11.0
+              },
+              "no_equivalent_node": {
+                "candidates": 6,
+                "positive": 0,
+                "negative": 1,
+                "hits": 0.0
+              },
+              "known_cross_zone": {
+                "candidates": 165,
+                "positive": 3,
+                "negative": 104,
+                "hits": 0.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 117,
+                "positive": 20,
+                "negative": 76,
+                "hits": 11.0
+              }
+            }
+          }
+        },
+        "by_class": {
+          "A": {
+            "nodes": 833,
+            "candidates": 80315,
+            "budget": 833,
+            "positive": 889,
+            "labeled": 1412,
+            "hits": 83.92857142857143,
+            "selected_labeled": 83.92857142857143,
+            "selected_unknown": 749.0714285714286,
+            "cross_zone_positive": 103,
+            "cross_zone_hits": 47.0,
+            "expected_covered_nodes": 269.0,
+            "binary_loss_sum": 683.4569862979306,
+            "plans": 5,
+            "binary_bce": 0.4840346928455599,
+            "recall": 0.09440784187690825,
+            "precision": 1.0,
+            "f1": 0.17252771455840246,
+            "unknown_share": 0.8992454124506946,
+            "node_coverage": 0.32292917166866747,
+            "cross_zone_recall": 0.4563106796116505,
+            "average_precision": 0.9311700243031218,
+            "threshold_precision": 0.8351115421920465,
+            "threshold_recall": 0.968503937007874,
+            "threshold_f1": 0.896875,
+            "source_groups": 5
+          },
+          "C": {
+            "nodes": 90,
+            "candidates": 1074,
+            "budget": 90,
+            "positive": 93,
+            "labeled": 170,
+            "hits": 35.27777777777778,
+            "selected_labeled": 36.27777777777778,
+            "selected_unknown": 53.72222222222222,
+            "cross_zone_positive": 18,
+            "cross_zone_hits": 15.0,
+            "expected_covered_nodes": 69.0,
+            "binary_loss_sum": 118.11450652421641,
+            "plans": 4,
+            "binary_bce": 0.6947912148483318,
+            "recall": 0.3793309438470729,
+            "precision": 0.9724349157733537,
+            "f1": 0.5457670820799313,
+            "unknown_share": 0.5969135802469135,
+            "node_coverage": 0.7666666666666667,
+            "cross_zone_recall": 0.8333333333333334,
+            "average_precision": 0.900366650062078,
+            "threshold_precision": 0.6131386861313869,
+            "threshold_recall": 0.9032258064516129,
+            "threshold_f1": 0.7304347826086957,
+            "source_groups": 4
+          },
+          "B": {
+            "nodes": 228,
+            "candidates": 11449,
+            "budget": 228,
+            "positive": 225,
+            "labeled": 1552,
+            "hits": 40.47916666666667,
+            "selected_labeled": 104.19444444444446,
+            "selected_unknown": 123.80555555555556,
+            "cross_zone_positive": 63,
+            "cross_zone_hits": 9.0,
+            "expected_covered_nodes": 60.16970898445277,
+            "binary_loss_sum": 2086.0347379706545,
+            "plans": 3,
+            "binary_bce": 1.3440945476615043,
+            "recall": 0.17990740740740743,
+            "precision": 0.3884964009597441,
+            "f1": 0.2459286136191039,
+            "unknown_share": 0.5430068226120858,
+            "node_coverage": 0.26390223238795074,
+            "cross_zone_recall": 0.14285714285714285,
+            "average_precision": 0.6649576936723874,
+            "threshold_precision": 0.2690288713910761,
+            "threshold_recall": 0.9111111111111111,
+            "threshold_f1": 0.4154002026342452,
+            "source_groups": 3
+          }
+        },
+        "strata": {
+          "with_prior": {
+            "candidates": 2876,
+            "positive": 455,
+            "negative": 165,
+            "hits": 72.02777777777777,
+            "unknown": 2256,
+            "source_groups": 11,
+            "positive_source_groups": 11,
+            "recall": 0.1583028083028083
+          },
+          "without_prior": {
+            "candidates": 89962,
+            "positive": 752,
+            "negative": 1762,
+            "hits": 87.6577380952381,
+            "unknown": 87448,
+            "source_groups": 12,
+            "positive_source_groups": 12,
+            "recall": 0.11656614108409322
+          },
+          "at_least_one_zero_degree": {
+            "candidates": 48412,
+            "positive": 437,
+            "negative": 1038,
+            "hits": 32.6577380952381,
+            "unknown": 46937,
+            "source_groups": 11,
+            "positive_source_groups": 11,
+            "recall": 0.07473166612182632
+          },
+          "both_nonzero_degree": {
+            "candidates": 44426,
+            "positive": 770,
+            "negative": 889,
+            "hits": 127.02777777777777,
+            "unknown": 42767,
+            "source_groups": 11,
+            "positive_source_groups": 11,
+            "recall": 0.16497113997113996
+          },
+          "at_least_one_equivalent_node": {
+            "candidates": 90151,
+            "positive": 1143,
+            "negative": 1884,
+            "hits": 143.6855158730159,
+            "unknown": 87124,
+            "source_groups": 12,
+            "positive_source_groups": 12,
+            "recall": 0.12570911274979518
+          },
+          "no_equivalent_node": {
+            "candidates": 2687,
+            "positive": 64,
+            "negative": 43,
+            "hits": 16.0,
+            "unknown": 2580,
+            "source_groups": 12,
+            "positive_source_groups": 11,
+            "recall": 0.25
+          },
+          "known_cross_zone": {
+            "candidates": 50473,
+            "positive": 184,
+            "negative": 135,
+            "hits": 71.0,
+            "unknown": 50154,
+            "source_groups": 11,
+            "positive_source_groups": 11,
+            "recall": 0.3858695652173913
+          },
+          "at_least_one_high_degree": {
+            "candidates": 20878,
+            "positive": 632,
+            "negative": 163,
+            "hits": 92.02777777777777,
+            "unknown": 20083,
+            "source_groups": 9,
+            "positive_source_groups": 9,
+            "recall": 0.14561357243319267
+          }
+        },
+        "equivalence": {
+          "equivalent_nodes": 952,
+          "candidate_pairs_with_equivalent_node": 90151,
+          "mixed_label_pair_signatures": 55,
+          "candidate_pairs_with_mixed_signature": 2048,
+          "positive_pairs_with_mixed_signature": 148,
+          "negative_pairs_with_mixed_signature": 1090
+        }
+      }
+    },
+    "GCN": {
+      "epoch": 5,
+      "checkpoint_sha256": "614d6aed88ed4ace66a05ad4b758e63959148f2d5b5541419807f39d8a850304",
+      "test": {
+        "overall": {
+          "nodes": 1151,
+          "candidates": 92838,
+          "budget": 1151,
+          "positive": 1207,
+          "labeled": 3134,
+          "hits": 102.72916666666667,
+          "selected_labeled": 163.44444444444446,
+          "selected_unknown": 987.5555555555555,
+          "cross_zone_positive": 184,
+          "cross_zone_hits": 14.0,
+          "expected_covered_nodes": 591.1636483783922,
+          "binary_loss_sum": 2214.4768265723037,
+          "plans": 12,
+          "binary_bce": 0.7065975834627645,
+          "recall": 0.0851111571389119,
+          "precision": 0.6285265125764785,
+          "f1": 0.1499209502189071,
+          "unknown_share": 0.8579978762428806,
+          "node_coverage": 0.5136087301289246,
+          "cross_zone_recall": 0.07608695652173914
+        },
+        "by_class": {
+          "A": {
+            "nodes": 833,
+            "candidates": 80315,
+            "budget": 833,
+            "positive": 889,
+            "labeled": 1412,
+            "hits": 43.66666666666667,
+            "selected_labeled": 43.66666666666667,
+            "selected_unknown": 789.3333333333334,
+            "cross_zone_positive": 103,
+            "cross_zone_hits": 2.0,
+            "expected_covered_nodes": 436.6666666666667,
+            "binary_loss_sum": 783.0232162797693,
+            "plans": 5,
+            "binary_bce": 0.5545490200281652,
+            "recall": 0.04911886014248219,
+            "precision": 1.0,
+            "f1": 0.09363831308077199,
+            "unknown_share": 0.9475790316126451,
+            "node_coverage": 0.5242096838735495,
+            "cross_zone_recall": 0.019417475728155338
+          },
+          "B": {
+            "nodes": 228,
+            "candidates": 11449,
+            "budget": 228,
+            "positive": 225,
+            "labeled": 1552,
+            "hits": 28.729166666666668,
+            "selected_labeled": 86.44444444444446,
+            "selected_unknown": 141.55555555555554,
+            "cross_zone_positive": 63,
+            "cross_zone_hits": 5.0,
+            "expected_covered_nodes": 91.56970898445277,
+            "binary_loss_sum": 1319.2148483322976,
+            "plans": 3,
+            "binary_bce": 0.8500095672244186,
+            "recall": 0.12768518518518518,
+            "precision": 0.3323425449871465,
+            "f1": 0.1844898323225116,
+            "unknown_share": 0.6208576998050682,
+            "node_coverage": 0.4016215306335648,
+            "cross_zone_recall": 0.07936507936507936
+          },
+          "C": {
+            "nodes": 90,
+            "candidates": 1074,
+            "budget": 90,
+            "positive": 93,
+            "labeled": 170,
+            "hits": 30.333333333333332,
+            "selected_labeled": 33.33333333333333,
+            "selected_unknown": 56.666666666666664,
+            "cross_zone_positive": 18,
+            "cross_zone_hits": 7.0,
+            "expected_covered_nodes": 62.92727272727273,
+            "binary_loss_sum": 112.23876196023686,
+            "plans": 4,
+            "binary_bce": 0.660228011530805,
+            "recall": 0.3261648745519713,
+            "precision": 0.9100000000000001,
+            "f1": 0.48021108179419525,
+            "unknown_share": 0.6296296296296297,
+            "node_coverage": 0.6991919191919193,
+            "cross_zone_recall": 0.3888888888888889
+          }
+        },
+        "by_sample": {
+          "04": {
+            "nodes": 246,
+            "candidates": 30135,
+            "budget": 246,
+            "positive": 246,
+            "labeled": 491,
+            "hits": 2.0,
+            "selected_labeled": 2.0,
+            "selected_unknown": 244.0,
+            "cross_zone_positive": 42,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 209.0,
+            "binary_loss_sum": 429.77494342897626,
+            "plans": 1,
+            "binary_bce": 0.8753053837657357,
+            "recall": 0.008130081300813009,
+            "precision": 1.0,
+            "f1": 0.016129032258064516,
+            "unknown_share": 0.991869918699187,
+            "node_coverage": 0.8495934959349594,
+            "cross_zone_recall": 0.0
+          },
+          "09": {
+            "nodes": 237,
+            "candidates": 27966,
+            "budget": 237,
+            "positive": 308,
+            "labeled": 324,
+            "hits": 12.0,
+            "selected_labeled": 12.0,
+            "selected_unknown": 225.0,
+            "cross_zone_positive": 15,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 93.66666666666667,
+            "binary_loss_sum": 69.30647267101871,
+            "plans": 1,
+            "binary_bce": 0.21390886626857628,
+            "recall": 0.03896103896103896,
+            "precision": 1.0,
+            "f1": 0.075,
+            "unknown_share": 0.9493670886075949,
+            "node_coverage": 0.39521800281293956,
+            "cross_zone_recall": 0.0
+          },
+          "20": {
+            "nodes": 100,
+            "candidates": 4950,
+            "budget": 100,
+            "positive": 98,
+            "labeled": 99,
+            "hits": 7.0,
+            "selected_labeled": 7.0,
+            "selected_unknown": 93.0,
+            "cross_zone_positive": 15,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 48.0,
+            "binary_loss_sum": 17.35879202760447,
+            "plans": 1,
+            "binary_bce": 0.17534133361216636,
+            "recall": 0.07142857142857142,
+            "precision": 1.0,
+            "f1": 0.13333333333333333,
+            "unknown_share": 0.93,
+            "node_coverage": 0.48,
+            "cross_zone_recall": 0.0
+          },
+          "35": {
+            "nodes": 83,
+            "candidates": 3403,
+            "budget": 83,
+            "positive": 83,
+            "labeled": 84,
+            "hits": 12.666666666666668,
+            "selected_labeled": 12.666666666666668,
+            "selected_unknown": 70.33333333333334,
+            "cross_zone_positive": 16,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 30.0,
+            "binary_loss_sum": 11.22012460853703,
+            "plans": 1,
+            "binary_bce": 0.13357291200639324,
+            "recall": 0.15261044176706828,
+            "precision": 1.0,
+            "f1": 0.26480836236933797,
+            "unknown_share": 0.8473895582329318,
+            "node_coverage": 0.3614457831325301,
+            "cross_zone_recall": 0.0
+          },
+          "40": {
+            "nodes": 167,
+            "candidates": 13861,
+            "budget": 167,
+            "positive": 154,
+            "labeled": 414,
+            "hits": 10.0,
+            "selected_labeled": 10.0,
+            "selected_unknown": 157.0,
+            "cross_zone_positive": 15,
+            "cross_zone_hits": 2.0,
+            "expected_covered_nodes": 56.0,
+            "binary_loss_sum": 255.36288354363268,
+            "plans": 1,
+            "binary_bce": 0.6168185592841369,
+            "recall": 0.06493506493506493,
+            "precision": 1.0,
+            "f1": 0.12195121951219512,
+            "unknown_share": 0.9401197604790419,
+            "node_coverage": 0.33532934131736525,
+            "cross_zone_recall": 0.13333333333333333
+          },
+          "55": {
+            "nodes": 35,
+            "candidates": 595,
+            "budget": 35,
+            "positive": 38,
+            "labeled": 77,
+            "hits": 9.333333333333332,
+            "selected_labeled": 12.333333333333332,
+            "selected_unknown": 22.666666666666664,
+            "cross_zone_positive": 2,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 14.927272727272728,
+            "binary_loss_sum": 63.40615271109408,
+            "plans": 1,
+            "binary_bce": 0.8234565287155076,
+            "recall": 0.24561403508771926,
+            "precision": 0.7567567567567567,
+            "f1": 0.3708609271523179,
+            "unknown_share": 0.6476190476190475,
+            "node_coverage": 0.4264935064935065,
+            "cross_zone_recall": 0.0
+          },
+          "60": {
+            "nodes": 138,
+            "candidates": 9453,
+            "budget": 138,
+            "positive": 141,
+            "labeled": 170,
+            "hits": 9.0,
+            "selected_labeled": 9.0,
+            "selected_unknown": 129.0,
+            "cross_zone_positive": 60,
+            "cross_zone_hits": 5.0,
+            "expected_covered_nodes": 56.0,
+            "binary_loss_sum": 29.12827760151835,
+            "plans": 1,
+            "binary_bce": 0.17134280942069616,
+            "recall": 0.06382978723404255,
+            "precision": 1.0,
+            "f1": 0.12,
+            "unknown_share": 0.9347826086956522,
+            "node_coverage": 0.4057971014492754,
+            "cross_zone_recall": 0.08333333333333333
+          },
+          "63": {
+            "nodes": 17,
+            "candidates": 136,
+            "budget": 17,
+            "positive": 17,
+            "labeled": 18,
+            "hits": 8.0,
+            "selected_labeled": 8.0,
+            "selected_unknown": 9.0,
+            "cross_zone_positive": 2,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 10.0,
+            "binary_loss_sum": 2.8458283801128634,
+            "plans": 1,
+            "binary_bce": 0.15810157667293687,
+            "recall": 0.47058823529411764,
+            "precision": 1.0,
+            "f1": 0.64,
+            "unknown_share": 0.5294117647058824,
+            "node_coverage": 0.5882352941176471,
+            "cross_zone_recall": 0.0
+          },
+          "64": {
+            "nodes": 20,
+            "candidates": 190,
+            "budget": 20,
+            "positive": 17,
+            "labeled": 53,
+            "hits": 2.0,
+            "selected_labeled": 2.0,
+            "selected_unknown": 18.0,
+            "cross_zone_positive": 8,
+            "cross_zone_hits": 1.0,
+            "expected_covered_nodes": 20.0,
+            "binary_loss_sum": 35.6500701832764,
+            "plans": 1,
+            "binary_bce": 0.6726428336467245,
+            "recall": 0.11764705882352941,
+            "precision": 1.0,
+            "f1": 0.21052631578947367,
+            "unknown_share": 0.9,
+            "node_coverage": 1.0,
+            "cross_zone_recall": 0.125
+          },
+          "65": {
+            "nodes": 49,
+            "candidates": 1176,
+            "budget": 49,
+            "positive": 50,
+            "labeled": 821,
+            "hits": 11.729166666666668,
+            "selected_labeled": 47.44444444444445,
+            "selected_unknown": 1.5555555555555556,
+            "cross_zone_positive": 0,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 19.569708984452767,
+            "binary_loss_sum": 743.6116067298358,
+            "plans": 1,
+            "binary_bce": 0.9057388632519315,
+            "recall": 0.23458333333333337,
+            "precision": 0.2472189695550351,
+            "f1": 0.24073546180159636,
+            "unknown_share": 0.031746031746031744,
+            "node_coverage": 0.39938181600924016,
+            "cross_zone_recall": null
+          },
+          "88": {
+            "nodes": 18,
+            "candidates": 153,
+            "budget": 18,
+            "positive": 21,
+            "labeled": 22,
+            "hits": 11.0,
+            "selected_labeled": 11.0,
+            "selected_unknown": 7.0,
+            "cross_zone_positive": 6,
+            "cross_zone_hits": 6.0,
+            "expected_covered_nodes": 18.0,
+            "binary_loss_sum": 10.336710685753514,
+            "plans": 1,
+            "binary_bce": 0.46985048571606886,
+            "recall": 0.5238095238095238,
+            "precision": 1.0,
+            "f1": 0.6875,
+            "unknown_share": 0.3888888888888889,
+            "node_coverage": 1.0,
+            "cross_zone_recall": 1.0
+          },
+          "94": {
+            "nodes": 41,
+            "candidates": 820,
+            "budget": 41,
+            "positive": 34,
+            "labeled": 561,
+            "hits": 8.0,
+            "selected_labeled": 30.0,
+            "selected_unknown": 11.0,
+            "cross_zone_positive": 3,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 16.0,
+            "binary_loss_sum": 546.4749640009434,
+            "plans": 1,
+            "binary_bce": 0.9741086702334106,
+            "recall": 0.23529411764705882,
+            "precision": 0.26666666666666666,
+            "f1": 0.25,
+            "unknown_share": 0.2682926829268293,
+            "node_coverage": 0.3902439024390244,
+            "cross_zone_recall": 0.0
+          }
+        }
+      },
+      "selection": {
+        "budgets": {
+          "0.5": {
+            "nodes": 1151,
+            "candidates": 92838,
+            "budget": 579,
+            "positive": 1207,
+            "labeled": 3134,
+            "hits": 60.07142857142857,
+            "selected_labeled": 96.07142857142857,
+            "selected_unknown": 482.92857142857144,
+            "cross_zone_positive": 184,
+            "cross_zone_hits": 5.0,
+            "expected_covered_nodes": 325.0719298245614,
+            "binary_loss_sum": 2214.4768265723037,
+            "plans": 12,
+            "binary_bce": 0.7065975834627645,
+            "recall": 0.049769203456030295,
+            "precision": 0.625278810408922,
+            "f1": 0.09219974784848982,
+            "unknown_share": 0.8340735257833704,
+            "node_coverage": 0.28242565579892387,
+            "cross_zone_recall": 0.02717391304347826,
+            "average_precision": 0.765462761069372,
+            "threshold_precision": 0.5926517571884984,
+            "threshold_recall": 0.9221209610604806,
+            "threshold_f1": 0.7215559157212318
+          },
+          "1.0": {
+            "nodes": 1151,
+            "candidates": 92838,
+            "budget": 1151,
+            "positive": 1207,
+            "labeled": 3134,
+            "hits": 102.72916666666667,
+            "selected_labeled": 163.44444444444446,
+            "selected_unknown": 987.5555555555555,
+            "cross_zone_positive": 184,
+            "cross_zone_hits": 14.0,
+            "expected_covered_nodes": 591.1636483783922,
+            "binary_loss_sum": 2214.4768265723037,
+            "plans": 12,
+            "binary_bce": 0.7065975834627645,
+            "recall": 0.0851111571389119,
+            "precision": 0.6285265125764785,
+            "f1": 0.1499209502189071,
+            "unknown_share": 0.8579978762428806,
+            "node_coverage": 0.5136087301289246,
+            "cross_zone_recall": 0.07608695652173914,
+            "average_precision": 0.765462761069372,
+            "threshold_precision": 0.5926517571884984,
+            "threshold_recall": 0.9221209610604806,
+            "threshold_f1": 0.7215559157212318
+          },
+          "2.0": {
+            "nodes": 1151,
+            "candidates": 92838,
+            "budget": 2302,
+            "positive": 1207,
+            "labeled": 3134,
+            "hits": 148.86269841269842,
+            "selected_labeled": 272.718253968254,
+            "selected_unknown": 2029.2817460317458,
+            "cross_zone_positive": 184,
+            "cross_zone_hits": 19.0,
+            "expected_covered_nodes": 1004.8496840887257,
+            "binary_loss_sum": 2214.4768265723037,
+            "plans": 12,
+            "binary_bce": 0.7065975834627645,
+            "recall": 0.12333280730132429,
+            "precision": 0.5458479447071662,
+            "f1": 0.20120411167934696,
+            "unknown_share": 0.8815298636106628,
+            "node_coverage": 0.8730231833959389,
+            "cross_zone_recall": 0.10326086956521739,
+            "average_precision": 0.765462761069372,
+            "threshold_precision": 0.5926517571884984,
+            "threshold_recall": 0.9221209610604806,
+            "threshold_f1": 0.7215559157212318
+          }
+        },
+        "macro_by_plan": {
+          "recall": 0.18561927413515678,
+          "precision": 0.8558868660815383,
+          "f1": 0.26090372101802656,
+          "binary_bce": 0.5158490685495237,
+          "unknown_share": 0.6966239458834239,
+          "node_coverage": 0.5526448536422074,
+          "cross_zone_recall": 0.12196969696969696,
+          "average_precision": 0.7861667245018403,
+          "threshold_precision": 0.7083608003135334,
+          "threshold_recall": 0.8840587432710104,
+          "threshold_f1": 0.7360703071819713,
+          "defined_counts": {
+            "recall": 12,
+            "precision": 12,
+            "f1": 12,
+            "binary_bce": 12,
+            "unknown_share": 12,
+            "node_coverage": 12,
+            "cross_zone_recall": 11,
+            "average_precision": 12,
+            "threshold_precision": 12,
+            "threshold_recall": 12,
+            "threshold_f1": 12
+          }
+        },
+        "macro_by_source": {
+          "recall": 0.18561927413515678,
+          "precision": 0.8558868660815383,
+          "f1": 0.26090372101802656,
+          "binary_bce": 0.5158490685495237,
+          "unknown_share": 0.6966239458834239,
+          "node_coverage": 0.5526448536422074,
+          "cross_zone_recall": 0.12196969696969696,
+          "average_precision": 0.7861667245018403,
+          "threshold_precision": 0.7083608003135334,
+          "threshold_recall": 0.8840587432710104,
+          "threshold_f1": 0.7360703071819713,
+          "defined_counts": {
+            "recall": 12,
+            "precision": 12,
+            "f1": 12,
+            "binary_bce": 12,
+            "unknown_share": 12,
+            "node_coverage": 12,
+            "cross_zone_recall": 11,
+            "average_precision": 12,
+            "threshold_precision": 12,
+            "threshold_recall": 12,
+            "threshold_f1": 12
+          }
+        },
+        "by_source": {
+          "G004": {
+            "nodes": 246,
+            "candidates": 30135,
+            "budget": 246,
+            "positive": 246,
+            "labeled": 491,
+            "hits": 2.0,
+            "selected_labeled": 2.0,
+            "selected_unknown": 244.0,
+            "cross_zone_positive": 42,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 209.0,
+            "binary_loss_sum": 429.77494342897626,
+            "plans": 1,
+            "binary_bce": 0.8753053837657357,
+            "recall": 0.008130081300813009,
+            "precision": 1.0,
+            "f1": 0.016129032258064516,
+            "unknown_share": 0.991869918699187,
+            "node_coverage": 0.8495934959349594,
+            "cross_zone_recall": 0.0,
+            "average_precision": 0.7368183393677195,
+            "threshold_precision": 0.5194508009153318,
+            "threshold_recall": 0.9227642276422764,
+            "threshold_f1": 0.664714494875549
+          },
+          "G009": {
+            "nodes": 237,
+            "candidates": 27966,
+            "budget": 237,
+            "positive": 308,
+            "labeled": 324,
+            "hits": 12.0,
+            "selected_labeled": 12.0,
+            "selected_unknown": 225.0,
+            "cross_zone_positive": 15,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 93.66666666666667,
+            "binary_loss_sum": 69.30647267101871,
+            "plans": 1,
+            "binary_bce": 0.21390886626857628,
+            "recall": 0.03896103896103896,
+            "precision": 1.0,
+            "f1": 0.075,
+            "unknown_share": 0.9493670886075949,
+            "node_coverage": 0.39521800281293956,
+            "cross_zone_recall": 0.0,
+            "average_precision": 0.9830741808525882,
+            "threshold_precision": 0.9664429530201343,
+            "threshold_recall": 0.935064935064935,
+            "threshold_f1": 0.9504950495049505
+          },
+          "G020": {
+            "nodes": 100,
+            "candidates": 4950,
+            "budget": 100,
+            "positive": 98,
+            "labeled": 99,
+            "hits": 7.0,
+            "selected_labeled": 7.0,
+            "selected_unknown": 93.0,
+            "cross_zone_positive": 15,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 48.0,
+            "binary_loss_sum": 17.35879202760447,
+            "plans": 1,
+            "binary_bce": 0.17534133361216636,
+            "recall": 0.07142857142857142,
+            "precision": 1.0,
+            "f1": 0.13333333333333333,
+            "unknown_share": 0.93,
+            "node_coverage": 0.48,
+            "cross_zone_recall": 0.0,
+            "average_precision": 0.9997938569367141,
+            "threshold_precision": 1.0,
+            "threshold_recall": 0.9591836734693877,
+            "threshold_f1": 0.9791666666666666
+          },
+          "G035": {
+            "nodes": 83,
+            "candidates": 3403,
+            "budget": 83,
+            "positive": 83,
+            "labeled": 84,
+            "hits": 12.666666666666668,
+            "selected_labeled": 12.666666666666668,
+            "selected_unknown": 70.33333333333334,
+            "cross_zone_positive": 16,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 30.0,
+            "binary_loss_sum": 11.22012460853703,
+            "plans": 1,
+            "binary_bce": 0.13357291200639324,
+            "recall": 0.15261044176706828,
+            "precision": 1.0,
+            "f1": 0.26480836236933797,
+            "unknown_share": 0.8473895582329318,
+            "node_coverage": 0.3614457831325301,
+            "cross_zone_recall": 0.0,
+            "average_precision": 0.9986467933269385,
+            "threshold_precision": 0.9866666666666667,
+            "threshold_recall": 0.891566265060241,
+            "threshold_f1": 0.9367088607594937
+          },
+          "G040": {
+            "nodes": 167,
+            "candidates": 13861,
+            "budget": 167,
+            "positive": 154,
+            "labeled": 414,
+            "hits": 10.0,
+            "selected_labeled": 10.0,
+            "selected_unknown": 157.0,
+            "cross_zone_positive": 15,
+            "cross_zone_hits": 2.0,
+            "expected_covered_nodes": 56.0,
+            "binary_loss_sum": 255.36288354363268,
+            "plans": 1,
+            "binary_bce": 0.6168185592841369,
+            "recall": 0.06493506493506493,
+            "precision": 1.0,
+            "f1": 0.12195121951219512,
+            "unknown_share": 0.9401197604790419,
+            "node_coverage": 0.33532934131736525,
+            "cross_zone_recall": 0.13333333333333333,
+            "average_precision": 0.7402985456830763,
+            "threshold_precision": 0.7823834196891192,
+            "threshold_recall": 0.9805194805194806,
+            "threshold_f1": 0.8703170028818443
+          },
+          "G055": {
+            "nodes": 35,
+            "candidates": 595,
+            "budget": 35,
+            "positive": 38,
+            "labeled": 77,
+            "hits": 9.333333333333332,
+            "selected_labeled": 12.333333333333332,
+            "selected_unknown": 22.666666666666664,
+            "cross_zone_positive": 2,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 14.927272727272728,
+            "binary_loss_sum": 63.40615271109408,
+            "plans": 1,
+            "binary_bce": 0.8234565287155076,
+            "recall": 0.24561403508771926,
+            "precision": 0.7567567567567567,
+            "f1": 0.3708609271523179,
+            "unknown_share": 0.6476190476190475,
+            "node_coverage": 0.4264935064935065,
+            "cross_zone_recall": 0.0,
+            "average_precision": 0.7181102361006714,
+            "threshold_precision": 0.6428571428571429,
+            "threshold_recall": 0.9473684210526315,
+            "threshold_f1": 0.7659574468085106
+          },
+          "G060": {
+            "nodes": 138,
+            "candidates": 9453,
+            "budget": 138,
+            "positive": 141,
+            "labeled": 170,
+            "hits": 9.0,
+            "selected_labeled": 9.0,
+            "selected_unknown": 129.0,
+            "cross_zone_positive": 60,
+            "cross_zone_hits": 5.0,
+            "expected_covered_nodes": 56.0,
+            "binary_loss_sum": 29.12827760151835,
+            "plans": 1,
+            "binary_bce": 0.17134280942069616,
+            "recall": 0.06382978723404255,
+            "precision": 1.0,
+            "f1": 0.12,
+            "unknown_share": 0.9347826086956522,
+            "node_coverage": 0.4057971014492754,
+            "cross_zone_recall": 0.08333333333333333,
+            "average_precision": 0.9936110356659069,
+            "threshold_precision": 1.0,
+            "threshold_recall": 0.9219858156028369,
+            "threshold_f1": 0.959409594095941
+          },
+          "G063": {
+            "nodes": 17,
+            "candidates": 136,
+            "budget": 17,
+            "positive": 17,
+            "labeled": 18,
+            "hits": 8.0,
+            "selected_labeled": 8.0,
+            "selected_unknown": 9.0,
+            "cross_zone_positive": 2,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 10.0,
+            "binary_loss_sum": 2.8458283801128634,
+            "plans": 1,
+            "binary_bce": 0.15810157667293687,
+            "recall": 0.47058823529411764,
+            "precision": 1.0,
+            "f1": 0.64,
+            "unknown_share": 0.5294117647058824,
+            "node_coverage": 0.5882352941176471,
+            "cross_zone_recall": 0.0,
+            "average_precision": 1.0,
+            "threshold_precision": 0.9444444444444444,
+            "threshold_recall": 1.0,
+            "threshold_f1": 0.9714285714285714
+          },
+          "G064": {
+            "nodes": 20,
+            "candidates": 190,
+            "budget": 20,
+            "positive": 17,
+            "labeled": 53,
+            "hits": 2.0,
+            "selected_labeled": 2.0,
+            "selected_unknown": 18.0,
+            "cross_zone_positive": 8,
+            "cross_zone_hits": 1.0,
+            "expected_covered_nodes": 20.0,
+            "binary_loss_sum": 35.6500701832764,
+            "plans": 1,
+            "binary_bce": 0.6726428336467245,
+            "recall": 0.11764705882352941,
+            "precision": 1.0,
+            "f1": 0.21052631578947367,
+            "unknown_share": 0.9,
+            "node_coverage": 1.0,
+            "cross_zone_recall": 0.125,
+            "average_precision": 0.8730281556157652,
+            "threshold_precision": 0.32608695652173914,
+            "threshold_recall": 0.8823529411764706,
+            "threshold_f1": 0.47619047619047616
+          },
+          "G065": {
+            "nodes": 49,
+            "candidates": 1176,
+            "budget": 49,
+            "positive": 50,
+            "labeled": 821,
+            "hits": 11.729166666666668,
+            "selected_labeled": 47.44444444444445,
+            "selected_unknown": 1.5555555555555556,
+            "cross_zone_positive": 0,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 19.569708984452767,
+            "binary_loss_sum": 743.6116067298358,
+            "plans": 1,
+            "binary_bce": 0.9057388632519315,
+            "recall": 0.23458333333333337,
+            "precision": 0.2472189695550351,
+            "f1": 0.24073546180159636,
+            "unknown_share": 0.031746031746031744,
+            "node_coverage": 0.39938181600924016,
+            "cross_zone_recall": null,
+            "average_precision": 0.20859825626916167,
+            "threshold_precision": 0.1108433734939759,
+            "threshold_recall": 0.92,
+            "threshold_f1": 0.1978494623655914
+          },
+          "G088": {
+            "nodes": 18,
+            "candidates": 153,
+            "budget": 18,
+            "positive": 21,
+            "labeled": 22,
+            "hits": 11.0,
+            "selected_labeled": 11.0,
+            "selected_unknown": 7.0,
+            "cross_zone_positive": 6,
+            "cross_zone_hits": 6.0,
+            "expected_covered_nodes": 18.0,
+            "binary_loss_sum": 10.336710685753514,
+            "plans": 1,
+            "binary_bce": 0.46985048571606886,
+            "recall": 0.5238095238095238,
+            "precision": 1.0,
+            "f1": 0.6875,
+            "unknown_share": 0.3888888888888889,
+            "node_coverage": 1.0,
+            "cross_zone_recall": 1.0,
+            "average_precision": 1.0,
+            "threshold_precision": 1.0,
+            "threshold_recall": 0.5714285714285714,
+            "threshold_f1": 0.7272727272727273
+          },
+          "G094": {
+            "nodes": 41,
+            "candidates": 820,
+            "budget": 41,
+            "positive": 34,
+            "labeled": 561,
+            "hits": 8.0,
+            "selected_labeled": 30.0,
+            "selected_unknown": 11.0,
+            "cross_zone_positive": 3,
+            "cross_zone_hits": 0.0,
+            "expected_covered_nodes": 16.0,
+            "binary_loss_sum": 546.4749640009434,
+            "plans": 1,
+            "binary_bce": 0.9741086702334106,
+            "recall": 0.23529411764705882,
+            "precision": 0.26666666666666666,
+            "f1": 0.25,
+            "unknown_share": 0.2682926829268293,
+            "node_coverage": 0.3902439024390244,
+            "cross_zone_recall": 0.0,
+            "average_precision": 0.18202129420354204,
+            "threshold_precision": 0.22115384615384615,
+            "threshold_recall": 0.6764705882352942,
+            "threshold_f1": 0.3333333333333333
+          }
+        },
+        "by_sample": {
+          "04": {
+            "source_group": "G004",
+            "class": "A",
+            "ranked_counts": {
+              "nodes": 246,
+              "candidates": 30135,
+              "budget": 246,
+              "positive": 246,
+              "labeled": 491,
+              "hits": 2.0,
+              "selected_labeled": 2.0,
+              "selected_unknown": 244.0,
+              "cross_zone_positive": 42,
+              "cross_zone_hits": 0.0,
+              "expected_covered_nodes": 209.0,
+              "binary_loss_sum": 429.77494342897626
+            },
+            "binary_threshold": {
+              "average_precision": 0.7368183393677195,
+              "threshold_precision": 0.5194508009153318,
+              "threshold_recall": 0.9227642276422764,
+              "threshold_f1": 0.664714494875549
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 1118,
+                "positive": 104,
+                "negative": 27,
+                "hits": 0.0
+              },
+              "without_prior": {
+                "candidates": 29017,
+                "positive": 142,
+                "negative": 218,
+                "hits": 2.0
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 9225,
+                "positive": 39,
+                "negative": 126,
+                "hits": 1.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 20910,
+                "positive": 207,
+                "negative": 119,
+                "hits": 1.0
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 29189,
+                "positive": 239,
+                "negative": 217,
+                "hits": 2.0
+              },
+              "no_equivalent_node": {
+                "candidates": 946,
+                "positive": 7,
+                "negative": 28,
+                "hits": 0.0
+              },
+              "known_cross_zone": {
+                "candidates": 24581,
+                "positive": 42,
+                "negative": 22,
+                "hits": 0.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 11025,
+                "positive": 185,
+                "negative": 41,
+                "hits": 2.0
+              }
+            }
+          },
+          "09": {
+            "source_group": "G009",
+            "class": "A",
+            "ranked_counts": {
+              "nodes": 237,
+              "candidates": 27966,
+              "budget": 237,
+              "positive": 308,
+              "labeled": 324,
+              "hits": 12.0,
+              "selected_labeled": 12.0,
+              "selected_unknown": 225.0,
+              "cross_zone_positive": 15,
+              "cross_zone_hits": 0.0,
+              "expected_covered_nodes": 93.66666666666667,
+              "binary_loss_sum": 69.30647267101871
+            },
+            "binary_threshold": {
+              "average_precision": 0.9830741808525882,
+              "threshold_precision": 0.9664429530201343,
+              "threshold_recall": 0.935064935064935,
+              "threshold_f1": 0.9504950495049505
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 583,
+                "positive": 117,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "without_prior": {
+                "candidates": 27383,
+                "positive": 191,
+                "negative": 16,
+                "hits": 12.0
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 20585,
+                "positive": 151,
+                "negative": 15,
+                "hits": 12.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 7381,
+                "positive": 157,
+                "negative": 1,
+                "hits": 0.0
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 27560,
+                "positive": 302,
+                "negative": 16,
+                "hits": 12.0
+              },
+              "no_equivalent_node": {
+                "candidates": 406,
+                "positive": 6,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "known_cross_zone": {
+                "candidates": 9721,
+                "positive": 15,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 5811,
+                "positive": 166,
+                "negative": 0,
+                "hits": 8.0
+              }
+            }
+          },
+          "20": {
+            "source_group": "G020",
+            "class": "A",
+            "ranked_counts": {
+              "nodes": 100,
+              "candidates": 4950,
+              "budget": 100,
+              "positive": 98,
+              "labeled": 99,
+              "hits": 7.0,
+              "selected_labeled": 7.0,
+              "selected_unknown": 93.0,
+              "cross_zone_positive": 15,
+              "cross_zone_hits": 0.0,
+              "expected_covered_nodes": 48.0,
+              "binary_loss_sum": 17.35879202760447
+            },
+            "binary_threshold": {
+              "average_precision": 0.9997938569367141,
+              "threshold_precision": 1.0,
+              "threshold_recall": 0.9591836734693877,
+              "threshold_f1": 0.9791666666666666
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 158,
+                "positive": 24,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "without_prior": {
+                "candidates": 4792,
+                "positive": 74,
+                "negative": 1,
+                "hits": 7.0
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 2672,
+                "positive": 37,
+                "negative": 1,
+                "hits": 7.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 2278,
+                "positive": 61,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 4625,
+                "positive": 88,
+                "negative": 1,
+                "hits": 7.0
+              },
+              "no_equivalent_node": {
+                "candidates": 325,
+                "positive": 10,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "known_cross_zone": {
+                "candidates": 1556,
+                "positive": 15,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 485,
+                "positive": 54,
+                "negative": 0,
+                "hits": 3.0
+              }
+            }
+          },
+          "35": {
+            "source_group": "G035",
+            "class": "A",
+            "ranked_counts": {
+              "nodes": 83,
+              "candidates": 3403,
+              "budget": 83,
+              "positive": 83,
+              "labeled": 84,
+              "hits": 12.666666666666668,
+              "selected_labeled": 12.666666666666668,
+              "selected_unknown": 70.33333333333334,
+              "cross_zone_positive": 16,
+              "cross_zone_hits": 0.0,
+              "expected_covered_nodes": 30.0,
+              "binary_loss_sum": 11.22012460853703
+            },
+            "binary_threshold": {
+              "average_precision": 0.9986467933269385,
+              "threshold_precision": 0.9866666666666667,
+              "threshold_recall": 0.891566265060241,
+              "threshold_f1": 0.9367088607594937
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 166,
+                "positive": 17,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "without_prior": {
+                "candidates": 3237,
+                "positive": 66,
+                "negative": 1,
+                "hits": 12.666666666666668
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 2368,
+                "positive": 48,
+                "negative": 0,
+                "hits": 12.666666666666668
+              },
+              "both_nonzero_degree": {
+                "candidates": 1035,
+                "positive": 35,
+                "negative": 1,
+                "hits": 0.0
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 3213,
+                "positive": 79,
+                "negative": 1,
+                "hits": 12.666666666666668
+              },
+              "no_equivalent_node": {
+                "candidates": 190,
+                "positive": 4,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "known_cross_zone": {
+                "candidates": 992,
+                "positive": 16,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 243,
+                "positive": 11,
+                "negative": 0,
+                "hits": 1.0
+              }
+            }
+          },
+          "40": {
+            "source_group": "G040",
+            "class": "A",
+            "ranked_counts": {
+              "nodes": 167,
+              "candidates": 13861,
+              "budget": 167,
+              "positive": 154,
+              "labeled": 414,
+              "hits": 10.0,
+              "selected_labeled": 10.0,
+              "selected_unknown": 157.0,
+              "cross_zone_positive": 15,
+              "cross_zone_hits": 2.0,
+              "expected_covered_nodes": 56.0,
+              "binary_loss_sum": 255.36288354363268
+            },
+            "binary_threshold": {
+              "average_precision": 0.7402985456830763,
+              "threshold_precision": 0.7823834196891192,
+              "threshold_recall": 0.9805194805194806,
+              "threshold_f1": 0.8703170028818443
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 256,
+                "positive": 94,
+                "negative": 41,
+                "hits": 3.0
+              },
+              "without_prior": {
+                "candidates": 13605,
+                "positive": 60,
+                "negative": 219,
+                "hits": 7.0
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 5986,
+                "positive": 38,
+                "negative": 1,
+                "hits": 6.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 7875,
+                "positive": 116,
+                "negative": 259,
+                "hits": 4.0
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 13158,
+                "positive": 134,
+                "negative": 260,
+                "hits": 5.0
+              },
+              "no_equivalent_node": {
+                "candidates": 703,
+                "positive": 20,
+                "negative": 0,
+                "hits": 5.0
+              },
+              "known_cross_zone": {
+                "candidates": 9055,
+                "positive": 15,
+                "negative": 0,
+                "hits": 2.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 1615,
+                "positive": 98,
+                "negative": 42,
+                "hits": 1.0
+              }
+            }
+          },
+          "55": {
+            "source_group": "G055",
+            "class": "C",
+            "ranked_counts": {
+              "nodes": 35,
+              "candidates": 595,
+              "budget": 35,
+              "positive": 38,
+              "labeled": 77,
+              "hits": 9.333333333333332,
+              "selected_labeled": 12.333333333333332,
+              "selected_unknown": 22.666666666666664,
+              "cross_zone_positive": 2,
+              "cross_zone_hits": 0.0,
+              "expected_covered_nodes": 14.927272727272728,
+              "binary_loss_sum": 63.40615271109408
+            },
+            "binary_threshold": {
+              "average_precision": 0.7181102361006714,
+              "threshold_precision": 0.6428571428571429,
+              "threshold_recall": 0.9473684210526315,
+              "threshold_f1": 0.7659574468085106
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 86,
+                "positive": 18,
+                "negative": 1,
+                "hits": 7.333333333333333
+              },
+              "without_prior": {
+                "candidates": 509,
+                "positive": 20,
+                "negative": 38,
+                "hits": 2.0
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 217,
+                "positive": 8,
+                "negative": 31,
+                "hits": 0.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 378,
+                "positive": 30,
+                "negative": 8,
+                "hits": 9.333333333333334
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 574,
+                "positive": 36,
+                "negative": 30,
+                "hits": 9.333333333333332
+              },
+              "no_equivalent_node": {
+                "candidates": 21,
+                "positive": 2,
+                "negative": 9,
+                "hits": 0.0
+              },
+              "known_cross_zone": {
+                "candidates": 66,
+                "positive": 2,
+                "negative": 4,
+                "hits": 0.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 99,
+                "positive": 19,
+                "negative": 4,
+                "hits": 9.333333333333332
+              }
+            }
+          },
+          "60": {
+            "source_group": "G060",
+            "class": "B",
+            "ranked_counts": {
+              "nodes": 138,
+              "candidates": 9453,
+              "budget": 138,
+              "positive": 141,
+              "labeled": 170,
+              "hits": 9.0,
+              "selected_labeled": 9.0,
+              "selected_unknown": 129.0,
+              "cross_zone_positive": 60,
+              "cross_zone_hits": 5.0,
+              "expected_covered_nodes": 56.0,
+              "binary_loss_sum": 29.12827760151835
+            },
+            "binary_threshold": {
+              "average_precision": 0.9936110356659069,
+              "threshold_precision": 1.0,
+              "threshold_recall": 0.9219858156028369,
+              "threshold_f1": 0.959409594095941
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 306,
+                "positive": 40,
+                "negative": 0,
+                "hits": 4.0
+              },
+              "without_prior": {
+                "candidates": 9147,
+                "positive": 101,
+                "negative": 29,
+                "hits": 5.0
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 5798,
+                "positive": 49,
+                "negative": 28,
+                "hits": 0.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 3655,
+                "positive": 92,
+                "negative": 1,
+                "hits": 9.0
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 9443,
+                "positive": 139,
+                "negative": 29,
+                "hits": 9.0
+              },
+              "no_equivalent_node": {
+                "candidates": 10,
+                "positive": 2,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "known_cross_zone": {
+                "candidates": 4284,
+                "positive": 60,
+                "negative": 0,
+                "hits": 5.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 1452,
+                "positive": 67,
+                "negative": 0,
+                "hits": 9.0
+              }
+            }
+          },
+          "63": {
+            "source_group": "G063",
+            "class": "C",
+            "ranked_counts": {
+              "nodes": 17,
+              "candidates": 136,
+              "budget": 17,
+              "positive": 17,
+              "labeled": 18,
+              "hits": 8.0,
+              "selected_labeled": 8.0,
+              "selected_unknown": 9.0,
+              "cross_zone_positive": 2,
+              "cross_zone_hits": 0.0,
+              "expected_covered_nodes": 10.0,
+              "binary_loss_sum": 2.8458283801128634
+            },
+            "binary_threshold": {
+              "average_precision": 1.0,
+              "threshold_precision": 0.9444444444444444,
+              "threshold_recall": 1.0,
+              "threshold_f1": 0.9714285714285714
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 47,
+                "positive": 14,
+                "negative": 0,
+                "hits": 8.0
+              },
+              "without_prior": {
+                "candidates": 89,
+                "positive": 3,
+                "negative": 1,
+                "hits": 0.0
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 0,
+                "positive": 0,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 136,
+                "positive": 17,
+                "negative": 1,
+                "hits": 8.0
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 108,
+                "positive": 15,
+                "negative": 1,
+                "hits": 8.0
+              },
+              "no_equivalent_node": {
+                "candidates": 28,
+                "positive": 2,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "known_cross_zone": {
+                "candidates": 16,
+                "positive": 2,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 31,
+                "positive": 12,
+                "negative": 0,
+                "hits": 8.0
+              }
+            }
+          },
+          "64": {
+            "source_group": "G064",
+            "class": "C",
+            "ranked_counts": {
+              "nodes": 20,
+              "candidates": 190,
+              "budget": 20,
+              "positive": 17,
+              "labeled": 53,
+              "hits": 2.0,
+              "selected_labeled": 2.0,
+              "selected_unknown": 18.0,
+              "cross_zone_positive": 8,
+              "cross_zone_hits": 1.0,
+              "expected_covered_nodes": 20.0,
+              "binary_loss_sum": 35.6500701832764
+            },
+            "binary_threshold": {
+              "average_precision": 0.8730281556157652,
+              "threshold_precision": 0.32608695652173914,
+              "threshold_recall": 0.8823529411764706,
+              "threshold_f1": 0.47619047619047616
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 19,
+                "positive": 1,
+                "negative": 0,
+                "hits": 1.0
+              },
+              "without_prior": {
+                "candidates": 171,
+                "positive": 16,
+                "negative": 36,
+                "hits": 1.0
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 85,
+                "positive": 4,
+                "negative": 8,
+                "hits": 1.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 105,
+                "positive": 13,
+                "negative": 28,
+                "hits": 1.0
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 154,
+                "positive": 11,
+                "negative": 36,
+                "hits": 1.0
+              },
+              "no_equivalent_node": {
+                "candidates": 36,
+                "positive": 6,
+                "negative": 0,
+                "hits": 1.0
+              },
+              "known_cross_zone": {
+                "candidates": 29,
+                "positive": 8,
+                "negative": 5,
+                "hits": 1.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 0,
+                "positive": 0,
+                "negative": 0,
+                "hits": 0.0
+              }
+            }
+          },
+          "65": {
+            "source_group": "G065",
+            "class": "B",
+            "ranked_counts": {
+              "nodes": 49,
+              "candidates": 1176,
+              "budget": 49,
+              "positive": 50,
+              "labeled": 821,
+              "hits": 11.729166666666668,
+              "selected_labeled": 47.44444444444445,
+              "selected_unknown": 1.5555555555555556,
+              "cross_zone_positive": 0,
+              "cross_zone_hits": 0.0,
+              "expected_covered_nodes": 19.569708984452767,
+              "binary_loss_sum": 743.6116067298358
+            },
+            "binary_threshold": {
+              "average_precision": 0.20859825626916167,
+              "threshold_precision": 0.1108433734939759,
+              "threshold_recall": 0.92,
+              "threshold_f1": 0.1978494623655914
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 41,
+                "positive": 8,
+                "negative": 33,
+                "hits": 8.0
+              },
+              "without_prior": {
+                "candidates": 1135,
+                "positive": 42,
+                "negative": 738,
+                "hits": 3.729166666666667
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 1098,
+                "positive": 38,
+                "negative": 705,
+                "hits": 0.729166666666667
+              },
+              "both_nonzero_degree": {
+                "candidates": 78,
+                "positive": 12,
+                "negative": 66,
+                "hits": 11.0
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 1170,
+                "positive": 49,
+                "negative": 766,
+                "hits": 11.729166666666668
+              },
+              "no_equivalent_node": {
+                "candidates": 6,
+                "positive": 1,
+                "negative": 5,
+                "hits": 0.0
+              },
+              "known_cross_zone": {
+                "candidates": 0,
+                "positive": 0,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 0,
+                "positive": 0,
+                "negative": 0,
+                "hits": 0.0
+              }
+            }
+          },
+          "88": {
+            "source_group": "G088",
+            "class": "C",
+            "ranked_counts": {
+              "nodes": 18,
+              "candidates": 153,
+              "budget": 18,
+              "positive": 21,
+              "labeled": 22,
+              "hits": 11.0,
+              "selected_labeled": 11.0,
+              "selected_unknown": 7.0,
+              "cross_zone_positive": 6,
+              "cross_zone_hits": 6.0,
+              "expected_covered_nodes": 18.0,
+              "binary_loss_sum": 10.336710685753514
+            },
+            "binary_threshold": {
+              "average_precision": 1.0,
+              "threshold_precision": 1.0,
+              "threshold_recall": 0.5714285714285714,
+              "threshold_f1": 0.7272727272727273
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 0,
+                "positive": 0,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "without_prior": {
+                "candidates": 153,
+                "positive": 21,
+                "negative": 1,
+                "hits": 11.0
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 153,
+                "positive": 21,
+                "negative": 1,
+                "hits": 11.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 0,
+                "positive": 0,
+                "negative": 0,
+                "hits": 0.0
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 143,
+                "positive": 17,
+                "negative": 1,
+                "hits": 8.0
+              },
+              "no_equivalent_node": {
+                "candidates": 10,
+                "positive": 4,
+                "negative": 0,
+                "hits": 3.0
+              },
+              "known_cross_zone": {
+                "candidates": 8,
+                "positive": 6,
+                "negative": 0,
+                "hits": 6.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 0,
+                "positive": 0,
+                "negative": 0,
+                "hits": 0.0
+              }
+            }
+          },
+          "94": {
+            "source_group": "G094",
+            "class": "B",
+            "ranked_counts": {
+              "nodes": 41,
+              "candidates": 820,
+              "budget": 41,
+              "positive": 34,
+              "labeled": 561,
+              "hits": 8.0,
+              "selected_labeled": 30.0,
+              "selected_unknown": 11.0,
+              "cross_zone_positive": 3,
+              "cross_zone_hits": 0.0,
+              "expected_covered_nodes": 16.0,
+              "binary_loss_sum": 546.4749640009434
+            },
+            "binary_threshold": {
+              "average_precision": 0.18202129420354204,
+              "threshold_precision": 0.22115384615384615,
+              "threshold_recall": 0.6764705882352942,
+              "threshold_f1": 0.3333333333333333
+            },
+            "strata": {
+              "with_prior": {
+                "candidates": 96,
+                "positive": 18,
+                "negative": 63,
+                "hits": 6.0
+              },
+              "without_prior": {
+                "candidates": 724,
+                "positive": 16,
+                "negative": 464,
+                "hits": 2.0
+              },
+              "at_least_one_zero_degree": {
+                "candidates": 225,
+                "positive": 4,
+                "negative": 122,
+                "hits": 1.0
+              },
+              "both_nonzero_degree": {
+                "candidates": 595,
+                "positive": 30,
+                "negative": 405,
+                "hits": 7.0
+              },
+              "at_least_one_equivalent_node": {
+                "candidates": 814,
+                "positive": 34,
+                "negative": 526,
+                "hits": 8.0
+              },
+              "no_equivalent_node": {
+                "candidates": 6,
+                "positive": 0,
+                "negative": 1,
+                "hits": 0.0
+              },
+              "known_cross_zone": {
+                "candidates": 165,
+                "positive": 3,
+                "negative": 104,
+                "hits": 0.0
+              },
+              "at_least_one_high_degree": {
+                "candidates": 117,
+                "positive": 20,
+                "negative": 76,
+                "hits": 8.0
+              }
+            }
+          }
+        },
+        "by_class": {
+          "A": {
+            "nodes": 833,
+            "candidates": 80315,
+            "budget": 833,
+            "positive": 889,
+            "labeled": 1412,
+            "hits": 43.66666666666667,
+            "selected_labeled": 43.66666666666667,
+            "selected_unknown": 789.3333333333334,
+            "cross_zone_positive": 103,
+            "cross_zone_hits": 2.0,
+            "expected_covered_nodes": 436.6666666666667,
+            "binary_loss_sum": 783.0232162797693,
+            "plans": 5,
+            "binary_bce": 0.5545490200281652,
+            "recall": 0.04911886014248219,
+            "precision": 1.0,
+            "f1": 0.09363831308077199,
+            "unknown_share": 0.9475790316126451,
+            "node_coverage": 0.5242096838735495,
+            "cross_zone_recall": 0.019417475728155338,
+            "average_precision": 0.8758586165419862,
+            "threshold_precision": 0.7602552415679125,
+            "threshold_recall": 0.9381327334083239,
+            "threshold_f1": 0.8398791540785498,
+            "source_groups": 5
+          },
+          "C": {
+            "nodes": 90,
+            "candidates": 1074,
+            "budget": 90,
+            "positive": 93,
+            "labeled": 170,
+            "hits": 30.333333333333332,
+            "selected_labeled": 33.33333333333333,
+            "selected_unknown": 56.666666666666664,
+            "cross_zone_positive": 18,
+            "cross_zone_hits": 7.0,
+            "expected_covered_nodes": 62.92727272727273,
+            "binary_loss_sum": 112.23876196023686,
+            "plans": 4,
+            "binary_bce": 0.660228011530805,
+            "recall": 0.3261648745519713,
+            "precision": 0.9100000000000001,
+            "f1": 0.48021108179419525,
+            "unknown_share": 0.6296296296296297,
+            "node_coverage": 0.6991919191919193,
+            "cross_zone_recall": 0.3888888888888889,
+            "average_precision": 0.7840691352544434,
+            "threshold_precision": 0.6060606060606061,
+            "threshold_recall": 0.8602150537634409,
+            "threshold_f1": 0.7111111111111111,
+            "source_groups": 4
+          },
+          "B": {
+            "nodes": 228,
+            "candidates": 11449,
+            "budget": 228,
+            "positive": 225,
+            "labeled": 1552,
+            "hits": 28.729166666666668,
+            "selected_labeled": 86.44444444444446,
+            "selected_unknown": 141.55555555555554,
+            "cross_zone_positive": 63,
+            "cross_zone_hits": 5.0,
+            "expected_covered_nodes": 91.56970898445277,
+            "binary_loss_sum": 1319.2148483322976,
+            "plans": 3,
+            "binary_bce": 0.8500095672244186,
+            "recall": 0.12768518518518518,
+            "precision": 0.3323425449871465,
+            "f1": 0.1844898323225116,
+            "unknown_share": 0.6208576998050682,
+            "node_coverage": 0.4016215306335648,
+            "cross_zone_recall": 0.07936507936507936,
+            "average_precision": 0.5265824261049362,
+            "threshold_precision": 0.3066255778120185,
+            "threshold_recall": 0.8844444444444445,
+            "threshold_f1": 0.45537757437070936,
+            "source_groups": 3
+          }
+        },
+        "strata": {
+          "with_prior": {
+            "candidates": 2876,
+            "positive": 455,
+            "negative": 165,
+            "hits": 37.33333333333333,
+            "unknown": 2256,
+            "source_groups": 11,
+            "positive_source_groups": 11,
+            "recall": 0.08205128205128204
+          },
+          "without_prior": {
+            "candidates": 89962,
+            "positive": 752,
+            "negative": 1762,
+            "hits": 65.39583333333334,
+            "unknown": 87448,
+            "source_groups": 12,
+            "positive_source_groups": 12,
+            "recall": 0.08696254432624115
+          },
+          "at_least_one_zero_degree": {
+            "candidates": 48412,
+            "positive": 437,
+            "negative": 1038,
+            "hits": 52.395833333333336,
+            "unknown": 46937,
+            "source_groups": 11,
+            "positive_source_groups": 11,
+            "recall": 0.11989893211289093
+          },
+          "both_nonzero_degree": {
+            "candidates": 44426,
+            "positive": 770,
+            "negative": 889,
+            "hits": 50.333333333333336,
+            "unknown": 42767,
+            "source_groups": 11,
+            "positive_source_groups": 11,
+            "recall": 0.06536796536796537
+          },
+          "at_least_one_equivalent_node": {
+            "candidates": 90151,
+            "positive": 1143,
+            "negative": 1884,
+            "hits": 93.72916666666667,
+            "unknown": 87124,
+            "source_groups": 12,
+            "positive_source_groups": 12,
+            "recall": 0.08200277048702245
+          },
+          "no_equivalent_node": {
+            "candidates": 2687,
+            "positive": 64,
+            "negative": 43,
+            "hits": 9.0,
+            "unknown": 2580,
+            "source_groups": 12,
+            "positive_source_groups": 11,
+            "recall": 0.140625
+          },
+          "known_cross_zone": {
+            "candidates": 50473,
+            "positive": 184,
+            "negative": 135,
+            "hits": 14.0,
+            "unknown": 50154,
+            "source_groups": 11,
+            "positive_source_groups": 11,
+            "recall": 0.07608695652173914
+          },
+          "at_least_one_high_degree": {
+            "candidates": 20878,
+            "positive": 632,
+            "negative": 163,
+            "hits": 49.33333333333333,
+            "unknown": 20083,
+            "source_groups": 9,
+            "positive_source_groups": 9,
+            "recall": 0.0780590717299578
+          }
+        },
+        "equivalence": {
+          "equivalent_nodes": 952,
+          "candidate_pairs_with_equivalent_node": 90151,
+          "mixed_label_pair_signatures": 55,
+          "candidate_pairs_with_mixed_signature": 2048,
+          "positive_pairs_with_mixed_signature": 148,
+          "negative_pairs_with_mixed_signature": 1090
+        }
+      }
+    }
+  }
+}

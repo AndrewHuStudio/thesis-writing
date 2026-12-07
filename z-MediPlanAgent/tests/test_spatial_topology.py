@@ -5,6 +5,7 @@ from functools import partial
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 from uuid import uuid4
 
 from langgraph.checkpoint.memory import InMemorySaver
@@ -19,6 +20,7 @@ from test_runtime import ScriptedModel, call, finish, reply
 from tools.design_brief import BRIEF_KEY
 from tools.publish_topology import PUBLISH_TOPOLOGY
 from tools.spatial_topology import SPATIAL_TOPOLOGY, TOPOLOGY_KEY
+from tools.topology_gcn import TOOL_NAME, predict_access, screen_separation
 from tools.topology_semantics import READ_TAXONOMY
 
 
@@ -128,6 +130,43 @@ class TopologyTests(unittest.TestCase):
                                            if e["kind"] == "tool_result" and not e["receipt"]["ok"]])
         self.assertEqual(state["evidence"][-1]["receipt"]["data"]["next_offset"], 1)
         self.assertEqual(self.store.read([TOPOLOGY_KEY])[TOPOLOGY_KEY][0], 1)
+
+    def test_topology_gcn_receipt_is_advisory_and_reports_unavailable_weights(self):
+        self.store.seed({BRIEF_KEY: self.brief})
+        self.publish(0, 1, example_topology())
+        candidate = {"from_id": "brief:exam:1", "to_id": "topology:hallway:1", "relation": "access", "logit": 2.0}
+        with patch("tools.topology_gcn.score_instances", return_value={"candidates": [candidate]}):
+            result = predict_access({"revision": 1}, self.store)
+        self.assertEqual(result["candidates"], [candidate])
+        self.assertEqual(result["unresolved_node_ids"], ["wait"])
+        self.assertEqual(self.store.read([TOPOLOGY_KEY])[TOPOLOGY_KEY][0], 1)
+
+        with patch.dict("os.environ", {"MEDIPLAN_GCN_PYTHON": str(self.store.path / "missing")}):
+            _, events = self.run_graph([
+                reply(call(TOOL_NAME, {"revision": 1})), delegate("revise"),
+                reply(call(TOOL_NAME, {"revision": 1})), finish("blocked"), finish("blocked"),
+            ], "topology", {"operation": "revise"})
+        self.assertEqual([e["receipt"]["error"]["code"] for e in events
+                          if e["kind"] == "tool_result" and e["receipt"]["tool"] == TOOL_NAME],
+                         ["permission_denied", "gcn_unavailable"])
+
+    def test_topology_gcn_withholds_confirmed_separation_across_room_and_group(self):
+        topology = {
+            "instances": [{"id": "a", "room_id": "exam", "node_id": "exam"},
+                          {"id": "b", "room_id": "wait", "node_id": "wait"},
+                          {"id": "c", "room_id": None, "node_id": "corridor"}],
+            "relations": [{"from_id": "wait", "to_id": "corridor", "kind": "separate"}],
+        }
+        brief = {"rooms": [{"id": "exam", "group_id": "clinical"}, {"id": "wait", "group_id": "public"}],
+                 "relationships": [{"from_id": "exam", "to_id": "public", "relation": "separate",
+                                    "status": "user_confirmed"}]}
+        ab = {"from_id": "b", "to_id": "a"}
+        bc = {"from_id": "b", "to_id": "c"}
+        ac = {"from_id": "a", "to_id": "c"}
+        accepted, blocked = screen_separation([ab, bc, ac], topology, brief)
+        self.assertEqual(accepted, [ac])
+        self.assertEqual([row["blocked_by"] for row in blocked],
+                         ["confirmed_brief_separation", "topology_separation"])
 
     def test_loses_completion_if_upstream_changes_after_publication(self):
         self.store.seed({BRIEF_KEY: self.brief})

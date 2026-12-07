@@ -24,9 +24,6 @@ from agents.reviewer import REVIEWER
 from agents.topology import TOPOLOGY
 from agents.topology_completion import TOPOLOGY_COMPLETION, TASK_TYPE as TOPOLOGY_TASK
 from core.budget import TASK_BUDGET, TaskBudget, positive_steps
-from core.budget import TASK_BUDGET, TaskBudget, positive_steps
-from core.budget import TASK_BUDGET, TaskBudget, positive_steps
-from core.budget import TASK_BUDGET, TaskBudget, positive_steps
 from core.model import ApiyiModel, decode, encode
 from core.observability import observe, settings, trace_url
 from core.runtime import Runtime
@@ -43,20 +40,9 @@ from tools.publish_topology import PUBLISH_TOPOLOGY
 from tools.read_brief_draft import read_brief_draft_tool
 from tools.requirements_analysis import REPORT_ANALYSIS
 from tools.spatial_topology import SPATIAL_TOPOLOGY, TOPOLOGY_KEY
+from tools.topology_gcn import predict_access_tool
 from tools.topology_semantics import READ_TAXONOMY
 from tools.web_search import SEARCH_EXTERNAL_CASES
-
-
-ROLE_STEP_BUDGETS = {'lead': 40, 'analyst': 60, 'topology': 80, 'layout': 100, 'reviewer': 40}
-DEFAULT_RECURSION_LIMIT = 1000
-
-
-ROLE_STEP_BUDGETS = {'lead': 40, 'analyst': 60, 'topology': 80, 'layout': 100, 'reviewer': 40}
-DEFAULT_RECURSION_LIMIT = 1000
-
-
-ROLE_STEP_BUDGETS = {'lead': 40, 'analyst': 60, 'topology': 80, 'layout': 100, 'reviewer': 40}
-DEFAULT_RECURSION_LIMIT = 1000
 
 
 ROLE_STEP_BUDGETS = {'lead': 40, 'analyst': 60, 'topology': 80, 'layout': 100, 'reviewer': 40}
@@ -76,16 +62,11 @@ def load_prompt(name):
 def mediplan(model, store, *, checkpointer=None, **limits):
     if "max_steps" not in limits:
         limits.setdefault("agent_step_budgets", ROLE_STEP_BUDGETS)
-    if "max_steps" not in limits:
-        limits.setdefault("agent_step_budgets", ROLE_STEP_BUDGETS)
-    if "max_steps" not in limits:
-        limits.setdefault("agent_step_budgets", ROLE_STEP_BUDGETS)
-    if "max_steps" not in limits:
-        limits.setdefault("agent_step_budgets", ROLE_STEP_BUDGETS)
     runtime = Runtime(model, store, (LEAD, ANALYST, TOPOLOGY, LAYOUT, REVIEWER),
                       (area_tool(store), PUBLISH_AREA_REVIEW, REPORT_ANALYSIS, CREATE_BRIEF_DRAFT,
                        read_brief_draft_tool(store), read_brief_areas_tool(store), UPDATE_BRIEF_DRAFT, PUBLISH_BRIEF,
-                       *knowledge_tools(KnowledgeService()), SEARCH_EXTERNAL_CASES, READ_TAXONOMY, PUBLISH_TOPOLOGY),
+                       *knowledge_tools(KnowledgeService()), SEARCH_EXTERNAL_CASES, READ_TAXONOMY, PUBLISH_TOPOLOGY,
+                       predict_access_tool(store)),
                       load_prompt=load_prompt,
                       artifacts={"area_memo": AREA_MEMO, AREA_REPORT_KEY: AREA_REPORT, BRIEF_KEY: DESIGN_BRIEF,
                                  DRAFT_KEY: DRAFT, TOPOLOGY_KEY: SPATIAL_TOPOLOGY},

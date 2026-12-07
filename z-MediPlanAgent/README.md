@@ -2,6 +2,19 @@
 
 Lead 是运行入口，可委派 Analyst 分析门诊需求与编制任务书、Topology 基于正式任务书设计或修订空间拓扑，以及 Reviewer 复核净面积。Analyst 可检索本地医疗建筑知识和公开建筑案例。项目提供版本化共享状态和本地 Studio。Layout 已注册角色。 [空间拓扑成果契约](docs/topology.md) · [知识服务和本地索引](knowledge/README.md#knowledge-service)
 
+## 项目结构
+
+| 路径 | 职责 |
+| --- | --- |
+| `core/`、`agents/`、`prompts/`、`tools/`、`knowledge/` | Python 智能体运行、专业能力及知识 |
+| `frontend/` | 独立 React 前端，当前提供本地 Mock 模式入口 |
+| `contracts/`、`rhino/` | 跨语言契约和 Rhino 宿主的目录及职责说明 |
+| `tests/`、`frontend/tests/`、`rhino/Tests/` | Python、前端和 Rhino 宿主的独立测试目录 |
+| `docs/`、`workspace/` | 研发文档及本地运行产物 |
+| `mediplan.py`、`studio.py` | Python CLI 与 LangGraph Studio 入口 |
+
+在 `frontend/` 下执行 `npm ci` 和 `npm run dev` 即可在浏览器开发，执行 `npm run build` 生成前端构建产物。前端入口可独立运行。参见[前端启动说明](frontend/README.md)和[前端架构](docs/frontend-architecture.md)。
+
 ## 本地运行
 
 使用 Python 3.12，在本目录执行以下 PowerShell 命令。
