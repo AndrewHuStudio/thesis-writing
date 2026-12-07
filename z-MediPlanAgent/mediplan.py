@@ -19,9 +19,10 @@ from agents.analyst import ANALYST
 from agents.area_completion import AREA_DELIVERY, AREA_REVIEW
 from agents.layout import LAYOUT
 from agents.lead import LEAD
-from agents.requirements_completion import REQUIREMENTS, TASK_TYPE
+from agents.requirements_completion import REQUIREMENTS, TASK_TYPE as REQUIREMENTS_TASK
 from agents.reviewer import REVIEWER
 from agents.topology import TOPOLOGY
+from agents.topology_completion import TOPOLOGY_COMPLETION, TASK_TYPE as TOPOLOGY_TASK
 from core.model import ApiyiModel, decode, encode
 from core.observability import observe, settings, trace_url
 from core.runtime import Runtime
@@ -33,13 +34,17 @@ from tools.area_report import AREA_REPORT, AREA_REPORT_KEY, PUBLISH_AREA_REVIEW
 from tools.design_brief import BRIEF_KEY, DESIGN_BRIEF
 from tools.design_brief_draft import CREATE_BRIEF_DRAFT, DRAFT, DRAFT_KEY, PUBLISH_BRIEF, UPDATE_BRIEF_DRAFT
 from tools.professional_knowledge import knowledge_tools
+from tools.publish_topology import PUBLISH_TOPOLOGY
 from tools.read_brief_draft import read_brief_draft_tool
 from tools.requirements_analysis import REPORT_ANALYSIS
+from tools.spatial_topology import SPATIAL_TOPOLOGY, TOPOLOGY_KEY
+from tools.topology_semantics import READ_TAXONOMY
 from tools.web_search import SEARCH_EXTERNAL_CASES
 
 
 PROMPTS = Path(__file__).resolve().parent / "prompts"
-COMPLETION_STANDARDS = {"area_review": AREA_REVIEW, "area_delivery": AREA_DELIVERY, TASK_TYPE: REQUIREMENTS}
+COMPLETION_STANDARDS = {"area_review": AREA_REVIEW, "area_delivery": AREA_DELIVERY,
+                        REQUIREMENTS_TASK: REQUIREMENTS, TOPOLOGY_TASK: TOPOLOGY_COMPLETION}
 
 
 def load_prompt(name):
@@ -51,10 +56,10 @@ def mediplan(model, store, *, checkpointer=None, **limits):
     runtime = Runtime(model, store, (LEAD, ANALYST, TOPOLOGY, LAYOUT, REVIEWER),
                       (area_tool(store), PUBLISH_AREA_REVIEW, REPORT_ANALYSIS, CREATE_BRIEF_DRAFT,
                        read_brief_draft_tool(store), UPDATE_BRIEF_DRAFT, PUBLISH_BRIEF,
-                       *knowledge_tools(KnowledgeService()), SEARCH_EXTERNAL_CASES),
+                       *knowledge_tools(KnowledgeService()), SEARCH_EXTERNAL_CASES, READ_TAXONOMY, PUBLISH_TOPOLOGY),
                       load_prompt=load_prompt,
                       artifacts={"area_memo": AREA_MEMO, AREA_REPORT_KEY: AREA_REPORT, BRIEF_KEY: DESIGN_BRIEF,
-                                 DRAFT_KEY: DRAFT},
+                                 DRAFT_KEY: DRAFT, TOPOLOGY_KEY: SPATIAL_TOPOLOGY},
                       completion_standards=COMPLETION_STANDARDS, **limits)
     return runtime.graph(LEAD.name, checkpointer=checkpointer)
 

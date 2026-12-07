@@ -6,7 +6,13 @@ from core.tools import SHORT_TEXT, ToolError, object_schema
 
 BRIEF_KEY = "design_brief"
 IDENTIFIER = {"type": "string", "pattern": r"^[A-Za-z][A-Za-z0-9_-]{0,39}$"}
-STATUS = {"enum": ["user_confirmed", "project_record", "inferred", "assumption", "pending"]}
+STATUS = {
+    "enum": ["user_confirmed", "project_record", "inferred", "assumption", "pending"],
+    "description": (
+        "Use project_record only for conditions from a stored project revision. "
+        "For conclusions from standards or cases, use inferred and cite them in basis."
+    ),
+}
 AREA = {"type": "number", "exclusiveMinimum": 0}
 COUNT = {"type": "integer", "minimum": 1}
 ROOM_INPUT = {
@@ -33,7 +39,7 @@ ROOM = object_schema(id=IDENTIFIER, group_id=IDENTIFIER, name=SHORT_TEXT,
                      count=judgment(COUNT), unit_net_m2=judgment(AREA))
 REQUIREMENT = object_schema(
     id=IDENTIFIER, kind={"enum": ["service", "site", "access", "circulation", "relationship", "other"]},
-    entity_ids=entries(IDENTIFIER),
+    entity_ids=entries(IDENTIFIER) | {"description": "For a new project-wide requirement, pass an empty list."},
     priority={"enum": ["required", "preferred", "provisional"]},
     description=SHORT_TEXT, status=STATUS, basis=SHORT_TEXT,
 )

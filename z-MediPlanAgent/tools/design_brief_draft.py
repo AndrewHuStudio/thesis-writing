@@ -11,7 +11,11 @@ from tools.design_brief import (
 DRAFT_KEY = "design_brief_draft"
 COVERAGE = object_schema(room_types=COUNT | {"type": ["integer", "null"]},
                          room_names=entries(SHORT_TEXT) | {"uniqueItems": True},
-                         room_specific_requirements={"type": "boolean"},
+                         room_specific_requirements={"type": "boolean", "description": (
+                             "Set true only when the assignment explicitly requires a dedicated requirement for every "
+                             "room type. Each of those requirements must reference exactly one room ID. Omit or set "
+                             "false for group-level and shared requirements, or to correct an unintended draft gate."
+                         )},
                          confirmed_site_m2=AREA | {"type": ["number", "null"]},
                          confirmed_rooms=entries(ROOM_INPUT)) | {"required": []}
 COLLECTIONS = {"groups": "remove_group_ids", "rooms": "remove_room_ids",
