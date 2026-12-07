@@ -2,6 +2,7 @@
 
 from core.artifacts import Artifact, validate_value
 from core.tools import REVISION, SHORT_TEXT, Tool, ToolError, object_schema
+from tools.brief_areas import summarize_areas
 from tools.design_brief import (
     AREA, BRIEF_KEY, BRIEF_SCHEMA, COUNT, DESIGN_BRIEF, IDENTIFIER, RELATIONSHIP, ROOM_INPUT,
     check_confirmed_inputs, entries, merge_rows,
@@ -131,6 +132,7 @@ def promote_brief(args, read):
         raise ToolError("stale_brief", f"The draft predates formal brief revision {base_revision}")
     brief = draft["brief"]
     validate_value(BRIEF_KEY, DESIGN_BRIEF, brief, read)
+    summarize_areas(brief["rooms"])
     check_coverage(draft["coverage"], brief)
     if reason := check_confirmed_inputs(draft["coverage"], brief):
         raise ToolError("draft_incomplete", reason)

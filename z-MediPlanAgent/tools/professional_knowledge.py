@@ -25,7 +25,7 @@ def knowledge_tools(service: KnowledgeService):
 
     lookup = Tool(
         SEARCH_KNOWLEDGE,
-        "Search local medical architecture references when planning outpatient services or writing a brief. "
+        "Search local medical architecture references for outpatient planning, briefs and topology. "
         "Use natural language for standards, room programs and equipment, plan examples, spatial relationships "
         "or staff, patient and service circulation. Put source titles and any reference numbers in query. "
         "Use any for kind and source_type unless a single category is needed. Set strict_reference only when "

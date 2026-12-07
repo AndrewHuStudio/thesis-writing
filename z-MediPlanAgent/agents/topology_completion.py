@@ -4,7 +4,7 @@ from core.completion import CompletionCheck, CompletionStandard
 from core.tools import REVISION, object_schema
 from tools.design_brief import BRIEF_KEY
 from tools.publish_topology import PUBLISH_TOPOLOGY
-from tools.spatial_topology import TOPOLOGY_KEY
+from tools.spatial_topology import SCHEMA_VERSION, TOPOLOGY_KEY
 
 
 TASK_TYPE = "topology"
@@ -28,8 +28,12 @@ def check_topology(context):
         return CompletionCheck("The formal brief or its project source changed after publication")
     if context.scope.get("brief_revision", brief_revision) != brief_revision:
         return CompletionCheck("The current topology does not use the formal brief pinned for this task")
+    if topology["schema_version"] != SCHEMA_VERSION:
+        return CompletionCheck("Publish a topology version with independently identified space instances")
     return CompletionCheck(result={"artifact": ref, "brief": {"key": BRIEF_KEY, "revision": brief_revision},
                                    "node_count": len(topology["nodes"]),
+                                   "instance_count": len(topology["instances"]),
+                                   "unresolved_node_count": sum(node["quantity"] is None for node in topology["nodes"]),
                                    "open_question_count": len(topology["open_questions"])})
 
 

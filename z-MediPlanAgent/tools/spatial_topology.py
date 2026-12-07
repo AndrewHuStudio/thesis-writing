@@ -6,11 +6,13 @@ from itertools import pairwise
 from core.artifacts import Artifact, validate_value
 from core.tools import REVISION, SHORT_TEXT, ToolError, object_schema
 from tools.design_brief import BRIEF_KEY, COUNT, DESIGN_BRIEF, IDENTIFIER, by_id, entries
+from tools.space_instances import INSTANCE_FIELDS, validate_instances
+from tools.topology_connectivity import CONNECTIVITY, access_connectivity
 from tools.topology_semantics import SEMANTICS, TAXONOMY_VERSION, read_taxonomy
 
 
 TOPOLOGY_KEY = "spatial_topology"
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 CONFIRMED = {"user_confirmed", "project_record"}
 TOPOLOGY_REQUIREMENTS = {"access", "circulation", "relationship"}
 IDS = entries(IDENTIFIER) | {"uniqueItems": True}
@@ -54,10 +56,15 @@ COLLECTIONS = {
     "circulation": entries(FLOW), "constraints": entries(CONSTRAINT), "basis": entries(BASIS, 1),
 }
 FIELDS = {"summary": SHORT_TEXT, **COLLECTIONS, "open_questions": entries(SHORT_TEXT)}
+GENERATED_FIELDS = INSTANCE_FIELDS | {"connectivity": CONNECTIVITY}
 TOPOLOGY_SCHEMA = object_schema(
-    schema_version={"const": SCHEMA_VERSION}, taxonomy_version={"const": TAXONOMY_VERSION},
-    brief_revision=REVISION | {"minimum": 1}, **FIELDS,
-)
+    schema_version={"enum": [1, SCHEMA_VERSION]}, taxonomy_version={"const": TAXONOMY_VERSION},
+    brief_revision=REVISION | {"minimum": 1}, **FIELDS, **GENERATED_FIELDS,
+) | {
+    "required": ["schema_version", "taxonomy_version", "brief_revision", *FIELDS],
+    "if": {"properties": {"schema_version": {"const": SCHEMA_VERSION}}},
+    "then": {"required": list(GENERATED_FIELDS)},
+}
 
 
 def source_brief(read, expected):
@@ -193,9 +200,10 @@ def check_basis_and_constraints(indices, brief, brief_rooms):
 
 
 def check_confirmed_access(brief, placements, access):
-    brief_entities = {room_id: {row["id"] for row in rows} for room_id, rows in placements.items()}
+    brief_entities = {group["id"]: set() for group in brief["groups"]}
+    brief_entities.update({room_id: {row["id"] for row in rows} for room_id, rows in placements.items()})
     for room in brief["rooms"]:
-        brief_entities.setdefault(room["group_id"], set()).update(brief_entities[room["id"]])
+        brief_entities[room["group_id"]].update(brief_entities[room["id"]])
     for row in brief["relationships"]:
         kind = row["relation"]
         if row["status"] not in CONFIRMED or kind not in {"direct_access", "separate"}:
@@ -222,6 +230,10 @@ def validate_topology(value, read):
     access = check_network(indices)
     check_basis_and_constraints(indices, brief, rooms)
     check_confirmed_access(brief, placements, access)
+    if value["schema_version"] == SCHEMA_VERSION:
+        validate_instances(value)
+        if value["connectivity"] != access_connectivity(value["nodes"], value["relations"]):
+            reject("Connectivity report disagrees with the topology relations")
 
 
 SPATIAL_TOPOLOGY = Artifact(TOPOLOGY_SCHEMA, validate_topology, lambda value: [(BRIEF_KEY, value["brief_revision"])])

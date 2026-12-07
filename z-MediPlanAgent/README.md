@@ -38,7 +38,7 @@ CLI 默认使用 `workspace/state/project.sqlite3`。使用 `--db` 可指定其�
 
 任务书沿用相同的 `requirements` 入口。Analyst 创建并按需读取和更新私有草稿，通过校验后发布正式 `design_brief`。简单任务可在创建时一并填入内容。继续未发布任务时，使用原项目库、任务 ID，并在消息中说明继续已有草稿。
 
-有正式任务书后，可用 `--task-type topology --task-scope '{"operation":"design"}'` 在同一项目库中发起拓扑设计。局部修订用 `revise`。Lead 收到 `spatial_topology` 的版本引用，可以按路径读取节点、流线、约束和依据。正式任务书变化后，原拓扑保留供历史对照，修订发布后再用于下游。
+有正式任务书后，可用 `--task-type topology --task-scope '{"operation":"design"}'` 在同一项目库中发起拓扑设计。局部修订用 `revise`。Lead 收到 `spatial_topology` 的版本引用，可以按路径读取概念节点、独立实例、流线、约束和依据。正式任务书变化后，原拓扑保留供历史对照，修订发布后再用于下游。正式任务书的净面积和分组小计可用 `read_design_brief_areas` 按版本查询。
 
 需要共享审查明细时，在委托中说明要发布报告。Reviewer 可以保存完整的 `area_review_report`，Lead 的交接回执会收到摘要及 `artifacts` 中的版本引用。模型可用 `read_artifact` 读取所需部分。例如，`{"key":"area_review_report","revision":1,"path":["reviews",0,"missing_ids"],"limit":10}` 读取首份审查报告的前十条缺项。若返回 `next_offset`，以同一版本和路径继续读取。引用过期时工具返回 `stale_revision` 和当前版本，任务应按原要求重新核对来源。
 

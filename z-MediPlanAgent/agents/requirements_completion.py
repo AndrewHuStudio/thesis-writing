@@ -3,6 +3,7 @@
 from core.artifacts import validate_value
 from core.completion import CompletionCheck, CompletionStandard
 from core.tools import ToolError, object_schema
+from tools.brief_areas import summarize_areas
 from tools.design_brief import AREA, BRIEF_KEY, DESIGN_BRIEF, ROOM_INPUT, check_confirmed_inputs, entries
 from tools.design_brief_draft import PUBLISH_BRIEF
 from tools.requirements_analysis import REPORT_ANALYSIS
@@ -34,13 +35,15 @@ def check_requirements(context):
         return CompletionCheck("Missing an Analyst publication of the current design brief for this operation")
     try:
         validate_value(BRIEF_KEY, DESIGN_BRIEF, brief, context.read)
+        areas = summarize_areas(brief["rooms"])
     except ToolError as error:
         return CompletionCheck(str(error))
     if brief["project_revision"] not in (None, state["project"][0]):
         return CompletionCheck("The project conditions changed after this brief was published")
     if reason := check_confirmed_inputs(context.scope, brief):
         return CompletionCheck(reason)
-    return CompletionCheck(result={"artifact": ref, "open_question_count": len(brief["open_questions"])})
+    return CompletionCheck(result={"artifact": ref, "area_statistics": areas,
+                                   "open_question_count": len(brief["open_questions"])})
 
 
 REQUIREMENTS = CompletionStandard(

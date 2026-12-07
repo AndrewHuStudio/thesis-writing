@@ -1,10 +1,9 @@
 """Project the relevant section of the Analyst's working brief."""
 
-from math import fsum, isfinite
-
 from core.artifacts import read_collection
 from core.store import StaleState
 from core.tools import REVISION, Tool, ToolError, object_schema
+from tools.brief_areas import group_area_stats, summarize_areas
 from tools.design_brief import BRIEF_SCHEMA, IDENTIFIER, by_id
 from tools.design_brief_draft import DRAFT_KEY
 
@@ -14,23 +13,6 @@ VIEWS = ("summary", "groups", "group", "rooms", "areas", "site", "requirements",
 READ_SCHEMA = object_schema(view={"enum": list(VIEWS)}, revision=REVISION | {"minimum": 1},
                             group_id=IDENTIFIER, requirement_id=IDENTIFIER, offset=REVISION,
                             limit={"type": "integer", "minimum": 1, "maximum": 50}) | {"required": ["view"]}
-
-
-def summarize_areas(rooms):
-    subtotals = []
-    try:
-        for room in rooms:
-            count, area = room.get("count", {}), room.get("unit_net_m2", {})
-            if all(item.get("value") is not None and item["status"] != "pending" for item in (count, area)):
-                subtotals.append(count["value"] * area["value"])
-        known = round(fsum(subtotals), 5)
-        if not isfinite(known):
-            raise OverflowError
-    except OverflowError:
-        raise ToolError("invalid_area", "The known net area exceeds the calculation range") from None
-    missing = len(rooms) - len(subtotals)
-    return {"room_types": len(rooms), "missing_room_types": missing, "known_net_m2": known,
-            "net_m2": known if not missing else None}
 
 
 def read_draft(args, read):
@@ -61,7 +43,10 @@ def read_draft(args, read):
             result["group"] = group
             rooms = [room for room in rooms if room.get("group_id") == group_id]
         if view == "areas":
-            return result | summarize_areas(rooms)
+            result.update(summarize_areas(rooms))
+            if not group_id:
+                return read_collection(group_area_stats(brief.get("groups", []), rooms), result, offset, limit)
+            return result
         return read_collection(rooms, result, offset, limit)
     if view == "requirements" and (requirement_id := args.get("requirement_id")):
         requirement = by_id(brief.get("requirements", [])).get(requirement_id)
@@ -75,6 +60,7 @@ def read_draft(args, read):
 def read_brief_draft_tool(store):
     return Tool(READ_BRIEF_DRAFT, "Read the Analyst's current working draft without returning the full brief. "
                 "Select summary, groups, one group with its rooms, rooms, areas, site, requirements, relationships or "
-                "coverage. Rooms and net areas can be filtered by group_id. Use requirement_id for one constraint. "
+                "coverage. Omit group_id for total net area plus group subtotals in one areas read, or provide an exact "
+                "group ID to filter rooms or areas. Use requirement_id for one constraint. "
                 "Continue a page using its revision and next_offset.",
                 READ_SCHEMA, lambda args: read_draft(args, store.read))

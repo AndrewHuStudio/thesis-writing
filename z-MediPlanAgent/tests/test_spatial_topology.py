@@ -108,6 +108,8 @@ class TopologyTests(unittest.TestCase):
         self.assertEqual(state["status"], "completed")
         self.assertEqual(state["completion_result"]["artifact"], {"key": TOPOLOGY_KEY, "revision": 1})
         self.assertEqual(state["completion_result"]["brief"], {"key": BRIEF_KEY, "revision": 1})
+        self.assertEqual(state["completion_result"]["instance_count"], 21)
+        self.assertEqual(state["completion_result"]["unresolved_node_count"], 1)
         self.assertEqual([e["receipt"]["error"]["code"] for e in events
                           if e["kind"] == "tool_result" and not e["receipt"]["ok"]],
                          ["permission_denied", "completion_unverified", "permission_denied"])
@@ -225,3 +227,75 @@ class TopologyTests(unittest.TestCase):
         with self.assertRaisesRegex(ToolError, "each required access"):
             self.publish(0, 1, patch | {"constraints": []})
         self.assertEqual(self.publish(0, 1, patch)["revision"], 1)
+
+    def instances_at(self, revision):
+        value = self.store.read_revision(TOPOLOGY_KEY, revision)[0]
+        return {row["id"]: row for row in value["instances"]}
+
+    def test_legacy_topology_upgrades_with_instances_and_unresolved_counts(self):
+        patch = example_topology()
+        legacy = patch | {"schema_version": 1, "taxonomy_version": "0.4.0", "brief_revision": 1}
+        self.store.seed({BRIEF_KEY: self.brief, TOPOLOGY_KEY: legacy})
+        mediplan(None, self.store)
+        self.assertEqual(self.publish(1, 1, {})["revision"], 2)
+        prior = self.store.read_revision(TOPOLOGY_KEY, 1)
+        self.assertEqual(prior[0], legacy)
+        self.assertEqual(prior[2], [{"key": BRIEF_KEY, "revision": 1}])
+        instances = self.instances_at(2)
+        self.assertEqual(set(instances), {f"brief:exam:{i}" for i in range(1, 21)} | {"topology:hallway:1"})
+        self.assertEqual(instances["brief:exam:1"],
+                         {"id": "brief:exam:1", "node_id": "exam", "room_id": "exam", "group_id": "clinical",
+                          "name": "普通诊室", "semantics": patch["nodes"][0]["semantics"]})
+
+    def test_revised_counts_keep_active_ids_and_do_not_reuse_retired_ids(self):
+        self.store.seed({BRIEF_KEY: self.brief})
+        patch = example_topology()
+        self.publish(0, 1, patch)
+        exam = patch["nodes"][0]
+        for brief_revision, quantity in ((2, 19), (3, 20)):
+            rooms = [self.brief["rooms"][0] | {"count": {"value": quantity, "status": "user_confirmed",
+                                                        "basis": "本轮调整"}}, self.brief["rooms"][1]]
+            self.store.commit(f"brief-{brief_revision}", key=BRIEF_KEY, expected_revision=brief_revision - 1,
+                              value=self.brief | {"rooms": rooms})
+            self.publish(brief_revision - 1, brief_revision, {"nodes": [exam | {"quantity": quantity}]})
+        before, reduced, restored = (self.instances_at(revision) for revision in (1, 2, 3))
+        self.assertEqual(before.keys() - reduced.keys(), {"brief:exam:20"})
+        self.assertEqual(restored.keys() - reduced.keys(), {"brief:exam:21"})
+        self.assertTrue(all(restored[key] == row for key, row in reduced.items()))
+
+    def test_repartition_keeps_ids_and_reports_disconnected_concept_nodes(self):
+        self.store.seed({BRIEF_KEY: self.brief})
+        patch = example_topology()
+        self.publish(0, 1, patch)
+        exam, _, corridor = patch["nodes"]
+        entry = corridor | {"semantics": corridor["semantics"] | {"type": "entrance"}}
+        isolated = corridor | {"id": "garden", "name": "庭院",
+                               "semantics": corridor["semantics"] | {"type": "courtyard"}}
+        additions = {
+            "nodes": [exam | {"quantity": 18}, exam | {"id": "wing", "quantity": 2}, entry, isolated],
+            "relations": [patch["relations"][0] | {"id": "wing-access", "from_id": "wing"}],
+        }
+        self.publish(1, 1, additions)
+        instances = self.instances_at(2)
+        self.assertEqual({k for k, row in instances.items() if row["node_id"] == "wing"},
+                         {"brief:exam:19", "brief:exam:20"})
+        self.assertEqual(set(instances) - set(self.instances_at(1)), {"topology:garden:1"})
+        report = self.store.read_revision(TOPOLOGY_KEY, 2)[0]["connectivity"]
+        self.assertEqual(report, {"components": [["exam", "hallway", "wait", "wing"], ["garden"]],
+                                  "entrance_node_ids": ["hallway"], "isolated_node_ids": ["garden"],
+                                  "unreachable_node_ids": ["garden"]})
+
+    def test_removing_a_formal_room_retires_its_instances(self):
+        patch = example_topology()
+        closet = self.brief["rooms"][0] | {"id": "closet", "name": "库房"}
+        brief = self.brief | {"rooms": [*self.brief["rooms"], closet]}
+        node = patch["nodes"][0] | {"id": "closet_node", "name": "库房", "room_id": "closet"}
+        self.store.seed({BRIEF_KEY: brief})
+        self.publish(0, 1, patch | {"nodes": [*patch["nodes"], node]})
+        self.store.commit("remove-room", key=BRIEF_KEY, expected_revision=1, value=self.brief)
+        self.publish(1, 2, {"remove_nodes_ids": ["closet_node"]})
+        self.store.commit("add-room", key=BRIEF_KEY, expected_revision=2, value=brief)
+        self.publish(2, 3, {"nodes": [node]})
+        first, second, third = (self.instances_at(revision) for revision in (1, 2, 3))
+        self.assertEqual(first.keys() - second.keys(), {f"brief:closet:{i}" for i in range(1, 21)})
+        self.assertEqual(third.keys() - second.keys(), {f"brief:closet:{i}" for i in range(21, 41)})

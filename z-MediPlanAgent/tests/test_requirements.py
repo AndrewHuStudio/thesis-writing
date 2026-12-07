@@ -9,6 +9,7 @@ from langsmith import tracing_context
 from core.store import Store
 from mediplan import continue_graph, graph_config, mediplan
 from test_runtime import ScriptedModel, call, finish, reply
+from tools.brief_areas import READ_BRIEF_AREAS
 from tools.design_brief import BRIEF_KEY
 from tools.design_brief_draft import CREATE_BRIEF_DRAFT, PUBLISH_BRIEF, UPDATE_BRIEF_DRAFT
 from tools.requirements_analysis import REPORT_ANALYSIS
@@ -86,6 +87,22 @@ class RequirementsTests(unittest.TestCase):
             events = list(graph.stream(args, self.config, stream_mode="custom", subgraphs=True))
             state = graph.get_state(self.config).values
         return state, [event for _, event in events]
+
+    def test_handoff_uses_exact_published_room_schedule_for_net_area(self):
+        brief = example_brief() | {"summary": "模型草稿把已知净面积误记为 460 m²。"}
+        state, _ = self.run_turn(
+            [delegate("draft"), create(0, 0, brief), publish(0, 1), finish(),
+             reply(call(READ_BRIEF_AREAS, {"revision": 1})), finish()],
+            "编制任务书并核对净面积", "requirements", {"operation": "draft"},
+        )
+        official = state["completion_result"]["area_statistics"]
+        self.assertEqual(official["known_net_m2"], 360)
+        self.assertEqual(official["missing_room_types"], 1)
+        self.assertIsNone(official["net_m2"])
+        area_read = next(item["receipt"]["data"] for item in state["evidence"] if item["tool"] == READ_BRIEF_AREAS)
+        self.assertEqual(area_read["artifact"], state["completion_result"]["artifact"])
+        self.assertEqual(area_read["area_statistics"], official)
+        self.assertEqual(area_read["items"][0]["value"]["known_net_m2"], 360)
 
     def test_delegate_draft_then_revise_and_query_in_same_thread(self):
         brief = example_brief()

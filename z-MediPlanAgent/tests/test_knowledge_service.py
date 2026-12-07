@@ -100,7 +100,8 @@ def test_only_analyst_receives_read_only_knowledge_tools(service):
     granted = {SEARCH_KNOWLEDGE, READ_KNOWLEDGE_EVIDENCE}
     assert {search_tool.name, evidence_tool.name} == granted
     assert granted <= set(ANALYST.tools)
-    assert not any(granted.intersection(role.tools) for role in (LEAD, TOPOLOGY, LAYOUT, REVIEWER))
+    assert granted <= set(TOPOLOGY.tools)
+    assert not any(granted.intersection(role.tools) for role in (LEAD, LAYOUT, REVIEWER))
     assert search_tool.publishes is None and evidence_tool.publishes is None
     data = search_tool.run({"query": "双入口急诊诊室", "kind": "drawing"})
     hit = data["results"][0]
