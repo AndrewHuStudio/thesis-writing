@@ -1,0 +1,227 @@
+"""Exercise topology through the application graph and the shared Store."""
+
+from copy import deepcopy
+from functools import partial
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import unittest
+from uuid import uuid4
+
+from langgraph.checkpoint.memory import InMemorySaver
+from langsmith import tracing_context
+
+from core.artifacts import read_artifact, validate_value
+from core.store import StaleState, Store
+from core.tools import ToolError
+from mediplan import graph_config, mediplan
+from test_requirements import example_brief
+from test_runtime import ScriptedModel, call, finish, reply
+from tools.design_brief import BRIEF_KEY
+from tools.publish_topology import PUBLISH_TOPOLOGY
+from tools.spatial_topology import SPATIAL_TOPOLOGY, TOPOLOGY_KEY
+from tools.topology_semantics import READ_TAXONOMY
+
+
+def example_topology():
+    exam = {"id": "exam", "name": "普通诊室", "group_id": "clinical", "room_id": "exam", "quantity": 20,
+            "semantics": {"type": "consultation", "level": "room", "known": "confirmed",
+                          "scope": "outpatient", "functional_zone": "Z02"}, "basis_ids": ["decision"]}
+    wait = exam | {"id": "wait", "name": "候诊区", "room_id": "wait", "quantity": None,
+                   "semantics": exam["semantics"] | {"type": "hall", "level": "open_space"}}
+    hall = exam | {"id": "hallway", "name": "入口走廊", "room_id": None, "quantity": 1,
+                   "semantics": exam["semantics"] | {"type": "corridor", "level": "unknown"}}
+    return {
+        "summary": "诊疗组经候诊与入口走廊联系",
+        "nodes": [exam, wait, hall],
+        "groups": [{"id": "clinical", "name": "诊疗组", "basis_ids": ["decision"]}],
+        "relations": [
+            {"id": "r1", "from_id": "exam", "to_id": "wait", "kind": "access", "via_ids": [],
+             "basis_ids": ["brief-link"]},
+            {"id": "r2", "from_id": "wait", "to_id": "hallway", "kind": "access", "via_ids": [],
+             "basis_ids": ["decision"]},
+            {"id": "r3", "from_id": "hallway", "to_id": "exam", "kind": "via", "via_ids": ["wait"],
+             "basis_ids": ["decision"]},
+        ],
+        "circulation": [{"id": "patients", "kind": "patient", "route": ["hallway", "wait", "exam"],
+                         "description": "从入口经候诊进入诊室", "basis_ids": ["decision"]}],
+        "constraints": [{"id": "c1", "kind": "access", "priority": "hard", "entity_ids": ["exam", "wait"],
+                         "description": "诊室对科内候诊直接通行", "applies_when": "门诊接诊时段",
+                         "basis_ids": ["brief-condition"]}],
+        "basis": [{"id": "decision", "kind": "design_judgment", "reference": None, "statement": "候诊靠近诊察"},
+                  {"id": "brief-condition", "kind": "brief_requirement", "reference": "req1",
+                   "statement": "业主确认直接通行"},
+                  {"id": "brief-link", "kind": "brief_relationship", "reference": "wait:exam:direct_access",
+                   "statement": "任务书明确候诊至诊室的直接通行"}],
+        "open_questions": ["待核实走廊布置"],
+    }
+
+
+def publication(expected, brief, patch):
+    return reply(call(PUBLISH_TOPOLOGY.name, {"expected_revision": expected, "brief_revision": brief, "patch": patch}))
+
+
+def delegate(operation):
+    return reply(call("delegate", {"agent": "topology", "assignment": "根据正式任务书组织拓扑",
+                                   "task_scope": {"operation": operation}}))
+
+
+class TopologyTests(unittest.TestCase):
+    def setUp(self):
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.store = Store(Path(directory.name) / "project.sqlite3")
+        self.brief = example_brief()
+        self.brief["relationships"][0].update(relation="direct_access", status="user_confirmed")
+        self.brief["requirements"].append({"id": "req1", "kind": "access", "entity_ids": ["exam", "wait"],
+                                          "priority": "required", "description": "直接通行",
+                                          "status": "user_confirmed", "basis": "用户确认"})
+
+    def run_graph(self, responses, task_type, scope):
+        model = ScriptedModel(*responses)
+        config = graph_config(str(uuid4()))
+        with tracing_context(enabled=False):
+            graph = mediplan(model, self.store, checkpointer=InMemorySaver())
+            events = list(graph.stream({"goal": "做空间拓扑", "task_type": task_type, "task_scope": scope},
+                                       config, stream_mode="custom", subgraphs=True, version="v1"))
+            return graph.get_state(config).values, [event for _, event in events]
+
+    def publish(self, expected, source, patch, operation=None):
+        args = {"expected_revision": expected, "brief_revision": source, "patch": patch}
+        return self.store.publish(
+            operation or str(uuid4()), key=TOPOLOGY_KEY, expected_revision=expected, request=args,
+            produce=partial(PUBLISH_TOPOLOGY.run, args),
+            validate=partial(validate_value, TOPOLOGY_KEY, SPATIAL_TOPOLOGY),
+            dependencies=SPATIAL_TOPOLOGY.dependencies,
+        )
+
+    def test_graph_requires_topology_publication_and_blocks_other_writers(self):
+        self.store.seed({BRIEF_KEY: self.brief})
+        patch = example_topology()
+        state, events = self.run_graph([
+            publication(0, 1, patch), delegate("design"), finish(),
+            reply(call("publish_design_brief", {"expected_revision": 1, "draft_revision": 1})),
+            reply(call("read_state", {"keys": [BRIEF_KEY, TOPOLOGY_KEY]})),
+            reply(call("read_artifact", {"key": BRIEF_KEY, "revision": 1, "path": ["rooms"]})),
+            reply(call(READ_TAXONOMY.name, {"fields": ["type"]})),
+            publication(0, 1, patch), finish(), finish(),
+        ], "topology", {"operation": "design"})
+        self.assertEqual(state["status"], "completed")
+        self.assertEqual(state["completion_result"]["artifact"], {"key": TOPOLOGY_KEY, "revision": 1})
+        self.assertEqual(state["completion_result"]["brief"], {"key": BRIEF_KEY, "revision": 1})
+        self.assertEqual([e["receipt"]["error"]["code"] for e in events
+                          if e["kind"] == "tool_result" and not e["receipt"]["ok"]],
+                         ["permission_denied", "completion_unverified", "permission_denied"])
+        self.assertEqual(self.store.read_revision(TOPOLOGY_KEY, 1)[2], [{"key": BRIEF_KEY, "revision": 1}])
+
+    def test_read_only_lead_can_read_but_cannot_delegate_publication(self):
+        self.store.seed({BRIEF_KEY: self.brief})
+        self.publish(0, 1, example_topology())
+        state, events = self.run_graph([
+            delegate("revise"),
+            reply(call("read_artifact", {"key": TOPOLOGY_KEY, "revision": 1, "path": ["nodes"], "limit": 1})),
+            finish(),
+        ], "read_state", {"keys": [TOPOLOGY_KEY]})
+        self.assertEqual(state["status"], "completed")
+        self.assertIn("permission_denied", [e["receipt"]["error"]["code"] for e in events
+                                           if e["kind"] == "tool_result" and not e["receipt"]["ok"]])
+        self.assertEqual(state["evidence"][-1]["receipt"]["data"]["next_offset"], 1)
+        self.assertEqual(self.store.read([TOPOLOGY_KEY])[TOPOLOGY_KEY][0], 1)
+
+    def test_loses_completion_if_upstream_changes_after_publication(self):
+        self.store.seed({BRIEF_KEY: self.brief})
+
+        def change_brief_then_finish(_publish):
+            self.store.commit("updated", key=BRIEF_KEY, expected_revision=1,
+                              value=self.brief | {"summary": "修订后任务书"})
+            return finish()
+
+        state, events = self.run_graph([
+            delegate("design"), publication(0, 1, example_topology()), change_brief_then_finish,
+            finish("blocked"), finish(), finish("blocked"),
+        ], "topology", {"operation": "design"})
+        self.assertEqual(state["status"], "blocked")
+        self.assertEqual([e["verified"] for e in events if e["kind"] == "completion_checked"], [False, False])
+        self.assertTrue(self.store.describe([TOPOLOGY_KEY])[TOPOLOGY_KEY][2])
+
+    def test_publish_partial_revision_replay_conflict_and_rebase(self):
+        self.store.seed({"project": {}, BRIEF_KEY: self.brief | {"project_revision": 1}})
+        mediplan(None, self.store)  # Record the existing brief's source through Core.
+        patch = example_topology()
+        first = self.publish(0, 1, patch, "initial")
+        self.assertEqual(self.publish(0, 1, patch, "initial"), first)
+        node = patch["nodes"][2] | {"name": "候诊交通走廊"}
+        second = self.publish(1, 1, {"nodes": [node]})
+        self.assertEqual(second["revision"], 2)
+        with self.assertRaisesRegex(ToolError, "does not change the topology"):
+            self.publish(2, 1, {})
+        self.assertEqual(self.store.read_revision(TOPOLOGY_KEY, 1)[0]["nodes"], patch["nodes"])
+        self.assertEqual(self.store.read_revision(TOPOLOGY_KEY, 2)[0]["nodes"], [*patch["nodes"][:2], node])
+        with self.assertRaises(StaleState):
+            self.publish(1, 1, {"summary": "并发旧版本"})
+        self.store.commit("site", key="project", expected_revision=1, value={"changed": True})
+        with self.assertRaisesRegex(ToolError, "project changed"):
+            self.publish(2, 1, {"summary": "旧条件"})
+        self.assertTrue(self.store.describe([TOPOLOGY_KEY])[TOPOLOGY_KEY][2])
+        self.store.commit("new-brief", key=BRIEF_KEY, expected_revision=1,
+                          value=self.brief | {"project_revision": 2}, dependencies=lambda _: [("project", 2)])
+        with self.assertRaisesRegex(ToolError, "current formal design_brief revision 2"):
+            self.publish(2, 1, {"summary": "旧版任务书"})
+        with self.assertRaisesRegex(ToolError, "sources of"):
+            read_artifact(self.store.read, TOPOLOGY_KEY, 2, describe=self.store.describe)
+        history = read_artifact(self.store.read, TOPOLOGY_KEY, 2, path=["nodes"], historical=True,
+                                read_revision=self.store.read_revision)
+        self.assertEqual([row["value"]["id"] for row in history["items"]], ["exam", "wait", "hallway"])
+        self.assertTrue(history["stale"])
+        self.assertEqual(history["dependencies"], [{"key": BRIEF_KEY, "revision": 1}])
+        self.assertEqual(self.publish(2, 2, {})["revision"], 3)
+        self.assertFalse(self.store.describe([TOPOLOGY_KEY])[TOPOLOGY_KEY][2])
+
+    def test_invalid_artifacts_never_create_a_version(self):
+        self.store.seed({BRIEF_KEY: self.brief})
+        base = example_topology()
+        with self.assertRaisesRegex(ToolError, "formal quantity"):
+            self.publish(0, 1, base | {"nodes": base["nodes"][1:]})
+        for label, key, index, changes, reason in (
+            ("quantity", "nodes", 1, {"quantity": 1}, "formal quantity"),
+            ("taxonomy", "nodes", 0, {"semantics": base["nodes"][0]["semantics"] | {"scope": "invented"}}, "taxonomy scope"),
+            ("route", "circulation", 0, {"route": ["hallway", "exam"]}, "direct access edge"),
+            ("reference", "basis", 1, {"reference": "missing"}, "Unknown brief_requirement"),
+            ("hard constraint", "constraints", 0, {"basis_ids": ["decision"]}, "hard constraint needs"),
+            ("separation", "relations", 2, {"from_id": "exam", "to_id": "wait", "kind": "separate",
+                                            "via_ids": []}, "conflicts with required separation"),
+        ):
+            with self.subTest(label=label):
+                patch = deepcopy(base)
+                patch[key][index].update(changes)
+                with self.assertRaisesRegex(ToolError, reason):
+                    self.publish(0, 1, patch)
+        confirmed = deepcopy(base)
+        confirmed["relations"] = confirmed["relations"][1:2]
+        confirmed["circulation"] = []
+        with self.assertRaisesRegex(ToolError, "confirmed brief relationship direct_access"):
+            self.publish(0, 1, confirmed)
+        self.assertEqual(self.store.read([TOPOLOGY_KEY])[TOPOLOGY_KEY], (0, None))
+
+    def test_requires_formal_brief_even_when_analyst_draft_exists(self):
+        self.store.seed({"design_brief_draft": {"brief": self.brief}})
+        with self.assertRaisesRegex(ToolError, "Publish a formal design_brief"):
+            self.publish(0, 1, example_topology())
+
+    def test_each_partition_of_confirmed_room_needs_its_access_edge(self):
+        self.store.seed({BRIEF_KEY: self.brief})
+        patch = example_topology()
+        exam = patch["nodes"][0]
+        patch["nodes"] = [exam | {"quantity": 10}, exam | {"id": "exam-wing-b", "quantity": 10}, *patch["nodes"][1:]]
+        with self.assertRaisesRegex(ToolError, "confirmed brief relationship direct_access"):
+            self.publish(0, 1, patch)
+        patch["relations"].append(patch["relations"][0] | {"id": "r4", "from_id": "exam-wing-b"})
+        self.assertEqual(self.publish(0, 1, patch)["revision"], 1)
+
+    def test_only_topology_requirements_must_be_carried_into_hard_constraints(self):
+        requirement = self.brief["requirements"][0] | {"id": "unrelated", "entity_ids": []}
+        self.brief["requirements"].append(requirement | {"kind": "other", "description": "仅用于概念验收"})
+        self.store.seed({BRIEF_KEY: self.brief})
+        patch = example_topology()
+        with self.assertRaisesRegex(ToolError, "each required access"):
+            self.publish(0, 1, patch | {"constraints": []})
+        self.assertEqual(self.publish(0, 1, patch)["revision"], 1)

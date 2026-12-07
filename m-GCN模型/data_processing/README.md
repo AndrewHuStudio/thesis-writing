@@ -41,3 +41,16 @@ P0 审计和原 53 图基线复放入口见 [P0 审计方案](../docs/P0数据�
 按 `sample_id` 读取同图的 `direct_access.jsonl` 和 `supervision_scope.jsonl`，保留 `space_ids` 的 04 阶段行序。`access` 内的无向空间对取值 1。仅枚举每个 `areas[].space_ids` 内的无向空间对，去重后减去 `access`，得取值 0 的集合。重叠范围各自枚举。同图以外、范围外无边和暂悬置的旧边均在有效标签域之外。读取程序可直接使用 `build_access_p1.supervision_pairs(access, areas)`。
 
 `box_px` 使用原图左上为原点的 `[左, 上, 右, 下]` 像素框，可按固定清单中 `files.image.path` 读取源图，再用 `PIL.Image.crop(box_px)` 回查证据。负例的成员以 `space_ids` 为准。口径及局限见 [05-A 阶段验收](../datasets/05-A阶段验收.md)。
+
+## 05-B 领域先验图
+
+从仓库根目录运行构图及回归检查。图由五项规范语义构建，程序还用 04 阶段索引和矩阵逐行核对输入。可加 `--output <目录>` 独立复跑。构图写出 `graphs.jsonl`、`structure.json` 和 `freeze.json`。覆盖分析在冻结后单独运行，默认输出到所选先验目录的 `label_overlap.json`。
+
+```powershell
+.venv/gcn-win/Scripts/python.exe -B -X utf8 'm-GCN模型/data_processing/build_prior_p1.py'
+.venv/gcn-win/Scripts/python.exe -B -X utf8 'm-GCN模型/data_processing/audit_prior_p1.py'
+.venv/gcn-win/Scripts/python.exe -B -X utf8 -m unittest discover -s 'm-GCN模型/data_processing' -p 'test_*_p1.py' -v
+python -B -X utf8 'm-GCN模型/data_processing/plot_prior_p1.py'
+```
+
+绘图使用含 NumPy 和 Matplotlib 的 Python 环境。单独检查某次复跑时，可为覆盖分析和绘图传 `--prior <目录>`，为绘图传 `--output <文件.png>`。每条图记录的 `space_ids` 和矩阵行区间与 04 一致。`edges` 中 `[i, j, rule]` 记录一条无向边，`i < j`，`space_ids[i]` 对应矩阵全局第 `row_start + i` 行。构造对称邻接时，可为每条无向边写入两项并在归一化时加自环。无边图仍需保留节点和相应矩阵行。规则码只用于审计。 [构图规则](../docs/05-B领域先验构图规则.md) · [05-B 验收](../datasets/05-B阶段验收.md)

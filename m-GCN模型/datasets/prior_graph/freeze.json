@@ -1,0 +1,62 @@
+{
+  "version": "05-B.1",
+  "inputs_sha256": {
+    "manifest.json": "9e6aba90f4b4b9e1d087da759cd0077933cb247a6e0cc6145ac797a4254b08bf",
+    "taxonomy.json": "ce770af76b383657850aa0f8e7cfde0a201f77ceb44fde3d5ed59b4be39095cf",
+    "space_semantics.jsonl": "1ced387b448c7eb1ef68e4280dcad90fa6de57290ffbdd3642dfc0d61eaf884d",
+    "features/node_features_index.json": "ebb621ee79d781335890250b400437d03de650036d3742a89dfb64077fd60aad",
+    "features/node_features.npy": "34098d4dd8607427de478c604b2f3a8ead9bc2a0b8249ff7effeb4f3f7579583"
+  },
+  "code_sha256": {
+    "build_prior_p1.py": "3b4036d336231115af94bf0f7628a134627955832845ed63d7ebba05ec80b370",
+    "prior_rules_p1.py": "28bd3234d505536ff9fad2597272b9ea9cd6506b169db2f93def1c3aa66ad442",
+    "prior_metrics_p1.py": "981f630994cae6bd88f04fe0ef9d2f6254eead1babddfb20c57f3fe34d06ef10",
+    "encode_nodes_p1.py": "68759ac43535d81c21dfb9948d8bd21af393c14eb60253be146eecf535f6afb2"
+  },
+  "outputs_sha256": {
+    "graphs.jsonl": "2045afda16240a2c71f8f34a43395263d89fa08ad32b7d23aa693f6eb9b6d877",
+    "structure.json": "dfe783db1963867fc99e955da0bcd04482dd58758610d0d05f21817b95134cb0"
+  },
+  "rule_family": {
+    "reception_waiting": "local",
+    "waiting_care": "local",
+    "clinical_support": "local",
+    "procedure_recovery": "local",
+    "sterile_support": "local",
+    "laboratory_support": "local",
+    "pharmacy_workflow": "local",
+    "staff_workflow": "local",
+    "logistics_support": "local",
+    "building_support": "local",
+    "public_intake": "business",
+    "diagnostic_referral": "business",
+    "treatment_referral": "business",
+    "medication_service": "business",
+    "clinical_staff": "business",
+    "zone_corridor": "circulation",
+    "zone_core_interface": "circulation",
+    "backbone": "circulation",
+    "zone_interface": "circulation",
+    "scoped_corridor": "circulation"
+  },
+  "degree_caps_regular_hub": {
+    "local": [
+      12,
+      24
+    ],
+    "business": [
+      6,
+      16
+    ],
+    "circulation": [
+      6,
+      32
+    ]
+  },
+  "backbone_circulation_degree_cap": 64,
+  "edge_columns": [
+    "local_row_i",
+    "local_row_j",
+    "rule"
+  ]
+}

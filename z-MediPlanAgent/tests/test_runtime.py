@@ -100,14 +100,14 @@ class GraphTests(unittest.TestCase):
         self.assertEqual(assemble.call_args.args[2], (LEAD, ANALYST, TOPOLOGY, LAYOUT, REVIEWER))
         nodes = graph.get_graph().nodes
         self.assertEqual({name for name in nodes if name.startswith("specialist_")},
-                         {"specialist_reviewer", "specialist_analyst"})
+                         {"specialist_reviewer", "specialist_analyst", "specialist_topology"})
 
-    def test_delegate_requests_for_registered_drafts_are_rejected(self):
-        requests = [
-            reply(call("delegate", {"agent": role.name, "assignment": "尝试委派", "task_scope": {}}))
-            for role in (TOPOLOGY, LAYOUT)
-        ]
-        model = ScriptedModel(*requests, finish(text="当前可委派 Reviewer 和 Analyst。"))
+    def test_delegate_rejects_layout_and_requires_topology_scope(self):
+        model = ScriptedModel(
+            *(reply(call("delegate", {"agent": role.name, "assignment": "尝试委派", "task_scope": {}}))
+              for role in (TOPOLOGY, LAYOUT)),
+            finish(text="Topology 需要指定操作，Layout 当前待接入。"),
+        )
         task, events = self.run_graph(model, {"goal": "检查委派权限", "task_type": "conversation"})
         self.assertEqual([r["error"]["code"] for r in self.receipts(task)[:2]], ["invalid_input"] * 2)
         self.assertFalse(any(event["kind"] == "delegated" for _, event in events))

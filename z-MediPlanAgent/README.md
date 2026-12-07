@@ -1,6 +1,6 @@
 # MediPlan V2
 
-Lead 是运行入口，可委派 Analyst 处理门诊策划咨询、场地与需求冲突分析、任务书编制及修订，也可委派 Reviewer 做净面积核算与复核。Analyst 可按需检索本地医疗建筑知识、读取关联证据，并通过元宝搜索研究公开建筑案例。项目提供版本化共享状态和本地 Studio。Topology 和 Layout 已注册角色，待接入专业能力。 [知识服务和本地索引](knowledge/README.md#knowledge-service)
+Lead 是运行入口，可委派 Analyst 分析门诊需求与编制任务书、Topology 基于正式任务书设计或修订空间拓扑，以及 Reviewer 复核净面积。Analyst 可检索本地医疗建筑知识和公开建筑案例。项目提供版本化共享状态和本地 Studio。Layout 已注册角色。 [空间拓扑成果契约](docs/topology.md) · [知识服务和本地索引](knowledge/README.md#knowledge-service)
 
 ## 本地运行
 
@@ -37,6 +37,8 @@ CLI 默认使用 `workspace/state/project.sqlite3`。使用 `--db` 可指定其�
 `resume` 使用原任务 ID。资料中断时传入 `--message`，连接失败时可直接重试。未指定任务类型的任务可以等待输入或停止。若它因为需要任务类型而暂停，恢复时可以随消息提供类型和范围。已分类任务恢复时沿用其标准，完成后可以用原 ID 启动新的委托并声明新标准。
 
 任务书沿用相同的 `requirements` 入口。Analyst 创建并按需读取和更新私有草稿，通过校验后发布正式 `design_brief`。简单任务可在创建时一并填入内容。继续未发布任务时，使用原项目库、任务 ID，并在消息中说明继续已有草稿。
+
+有正式任务书后，可用 `--task-type topology --task-scope '{"operation":"design"}'` 在同一项目库中发起拓扑设计。局部修订用 `revise`。Lead 收到 `spatial_topology` 的版本引用，可以按路径读取节点、流线、约束和依据。正式任务书变化后，原拓扑保留供历史对照，修订发布后再用于下游。
 
 需要共享审查明细时，在委托中说明要发布报告。Reviewer 可以保存完整的 `area_review_report`，Lead 的交接回执会收到摘要及 `artifacts` 中的版本引用。模型可用 `read_artifact` 读取所需部分。例如，`{"key":"area_review_report","revision":1,"path":["reviews",0,"missing_ids"],"limit":10}` 读取首份审查报告的前十条缺项。若返回 `next_offset`，以同一版本和路径继续读取。引用过期时工具返回 `stale_revision` 和当前版本，任务应按原要求重新核对来源。
 
