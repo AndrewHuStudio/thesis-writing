@@ -28,3 +28,16 @@ rows = matrix[plan["row_start"]:plan["row_stop"]]
 ```
 
 P0 审计和原 53 图基线复放入口见 [P0 审计方案](../docs/P0数据集与模型审计方案.md)。
+
+## 05-A 直接通行监督
+
+从仓库根目录复跑已保存的 110 图判读。程序校验原始文件指纹、SVG 与 JSON 的开口归属、04 阶段节点行序以及复核变更，再生成两个 JSONL 和统计文件。使用 `--output <目录>` 可独立复跑。
+
+```powershell
+.venv/gcn-win/Scripts/python.exe -X utf8 'm-GCN模型/data_processing/build_access_p1.py'
+.venv/gcn-win/Scripts/python.exe -X utf8 -m unittest discover -s 'm-GCN模型/data_processing' -p 'test_*_p1.py' -v
+```
+
+按 `sample_id` 读取同图的 `direct_access.jsonl` 和 `supervision_scope.jsonl`，保留 `space_ids` 的 04 阶段行序。`access` 内的无向空间对取值 1。仅枚举每个 `areas[].space_ids` 内的无向空间对，去重后减去 `access`，得取值 0 的集合。重叠范围各自枚举。同图以外、范围外无边和暂悬置的旧边均在有效标签域之外。读取程序可直接使用 `build_access_p1.supervision_pairs(access, areas)`。
+
+`box_px` 使用原图左上为原点的 `[左, 上, 右, 下]` 像素框，可按固定清单中 `files.image.path` 读取源图，再用 `PIL.Image.crop(box_px)` 回查证据。负例的成员以 `space_ids` 为准。口径及局限见 [05-A 阶段验收](../datasets/05-A阶段验收.md)。

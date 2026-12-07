@@ -27,10 +27,12 @@ from core.observability import observe, settings, trace_url
 from core.runtime import Runtime
 from core.store import Store
 from core.workspace import STATE, prepare_workspace
+from knowledge.service import KnowledgeService
 from tools.area import AREA_MEMO, area_tool
 from tools.area_report import AREA_REPORT, AREA_REPORT_KEY, PUBLISH_AREA_REVIEW
 from tools.design_brief import BRIEF_KEY, DESIGN_BRIEF
 from tools.design_brief_draft import CREATE_BRIEF_DRAFT, DRAFT, DRAFT_KEY, PUBLISH_BRIEF, UPDATE_BRIEF_DRAFT
+from tools.professional_knowledge import knowledge_tools
 from tools.read_brief_draft import read_brief_draft_tool
 from tools.requirements_analysis import REPORT_ANALYSIS
 
@@ -47,7 +49,7 @@ def load_prompt(name):
 def mediplan(model, store, *, checkpointer=None, **limits):
     runtime = Runtime(model, store, (LEAD, ANALYST, TOPOLOGY, LAYOUT, REVIEWER),
                       (area_tool(store), PUBLISH_AREA_REVIEW, REPORT_ANALYSIS, CREATE_BRIEF_DRAFT,
-                       read_brief_draft_tool(store), UPDATE_BRIEF_DRAFT, PUBLISH_BRIEF),
+                       read_brief_draft_tool(store), UPDATE_BRIEF_DRAFT, PUBLISH_BRIEF, *knowledge_tools(KnowledgeService())),
                       load_prompt=load_prompt,
                       artifacts={"area_memo": AREA_MEMO, AREA_REPORT_KEY: AREA_REPORT, BRIEF_KEY: DESIGN_BRIEF,
                                  DRAFT_KEY: DRAFT},

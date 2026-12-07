@@ -80,3 +80,13 @@ python -m knowledge.retrieval search "GB 51039-2014 第 5.7.3A 条" --normative 
 - **证据。** 结果带来源 SHA-256、原件快照、原知识单元 ID、PDF 物理页码、区域与证据图路径。路径相对于 `knowledge/processed/`。图表命中保留对应的原图或续页区域。房间编码冲突在房间结果中保留两类来源和页码。`--normative` 只返回已锁定本地版本的有效正文条文。引用图纸尺寸或表中关键值时用原图核对。
 
 [统一索引验收报告](evaluation/RAG统一索引验收报告.md)
+
+## Knowledge Service
+
+`knowledge.service.KnowledgeService` 提供两个只读入口。 `search(query, ...)` 可按知识类型、资料类别、资料路径、准确版本名称及编号筛选。结果包含知识片段、资料版本、物理页码和原件或图表定位。 `read_evidence(record_id, ...)` 按页或区域定位证据，可读取现有原文转录、图注及带标签的视觉观察，并给出冻结 PDF 与证据图的本地位置。
+
+普通查询使用混合检索。远程模型不可用或与索引向量配置不一致时，查询改用本地 BM25，并在 `warnings` 中说明降级。查无匹配时返回 `no_match`，索引不可访问时返回 `unavailable`。证据文件不全时，证据回执返回 `partial` 并列出缺项。相关性分数用于排序，引用类型和来源状态由证据元数据提供。
+
+Analyst 通过现有工具注册使用 `search_professional_knowledge` 和 `read_knowledge_evidence`。前者接受自然语言及可选类别，明确核对字面编号时可开启 `strict_reference`。后者用检索记录 ID 和可选 PDF 物理页读取证据。任务书仍由既有草稿和发布工具交付。
+
+[Knowledge Service 与 Analyst 接入验收](evaluation/KnowledgeService与Analyst接入验收报告.md)

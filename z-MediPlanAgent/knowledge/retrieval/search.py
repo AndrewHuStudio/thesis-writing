@@ -11,6 +11,7 @@ from .index import active_manifest, open_index
 from .lexical import identifiers, match_expression, named_standards
 
 KINDS = ("clause", "room", "section", "page_context", "table", "drawing")
+SOURCE_TYPES = ("standards", "guidelines", "books", "papers")
 MODES = ("bm25", "dense", "hybrid")
 RRF_OFFSET = 60
 
@@ -30,7 +31,11 @@ def rerank_shortlist(shortlist, scores):
     shortlist.sort(key=lambda hit: (-hit["exact_match"], -hit["ranking_score"], -hit["rrf_score"], hit["id"]))
 
 
-def filter_entries(kind, source, normative):
+class EmbeddingIndexMismatch(ValueError):
+    """The configured query model cannot use the published vectors."""
+
+
+def filter_entries(kind, source, normative, source_type, edition, identifier):
     predicates = []
     params = []
     if kind:
@@ -39,8 +44,23 @@ def filter_entries(kind, source, normative):
     if source:
         predicates.append("e.source=?")
         params.append(source)
+    if source_type:
+        predicates.append("e.source LIKE ?")
+        params.append(source_type + "/%")
+    if edition:
+        predicates.append("json_extract(e.meta, '$.source.edition.label')=?")
+        params.append(edition)
     if normative:
         predicates.append("e.normative=1")
+    if identifier:
+        keys = {code for code in identifiers(identifier) if not code.startswith("s")}
+        if any(code.startswith("t") for code in keys):
+            keys = {code for code in keys if code.startswith("t")}
+        keys.update(named_standards(identifier))
+        if not keys:
+            raise ValueError("Use a standard, clause, table or room identifier")
+        predicates.append("e.rowid IN (SELECT rowid FROM keywords WHERE keywords MATCH ?)")
+        params.append(" AND ".join(f'exact:"{code}"' for code in sorted(keys)))
     return "".join(" AND " + item for item in predicates), params
 
 
@@ -65,7 +85,7 @@ def dense_rank(db, key, query_vector, dimensions, filters, params):
     if not rows:
         return {}
     if any(row["embedding"] is None or len(row["embedding"]) != dimensions * 4 for row in rows):
-        raise ValueError("Active retrieval index contains a missing or incompatible vector")
+        raise EmbeddingIndexMismatch("Active retrieval index contains a missing or incompatible vector")
     matrix = np.frombuffer(b"".join(row["embedding"] for row in rows), dtype="<f4").reshape(-1, dimensions)
     scores = matrix @ query_vector
     best = {}
@@ -87,29 +107,33 @@ def exact_match(query_ids, query_standards, kind, entry_ids):
 
 
 def search(db_path, query, api=None, *, kind=None, source=None, normative=False,
-           mode="hybrid", limit=5, rerank=True):
+           source_type=None, edition=None, identifier=None, mode="hybrid", limit=5, rerank=True):
     query = query.strip()
     if not query or len(query.encode("utf-8")) > MAX_PART_BYTES:
         raise ValueError(f"Search query must contain between 1 and {MAX_PART_BYTES} UTF-8 bytes")
     if mode not in MODES or (kind and kind not in KINDS) or not 1 <= limit <= 30:
         raise ValueError("Choose a supported search mode, kind, and result limit between 1 and 30")
+    if source_type and source_type not in SOURCE_TYPES:
+        raise ValueError("Choose a supported source type")
     if mode != "bm25" and api is None:
         raise ValueError("An embedding client is required for semantic retrieval")
-    where, params = filter_entries(kind, source, normative)
+    where, params = filter_entries(kind, source, normative, source_type, edition, identifier)
     cut = max(48, limit * 4)
     tokens = {}
     with closing(open_index(db_path)) as db:
         db.execute("BEGIN")
         build = active_manifest(db)
-        keyword = keyword_rank(db, query, cut, where, params) if mode != "dense" else {}
+        keyword_query = f"{query} {identifier}" if identifier else query
+        keyword = keyword_rank(db, keyword_query, cut, where, params) if mode != "dense" else {}
         dense = {}
-        if mode != "bm25":
+        candidates = db.execute("SELECT 1 FROM entries e WHERE 1=1" + where + " LIMIT 1", params).fetchone()
+        if mode != "bm25" and candidates:
             if build["embedding_key"] != api.embedding_key:
-                raise ValueError("Embedding configuration differs from the index; rebuild before searching")
+                raise EmbeddingIndexMismatch("Embedding configuration differs from the index; rebuild before searching")
             vectors, tokens["embedding"] = api.embed([query])
             dimensions = build["dimensions"]
             if vectors.shape != (1, dimensions):
-                raise ValueError("Query embedding dimension differs from the published index")
+                raise EmbeddingIndexMismatch("Query embedding dimension differs from the published index")
             dense = dense_rank(db, api.embedding_key, vectors[0], dimensions, where, params)
 
         reciprocal = defaultdict(float)

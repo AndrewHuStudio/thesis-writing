@@ -353,6 +353,10 @@ T13 执行证据：[暂停并等待确认](https://smith.langchain.com/o/7e77032
 
 运行证据：[初建并发布第 1 版](https://smith.langchain.com/o/7e770326-3722-46a1-a8d0-bbf1a98889f2/projects/p/aefda7fa-ddf6-4d82-a856-55f773bf9c15/trace/c830c099-9f50-40ac-af57-a21ac7a63946/run/c830c099-9f50-40ac-af57-a21ac7a63946) · [定向读取、局部更新和正式发布](https://smith.langchain.com/o/7e770326-3722-46a1-a8d0-bbf1a98889f2/projects/p/aefda7fa-ddf6-4d82-a856-55f773bf9c15/trace/e50d2671-294f-49c4-a249-bf6b662b992b/run/e50d2671-294f-49c4-a249-bf6b662b992b)。
 
+### 5.2.4 Knowledge Service 与 Analyst 接入
+
+Analyst 通过现有工具权限查询专业资料和读取证据。正式任务书第 1 版引用双入口急诊诊室详图和说明，保留了案例事实、项目建议及待确认条件。真实 CLI 验收和 LangSmith 追踪见 [Knowledge Service 与 Analyst 接入验收](../knowledge/evaluation/KnowledgeService与Analyst接入验收报告.md)。
+
 ### 5.3 Topology 验收计划
 
 | 编号 | 验收内容                   | 状态   |

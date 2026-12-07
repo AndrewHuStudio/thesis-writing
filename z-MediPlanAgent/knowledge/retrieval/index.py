@@ -20,6 +20,12 @@ DEFAULT_DB = APP / "knowledge/indexes/retrieval.sqlite3"
 DEFAULT_PROCESSED = APP / "knowledge/processed"
 DEFAULT_VISION = APP / "workspace/acceptance/vision-bulk-continuation-20261206/final-summary.json"
 SCHEMA = 1
+
+
+class IndexUnavailable(ValueError):
+    """The selected database has no compatible published index."""
+
+
 DDL = """
 CREATE TABLE IF NOT EXISTS builds (
   generation TEXT PRIMARY KEY, manifest TEXT NOT NULL
@@ -55,7 +61,7 @@ def open_index(path, *, write=False):
             database.execute("PRAGMA journal_mode=WAL")
             database.executescript(f"BEGIN; {DDL} PRAGMA user_version={SCHEMA}; COMMIT;")
         elif version != SCHEMA:
-            raise ValueError(f"Unsupported retrieval index schema {version} in {path}")
+            raise IndexUnavailable(f"Unsupported retrieval index schema {version} in {path}")
         database.execute("PRAGMA foreign_keys=ON")
     except BaseException:
         database.close()
@@ -66,7 +72,7 @@ def open_index(path, *, write=False):
 def active_manifest(db):
     row = db.execute("SELECT manifest FROM builds JOIN active USING (generation)").fetchone()
     if row is None:
-        raise ValueError("No retrieval index build has been published")
+        raise IndexUnavailable("No retrieval index build has been published")
     return json.loads(row["manifest"])
 
 

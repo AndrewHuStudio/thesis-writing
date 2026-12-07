@@ -1,6 +1,6 @@
 # MediPlan V2
 
-Lead 是运行入口，可委派 Analyst 处理门诊策划咨询、场地与需求冲突分析、任务书编制及修订，也可委派 Reviewer 做净面积核算与复核。项目提供版本化共享状态和本地 Studio。Topology 和 Layout 已注册角色，待接入专业能力。
+Lead 是运行入口，可委派 Analyst 处理门诊策划咨询、场地与需求冲突分析、任务书编制及修订，也可委派 Reviewer 做净面积核算与复核。Analyst 可按需检索医疗建筑知识、读取关联证据。项目提供版本化共享状态和本地 Studio。Topology 和 Layout 已注册角色，待接入专业能力。 [知识服务和本地索引](knowledge/README.md#knowledge-service)
 
 ## 本地运行
 
