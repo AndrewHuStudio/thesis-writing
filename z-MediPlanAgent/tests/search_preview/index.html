@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="并排查看 MediPlan 本地知识库与腾讯元宝案例搜索的实测结果。">
+  <title>医疗建筑检索 · MediPlan</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#results">跳到检索结果</a>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a href="/" class="identity"><span class="brand" aria-hidden="true">M</span><span>MediPlan</span><span class="identity-detail">Knowledge</span></a>
+      <span class="index-state" id="index-status">本地索引</span>
+    </div>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="title">
+      <div class="wrap intro-inner">
+        <div class="search-panel">
+          <h1 id="title">医疗建筑检索</h1>
+          <p class="intro-text">查找规范、图纸和公开项目案例，回到原始证据。</p>
+          <form id="search-form">
+            <label class="visually-hidden" for="query">检索问题</label>
+            <div class="query-box">
+              <span class="search-icon" aria-hidden="true"></span>
+              <input id="query" name="q" type="search" maxlength="300" autocomplete="off" required placeholder="搜索规范、图纸或案例">
+              <button class="primary" type="submit">检索</button>
+            </div>
+          </form>
+          <div class="samples" aria-label="试试这些查询">
+            <span>试试</span>
+            <button type="button" data-sample="room">急诊诊室详图</button>
+            <button type="button" data-sample="clause">预检分诊条文</button>
+            <button type="button" data-sample="shenzhen">深圳儿童医院</button>
+            <button type="button" data-sample="singapore">新加坡邱德拔医院</button>
+          </div>
+        </div>
+        <button class="sheet" type="button" id="featured" disabled aria-label="打开原始图纸证据">
+          <span class="sheet-image" id="featured-image"></span>
+          <span class="sheet-heading">
+            <strong id="featured-title">原始图纸证据</strong>
+            <span id="featured-page">本地资料</span>
+          </span>
+        </button>
+      </div>
+    </section>
+    <section class="wrap workspace" id="results" aria-labelledby="results-title">
+      <div class="workspace-top">
+        <div>
+          <h2 id="results-title">检索结果</h2>
+          <p id="view-description">已选示例查询</p>
+        </div>
+        <div class="switcher" role="group" aria-label="显示来源">
+          <button type="button" data-view="both" aria-pressed="true">双来源</button>
+          <button type="button" data-view="local" aria-pressed="false">本地知识</button>
+          <button type="button" data-view="web" aria-pressed="false">外部案例</button>
+        </div>
+      </div>
+      <div class="columns" id="columns">
+        <section class="stream" data-stream="local" aria-labelledby="local-title">
+          <div class="stream-head">
+            <div class="stream-id"><span class="lane-icon local-icon" aria-hidden="true"></span><div><h3 id="local-title">本地知识库</h3><p>规范、手册和图纸</p></div></div>
+            <label class="visually-hidden" for="kind">本地证据类型</label>
+            <select id="kind" form="search-form" name="kind">
+              <option value="">全部证据</option>
+              <option value="clause">规范条文</option>
+              <option value="room">功能房间</option>
+              <option value="drawing">图纸</option>
+              <option value="table">表格</option>
+              <option value="section">章节</option>
+              <option value="page_context">页内说明</option>
+            </select>
+          </div>
+          <div class="run-line" id="local-line" aria-live="polite"></div>
+          <div class="results-list" id="local-results" aria-busy="true"></div>
+          <details class="receipt" id="local-receipt" hidden><summary>检索回执</summary><pre></pre></details>
+        </section>
+        <section class="stream" data-stream="web" aria-labelledby="web-title">
+          <div class="stream-head">
+            <div class="stream-id"><span class="lane-icon web-icon" aria-hidden="true"></span><div><h3 id="web-title">外部建筑案例</h3><p>腾讯元宝 SearchPro</p></div></div>
+            <label class="visually-hidden" for="site">外部站点</label>
+            <input id="site" form="search-form" name="site" type="text" maxlength="253" placeholder="限站点，可选" autocomplete="off">
+          </div>
+          <div class="run-line" id="web-line" aria-live="polite"></div>
+          <div class="results-list" id="web-results" aria-busy="true"></div>
+          <details class="receipt" id="web-receipt" hidden><summary>检索回执</summary><pre></pre></details>
+        </section>
+      </div>
+    </section>
+  </main>
+  <dialog id="evidence-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head">
+      <div><p class="dialog-label" id="dialog-label"></p><h2 id="dialog-title"></h2></div>
+      <form method="dialog"><button class="close-button" aria-label="关闭证据">×</button></form>
+    </div>
+    <div class="dialog-body" id="dialog-body" aria-live="polite"></div>
+  </dialog>
+  <noscript><p class="wrap">请开启 JavaScript 以查看检索结果。</p></noscript>
+</body>
+</html>

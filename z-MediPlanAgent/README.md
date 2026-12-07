@@ -1,6 +1,6 @@
 # MediPlan V2
 
-Lead 是运行入口，可委派 Analyst 处理门诊策划咨询、场地与需求冲突分析、任务书编制及修订，也可委派 Reviewer 做净面积核算与复核。Analyst 可按需检索医疗建筑知识、读取关联证据。项目提供版本化共享状态和本地 Studio。Topology 和 Layout 已注册角色，待接入专业能力。 [知识服务和本地索引](knowledge/README.md#knowledge-service)
+Lead 是运行入口，可委派 Analyst 处理门诊策划咨询、场地与需求冲突分析、任务书编制及修订，也可委派 Reviewer 做净面积核算与复核。Analyst 可按需检索本地医疗建筑知识、读取关联证据，并通过元宝搜索研究公开建筑案例。项目提供版本化共享状态和本地 Studio。Topology 和 Layout 已注册角色，待接入专业能力。 [知识服务和本地索引](knowledge/README.md#knowledge-service)
 
 ## 本地运行
 
@@ -55,6 +55,8 @@ $taskId = '<task_id>'
 & $mp -X utf8 mediplan.py --db $db --events --trace resume $taskId --task-type requirements --task-scope '{\"operation\":\"revise\"}' --message '普通诊室单间净面积改成20平方米，其他要求照旧。'
 & $mp -X utf8 mediplan.py --db $db --trace resume $taskId --task-type read_state --task-scope '{\"keys\":[\"design_brief\"]}' --message '现在普通诊室有几间？单间净面积是多少？'
 ```
+
+外部案例检索使用腾讯云官方 WSA SDK 的 `SearchPro`。沿用根目录或本目录 `.env` 中的 `TENCENTCLOUD_SECRET_ID` 与 `TENCENTCLOUD_SECRET_KEY`，环境变量可以覆盖。只有 Analyst 发起外部案例检索时才读取凭据并调用接口。回执包含原页 URL、可用摘要、正文片段、原图链接和请求 ID。 [SearchPro 接口](https://cloud.tencent.com/document/product/1806/121811) · [Analyst 元宝搜索验收](docs/Analyst元宝搜索验收报告.md)
 
 ## Studio
 

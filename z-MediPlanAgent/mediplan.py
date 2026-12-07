@@ -35,6 +35,7 @@ from tools.design_brief_draft import CREATE_BRIEF_DRAFT, DRAFT, DRAFT_KEY, PUBLI
 from tools.professional_knowledge import knowledge_tools
 from tools.read_brief_draft import read_brief_draft_tool
 from tools.requirements_analysis import REPORT_ANALYSIS
+from tools.web_search import SEARCH_EXTERNAL_CASES
 
 
 PROMPTS = Path(__file__).resolve().parent / "prompts"
@@ -49,7 +50,8 @@ def load_prompt(name):
 def mediplan(model, store, *, checkpointer=None, **limits):
     runtime = Runtime(model, store, (LEAD, ANALYST, TOPOLOGY, LAYOUT, REVIEWER),
                       (area_tool(store), PUBLISH_AREA_REVIEW, REPORT_ANALYSIS, CREATE_BRIEF_DRAFT,
-                       read_brief_draft_tool(store), UPDATE_BRIEF_DRAFT, PUBLISH_BRIEF, *knowledge_tools(KnowledgeService())),
+                       read_brief_draft_tool(store), UPDATE_BRIEF_DRAFT, PUBLISH_BRIEF,
+                       *knowledge_tools(KnowledgeService()), SEARCH_EXTERNAL_CASES),
                       load_prompt=load_prompt,
                       artifacts={"area_memo": AREA_MEMO, AREA_REPORT_KEY: AREA_REPORT, BRIEF_KEY: DESIGN_BRIEF,
                                  DRAFT_KEY: DRAFT},

@@ -357,6 +357,10 @@ T13 执行证据：[暂停并等待确认](https://smith.langchain.com/o/7e77032
 
 Analyst 通过现有工具权限查询专业资料和读取证据。正式任务书第 1 版引用双入口急诊诊室详图和说明，保留了案例事实、项目建议及待确认条件。真实 CLI 验收和 LangSmith 追踪见 [Knowledge Service 与 Analyst 接入验收](../knowledge/evaluation/KnowledgeService与Analyst接入验收报告.md)。
 
+### 5.2.5 Analyst 外部建筑案例研究
+
+Analyst 通过元宝 SearchPro 检索并补证国内外案例，将本地条文和外部案例分别写入同一份正式任务书的依据。另验证限定站点空结果、腾讯云鉴权异常及纯计算无需联网。 [元宝搜索验收报告](Analyst元宝搜索验收报告.md)
+
 ### 5.3 Topology 验收计划
 
 | 编号 | 验收内容                   | 状态   |
