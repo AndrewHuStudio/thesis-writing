@@ -312,7 +312,7 @@ export function AgentCrew({ root, handoffs, suspended, renderToolReceipt }: {
             <span className={isTool ? "ui-acrc__tool-status-label" : undefined}>{STATUS[a.status]}</span>
           </span>
         </div>
-        <p className="ui-acrc__act" dir="auto" data-live={a.status === "active" ? "" : undefined} title={a.activity}>
+        <p className="ui-acrc__act" dir="auto" data-live={!suspended && a.status === "active" ? "" : undefined} title={a.activity}>
           {a.activity ?? " "}
         </p>
         {!isTool && a.context !== undefined && (

@@ -43,7 +43,21 @@ export function mockConversation(turnIndex: number): Step[] {
   }
   const done = () => push({ type: 'status', status: 'done' }, 650)
 
-  if (turnIndex % 2 === 1) {
+  if (turnIndex % 3 === 2) {
+    say('我会核对本轮模拟任务使用的项目资料。')
+    crew('正在核对项目资料')
+    agent('Lead', 'active', '检查资料可用性', 0.08)
+    const source = tool('Lead', 'read_source', '项目资料读取失败。', { error: '模拟资料不可用' })
+    thinking('正在检查项目资料')
+    push({ type: 'status', status: 'waiting', label: '模拟等待用户确认资料' }, 650)
+    push({ type: 'status', status: 'running' }, 1600)
+    thinking('正在重新检查项目资料')
+    source.finish(1100)
+    push({ type: 'status', status: 'failed', label: '模拟资料不可用，本轮已结束' }, 200)
+    return steps
+  }
+
+  if (turnIndex % 3 === 1) {
     say('我会在本轮复核与当前条件相关的设计约束，并整理需要进一步确认的事项。')
     crew('正在复核设计约束')
     agent('Lead', 'active', '整理本轮核对范围', 0.09)
@@ -91,12 +105,12 @@ export function mockConversation(turnIndex: number): Step[] {
   const prior = tool('Topology', 'read_domain_graph', '读取候诊、诊疗与公共交通空间的关联样例。')
   const gcn = tool('Topology', 'predict_connectivity', '本次调用超时，等待模拟重试。', { error: '模拟推理服务超时' })
   thinking('正在组织空间关系')
-  prior.finish()
-  gcn.finish(650)
+  gcn.finish(1900)
   agent('Topology', 'paused', '等待推理重试', 0.22)
   push({ type: 'status', status: 'paused', label: '空间拓扑设计已暂停，等待模拟重试' })
   push({ type: 'status', status: 'running' }, 1900)
   agent('Topology', 'active', '重试候选关系推理', 0.24)
+  prior.finish(850)
   say('空间关系推理的首次模拟调用超时，正在重试。推理结果将作为候选关系交由拓扑校验。')
   const retry = tool('Topology', 'predict_connectivity', '返回候选连通关系。', { retryOf: gcn.id })
   const topology = tool('Topology', 'validate_topology', '核对候诊、诊疗与公共交通的主要连接。')

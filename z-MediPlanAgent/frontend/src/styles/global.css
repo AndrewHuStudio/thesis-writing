@@ -9,6 +9,9 @@
   --line-height-heading: 1.15;
   --line-height-control: 1.3;
   --line-height-body: 1.5;
+  --text-shimmer-base: #56595e;
+  --text-shimmer-highlight: #747679;
+  --text-shimmer-band: 10%;
 
   font-family: var(--font-family-ui);
   font-weight: var(--font-weight-regular);
@@ -33,4 +36,16 @@ button, textarea {
 
 button {
   -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  [data-shimmer-active] {
+    background-image: linear-gradient(90deg,
+      var(--text-shimmer-base) calc(50% - var(--text-shimmer-band)),
+      var(--text-shimmer-highlight) 50%,
+      var(--text-shimmer-base) calc(50% + var(--text-shimmer-band)));
+    background-size: 235% 100%;
+    background-clip: text;
+    color: transparent;
+  }
 }

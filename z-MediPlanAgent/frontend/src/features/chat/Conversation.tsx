@@ -15,6 +15,7 @@ const CrewTree = memo(AgentCrew)
 
 function CrewRow({ turn, renderReceipt }: { turn: Turn; renderReceipt: (id: string) => ReactNode }) {
   const terminal = isTerminal(turn.status)
+  const running = turn.status === 'running'
   const [override, setOverride] = useState<{ terminal: boolean; open: boolean }>()
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
@@ -26,16 +27,18 @@ function CrewRow({ turn, renderReceipt }: { turn: Turn; renderReceipt: (id: stri
   const label = turn.status === 'done' ? '已完成多智能体协作' :
     turn.status === 'failed' ? '多智能体协作失败' :
     turn.status === 'stopped' ? '多智能体协作已停止' :
-    turn.status === 'paused' ? '多智能体协作已暂停' : turn.crewLabel
+    turn.status === 'paused' ? '多智能体协作已暂停' :
+    turn.status === 'waiting' ? '等待用户输入' : turn.crewLabel
   const open = override?.terminal === terminal ? override.open : !terminal
   const root = useMemo(() => crewRoot(turn.nodes, turn.tools), [turn.nodes, turn.tools])
   const handoffs = useMemo(() => crewHandoffs(turn.handoffs), [turn.handoffs])
 
   return (
-    <ExecutionDisclosure kind="crew" icon={collaborationVisual.icon} label={label} open={open} onToggle={open => setOverride({ terminal, open })}
+    <ExecutionDisclosure kind="crew" icon={collaborationVisual.icon} label={label} running={running}
+      open={open} onToggle={open => setOverride({ terminal, open })}
       detail={<span className="chat-elapsed">· {elapsed} 秒</span>}>
       {root && <div className="chat-crew-tree">
-        <CrewTree root={root} handoffs={handoffs} suspended={terminal || turn.status === 'paused'} renderToolReceipt={renderReceipt} />
+        <CrewTree root={root} handoffs={handoffs} suspended={!running} renderToolReceipt={renderReceipt} />
       </div>}
     </ExecutionDisclosure>
   )
@@ -44,13 +47,14 @@ function CrewRow({ turn, renderReceipt }: { turn: Turn; renderReceipt: (id: stri
 const TurnView = memo(function TurnView({ turn }: { turn: Turn }) {
   const names = useMemo(() => new Map(turn.nodes.map(({ agent }) => [agent.id, agent.name])), [turn.nodes])
   const tools = turn.tools
+  const running = turn.status === 'running'
   const renderReceipt = useCallback((id: string) => {
     const call = tools.get(id)
     if (!call) return null
     const previous = call.retryOf ? tools.get(call.retryOf) : undefined
     const retryName = previous ? toolVisual(previous).label : undefined
-    return <ToolReceipt call={call} agentName={names.get(call.agentId) ?? call.agentId} retryName={retryName} />
-  }, [names, tools])
+    return <ToolReceipt call={call} agentName={names.get(call.agentId) ?? call.agentId} retryName={retryName} running={running} />
+  }, [names, running, tools])
 
   return (
     <article className="chat-turn" aria-label={`第 ${Number(turn.id) + 1} 轮对话`}>
@@ -68,9 +72,9 @@ const TurnView = memo(function TurnView({ turn }: { turn: Turn }) {
             </Suspense>
           )
           if (block.kind === 'crew') return <CrewRow key={block.id} turn={turn} renderReceipt={renderReceipt} />
-          return <ToolActivity key={block.id} calls={block.callIds.map(id => tools.get(id)!)} renderReceipt={renderReceipt} />
+          return <ToolActivity key={block.id} calls={block.callIds.map(id => tools.get(id)!)} running={running} />
         })}
-        {turn.status === 'running' && turn.thinking && <Thinking label={turn.thinking} />}
+        {running && turn.thinking && <Thinking label={turn.thinking} />}
         {turn.statusLabel && <p className="chat-run-status" role="status">{turn.statusLabel}</p>}
       </div>
     </article>
