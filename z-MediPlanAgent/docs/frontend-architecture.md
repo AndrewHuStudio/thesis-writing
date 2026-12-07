@@ -24,19 +24,25 @@ Python、前端和 C# 测试分别使用 `tests/`、`frontend/tests/` 和 `rhino
 | `bridge/`、`contracts/`、`mocks/` | 环境适配、前端通信类型、本地数据和执行事件 |
 | `styles/`、`assets/` | 全局样式、设计系统及视觉资源 |
 
-将功能专属组件、样式和逻辑放在同一模块。当前实现使用入口、欢迎模块和全局样式。其余功能按实际需求增加源码。候选依赖包括 Tailwind CSS、shadcn/ui、assistant-ui、Motion、Streamdown、Zustand、AntV G6、Vitest 和 Playwright，按具体需求选用。
+将功能专属组件、样式和逻辑放在同一模块。F01 与 F02 共用 `components/Composer.tsx`。F02 使用 Motion 渲染 Thinking，并在首次输出时加载 Streamdown。Agent Crew 沿用旧版 React 的树状布局、像素动画和 SVG 交接光效。
 
 ## 运行模式和职责
 
-F01 首页在浏览器本地实现文件选择、模拟红线和发送回执。运行环境之间的通信由后续 Bridge 接入。下表列出规划中的接入路径。
+F01 首页在浏览器本地实现文件选择与场地标记。F02 发送消息后进入对话，由 `mocks/conversation.ts` 提供本地模拟事件。运行环境之间的通信由后续 Bridge 接入。下表列出规划中的接入路径。
 
 | 模式 | 接入路径 |
 | --- | --- |
-| Mock | 浏览器 → MockBridge → 本地数据与模拟事件 |
+| Mock | 浏览器 → `useConversation` → 本地模拟事件 |
 | Web | 浏览器 → WebBridge → MediPlan 后端 API，传输方式待设计 |
 | Rhino | WebView2 → RhinoBridge → C# 宿主 → RhinoCommon，Core 接入路径待联调 |
 
 前端负责信息呈现、交互、用户输入及视图状态。Core 管理任务调度、预算、暂停恢复、共享状态和成果版本，是任务状态及业务成果的权威来源。智能体执行专业分析和设计。Rhino 执行文档和几何操作。共享契约以现有 Core 的事件、状态及成果为依据，前端通信类型随其演进。参见[共享契约](../contracts/README.md)与[系统架构](architecture.md)。
+
+## F02 对话事件
+
+`features/chat/runEvents.ts` 定义前端事件类型，并将事件归入对应轮次。文字增量和新工具调用按到达顺序进入信息流，同一工具的后续状态更新留在原摘要行。协作树在本轮首次协作事件的位置展示，后续委派和交接更新同一棵树。结束后自动折叠，历史关系可重新查看。
+
+`useConversation` 回放模拟事件，`AgentCrew` 只读取本轮节点和交接记录。交接动画的完成回调只维护动画状态。接入 Bridge 时可将 Core 事件映射为前端视图事件，再交给同一归并逻辑。角色、模拟模型、Token 数量和示例证据来自本地场景。
 
 ## 初始化验收
 

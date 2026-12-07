@@ -79,3 +79,49 @@ foreach ($mode07c in 'replay','decoders') {
 ```
 
 运行保存 `run.json`、`predictions.npz` 与 `prediction-manifest.json`。其中包括各分层、逐来源移除敏感性、三个配对种子和门槛判定。07-D 推荐全局 Top-K，正式训练入口已接入验证预算召回择轮。 [07-D 预登记](../experiments/07-D融合与候选筛选预登记.md) · [07-D 报告](<../docs/07-D GCN统计先验融合与候选关系优化报告.md>)
+
+## 07-F 训练策略对照
+
+从 `m-GCN模型/` 在原 CUDA 环境运行预登记的十种配置。每个种子及配置单独保存逐轮结果和四个检查点。重跑同一目录时，入口先核验已有配置和权重指纹，再继续缺少的配置。
+
+```powershell
+$output07f = '../.venv/gcn-runs/phase07f-training'
+foreach ($seed07f in 20261207,20261208,20261209) {
+    & '../.venv/gcn-win/Scripts/python.exe' -B -X utf8 -m training.phase07f --seed $seed07f --output $output07f
+    if ($LASTEXITCODE) { throw "07-F training failed: $seed07f" }
+}
+& '../.venv/gcn-win/Scripts/python.exe' -B -X utf8 -m training.compare_strategies $output07f --output "$output07f/summary.json"
+if ($LASTEXITCODE) { throw '07-F comparison failed' }
+python -B -X utf8 -m evaluation.plot_phase07f $output07f 'docs/figures/gcn-07f-training-strategies.png'
+```
+
+检查点仍使用原 GCN 权重加载方式。汇总记录主预算指标、三个配对差值、逐来源留一敏感性、四种择轮对照及预登记判定。绘图使用装有 NumPy 和 Matplotlib 的 Python。 [07-F 预登记](../experiments/07-F训练策略预登记.md)
+
+## 07-G 统计先验残差学习
+
+在 `m-GCN模型/` 下运行。入口从冻结的训练来源生成交叉拟合 Frequency 分数，并以验证 N 预算召回择轮。三种独立对照复用 07-D 缓存。每份残差权重与同目录的 `frequency.pt` 共同构成完整模型。使用 `ResidualNetwork` 恢复神经支路，在评分空间对上附加由 Frequency 生成的固定 logit。
+
+```powershell
+$output07g = '../.venv/gcn-runs/phase07g-residual'
+& '../.venv/gcn-win/Scripts/python.exe' -B -X utf8 -m training.phase07g --output $output07g
+if ($LASTEXITCODE) { throw '07-G paired training failed' }
+python -B -X utf8 -m evaluation.plot_phase07g "$output07g/summary.json" 'docs/figures/gcn-07g-residual-comparison.png'
+```
+
+`cross-fit-audit.json` 记录每个留出来源及其拟合补集。`frequency-offsets.npz` 中的训练向量沿用有效对顺序，验证向量沿用全候选顺序。运行记录保存数据、预登记、代码、得分档案及权重指纹。 [07-G 预登记](../experiments/07-G统计先验残差学习预登记.md) · [研究报告](<../docs/07-G GCN统计先验残差学习报告.md>)
+
+## 08-A 来源分组五折
+
+在 `m-GCN模型/` 运行。原 07-E 外折清单须通过指纹核验。入口先生成全部内层分组，再按外折运行。每折记录三个配对种子的择轮轨迹、重训轮数、检查点及评分，完成的外折可在再次执行时验签复用。
+
+```powershell
+$run08a = '../.venv/gcn-runs/phase08a-nested'
+$analysis08a = '../.venv/gcn-runs/phase08a-diagnostics'
+& '../.venv/gcn-win/Scripts/python.exe' -B -X utf8 -m training.phase08a --output $run08a
+if ($LASTEXITCODE) { throw '08-A fold fitting failed' }
+& '../.venv/gcn-win/Scripts/python.exe' -B -X utf8 -m evaluation.phase08a $run08a --output $analysis08a
+if ($LASTEXITCODE) { throw '08-A diagnostics failed' }
+python -B -X utf8 -m evaluation.plot_phase08a $analysis08a 'docs/figures/gcn-08a-foldout-diagnostics.png'
+```
+
+诊断读取冻结的折外预测及表示档案。其产物包含六档预算、节点排序、分层召回、条件领先模型、互补性与语义相似度。 [08-A 协议](../experiments/08-A五折稳健性与差异诊断协议.md)

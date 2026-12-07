@@ -1,9 +1,53 @@
+import { useLayoutEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
+import { Composer } from './components/Composer'
+import { Conversation } from './features/chat/Conversation'
+import { isTerminal } from './features/chat/runEvents'
+import type { Message } from './features/chat/runEvents'
+import { useConversation } from './features/chat/useConversation'
 import { Welcome } from './features/welcome/Welcome'
 
 export default function App() {
+  const [shortcut, setShortcut] = useState<{ prompt: string } | null>(null)
+  const { turns, send, stop } = useConversation()
+  const dock = useRef<HTMLDivElement>(null)
+  const origin = useRef<number | null>(null)
+  const reduced = useReducedMotion()
+  const active = turns.at(-1)
+  const docked = Boolean(active)
+  const busy = Boolean(active && !isTerminal(active.status))
+
+  useLayoutEffect(() => {
+    const element = dock.current
+    const start = origin.current
+    if (!docked || !element || start === null) return
+    origin.current = null
+    if (reduced) return
+    const offset = start - element.getBoundingClientRect().top
+    const animation = element.animate(
+      [{ transform: `translateY(${offset}px)` }, { transform: 'translateY(0)' }],
+      { duration: 360, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' },
+    )
+    return () => animation.cancel()
+  }, [docked, reduced])
+
+  function submit(message: Message) {
+    if (!docked && dock.current) origin.current = dock.current.getBoundingClientRect().top
+    send(message)
+  }
+
   return (
-    <main>
-      <Welcome />
+    <main className="welcome mediplan-shell" data-chat={docked || undefined}>
+      <AnimatePresence initial={false}>
+        {!docked && <motion.section key="welcome" className="welcome-stage" aria-label="MediPlan 首页"
+          exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : 0.25 }}>
+          <Welcome onShortcut={prompt => setShortcut({ prompt })} />
+        </motion.section>}
+      </AnimatePresence>
+      {docked && <Conversation turns={turns} />}
+      <div ref={dock} className="compose-dock">
+        <Composer shortcut={shortcut} busy={busy} docked={docked} onSend={submit} onStop={stop} />
+      </div>
     </main>
   )
 }

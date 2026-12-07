@@ -1,0 +1,167 @@
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { FormEvent, KeyboardEvent } from 'react'
+import { Icon } from './ComposerIcon'
+import { shortcuts } from '../features/welcome/shortcuts'
+import type { Message } from '../features/chat/runEvents'
+
+const fileOptions = [
+  { kind: 'brief', label: '上传任务书', name: '任务书', accept: '.docx,.pdf,.pptx,.xlsx,.txt' },
+  { kind: 'image', label: '上传参考图片', name: '参考图片', accept: 'image/*' },
+] as const
+
+const siteOptions = [
+  { kind: 'redline', label: '选择用地红线', name: '用地红线' },
+  { kind: 'setback', label: '选择建筑退线', name: '建筑退线' },
+  { kind: 'entrance', label: '标记出入口', name: '出入口' },
+] as const
+
+const attachmentOptions = [...fileOptions, ...siteOptions]
+type FileOption = (typeof fileOptions)[number]
+type AttachmentKind = (typeof attachmentOptions)[number]['kind']
+
+function fitEditor(editor: HTMLTextAreaElement) {
+  editor.style.height = '0px'
+  editor.style.height = `${editor.scrollHeight}px`
+}
+
+export function Composer({ shortcut, busy, docked, onSend, onStop }: {
+  shortcut: { prompt: string } | null
+  busy: boolean
+  docked: boolean
+  onSend: (message: Message) => void
+  onStop: () => void
+}) {
+  const [draft, setDraft] = useState('')
+  const [attachments, setAttachments] = useState<Partial<Record<AttachmentKind, File | true>>>({})
+  const input = useRef<HTMLTextAreaElement>(null)
+  const picker = useRef<HTMLInputElement>(null)
+  const fileKind = useRef<FileOption['kind']>('brief')
+  const menu = useRef<HTMLDivElement>(null)
+  const addedOptions = attachmentOptions.filter(option => attachments[option.kind])
+  const canSend = Boolean(draft.trim() || addedOptions.length) && !busy
+
+  useLayoutEffect(() => {
+    if (input.current) fitEditor(input.current)
+  }, [draft])
+
+  useEffect(() => {
+    const editor = input.current
+    if (!editor) return
+    const fit = () => fitEditor(editor)
+    window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
+  }, [])
+
+  useEffect(() => {
+    if (!shortcut) return
+    setDraft(current => {
+      const [first, ...rest] = current.split('\n')
+      const notes = shortcuts.some(task => task.prompt === first) ? rest.join('\n') : current
+      return notes.trim() ? `${shortcut.prompt}\n${notes}` : shortcut.prompt
+    })
+    input.current?.focus()
+  }, [shortcut])
+
+  function chooseFile(option: FileOption) {
+    const control = picker.current
+    if (!control) return
+    menu.current?.hidePopover()
+    fileKind.current = option.kind
+    control.accept = option.accept
+    control.click()
+  }
+
+  function setAttachment(kind: AttachmentKind, value: File | true | undefined) {
+    setAttachments(current => ({ ...current, [kind]: value }))
+  }
+
+  function chooseSite(kind: (typeof siteOptions)[number]['kind']) {
+    menu.current?.hidePopover()
+    setAttachment(kind, true)
+  }
+
+  function send(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!canSend) return
+    onSend({
+      text: draft.trim(),
+      attachments: addedOptions.map(({ kind, name }) => {
+        const value = attachments[kind]
+        return value instanceof File ? value.name : `${name}（模拟）`
+      }),
+    })
+    setDraft('')
+    setAttachments({})
+    menu.current?.hidePopover()
+    input.current?.focus({ preventScroll: true })
+  }
+
+  function editorKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing || event.keyCode === 229) return
+    event.preventDefault()
+    event.currentTarget.form?.requestSubmit()
+  }
+
+  return (
+    <form className="welcome-composer" data-docked={docked || undefined} aria-label="消息输入" onSubmit={send}>
+      <input ref={picker} type="file" hidden
+        onChange={event => {
+          const selected = event.currentTarget.files?.[0]
+          if (selected) setAttachment(fileKind.current, selected)
+          event.currentTarget.value = ''
+        }} />
+      <textarea ref={input} aria-label="询问 MediPlan" title="Enter 发送，Shift + Enter 换行"
+        rows={1} placeholder="询问 MediPlan…" value={draft}
+        onChange={event => setDraft(event.currentTarget.value)} onKeyDown={editorKeyDown} />
+
+      {addedOptions.length > 0 && (
+        <div className="welcome-attachments">
+          {addedOptions.map(({ kind, name }) => {
+            const value = attachments[kind]
+            const caption = value instanceof File ? value.name : `${name}（模拟）`
+            return (
+              <span className="welcome-attachment" key={kind} title={caption}>
+                <Icon name={kind} /><span>{caption}</span>
+                <button type="button" aria-label={`移除${name}`} onClick={() => setAttachment(kind, undefined)}>
+                  <Icon name="close" />
+                </button>
+              </span>
+            )
+          })}
+        </div>
+      )}
+
+      <div className="welcome-toolbar">
+        <button type="button" className="welcome-add" popoverTarget="welcome-add-options"
+          aria-label="添加资料或场地条件" title="添加资料或场地条件">
+          <Icon name="add" />
+        </button>
+        <div ref={menu} id="welcome-add-options" className="welcome-add-options" popover="auto">
+          <div className="welcome-add-group" role="group" aria-label="资料输入">
+            {fileOptions.map(option => (
+              <button type="button" key={option.kind} onClick={() => chooseFile(option)}>
+                <Icon name={option.kind} />{option.label}
+              </button>
+            ))}
+          </div>
+          <div className="welcome-add-group" role="group" aria-label="场地操作">
+            {siteOptions.map(option => (
+              <button type="button" key={option.kind} onClick={() => chooseSite(option.kind)}>
+                <Icon name={option.kind} />{option.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        {busy ? (
+          <button type="button" className="welcome-send" aria-label="停止模拟执行" onClick={onStop}>
+            <span className="composer-stop" aria-hidden="true" />
+          </button>
+        ) : (
+          <button type="submit" className="welcome-send" disabled={!canSend} aria-label="发送消息">
+            <Icon name="send" />
+          </button>
+        )}
+      </div>
+    </form>
+  )
+}
