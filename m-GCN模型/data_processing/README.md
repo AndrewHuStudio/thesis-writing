@@ -1,4 +1,4 @@
-# GCN V2 数据处理
+# GCN 数据处理
 
 从仓库根目录刷新固定样本清单、重放五项语义判读并编码节点特征。
 
@@ -54,3 +54,31 @@ python -B -X utf8 'm-GCN模型/data_processing/plot_prior_p1.py'
 ```
 
 绘图使用含 NumPy 和 Matplotlib 的 Python 环境。单独检查某次复跑时，可为覆盖分析和绘图传 `--prior <目录>`，为绘图传 `--output <文件.png>`。每条图记录的 `space_ids` 和矩阵行区间与 04 一致。`edges` 中 `[i, j, rule]` 记录一条无向边，`i < j`，`space_ids[i]` 对应矩阵全局第 `row_start + i` 行。构造对称邻接时，可为每条无向边写入两项并在归一化时加自环。无边图仍需保留节点和相应矩阵行。规则码只用于审计。 [构图规则](../docs/05-B领域先验构图规则.md) · [05-B 验收](../datasets/05-B阶段验收.md)
+
+## 06 冻结划分与统一读取
+
+在仓库根目录运行以下命令，重放来源核验及划分并逐字节比较冻结文件。需要独立导出时传入 `--output <新文件>`，脚本拒绝覆盖已有的不同内容。
+
+```powershell
+.venv/gcn-win/Scripts/python.exe -B -X utf8 'm-GCN模型/data_processing/freeze_research_split.py'
+.venv/gcn-win/Scripts/python.exe -B -X utf8 -m unittest discover -s 'm-GCN模型/data_processing' -p 'test_*_p1.py' -v
+```
+
+从 `data_processing/` 导入统一入口。调用方可将此目录加入 Python 模块搜索路径。加载时校验冻结资产的指纹、节点对齐及来源分组。
+
+```python
+from research_dataset import ResearchDataset
+
+dataset = ResearchDataset()
+train = dataset.plans("train")
+validation = dataset.plans("val")
+plan = train[0]
+features = plan.node_features
+known_positive = plan.positive_pairs
+known_negative = plan.negative_pairs
+candidate_pairs = plan.candidate_pairs()
+prior_edges = plan.prior_edges
+source_group = dataset.source_group(plan.sample_id)
+```
+
+各类空间对均为 `i < j`，按 `space_ids[i]` 回查空间 ID。`prior_edges` 额外保存规则码。`candidate_pairs()` 覆盖全图，二元监督只使用 `positive_pairs` 与 `negative_pairs`。特征矩阵为只读 NumPy 数组，训练时需要修改的消融输入应复制。实验运行记录 `dataset.seed` 和 `dataset.split_sha256`，最终评价时显式读取 `dataset.plans("test")`。 [评价口径](../docs/GCN研究总纲.md#三正式对照与评价)

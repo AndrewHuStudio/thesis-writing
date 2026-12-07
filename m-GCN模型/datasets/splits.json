@@ -1,0 +1,661 @@
+{
+  "format": "gcn-research-phase-06",
+  "seed": 20261207,
+  "assets_sha256": {
+    "manifest.json": "9e6aba90f4b4b9e1d087da759cd0077933cb247a6e0cc6145ac797a4254b08bf",
+    "taxonomy.json": "ce770af76b383657850aa0f8e7cfde0a201f77ceb44fde3d5ed59b4be39095cf",
+    "space_semantics.jsonl": "1ced387b448c7eb1ef68e4280dcad90fa6de57290ffbdd3642dfc0d61eaf884d",
+    "features/node_features_index.json": "ebb621ee79d781335890250b400437d03de650036d3742a89dfb64077fd60aad",
+    "features/node_features.npy": "34098d4dd8607427de478c604b2f3a8ead9bc2a0b8249ff7effeb4f3f7579583",
+    "access_review/direct_access.jsonl": "7a2af3db083f36d4403c5deade8bcef7c8b378f40be9bc8f422fcd105604b994",
+    "access_review/supervision_scope.jsonl": "c1f1dce7a2bf0c0559f31949de964382849f3ab0b667c73cd3d285799c13b928",
+    "access_review/summary.json": "36961fbd9d4a8d718672ddf9821b57166c420628519ceaa58bb0167f3888fb18",
+    "access_review/decisions.json": "404d22af00713f5ba554b34c0e0edba92c7a7d3f17f539213e646207412765fd",
+    "prior_graph/graphs.jsonl": "2045afda16240a2c71f8f34a43395263d89fa08ad32b7d23aa693f6eb9b6d877",
+    "prior_graph/freeze.json": "e89353da0e44230dc42107829e90bcb0faa3d64b9513825c092c3107d7a47e5d",
+    "prior_graph/structure.json": "dfe783db1963867fc99e955da0bcd04482dd58758610d0d05f21817b95134cb0"
+  },
+  "holdout_design": {
+    "val_test_targets_by_class": {
+      "A": [
+        4,
+        5
+      ],
+      "B": [
+        2,
+        3
+      ],
+      "C": [
+        4,
+        4
+      ]
+    },
+    "max_negative_share_per_source_within_class": 0.7,
+    "min_share_of_proportional_negative_count": 0.4,
+    "random_draws_per_class": 20000
+  },
+  "source_audit": {
+    "original_files_checked": 440,
+    "image_hash_comparisons": 5995,
+    "merge_evidence": [
+      {
+        "sample_ids": [
+          "42",
+          "44"
+        ],
+        "basis": "桂平市人民医院。42 标为江北院区，44、47 为门诊楼；按同一医院保守归组。"
+      },
+      {
+        "sample_ids": [
+          "42",
+          "47"
+        ],
+        "basis": "桂平市人民医院。42 标为江北院区，44、47 为门诊楼；按同一医院保守归组。"
+      },
+      {
+        "sample_ids": [
+          "45",
+          "46"
+        ],
+        "basis": "贵港市人民医院儿科楼、综合住院楼及第二门诊楼，沿用同医院归组。"
+      },
+      {
+        "sample_ids": [
+          "45",
+          "48"
+        ],
+        "basis": "贵港市人民医院儿科楼、综合住院楼及第二门诊楼，沿用同医院归组。"
+      },
+      {
+        "sample_ids": [
+          "49",
+          "50"
+        ],
+        "basis": "喀什地区第一人民医院门诊楼及儿科综合病房楼，沿用同医院归组。"
+      }
+    ]
+  },
+  "source_groups": {
+    "G001": [
+      "01"
+    ],
+    "G002": [
+      "02"
+    ],
+    "G003": [
+      "03"
+    ],
+    "G004": [
+      "04"
+    ],
+    "G005": [
+      "05"
+    ],
+    "G006": [
+      "06"
+    ],
+    "G007": [
+      "07"
+    ],
+    "G008": [
+      "08"
+    ],
+    "G009": [
+      "09"
+    ],
+    "G010": [
+      "10"
+    ],
+    "G100": [
+      "100"
+    ],
+    "G101": [
+      "101"
+    ],
+    "G102": [
+      "102"
+    ],
+    "G103": [
+      "103"
+    ],
+    "G104": [
+      "104"
+    ],
+    "G105": [
+      "105"
+    ],
+    "G106": [
+      "106"
+    ],
+    "G107": [
+      "107"
+    ],
+    "G108": [
+      "108"
+    ],
+    "G109": [
+      "109"
+    ],
+    "G011": [
+      "11"
+    ],
+    "G110": [
+      "110"
+    ],
+    "G012": [
+      "12"
+    ],
+    "G013": [
+      "13"
+    ],
+    "G014": [
+      "14"
+    ],
+    "G015": [
+      "15"
+    ],
+    "G016": [
+      "16"
+    ],
+    "G017": [
+      "17"
+    ],
+    "G018": [
+      "18"
+    ],
+    "G019": [
+      "19"
+    ],
+    "G020": [
+      "20"
+    ],
+    "G021": [
+      "21"
+    ],
+    "G022": [
+      "22"
+    ],
+    "G023": [
+      "23"
+    ],
+    "G024": [
+      "24"
+    ],
+    "G025": [
+      "25"
+    ],
+    "G026": [
+      "26"
+    ],
+    "G027": [
+      "27"
+    ],
+    "G028": [
+      "28"
+    ],
+    "G029": [
+      "29"
+    ],
+    "G030": [
+      "30"
+    ],
+    "G031": [
+      "31"
+    ],
+    "G032": [
+      "32"
+    ],
+    "G033": [
+      "33"
+    ],
+    "G034": [
+      "34"
+    ],
+    "G035": [
+      "35"
+    ],
+    "G036": [
+      "36"
+    ],
+    "G037": [
+      "37"
+    ],
+    "G038": [
+      "38"
+    ],
+    "G039": [
+      "39"
+    ],
+    "G040": [
+      "40"
+    ],
+    "G041": [
+      "41"
+    ],
+    "G042": [
+      "42",
+      "44",
+      "47"
+    ],
+    "G043": [
+      "43"
+    ],
+    "G045": [
+      "45",
+      "46",
+      "48"
+    ],
+    "G049": [
+      "49",
+      "50"
+    ],
+    "G051": [
+      "51"
+    ],
+    "G052": [
+      "52"
+    ],
+    "G053": [
+      "53"
+    ],
+    "G054": [
+      "54"
+    ],
+    "G055": [
+      "55"
+    ],
+    "G056": [
+      "56"
+    ],
+    "G057": [
+      "57"
+    ],
+    "G058": [
+      "58"
+    ],
+    "G059": [
+      "59"
+    ],
+    "G060": [
+      "60"
+    ],
+    "G061": [
+      "61"
+    ],
+    "G062": [
+      "62"
+    ],
+    "G063": [
+      "63"
+    ],
+    "G064": [
+      "64"
+    ],
+    "G065": [
+      "65"
+    ],
+    "G066": [
+      "66"
+    ],
+    "G067": [
+      "67"
+    ],
+    "G068": [
+      "68"
+    ],
+    "G069": [
+      "69"
+    ],
+    "G070": [
+      "70"
+    ],
+    "G071": [
+      "71"
+    ],
+    "G072": [
+      "72"
+    ],
+    "G073": [
+      "73"
+    ],
+    "G074": [
+      "74"
+    ],
+    "G075": [
+      "75"
+    ],
+    "G076": [
+      "76"
+    ],
+    "G077": [
+      "77"
+    ],
+    "G078": [
+      "78"
+    ],
+    "G079": [
+      "79"
+    ],
+    "G080": [
+      "80"
+    ],
+    "G081": [
+      "81"
+    ],
+    "G082": [
+      "82"
+    ],
+    "G083": [
+      "83"
+    ],
+    "G084": [
+      "84"
+    ],
+    "G085": [
+      "85"
+    ],
+    "G086": [
+      "86"
+    ],
+    "G087": [
+      "87"
+    ],
+    "G088": [
+      "88"
+    ],
+    "G089": [
+      "89"
+    ],
+    "G090": [
+      "90"
+    ],
+    "G091": [
+      "91"
+    ],
+    "G092": [
+      "92"
+    ],
+    "G093": [
+      "93"
+    ],
+    "G094": [
+      "94"
+    ],
+    "G095": [
+      "95"
+    ],
+    "G096": [
+      "96"
+    ],
+    "G097": [
+      "97"
+    ],
+    "G098": [
+      "98"
+    ],
+    "G099": [
+      "99"
+    ]
+  },
+  "partitions": {
+    "train": [
+      "02",
+      "03",
+      "05",
+      "06",
+      "07",
+      "08",
+      "10",
+      "100",
+      "101",
+      "103",
+      "104",
+      "106",
+      "107",
+      "109",
+      "110",
+      "12",
+      "14",
+      "15",
+      "16",
+      "17",
+      "18",
+      "19",
+      "21",
+      "22",
+      "23",
+      "24",
+      "25",
+      "26",
+      "27",
+      "28",
+      "29",
+      "30",
+      "31",
+      "32",
+      "33",
+      "34",
+      "36",
+      "37",
+      "38",
+      "39",
+      "41",
+      "42",
+      "43",
+      "44",
+      "45",
+      "46",
+      "47",
+      "48",
+      "49",
+      "50",
+      "51",
+      "52",
+      "54",
+      "56",
+      "58",
+      "61",
+      "62",
+      "66",
+      "67",
+      "68",
+      "69",
+      "70",
+      "71",
+      "72",
+      "73",
+      "74",
+      "75",
+      "76",
+      "77",
+      "78",
+      "79",
+      "80",
+      "81",
+      "82",
+      "83",
+      "84",
+      "85",
+      "87",
+      "89",
+      "90",
+      "91",
+      "92",
+      "93",
+      "95",
+      "96",
+      "97",
+      "98",
+      "99"
+    ],
+    "val": [
+      "01",
+      "102",
+      "105",
+      "108",
+      "11",
+      "13",
+      "53",
+      "57",
+      "59",
+      "86"
+    ],
+    "test": [
+      "04",
+      "09",
+      "20",
+      "35",
+      "40",
+      "55",
+      "60",
+      "63",
+      "64",
+      "65",
+      "88",
+      "94"
+    ]
+  },
+  "plans_without_negatives": [
+    "43",
+    "62",
+    "68",
+    "69",
+    "85",
+    "89",
+    "96"
+  ],
+  "summary": {
+    "train": {
+      "all": {
+        "plans": 88,
+        "source_groups": 83,
+        "sources_with_both_labels": 76,
+        "nodes": 8544,
+        "positive_pairs": 8463,
+        "negative_pairs": 7958,
+        "unknown_pairs": 780523,
+        "max_negative_source_share": 0.2369
+      },
+      "by_class": {
+        "A": {
+          "plans": 36,
+          "source_groups": 36,
+          "sources_with_both_labels": 36,
+          "nodes": 6348,
+          "positive_pairs": 6492,
+          "negative_pairs": 3734,
+          "unknown_pairs": 708048,
+          "max_negative_source_share": 0.1687
+        },
+        "B": {
+          "plans": 17,
+          "source_groups": 12,
+          "sources_with_both_labels": 11,
+          "nodes": 1335,
+          "positive_pairs": 1175,
+          "negative_pairs": 3744,
+          "unknown_pairs": 60945,
+          "max_negative_source_share": 0.5035
+        },
+        "C": {
+          "plans": 35,
+          "source_groups": 35,
+          "sources_with_both_labels": 29,
+          "nodes": 861,
+          "positive_pairs": 796,
+          "negative_pairs": 480,
+          "unknown_pairs": 11530,
+          "max_negative_source_share": 0.2188
+        }
+      }
+    },
+    "val": {
+      "all": {
+        "plans": 10,
+        "source_groups": 10,
+        "sources_with_both_labels": 10,
+        "nodes": 828,
+        "positive_pairs": 824,
+        "negative_pairs": 960,
+        "unknown_pairs": 54298,
+        "max_negative_source_share": 0.2635
+      },
+      "by_class": {
+        "A": {
+          "plans": 4,
+          "source_groups": 4,
+          "sources_with_both_labels": 4,
+          "nodes": 606,
+          "positive_pairs": 621,
+          "negative_pairs": 471,
+          "unknown_pairs": 49020,
+          "max_negative_source_share": 0.4713
+        },
+        "B": {
+          "plans": 2,
+          "source_groups": 2,
+          "sources_with_both_labels": 2,
+          "nodes": 117,
+          "positive_pairs": 104,
+          "negative_pairs": 422,
+          "unknown_pairs": 3650,
+          "max_negative_source_share": 0.5995
+        },
+        "C": {
+          "plans": 4,
+          "source_groups": 4,
+          "sources_with_both_labels": 4,
+          "nodes": 105,
+          "positive_pairs": 99,
+          "negative_pairs": 67,
+          "unknown_pairs": 1628,
+          "max_negative_source_share": 0.5522
+        }
+      }
+    },
+    "test": {
+      "all": {
+        "plans": 12,
+        "source_groups": 12,
+        "sources_with_both_labels": 12,
+        "nodes": 1151,
+        "positive_pairs": 1207,
+        "negative_pairs": 1927,
+        "unknown_pairs": 89704,
+        "max_negative_source_share": 0.4001
+      },
+      "by_class": {
+        "A": {
+          "plans": 5,
+          "source_groups": 5,
+          "sources_with_both_labels": 5,
+          "nodes": 833,
+          "positive_pairs": 889,
+          "negative_pairs": 523,
+          "unknown_pairs": 78903,
+          "max_negative_source_share": 0.4971
+        },
+        "B": {
+          "plans": 3,
+          "source_groups": 3,
+          "sources_with_both_labels": 3,
+          "nodes": 228,
+          "positive_pairs": 225,
+          "negative_pairs": 1327,
+          "unknown_pairs": 9897,
+          "max_negative_source_share": 0.581
+        },
+        "C": {
+          "plans": 4,
+          "source_groups": 4,
+          "sources_with_both_labels": 4,
+          "nodes": 90,
+          "positive_pairs": 93,
+          "negative_pairs": 77,
+          "unknown_pairs": 904,
+          "max_negative_source_share": 0.5065
+        }
+      }
+    }
+  }
+}
