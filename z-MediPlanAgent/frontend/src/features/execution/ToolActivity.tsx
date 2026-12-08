@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { sourceWebUrl } from '../answer/answer-types'
 import { TextShimmer } from '../../components/TextShimmer'
 import { ExecutionDisclosure } from './ExecutionDisclosure'
 import { ExecutionIcon } from './ExecutionIcon'
@@ -37,9 +38,29 @@ export function ToolReceipt({ call, agentName, retryName, running }: {
         {retryName && <p className="chat-tool-source">重试来源 · {retryName}</p>}
         {call.result && <p>{call.result}</p>}
         {call.source && <p className="chat-tool-source">证据来源 · {call.source}</p>}
+        {call.findings?.length ? <ToolFindings sources={call.findings} /> : null}
         {call.error && <p className="chat-tool-error">错误 · {call.error}</p>}
       </div>
     </div>
+  )
+}
+
+function ToolFindings({ sources }: { sources: NonNullable<ToolCall['findings']> }) {
+  const cases = sources.every(source => source.kind === 'case')
+  return (
+    <details className="chat-tool-findings">
+      <summary>查看 {sources.length} {cases ? '个案例' : '项资料'}</summary>
+      <ul>
+        {sources.map(source => {
+          const url = sourceWebUrl(source.url)
+          return <li key={source.id}>
+            {url ? <a href={url} target="_blank" rel="noopener noreferrer">{source.title}</a> : <span>{source.title}</span>}
+            {source.location && <small>{source.location}</small>}
+            {source.summary && <p>{source.summary}</p>}
+          </li>
+        })}
+      </ul>
+    </details>
   )
 }
 
@@ -63,7 +84,10 @@ function ToolStep({ call, running }: { call: ToolCall; running: boolean }) {
           </summary>
           <p className="chat-tool-error">{call.error || '本次调用未返回具体错误信息。'}</p>
         </details>
-      ) : <div className="chat-tool-line" title={label}>{line}</div>}
+      ) : <>
+        <div className="chat-tool-line" title={label}>{line}</div>
+        {call.findings?.length ? <ToolFindings sources={call.findings} /> : null}
+      </>}
     </li>
   )
 }

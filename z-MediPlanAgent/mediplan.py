@@ -35,6 +35,7 @@ from tools.area_report import AREA_REPORT, AREA_REPORT_KEY, PUBLISH_AREA_REVIEW
 from tools.brief_areas import read_brief_areas_tool
 from tools.design_brief import BRIEF_KEY, DESIGN_BRIEF, brief_evidence_rows
 from tools.design_brief_draft import CREATE_BRIEF_DRAFT, DRAFT, DRAFT_KEY, PUBLISH_BRIEF, UPDATE_BRIEF_DRAFT
+from tools.design_issues import ISSUES, ISSUES_KEY
 from tools.professional_knowledge import knowledge_tools
 from tools.knowledge_evidence import resume_knowledge_reads, with_knowledge_validation
 from tools.publish_topology import PUBLISH_TOPOLOGY
@@ -42,6 +43,7 @@ from tools.read_brief_draft import read_brief_draft_tool
 from tools.requirements_analysis import REPORT_ANALYSIS
 from tools.spatial_topology import SPATIAL_TOPOLOGY, TOPOLOGY_KEY
 from tools.topology_gcn import predict_access_tool
+from tools.topology_collaboration import TOPOLOGY_FEEDBACK, compare_brief_tool
 from tools.topology_semantics import READ_TAXONOMY
 from tools.web_search import SEARCH_EXTERNAL_CASES
 
@@ -72,10 +74,10 @@ def mediplan(model, store, *, checkpointer=None, knowledge_service=None, **limit
                       (area_tool(store), PUBLISH_AREA_REVIEW, REPORT_ANALYSIS, CREATE_BRIEF_DRAFT,
                        read_brief_draft_tool(store), read_brief_areas_tool(store), UPDATE_BRIEF_DRAFT, PUBLISH_BRIEF,
                        *knowledge_tools(knowledge_service), SEARCH_EXTERNAL_CASES, READ_TAXONOMY, PUBLISH_TOPOLOGY,
-                       predict_access_tool(store)),
+                       predict_access_tool(store), *TOPOLOGY_FEEDBACK, compare_brief_tool(store)),
                       load_prompt=load_prompt,
                       artifacts={"area_memo": AREA_MEMO, AREA_REPORT_KEY: AREA_REPORT, BRIEF_KEY: brief,
-                                 DRAFT_KEY: DRAFT, TOPOLOGY_KEY: topology},
+                                 DRAFT_KEY: DRAFT, TOPOLOGY_KEY: topology, ISSUES_KEY: ISSUES},
                       completion_standards=COMPLETION_STANDARDS, **limits)
     return runtime.graph(LEAD.name, checkpointer=checkpointer)
 

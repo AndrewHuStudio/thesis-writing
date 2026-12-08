@@ -6,12 +6,13 @@ from core.tools import ToolError, object_schema
 from tools.brief_areas import summarize_areas
 from tools.design_brief import AREA, BRIEF_KEY, DESIGN_BRIEF, ROOM_INPUT, check_confirmed_inputs, entries
 from tools.design_brief_draft import PUBLISH_BRIEF
+from tools.design_issues import ISSUE_IDS
 from tools.requirements_analysis import REPORT_ANALYSIS
 
 
 TASK_TYPE = "requirements"
 SCOPE = object_schema(operation={"enum": ["analyze", "draft", "revise"]},
-                      confirmed_site_m2=AREA, confirmed_rooms=entries(ROOM_INPUT, 1))
+                      confirmed_site_m2=AREA, confirmed_rooms=entries(ROOM_INPUT, 1), respond_to_issue_ids=ISSUE_IDS)
 SCOPE["required"] = ["operation"]
 
 
@@ -42,6 +43,9 @@ def check_requirements(context):
         return CompletionCheck("The project conditions changed after this brief was published")
     if reason := check_confirmed_inputs(context.scope, brief):
         return CompletionCheck(reason)
+    responses = brief.get("revision_feedback", [])
+    if set(context.scope.get("respond_to_issue_ids", ())) - {row["issue_id"] for row in responses}:
+        return CompletionCheck("Record the requested issue responses on the current formal brief")
     return CompletionCheck(result={"artifact": ref, "area_statistics": areas,
                                    "open_question_count": len(brief["open_questions"])})
 

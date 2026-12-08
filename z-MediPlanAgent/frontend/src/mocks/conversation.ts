@@ -1,3 +1,5 @@
+import { appendMockAnswer } from './answers'
+import type { DesignStudy } from './design-study'
 import type { RunEvent } from '../features/chat/runEvents'
 import type { ToolCall } from '../features/execution/tool-call'
 import { toolVisual } from '../features/execution/tool-registry'
@@ -15,7 +17,7 @@ type Role = keyof typeof roles
 const invocationId = (role: Role) => `invoke-${role.toLowerCase()}-1`
 type Step = { delay: number; event: RunEvent }
 
-export function mockConversation(turnIndex: number): Step[] {
+export function mockConversation(turnIndex: number, study?: DesignStudy): Step[] {
   const steps: Step[] = []
   let serial = 0
   const push = (event: RunEvent, delay = 120) => steps.push({ delay, event })
@@ -32,16 +34,70 @@ export function mockConversation(turnIndex: number): Step[] {
   const crew = (label: string) => push({ type: 'crew', label })
   const thinking = (label: string) => push({ type: 'thinking', label })
   const tool = (role: Role, key: ToolKey | 'check_entrance_notes', result: string, options: {
-    error?: string; cancelled?: boolean; retryOf?: string; name?: string
+    error?: string; cancelled?: boolean; retryOf?: string; name?: string; findings?: ToolCall['findings']
   } = {}) => {
     const call: ToolCall = { id: `tool-${++serial}`, agentId: invocationId(role), key, name: options.name,
       status: 'running', retryOf: options.retryOf }
     push({ type: 'tool', tool: call })
     return { id: call.id, finish: (delay = 1250) => push({ type: 'tool', tool: { ...call,
       status: options.error ? 'failed' : options.cancelled ? 'cancelled' : 'done',
-      result, error: options.error, source: `Mock · ${toolVisual(call).label}样例` } }, delay) }
+      result, findings: options.findings, error: options.error, source: `Mock · ${toolVisual(call).label}样例` } }, delay) }
   }
   const done = () => push({ type: 'status', status: 'done' }, 650)
+
+  if (study) {
+    say(study.intro)
+    crew('正在协调门诊需求与资料研究')
+    agent('Lead', 'active', '协调策划与拓扑验证', .12)
+    agent('Analyst', 'active', '整理门诊知识和案例', .08)
+    handoff('Lead', 'Analyst', '委派需求策划')
+    const standards = tool('Analyst', 'retrieve_standards', '命中门诊部用房条文的演示记录。', {
+      findings: study.sources.filter(source => source.kind === 'standard'),
+    })
+    const cases = tool('Analyst', 'recommend_cases', '返回四个公开案例的演示记录。', {
+      findings: study.sources.filter(source => source.kind === 'case'),
+    })
+    thinking('正在核对本地规范和公开案例')
+    standards.finish(1650)
+    cases.finish(1050)
+    say('已整理本地条文与公开案例。先按公共服务、诊疗、医技、药事和后勤分区配面积，再把空间需求编入任务书。')
+    const area = tool('Analyst', 'calculate_area', study.areaSummary)
+    const brief = tool('Analyst', 'draft_program', '形成五个分区的示例面积额度，列出拟配置空间和待确认条件。')
+    thinking('正在核算分区面积与任务书')
+    area.finish(1350)
+    brief.finish(750)
+    agent('Analyst', 'done', '提交任务书与面积表', .49)
+    handoff('Analyst', 'Lead', '交接任务书和资料')
+    say('面积表已形成。我会把主要功能区转换为代表性空间实例，再检查患者与后勤路径是否出现明显冲突。')
+    crew('正在推敲空间关系与交通组织')
+    agent('Topology', 'active', '构建空间实例与关系', .15)
+    agent('Reviewer', 'active', '复核面积基线与范围', .08)
+    handoff('Lead', 'Topology', '委派空间关系设计')
+    handoff('Lead', 'Reviewer', '并行复核面积')
+    const instances = tool('Topology', 'build_space_instances', `从任务书抽取 ${study.topology.nodes.length} 个代表性空间节点。`)
+    const verifyArea = tool('Reviewer', 'verify_program_area', '五个分区净面积之和与示例总额一致。')
+    thinking('正在构建空间实例')
+    instances.finish(1350)
+    verifyArea.finish(500)
+    const graph = tool('Topology', 'design_topology', `整理 ${study.topology.edges.length} 条示例空间关系。`)
+    const validate = tool('Topology', 'validate_topology', '演示图中的入口、候诊、诊疗及取药节点可以通过公共主廊关联。')
+    graph.finish(1450)
+    validate.finish(750)
+    agent('Topology', 'done', '交接空间关系图', .42)
+    handoff('Topology', 'Reviewer', '移交关系图供复核')
+    say('已形成空间关系草图。接下来复核候诊与取药是否占用主通道，以及后勤路径需要在哪些位置保持分隔。')
+    crew('正在复核示例成果')
+    const check = tool('Reviewer', 'analyze_circulation', '标出主廊与取药队列的潜在冲突，复查后勤与公共候诊分隔。')
+    thinking('正在复核空间关系与流线')
+    check.finish(1350)
+    agent('Reviewer', 'done', '提交待核对项', .35)
+    handoff('Reviewer', 'Lead', '汇总成果与待核对项')
+    agent('Lead', 'done', '汇总演示结果', .46)
+    say('以下是本轮模拟的设计分析、任务书与空间拓扑图。')
+    appendMockAnswer(push, study)
+    done()
+    return steps
+  }
 
   if (turnIndex % 3 === 2) {
     say('我会核对本轮模拟任务使用的项目资料。')

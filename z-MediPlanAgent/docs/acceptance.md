@@ -66,6 +66,17 @@ Core 的验收范围限定于已经接通的专业能力及合成测试场景。
 
 上述结果表明系统具备开展专业智能体开发的基础，不代表完整门诊平面生成能力已经通过验收。
 
+### 2.3 Analyst 与 Topology 的双向协作验收
+
+2026-12-08，使用 APIYI `gpt-6.1-sol`、实际 LangGraph 和本地 SQLite，在合成门诊案例上运行 Lead、Topology 与 Analyst。基线为 `design_brief@1` 和 `spatial_topology@1`，任务预算 95 个模型步骤。模型接口未设置随机种子。脚本提供合成任务、原始成果和独立验收条件，由真实模型选择工具、处理角色和返工顺序。
+
+- Topology 从任务书 R12、房间清单和旧拓扑确认缺少科内候诊，并报告公共候诊违规直通诊室。先撤销违规边并复验，记录缺房和入口不可达仍存在。Lead 随后委派 Analyst，而后再次委派 Topology。
+- Analyst 按既有授权补设 1 间、12 m² 的科内候诊，并在正式修订中保留原问题 ID 和旧拓扑观察来源。一次不符合任务书来源状态的发布被拦截，模型改正后成功重发。最终 `design_brief@3` 保留原有房间及已确认数值，正式任务书的数据依赖中没有旧拓扑。 [任务书历史](../workspace/acceptance/analyst-topology-feedback-20261208/run-01/design_brief-history.json)
+- Topology 比较正式任务书版本，发布 `spatial_topology@4` 并按原问题 ID 记录 `resolved`。独立核验确认旧拓扑失效、新版以 `design_brief@3` 为来源，入口 → 公共候诊 → 科内候诊 → 诊室成立，原有三个实例及入口至公共候诊的通行关系保留。既有入口边补充了路径依据。`design_issues@3` 的复验引用两份最终成果。实例交接状态为 `ready`，本次验收范围止于拓扑。 [拓扑历史](../workspace/acceptance/analyst-topology-feedback-20261208/run-01/spatial_topology-history.json) · [问题历史](../workspace/acceptance/analyst-topology-feedback-20261208/run-01/design_issues-history.json)
+- 独立副本运行真实 GCN，用同一合成拓扑获得 3 条实例通行候选。回执保存模型检查点与数据划分 SHA-256。全量 Python 回归通过 114 项测试和 18 个子测试，覆盖暂停恢复、反馈转交、响应、版本依赖、拓扑更新和复验。 [预测回执](../workspace/acceptance/analyst-topology-feedback-20261208/prediction/prediction-receipt.json) · [自动化测试](../tests/test_design_issue_loop.py)
+
+独立检查确认 LangSmith Trace 中有 394 个 span，包含问题报告、任务书发布、版本比较、拓扑发布和问题复验。本次改动在本地 V2 有效。未发布 Rhino 插件，当前 Rhino 实例未执行协作验收。 [独立核对](../workspace/acceptance/analyst-topology-feedback-20261208/run-01/independent-check.json) · [完整工具回执](../workspace/acceptance/analyst-topology-feedback-20261208/run-01/events.jsonl) · [LangSmith Trace](https://smith.langchain.com/o/7e770326-3722-46a1-a8d0-bbf1a98889f2/projects/p/aefda7fa-ddf6-4d82-a856-55f773bf9c15/trace/7c91e7d4-dcf4-4830-8cec-dfdce95533de/run/7c91e7d4-dcf4-4830-8cec-dfdce95533de)
+
 ## 3. 四项协同机制验收
 
 ### 3.1 动态任务委派
@@ -717,3 +728,30 @@ Playwright 通过快捷填词、文件选择与移除、模拟红线、加号菜
 - 验收范围为本地浏览器 Mock。Rhino 插件未发布，当前 Rhino 未执行宿主验收。
 
 [截图和 Chrome 记录](../workspace/acceptance/f03/) · [浏览器复现脚本](../frontend/tests/verify-answer.py)
+
+## F03 — 参考资料横向滚动与推荐间距
+
+2026-12-08，MediPlan 前端版本 0.3.1。所有来源卡片按 184 px 宽度连续排列，溢出时可在资料区内横向滚动。正文引用高亮来源，并将首个匹配卡片移入资料区的可见范围。推荐按钮最小高度 34 px，上下内边距 6 px，列表行间距为 0，长文本可自然换行。
+
+- Chrome 在 1440、550、400 和 320 px 下验证 Shift + 滚轮、浏览器横向滚轮输入和普通纵向滚轮。页面与聊天容器均无横向溢出。通过浏览器横向事件覆盖触控板横向滚动路径。
+- 四种宽度均通过来源卡片预览、引用高亮与定位、推荐草稿追加及 F03 Mock 回归。320 px 额外验证长推荐文字完整换行。
+- TypeScript 检查、Vite 生产构建及六项 Node 测试通过。本地生产预览返回 HTTP 200。Vite 提示 Streamdown 分块超过 500 kB。Rhino 在运行，本次验收在本地浏览器完成，无 Rhino 插件发布及宿主测试。
+
+[截图与 Chrome 实测记录](../workspace/acceptance/f03-source-strip/) · [浏览器验收脚本](../frontend/tests/verify-answer.py)
+
+## F03 — 约 3,000 m² 门诊完整设计 Mock
+
+2026-12-08，MediPlan 前端版本 0.4.0。本地生产预览使用首页三个快捷入口分别演示平面策划、任务书和方案复核。三者共用约 3,000 m² 的单层门诊基线，各自提供不同的重点与后续提示。2,100 m² 净面积和 900 m² 非净面积预留均为演示值。
+
+- Lead、Analyst、Topology、Reviewer 共用同一轮执行事件。参考资料与回执对应同批来源。可展开查看 4 个公开案例及规范版本与条文定位。10 项参考来源均与正文引用相对应。正文覆盖功能配置、案例比较、面积表、交通组织及复核策略。
+- Chrome 验证 1440 px 平面策划、320 px 任务书和 550 px 方案复核。覆盖快捷草稿发送、9 个工具的调用 ID 和结束状态、流式输出、内联引用与卡片高亮、拖动资料卡、Shift 滚轮、横向滚轮输入、推荐提示追加草稿，以及页面宽度限制。
+- 空间拓扑缩略图与展开视图共用渲染，包含 19 个空间和 22 条示例关系。验证键盘选中、邻接高亮、缩放、拖动、重置和 Esc 关闭后的焦点恢复。
+- TypeScript、Vite 生产构建、6 项 Node 测试及现有 F02 工具活动和 F03 专业回复浏览器回归通过。Vite 仍提示 Streamdown 分块超过 500 kB。本地 Chrome 的 Mock 演示数据覆盖流程交互。当前 Rhino 进程在运行，未发布 Rhino 插件或进行宿主验收。
+
+[分阶段截图与 Chrome 记录](../workspace/acceptance/f03-design-study/) · [浏览器验收脚本](../frontend/tests/verify-design-study.py)
+
+### 参考资料滚动区视觉调整
+
+2026-12-08，MediPlan 前端版本 0.4.1。隐藏参考资料滚动条并移除操作提示。Chrome 在 320、400 和 1440 px 验证了鼠标拖动、Shift + 滚轮、横向滚轮、普通竖向滚轮及引用定位。生产构建通过，本地预览返回 HTTP 200。当前 Rhino 进程在运行，本次验收在本地浏览器完成，未发布 Rhino 插件。
+
+[截图及 Chrome 记录](../workspace/acceptance/f03-source-strip-clean/)

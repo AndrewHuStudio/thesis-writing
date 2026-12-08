@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ReplyMarkdown } from '../chat/ReplyMarkdown'
 import { ExecutionIcon } from '../execution/ExecutionIcon'
 import { CitationChip, CitationContext } from './CitationChip'
@@ -8,6 +8,8 @@ import type { PreviewSelection } from './SourcePreview'
 import type { AnswerBlock } from './answer-types'
 import { sourceKinds, sourceWebUrl } from './answer-types'
 import './answer.css'
+
+const TopologyCard = lazy(() => import('../artifacts/topology/TopologyCard').then(module => ({ default: module.TopologyCard })))
 
 const renderCitation = (ids: string[]) => <CitationChip ids={ids} />
 
@@ -79,6 +81,7 @@ export function Answer({ reply, streaming, complete, onSuggestion }: {
           </CitationContext.Provider>
         </div>
       )}
+      {reply.topology && <Suspense><TopologyCard key={reply.topology.id} artifact={reply.topology} /></Suspense>}
       {complete && reply.text && <>
         <div className="answer-actions">
           <button type="button" onClick={copyReply} aria-label="复制回复" title="复制回复">
@@ -94,7 +97,7 @@ export function Answer({ reply, streaming, complete, onSuggestion }: {
             <h3>推荐下一步</h3>
             <ul>{reply.suggestions.map(suggestion => (
               <li key={suggestion.id}><button type="button" onClick={() => onSuggestion(suggestion.prompt)}>
-                {suggestion.label}<ExecutionIcon name="ChevronDown" />
+                <span>{suggestion.label}</span><ExecutionIcon name="ChevronDown" />
               </button></li>
             ))}</ul>
           </section>

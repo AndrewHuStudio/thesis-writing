@@ -10,12 +10,14 @@ const next = (turn, event) => applyEvent(turn, event, 2)
 
 test('groups sources, streaming body and follow-ups by reply ID within each turn', () => {
   const initial = createTurn('0', message, 0)
+  const topology = { id: 'mock-topology', nodes: [{ id: 'entry', label: '主要入口', zone: 'circulation', level: 'entry' }], edges: [] }
   const events = [
     { type: 'answer-sources', replyId: 'a', sources: [source] },
     { type: 'answer-delta', replyId: 'a', delta: '内容 {{ci' },
     { type: 'answer-sources', replyId: 'a', sources: [{ ...source, location: '页码' }] },
     { type: 'answer-delta', replyId: 'a', delta: 'te:case-1}}' },
     { type: 'answer-delta', replyId: 'b', delta: '另一个回复' },
+    { type: 'answer-topology', replyId: 'a', topology },
     { type: 'answer-suggestions', replyId: 'a', suggestions: [{ id: 'next', label: '细化设计', prompt: '请细化设计。' }] },
   ]
   const turn = events.reduce(next, initial)
@@ -24,13 +26,17 @@ test('groups sources, streaming body and follow-ups by reply ID within each turn
   assert.equal(turn.blocks[0].text, '内容 {{cite:case-1}}')
   assert.deepEqual(turn.blocks[0].sources, [{ ...source, location: '页码' }])
   assert.equal(turn.blocks[0].suggestions[0].prompt, '请细化设计。')
+  assert.equal(turn.blocks[0].topology, topology)
+  assert.equal(turn.blocks[1].topology, undefined)
   assert.deepEqual(turn.blocks[1].sources, [])
   assert.deepEqual(turn.blocks[1].suggestions, [])
   const later = next(createTurn('1', message, 3), events[1])
   assert.deepEqual(later.blocks[0].sources, [])
+  assert.equal(later.blocks[0].topology, undefined)
   const stopped = next(turn, { type: 'status', status: 'stopped' })
   assert.equal(stopped.streaming, undefined)
   assert.equal(next(stopped, events[3]), stopped)
+  assert.equal(next(stopped, { type: 'answer-topology', replyId: 'a', topology: { ...topology, id: 'late' } }), stopped)
 })
 
 test('accepts complete citations, deduplicates IDs and hides unfinished fragments', () => {

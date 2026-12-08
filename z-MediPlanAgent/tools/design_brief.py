@@ -2,10 +2,12 @@
 
 from core.artifacts import Artifact
 from core.tools import SHORT_TEXT, ToolError, object_schema
+from tools.design_issues import ISSUE_RESPONSE
 from tools.knowledge_evidence import ADOPTED_EVIDENCE
 
 
 BRIEF_KEY = "design_brief"
+REVISION_FEEDBACK = "revision_feedback"
 IDENTIFIER = {"type": "string", "pattern": r"^[A-Za-z][A-Za-z0-9_-]{0,39}$"}
 STATUS = {
     "enum": ["user_confirmed", "project_record", "inferred", "assumption", "pending"],
@@ -62,6 +64,7 @@ BRIEF_SCHEMA = object_schema(
     project_revision={"type": ["integer", "null"], "minimum": 1,
                       "description": "Current project revision if relied upon, otherwise null."},
 )
+BRIEF_SCHEMA["properties"][REVISION_FEEDBACK] = entries(ISSUE_RESPONSE, 1) | {"maxItems": 10}
 
 
 def by_id(rows):

@@ -50,9 +50,11 @@ Thinking、协作摘要和工具摘要共用 `components/TextShimmer.tsx`。轮�
 
 ## F03 专业回复
 
-专业回复使用 `answer-sources`、`answer-delta` 和 `answer-suggestions` 事件，按本轮 `replyId` 合并到现有对话块。来源卡片与预览读取同一份来源集合，正文通过 `{{cite:source-id,another-id}}` 按稳定 ID 引用。Streamdown 继续负责 Markdown 与文字淡入，引用插件处理正文文本节点并保留代码和普通链接。
+专业回复使用 `answer-sources`、`answer-delta`、`answer-topology` 和 `answer-suggestions` 事件，按本轮 `replyId` 合并到现有对话块。来源卡片与预览读取同一份来源集合，正文通过 `{{cite:source-id,another-id}}` 按稳定 ID 引用。Streamdown 继续负责 Markdown 与文字淡入，引用插件处理正文文本节点并保留代码和普通链接。
 
-推荐提示在本轮结束后显示。点击会把完整请求追加到现有输入框并聚焦。复制操作提供已渲染的正文和来源清单。F03 的案例、规范和任务书演示集中在 `mocks/answers.ts`。附件来源只展示本轮收到的文件名及状态。
+推荐提示在本轮结束后显示。点击会把完整请求追加到现有输入框并聚焦。复制操作提供已渲染的正文和来源清单。独立案例、规范和任务书回复来自 `mocks/answers.ts`，附件来源只展示本轮收到的文件名及状态。首页快捷入口预填约 3,000 m² 门诊的演示委托，区分平面、任务书与方案复核主题。完整场景由 `mocks/design-study.ts` 提供内容，`mocks/conversation.ts` 回放协作、工具和专业回复事件。规范与案例命中记录沿用各自的来源对象，工具展开详情和最终引用按来源 ID 对应。
+
+拓扑事件携带本轮专业回复的图谱数据。`features/artifacts/topology/` 延用旧版按功能分区布点的 d3-force 布局、曲线连线及节点样式，缩略图和展开视图共用 SVG 渲染。拖动与视口变更是本地交互，空间数据和关系由 Mock 事件提供。
 
 ## 初始化验收
 

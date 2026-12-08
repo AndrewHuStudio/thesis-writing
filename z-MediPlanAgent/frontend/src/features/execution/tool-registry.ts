@@ -36,6 +36,8 @@ const tools = {
   draft_program: { label: '编制设计任务书', icon: 'FileText' },
   validate_brief: { label: '校验设计任务书', icon: 'FileText' },
   predict_connectivity: { label: '调用 GCN 推理', icon: 'GitFork', retrySubject: 'GCN 推理' },
+  build_space_instances: { label: '构建空间实例', icon: 'LayoutGrid' },
+  verify_program_area: { label: '复核分区面积', icon: 'Calculator' },
   design_topology: { label: '设计空间拓扑', icon: 'Workflow' },
   validate_topology: { label: '校验空间拓扑关系', icon: 'Workflow' },
   generate_layout: { label: '生成建筑平面', icon: 'LayoutGrid' },

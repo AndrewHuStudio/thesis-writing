@@ -73,6 +73,7 @@ export function applyEvent(turn: Turn, event: RunEvent, now: number): Turn {
     }
     case 'answer-delta':
     case 'answer-sources':
+    case 'answer-topology':
     case 'answer-suggestions': {
       const id = `answer:${event.replyId}`
       const previous = turn.blocks.find((block): block is AnswerBlock => block.kind === 'answer' && block.id === id)
@@ -80,8 +81,10 @@ export function applyEvent(turn: Turn, event: RunEvent, now: number): Turn {
       const next = event.type === 'answer-delta' ? { ...answer, text: answer.text + event.delta } :
         event.type === 'answer-sources' ? { ...answer, sources: [...new Map(
           [...answer.sources, ...event.sources].map(source => [source.id, source]),
-        ).values()] } : { ...answer, suggestions: event.suggestions }
-      const fields = event.type === 'answer-delta' ? { thinking: '', streaming: id } : {}
+        ).values()] } : event.type === 'answer-topology' ? { ...answer, topology: event.topology } :
+        { ...answer, suggestions: event.suggestions }
+      const fields = event.type === 'answer-delta' ? { thinking: '', streaming: id } :
+        event.type === 'answer-topology' && turn.streaming === id ? { streaming: undefined } : {}
       return { ...turn, ...fields,
         blocks: previous ? turn.blocks.map(block => block === previous ? next : block) : [...turn.blocks, next] }
     }

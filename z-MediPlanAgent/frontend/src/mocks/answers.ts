@@ -1,41 +1,15 @@
 import type { AnswerSource, AnswerSuggestion } from '../features/answer/answer-types'
+import type { TopologyArtifact } from '../features/artifacts/topology/topology-types'
 import type { Message, RunEvent } from '../features/chat/runEvents'
 
-const standard: AnswerSource = {
-  id: 'gb51039-outpatient', kind: 'standard', title: '综合医院建筑设计标准',
-  location: 'GB 51039-2014（2024 年版） · 5.2.2A · PDF 第 25 页',
-  summary: '门诊空间按公共、诊疗、医辅工作和交通区域组织。预检分诊设施应靠近门诊入口，以便引导、分流和转运。',
-}
-const strada: AnswerSource = {
-  id: 'strada', kind: 'case', title: 'Strada 门诊中心',
-  location: 'Williams Blackstock Architects · 项目说明',
-  url: 'https://www.wba-architects.com/strada',
-  summary: '项目说明记录了多个门诊单元共用中央门厅、接待和候诊空间，并由集中设置的检验与放射部门提供支持。',
-}
-const parkland: AnswerSource = {
-  id: 'parkland', kind: 'case', title: 'Parkland Moody 门诊中心',
-  location: '美国建筑师学会 · 项目亮点',
-  url: 'https://www.aia.org/design-excellence/award-winners/parkland-moody-outpatient-center',
-  summary: '美国建筑师学会的项目介绍记录了多个门诊集中布置，并以统一的诊区模块支持专科调整及相邻诊区之间的组织。',
-}
-const uconn: AnswerSource = {
-  id: 'uconn', kind: 'case', title: '康涅狄格大学门诊中心',
-  location: 'Perkins Eastman · 项目说明',
-  url: 'https://www.perkinseastman.com/projects/university-of-connecticut-health-center-outpatient-pavilion/',
-  summary: '设计方介绍了模块化诊疗空间，以适应未来诊区调整。',
-}
-const paper: AnswerSource = {
-  id: 'ulrich-2008', kind: 'paper', title: '循证医疗建筑设计研究综述',
-  location: 'Ulrich 等 · HERD 1(3), 61–125 · 2008',
-  url: 'https://pubmed.ncbi.nlm.nih.gov/21161908/',
-  summary: '该综述将声环境、自然景观和日光列入医疗环境的设计证据，适合用于提出候诊空间舒适性核对项。',
-}
+import { paper, parkland, standard, strada, uconn } from './answer-sources'
 
 type Scenario = {
   intro: string
   body: string
   sources: AnswerSource[]
   suggestions: AnswerSuggestion[]
+  topology?: TopologyArtifact
 }
 
 const briefSuggestion: AnswerSuggestion = {
@@ -50,15 +24,15 @@ const caseResearch: Scenario = {
 
 ### 1. 功能空间配置
 
-入口附近安排预检分诊和导引，再按公共、诊疗、医辅和交通四类空间组织配置。把中央门厅、接待与候诊的共用方式作为比较方案。{{cite:gb51039-outpatient,strada}}
+入口附近安排预检分诊和导引，再按公共、诊疗、医辅和交通四类空间组织配置。对照条文与 Strada 案例{{cite:gb51039-outpatient,strada}}，把中央门厅、接待与候诊的共用方式作为比较方案。
 
 ### 2. 诊区组织
 
-Strada 的共用接待与候诊、Parkland 和康涅狄格大学项目的模块化诊区，可以作为策划阶段的对照。建议先画出标准诊区，再梳理哪些检查、候诊和服务设施适合共用。{{cite:strada,parkland,uconn}}
+Strada 的共用接待与候诊、Parkland 和康涅狄格大学项目的模块化诊区{{cite:strada,parkland,uconn}}，可以作为策划阶段的对照。建议先画出标准诊区，再梳理哪些检查、候诊和服务设施适合共用。
 
 ### 3. 候诊环境
 
-把采光、视景和声环境列为候诊设计的核对项，并结合高峰到诊量估算候诊需求。{{cite:ulrich-2008}}
+结合循证设计研究{{cite:ulrich-2008}}，把采光、视景和声环境列为候诊设计的核对项，并结合高峰到诊量估算候诊需求。
 
 下一步可用建设规模、科室清单和入口条件推敲功能配置。`,
   suggestions: [
@@ -150,11 +124,17 @@ export function mockAnswer(message: Message): MockStep[] | undefined {
     /案例研究|(?:研究|比较|对比).{0,16}(?:门诊|案例)|门诊.{0,12}案例/u.test(text) ? caseResearch : undefined
   if (!scenario) return
 
-  const replyId = 'professional'
   for (const delta of stream(scenario.intro)) emit({ type: 'text', id: 'intro', delta }, 35)
-  emit({ type: 'answer-sources', replyId, sources: scenario.sources })
-  for (const delta of stream(scenario.body)) emit({ type: 'answer-delta', replyId, delta }, 29)
-  emit({ type: 'answer-suggestions', replyId, suggestions: scenario.suggestions }, 190)
+  appendMockAnswer(emit, scenario)
   emit({ type: 'status', status: 'done' }, 220)
   return steps
+}
+
+export function appendMockAnswer(emit: (event: RunEvent, delay?: number) => void, scenario: Scenario) {
+  const replyId = 'professional'
+  emit({ type: 'answer-sources', replyId, sources: scenario.sources })
+  const deltas = scenario.topology ? scenario.body.match(/[^]{1,12}/gu) ?? [] : stream(scenario.body)
+  for (const delta of deltas) emit({ type: 'answer-delta', replyId, delta }, 29)
+  if (scenario.topology) emit({ type: 'answer-topology', replyId, topology: scenario.topology }, 280)
+  emit({ type: 'answer-suggestions', replyId, suggestions: scenario.suggestions }, 190)
 }

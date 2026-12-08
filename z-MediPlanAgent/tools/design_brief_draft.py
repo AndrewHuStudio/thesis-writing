@@ -4,9 +4,10 @@ from core.artifacts import Artifact, validate_value
 from core.tools import REVISION, SHORT_TEXT, Tool, ToolError, object_schema
 from tools.brief_areas import summarize_areas
 from tools.design_brief import (
-    AREA, BRIEF_KEY, BRIEF_SCHEMA, COUNT, DESIGN_BRIEF, IDENTIFIER, RELATIONSHIP, ROOM_INPUT,
+    AREA, BRIEF_KEY, BRIEF_SCHEMA, COUNT, DESIGN_BRIEF, IDENTIFIER, RELATIONSHIP, REVISION_FEEDBACK, ROOM_INPUT,
     check_confirmed_inputs, entries, merge_knowledge_row, merge_rows,
 )
+from tools.design_issues import ISSUE_CHANGES, issue_responses
 
 
 DRAFT_KEY = "design_brief_draft"
@@ -29,7 +30,7 @@ def partial_row(schema, *identity):
     return schema | {"required": list(identity), "minProperties": len(identity) + 1}
 
 
-PARTIAL_FIELDS = BRIEF_SCHEMA["properties"] | {
+PARTIAL_FIELDS = {key: value for key, value in BRIEF_SCHEMA["properties"].items() if key != REVISION_FEEDBACK} | {
     key: entries(partial_row(BRIEF_SCHEMA["properties"][key]["items"], "id"))
     for key in COLLECTIONS
 } | {"site": partial_row(BRIEF_SCHEMA["properties"]["site"]),
@@ -82,6 +83,7 @@ def create_brief(args, read):
         "groups": [], "rooms": [], "requirements": [], "relationships": [], "open_questions": [],
         "project_revision": None,
     }
+    previous = {key: value for key, value in previous.items() if key != REVISION_FEEDBACK}
     return {"base_revision": base_revision, "coverage": args.get("coverage", {}),
             "brief": apply_patch(previous, args.get("patch", {}))}
 
@@ -136,8 +138,11 @@ def promote_brief(args, read):
     check_coverage(draft["coverage"], brief)
     if reason := check_confirmed_inputs(draft["coverage"], brief):
         raise ToolError("draft_incomplete", reason)
-    if brief == base:
+    if base and brief == {key: value for key, value in base.items() if key != REVISION_FEEDBACK}:
         raise ToolError("no_changes", "The draft does not change the current formal brief")
+    if changes := args.get("issue_responses"):
+        brief = brief | {REVISION_FEEDBACK: issue_responses(changes, read, target=BRIEF_KEY,
+                                                          base_revision=base_revision)}
     return brief
 
 
@@ -163,7 +168,9 @@ UPDATE_BRIEF_DRAFT = Tool(
 PUBLISH_BRIEF = Tool(
     "publish_design_brief",
     "Validate and atomically publish the exact current working draft as the formal design brief. "
-    "Use the current formal expected_revision and the separate working draft revision.",
-    object_schema(expected_revision=REVISION, draft_revision=REVISION | {"minimum": 1}),
+    "Use the current formal expected_revision and the separate working draft revision. If responding to reported "
+    "issues, pass issue_responses with each exact issue_id and a summary of the applied change.",
+    object_schema(expected_revision=REVISION, draft_revision=REVISION | {"minimum": 1},
+                  issue_responses=ISSUE_CHANGES) | {"required": ["expected_revision", "draft_revision"]},
     promote_brief, publishes=BRIEF_KEY,
 )

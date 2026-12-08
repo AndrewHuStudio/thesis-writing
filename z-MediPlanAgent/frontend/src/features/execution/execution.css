@@ -50,6 +50,21 @@
 .chat-tool-state[data-state="failed"], .chat-tool-error { color: #a23f38; }
 .chat-tool-state[data-animated] svg { animation: execution-spin 800ms linear infinite; }
 
+.chat-tool-findings {
+  max-width: 100%;
+  margin: 1px 0 5px 22px;
+  color: #4d5968;
+  font-size: var(--font-size-caption);
+}
+.chat-tool-receipt .chat-tool-findings { margin-inline-start: 0; }
+.chat-tool-findings summary { width: fit-content; cursor: pointer; }
+.chat-tool-findings summary:hover { color: #243c57; }
+.chat-tool-findings ul { display: grid; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+.chat-tool-findings li { overflow-wrap: anywhere; }
+.chat-tool-findings li small { display: block; color: #626873; font-size: inherit; }
+.chat-tool-findings li p { margin: 1px 0 0; }
+.chat-tool-findings a { color: #3e5874; text-underline-offset: .16em; }
+
 .chat-tool-steps {
   margin: 4px 0 1px 7px;
   padding: 2px 0 2px 13px;
