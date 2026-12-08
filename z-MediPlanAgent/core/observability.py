@@ -58,7 +58,7 @@ async def trace_url(client, project_id, run_id):
 
 
 @contextmanager
-def observe(config, task_id, *, enabled=False, synthetic=False):
+def observe(config, task_id, *, enabled=False, synthetic=False, metadata=None):
     if not enabled:
         with tracing_context(enabled=False):
             yield None
@@ -73,7 +73,8 @@ def observe(config, task_id, *, enabled=False, synthetic=False):
     run_id = uuid4()
     tag = "synthetic-acceptance" if synthetic else "private-payload"
     try:
-        with tracing_context(enabled=True, client=client, project_name=PROJECT, tags=["mediplan-v2", tag]):
+        with tracing_context(enabled=True, client=client, project_name=PROJECT,
+                             tags=["mediplan-v2", tag], metadata=metadata):
             with trace("MediPlan V2", client=client, run_id=run_id,
                        metadata={"thread_id": task_id, "task_id": task_id, "agent": "lead", "trace_mode": tag}):
                 yield client, str(project.id), run_id

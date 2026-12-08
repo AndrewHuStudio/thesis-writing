@@ -1,3 +1,4 @@
+
 # Topology 03-A 阶段验收报告
 
 2026-12-08，MediPlan V2 基线为 `ed4da24e`。本阶段接通 Frequency、MLP 和 GCN 的冻结推理，验证了从正式任务书出发的初次拓扑预测，并完成四组受控系统试跑。应用使用 Python 3.12.7 和 LangGraph 1.2.25，冻结推理使用 PyTorch 2.11.0 在 CPU 上执行。
@@ -20,12 +21,12 @@
 
 盲化工具只向设计角色提供筛选后的实例对，模型标识、分数和原始候选另行归档。各组在首次发布前读取一次候选包，随后均完成正式概念拓扑并保持相同的任务书依赖。 [固定输入与配置](../workspace/acceptance/topology03a-20261208/pilot/protocol.json) · [模型版本、原始候选和筛选结果](../workspace/acceptance/topology03a-20261208/pilot/predictions.json) · [四组独立核对](../workspace/acceptance/topology03a-20261208/pilot/pilot-check.json)
 
-| 组别 | 原始候选 | 保留 | 拦截 | 最终拓扑版本 | 几何交接 |
-| --- | ---: | ---: | ---: | ---: | --- |
-| 无模型 | 0 | 0 | 0 | 2 | `blocked` |
-| Frequency | 6 | 4 | 2 | 2 | `ready` |
-| MLP | 6 | 5 | 1 | 2 | `ready` |
-| GCN | 6 | 4 | 2 | 1 | `blocked` |
+| 组别      | 原始候选 | 保留 | 拦截 | 最终拓扑版本 | 几何交接    |
+| --------- | -------: | ---: | ---: | -----------: | ----------- |
+| 无模型    |        0 |    0 |    0 |            2 | `blocked` |
+| Frequency |        6 |    4 |    2 |            2 | `ready`   |
+| MLP       |        6 |    5 |    1 |            2 | `ready`   |
+| GCN       |        6 |    4 |    2 |            1 | `blocked` |
 
 各组目录保留最终拓扑、SQLite 检查点和完整本地工具事件。本试跑验证了实验通道与成果可追溯性。几何交接属于额外观察，本轮共同完成标准为概念拓扑。单案例、每组一次运行仅用于系统验收。论文第三章的模型效果仍以独立测试集和多种子结果为依据。 [无模型组](../workspace/acceptance/topology03a-20261208/pilot/no-model/) · [Frequency 组](../workspace/acceptance/topology03a-20261208/pilot/Frequency/) · [MLP 组](../workspace/acceptance/topology03a-20261208/pilot/MLP/) · [GCN 组](../workspace/acceptance/topology03a-20261208/pilot/GCN/)
 

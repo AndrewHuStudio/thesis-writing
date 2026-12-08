@@ -90,7 +90,7 @@ def controlled_tool(store, packet):
         if stale or brief != args['brief_revision'] or brief != 1:
             raise ToolError('stale_artifact', 'The controlled input is formal brief revision 1')
         edges = [{key: row[key] for key in ('from_id', 'to_id', 'relation')} for row in packet['candidates']]
-        return {'artifact': {'key': BRIEF_KEY, 'revision': 1}, 'budget': BUDGET, 'candidates': edges,
+        return {'artifact': {'key': BRIEF_KEY, 'revision': 1}, 'budget': packet['budget'], 'candidates': edges,
                 'review_scope': 'Advisory direct access; assess against the brief before using any edge.'}
 
     return replace(predict_access_tool(store),
