@@ -242,7 +242,7 @@ class TopologyTests(unittest.TestCase):
             ], "topology", {"operation": "revise"})
         self.assertEqual([e["receipt"]["error"]["code"] for e in events
                           if e["kind"] == "tool_result" and e["receipt"]["tool"] == TOOL_NAME],
-                         ["permission_denied", "gcn_unavailable"])
+                         ["permission_denied", "prediction_unavailable"])
 
     def test_topology_gcn_withholds_confirmed_separation_across_room_and_group(self):
         topology = {

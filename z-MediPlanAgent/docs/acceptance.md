@@ -77,6 +77,10 @@ Core 的验收范围限定于已经接通的专业能力及合成测试场景。
 
 独立检查确认 LangSmith Trace 中有 394 个 span，包含问题报告、任务书发布、版本比较、拓扑发布和问题复验。本次改动在本地 V2 有效。未发布 Rhino 插件，当前 Rhino 实例未执行协作验收。 [独立核对](../workspace/acceptance/analyst-topology-feedback-20261208/run-01/independent-check.json) · [完整工具回执](../workspace/acceptance/analyst-topology-feedback-20261208/run-01/events.jsonl) · [LangSmith Trace](https://smith.langchain.com/o/7e770326-3722-46a1-a8d0-bbf1a98889f2/projects/p/aefda7fa-ddf6-4d82-a856-55f773bf9c15/trace/7c91e7d4-dcf4-4830-8cec-dfdce95533de/run/7c91e7d4-dcf4-4830-8cec-dfdce95533de)
 
+### 2.4 Topology 03-A 多模型预测与科研通道
+
+真实冻结 Frequency、MLP 和 GCN 均通过独立加载和初次拓扑预测。四组受控试跑从同一正式任务书开始，均在初次发布前读取盲化候选包并交付概念拓扑。模型和冻结指纹、输入、候选输出、最终拓扑与工具事件已归档。 [03-A 阶段验收报告](Topology03A阶段验收报告.md)
+
 ## 3. 四项协同机制验收
 
 ### 3.1 动态任务委派

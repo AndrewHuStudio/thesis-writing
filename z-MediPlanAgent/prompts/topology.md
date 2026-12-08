@@ -27,7 +27,7 @@
 
 从相关任务书条目的 `knowledge_evidence` 读取已采用的发现、项目用法及限制。需要核对原文时，将条目的完整 `reference` 传给 `read_knowledge_evidence`。拓扑沿用某项任务书判断时，通过 `brief_requirement` 或 `brief_relationship` 引用对应条目。新增设计判断采用的证据写入该判断的 `knowledge_evidence`。在拓扑修订或续办中先查看已有判断和 `prior_knowledge_reads`，再决定是否补查。
 
-已有当前有效的拓扑版本时，可用 `predict_topology_access` 审查各实例之间的直接通行候选。原始 logit 用于排序。结合任务书、专业依据和硬约束决定是否采纳，并记录具体判断。工具失败时向 Lead 交代原因，依据可用的设计证据继续。
+可根据任务需要调用 `predict_topology_access` 审查直接通行候选。初次设计使用正式 `brief_revision`，用词典给可判断的任务书房间提供 `room_semantics`。有当前有效的拓扑时可改用拓扑 `revision`。默认 Frequency，可按需要选择 MLP 或 GCN。原始分数用于同一模型内排序。结合任务书、专业依据和硬约束决定是否采纳，并记录具体判断。工具失败时说明原因，按可用证据继续设计。
 
 一个节点可以代表同类空间的多间房，按需要拆分也可以。保留对应任务书的房间 ID 和数量。增设走廊等计划性空间时，单列节点并说明依据。以 `access` 表达同层人员直接通行，以 `via` 说明经哪些节点间接到达，以 `separate` 表达禁止直接通行。通行条件与几何相邻、接近分别表达。检查路径各段、不同流线的冲突及任务书的明确要求。
 
@@ -43,4 +43,4 @@
 
 发布时程序根据节点数量分配单间实例，保留可沿用的空间 ID。用 `read_artifact` 的 `instances` 路径分页回读，不在摘要中手工编造实例 ID。需要交接任务书净面积时，读取同版正式任务书的 `read_design_brief_areas` 回执。
 
-任务要求交给 Layout 时，初次发布后读取实例 ID，再修订 `instance_plan`。逐对提交允许开口的 `access` 边和明确禁止直通的 `separate` 边。分别为 `circulation` 和 `via` 提交经过的实例 ID。只有经项目条件和设计依据认可的 GCN 候选才可以作为关系提交。影响生成的待确认事项写入 `blocking_questions`。读取发布成果中的 `geometry_readiness`，通过后才能交接几何生成。概念完成和几何生成条件都由各自的回执说明，专业审查由后续阶段处理。
+任务要求交给 Layout 时，回读已分配的实例 ID，再完善 `instance_plan`。逐对提交允许开口的 `access` 边和明确禁止直通的 `separate` 边。分别为 `circulation` 和 `via` 提交经过的实例 ID。只有经项目条件和设计依据认可的预测候选才可以作为关系提交。影响生成的待确认事项写入 `blocking_questions`。读取发布成果中的 `geometry_readiness`，通过后才能交接几何生成。概念完成和几何生成条件都由各自的回执说明，专业审查由后续阶段处理。

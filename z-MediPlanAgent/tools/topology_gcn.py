@@ -1,5 +1,6 @@
-"""Expose frozen GCN suggestions for a published topology without writing design state."""
+"""Expose advisory frozen model predictions for versioned briefs and topologies."""
 
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -8,30 +9,49 @@ import subprocess
 from core.store import StaleState
 from core.tools import REVISION, Tool, ToolError, object_schema
 from tools.design_brief import BRIEF_KEY
-from tools.spatial_topology import CONFIRMED, INSTANCE_SCHEMA_VERSIONS, TOPOLOGY_KEY
+from tools.spatial_topology import CONFIRMED, INSTANCE_SCHEMA_VERSIONS, TOPOLOGY_KEY, source_brief
+from tools.topology_prediction_inputs import ROOM_SEMANTICS, brief_prediction_inputs
 
 
 TOOL_NAME = "predict_topology_access"
 REPO = Path(__file__).resolve().parents[2]
 MODEL_DIR = REPO / "m-GCN模型"
+FROZEN_RUN = MODEL_DIR / "experiments/phase09-independent/frozen/20261207"
+MODELS = ("Frequency", "MLP", "GCN")
+DEFAULT_MODEL = "Frequency"
 PAGE_SIZE = 30
+MAX_SPACES = 1024
+PREDICTION_SCHEMA = object_schema(
+    revision=REVISION | {"minimum": 1}, brief_revision=REVISION | {"minimum": 1}, room_semantics=ROOM_SEMANTICS,
+    model={"enum": list(MODELS)}, budget={"type": "integer", "minimum": 1, "maximum": MAX_SPACES}, offset=REVISION,
+) | {"required": [], "oneOf": [
+    {"required": ["revision"], "not": {"anyOf": [{"required": [key]} for key in ("brief_revision", "room_semantics")]}},
+    {"required": ["brief_revision"], "not": {"required": ["revision"]}},
+]}
 
 
-def score_instances(topology):
-    python = Path(os.environ.get("MEDIPLAN_GCN_PYTHON", REPO / ".venv/gcn-win/Scripts/python.exe"))
-    run_dir = Path(os.environ.get("MEDIPLAN_GCN_RUN", REPO / ".venv/gcn-runs/formal-20261207"))
+def score_instances(topology, *, model=DEFAULT_MODEL, budget=None, frozen_run=None):
+    python = Path(os.environ.get("MEDIPLAN_PREDICTION_PYTHON") or os.environ.get("MEDIPLAN_GCN_PYTHON")
+                  or REPO / ".venv/gcn-win/Scripts/python.exe")
+    legacy_run = os.environ.get("MEDIPLAN_GCN_RUN") if model == "GCN" else None
+    run_dir = Path(frozen_run or os.environ.get("MEDIPLAN_PREDICTION_RUN") or legacy_run or FROZEN_RUN)
     if not python.is_file() or not (run_dir / "freeze.json").is_file():
-        raise ToolError("gcn_unavailable", "The local GCN environment or frozen weights are unavailable")
+        raise ToolError("prediction_unavailable", f"The local environment or frozen weights for {model} are unavailable")
+    command = [str(python.resolve()), "-B", "-X", "utf8", "-m", "training.predict_access", str(run_dir.resolve()),
+               "--model", model]
+    if budget is not None:
+        command.extend(("--budget", str(budget)))
     try:
         result = subprocess.run(
-            [str(python.resolve()), "-B", "-X", "utf8", "-m", "training.predict_access", str(run_dir.resolve())],
+            command,
             input=json.dumps({"taxonomy_version": topology["taxonomy_version"], "spaces": topology["instances"]}),
             capture_output=True, encoding="utf-8", cwd=MODEL_DIR, timeout=60, check=True,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
         return json.loads(result.stdout)
     except (OSError, subprocess.SubprocessError, ValueError) as error:
-        raise ToolError("gcn_inference_failed", "Local GCN inference failed. Record the failure and use design evidence.") from error
+        raise ToolError("prediction_failed", f"The frozen {model} inference or integrity checks failed. "
+                        "Continue using other design evidence or resolve the model environment.") from error
 
 
 def screen_separation(candidates, topology, brief):
@@ -60,30 +80,61 @@ def screen_separation(candidates, topology, brief):
     return accepted, blocked
 
 
-def predict_access(args, store):
-    state = store.describe([TOPOLOGY_KEY, BRIEF_KEY])
+def prediction_receipt(args, store, *, frozen_run=None):
+    state = store.describe([TOPOLOGY_KEY, BRIEF_KEY, "project"])
     revision, topology, stale = state[TOPOLOGY_KEY]
     brief_revision, brief, brief_stale = state[BRIEF_KEY]
-    if not revision:
-        raise ToolError("missing_topology", "Publish an initial topology to obtain stable space instance IDs")
-    if args["revision"] != revision:
-        raise StaleState(TOPOLOGY_KEY, revision)
-    if stale or brief_stale or topology["brief_revision"] != brief_revision:
-        raise ToolError("stale_artifact", "Reconcile the topology with the current formal brief before scoring")
-    if topology["schema_version"] not in INSTANCE_SCHEMA_VERSIONS:
-        raise ToolError("missing_instances", "Publish a current topology with stable space instances")
-    if len(topology["instances"]) < 2:
-        raise ToolError("insufficient_instances", "Scoring requires at least two resolved space instances")
-    result = score_instances(topology)
-    current = store.describe([TOPOLOGY_KEY, BRIEF_KEY])
-    if any(current[key][0] != state[key][0] or current[key][2] for key in state):
-        raise ToolError("stale_artifact", "The source changed during inference. Read the current topology before retrying")
-    candidates, blocked = screen_separation(result.pop("candidates"), topology, brief)
+    if "revision" in args:
+        if not revision:
+            raise ToolError("missing_topology", "Use the current brief_revision to score before initial publication")
+        if args["revision"] != revision:
+            raise StaleState(TOPOLOGY_KEY, revision)
+        if stale or brief_stale or topology["brief_revision"] != brief_revision:
+            raise ToolError("stale_artifact", "Reconcile the topology with the current formal brief before scoring")
+        if topology["schema_version"] not in INSTANCE_SCHEMA_VERSIONS:
+            raise ToolError("missing_instances", "Publish a current topology with stable space instances")
+        artifact = {"key": TOPOLOGY_KEY, "revision": revision}
+    else:
+        brief = source_brief(lambda keys: {key: state[key][:2] for key in keys}, args["brief_revision"])
+        if brief_stale:
+            raise ToolError("stale_artifact", "Update the formal brief before scoring")
+        previous = topology if revision and topology["schema_version"] in INSTANCE_SCHEMA_VERSIONS else None
+        topology = brief_prediction_inputs(brief, args.get("room_semantics", []), previous)
+        artifact = {"key": BRIEF_KEY, "revision": brief_revision}
+
+    count = len(topology["instances"])
+    if not 2 <= count <= MAX_SPACES:
+        raise ToolError("invalid_instance_count" if count > MAX_SPACES else "insufficient_instances",
+                        f"Scoring requires 2 to {MAX_SPACES} resolved space instances")
+    budget = args.get("budget")
+    if budget is not None and budget > count * (count - 1) // 2:
+        raise ToolError("invalid_prediction_budget", "Candidate budget exceeds the number of instance pairs")
+    options = {key: value for key, value in (("model", args.get("model")), ("budget", budget), ("frozen_run", frozen_run))
+               if value is not None}
+    result = score_instances(topology, **options)
+    keys = [TOPOLOGY_KEY, BRIEF_KEY] + (["project"] if brief.get("project_revision") is not None else [])
+    current = store.describe(keys)
+    if any((current[key][0], current[key][2]) != (state[key][0], state[key][2]) for key in keys):
+        raise ToolError("stale_artifact", "A source changed during inference. Read the current versions before retrying")
+    raw = result["candidates"]
+    candidates, blocked = screen_separation(raw, topology, brief)
+    payload = {"artifact": artifact, "brief_revision": brief_revision, "topology_base_revision": revision,
+               "taxonomy_version": topology["taxonomy_version"], "instances": topology["instances"]}
+    return result | {"artifact": artifact, "brief_revision": brief_revision, "topology_base_revision": revision,
+                     "input_sha256": sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest(),
+                     "unresolved_node_ids": [row["id"] for row in topology["nodes"] if row["quantity"] is None],
+                     "unclassified_room_ids": sorted({row["room_id"] for row in topology["instances"]
+                                                      if row["room_id"] and row["semantics"]["type"] == "unknown"}),
+                     "raw_candidates": raw, "candidates": candidates, "blocked_candidates": blocked}
+
+
+def predict_access(args, store):
+    result = prediction_receipt(args, store)
+    result.pop("raw_candidates")
+    candidates, blocked = result.pop("candidates"), result.pop("blocked_candidates")
     offset = args.get("offset", 0)
     page = candidates[offset:offset + PAGE_SIZE]
     return result | {
-        "artifact": {"key": TOPOLOGY_KEY, "revision": revision}, "brief_revision": brief_revision,
-        "unresolved_node_ids": [node["id"] for node in topology["nodes"] if node["quantity"] is None],
         "candidates": page, "candidate_count": len(candidates),
         "next_offset": offset + len(page) if offset + len(page) < len(candidates) else None,
         "blocked_count": len(blocked), "blocked_examples": blocked[:5],
@@ -94,10 +145,12 @@ def predict_access(args, store):
 def predict_access_tool(store):
     return Tool(
         TOOL_NAME,
-        "Score advisory direct-access candidates with the frozen local GCN for the current published topology "
-        "revision. Endpoints are individual instance IDs. Explicit separation conflicts are withheld. "
+        "Score advisory direct-access candidates using frozen Frequency (default), MLP or GCN. Pin the current "
+        "published topology revision, or set brief_revision before publishing. In brief mode provide room_semantics "
+        "using read_topology_taxonomy; unresolved fields remain unknown and unknown quantities are not instantiated. "
+        "Endpoints are stable individual instance IDs. Explicit separation conflicts are withheld without backfilling. "
         "Review hard constraints and project evidence before making any design changes. "
         "If unavailable, report the tool failure and continue with professional evidence where possible.",
-        object_schema(revision=REVISION | {"minimum": 1}, offset=REVISION) | {"required": ["revision"]},
+        PREDICTION_SCHEMA,
         lambda args: predict_access(args, store),
     )
