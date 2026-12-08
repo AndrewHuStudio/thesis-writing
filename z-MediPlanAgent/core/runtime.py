@@ -112,7 +112,7 @@ def parse(parameters, call):
 class Runtime:
     def __init__(self, model, store, agents, tools=(), *, load_prompt, artifacts=None,
                  completion_standards=None, max_steps=14, agent_step_budgets=None, task_step_limit=DEFAULT_TASK_STEPS,
-                 task_context=None, retry_delay=0.5):
+                 task_context=None, assignment_context=None, retry_delay=0.5):
         agents, tools = tuple(agents), tuple(tools)
         self.model, self.store, self.load_prompt = model, store, load_prompt
         self.agents = {agent.name: agent for agent in agents}
@@ -131,6 +131,7 @@ class Runtime:
         self.agent_step_budgets = {name: positive_steps(configured_steps.get(name, max_steps)) for name in self.agents}
         self.task_budget = TaskBudget(store, task_step_limit)
         self.task_context = task_context
+        self.assignment_context = assignment_context
         if len(self.agents) != len(agents) or len(self.tools) != len(tools):
             raise ValueError("Agent and tool names must be unique")
         if self.tools.keys() & {"finish", "read_state", "read_artifact", "write_state", "delegate", PARALLEL, RECORD_CONTEXT.name}:
@@ -489,6 +490,8 @@ class Runtime:
         previous = preceding_assignment(state, args)
         read_only = read_only or bool(previous and previous.get("read_only"))
         handoff, inherited = prepared if prepared is not None else prepare_handoff(self.store, state, args, child_keys)
+        if self.assignment_context is not None:
+            handoff = handoff | self.assignment_context(state, args)
         emit(state, "delegated", specialist=args["agent"], child_id=child_id, resume_from=args.get("resume_from"))
         child = subgraph.invoke({"goal": args["assignment"], "task_id": child_id,
                                  "parent_task_id": state["task_id"], "task_scope": scope,
@@ -519,7 +522,7 @@ class Runtime:
         if not refs and completion is not None:
             result["completion"] = ({key: value for key, value in completion.items() if key not in ("feedback", "revisions")}
                                     if isinstance(completion, dict) else completion)
-        saved = completed_assignment(child, scope, evidence, child_keys)
+        saved = completed_assignment(child, scope, evidence, child_keys, resume_from=args.get("resume_from"))
         return result, [item for item in evidence if item not in inherited], saved
 
     def handoff(self, tool, subgraph):

@@ -19,7 +19,7 @@ Python、前端和 C# 测试分别使用 `tests/`、`frontend/tests/` 和 `rhino
 | --- | --- |
 | `App.tsx`、`main.tsx`、`app/` | 应用入口、React 挂载和应用级布局 |
 | `components/`、`hooks/`、`stores/` | 通用组件、可复用交互与共享界面状态 |
-| `features/welcome/`、`chat/`、`execution/`、`crew/`、`decision/`、`history/`、`settings/` | 欢迎页、聊天、工具活动、Agent Crew、Decision Card、会话历史和设置 |
+| `features/welcome/`、`chat/`、`answer/`、`execution/`、`crew/`、`decision/`、`history/`、`settings/` | 欢迎页、聊天、专业回复、工具活动、Agent Crew、Decision Card、会话历史和设置 |
 | `features/artifacts/` | `brief/` 任务书、`site/` 场地、`cases/` 案例、`topology/` 拓扑、`floorplan/` 平面、`review/` 审查 |
 | `bridge/`、`contracts/`、`mocks/` | 环境适配、前端通信类型、本地数据和执行事件 |
 | `styles/`、`assets/` | 全局样式、设计系统及视觉资源 |
@@ -47,6 +47,12 @@ F01 首页在浏览器本地实现文件选择与场地标记。F02 发送消息
 Thinking、协作摘要和工具摘要共用 `components/TextShimmer.tsx`。轮次暂停、等待或结束时停止摘要流光。工具摘要额外要求组内仍有执行中的调用，计时及结果更新沿用当前动画进度。
 
 协作树按当前分支确定逻辑画布宽度。视口变窄时，卡片、SVG 连线和交接光效同步缩放，最低 85%。余下宽度通过图内横向滚动查看，详情浮层保持屏幕坐标与可读尺寸。
+
+## F03 专业回复
+
+专业回复使用 `answer-sources`、`answer-delta` 和 `answer-suggestions` 事件，按本轮 `replyId` 合并到现有对话块。来源卡片与预览读取同一份来源集合，正文通过 `{{cite:source-id,another-id}}` 按稳定 ID 引用。Streamdown 继续负责 Markdown 与文字淡入，引用插件处理正文文本节点并保留代码和普通链接。
+
+推荐提示在本轮结束后显示。点击会把完整请求追加到现有输入框并聚焦。复制操作提供已渲染的正文和来源清单。F03 的案例、规范和任务书演示集中在 `mocks/answers.ts`。附件来源只展示本轮收到的文件名及状态。
 
 ## 初始化验收
 

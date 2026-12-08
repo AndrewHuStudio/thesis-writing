@@ -11,6 +11,7 @@ import { Thinking } from './Thinking'
 import './conversation.css'
 
 const ReplyMarkdown = lazy(() => import('./ReplyMarkdown').then(module => ({ default: module.ReplyMarkdown })))
+const Answer = lazy(() => import('../answer/Answer').then(module => ({ default: module.Answer })))
 const CrewTree = memo(AgentCrew)
 
 function CrewRow({ turn, renderReceipt }: { turn: Turn; renderReceipt: (id: string) => ReactNode }) {
@@ -44,7 +45,7 @@ function CrewRow({ turn, renderReceipt }: { turn: Turn; renderReceipt: (id: stri
   )
 }
 
-const TurnView = memo(function TurnView({ turn }: { turn: Turn }) {
+const TurnView = memo(function TurnView({ turn, onSuggestion }: { turn: Turn; onSuggestion: (prompt: string) => void }) {
   const names = useMemo(() => new Map(turn.nodes.map(({ agent }) => [agent.id, agent.name])), [turn.nodes])
   const tools = turn.tools
   const running = turn.status === 'running'
@@ -71,6 +72,11 @@ const TurnView = memo(function TurnView({ turn }: { turn: Turn }) {
               <ReplyMarkdown text={block.text} streaming={turn.streaming === block.id} />
             </Suspense>
           )
+          if (block.kind === 'answer') return (
+            <Suspense key={block.id}>
+              <Answer reply={block} streaming={turn.streaming === block.id} complete={turn.status === 'done'} onSuggestion={onSuggestion} />
+            </Suspense>
+          )
           if (block.kind === 'crew') return <CrewRow key={block.id} turn={turn} renderReceipt={renderReceipt} />
           return <ToolActivity key={block.id} calls={block.callIds.map(id => tools.get(id)!)} running={running} />
         })}
@@ -81,7 +87,7 @@ const TurnView = memo(function TurnView({ turn }: { turn: Turn }) {
   )
 })
 
-export function Conversation({ turns }: { turns: Turn[] }) {
+export function Conversation({ turns, onSuggestion }: { turns: Turn[]; onSuggestion: (prompt: string) => void }) {
   const scroll = useRef<HTMLDivElement>(null)
   const transcript = useRef<HTMLDivElement>(null)
   const stick = useRef(true)
@@ -126,7 +132,7 @@ export function Conversation({ turns }: { turns: Turn[] }) {
       <header className="chat-header"><strong>MediPlan</strong><span>模拟运行</span></header>
       <div ref={scroll} className="chat-scroll" onScroll={handleScroll} tabIndex={0} aria-label="对话记录">
         <div ref={transcript} className="chat-transcript">
-          {turns.map(turn => <TurnView turn={turn} key={turn.id} />)}
+          {turns.map(turn => <TurnView turn={turn} key={turn.id} onSuggestion={onSuggestion} />)}
         </div>
       </div>
       {showJump && <button className="chat-jump" type="button" onClick={jump} aria-label="跳到最新消息"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25"

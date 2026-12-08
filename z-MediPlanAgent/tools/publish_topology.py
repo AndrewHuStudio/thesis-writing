@@ -3,18 +3,20 @@
 from core.tools import REVISION, Tool, ToolError, object_schema
 from tools.design_brief import merge_rows
 from tools.space_instances import expand_instances
-from tools.spatial_topology import COLLECTIONS, FIELDS, IDS, SCHEMA_VERSION, TOPOLOGY_KEY
+from tools.spatial_topology import (COLLECTIONS, FIELDS, IDS, SCHEMA_VERSION, SUPPORTED_VERSIONS,
+                                    TOPOLOGY_KEY, instance_handoff, source_brief)
 from tools.topology_connectivity import access_connectivity
+from tools.topology_instance_plan import READINESS_FIELDS
 from tools.topology_semantics import TAXONOMY_VERSION
 
 
 REMOVALS = {f"remove_{key}_ids": IDS | {"minItems": 1} for key in COLLECTIONS}
-PATCH = object_schema(**FIELDS, **REMOVALS) | {"required": []}
+PATCH = object_schema(**FIELDS, **REMOVALS, instance_plan=READINESS_FIELDS["instance_plan"]) | {"required": []}
 
 
 def build_topology(args, read):
     revision, current = read([TOPOLOGY_KEY])[TOPOLOGY_KEY]
-    if revision and (not isinstance(current, dict) or current.get("schema_version") not in (1, SCHEMA_VERSION)
+    if revision and (not isinstance(current, dict) or current.get("schema_version") not in SUPPORTED_VERSIONS
                      or current.get("taxonomy_version") != TAXONOMY_VERSION):
         raise ToolError("unsupported_topology_version", "Migrate the current topology before editing")
     patch = args["patch"]
@@ -33,6 +35,9 @@ def build_topology(args, read):
         previous = expand_instances(previous["nodes"], {})
     updated.update(expand_instances(updated["nodes"], previous),
                    connectivity=access_connectivity(updated["nodes"], updated["relations"]))
+    unchanged = current and all(updated[key] == current[key] for key in (*COLLECTIONS, "brief_revision", "open_questions"))
+    updated["instance_plan"] = patch.get("instance_plan", current.get("instance_plan") if unchanged else None)
+    updated.update(instance_handoff(updated, source_brief(read, args["brief_revision"])))
     if updated == current:
         raise ToolError("no_changes", "The patch does not change the topology or its source revision")
     return updated
@@ -46,7 +51,8 @@ PUBLISH_TOPOLOGY = Tool(
     "stale) and send only edited or new complete rows; unchanged IDs are preserved. Use explicit remove_*_ids "
     "for deletions. Reconcile changed brief conditions and references before rebasing. An empty patch can "
     "rebase an unchanged design onto a newer formal brief. Publication derives independent space instances, "
-    "carries forward their stable identities and saves a conceptual access connectivity report.",
+    "carries forward stable identities. Supply instance_plan from active instance IDs to validate explicit access "
+    "and circulation for Layout. A concept or brief revision needs a new plan to regain geometry readiness.",
     object_schema(expected_revision=REVISION, brief_revision=REVISION | {"minimum": 1}, patch=PATCH),
     build_topology, publishes=TOPOLOGY_KEY,
 )

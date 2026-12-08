@@ -17,6 +17,8 @@
 
 项目开发原则见 [AGENTS.md](../AGENTS.md)，系统架构见 [architecture.md](architecture.md)，专业能力接入方式见 [development.md](development.md)。
 
+缺陷修复及对应的回归结果集中记录在[修复记录](fix-log.md)。
+
 ## 2. Core 阶段性验收基线
 
 ### 2.1 基线信息
@@ -704,3 +706,14 @@ Playwright 通过快捷填词、文件选择与移除、模拟红线、加号菜
 - TypeScript 检查、Vite 生产构建及本机浏览器 Mock 验收通过。Rhino 插件未发布，当前 Rhino 未运行宿主验收。
 
 [截图与 Chrome 实测记录](../workspace/acceptance/f02-tool-steps/) · [浏览器验收脚本](../frontend/tests/verify-tool-activity.py)
+
+## F03 — 专业回复与引用交互
+
+2026-12-07，MediPlan 前端版本 0.3.0。Streamdown 保留正文、Markdown 表格及流式淡入，专业回复按本轮回复 ID 管理来源、正文和推荐提示。来源卡默认展示三项，额外来源通过 +N 展开。正文引用按 sourceId 高亮对应卡片，并打开来源预览。复制包含正文和来源清单，推荐提示追加到当前草稿。
+
+- Chrome 在 1440、390 和 320 像素窗口验证案例、规范、任务书、普通对话和多轮隔离。覆盖悬停、键盘开启与 Esc 恢复焦点、+N、复制、草稿保留、取消流式输出和窄幅表格。1440 像素场景额外验证新标签页指向案例原网址，测试拦截外部页面请求。
+- 任务书的面积为演示算例。附件卡显示实际上传的文件名与未读取状态。规范预览使用本地资料的版本和页码，案例及文献带可核对出处。 [门诊部用房条文](https://gf.cabr-fire.com/article-69925.htm) · [Strada](https://www.wba-architects.com/strada) · [Parkland Moody](https://www.aia.org/design-excellence/award-winners/parkland-moody-outpatient-center) · [康涅狄格大学门诊中心](https://www.perkinseastman.com/projects/university-of-connecticut-health-center-outpatient-pavilion/) · [循证设计综述](https://pubmed.ncbi.nlm.nih.gov/21161908/)
+- TypeScript、Vite 生产构建、六项 Node 测试及 390 像素 F02 工具活动回归通过。Vite 继续提示 Streamdown 分块体积。AI Answer Registry 返回 HTTP 401，参照来源为用户截图和组件文档。
+- 验收范围为本地浏览器 Mock。Rhino 插件未发布，当前 Rhino 未执行宿主验收。
+
+[截图和 Chrome 记录](../workspace/acceptance/f03/) · [浏览器复现脚本](../frontend/tests/verify-answer.py)

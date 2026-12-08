@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { mockConversation } from '../../mocks/conversation'
+import { mockAnswer } from '../../mocks/answers'
 import { applyEvent, createTurn } from './runEvents'
 import type { Message, RunEvent, Turn } from './runEvents'
 
@@ -23,7 +24,7 @@ export function useConversation() {
     if (running.current) return
     const index = count.current++
     const id = String(index)
-    const steps = mockConversation(index)
+    const steps = mockAnswer(message) ?? mockConversation(index)
     const turn = createTurn(id, message, Date.now())
     running.current = id
     setTurns(current => [...current, turn])

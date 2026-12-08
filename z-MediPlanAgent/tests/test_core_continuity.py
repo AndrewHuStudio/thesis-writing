@@ -10,9 +10,10 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 from langsmith import tracing_context
 
 from core.budget import TaskBudget
-from core.continuity import prepare_handoff
-from core.model import decode
+from core.continuity import pending_assignments, prepare_handoff
+from core.model import decode, encode
 from core.store import Store
+from core.tools import ToolError
 from mediplan import continue_graph, graph_config, mediplan
 from test_requirements import create, delegate, example_brief, publish
 from test_runtime import ScriptedModel, call, finish, reply
@@ -86,7 +87,7 @@ class CoreContinuityTests(TestCase):
         def retry(override=False):
             def tool(_):
                 history = model.requests[-1][0]
-                source = next(decode(row["content"])["data"]["task_id"] for row in reversed(history)
+                source = next(decode(row["content"])["data"]["task_id"] for row in history
                               if row["role"] == "tool" and decode(row["content"])["ok"]
                               and decode(row["content"])["tool"] == "delegate")
                 args = {"agent": "analyst", "assignment": "Continue the previous assignment", "resume_from": source}
@@ -96,21 +97,63 @@ class CoreContinuityTests(TestCase):
         model = ScriptedModel(reply(call("record_context", {"confirmed_requirements": [self.draft["goal"]]})),
                               delegate("draft"), create(0, 0, example_brief()), publish(0, 1),
                               reply(call("record_context", {"pending": [pending]})),
-                              retry(True), retry(), finish(), finish())
+                              retry(True), retry(), finish(), retry(), finish(), finish())
         snapshot, events = self.run_graph(model, self.draft, agent_step_budgets={"analyst": 3})
-        original, invalid, continued = self.receipts(snapshot, "delegate")
+        original, invalid, continued, repeated = self.receipts(snapshot, "delegate")
         self.assertEqual(original["data"]["stop_reason"], "role_budget")
         self.assertEqual(original["data"]["role_budget"], {"used": 3, "limit": 3})
         self.assertEqual(invalid["error"]["code"], "invalid_continuation")
         self.assertEqual(continued["data"]["status"], "completed")
+        self.assertEqual((repeated.get("error") or {}).get("code"), "invalid_continuation")
         self.assertEqual(snapshot.values["status"], "completed")
         self.assertEqual(self.store.read(["design_brief"])["design_brief"][0], 1)
-        request = model.requests[-2][0][0]["content"]
+        request = model.requests[-3][0][0]["content"]
         self.assertIn(self.draft["goal"], request)
         self.assertIn(pending, request)
         self.assertIn(original["data"]["task_id"], request)
-        self.assertTrue(any(row["kind"] == "delegated" and row.get("resume_from") == original["data"]["task_id"]
-                            for row in events))
+        continuing = [row for row in events if row["kind"] == "delegated"
+                      and row.get("resume_from") == original["data"]["task_id"]]
+        self.assertEqual([row["child_id"] for row in continuing], [continued["data"]["task_id"]])
+        self.assertIn(original["data"]["task_id"], snapshot.values["continuations"])
+        contract = decode(model.requests[-2][0][0]["content"].split("Current task completion standard: ", 1)[1])
+        self.assertFalse(contract.get("resumable_assignments"))
+
+    def test_paused_continuation_exposes_only_the_latest_assignment(self):
+        def resume_latest(_):
+            request = model.requests[-1][0][0]["content"]
+            contract = decode(request.split("Current task completion standard: ", 1)[1])
+            pending, = contract["resumable_assignments"]
+            return reply(call("delegate", {"agent": "analyst", "assignment": "Continue paused work",
+                                           "resume_from": pending["task_id"]}))
+
+        record = reply(call("record_context", {"pending": ["Return the recorded publication"]}))
+        model = ScriptedModel(delegate("draft"), create(0, 0, example_brief()), publish(0, 1), record,
+                              resume_latest, record, record, record, resume_latest, finish(), finish())
+        snapshot, events = self.run_graph(model, self.draft, agent_step_budgets={"analyst": 3})
+        original, paused, completed = self.receipts(snapshot, "delegate")
+        self.assertEqual([row["data"]["status"] for row in (original, paused, completed)],
+                         ["limit_reached", "limit_reached", "completed"])
+        self.assertEqual([row["resume_from"] for row in events if row["kind"] == "delegated"][1:],
+                         [original["data"]["task_id"], paused["data"]["task_id"]])
+        self.assertEqual(self.store.read(["design_brief"])["design_brief"][0], 1)
+
+    def test_legacy_checkpoints_use_successful_delegate_receipts_to_find_the_current_assignment(self):
+        def handoff(source, **receipt):
+            return [reply(call("delegate", {"resume_from": source})),
+                    {"role": "tool", "tool_call_id": "call_1",
+                     "content": encode({"tool": "delegate", "call_id": "call_1", **receipt})}]
+
+        paused = {"agent": "analyst", "status": "limit_reached", "notes": {}, "references": [], "publications": []}
+        state = {"task_id": "parent", "task_start": 2,
+                 "continuations": {key: paused for key in ("original", "latest", "unrelated")},
+                 "messages": [*handoff("unrelated", ok=True, data={"task_id": "latest"}),
+                              *handoff("original", ok=True, data={"task_id": "latest"}),
+                              *handoff("latest", ok=False, error={"code": "invalid_continuation"})]}
+        self.assertEqual({row["task_id"] for row in pending_assignments(state, ("analyst",))}, {"latest", "unrelated"})
+        with self.assertRaisesRegex(ToolError, "unfinished assignment"):
+            prepare_handoff(self.store, state, {"agent": "analyst", "resume_from": "original"}, ())
+        context, _ = prepare_handoff(self.store, state, {"agent": "analyst", "resume_from": "latest"}, ())
+        self.assertEqual(context["resume_from"], "latest")
 
     def test_continuing_a_parallel_assignment_keeps_its_read_only_permissions(self):
         assignments = [{"agent": "reviewer", "assignment": key, "task_scope": {"schedules": [key]}}

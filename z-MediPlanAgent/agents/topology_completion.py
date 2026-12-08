@@ -4,11 +4,13 @@ from core.completion import CompletionCheck, CompletionStandard
 from core.tools import REVISION, object_schema
 from tools.design_brief import BRIEF_KEY
 from tools.publish_topology import PUBLISH_TOPOLOGY
-from tools.spatial_topology import SCHEMA_VERSION, TOPOLOGY_KEY
+from tools.spatial_topology import INSTANCE_SCHEMA_VERSIONS, TOPOLOGY_KEY
 
 
 TASK_TYPE = "topology"
-SCOPE = object_schema(operation={"enum": ["design", "revise"]}, brief_revision=REVISION | {"minimum": 1})
+SCOPE = object_schema(operation={"enum": ["design", "revise"]}, brief_revision=REVISION | {"minimum": 1},
+                      require_geometry_ready={"type": "boolean",
+                                              "description": "Require an explicit, verified instance plan for Layout."})
 SCOPE["required"] = ["operation"]
 
 
@@ -28,9 +30,17 @@ def check_topology(context):
         return CompletionCheck("The formal brief or its project source changed after publication")
     if context.scope.get("brief_revision", brief_revision) != brief_revision:
         return CompletionCheck("The current topology does not use the formal brief pinned for this task")
-    if topology["schema_version"] != SCHEMA_VERSION:
+    if topology["schema_version"] not in INSTANCE_SCHEMA_VERSIONS:
         return CompletionCheck("Publish a topology version with independently identified space instances")
+    readiness = topology.get("geometry_readiness")
+    geometry_status = readiness["status"] if readiness else "blocked"
+    blockers = sorted({row["code"] for row in readiness["blockers"]}) if readiness else ["missing_instance_plan"]
+    if context.scope.get("require_geometry_ready") and geometry_status != "ready":
+        return CompletionCheck("The current topology is not ready for geometry: " + ", ".join(blockers))
     return CompletionCheck(result={"artifact": ref, "brief": {"key": BRIEF_KEY, "revision": brief_revision},
+                                   "concept_topology": "completed", "geometry_readiness": geometry_status,
+                                   "geometry_blocker_codes": blockers,
+                                   "geometry_review": "not_reviewed",
                                    "node_count": len(topology["nodes"]),
                                    "instance_count": len(topology["instances"]),
                                    "unresolved_node_count": sum(node["quantity"] is None for node in topology["nodes"]),
@@ -40,6 +50,7 @@ def check_topology(context):
 TOPOLOGY_COMPLETION = CompletionStandard(
     "For design, publish an initial spatial topology; for revise, publish a new version over a prior one. "
     "Topology must publish the current artifact based on the current formal brief during this task. "
-    "Structural validation supports concept design and leaves design or regulatory questions open.",
+    "Structural validation supports concept design and leaves design or regulatory questions open. "
+    "If require_geometry_ready is true, the current publication must have a verified instance plan.",
     SCOPE, check_topology,
 )

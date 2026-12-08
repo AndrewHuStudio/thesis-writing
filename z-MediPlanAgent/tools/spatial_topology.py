@@ -1,18 +1,22 @@
 """Define and validate the shared pre-geometric spatial topology artifact."""
 
 from collections import defaultdict
+from functools import partial
 from itertools import pairwise
 
 from core.artifacts import Artifact, validate_value
 from core.tools import REVISION, SHORT_TEXT, ToolError, object_schema
-from tools.design_brief import BRIEF_KEY, COUNT, DESIGN_BRIEF, IDENTIFIER, by_id, entries
+from tools.design_brief import BRIEF_KEY, COUNT, DESIGN_BRIEF, IDENTIFIER, by_id, entries, knowledge_backed
 from tools.space_instances import INSTANCE_FIELDS, validate_instances
 from tools.topology_connectivity import CONNECTIVITY, access_connectivity
+from tools.topology_instance_plan import READINESS_FIELDS, check_instance_plan
 from tools.topology_semantics import SEMANTICS, TAXONOMY_VERSION, read_taxonomy
 
 
 TOPOLOGY_KEY = "spatial_topology"
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
+INSTANCE_SCHEMA_VERSIONS = (2, SCHEMA_VERSION)
+SUPPORTED_VERSIONS = (1, *INSTANCE_SCHEMA_VERSIONS)
 CONFIRMED = {"user_confirmed", "project_record"}
 TOPOLOGY_REQUIREMENTS = {"access", "circulation", "relationship"}
 IDS = entries(IDENTIFIER) | {"uniqueItems": True}
@@ -42,7 +46,7 @@ CONSTRAINT = object_schema(
     priority={"enum": ["hard", "preferred", "provisional"]},
     entity_ids=IDS, description=SHORT_TEXT, applies_when=SHORT_TEXT, basis_ids=BASIS_IDS,
 )
-BASIS = object_schema(
+BASIS = knowledge_backed(object_schema(
     id=IDENTIFIER,
     kind={"enum": ["brief_room", "brief_requirement", "brief_relationship", "professional_evidence",
                    "design_judgment", "assumption"]},
@@ -50,7 +54,7 @@ BASIS = object_schema(
                "description": "Brief room/requirement ID, brief from_id:to_id:relation, "
                               "or a locatable professional source (document and clause/page)."},
     statement=SHORT_TEXT,
-)
+))
 COLLECTIONS = {
     "nodes": entries(NODE, 1), "groups": entries(GROUP, 1), "relations": entries(RELATION),
     "circulation": entries(FLOW), "constraints": entries(CONSTRAINT), "basis": entries(BASIS, 1),
@@ -58,12 +62,17 @@ COLLECTIONS = {
 FIELDS = {"summary": SHORT_TEXT, **COLLECTIONS, "open_questions": entries(SHORT_TEXT)}
 GENERATED_FIELDS = INSTANCE_FIELDS | {"connectivity": CONNECTIVITY}
 TOPOLOGY_SCHEMA = object_schema(
-    schema_version={"enum": [1, SCHEMA_VERSION]}, taxonomy_version={"const": TAXONOMY_VERSION},
-    brief_revision=REVISION | {"minimum": 1}, **FIELDS, **GENERATED_FIELDS,
+    schema_version={"enum": list(SUPPORTED_VERSIONS)}, taxonomy_version={"const": TAXONOMY_VERSION},
+    brief_revision=REVISION | {"minimum": 1}, **FIELDS, **GENERATED_FIELDS, **READINESS_FIELDS,
 ) | {
     "required": ["schema_version", "taxonomy_version", "brief_revision", *FIELDS],
-    "if": {"properties": {"schema_version": {"const": SCHEMA_VERSION}}},
-    "then": {"required": list(GENERATED_FIELDS)},
+    "allOf": [
+        {"if": {"properties": {"schema_version": {"enum": list(INSTANCE_SCHEMA_VERSIONS)}}},
+         "then": {"required": list(GENERATED_FIELDS)}},
+        {"if": {"properties": {"schema_version": {"const": SCHEMA_VERSION}}},
+         "then": {"required": list(READINESS_FIELDS)},
+         "else": {"not": {"anyOf": [{"required": [key]} for key in READINESS_FIELDS]}}},
+    ],
 }
 
 
@@ -199,7 +208,7 @@ def check_basis_and_constraints(indices, brief, brief_rooms):
                "using its brief_requirement ID", *sorted(missing)[:20])
 
 
-def check_confirmed_access(brief, placements, access):
+def confirmed_access_violations(brief, placements, access):
     brief_entities = {group["id"]: set() for group in brief["groups"]}
     brief_entities.update({room_id: {row["id"] for row in rows} for room_id, rows in placements.items()})
     for room in brief["rooms"]:
@@ -219,7 +228,20 @@ def check_confirmed_access(brief, placements, access):
         else:
             valid = not links
         if not valid:
-            reject(f"Topology conflicts with the confirmed brief relationship {kind}", start, end)
+            yield kind, start, end
+
+
+def instance_access_violations(brief, instances, access):
+    placements = {room["id"]: [] for room in brief["rooms"]}
+    for row in instances.values():
+        if row["room_id"] in placements:
+            placements[row["room_id"]].append(row)
+    yield from confirmed_access_violations(brief, placements, access)
+
+
+def instance_handoff(topology, brief):
+    connectivity, readiness = check_instance_plan(topology, partial(instance_access_violations, brief))
+    return {"instance_connectivity": connectivity, "geometry_readiness": readiness}
 
 
 def validate_topology(value, read):
@@ -229,11 +251,15 @@ def validate_topology(value, read):
     placements = check_nodes(indices["nodes"], indices["groups"], rooms)
     access = check_network(indices)
     check_basis_and_constraints(indices, brief, rooms)
-    check_confirmed_access(brief, placements, access)
-    if value["schema_version"] == SCHEMA_VERSION:
+    for kind, start, end in confirmed_access_violations(brief, placements, access):
+        reject(f"Topology conflicts with the confirmed brief relationship {kind}", start, end)
+    if value["schema_version"] in INSTANCE_SCHEMA_VERSIONS:
         validate_instances(value)
         if value["connectivity"] != access_connectivity(value["nodes"], value["relations"]):
             reject("Connectivity report disagrees with the topology relations")
+    if value["schema_version"] == SCHEMA_VERSION:
+        if any(value[key] != result for key, result in instance_handoff(value, brief).items()):
+            reject("Geometry readiness or instance connectivity disagrees with the instance plan")
 
 
 SPATIAL_TOPOLOGY = Artifact(TOPOLOGY_SCHEMA, validate_topology, lambda value: [(BRIEF_KEY, value["brief_revision"])])

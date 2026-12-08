@@ -19,7 +19,7 @@ from test_requirements import example_brief
 from test_runtime import ScriptedModel, call, finish, reply
 from tools.design_brief import BRIEF_KEY
 from tools.publish_topology import PUBLISH_TOPOLOGY
-from tools.spatial_topology import SPATIAL_TOPOLOGY, TOPOLOGY_KEY
+from tools.spatial_topology import SCHEMA_VERSION, SPATIAL_TOPOLOGY, TOPOLOGY_KEY
 from tools.topology_gcn import TOOL_NAME, predict_access, screen_separation
 from tools.topology_semantics import READ_TAXONOMY
 
@@ -112,10 +112,104 @@ class TopologyTests(unittest.TestCase):
         self.assertEqual(state["completion_result"]["brief"], {"key": BRIEF_KEY, "revision": 1})
         self.assertEqual(state["completion_result"]["instance_count"], 21)
         self.assertEqual(state["completion_result"]["unresolved_node_count"], 1)
+        self.assertEqual(state["completion_result"]["concept_topology"], "completed")
+        self.assertEqual(state["completion_result"]["geometry_readiness"], "blocked")
+        self.assertIn("unresolved_quantities", state["completion_result"]["geometry_blocker_codes"])
+        self.assertEqual(state["completion_result"]["geometry_review"], "not_reviewed")
         self.assertEqual([e["receipt"]["error"]["code"] for e in events
                           if e["kind"] == "tool_result" and not e["receipt"]["ok"]],
                          ["permission_denied", "completion_unverified", "permission_denied"])
         self.assertEqual(self.store.read_revision(TOPOLOGY_KEY, 1)[2], [{"key": BRIEF_KEY, "revision": 1}])
+
+    def instance_handoff_fixture(self):
+        patch = example_topology()
+        for room, node, count in zip(self.brief["rooms"], patch["nodes"], (3, 2)):
+            room["count"] = {"value": count, "status": "user_confirmed", "basis": "交接验收"}
+            node["quantity"] = count
+        patch["nodes"][2]["semantics"] = patch["nodes"][2]["semantics"] | {"type": "entrance"}
+        self.store.seed({BRIEF_KEY: self.brief})
+        entrance = "topology:hallway:1"
+        wait_1, wait_2 = "brief:wait:1", "brief:wait:2"
+        exam_1, exam_2, exam_3 = (f"brief:exam:{number}" for number in (1, 2, 3))
+        pairs = [(entrance, wait_1), (entrance, wait_2), (wait_1, exam_1), (wait_1, exam_2), (wait_2, exam_3)]
+        plan = {"relations": [{"from_id": start, "to_id": end, "kind": "access"} for start, end in pairs],
+                "circulation": [{"flow_id": "patients", "route": [entrance, wait_1, exam_1]}],
+                "via": [{"relation_id": "r3", "route": [entrance, wait_1, exam_1]}],
+                "blocking_questions": []}
+        return patch, plan
+
+    def test_layout_handoff_requires_explicit_instance_connections(self):
+        patch, plan = self.instance_handoff_fixture()
+        partial_plan = plan | {"relations": plan["relations"][:-1], "via": []}
+        state, _ = self.run_graph([delegate("design"), publication(0, 1, patch | {"instance_plan": partial_plan}),
+                                   finish(), finish()], "topology", {"operation": "design"})
+        self.assertEqual(state["status"], "completed")
+        self.assertEqual(state["completion_result"]["geometry_readiness"], "blocked")
+        before = self.store.read_revision(TOPOLOGY_KEY, 1)[0]
+        self.assertEqual(before["instance_connectivity"]["unreachable_node_ids"], ["brief:exam:3"])
+        self.assertIn("unmet_confirmed_direct_access", state["completion_result"]["geometry_blocker_codes"])
+        self.assertIn("unrealized_via", state["completion_result"]["geometry_blocker_codes"])
+
+        state, _ = self.run_graph([delegate("revise"), publication(1, 1, {"instance_plan": plan}), finish(),
+                                   reply(call("read_artifact", {"key": TOPOLOGY_KEY, "revision": 2,
+                                                                "path": ["instance_plan", "relations"]})), finish()],
+                                  "topology", {"operation": "revise", "require_geometry_ready": True})
+        self.assertEqual(state["completion_result"]["geometry_readiness"], "ready")
+        self.assertEqual(state["completion_result"]["geometry_review"], "not_reviewed")
+        after = self.store.read_revision(TOPOLOGY_KEY, 2)[0]
+        self.assertEqual(after["instances"], before["instances"])
+        self.assertEqual(after["instance_connectivity"]["unreachable_node_ids"], [])
+        self.assertEqual(after["instance_plan"], plan)
+        self.assertEqual(after["schema_version"], SCHEMA_VERSION)
+        layout_input = next(row["receipt"]["data"] for row in state["evidence"] if row["tool"] == "read_artifact")
+        self.assertEqual([row["value"] for row in layout_input["items"]], plan["relations"])
+
+        self.publish(2, 1, {"open_questions": ["核实走廊宽度"]})
+        refreshed = self.store.read_revision(TOPOLOGY_KEY, 3)[0]
+        self.assertIsNone(refreshed["instance_plan"])
+        self.assertEqual(refreshed["geometry_readiness"]["status"], "blocked")
+        self.assertEqual(self.store.read_revision(TOPOLOGY_KEY, 2)[0]["instance_plan"], plan)
+
+    def test_geometry_required_task_rejects_concept_only_completion(self):
+        patch, _ = self.instance_handoff_fixture()
+        state, events = self.run_graph([delegate("design"), publication(0, 1, patch), finish(),
+                                        finish(), finish("blocked")], "topology",
+                                       {"operation": "design", "require_geometry_ready": True})
+        self.assertEqual(state["status"], "blocked")
+        rejected, = [event["receipt"]["error"] for event in events
+                     if event["kind"] == "tool_result" and not event["receipt"]["ok"]]
+        self.assertEqual(rejected["code"], "completion_unverified")
+        self.assertIn("missing_instance_plan", rejected["message"])
+
+    def test_instance_plan_rejects_inactive_endpoints_conflicts_and_unconnected_routes(self):
+        patch, plan = self.instance_handoff_fixture()
+        invalid = (
+            (plan | {"relations": [*plan["relations"], plan["relations"][0] | {"to_id": "brief:exam:99"}]},
+             "active endpoints"),
+            (plan | {"relations": [*plan["relations"], plan["relations"][0] | {"kind": "separate"}]},
+             "conflicting instance relation"),
+            (plan | {"circulation": [{"flow_id": "patients", "route": ["topology:hallway:1", "brief:wait:2",
+                                                                       "brief:exam:1"]}]}, "explicit access"),
+        )
+        for instance_plan, message in invalid:
+            with self.subTest(message=message), self.assertRaisesRegex(ToolError, message):
+                self.publish(0, 1, patch | {"instance_plan": instance_plan})
+        self.assertEqual(self.store.read([TOPOLOGY_KEY])[TOPOLOGY_KEY], (0, None))
+
+    def test_version_two_keeps_instance_ids_when_republished_without_a_plan(self):
+        patch, _ = self.instance_handoff_fixture()
+        self.publish(0, 1, patch)
+        current = self.store.read_revision(TOPOLOGY_KEY, 1)[0]
+        legacy = {key: value for key, value in current.items()
+                  if key not in {"instance_plan", "instance_connectivity", "geometry_readiness"}}
+        legacy["schema_version"] = 2
+        with TemporaryDirectory() as directory:
+            self.store = Store(Path(directory) / "legacy.sqlite3")
+            self.store.seed({BRIEF_KEY: self.brief, TOPOLOGY_KEY: legacy})
+            self.publish(1, 1, {})
+            migrated = self.store.read_revision(TOPOLOGY_KEY, 2)[0]
+            self.assertEqual(migrated["instances"], legacy["instances"])
+            self.assertEqual(migrated["geometry_readiness"]["status"], "blocked")
 
     def test_read_only_lead_can_read_but_cannot_delegate_publication(self):
         self.store.seed({BRIEF_KEY: self.brief})
@@ -164,6 +258,10 @@ class TopologyTests(unittest.TestCase):
         bc = {"from_id": "b", "to_id": "c"}
         ac = {"from_id": "a", "to_id": "c"}
         accepted, blocked = screen_separation([ab, bc, ac], topology, brief)
+        with_instance_separation = topology | {"instance_plan": {"relations": [ac | {"kind": "separate"}]}}
+        filtered, instance_blocked = screen_separation([ac], with_instance_separation, brief)
+        self.assertEqual(filtered, [])
+        self.assertEqual(instance_blocked, [ac | {"blocked_by": "topology_separation"}])
         self.assertEqual(accepted, [ac])
         self.assertEqual([row["blocked_by"] for row in blocked],
                          ["confirmed_brief_separation", "topology_separation"])

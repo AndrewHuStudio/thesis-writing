@@ -1,9 +1,11 @@
 import type { CrewAgent, CrewHandoff } from '../crew/crew-shared'
 import type { ToolCall } from '../execution/tool-call'
+import type { AnswerBlock, AnswerEvent } from '../answer/answer-types'
 
 export type Message = { text: string; attachments: string[] }
 
 export type RunEvent =
+  | AnswerEvent
   | { type: 'status'; status: 'running' | 'paused' | 'waiting' | 'done' | 'failed' | 'stopped'; label?: string }
   | { type: 'thinking'; label: string }
   | { type: 'text'; id: string; delta: string }
@@ -30,7 +32,7 @@ export type Turn = {
   nodes: CrewNode[]
   tools: ReadonlyMap<string, ToolCall>
   handoffs: CrewHandoff[]
-  blocks: (StreamText | Tools | Collaboration)[]
+  blocks: (StreamText | Tools | Collaboration | AnswerBlock)[]
 }
 
 export function createTurn(id: string, message: Message, now: number): Turn {
@@ -68,6 +70,20 @@ export function applyEvent(turn: Turn, event: RunEvent, now: number): Turn {
       return { ...turn, thinking: '', streaming: blockId,
         blocks: block ? [...turn.blocks.slice(0, -1), block] :
           [...turn.blocks, { kind: 'text', id: blockId, stream: event.id, text: event.delta }] }
+    }
+    case 'answer-delta':
+    case 'answer-sources':
+    case 'answer-suggestions': {
+      const id = `answer:${event.replyId}`
+      const previous = turn.blocks.find((block): block is AnswerBlock => block.kind === 'answer' && block.id === id)
+      const answer: AnswerBlock = previous ?? { kind: 'answer', id, text: '', sources: [], suggestions: [] }
+      const next = event.type === 'answer-delta' ? { ...answer, text: answer.text + event.delta } :
+        event.type === 'answer-sources' ? { ...answer, sources: [...new Map(
+          [...answer.sources, ...event.sources].map(source => [source.id, source]),
+        ).values()] } : { ...answer, suggestions: event.suggestions }
+      const fields = event.type === 'answer-delta' ? { thinking: '', streaming: id } : {}
+      return { ...turn, ...fields,
+        blocks: previous ? turn.blocks.map(block => block === previous ? next : block) : [...turn.blocks, next] }
     }
     case 'crew':
       return { ...turn, streaming: undefined, crewLabel: event.label,

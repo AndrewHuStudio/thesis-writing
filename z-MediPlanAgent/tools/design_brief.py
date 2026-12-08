@@ -2,6 +2,7 @@
 
 from core.artifacts import Artifact
 from core.tools import SHORT_TEXT, ToolError, object_schema
+from tools.knowledge_evidence import ADOPTED_EVIDENCE
 
 
 BRIEF_KEY = "design_brief"
@@ -30,24 +31,28 @@ def entries(item, minimum=0):
     return {"type": "array", "items": item, "minItems": minimum}
 
 
+def knowledge_backed(schema):
+    return schema | {"properties": schema["properties"] | {"knowledge_evidence": ADOPTED_EVIDENCE}}
+
+
 def judgment(value):
-    return object_schema(value={"anyOf": [value, {"type": "null"}]}, status=STATUS, basis=SHORT_TEXT)
+    return knowledge_backed(object_schema(value={"anyOf": [value, {"type": "null"}]}, status=STATUS, basis=SHORT_TEXT))
 
 
 GROUP = object_schema(id=IDENTIFIER, name=SHORT_TEXT)
 ROOM = object_schema(id=IDENTIFIER, group_id=IDENTIFIER, name=SHORT_TEXT,
                      count=judgment(COUNT), unit_net_m2=judgment(AREA))
-REQUIREMENT = object_schema(
+REQUIREMENT = knowledge_backed(object_schema(
     id=IDENTIFIER, kind={"enum": ["service", "site", "access", "circulation", "relationship", "other"]},
     entity_ids=entries(IDENTIFIER) | {"description": "For a new project-wide requirement, pass an empty list."},
     priority={"enum": ["required", "preferred", "provisional"]},
     description=SHORT_TEXT, status=STATUS, basis=SHORT_TEXT,
-)
-RELATIONSHIP = object_schema(
+))
+RELATIONSHIP = knowledge_backed(object_schema(
     from_id=IDENTIFIER, to_id=IDENTIFIER,
     relation={"enum": ["adjacent", "near", "separate", "direct_access"]},
     status=STATUS, basis=SHORT_TEXT,
-)
+))
 BRIEF_SCHEMA = object_schema(
     summary=SHORT_TEXT,
     site=object_schema(site_m2=judgment(AREA), buildable_footprint_m2=judgment(AREA),
@@ -64,6 +69,23 @@ def by_id(rows):
     if len(index) != len(rows):
         raise ToolError("invalid_artifact", "Identifiers must be unique within each collection")
     return index
+
+
+def brief_evidence_rows(brief):
+    yield from brief.get("requirements", ())
+    yield from brief.get("relationships", ())
+    yield from brief.get("site", {}).values()
+    for room in brief.get("rooms", ()):
+        yield room.get("count", {})
+        yield room.get("unit_net_m2", {})
+
+
+def merge_knowledge_row(previous, edit):
+    merged = previous | edit
+    if ("knowledge_evidence" in previous and "knowledge_evidence" not in edit
+            and any(previous.get(key) != value for key, value in edit.items())):
+        merged.pop("knowledge_evidence")
+    return merged
 
 
 def validate_brief(value, _read):
@@ -131,5 +153,5 @@ def merge_rows(rows, updates, removals=()):
     for row_id in removed:
         del current[row_id]
     for row_id, edit in edits.items():
-        current[row_id] = current.get(row_id, {}) | edit
+        current[row_id] = merge_knowledge_row(current.get(row_id, {}), edit)
     return list(current.values())

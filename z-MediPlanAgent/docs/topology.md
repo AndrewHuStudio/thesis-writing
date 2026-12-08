@@ -25,6 +25,22 @@ Topology 根据正式设计任务书设计单层空间组织。Lead 根据任务
 
 `connectivity` 基于概念层的无向直接通行边，给出连通分量、无直接通行的孤立节点、已分类的入口及无法从任一入口到达的节点。未标注入口时，可达性留空。隔离空间和背景对象也会出现在报告中，是否允许独立成组由 Topology 结合项目条件判断。医患和洁污流线审查、具体入口分配与几何可实现性仍是专业深化任务。
 
+## 实例关系与 Layout 交接
+
+第 3 版成果的 `instance_plan` 由 Topology 显式提交，可为空。`relations` 用实例 ID 记录无向 `access` 和 `separate`。供 Layout 使用的直接开口连接以已提交的 `access` 对为全集。`circulation` 用 `flow_id` 对应概念流线，`via` 用 `relation_id` 对应概念经由关系，两者都用有序实例 ID 表达实际路径。`blocking_questions` 保存会阻止本版进入几何生成的待确认事项。
+
+程序拒绝退役或不存在的实例、冲突的通行边、违反已确认分隔的通行边，以及与概念路径不符或缺少通行边的实例路径。程序另存 `instance_connectivity`，其中 `*_node_ids` 字段在这个报告中指实例 ID。当前整层交接要求数量已确定，每条概念通行边和路径有实例落实，任务书明确要求的直接通行已落实，每个实例可从至少一个入口到达，并且没有 `blocking_questions`。概念发布可以保存不完整的实例交接，`geometry_readiness.blockers` 给出受影响的 ID。
+
+`publish_spatial_topology` 接收完整 `patch.instance_plan` 替换该层。修改任务书版本、概念条目或待确认问题后，应同时提交重新核对的实例层。省略时当前新版的实例层为空，旧版仍可历史回读。第 1、2 版成果可回读并通过正式发布升级，第 2 版已有实例 ID 随修订保留。
+
+| 阶段 | 回执与依据 |
+| --- | --- |
+| 概念拓扑已完成 | `concept_topology: completed`，本轮发布了基于当前正式任务书的概念成果。数量未定和专业待核事项可保留。 |
+| 可进入几何生成 | `geometry_readiness: ready`，在该版上通过实例交接校验。任务范围设 `require_geometry_ready: true` 时，阻塞的成果无法完成该任务。供 Layout 读取时使用当前有效版本的 `instance_plan` 与 `instances`。 |
+| 几何与专业要求通过审查 | Topology 回执为 `geometry_review: not_reviewed`。通过结论需要独立审查记录绑定具体几何版本和拓扑版本，并逐项保存检查证据。 |
+
+实例就绪覆盖拓扑交接。规范适用性、净宽、防火或其他几何及专业条件需要对应阶段的证据。
+
 `publish_spatial_topology` 接收正式任务书版本 `brief_revision`、当前拓扑版本 `expected_revision` 和 `patch`。初建用版本 0。修订提交变动后的完整条目，按 ID 合并，删除用对应的 `remove_*_ids`。Store 在同一事务中校验完整结果、登记来源依赖、保存快照并处理重复执行和并发冲突。任务完成要求本轮 Topology 的发布回执指向当前有效版本。
 
 发布新任务书后，Core 将依赖旧版的拓扑标为失效。任务书工作草稿可以继续编辑，现有拓扑以其正式来源为准。正常读取用 `read_artifact` 及明确版本，可按路径分页。历史对照加 `historical: true`，回执包含来源版本和失效标志。修订时可依据旧拓扑保留已有 ID，在核对当前任务书及变更影响后发布新版。确认设计内容无需调整时，可以提交空 `patch`，只更新来源版本。未来 Layout 获得读取权限后，可按同一方式读取有效拓扑和其正式任务书，并把使用的拓扑版本登记为几何成果的依赖。
@@ -32,6 +48,8 @@ Topology 根据正式设计任务书设计单层空间组织。Lead 根据任务
 ## 任务书到 GCN V2 的转换
 
 Topology 结合房间名称、服务对象、场地与任务书证据判定语义，保存代码和依据。 `read_topology_taxonomy` 从研究目录读取并核验 0.4.0 版词典，发布时按同一词典校验。业务归属与功能分区分别判定，团队编组由项目设计决定。
+
+专业设计依据可通过 `brief_requirement` 或 `brief_relationship` 沿用任务书条目已经采用的研究成果。拓扑自己的设计判断可在 `basis` 条目中保存 `knowledge_evidence`，交接经过整理的发现、项目用法与适用限制；需要核查原文时按原定位回读。 [研究证据交接](development.md#研究证据随成果交接)
 
 | 语义 | 取值原则 |
 | --- | --- |

@@ -4,9 +4,10 @@ from core.tools import SHORT_TEXT, Tool, object_schema
 from knowledge.retrieval.lexical import identifiers
 from knowledge.retrieval.search import KINDS, SOURCE_TYPES
 from knowledge.service import KnowledgeService
+from tools.knowledge_evidence import (DOCUMENT_VERSION, EVIDENCE_ID, PAGE, READ_KNOWLEDGE_EVIDENCE,
+                                      RECORD_ID, available_references)
 
 SEARCH_KNOWLEDGE = "search_professional_knowledge"
-READ_KNOWLEDGE_EVIDENCE = "read_knowledge_evidence"
 
 
 def knowledge_tools(service: KnowledgeService):
@@ -44,16 +45,23 @@ def knowledge_tools(service: KnowledgeService):
         ) | {"required": ["query"]},
         search_records,
     )
+    def read_evidence(args):
+        result = service.read_evidence(**args)
+        references = available_references(result)
+        return result | {"evidence_references": references} if references else result
+
     evidence = Tool(
         READ_KNOWLEDGE_EVIDENCE,
         "Read evidence for a record from search_professional_knowledge by copying record_id. Select a physical "
-        "PDF page for original transcription, caption, image crop or page link. "
+        "PDF page for original transcription, caption, image crop or page link. To reread adopted work, pass "
+        "the stored reference (including document hash and evidence_id) without a new search. "
         "Visual observations are labeled as model observations. Cite the source title, edition, PDF page "
         "and any relevant figure, table or clause; rely on image links for checking exact drawing values.",
         object_schema(
-            record_id=SHORT_TEXT | {"maxLength": 200},
-            page={"type": ["integer", "null"], "minimum": 1, "description": "Physical PDF page from the result."},
+            record_id=RECORD_ID,
+            page=PAGE | {"type": ["integer", "null"], "description": "Physical PDF page from the result."},
+            evidence_id=EVIDENCE_ID, version_sha256=DOCUMENT_VERSION,
         ) | {"required": ["record_id"]},
-        lambda args: service.read_evidence(**args),
+        read_evidence,
     )
     return lookup, evidence

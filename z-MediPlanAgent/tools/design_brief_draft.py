@@ -5,7 +5,7 @@ from core.tools import REVISION, SHORT_TEXT, Tool, ToolError, object_schema
 from tools.brief_areas import summarize_areas
 from tools.design_brief import (
     AREA, BRIEF_KEY, BRIEF_SCHEMA, COUNT, DESIGN_BRIEF, IDENTIFIER, RELATIONSHIP, ROOM_INPUT,
-    check_confirmed_inputs, entries, merge_rows,
+    check_confirmed_inputs, entries, merge_knowledge_row, merge_rows,
 )
 
 
@@ -53,7 +53,7 @@ def merge_relationships(rows, additions, removals):
     if len(updates) != len(additions):
         raise ToolError("invalid_input", "Relationship updates must have distinct identities")
     for key, row in updates.items():
-        result[key] = result.get(key, {}) | row
+        result[key] = merge_knowledge_row(result.get(key, {}), row)
     return [row for key, row in result.items() if key not in removed]
 
 

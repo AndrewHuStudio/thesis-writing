@@ -24,8 +24,10 @@ function fitEditor(editor: HTMLTextAreaElement) {
   editor.style.height = `${editor.scrollHeight}px`
 }
 
-export function Composer({ shortcut, busy, docked, onSend, onStop }: {
-  shortcut: { prompt: string } | null
+export type ComposerPrompt = { prompt: string; mode: 'shortcut' | 'append' }
+
+export function Composer({ draftPrompt, busy, docked, onSend, onStop }: {
+  draftPrompt: ComposerPrompt | null
   busy: boolean
   docked: boolean
   onSend: (message: Message) => void
@@ -53,14 +55,15 @@ export function Composer({ shortcut, busy, docked, onSend, onStop }: {
   }, [])
 
   useEffect(() => {
-    if (!shortcut) return
+    if (!draftPrompt) return
     setDraft(current => {
+      if (draftPrompt.mode === 'append') return current ? `${current}\n\n${draftPrompt.prompt}` : draftPrompt.prompt
       const [first, ...rest] = current.split('\n')
       const notes = shortcuts.some(task => task.prompt === first) ? rest.join('\n') : current
-      return notes.trim() ? `${shortcut.prompt}\n${notes}` : shortcut.prompt
+      return notes.trim() ? `${draftPrompt.prompt}\n${notes}` : draftPrompt.prompt
     })
     input.current?.focus()
-  }, [shortcut])
+  }, [draftPrompt])
 
   function chooseFile(option: FileOption) {
     const control = picker.current

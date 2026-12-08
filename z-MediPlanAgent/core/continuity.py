@@ -1,26 +1,56 @@
 """Permission-checked project references and notes for specialist handoffs."""
 
+from itertools import pairwise
+
 from .artifacts import handoff_artifacts
 from .context import artifact_refs
+from .model import decode
 from .tools import ToolError
 
 
 RESUMABLE = frozenset(("blocked", "failed", "limit_reached", "needs_input"))
 
 
+def continued_sources(state, assignments):
+    sources = {row["resume_from"] for row in assignments.values() if row.get("resume_from")}
+    legacy = {task_id for task_id, row in assignments.items() if "resume_from" not in row}
+    if not legacy:
+        return sources
+
+    # Earlier checkpoints recorded the link only in the tool call and successful receipt.
+    for assistant, tool in pairwise(state.get("messages", [])[state.get("task_start", 0):]):
+        calls = assistant.get("tool_calls", [])
+        if assistant["role"] != "assistant" or len(calls) != 1 or tool["role"] != "tool":
+            continue
+        call = calls[0]
+        if call["function"]["name"] != "delegate" or tool["tool_call_id"] != call["id"]:
+            continue
+        receipt = decode(tool["content"])
+        if receipt["ok"] and receipt["data"]["task_id"] in legacy:
+            source = decode(call["function"]["arguments"]).get("resume_from")
+            if source:
+                sources.add(source)
+    return sources
+
+
 def preceding_assignment(state, args):
     if "resume_from" not in args:
         return None
-    previous = state.get("continuations", {}).get(args["resume_from"])
-    if not previous or previous["agent"] != args["agent"] or previous["status"] not in RESUMABLE:
+    source = args["resume_from"]
+    assignments = state.get("continuations", {})
+    previous = assignments.get(source)
+    if (not previous or previous["agent"] != args["agent"] or previous["status"] not in RESUMABLE
+            or source in continued_sources(state, assignments)):
         raise ToolError("invalid_continuation", "Choose an unfinished assignment for this role in the active task")
     return previous
 
 
 def pending_assignments(state, allowed_roles):
-    recent = reversed(list(state.get("continuations", {}).items()))
+    assignments = state.get("continuations", {})
+    sources = continued_sources(state, assignments)
     return [{"task_id": task_id, "agent": row["agent"], "status": row["status"]}
-            for task_id, row in recent if row["status"] in RESUMABLE and row["agent"] in allowed_roles][:6]
+            for task_id, row in reversed(assignments.items())
+            if row["status"] in RESUMABLE and row["agent"] in allowed_roles and task_id not in sources][:6]
 
 
 def current_references(store, references, allowed):
@@ -71,9 +101,9 @@ def prepare_handoff(store, state, args, allowed):
     return inherited, replay
 
 
-def completed_assignment(child, scope, evidence, allowed):
+def completed_assignment(child, scope, evidence, allowed, *, resume_from):
     publications = {item["artifact"]["key"]: item for item in evidence if "artifact" in item}
     active = handoff_artifacts(evidence, child["agent"], allowed)
-    return {"agent": child["agent"], "scope": scope, "status": child["status"],
+    return {"agent": child["agent"], "scope": scope, "status": child["status"], "resume_from": resume_from,
             "notes": child.get("working_context", {}), "references": project_references(child, allowed) + active,
             "publications": list(publications.values()), "read_only": child.get("delegation_read_only", False)}

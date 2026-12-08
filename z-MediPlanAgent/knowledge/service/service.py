@@ -52,7 +52,7 @@ class KnowledgeService:
         return {"status": "ok" if hits else "no_match", "index_generation": found["generation"],
                 "retrieval_mode": found["mode"], "warnings": warnings, "results": hits}
 
-    def read_evidence(self, record_id, *, page=None, evidence_id=None, index_generation=None):
+    def read_evidence(self, record_id, *, page=None, evidence_id=None, index_generation=None, version_sha256=None):
         try:
             with closing(open_index(self.index_path)) as db:
                 db.execute("BEGIN")
@@ -63,6 +63,8 @@ class KnowledgeService:
             if row is None:
                 return {"status": "no_match", "reason": "record_not_in_active_index"}
             meta = json.loads(row["meta"])
+            if version_sha256 and meta["source"]["version"] != version_sha256:
+                return {"status": "stale_reference", "reason": "document_version_mismatch"}
             selected = locators(meta, page=page, evidence_id=evidence_id)
             if not selected:
                 return {"status": "no_match", "reason": "page_or_region_not_linked_to_record"}

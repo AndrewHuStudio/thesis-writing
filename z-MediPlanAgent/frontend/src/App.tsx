@@ -1,6 +1,7 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Composer } from './components/Composer'
+import type { ComposerPrompt } from './components/Composer'
 import { Conversation } from './features/chat/Conversation'
 import { isTerminal } from './features/chat/runEvents'
 import type { Message } from './features/chat/runEvents'
@@ -8,7 +9,8 @@ import { useConversation } from './features/chat/useConversation'
 import { Welcome } from './features/welcome/Welcome'
 
 export default function App() {
-  const [shortcut, setShortcut] = useState<{ prompt: string } | null>(null)
+  const [draftPrompt, setDraftPrompt] = useState<ComposerPrompt | null>(null)
+  const followUp = useCallback((prompt: string) => setDraftPrompt({ prompt, mode: 'append' }), [])
   const { turns, send, stop } = useConversation()
   const dock = useRef<HTMLDivElement>(null)
   const origin = useRef<number | null>(null)
@@ -41,12 +43,12 @@ export default function App() {
       <AnimatePresence initial={false}>
         {!docked && <motion.section key="welcome" className="welcome-stage" aria-label="MediPlan 首页"
           exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : 0.25 }}>
-          <Welcome onShortcut={prompt => setShortcut({ prompt })} />
+          <Welcome onShortcut={prompt => setDraftPrompt({ prompt, mode: 'shortcut' })} />
         </motion.section>}
       </AnimatePresence>
-      {docked && <Conversation turns={turns} />}
+      {docked && <Conversation turns={turns} onSuggestion={followUp} />}
       <div ref={dock} className="compose-dock">
-        <Composer shortcut={shortcut} busy={busy} docked={docked} onSend={submit} onStop={stop} />
+        <Composer draftPrompt={draftPrompt} busy={busy} docked={docked} onSend={submit} onStop={stop} />
       </div>
     </main>
   )

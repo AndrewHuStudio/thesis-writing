@@ -1,17 +1,29 @@
 import json
+from uuid import uuid4
 
 import pytest
+from langgraph.checkpoint.memory import InMemorySaver
+from langsmith import tracing_context
 
 from agents.analyst import ANALYST
 from agents.layout import LAYOUT
 from agents.lead import LEAD
 from agents.reviewer import REVIEWER
 from agents.topology import TOPOLOGY
+from core.model import decode
+from core.store import Store
 from knowledge.retrieval.api import ApiYi
 from knowledge.retrieval.index import build_index
 from knowledge.service import KnowledgeService
+from mediplan import graph_config, mediplan
 from test_knowledge_retrieval import FakeApi, corpus, write_rows
+from test_requirements import create, delegate as analyst, example_brief, publish
+from test_runtime import ScriptedModel, call, finish, reply
+from test_spatial_topology import delegate as topology, example_topology, publication
+from tools.design_brief import BRIEF_KEY
+from tools.design_brief_draft import apply_patch
 from tools.professional_knowledge import READ_KNOWLEDGE_EVIDENCE, SEARCH_KNOWLEDGE, knowledge_tools
+from tools.spatial_topology import TOPOLOGY_KEY
 
 
 @pytest.fixture
@@ -107,3 +119,105 @@ def test_only_analyst_receives_read_only_knowledge_tools(service):
     hit = data["results"][0]
     evidence = evidence_tool.run({"record_id": hit["record_id"], "page": 5})
     assert json.loads(json.dumps(evidence))["locations"][0]["evidence_id"] == "e-drawing"
+
+
+def fixture_reference(knowledge):
+    found = knowledge.search("感染疾病门诊入口", kind="clause", identifier="5.1.1")
+    return {"record_id": found["results"][0]["record_id"], "version_sha256": "d" * 64,
+            "page": 5, "evidence_id": "e-u1"}
+
+
+def run_graph(store, model, knowledge, task_type, operation, **options):
+    config = graph_config(str(uuid4()))
+    with tracing_context(enabled=False):
+        graph = mediplan(model, store, checkpointer=InMemorySaver(), knowledge_service=knowledge, **options)
+        events = list(graph.stream({"goal": "Synthetic knowledge handoff probe", "task_type": task_type,
+                                    "task_scope": {"operation": operation}}, config,
+                                   version="v1", stream_mode="custom", subgraphs=True))
+    return graph.get_state(config).values, [event for _, event in events]
+
+
+def test_topology_reuses_applied_finding_from_the_published_brief(service, tmp_path):
+    knowledge, api = service
+    store = Store(tmp_path / "project.sqlite3")
+    reference = fixture_reference(knowledge)
+    entry = {"reference": reference, "support": "source_excerpt", "finding": "适用门诊需要独立的入口组织",
+             "application": "本次先保留独立入口接口供拓扑比选", "limitations": "本合成用例未确认项目的最终适用范围"}
+    brief = example_brief()
+    brief["requirements"] = [{"id": "entry", "kind": "access", "priority": "preferred", "status": "inferred",
+                              "description": "预留入口接口", "basis": "规范研究", "entity_ids": [],
+                              "knowledge_evidence": [entry]}]
+    brief["relationships"][0]["knowledge_evidence"] = [entry]
+    api.input.clear()
+
+    state, _ = run_graph(store, ScriptedModel(analyst("draft"), reply(call(READ_KNOWLEDGE_EVIDENCE, reference)),
+                         create(0, 0, brief), publish(0, 1), finish(), finish()), knowledge, "requirements", "draft")
+    assert state["status"] == "completed"
+    assert store.read([BRIEF_KEY])[BRIEF_KEY] == (1, brief)
+
+    patch = example_topology()
+    patch["constraints"] = []
+    patch["basis"] = [patch["basis"][0] | {"kind": "brief_requirement", "reference": "entry",
+                                          "statement": "沿用入口预留判断", "knowledge_evidence": [entry]}]
+    for row in patch["relations"]:
+        row["basis_ids"] = ["decision"]
+
+    def reread(_):
+        last = decode(model.requests[-1][0][-1]["content"])["data"]
+        adopted, = last["items"][0]["value"]["knowledge_evidence"]
+        assert adopted == entry
+        return reply(call(READ_KNOWLEDGE_EVIDENCE, adopted["reference"]))
+
+    model = ScriptedModel(topology("design"), reply(call("read_artifact", {"key": BRIEF_KEY, "revision": 1,
+                                         "path": ["requirements"]})), reread, publication(0, 1, patch), finish(), finish())
+    state, events = run_graph(store, model, knowledge, "topology", "design")
+    assert state["status"] == "completed"
+    readback, = [row["receipt"]["data"] for row in events if row.get("receipt", {}).get("tool") == READ_KNOWLEDGE_EVIDENCE]
+    assert readback["evidence_references"] == [{"reference": reference, "available_support": ["source_excerpt"]}]
+    assert store.read([TOPOLOGY_KEY])[TOPOLOGY_KEY][1]["basis"][0]["knowledge_evidence"] == [entry]
+    assert not api.input
+    edited = apply_patch(brief, {"requirements": [{"id": "entry", "description": "调整入口布置"}]})
+    assert "knowledge_evidence" not in edited["requirements"][0]
+    assert edited["relationships"][0]["knowledge_evidence"] == [entry]
+
+
+def test_unresolvable_adoption_is_rejected_without_publishing(service, tmp_path):
+    knowledge, _ = service
+    store = Store(tmp_path / "project.sqlite3")
+    mismatched = fixture_reference(knowledge) | {"version_sha256": "e" * 64}
+    brief = example_brief()
+    brief["relationships"][0]["knowledge_evidence"] = [
+        {"reference": mismatched, "support": "source_excerpt", "finding": "入口条件",
+         "application": "预留入口", "limitations": "合成测试"}]
+    _, events = run_graph(store, ScriptedModel(analyst("draft"), create(0, 0, brief), publish(0, 1),
+                          finish("blocked"), finish("blocked")), knowledge, "requirements", "draft")
+    rejected, = [row["receipt"] for row in events if row.get("receipt", {}).get("tool") == "publish_design_brief"]
+    assert rejected["error"]["code"] == "invalid_knowledge_evidence"
+    assert knowledge.read_evidence(**mismatched)["status"] == "stale_reference"
+    assert store.read([BRIEF_KEY])[BRIEF_KEY] == (0, None)
+
+
+def test_successful_unadopted_read_is_locatable_on_resume_without_passing_source_text(service, tmp_path):
+    knowledge, _ = service
+    store = Store(tmp_path / "project.sqlite3")
+    reference = fixture_reference(knowledge)
+
+    def resume(_):
+        receipt = decode(model.requests[-1][0][-1]["content"])["data"]
+        assert receipt["status"] == "limit_reached"
+        return reply(call("delegate", {"agent": "analyst", "assignment": "Continue reading",
+                                       "resume_from": receipt["task_id"]}))
+
+    def inspect_handoff(_):
+        system = model.requests[-1][0][0]["content"]
+        contract = decode(system.split("Current task completion standard: ", 1)[1])
+        prior, = contract["handoff"]["prior_knowledge_reads"]
+        assert prior["reference"] == reference
+        assert "感染疾病门诊应设置独立出入口。" not in system
+        assert "finding" not in prior
+        return finish("blocked")
+
+    model = ScriptedModel(analyst("draft"), reply(call(READ_KNOWLEDGE_EVIDENCE, reference)),
+                          resume, inspect_handoff, finish("blocked"))
+    run_graph(store, model, knowledge, "requirements", "draft", agent_step_budgets={"analyst": 1})
+    assert store.read([BRIEF_KEY])[BRIEF_KEY] == (0, None)

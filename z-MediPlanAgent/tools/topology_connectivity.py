@@ -1,15 +1,16 @@
-"""Report undirected access connectivity at the concept node level."""
+"""Report undirected connectivity from explicit access edges."""
 
 from core.tools import object_schema
 from tools.design_brief import IDENTIFIER, entries
 
 
-NODE_IDS = entries(IDENTIFIER)
-CONNECTIVITY = object_schema(
-    components=entries(NODE_IDS, 1),
-    isolated_node_ids=NODE_IDS, entrance_node_ids=NODE_IDS,
-    unreachable_node_ids={"anyOf": [NODE_IDS, {"type": "null"}]},
-)
+def connectivity_schema(identifier, minimum_components=0):
+    ids = entries(identifier)
+    return object_schema(components=entries(ids, minimum_components), isolated_node_ids=ids, entrance_node_ids=ids,
+                         unreachable_node_ids={"anyOf": [ids, {"type": "null"}]})
+
+
+CONNECTIVITY = connectivity_schema(IDENTIFIER, minimum_components=1)
 
 
 def access_connectivity(nodes, relations):

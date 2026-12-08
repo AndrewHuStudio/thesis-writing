@@ -33,9 +33,10 @@ from knowledge.service import KnowledgeService
 from tools.area import AREA_MEMO, area_tool
 from tools.area_report import AREA_REPORT, AREA_REPORT_KEY, PUBLISH_AREA_REVIEW
 from tools.brief_areas import read_brief_areas_tool
-from tools.design_brief import BRIEF_KEY, DESIGN_BRIEF
+from tools.design_brief import BRIEF_KEY, DESIGN_BRIEF, brief_evidence_rows
 from tools.design_brief_draft import CREATE_BRIEF_DRAFT, DRAFT, DRAFT_KEY, PUBLISH_BRIEF, UPDATE_BRIEF_DRAFT
 from tools.professional_knowledge import knowledge_tools
+from tools.knowledge_evidence import resume_knowledge_reads, with_knowledge_validation
 from tools.publish_topology import PUBLISH_TOPOLOGY
 from tools.read_brief_draft import read_brief_draft_tool
 from tools.requirements_analysis import REPORT_ANALYSIS
@@ -59,17 +60,22 @@ def load_prompt(name):
                        for key in ("runtime", name))
 
 
-def mediplan(model, store, *, checkpointer=None, **limits):
+def mediplan(model, store, *, checkpointer=None, knowledge_service=None, **limits):
     if "max_steps" not in limits:
         limits.setdefault("agent_step_budgets", ROLE_STEP_BUDGETS)
+    knowledge_service = knowledge_service if knowledge_service is not None else KnowledgeService()
+    brief = with_knowledge_validation(DESIGN_BRIEF, BRIEF_KEY, brief_evidence_rows, knowledge_service)
+    topology = with_knowledge_validation(SPATIAL_TOPOLOGY, TOPOLOGY_KEY,
+                                         lambda value: value.get("basis", ()), knowledge_service)
+    limits.setdefault("assignment_context", resume_knowledge_reads)
     runtime = Runtime(model, store, (LEAD, ANALYST, TOPOLOGY, LAYOUT, REVIEWER),
                       (area_tool(store), PUBLISH_AREA_REVIEW, REPORT_ANALYSIS, CREATE_BRIEF_DRAFT,
                        read_brief_draft_tool(store), read_brief_areas_tool(store), UPDATE_BRIEF_DRAFT, PUBLISH_BRIEF,
-                       *knowledge_tools(KnowledgeService()), SEARCH_EXTERNAL_CASES, READ_TAXONOMY, PUBLISH_TOPOLOGY,
+                       *knowledge_tools(knowledge_service), SEARCH_EXTERNAL_CASES, READ_TAXONOMY, PUBLISH_TOPOLOGY,
                        predict_access_tool(store)),
                       load_prompt=load_prompt,
-                      artifacts={"area_memo": AREA_MEMO, AREA_REPORT_KEY: AREA_REPORT, BRIEF_KEY: DESIGN_BRIEF,
-                                 DRAFT_KEY: DRAFT, TOPOLOGY_KEY: SPATIAL_TOPOLOGY},
+                      artifacts={"area_memo": AREA_MEMO, AREA_REPORT_KEY: AREA_REPORT, BRIEF_KEY: brief,
+                                 DRAFT_KEY: DRAFT, TOPOLOGY_KEY: topology},
                       completion_standards=COMPLETION_STANDARDS, **limits)
     return runtime.graph(LEAD.name, checkpointer=checkpointer)
 

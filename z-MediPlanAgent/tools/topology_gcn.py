@@ -8,7 +8,7 @@ import subprocess
 from core.store import StaleState
 from core.tools import REVISION, Tool, ToolError, object_schema
 from tools.design_brief import BRIEF_KEY
-from tools.spatial_topology import CONFIRMED, SCHEMA_VERSION, TOPOLOGY_KEY
+from tools.spatial_topology import CONFIRMED, INSTANCE_SCHEMA_VERSIONS, TOPOLOGY_KEY
 
 
 TOOL_NAME = "predict_topology_access"
@@ -38,6 +38,9 @@ def screen_separation(candidates, topology, brief):
     instances = {item["id"]: item for item in topology["instances"]}
     separate_nodes = {frozenset((row["from_id"], row["to_id"])) for row in topology["relations"]
                       if row["kind"] == "separate"}
+    separate_instances = {frozenset((row["from_id"], row["to_id"]))
+                          for row in (topology.get("instance_plan") or {}).get("relations", ())
+                          if row["kind"] == "separate"}
     rooms = {row["id"]: row["group_id"] for row in brief["rooms"]}
     membership = {item["id"]: {item["room_id"], rooms[item["room_id"]]} if item["room_id"] in rooms else set()
                   for item in topology["instances"]}
@@ -50,7 +53,7 @@ def screen_separation(candidates, topology, brief):
         left, right = membership[a], membership[b]
         conflict = any(((start in left and end in right) or (end in left and start in right))
                        and not {start, end} <= (left & right) for start, end in separate_brief)
-        if node_pair in separate_nodes or conflict:
+        if node_pair in separate_nodes or frozenset((a, b)) in separate_instances or conflict:
             blocked.append(candidate | {"blocked_by": "confirmed_brief_separation" if conflict else "topology_separation"})
         else:
             accepted.append(candidate)
@@ -67,7 +70,7 @@ def predict_access(args, store):
         raise StaleState(TOPOLOGY_KEY, revision)
     if stale or brief_stale or topology["brief_revision"] != brief_revision:
         raise ToolError("stale_artifact", "Reconcile the topology with the current formal brief before scoring")
-    if topology["schema_version"] != SCHEMA_VERSION:
+    if topology["schema_version"] not in INSTANCE_SCHEMA_VERSIONS:
         raise ToolError("missing_instances", "Publish a current topology with stable space instances")
     if len(topology["instances"]) < 2:
         raise ToolError("insufficient_instances", "Scoring requires at least two resolved space instances")
