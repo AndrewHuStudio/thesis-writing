@@ -26,8 +26,8 @@ ISSUE = object_schema(issue_id=ISSUE_ID, source_agent=SHORT_TEXT, suggested_agen
                       **FINDING, verification={"anyOf": [VERIFICATION, {"type": "null"}]})
 ISSUES = Artifact(object_schema(issues={"type": "object", "propertyNames": ISSUE_ID, "additionalProperties": ISSUE}))
 ISSUE_RESPONSE = object_schema(issue_id=ISSUE_ID, artifact_refs=REFS, change=NOTE)
-ISSUE_CHANGES = {"type": "array", "items": object_schema(issue_id=ISSUE_ID, change=NOTE),
-                 "minItems": 1, "maxItems": 10}
+ISSUE_CHANGES = {"type": "array", "items": object_schema(issue_id=ISSUE_ID, change=NOTE), "maxItems": 10,
+                 "description": "Use [] for ordinary publication; otherwise copy actual issue IDs from design_issues."}
 
 
 def check_references(read, refs, allowed):
@@ -99,8 +99,14 @@ def issue_responses(changes, read, *, target, base_revision):
     for row in changes:
         identifier = row["issue_id"]
         issue = records.get(identifier)
-        if identifier in seen or not issue:
-            raise ToolError("invalid_issue_response", "Use distinct reported issue IDs")
+        if not issue:
+            raise ToolError("invalid_issue_response",
+                            "This issue ID is not in design_issues. For ordinary publication omit issue_responses "
+                            "or pass []; to answer a real issue, read its exact ID from design_issues.",
+                            affected_entities=(identifier,))
+        if identifier in seen:
+            raise ToolError("invalid_issue_response", "An issue ID may be answered only once per publication.",
+                            affected_entities=(identifier,))
         if not any(ref["key"] == target and ref["revision"] <= base_revision for ref in issue["artifact_refs"]):
             raise ToolError("invalid_issue_response", "The issue must refer to the artifact being revised")
         seen.add(identifier)

@@ -1,12 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { mockConversation } from '../../mocks/conversation'
 import type { MockStep } from '../../mocks/conversation'
-import { mockAnswer } from '../../mocks/answers'
-import { designStudy } from '../../mocks/design-study'
-import { mockDecisionReceipt } from '../../mocks/decision-study'
+import { mockDecisionResponse } from '../../mocks/decision-study'
 import { mockBoundaryResult } from '../../mocks/decisions'
-import { shortcuts } from '../welcome/shortcuts'
-import type { DecisionAnswer, DecisionScope, SiteSelectionAction } from '../decision/decision-types'
+import type { BatchScope, DecisionDraft, DecisionScope, SiteSelectionAction } from '../decision/decision-types'
 import { applyEvent, createTurn, isTerminal } from './runEvents'
 import type { Message, RunEvent, Turn } from './runEvents'
 
@@ -48,8 +45,9 @@ export function useConversation() {
     if (running.current !== session || session.timer !== undefined) return
     const step = session.steps[session.index]
     if (!step) { clear(session); return }
-    if ('waitForDecisions' in step) {
-      if (!step.waitForDecisions.every(id => session.turn.decisions.get(id)?.resumed)) return
+    if ('waitForBatch' in step) {
+      const batch = session.turn.decisionBatch
+      if (batch?.id !== step.waitForBatch || !batch.resumed) return
       session.index++
       schedule(session)
       return
@@ -63,29 +61,30 @@ export function useConversation() {
     }, step.delay)
   }
 
-  function submitDecision(scope: DecisionScope, answer: DecisionAnswer) {
+  function saveDecisionDraft(scope: DecisionScope, draft: DecisionDraft) {
+    const session = running.current
+    return Boolean(session && receive(session, { type: 'decision-draft', ...scope, draft }))
+  }
+
+  function submitDecisionBatch(scope: BatchScope) {
     const session = running.current
     if (!session || session.turn.id !== scope.turnId) return
-    const record = session.turn.decisions.get(scope.decisionId)
-    if (!record) return
     const attemptId = `attempt-${++attempts.current}`
-    const submission = { ...scope, attemptId, answer }
-    if (!receive(session, { type: 'decision-submit', ...submission })) return
-    const timer = window.setTimeout(() => {
-      session.receipts.delete(timer)
-      const receipt = mockDecisionReceipt(record.request, submission, record.site)
-      if (receive(session, { type: 'decision-receipt', ...scope, receipt }) && receipt.status === 'accepted') {
-        receive(session, { type: 'decision-resume', ...scope, attemptId })
-        schedule(session)
-      }
-    }, 450)
-    session.receipts.add(timer)
+    if (!receive(session, { type: 'decision-batch-submit', ...scope, attemptId })) return
+    for (const { event, delay } of mockDecisionResponse(session.turn.decisionBatch!)) {
+      const timer = window.setTimeout(() => {
+        session.receipts.delete(timer)
+        if (receive(session, event)) schedule(session)
+      }, delay)
+      session.receipts.add(timer)
+    }
   }
 
   function selectSite(scope: DecisionScope, action: SiteSelectionAction) {
     const session = running.current
     if (!session || session.turn.id !== scope.turnId) return
-    const site = session.turn.decisions.get(scope.decisionId)?.site
+    const batch = session.turn.decisionBatch
+    const site = batch?.id === scope.batchId ? batch.records.get(scope.decisionId)?.site : undefined
     if (!site) return
     if (action.type === 'select') {
       receive(session, { type: 'decision-site-select', ...scope,
@@ -98,13 +97,8 @@ export function useConversation() {
 
   function send(message: Message) {
     if (running.current) return
-    const index = count.current++
-    const id = String(index)
-    const fullDecisionDemo = new URLSearchParams(window.location.search).get('mock') === 'decision'
-    const study = designStudy(message) ?? (fullDecisionDemo
-      ? designStudy({ text: shortcuts[0].prompt, attachments: [] }) : undefined)
-    const steps = study ? mockConversation(index, study, fullDecisionDemo)
-      : mockAnswer(message) ?? mockConversation(index)
+    const id = String(count.current++)
+    const steps = mockConversation(id)
     const turn = createTurn(id, message, Date.now())
     const session: Playback = { turn, steps, index: 0, receipts: new Set() }
     running.current = session
@@ -118,5 +112,5 @@ export function useConversation() {
     receive(session, { type: 'status', status: 'stopped', label: '已停止模拟执行' })
   }
 
-  return { turns, send, stop, submitDecision, selectSite }
+  return { turns, send, stop, saveDecisionDraft, submitDecisionBatch, selectSite }
 }

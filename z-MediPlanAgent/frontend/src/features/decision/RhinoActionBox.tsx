@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import { Icon } from '../../components/ComposerIcon'
-import type { DecisionAnswer, SiteSelectionAction } from './decision-types'
+import type { SiteSelectionAction } from './decision-types'
 import { siteConfirmation } from './site-boundaries'
 import type { BoundaryGeometry, BoundaryKind, SiteBoundaries } from './site-boundaries'
 
@@ -38,11 +38,10 @@ function BoundaryPreview({ redline, setback, variant }: {
   )
 }
 
-export function RhinoActionBox({ site, busy, onSelection, onAnswer }: {
+export function RhinoActionBox({ site, busy, onSelection }: {
   site: SiteBoundaries
   busy: boolean
   onSelection: (action: SiteSelectionAction) => void
-  onAnswer: (answer: DecisionAnswer) => void
 }) {
   const root = useRef<HTMLDivElement>(null)
   const previous = useRef(site.selection)
@@ -114,12 +113,6 @@ export function RhinoActionBox({ site, busy, onSelection, onAnswer }: {
           ))}
         </div>
       </div>}
-      <footer className="site-footer decision-actions">
-        <button type="button" className="decision-primary" disabled={!confirmation} aria-disabled={busy || undefined}
-          onClick={() => {
-            if (confirmation && !busy) onAnswer({ kind: 'rhino-action', action: 'site-boundaries', ...confirmation })
-          }}>确认并继续 <Icon name="next" /></button>
-      </footer>
     </div>
   )
 }

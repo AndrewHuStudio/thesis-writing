@@ -1,7 +1,7 @@
 import type { Turn } from '../features/chat/runEvents'
-import type { DecisionRequest, Receipt, Submission } from '../features/decision/decision-types'
+import type { BatchReceipt, DecisionAnswer, DecisionBatch, DecisionEvent, DecisionRequest } from '../features/decision/decision-types'
 import type { SiteBoundaries } from '../features/decision/site-boundaries'
-import type { DesignStudy } from './design-study'
+import { designStudyBody } from './design-study'
 import { siteBoundaryRequest } from './decisions'
 
 export const decisionStudyRequests = [
@@ -17,119 +17,99 @@ export const decisionStudyRequests = [
     description: '请输入本次设计范围内的总建筑面积。' },
   siteBoundaryRequest,
   { id: 'functions', taskId: 'planning', agentId: 'invoke-analyst-1', kind: 'multi-select',
-    question: '哪些功能需要优先配置？',
+    question: '哪些功能需要优先配置？', allowCustom: true,
     options: [
       { id: 'sample', label: '检验与采样', description: '靠近公共候诊。', recommended: true },
       { id: 'pharmacy', label: '门诊药房', description: '临近回程路径。' },
       { id: 'treatment', label: '治疗与处置', description: '邻接诊室组团。' },
     ] },
-  { id: 'circulation', taskId: 'review', agentId: 'invoke-reviewer-1', kind: 'approval',
+  { id: 'circulation', taskId: 'review', agentId: 'invoke-reviewer-1', kind: 'choice', allowCustom: false,
     question: '是否将后勤流线分设列为设计条件？',
-    change: '沿服务侧安排补给和污物外运，减少与患者主路径交叉。' },
+    options: [
+      { id: 'retain', label: '保留原设计条件' },
+      { id: 'adopt', label: '采用后勤流线分设', description: '沿服务侧安排补给和污物外运，减少与患者主路径交叉。' },
+    ] },
 ] satisfies DecisionRequest[]
-
-const positioningRequest = {
-  id: 'positioning', taskId: 'planning', agentId: 'invoke-analyst-1', kind: 'choice', confirmSelection: true,
-  question: '你希望采用哪种门诊建设定位？',
-  options: [
-    { id: 'general', label: '综合门诊', description: '配置常规诊疗与共享辅助空间。' },
-    { id: 'specialty', label: '专科门诊', description: '围绕特定专科开展功能策划。' },
-    { id: 'delegate', label: '由智能体提出建议', description: '结合项目资料确定定位。', recommended: true },
-  ],
-} satisfies DecisionRequest
-
-export function defaultStudyDecisions(focus: DesignStudy['focus']): DecisionRequest[] {
-  const functions = decisionStudyRequests.find(request => request.id === 'functions')!
-  if (focus === 'plan') return [positioningRequest, functions, siteBoundaryRequest]
-  return [focus === 'brief' ? functions : decisionStudyRequests.find(request => request.id === 'circulation')!]
-}
 
 const markdownText = (text: string) => text.replace(/[\\`*_{}\[\]()<>#+.!|~]/g, '\\$&').replace(/\r?\n/g, ' ')
 
-function decisionSummaryLine(turn: Turn, request: DecisionRequest) {
-  const record = turn.decisions.get(request.id)
-  const receipt = record?.receipt
-  if (receipt?.status !== 'accepted') return ''
-  const answer = record?.submission?.answer
-  if (request.kind === 'choice') {
-    const next = answer?.kind === 'choice' && answer.optionId === 'general'
-      ? '以共享候诊、医技与药事空间为基础，组织综合诊疗组团。'
-      : answer?.kind === 'choice' && answer.optionId === 'specialty'
-        ? '下一步先核对专科服务流程和设备条件，再细化诊疗组团。'
-        : '把定位偏好与案例对照，在下一轮细化科室、配套与服务范围。'
-    return `**门诊定位：${markdownText(receipt.summary)}**。${next}`
-  }
-  const implications = request.kind === 'rhino-action'
-    ? '后续平面推敲沿用该模拟可建范围。当前拓扑表达空间关系，实际边界与出入口仍待测绘核对。'
-    : request.kind === 'multi-select'
-      ? '下一步先细化所选功能的房间数量、设备条件和邻接要求，面积表保留其余分区的策划额度。'
-      : answer?.kind === 'approval' && answer.approved
-        ? '后续图纸把后勤分设作为已确认的设计条件，并逐处标注补给、污物外运和患者路径的交叉点。'
-        : '保留示例方案的原有设计条件，将后勤与患者路径的交叉列为下一轮复核项。'
-  return `**${receipt.summary}**。${implications}`
+function acceptedSummary(turn: Turn, id: string) {
+  const receipt = turn.decisionBatch?.receipt
+  return receipt?.status === 'accepted' ? receipt.results.find(result => result.decisionId === id)?.summary : undefined
 }
 
-export function defaultDecisionSummary(turn: Turn, requests: DecisionRequest[]) {
-  const summaries = requests.map(request => decisionSummaryLine(turn, request)).filter(Boolean)
-  return summaries.length ? `\n\n### 本轮人工确认\n\n${summaries.join('\n\n')}` : ''
-}
+const submittedAnswer = (turn: Turn, id: string) =>
+  turn.decisionBatch?.submission?.answers.find(item => item.decisionId === id)?.answer
 
-export function mockDecisionReceipt(request: DecisionRequest, submission: Submission, site?: SiteBoundaries): Receipt {
-  const { answer, attemptId } = submission
-  const accept = (summary: string): Receipt => ({ attemptId, status: 'accepted', summary })
+function validateMockAnswer(request: DecisionRequest, answer: DecisionAnswer, site?: SiteBoundaries) {
   if (request.kind === 'input' && answer.kind === 'text') {
-    const value = Number(answer.value.trim())
-    if (Number.isFinite(value) && value >= 1000 && value <= 10000) return accept(`${value.toLocaleString('zh-CN')} ㎡`)
-    return { attemptId, status: 'rejected', message: '请输入 1,000 至 10,000 ㎡ 之间的有效建筑面积（本场景范围）。' }
+    const value = Number(answer.value)
+    return value >= 1000 && value <= 10000 ? { summary: `${value.toLocaleString('zh-CN')} ㎡` }
+      : { message: '请输入 1,000 至 10,000 ㎡ 之间的有效建筑面积（本场景范围）。' }
   }
-  if (request.kind === 'rhino-action' && answer.kind === 'rhino-action') {
-    if (request.action === 'site-boundaries' && answer.action === 'site-boundaries' &&
-      site?.redline.status === 'confirmed' && site.setback.status === 'confirmed') {
+  if (answer.kind === 'rhino-action') {
+    if (answer.action === 'site-boundaries' && site?.redline.status === 'confirmed' && site.setback.status === 'confirmed') {
       const redline = site.redline.geometry.area.toLocaleString('zh-CN')
       const setback = site.setback.geometry.area.toLocaleString('zh-CN')
-      return accept(`已确认模拟场地 · 用地面积 ${redline} ㎡ · 可建面积 ${setback} ㎡`)
+      return { summary: `已确认模拟场地 · 用地面积 ${redline} ㎡ · 可建面积 ${setback} ㎡` }
     }
-    if (!('selection' in answer) || !('label' in request))
-      return { attemptId, status: 'rejected', message: '请先完成红线和退线选择。' }
-    if (!answer.selection) return { attemptId, status: 'cancelled', message: '已取消模拟选择，可以重新操作。' }
-    if (answer.selection === 'open') return { attemptId, status: 'failed',
-      message: request.action === 'entrance' ? '所选位置无效，请重新选择。' : '所选边界未闭合，请重新选择。' }
-    if (answer.selection === 'stale') return { attemptId, status: 'expired', message: '该模拟选择已过期，请重新选择。' }
-    if (answer.selection !== 'closed') return { attemptId, status: 'rejected', message: '未收到有效的模拟选择。' }
-    return accept(`已完成「${request.label}」（模拟）`)
+    if ('label' in request && 'selection' in answer) return { summary: `已完成「${request.label}」（模拟）` }
+    return { message: '请先完成红线和退线选择。' }
   }
-  if (request.kind === 'choice' && answer.kind === 'choice')
-    return accept(request.options.find(option => option.id === answer.optionId)!.label)
-  if (answer.kind === 'text') return accept(answer.value)
-  if (request.kind === 'multi-select' && answer.kind === 'multi-select')
-    return accept(request.options.filter(option => answer.optionIds.includes(option.id)).map(option => option.label).join('、'))
-  if (answer.kind === 'approval') return accept(answer.approved ? '同意分设后勤流线' : '保留原设计条件')
-  return { attemptId, status: 'rejected', message: '答复与待决事项不匹配。' }
+  if (request.kind === 'choice' && answer.kind === 'choice') return {
+    summary: request.options.find(option => option.id === answer.optionId)!.label,
+  }
+  if (answer.kind === 'text') return { summary: answer.value }
+  if (request.kind === 'multi-select' && answer.kind === 'multi-select') {
+    const labels = request.options.filter(option => answer.optionIds.includes(option.id)).map(option => option.label)
+    if (answer.text) labels.push(answer.text)
+    return { summary: labels.join('、') }
+  }
+  return { message: '答复与待决事项不匹配。' }
 }
 
-export function decisionStudySummary(turn: Turn) {
-  const summary = (id: string) => {
-    const receipt = turn.decisions.get(id)?.receipt
-    return receipt?.status === 'accepted' ? receipt.summary : '待确认'
+export function mockDecisionResponse(batch: DecisionBatch): { event: DecisionEvent; delay: number }[] {
+  const { turnId, batchId, attemptId, answers } = batch.submission!
+  const scope = { turnId, batchId }
+  const reply = (receipt: BatchReceipt) => ({ event: { type: 'decision-batch-receipt' as const, ...scope, receipt }, delay: 520 })
+  const results = []
+  for (const { decisionId, answer } of answers) {
+    const record = batch.records.get(decisionId)!
+    const validation = validateMockAnswer(record.request, answer, record.site)
+    if (validation.message) return [reply({ attemptId, status: 'rejected', message: validation.message, decisionId })]
+    results.push({ decisionId, summary: validation.summary! })
   }
-  const approval = turn.decisions.get('circulation')?.submission?.answer
-  const organization = turn.decisions.get('organization')?.submission?.answer
+  return [
+    reply({ attemptId, status: 'accepted', results }),
+    { event: { type: 'decision-batch-resume', ...scope, attemptId }, delay: 850 },
+  ]
+}
+export function decisionStudyReport(turn: Turn) {
+  const summary = (id: string) => acceptedSummary(turn, id) ?? '待确认'
+  const approval = submittedAnswer(turn, 'circulation')
+  const organization = submittedAnswer(turn, 'organization')
   const layout = organization?.kind === 'choice' && organization.optionId === 'clusters'
     ? '把分诊和导引设在入口，候诊按诊区配置，采样、取药等共享节点由公共交通串联。'
     : organization?.kind === 'choice' && organization.optionId === 'spine'
       ? '由主要入口进入公共主廊，沿主廊布置候诊与诊疗组团，在回程侧核对取药与出口的衔接。'
       : '并列比较公共主廊式与分组候诊式，先核对候诊分布、取药回流及共享节点到达距离。'
-  const organizationLabel = summary('organization').replace(/[\\`*_{}\[\]()<>#+.!|~]/g, '\\$&').replace(/\r?\n/g, ' ')
-  return `## 门诊空间组织与复核要点
+  const organizationLabel = markdownText(summary('organization'))
+  const area = submittedAnswer(turn, 'area')
+  const grossArea = area?.kind === 'text' ? Number(area.value) : undefined
+  const setback = turn.decisionBatch?.records.get('site-boundaries')?.site?.setback
+  const exceedsFootprint = grossArea !== undefined && setback?.status === 'confirmed' && grossArea > setback.geometry.area
+  const confirmation = `### 本轮人工确认
 
-本轮按 **${summary('area')}** 的建筑面积和用户确认的模拟可建范围开展概念推敲，优先配置 **${summary('functions')}**。
+本轮按 **${summary('area')}** 的建筑面积和用户确认的模拟可建范围开展概念推敲，优先配置 **${markdownText(summary('functions'))}**。
 
-**场地条件**　${summary('site-boundaries')}。
+**场地条件**　${summary('site-boundaries')}。${exceedsFootprint
+    ? '建设规模超过当前模拟退线内的面积，单层方案需复核场地容量，并比较调整规模或采用多层的可行性。'
+    : ''}
 
 - **空间组织**　${organizationLabel}。${layout}
-- **后勤流线**　${approval?.kind === 'approval' && approval.approved
+- **后勤流线**　${approval?.kind === 'choice' && approval.optionId === 'adopt'
     ? '按确认条件从服务侧组织独立后勤路径，下一轮检查补给和污物外运与公共主廊的交叉点。'
     : '维持原设计条件，将后勤与门诊公共流线的交叉纳入下一轮专项复核。'}
-- **复核范围**　公开案例 {{cite:strada,parkland,va-kernersville}} 用于比较候诊与诊疗组织，规范资料 {{cite:gb51039-outpatient}} 用于定位待核对条文。边界和案例检索均为模拟，方案仍需以实测场地和适用条文复核。
 `
+  return designStudyBody(confirmation, grossArea)
 }

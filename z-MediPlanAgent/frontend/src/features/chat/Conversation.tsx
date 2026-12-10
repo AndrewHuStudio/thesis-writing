@@ -62,11 +62,11 @@ const TurnView = memo(function TurnView({ turn, onSuggestion, onDecision }: {
   const running = turn.status === 'running'
   const waiting = useMemo(() => {
     const agents = new Map<string, DecisionRequest>()
-    if (!isTerminal(turn.status)) for (const { request, resumed } of turn.decisions.values()) {
-      if (!resumed && !agents.has(request.agentId)) agents.set(request.agentId, request)
+    if (!isTerminal(turn.status) && turn.decisionBatch && !turn.decisionBatch.resumed) for (const { request } of turn.decisionBatch.records.values()) {
+      if (!agents.has(request.agentId)) agents.set(request.agentId, request)
     }
     return agents
-  }, [turn.status, turn.decisions])
+  }, [turn.status, turn.decisionBatch])
   const renderReceipt = useCallback((id: string) => {
     const call = tools.get(id)
     if (!call) return null
@@ -85,7 +85,7 @@ const TurnView = memo(function TurnView({ turn, onSuggestion, onDecision }: {
         </ul>}
       </div>
       <div className="chat-events">
-        {turn.blocks.map(block => {
+        {turn.blocks.map((block, index) => {
           if (block.kind === 'text') return (
             <Suspense key={block.id} fallback={<div className="reply-markdown">{block.text}</div>}>
               <ReplyMarkdown text={block.text} streaming={turn.streaming === block.id} />
@@ -96,7 +96,9 @@ const TurnView = memo(function TurnView({ turn, onSuggestion, onDecision }: {
               <Answer reply={block} streaming={turn.streaming === block.id} complete={turn.status === 'done'} onSuggestion={onSuggestion} />
             </Suspense>
           )
-          if (block.kind === 'decision') return <DecisionReceipt key={block.id} question={block.question} summary={block.summary} />
+          if (block.kind === 'decision') return <DecisionReceipt key={block.id} items={block.items}
+            answerComplete={turn.status === 'done' && turn.blocks.slice(index + 1)
+              .some(reply => (reply.kind === 'answer' || reply.kind === 'text') && Boolean(reply.text.trim()))} />
           if (block.kind === 'crew') return <CrewRow key={block.id} turn={turn} renderReceipt={renderReceipt}
             waiting={waiting} onDecision={onDecision} />
           return <ToolActivity key={block.id} calls={block.callIds.map(id => tools.get(id)!)} running={running} waiting={waiting} />

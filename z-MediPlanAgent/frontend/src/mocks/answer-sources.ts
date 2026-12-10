@@ -1,29 +1,29 @@
 import type { AnswerSource } from '../features/answer/answer-types'
 
-export const standard: AnswerSource = {
+const standard: AnswerSource = {
   id: 'gb51039-outpatient', kind: 'standard', title: '综合医院建筑设计标准',
   location: 'GB 51039-2014（2024 年版） · 5.2.2A · PDF 第 25 页',
   summary: '门诊空间按公共、诊疗、医辅工作和交通区域组织。预检分诊设施应靠近门诊入口，以便引导、分流和转运。',
 }
-export const strada: AnswerSource = {
+const strada: AnswerSource = {
   id: 'strada', kind: 'case', title: 'Strada 门诊中心',
   location: 'Williams Blackstock Architects · 项目说明',
   url: 'https://www.wba-architects.com/strada',
   summary: '项目说明记录了多个门诊单元共用中央门厅、接待和候诊空间，并由集中设置的检验与放射部门提供支持。',
 }
-export const parkland: AnswerSource = {
+const parkland: AnswerSource = {
   id: 'parkland', kind: 'case', title: 'Parkland Moody 门诊中心',
   location: '美国建筑师学会 · 项目亮点',
   url: 'https://www.aia.org/design-excellence/award-winners/parkland-moody-outpatient-center',
   summary: '美国建筑师学会的项目介绍记录了多个门诊集中布置，并以统一的诊区模块支持专科调整及相邻诊区之间的组织。',
 }
-export const uconn: AnswerSource = {
+const uconn: AnswerSource = {
   id: 'uconn', kind: 'case', title: '康涅狄格大学门诊中心',
   location: 'Perkins Eastman · 项目说明',
   url: 'https://www.perkinseastman.com/projects/university-of-connecticut-health-center-outpatient-pavilion/',
   summary: '设计方介绍了模块化诊疗空间，以适应未来诊区调整。',
 }
-export const paper: AnswerSource = {
+const paper: AnswerSource = {
   id: 'ulrich-2008', kind: 'paper', title: '循证医疗建筑设计研究综述',
   location: 'Ulrich 等 · HERD 1(3), 61–125 · 2008',
   url: 'https://pubmed.ncbi.nlm.nih.gov/21161908/',

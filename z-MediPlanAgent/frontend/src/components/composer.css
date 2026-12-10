@@ -62,7 +62,7 @@
 
 .welcome-composer .composer-editor {
   flex: none;
-  width: calc(100% - 3 * var(--composer-button) - 3 * var(--composer-gap));
+  width: calc(100% - 2 * (var(--composer-button) + var(--composer-gap)));
   margin-inline-start: calc(var(--composer-button) + var(--composer-gap));
   min-height: 1lh;
   max-height: min(6lh, 20dvh);
@@ -73,6 +73,11 @@
 .welcome-composer[data-stacked] .composer-editor {
   width: calc(100% - 16px);
   margin-inline-start: 8px;
+}
+
+.composer-writing { position: relative; }
+.welcome-composer .composer-writing[data-multiline] .composer-editor {
+  width: calc(100% - 8px - var(--composer-button) - var(--composer-gap));
 }
 
 .welcome-composer[data-expanded] .composer-editor {
@@ -87,7 +92,11 @@
   visibility: hidden;
   overflow: hidden;
   height: 1lh;
-  width: calc(100% - 2 * var(--composer-padding) - 3 * var(--composer-button) - 3 * var(--composer-gap) - 2px);
+  width: calc(100% - 2 * var(--composer-padding) - 2 * (var(--composer-button) + var(--composer-gap)));
+}
+
+.welcome-composer[data-attachments] .composer-measure {
+  width: calc(100% - 2 * var(--composer-padding) - 16px);
 }
 
 .composer-add-slot, .composer-actions { position: absolute; bottom: var(--composer-padding); }
@@ -106,7 +115,7 @@
   transition: background 160ms, color 160ms, transform 160ms;
 }
 
-.composer-expand { background: transparent; color: #626262; }
+.composer-expand { position: absolute; inset-block-start: -4px; inset-inline-end: 0; background: transparent; color: #626262; }
 .composer-expand:hover, .composer-expand[aria-pressed="true"] { background: #eee; }
 .composer-stop { width: 10px; height: 10px; border-radius: 2px; background: currentColor; }
 

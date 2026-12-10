@@ -1,37 +1,11 @@
-import type { AnswerSuggestion } from '../features/answer/answer-types'
-import type { Message } from '../features/chat/runEvents'
 import { designStudySources } from './answer-sources'
 import { outpatientTopology } from './outpatient-topology'
 
-const focusOptions = {
-  plan: {
-    title: '约 3,000 m² 医院门诊设计策划',
-    intro: '我会用约 3,000 m² 的单层门诊演示从资料研究、需求策划到平面组织与拓扑复核的过程。',
-    priority: '先以主廊两侧的诊疗与医技布局形成两套平面草案，再对比患者折返、采样到达及取药排队的影响。',
-    followUp: {
-      id: 'plan-options', label: '推敲两套门诊平面组织方案',
-      prompt: '请沿用这轮约 3,000 m² 门诊的任务书与空间拓扑，比较主廊式和双组团式平面，说明患者折返、共享设施及扩展性差异。',
-    },
-  },
-  brief: {
-    title: '约 3,000 m² 医院门诊设计任务书',
-    intro: '我会用约 3,000 m² 的单层门诊演示如何从规范与案例研究形成任务书，再用拓扑关系复核空间配置。',
-    priority: '优先确认门诊量、运行时段及专科共享设施，随后把分区额度逐项拆为房间数量、净面积、设备条件与相邻要求。',
-    followUp: {
-      id: 'room-program', label: '细化各分区的房间清单',
-      prompt: '请把这轮约 3,000 m² 门诊任务书细化为可核对的房间表，列出数量、单间净面积、共享条件和待确认设备参数。',
-    },
-  },
-  review: {
-    title: '约 3,000 m² 医院门诊方案复核',
-    intro: '我会以约 3,000 m² 的示例方案演示复核，先列出可能的流线冲突，再用面积表和关系图说明调整依据。',
-    priority: '先排查原示例中的取药回流和公共候诊穿越，然后复查实际方案的交叉点、无障碍路径与设备搬运条件。',
-    followUp: {
-      id: 'route-audit', label: '复核患者与后勤的交叉点',
-      prompt: '请用当前门诊拓扑列出患者、医护和物资路径可能发生的交叉点，区分图上已排查的关系和仍须在平面中核对的条件。',
-    },
-  },
-} satisfies Record<string, { title: string; intro: string; priority: string; followUp: AnswerSuggestion }>
+export const outpatientStudy = {
+  intro: '我会结合医疗建筑规范和同类案例，整理门诊任务书、空间关系和流线，再复核设计条件。',
+  sources: designStudySources,
+  topology: outpatientTopology,
+}
 
 const program = [
   ['公共接待与候诊', 420, '预检分诊、导引、公共与分组候诊'],
@@ -40,35 +14,22 @@ const program = [
   ['检查与医技辅助', 378, '采样、检查及其专属等候'],
   ['医辅及其他支持', 294, '工作人员用房、洁污暂存和配套'],
 ] as const
-const grossArea = 3000
-const netArea = program.reduce((total, [, area]) => total + area, 0)
+const baselineArea = 3000
 const areaText = (area: number) => area.toLocaleString('en-US')
 const shareFormat = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 1 })
-const areaRows = program.map(([name, area, rooms]) => `| ${name} | ${area} | ${shareFormat.format(area / netArea)} | ${rooms} |`).join('\n')
 
-export function designStudy(message: Message) {
-  const text = message.text
-  if (!/门诊/u.test(text)) return
-  const baseline = /(?:3[,，]?000\s*(?:㎡|m\s*(?:²|2)|平方米|平米)|三千平方米)/iu.test(text)
-  const sitePlan = /场地|红线|退线|设计[^。！？\n]*门诊平面/u.test(text) && /平面/u.test(text)
-  if (!baseline && !sitePlan) return
-  const opening = text.split(/[。！？\n]/u)[0]
-  const focus: keyof typeof focusOptions = /优化|审阅|审查|复核/u.test(opening) ? 'review' :
-    /任务书/u.test(opening) ? 'brief' : 'plan'
-  const option = focusOptions[focus]
-  return {
-    focus,
-    intro: option.intro,
-    areaSummary: `示例净面积合计 ${areaText(netArea)} m²，余 ${areaText(grossArea - netArea)} m² 为交通、墙柱及其他非净面积预留。`,
-    sources: designStudySources,
-    topology: outpatientTopology,
-    suggestions: [
-      option.followUp,
-      { id: 'design-inputs', label: '整理需确认的项目条件', prompt: '请结合本轮面积表和拓扑草案，整理还需由院方确认的科室配置、峰值需求、入口和后勤条件。' },
-    ] satisfies AnswerSuggestion[],
-    body: `## ${option.title}
+export function designStudyBody(confirmation: string, grossArea = baselineArea) {
+  const ratio = grossArea / baselineArea
+  const scaledProgram = program.map(([name, area, rooms]) => ({ name, area: Math.round(area * ratio), rooms }))
+  const netArea = scaledProgram.reduce((total, space) => total + space.area, 0)
+  const areaRows = scaledProgram.map(({ name, area, rooms }) =>
+    `| ${name} | ${areaText(area)} | ${shareFormat.format(area / netArea)} | ${rooms} |`).join('\n')
+  const rooms = Math.round(24 * ratio)
+  return `## 约 ${areaText(grossArea)} m² 医院门诊设计策划
 
-本轮为 **Mock 设计演示**。暂按约 3,000 m² 地上建筑面积、单层综合门诊和若干可共享诊疗组团开展策划。科室组合、峰值到诊量、场地边界及出入口位置均待院方确认。
+本轮为 **Mock 设计演示**。按已提交的建设规模和模拟场地条件编制示例，实际运营条件及出入口仍待核实。
+
+${confirmation}
 
 ### 1. 功能配置与资料依据
 
@@ -91,19 +52,17 @@ export function designStudy(message: Message) {
 ${areaRows}
 | **净面积合计** | **${areaText(netArea)}** | **100%** | 模拟策划值 |
 
-净面积为 **${areaText(netArea)} m²**，建筑面积与净面积之间暂留 **${grossArea - netArea} m²**，用于公共交通、墙柱、竖井及其它非净面积项目。公共候诊计入净面积，公共主廊计入非净面积，避免重复计算。诊疗区可先用 **24 间普通诊室 × 16 m² = 384 m²** 验算，再以余额配治疗、处置和诊区支持用房。诊室数量和单间面积均为演示假设，需结合设备与运营复核。
+净面积为 **${areaText(netArea)} m²**，建筑面积与净面积之间暂留 **${areaText(grossArea - netArea)} m²**，用于公共交通、墙柱、竖井及其它非净面积项目。公共候诊计入净面积，公共主廊计入非净面积，避免重复计算。诊疗区可先用 **${rooms} 间普通诊室 × 16 m² = ${areaText(rooms * 16)} m²** 验算，再以余额配治疗、处置和诊区支持用房。诊室数量和单间面积均为演示假设，需结合设备与运营复核。
 
 ### 4. 交通组织与空间关系
 
 - **患者路径**由入口经导引或预检进入候诊，再到诊室、检查或取药。寻路研究{{cite:devlin-wayfinding}}提示，平面构型和可见线索会共同影响定位。可让主廊交叉点直视诊区入口，并将药房排队区移至主线之外。
-- **医护与物资路径**通过后勤走廊服务治疗处置与配药区。结合门诊中心设计核对表{{cite:chd-clinic}}，后续应分别标出医护到达、洁物补给和污物回收路线，逐处核对与公众流线的交叉。
+- **医护与物资路径**按本轮确认的后勤流线条件复核治疗处置与配药区的联系。结合门诊中心设计核对表{{cite:chd-clinic}}，后续应分别标出医护到达、洁物补给和污物回收路线，逐处核对与公众流线的交叉。
 - **候诊与诊疗环境**可参考诊所循证设计专著和医疗环境研究{{cite:devlin-book,ulrich-2008}}，把视听隐私、日光、视景与噪声列为后续方案比选指标。临床服务条件明确后，再核对需独立候诊的专科和可共用的设施。
 
 ### 5. 模拟复核与设计策略
 
 拓扑图从任务书抽取代表性空间实例，表达通行、建议邻近、医护通行和避免直接连通四类关系。依据入口组织条文{{cite:gb51039-outpatient}}，将预检分诊直接联系主入口，并在示例图中将污物暂存与公共候诊之间标为避免直连。图上的连通性校验只覆盖这些模拟关系。实际净宽、疏散距离、无障碍和设备搬运仍须凭场地与图纸查验。
 
-**本入口建议**　${option.priority}`,
-  }
+**下一步**　结合实际平面比较主廊式与分组候诊式布局，并核对取药回流、共享设施到达距离及后勤交叉点。`
 }
-export type DesignStudy = NonNullable<ReturnType<typeof designStudy>>

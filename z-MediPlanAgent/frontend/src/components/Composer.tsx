@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent, RefObject } from 'react'
 import { Icon } from './ComposerIcon'
-import { shortcuts } from '../features/welcome/shortcuts'
+import { outpatientPrompt } from '../features/welcome/shortcuts'
 import type { Message } from '../features/chat/runEvents'
 
 const fileOptions = [
@@ -50,8 +50,9 @@ export function Composer({ draftPrompt, busy, docked, inputRef: input, onSend, o
   const fileKind = useRef<FileOption['kind']>('brief')
   const menu = useRef<HTMLDivElement>(null)
   const addedOptions = attachmentOptions.filter(option => attachments[option.kind])
-  const canSend = Boolean(draft.trim() || addedOptions.length) && !busy
-  const stacked = expanded || wrapped || addedOptions.length > 0
+  const hasAttachments = addedOptions.length > 0
+  const canSend = Boolean(draft.trim() || hasAttachments) && !busy
+  const stacked = expanded || wrapped || hasAttachments
 
   useLayoutEffect(() => {
     const container = form.current
@@ -61,7 +62,9 @@ export function Composer({ draftPrompt, busy, docked, inputRef: input, onSend, o
     const fit = () => {
       probe.value = editor.value
       const line = Number.parseFloat(getComputedStyle(editor).lineHeight)
-      setWrapped(probe.scrollHeight > Math.ceil(line) + 1)
+      const multiline = probe.scrollHeight > Math.ceil(line) + 1
+      setWrapped(multiline)
+      if (!multiline) setExpanded(false)
       probe.style.width = `${editor.clientWidth}px`
       editor.style.height = `${probe.scrollHeight}px`
       probe.style.width = ''
@@ -75,14 +78,14 @@ export function Composer({ draftPrompt, busy, docked, inputRef: input, onSend, o
     })
     observer.observe(container)
     return () => observer.disconnect()
-  }, [draft, expanded, input, stacked])
+  }, [draft, expanded, hasAttachments, input, stacked, wrapped])
 
   useEffect(() => {
     if (!draftPrompt) return
     setDraft(current => {
       if (draftPrompt.mode === 'append') return current ? `${current}\n\n${draftPrompt.prompt}` : draftPrompt.prompt
       const [first, ...rest] = current.split('\n')
-      const notes = shortcuts.some(task => task.prompt === first) ? rest.join('\n') : current
+      const notes = first === outpatientPrompt ? rest.join('\n') : current
       return notes.trim() ? `${draftPrompt.prompt}\n${notes}` : draftPrompt.prompt
     })
     input.current?.focus()
@@ -136,7 +139,8 @@ export function Composer({ draftPrompt, busy, docked, inputRef: input, onSend, o
 
   return (
     <form ref={form} className="welcome-composer" data-docked={docked || undefined} data-stacked={stacked || undefined}
-      data-expanded={expanded || undefined} aria-label="消息输入" onSubmit={send}>
+      data-expanded={expanded || undefined} data-attachments={hasAttachments || undefined}
+      aria-label="消息输入" onSubmit={send}>
       <input ref={picker} type="file" hidden
         onChange={event => {
           const selected = event.currentTarget.files?.[0]
@@ -185,14 +189,16 @@ export function Composer({ draftPrompt, busy, docked, inputRef: input, onSend, o
           </div>
         </div>
       </div>
-      <textarea ref={input} className="composer-editor" aria-label="询问 MediPlan" title="Enter 发送，Shift + Enter 换行"
-        rows={1} placeholder="询问 MediPlan…" value={draft}
-        onChange={event => setDraft(event.currentTarget.value)} onKeyDown={editorKeyDown} />
-      <div className="composer-actions">
-        <button type="button" className="composer-expand" aria-label={expanded ? '收起书写区域' : '展开书写区域'}
+      <div className="composer-writing" data-multiline={wrapped || undefined}>
+        <textarea ref={input} className="composer-editor" aria-label="询问 MediPlan" title="Enter 发送，Shift + Enter 换行"
+          rows={1} placeholder="询问 MediPlan…" value={draft}
+          onChange={event => setDraft(event.currentTarget.value)} onKeyDown={editorKeyDown} />
+        {wrapped && <button type="button" className="composer-expand" aria-label={expanded ? '收起书写区域' : '展开书写区域'}
           title={expanded ? '收起书写区域' : '展开书写区域'} aria-pressed={expanded} onClick={toggleExpanded}>
           <Icon name={expanded ? 'collapse' : 'expand'} />
-        </button>
+        </button>}
+      </div>
+      <div className="composer-actions">
         {busy ? (
           <button type="button" className="welcome-send" aria-label="停止模拟执行" onClick={onStop}>
             <span className="composer-stop" aria-hidden="true" />

@@ -113,6 +113,22 @@ class DraftTests(unittest.TestCase):
         self.assertEqual(self.store.read([BRIEF_KEY])[BRIEF_KEY], (2, expected))
         self.assertEqual(self.store.read_revision(BRIEF_KEY, 1)[0], brief)
 
+    def test_ordinary_publication_can_recover_from_an_unreported_issue_id(self):
+        brief = example_brief()
+        unknown = "00000000-0000-0000-0000-000000000001"
+        bogus = {"expected_revision": 0, "draft_revision": 1,
+                 "issue_responses": [{"issue_id": unknown, "change": "按用户需求编制"}]}
+        state, receipts = self.run_turn("编制正式任务书", [
+            delegate("draft"), create(0, 0, brief), reply(call(PUBLISH_BRIEF.name, bogus)),
+            reply(call(PUBLISH_BRIEF.name, bogus | {"issue_responses": []})), finish(), finish(),
+        ])
+        rejected, = [item["error"] for item in receipts if not item["ok"]]
+        self.assertEqual(rejected["code"], "invalid_issue_response")
+        self.assertEqual(rejected["affected_entities"], [unknown])
+        self.assertIn("omit issue_responses", rejected["message"])
+        self.assertEqual(state["status"], "completed")
+        self.assertEqual(self.store.read([BRIEF_KEY])[BRIEF_KEY], (1, brief))
+
     def test_projected_reads_and_delta_edits_preserve_downstream_until_publication(self):
         brief = example_brief()
         brief["requirements"] = [room_requirement(brief["rooms"][0])]

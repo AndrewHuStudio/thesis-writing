@@ -30,7 +30,8 @@ def knowledge_tools(service: KnowledgeService):
         "Use natural language for standards, room programs and equipment, plan examples, spatial relationships "
         "or staff, patient and service circulation. Put source titles and any reference numbers in query. "
         "Use any for kind and source_type unless a single category is needed. Set strict_reference only when "
-        "query contains a standard, clause, table or room number that must match exactly. Use normative for "
+        "query contains a standard, clause, table or room number that must match exactly. Search distinct clauses "
+        "separately when using strict_reference. Use normative for "
         "transcribed clauses in pinned editions. Results carry source, edition, PDF pages and record IDs. "
         "Match scores rank relevance. Read the evidence when an exact requirement, value or drawing matters.",
         object_schema(
@@ -47,20 +48,29 @@ def knowledge_tools(service: KnowledgeService):
     )
     def read_evidence(args):
         result = service.read_evidence(**args)
+        if result.get("reason") == "page_or_region_not_linked_to_record":
+            return result | {
+                "message": "Unit IDs are not evidence IDs. Retry this same record without page or region filters.",
+                "retry_arguments": {"record_id": args["record_id"], "page": None,
+                                    "evidence_id": None, "version_sha256": args.get("version_sha256")},
+            }
         references = available_references(result)
         return result | {"evidence_references": references} if references else result
 
     evidence = Tool(
         READ_KNOWLEDGE_EVIDENCE,
-        "Read evidence for a record from search_professional_knowledge by copying record_id. Select a physical "
-        "PDF page for original transcription, caption, image crop or page link. To reread adopted work, pass "
-        "the stored reference (including document hash and evidence_id) without a new search. "
+        "On the first read, copy record_id from search_professional_knowledge and leave other fields unset "
+        "or null. You can select a reported physical PDF page. Unit IDs and clause numbers are not evidence IDs. "
+        "For a specific prior source excerpt or image, copy the complete reference returned by this tool "
+        "or stored on an artifact. If the locator does not match, retry the returned retry_arguments. "
         "Visual observations are labeled as model observations. Cite the source title, edition, PDF page "
         "and any relevant figure, table or clause; rely on image links for checking exact drawing values.",
         object_schema(
             record_id=RECORD_ID,
             page=PAGE | {"type": ["integer", "null"], "description": "Physical PDF page from the result."},
-            evidence_id=EVIDENCE_ID, version_sha256=DOCUMENT_VERSION,
+            evidence_id=EVIDENCE_ID | {"type": ["string", "null"],
+                                       "description": "Actual region ID from a prior evidence read; otherwise null."},
+            version_sha256=DOCUMENT_VERSION | {"type": ["string", "null"]},
         ) | {"required": ["record_id"]},
         read_evidence,
     )

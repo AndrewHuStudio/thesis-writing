@@ -12,7 +12,7 @@ import type { DecisionFocus } from './features/decision/DecisionCard'
 export default function App() {
   const [draftPrompt, setDraftPrompt] = useState<ComposerPrompt | null>(null)
   const followUp = useCallback((prompt: string) => setDraftPrompt({ prompt, mode: 'append' }), [])
-  const { turns, send, stop, submitDecision, selectSite } = useConversation()
+  const { turns, send, stop, saveDecisionDraft, submitDecisionBatch, selectSite } = useConversation()
   const [decisionFocus, setDecisionFocus] = useState<DecisionFocus | null>(null)
   const revealDecision = useCallback((id: string) => setDecisionFocus({ id }), [])
   const dock = useRef<HTMLDivElement>(null)
@@ -52,7 +52,8 @@ export default function App() {
       </AnimatePresence>
       {docked && <Conversation turns={turns} onSuggestion={followUp} onDecision={revealDecision} />}
       <ComposerDock dockRef={dock} draftPrompt={draftPrompt} busy={busy} docked={docked}
-        turn={busy ? active : undefined} focus={decisionFocus} onDecision={submitDecision}
+        turn={busy ? active : undefined} focus={decisionFocus} onDecisionDraft={saveDecisionDraft}
+        onDecisionSubmit={submitDecisionBatch}
         onSiteSelection={selectSite} onSend={submit} onStop={stop} />
     </main>
   )

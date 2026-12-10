@@ -1,32 +1,26 @@
-import { useLayoutEffect, useRef } from 'react'
-import type { KeyboardEvent } from 'react'
-import { Icon } from '../../components/ComposerIcon'
-import { decisionSubmitting } from './decision-types'
-import type { DecisionAnswer, DecisionDraft, DecisionRecord, SiteSelectionAction } from './decision-types'
+import { useRef } from 'react'
+import type { KeyboardEvent, ReactNode } from 'react'
+import type { DecisionDraft, DecisionRecord, SiteReference, SiteSelectionAction } from './decision-types'
 import { RhinoActionBox } from './RhinoActionBox'
 
-export function DecisionContent({ record, draft, onDraft, onAnswer, onSiteSelection }: {
+export function DecisionContent({ record, busy, answered, siteReference, onDraft, onAdvance, onSiteSelection, children }: {
   record: DecisionRecord
-  draft: DecisionDraft
-  onDraft: (draft: DecisionDraft) => void
-  onAnswer: (answer: DecisionAnswer) => void
+  busy: boolean
+  answered: boolean
+  siteReference?: SiteReference
+  onDraft: (draft: DecisionDraft, advance?: boolean) => void
+  onAdvance: () => void
   onSiteSelection: (action: SiteSelectionAction) => void
+  children: ReactNode
 }) {
-  const { request, receipt } = record
-  const busy = decisionSubmitting(record)
+  const { request } = record
+  const draft = record.draft ?? {}
   const rows = useRef<HTMLDivElement>(null)
   const textInput = useRef<HTMLInputElement>(null)
-  const rhinoControls = useRef<HTMLDivElement>(null)
-  const previousPicking = useRef(draft.picking)
-  const text = draft.text?.trim() ?? ''
   const selected = draft.selected ?? []
-  const confirmChoice = request.kind === 'choice' && request.confirmSelection
-  const isEntrance = request.kind === 'rhino-action' && request.action === 'entrance'
-
-  useLayoutEffect(() => {
-    if (previousPicking.current !== draft.picking) rhinoControls.current?.querySelector('button')?.focus()
-    previousPicking.current = draft.picking
-  }, [draft.picking])
+  const optionRequest = request.kind === 'choice' || request.kind === 'multi-select'
+  const allowsText = request.kind === 'input' || (request.kind === 'choice' && request.allowCustom !== false) ||
+    (request.kind === 'multi-select' && request.allowCustom)
 
   function keys(event: KeyboardEvent<HTMLDivElement>) {
     if (busy || event.ctrlKey || event.metaKey || event.altKey || event.nativeEvent.isComposing) return
@@ -47,27 +41,20 @@ export function DecisionContent({ record, draft, onDraft, onAnswer, onSiteSelect
     event.preventDefault()
   }
 
-  const chooseRhino = (selection: string | null) => {
-    if (request.kind !== 'rhino-action' || request.action === 'site-boundaries') return
-    onDraft({ ...draft, picking: false })
-    onAnswer({ kind: 'rhino-action', action: request.action, selection })
-  }
-
   return (
     <div className="decision-content" onKeyDown={keys}>
       {request.description && <p className="decision-note">{request.description}</p>}
-      {(request.kind === 'choice' || request.kind === 'multi-select') && (
+      {optionRequest && (
         <div className="decision-options" ref={rows} role="group" aria-label="决策选项">
           {request.options.map((option, index) => {
             const checked = selected.includes(option.id)
             return (
               <button key={option.id} type="button" className="decision-option" aria-disabled={busy || undefined}
                 aria-keyshortcuts={index < 9 ? String(index + 1) : undefined}
-                aria-pressed={confirmChoice || request.kind === 'multi-select' ? checked : undefined}
+                aria-pressed={checked}
                 onClick={() => {
                   if (busy) return
-                  if (confirmChoice) onDraft({ ...draft, selected: [option.id], text: '' })
-                  else if (request.kind === 'choice') onAnswer({ kind: 'choice', optionId: option.id })
+                  if (request.kind === 'choice') onDraft({ selected: [option.id] }, true)
                   else onDraft({ ...draft, selected: checked ? selected.filter(id => id !== option.id) : [...selected, option.id] })
                 }}>
                 <span className="decision-number" aria-hidden="true">{checked ? '✓' : index + 1}</span>
@@ -82,68 +69,42 @@ export function DecisionContent({ record, draft, onDraft, onAnswer, onSiteSelect
         </div>
       )}
 
-      {(request.kind === 'choice' || request.kind === 'input') && (
+      {allowsText && (
         <form className="decision-response" onSubmit={event => {
           event.preventDefault()
-          if (!busy && text) onAnswer({ kind: 'text', value: text })
+          if (!busy && answered && request.kind !== 'multi-select') onAdvance()
         }}>
-          {request.kind === 'choice' && <span className="decision-number" aria-hidden="true">{request.options.length + 1}</span>}
+          {optionRequest && <span className="decision-number" aria-hidden="true">{request.options.length + 1}</span>}
           <input ref={textInput} aria-label={request.kind === 'input' ? request.label : '自定义回答'}
-            placeholder={request.kind === 'input' ? request.label : '输入自己的想法'}
+            placeholder={request.kind === 'input' ? request.label : request.kind === 'multi-select' ? '补充其他选项…' : '输入自己的想法'}
             inputMode={request.kind === 'input' ? request.inputMode : undefined}
             readOnly={busy} value={draft.text ?? ''}
             onChange={event => onDraft({ ...draft, text: event.currentTarget.value,
-              selected: confirmChoice ? [] : draft.selected })}
+              selected: request.kind === 'choice' ? [] : draft.selected })}
             onKeyDown={event => {
+              if (event.key === 'Enter' && event.nativeEvent.isComposing) event.preventDefault()
               if (event.key === 'ArrowUp' && !draft.text && rows.current) {
                 event.preventDefault()
                 Array.from(rows.current.querySelectorAll('button')).at(-1)?.focus()
               }
             }} />
           {request.kind === 'input' && request.unit && <span className="decision-unit">{request.unit}</span>}
-          {text && !confirmChoice && <button className="decision-send" type="submit" aria-label="提交回答" aria-disabled={busy || undefined}>
-            <Icon name="send" />
-          </button>}
         </form>
       )}
 
-      {confirmChoice && <div className="decision-actions">
-        <button type="button" className="decision-primary" disabled={!text && !selected.length} aria-disabled={busy || undefined}
-          onClick={() => {
-            if (!busy) onAnswer(text ? { kind: 'text', value: text } : { kind: 'choice', optionId: selected[0] })
-          }}>确认选择</button>
-      </div>}
-      {request.kind === 'multi-select' && <div className="decision-actions">
-        <button type="button" className="decision-primary" disabled={!selected.length} aria-disabled={busy || undefined}
-          onClick={() => !busy && onAnswer({ kind: 'multi-select', optionIds: selected })}>确认所选功能</button>
-      </div>}
-      {request.kind === 'approval' && <>
-        <p className="decision-change">{request.change}</p>
-        <div className="decision-actions">
-          <button type="button" aria-disabled={busy || undefined}
-            onClick={() => !busy && onAnswer({ kind: 'approval', approved: false })}>保留原条件</button>
-          <button type="button" className="decision-primary" aria-disabled={busy || undefined}
-            onClick={() => !busy && onAnswer({ kind: 'approval', approved: true })}>确认变更</button>
+      {record.site && <RhinoActionBox site={record.site} busy={busy} onSelection={onSiteSelection} />}
+      {request.kind === 'rhino-action' && request.action !== 'site-boundaries' && (
+        <div className="decision-picker">
+          {draft.picking ? <>
+            <button type="button" onClick={() => onDraft({ selection: 'mock-selection', site: siteReference }, true)}>选取示例位置</button>
+            <button type="button" onClick={() => onDraft({ ...draft, picking: false })}>取消选择</button>
+          </> : <button type="button" disabled={busy || Boolean(request.siteDecisionId && !siteReference)}
+            onClick={() => onDraft({ ...draft, picking: true })}>
+            {answered ? '已选 · ' : ''}{request.label}（模拟）
+          </button>}
         </div>
-      </>}
-      {record.site && <RhinoActionBox site={record.site} busy={busy} onSelection={onSiteSelection} onAnswer={onAnswer} />}
-      {request.kind === 'rhino-action' && request.action !== 'site-boundaries' && <div ref={rhinoControls}>
-        {draft.picking ? (
-          <div className="decision-picker" role="group" aria-label="Rhino 模拟选择">
-            <button type="button" onClick={() => chooseRhino('closed')}>{isEntrance ? '确认出入口位置' : '确认闭合边界'}</button>
-            <button type="button" onClick={() => chooseRhino('open')}>{isEntrance ? '模拟无效位置' : '模拟无效边界'}</button>
-            <button type="button" onClick={() => chooseRhino('stale')}>模拟过期选择</button>
-            <button type="button" onClick={() => chooseRhino(null)}>取消选择</button>
-          </div>
-        ) : <div className="decision-actions">
-          <button type="button" className="decision-primary" aria-disabled={busy || undefined}
-            onClick={() => !busy && onDraft({ ...draft, picking: true })}>{request.label}（模拟）</button>
-        </div>}
-      </div>}
-
-      {busy && <p className="decision-feedback" role="status">正在校验答复…</p>}
-      {receipt && receipt.status !== 'accepted' && !draft.picking &&
-        <p className="decision-feedback" role="alert" data-status={receipt.status}>{receipt.message}</p>}
+      )}
+      {children}
     </div>
   )
 }

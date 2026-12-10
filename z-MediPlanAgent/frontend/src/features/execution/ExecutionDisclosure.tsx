@@ -5,7 +5,7 @@ import type { ExecutionIconName } from './tool-registry'
 import './execution.css'
 
 export function ExecutionDisclosure({ kind, icon, label, detail, running, open, onToggle, children }: {
-  kind: 'crew' | 'tool'
+  kind: 'crew' | 'tool' | 'decision'
   icon: ExecutionIconName
   label: string
   detail: ReactNode

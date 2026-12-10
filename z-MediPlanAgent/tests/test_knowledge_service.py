@@ -11,6 +11,7 @@ from agents.lead import LEAD
 from agents.reviewer import REVIEWER
 from agents.topology import TOPOLOGY
 from core.model import decode
+from core.runtime import parse
 from core.store import Store
 from knowledge.retrieval.api import ApiYi
 from knowledge.retrieval.index import build_index
@@ -125,6 +126,22 @@ def fixture_reference(knowledge):
     found = knowledge.search("感染疾病门诊入口", kind="clause", identifier="5.1.1")
     return {"record_id": found["results"][0]["record_id"], "version_sha256": "d" * 64,
             "page": 5, "evidence_id": "e-u1"}
+
+
+def test_first_evidence_read_recovers_from_an_unlinked_unit_identifier(service):
+    knowledge, _ = service
+    _, tool = knowledge_tools(knowledge)
+    reference = fixture_reference(knowledge)
+    failed = tool.run(reference | {"evidence_id": "u1"})
+    assert failed["status"] == "no_match"
+    assert failed["reason"] == "page_or_region_not_linked_to_record"
+    args = parse(tool.parameters, call(tool.name, failed["retry_arguments"]))
+    recovered = tool.run(args)
+    assert recovered["status"] in {"ok", "partial"}
+    assert any(item["text"] == "感染疾病门诊应设置独立出入口。"
+               for item in recovered["source_excerpts"])
+    assert any(item["reference"] == reference and "source_excerpt" in item["available_support"]
+               for item in recovered["evidence_references"])
 
 
 def run_graph(store, model, knowledge, task_type, operation, **options):

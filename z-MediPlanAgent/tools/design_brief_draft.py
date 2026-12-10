@@ -168,8 +168,9 @@ UPDATE_BRIEF_DRAFT = Tool(
 PUBLISH_BRIEF = Tool(
     "publish_design_brief",
     "Validate and atomically publish the exact current working draft as the formal design brief. "
-    "Use the current formal expected_revision and the separate working draft revision. If responding to reported "
-    "issues, pass issue_responses with each exact issue_id and a summary of the applied change.",
+    "Use the current formal expected_revision and the separate working draft revision. For ordinary drafting "
+    "or user revisions, omit issue_responses or pass []. To answer a reported design issue, include its exact ID "
+    "from design_issues and the applied change.",
     object_schema(expected_revision=REVISION, draft_revision=REVISION | {"minimum": 1},
                   issue_responses=ISSUE_CHANGES) | {"required": ["expected_revision", "draft_revision"]},
     promote_brief, publishes=BRIEF_KEY,

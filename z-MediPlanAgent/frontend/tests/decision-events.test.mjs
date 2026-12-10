@@ -1,88 +1,100 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { applyEvent, createTurn } from '../src/features/chat/runEvents.ts'
+import { batchAnswers, draftAnswer } from '../src/features/decision/decision-batch.ts'
 
-const scope = { turnId: '0', decisionId: 'area', taskId: 'planning' }
-const request = {
-  id: 'area', taskId: 'planning', agentId: 'analyst',
-  kind: 'input', question: '本轮建筑面积？', label: '建筑面积',
-}
-const next = (turn, event) => applyEvent(turn, event, 10)
-const initial = () => next(createTurn('0', { text: '设计一座门诊', attachments: [] }, 0),
-  { type: 'decision-request', turnId: '0', request })
-const submit = (attemptId, value) => ({
-  type: 'decision-submit', ...scope, attemptId, answer: { kind: 'text', value },
-})
-const result = receipt => ({ type: 'decision-receipt', ...scope, receipt })
-const resume = attemptId => ({ type: 'decision-resume', ...scope, attemptId })
+const scope = { turnId: '0', batchId: 'outpatient' }
+const base = () => createTurn('0', { text: '门诊设计', attachments: [] }, 0)
+const next = (turn, event) => applyEvent(turn, { ...scope, ...event }, 10)
+const ask = (request) => ({ type: 'decision-request', request: { taskId: 'planning', agentId: 'analyst', question: request.id, ...request } })
+const input = ask({ id: 'area', kind: 'input', label: '面积', inputMode: 'decimal' })
+const multi = ask({ id: 'functions', kind: 'multi-select', allowCustom: true, options: [{ id: 'exam', label: '检验' }] })
+const ready = (...decisionIds) => ({ type: 'decision-batch-ready', decisionIds })
+const draft = (decisionId, value) => ({ type: 'decision-draft', decisionId, taskId: 'planning', draft: value })
+const submit = (attemptId) => ({ type: 'decision-batch-submit', attemptId })
+const receipt = (attemptId, data) => ({ type: 'decision-batch-receipt', receipt: { attemptId, ...data } })
+const accepted = (attemptId, ...ids) => receipt(attemptId, { status: 'accepted', results: ids.map(decisionId => ({ decisionId, summary: decisionId })) })
+const resume = (attemptId) => ({ type: 'decision-batch-resume', attemptId })
 
-test('accepts only the in-flight attempt for the matching turn and task, and resumes once', () => {
-  const turn = initial()
-  assert.equal(next(turn, { type: 'decision-request', turnId: '0', request }), turn)
-  const sent = next(turn, submit('first', '3000'))
-  const accepted = result({ status: 'accepted', attemptId: 'first', summary: '3,000 ㎡' })
-  assert.equal(next(sent, submit('dup', '3200')), sent)
-  assert.equal(next(sent, { ...accepted, turnId: '1' }), sent)
-  assert.equal(next(sent, { ...accepted, taskId: 'another-task' }), sent)
-  assert.equal(next(sent, resume('first')), sent)
-  const recorded = next(sent, accepted)
-  assert.deepEqual(recorded.blocks.map(block => block.summary), ['3,000 ㎡'])
-  assert.equal(next(recorded, accepted), recorded)
-  assert.equal(next(recorded, resume('dup')), recorded)
-  const resumed = next(recorded, resume('first'))
-  assert.equal(resumed.decisions.get('area').resumed, true)
-  assert.equal(next(resumed, resume('first')), resumed)
+test('drafts remain ordered through append and only an explicitly ready batch becomes submittable', () => {
+  const started = [input, draft('area', { text: '3000' })].reduce(next, base())
+  assert.equal(next(started, submit('too-early')), started)
+  const appended = next(started, multi)
+  assert.equal(next(appended, ready('area')), appended)
+  assert.equal(next(appended, input), appended)
+  const sealed = next(appended, ready('area', 'functions'))
+  assert.equal(next(sealed, submit('missing')), sealed)
+  const edited = next(sealed, draft('functions', { selected: ['exam'], text: '老年评估' }))
+  assert.equal(edited.blocks.length, 0)
+  assert.deepEqual(batchAnswers(edited.decisionBatch).map(item => item.answer), [
+    { kind: 'text', value: '3000' }, { kind: 'multi-select', optionIds: ['exam'], text: '老年评估' },
+  ])
 })
 
-test('a failed or cancelled attempt leaves the decision open and its late receipt cannot replace a retry', () => {
-  for (const status of ['rejected', 'failed', 'cancelled', 'expired']) {
-    const sent = next(initial(), submit('first', '10'))
-    const failure = next(sent, result({ status, attemptId: 'first', message: '请重试' }))
-    assert.equal(failure.decisions.get('area').receipt.status, status)
-    assert.equal(failure.blocks.length, 0)
-    assert.equal(next(failure, submit('first', '3000')), failure)
-    const retry = next(failure, submit('second', '3000'))
-    assert.equal(next(retry, result({ status: 'accepted', attemptId: 'first', summary: '过时的答复' })), retry)
-    const stopped = next(retry, { type: 'status', status: 'stopped' })
-    assert.equal(next(stopped, result({ status: 'accepted', attemptId: 'second', summary: '迟到的答复' })), stopped)
-  }
+test('partial or stale receipts cannot accept a batch and resume requires its accepted attempt', () => {
+  const sent = [input, multi, ready('area', 'functions'), draft('area', { text: '3400' }),
+    draft('functions', { text: '老年评估' }), submit('attempt')].reduce(next, base())
+  assert.equal(next(sent, draft('area', { text: '3500' })), sent)
+  assert.equal(next(sent, resume('attempt')), sent)
+  assert.equal(next(sent, accepted('attempt', 'area')), sent)
+  assert.equal(next(sent, accepted('old', 'area', 'functions')), sent)
+  assert.equal(next(sent, { ...accepted('attempt', 'area', 'functions'), batchId: 'other' }), sent)
+  assert.equal(next(sent, { ...accepted('attempt', 'area', 'functions'), turnId: 'other' }), sent)
+  const resolved = next(sent, accepted('attempt', 'functions', 'area'))
+  assert.equal(resolved.decisionBatch.resumed, undefined)
+  assert.equal(resolved.blocks.length, 1)
+  assert.deepEqual(resolved.blocks[0].items.map(item => item.summary), ['area', 'functions'])
+  assert.equal(next(resolved, resume('wrong')), resolved)
+  assert.equal(next(resolved, resume('attempt')).decisionBatch.resumed, true)
 })
 
-test('site selection cannot be answered with text or a different action', () => {
-  const turn = next(initial(), { type: 'decision-request', turnId: '0', request: {
-    ...request, id: 'site', kind: 'rhino-action', action: 'redline',
-  } })
-  const attempt = { ...submit('site-attempt', '由智能体决定'), decisionId: 'site' }
-  assert.equal(next(turn, attempt), turn)
-  assert.equal(next(turn, { ...attempt, answer: { kind: 'rhino-action', action: 'setback', selection: 'closed' } }), turn)
+test('rejection preserves drafts, marks the invalid decision and expires only the matching attempt', () => {
+  const sent = [input, ready('area'), draft('area', { text: '500' }), submit('first')].reduce(next, base())
+  const rejected = next(sent, receipt('first', { status: 'rejected', decisionId: 'area', message: '面积超限' }))
+  assert.equal(rejected.decisionBatch.records.get('area').draft.text, '500')
+  assert.equal(rejected.decisionBatch.records.get('area').issue, '面积超限')
+  assert.equal(next(rejected, submit('unfixed')), rejected)
+  const retry = [draft('area', { text: '3400' }), submit('second')].reduce(next, rejected)
+  assert.equal(next(retry, receipt('first', { status: 'expired', message: '过期' })), retry)
+  const expired = next(retry, receipt('second', { status: 'expired', message: '过期' }))
+  const retried = next(expired, submit('third'))
+  assert.equal(retried.decisionBatch.submission.attemptId, 'third')
+  const stopped = next(retried, { type: 'status', status: 'stopped' })
+  assert.equal(next(stopped, accepted('third', 'area')), stopped)
 })
 
-test('site confirmation requires the current redline and setback from matched selection attempts', () => {
-  const siteScope = { ...scope, decisionId: 'site' }
-  const turn = next(initial(), { type: 'decision-request', turnId: '0', request: {
-    ...request, id: 'site', kind: 'rhino-action', action: 'site-boundaries',
-  } })
-  const select = (target, attemptId) => ({ type: 'decision-site-select', ...siteScope, selection: { target, attemptId } })
+test('a newly added request invalidates readiness and any older submitted snapshot', () => {
+  const pending = [input, ready('area'), draft('area', { text: '3400' }), submit('first')].reduce(next, base())
+  const added = next(pending, multi)
+  assert.equal(added.decisionBatch.ready, false)
+  assert.equal(added.decisionBatch.records.get('area').draft.text, '3400')
+  assert.equal(next(added, accepted('first', 'area')), added)
+})
+
+test('changed site geometry invalidates the setback and any linked entrance draft', () => {
+  const site = ask({ id: 'site', kind: 'rhino-action', action: 'site-boundaries' })
+  const entrance = ask({ id: 'entrance', kind: 'rhino-action', action: 'entrance', label: '入口', siteDecisionId: 'site' })
+  const selection = (target, attemptId) => ({
+    type: 'decision-site-select', decisionId: 'site', taskId: 'planning', selection: { target, attemptId },
+  })
   const result = (target, attemptId, redlineId) => ({
-    type: 'decision-site-result', ...siteScope, result: {
+    type: 'decision-site-result', decisionId: 'site', taskId: 'planning', result: {
       target, attemptId, redlineId, status: 'confirmed',
       geometry: { id: attemptId, points: [[0, 0], [2, 0], [0, 2]], area: 2, closed: true },
     },
   })
-  const finish = { ...siteScope, type: 'decision-submit', attemptId: 'answer',
-    answer: { kind: 'rhino-action', action: 'site-boundaries', redlineId: 'red-1', setbackId: 'set-1' } }
-  assert.equal(next(turn, select('setback', 'set-1')), turn)
-  assert.equal(next(turn, finish), turn)
-  const pending = next(turn, select('redline', 'red-1'))
-  assert.equal(next(pending, result('redline', 'old')), pending)
-  const both = [result('redline', 'red-1'), select('setback', 'set-1'), result('setback', 'set-1', 'red-1')].reduce(next, pending)
-  assert.equal(next(both, finish).decisions.get('site').submission?.attemptId, 'answer')
-  const replace = next(both, select('redline', 'red-2'))
-  assert.equal(next(replace, finish), replace)
-  const replaced = next(replace, result('redline', 'red-2'))
-  assert.equal(replaced.decisions.get('site').site.setback.status, 'stale')
-  assert.equal(next(replaced, finish), replaced)
-  const newSetback = next(replaced, select('setback', 'set-2'))
-  const wrongRedline = next(newSetback, result('setback', 'set-2', 'red-1'))
-  assert.equal(wrongRedline.decisions.get('site').site.setback.status, 'invalid')
+  const empty = [site, entrance, ready('site', 'entrance')].reduce(next, base())
+  assert.equal(next(empty, selection('setback', 'set-1')), empty)
+  const redSelection = next(empty, selection('redline', 'red-1'))
+  assert.equal(next(redSelection, result('redline', 'old')), redSelection)
+  const both = [result('redline', 'red-1'), selection('setback', 'set-1'), result('setback', 'set-1', 'red-1'),
+    draft('entrance', { selection: 'point', site: { redlineId: 'red-1', setbackId: 'set-1' } })].reduce(next, redSelection)
+  assert.equal(batchAnswers(both.decisionBatch).length, 2)
+  const replacing = next(both, selection('redline', 'red-2'))
+  assert.equal(batchAnswers(replacing.decisionBatch), undefined)
+  const replaced = next(replacing, result('redline', 'red-2'))
+  assert.equal(replaced.decisionBatch.records.get('site').site.setback.status, 'stale')
+  assert.equal(replaced.decisionBatch.records.get('entrance').draft, undefined)
+  const wrong = [selection('setback', 'set-2'), result('setback', 'set-2', 'red-1')].reduce(next, replaced)
+  assert.equal(draftAnswer(wrong.decisionBatch.records.get('site'), wrong.decisionBatch), undefined)
 })
