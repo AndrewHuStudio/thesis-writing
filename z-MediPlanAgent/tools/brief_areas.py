@@ -6,7 +6,7 @@ from math import fsum, isfinite
 from core.artifacts import read_collection
 from core.store import StaleState
 from core.tools import REVISION, Tool, ToolError, object_schema
-from tools.design_brief import BRIEF_KEY
+from tools.design_brief import BRIEF_KEY, brief_evidence_rows
 
 
 READ_BRIEF_AREAS = "read_design_brief_areas"
@@ -46,7 +46,9 @@ def read_brief_areas(args, store):
     if stale:
         raise ToolError("stale_artifact", "The formal brief's source has changed")
     rooms = brief["rooms"]
-    result = {"artifact": {"key": BRIEF_KEY, "revision": revision}, "site": brief["site"]}
+    evidence_count = sum(len(row.get("knowledge_evidence", ())) for row in brief_evidence_rows(brief))
+    result = {"artifact": {"key": BRIEF_KEY, "revision": revision}, "site": brief["site"],
+              "evidence_reference_count": evidence_count}
     return read_collection(group_area_stats(brief["groups"], rooms),
                            result | {"area_statistics": summarize_areas(rooms)}, args.get("offset", 0), 20)
 
@@ -56,7 +58,9 @@ def read_brief_areas_tool(store):
                 "the current formal brief revision. Pass only revision to get the overall totals and first page "
                 "of group subtotals together. Continue only if next_offset is set. An incomplete net area is null; known_net_m2 refers only "
                 "to rooms with both measurements. Site and gross target are separate. Reuse these figures "
-                "for every delivered net total, regardless of prose in the artifact.",
+                "for every delivered net total, regardless of prose in the artifact. The evidence_reference_count "
+                "counts structured citations on this revision. Read the relevant artifact items for the actual "
+                "citations and applicability before reporting which requirements they support.",
                 object_schema(revision=REVISION | {"minimum": 1},
                               offset=REVISION | {"description": "Use next_offset to continue, or 0 for the first page."})
                 | {"required": ["revision"]}, lambda args: read_brief_areas(args, store))

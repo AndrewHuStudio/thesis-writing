@@ -20,7 +20,7 @@ npm run preview
 
 首页从 [src/App.tsx](src/App.tsx) 进入。欢迎组件、Canvas 背景及房间线稿位于 `src/features/welcome/`。
 
-首页的「生成门诊平面」将示例请求填入输入框。「＋」菜单可选择本机任务书或参考图片，也可添加用地红线、建筑退线和出入口的模拟标记。按 Enter 模拟发送，Shift + Enter 换行。文件只在页面内暂存，消息气泡保留已选文件名与模拟场地标记。
+首页的「生成门诊平面」「编制设计任务书」「优化设计方案」分别填入各自的示例请求。发送后，三个入口共用同一套决策和完整报告流程。「＋」菜单可选择本机任务书或参考图片，也可添加用地红线、建筑退线和出入口的模拟标记。按 Enter 模拟发送，Shift + Enter 换行。文件只在页面内暂存，消息气泡保留已选文件名与模拟场地标记。
 
 ## 作战室演示
 
@@ -31,10 +31,10 @@ npm run preview
 ```powershell
 node --experimental-strip-types --test tests/decision-events.test.mjs
 python tests/verify-decision-dock.py 1440
-python tests/verify-decision-dock.py 400 --height 430
-python tests/verify-decision-dock.py 320 --height 620 --reduced --legacy-url
+python tests/verify-decision-dock.py 400 --height 430 --shortcut brief
+python tests/verify-decision-dock.py 320 --height 620 --reduced --legacy-url --shortcut review
 ```
 
-浏览器验收使用 Playwright 和本机 Chrome。截图和记录写入 `workspace/acceptance/f04-war-room-demo/`。
+浏览器验收使用 Playwright 和本机 Chrome。截图和记录写入 `workspace/acceptance/f04-topology-header/`。打开报告中的空间拓扑图谱，可用图谱上方的按钮缩放，双击图谱或在图谱聚焦时按 Home 可重置视图。
 
 目录职责与后续模式接入见[前端架构](../docs/frontend-architecture.md)。

@@ -291,7 +291,9 @@ Topology 使用 `compare_design_brief` 查看历史版本至当前有效版的�
 
 任务书中的要求、关系和数值判断可以保存 `knowledge_evidence`。每条记录包含读证据工具返回的 `reference` 和 `support`，以及角色整理的 `finding`、`application` 和 `limitations`，分别说明来源支持的发现、该发现对本项目决定的影响和适用限制。当前引用锁定知识记录 ID、文献 SHA-256、PDF 物理页和证据位置 ID。`support` 区分原文或图注、来源图像和模型观察。采用证据时沿用该类型及其限制。
 
-从当前正式任务书读取已采用的证据。Topology 可以通过 `brief_requirement` 或 `brief_relationship` 沿用原判断，也可以在新增设计判断的 `basis` 条目上记录自己的 `knowledge_evidence`。需要核查原文时将完整的 `reference` 传给 `read_knowledge_evidence`，可直接定位。正式发布会检查新增引用的文献版本、位置和支持类型。修订改变原条目时，需要明确重新提交拟保留的证据。旧成果继续保存原来的依据和版本。
+从当前正式任务书读取已采用的证据。Topology 可以通过 `brief_requirement` 或 `brief_relationship` 沿用原判断，也可以在新增设计判断的 `basis` 条目上记录自己的 `knowledge_evidence`。需要核查原文时将完整的 `reference` 传给 `read_knowledge_evidence`，可直接定位。正式发布会检查新增引用的文献版本、位置和支持类型。只修改 `basis` 文字时沿用已有引用。实质改变采用证据的条目时，明确提交仍适用的证据。显式提交空列表可撤回该条目的引用。Lead 的 `read_design_brief_areas` 回执同时提供同版净面积和结构化引用条数。具体适用范围以该版本的条目为依据。
+
+已知规范名称和条款编号时可在 `search_professional_knowledge` 设置 `lexical_only: true`，直接走本地关键词索引。默认仍在配置可用时使用混合检索。
 
 同一委派续办时，`prior_knowledge_reads` 最多提示六处此前可读的位置。它用于找回尚未整理的资料，正式采用以成果条目的 `knowledge_evidence` 为依据。发布程序检验来源可定位性和支持类型，规范适用性与专业充分性仍由相应角色判断。 [研究证据修复及验收记录](fix-log.md)
 

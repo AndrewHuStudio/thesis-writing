@@ -10,8 +10,9 @@ parser.add_argument("width", type=int)
 parser.add_argument("--height", type=int, default=900)
 parser.add_argument("--reduced", action="store_true")
 parser.add_argument("--legacy-url", action="store_true")
+parser.add_argument("--shortcut", choices=["plan", "brief", "review"], default="plan")
 args = parser.parse_args()
-output = Path(__file__).resolve().parents[2] / "workspace/acceptance/f04-war-room-demo"
+output = Path(__file__).resolve().parents[2] / "workspace/acceptance/f04-topology-header"
 output.mkdir(parents=True, exist_ok=True)
 prefix = f"{args.width}x{args.height}"
 
@@ -104,8 +105,14 @@ with sync_playwright() as playwright:
     editor.fill("")
     expect(composer).not_to_have_attribute("data-expanded", "true")
     expect(expand).to_have_count(0)
-    expect(page.locator(".welcome-shortcuts button")).to_have_count(1)
-    page.get_by_role("button", name="生成门诊平面").click()
+    expect(page.locator(".welcome-shortcuts button")).to_have_text(["生成门诊平面", "编制设计任务书", "优化设计方案"])
+    label, prompt_text = {
+        "plan": ("生成门诊平面", "设计一套单层门诊平面"),
+        "brief": ("编制设计任务书", "编制一份设计任务书"),
+        "review": ("优化设计方案", "审阅并优化示例方案"),
+    }[args.shortcut]
+    page.get_by_role("button", name=label, exact=True).click()
+    expect(editor).to_have_value(re.compile(prompt_text))
     expect(composer.get_by_role("button", name="发送消息")).to_be_enabled()
     editor.press("Enter")
     expect(composer).not_to_have_attribute("data-stacked", "true")
@@ -303,8 +310,43 @@ with sync_playwright() as playwright:
     artifact = page.get_by_role("region", name="模拟空间拓扑成果")
     expect(artifact).to_contain_text("19 个空间 · 22 条关系")
     artifact.get_by_role("button", name="查看空间拓扑图谱").click()
-    expect(page.get_by_role("dialog", name="空间拓扑图谱")).to_be_visible()
-    page.get_by_role("button", name="公共候诊", exact=True).press("Enter")
+    dialog = page.get_by_role("dialog", name="空间拓扑图谱")
+    expect(dialog).to_be_visible()
+    title = dialog.get_by_role("heading", name="空间拓扑图谱")
+    count = dialog.get_by_text("Mock · 19 个空间 · 22 条关系", exact=True)
+    assert abs(title.bounding_box()["y"] - count.bounding_box()["y"]) < title.bounding_box()["height"]
+    graph = dialog.get_by_role("group", name="空间关系图")
+    controls = dialog.get_by_role("group", name="图谱缩放")
+    plus = controls.get_by_role("button", name="放大图谱")
+    minus = controls.get_by_role("button", name="缩小图谱")
+    percent = controls.locator("output")
+    assert plus.bounding_box()["x"] < minus.bounding_box()["x"] < percent.bounding_box()["x"]
+    bounds, toolbar = graph.bounding_box(), controls.bounding_box()
+    assert toolbar["x"] >= bounds["x"] and toolbar["x"] + toolbar["width"] <= bounds["x"] + bounds["width"] + 1
+    assert toolbar["y"] + toolbar["height"] <= bounds["y"]
+    legend = dialog.get_by_role("list", name="功能分区")
+    assert legend.evaluate("el => getComputedStyle(el).borderTopWidth") == "0px"
+    assert legend.bounding_box()["y"] >= bounds["y"] + bounds["height"]
+    expect(dialog.get_by_text("选择空间查看关系，可拖动节点或图谱。")).to_have_count(0)
+    expect(dialog.get_by_role("button", name="重置视图")).to_have_count(0)
+    original = graph.get_attribute("viewBox")
+    plus.click()
+    expect(percent).to_have_text("125%")
+    assert graph.get_attribute("viewBox") != original
+    minus.click()
+    expect(percent).to_have_text("100%")
+    plus.click()
+    page.mouse.move(bounds["x"] + 12, bounds["y"] + 15)
+    page.mouse.down()
+    page.mouse.move(bounds["x"] + 34, bounds["y"] + 28, steps=5)
+    page.mouse.up()
+    graph.dblclick(position={"x": 12, "y": 15})
+    expect(percent).to_have_text("100%")
+    expect(graph).to_have_attribute("viewBox", original)
+    plus.click()
+    graph.press("Home")
+    expect(graph).to_have_attribute("viewBox", original)
+    dialog.get_by_role("button", name="公共候诊", exact=True).press("Enter")
     expect(page.locator(".topology-inspector")).to_contain_text("避免直接连通 · 污物暂存")
     screenshot(page, "06-topology")
     page.keyboard.press("Escape")
@@ -329,7 +371,7 @@ with sync_playwright() as playwright:
     assert not errors, errors
     (output / f"{prefix}.json").write_text(json.dumps({
         **stats, "reducedMotion": args.reduced, "animatedOpening": interpolated,
-        "pageErrors": errors, "decisionReceipts": 5, "reportTables": 2, "sources": 10,
+        "shortcut": label, "pageErrors": errors, "decisionReceipts": 5, "reportTables": 2, "sources": 10,
         "topologyNodes": 19, "topologyEdges": 22,
     }, indent=2), encoding="utf-8")
     print(f"{prefix}: decision, receipt, recovery and composer checks passed")

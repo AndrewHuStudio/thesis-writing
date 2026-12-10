@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { FormEvent, KeyboardEvent, RefObject } from 'react'
 import { Icon } from './ComposerIcon'
-import { outpatientPrompt } from '../features/welcome/shortcuts'
+import { shortcuts } from '../features/welcome/shortcuts'
 import type { Message } from '../features/chat/runEvents'
 
 const fileOptions = [
@@ -85,7 +85,7 @@ export function Composer({ draftPrompt, busy, docked, inputRef: input, onSend, o
     setDraft(current => {
       if (draftPrompt.mode === 'append') return current ? `${current}\n\n${draftPrompt.prompt}` : draftPrompt.prompt
       const [first, ...rest] = current.split('\n')
-      const notes = first === outpatientPrompt ? rest.join('\n') : current
+      const notes = shortcuts.some(task => task.prompt === first) ? rest.join('\n') : current
       return notes.trim() ? `${draftPrompt.prompt}\n${notes}` : draftPrompt.prompt
     })
     input.current?.focus()

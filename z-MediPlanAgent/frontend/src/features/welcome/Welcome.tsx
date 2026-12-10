@@ -1,7 +1,7 @@
 import mark from '../../assets/mediplan-mark.svg'
 import { Icon } from '../../components/ComposerIcon'
 import { WelcomeBackground } from './WelcomeBackground'
-import { outpatientPrompt } from './shortcuts'
+import { shortcuts } from './shortcuts'
 import './welcome.css'
 
 export function Welcome({ onShortcut }: { onShortcut: (prompt: string) => void }) {
@@ -14,9 +14,11 @@ export function Welcome({ onShortcut }: { onShortcut: (prompt: string) => void }
           <h1>MediPlan</h1>
         </header>
         <div className="welcome-shortcuts" role="group" aria-label="快捷入口">
-          <button type="button" onClick={() => onShortcut(outpatientPrompt)}>
-            <Icon name="plan" />生成门诊平面
-          </button>
+          {shortcuts.map(({ label, prompt, icon }) => (
+            <button type="button" key={icon} onClick={() => onShortcut(prompt)}>
+              <Icon name={icon} />{label}
+            </button>
+          ))}
         </div>
       </div>
     </>

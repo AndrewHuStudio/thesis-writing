@@ -37,12 +37,10 @@ export function TopologyCard({ artifact }: { artifact: TopologyArtifact }) {
         </button>
       </div>
       <dialog ref={modal} className="topology-dialog" aria-labelledby={title} onClose={restoreFocus}>
-        <header>
-          <div><h3 id={title}>空间拓扑图谱</h3><p>Mock · {counts}</p></div>
-          <button type="button" autoFocus aria-label="关闭空间拓扑图谱" onClick={() => modal.current?.close()}>
-            <ExecutionIcon name="X" />
-          </button>
-        </header>
+        <div className="topology-heading"><h3 id={title}>空间拓扑图谱</h3><span>Mock · {counts}</span></div>
+        <button type="button" className="topology-close" autoFocus aria-label="关闭空间拓扑图谱" onClick={() => modal.current?.close()}>
+          <ExecutionIcon name="X" />
+        </button>
         {open && <TopologyGraph artifact={artifact} />}
         <ul className="topology-legend" aria-label="功能分区">
           {Object.values(topologyZones).map(zone => <li key={zone.label}><span style={{ backgroundColor: zone.color }} />{zone.label}</li>)}

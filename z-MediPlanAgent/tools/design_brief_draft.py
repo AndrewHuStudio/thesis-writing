@@ -62,7 +62,9 @@ def apply_patch(previous, patch):
     merged_keys = {*COLLECTIONS, "relationships", "site"}
     updated = previous | {key: value for key, value in patch.items() if key in PARTIAL_FIELDS and key not in merged_keys}
     if "site" in patch:
-        updated["site"] = previous.get("site", {}) | patch["site"]
+        site = previous.get("site", {})
+        updated["site"] = site | {key: merge_knowledge_row(site.get(key, {}), value)
+                                  for key, value in patch["site"].items()}
     for key, removal_key in COLLECTIONS.items():
         if key in patch or removal_key in patch:
             updated[key] = merge_rows(previous.get(key, []), patch.get(key, []), patch.get(removal_key, []))
@@ -160,7 +162,8 @@ UPDATE_BRIEF_DRAFT = Tool(
     "Apply only changed fields to the current working draft. Groups, rooms and requirements merge by ID, "
     "relationships by endpoints and relation, and site by field. Use explicit removal IDs to delete entries. "
     "When changing a measurement, give the value, status and basis together. Update coverage when the agreed "
-    "delivery scope changes.",
+    "delivery scope changes. A basis wording edit preserves existing evidence. Explicitly pass [] to withdraw all "
+    "evidence on a row. For substantive changes, include the evidence still applicable to the new claim.",
     object_schema(expected_revision=REVISION, patch=PATCH, coverage=COVERAGE | {"minProperties": 1})
     | {"required": ["expected_revision"], "anyOf": [{"required": ["patch"]}, {"required": ["coverage"]}]},
     update_brief, publishes=DRAFT_KEY,

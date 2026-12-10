@@ -86,7 +86,7 @@ def brief_evidence_rows(brief):
 def merge_knowledge_row(previous, edit):
     merged = previous | edit
     if ("knowledge_evidence" in previous and "knowledge_evidence" not in edit
-            and any(previous.get(key) != value for key, value in edit.items())):
+            and any(key != "basis" and previous.get(key) != value for key, value in edit.items())):
         merged.pop("knowledge_evidence")
     return merged
 
@@ -156,5 +156,10 @@ def merge_rows(rows, updates, removals=()):
     for row_id in removed:
         del current[row_id]
     for row_id, edit in edits.items():
-        current[row_id] = merge_knowledge_row(current.get(row_id, {}), edit)
+        base = current.get(row_id, {})
+        revised = merge_knowledge_row(base, edit)
+        for field in ("count", "unit_net_m2"):
+            if field in edit:
+                revised[field] = merge_knowledge_row(base.get(field, {}), edit[field])
+        current[row_id] = revised
     return list(current.values())

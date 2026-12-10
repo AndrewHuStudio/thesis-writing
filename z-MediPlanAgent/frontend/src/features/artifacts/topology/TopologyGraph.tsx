@@ -136,26 +136,33 @@ export function TopologyGraph({ artifact }: { artifact: TopologyArtifact }) {
 
   const active = selected ? layout.nodes.get(selected) : undefined
   return <>
-    <div className="topology-controls" role="group" aria-label="图谱操作">
+    <div className="topology-controls" role="group" aria-label="图谱缩放">
+      <button type="button" aria-label="放大图谱" disabled={camera.zoom >= 3} onClick={() => zoom(1.25)}>+</button>
       <button type="button" aria-label="缩小图谱" disabled={camera.zoom <= .75} onClick={() => zoom(1 / 1.25)}>−</button>
       <output aria-label="图谱缩放比例">{Math.round(camera.zoom * 100)}%</output>
-      <button type="button" aria-label="放大图谱" disabled={camera.zoom >= 3} onClick={() => zoom(1.25)}>+</button>
-      <button type="button" onClick={reset}>重置视图</button>
     </div>
-    <svg className="topology-interactive" viewBox={viewBox.join(' ')} data-dragging={dragging || undefined}
-      data-overview={camera.zoom <= 1.25 || undefined}
-      role="group" aria-label="空间关系图" onPointerDown={start} onPointerMove={move} onPointerUp={end}
-      onPointerCancel={end} onLostPointerCapture={end}>
-      <TopologyScene layout={layout} selected={selected} onSelect={select} />
-    </svg>
+    <div className="topology-viewport">
+      <svg className="topology-interactive" viewBox={viewBox.join(' ')} data-dragging={dragging || undefined}
+        data-overview={camera.zoom <= 1.25 || undefined}
+        role="group" aria-label="空间关系图" aria-keyshortcuts="Home" tabIndex={0}
+        onPointerDown={start} onPointerMove={move} onPointerUp={end}
+        onPointerCancel={end} onLostPointerCapture={end} onDoubleClick={reset}
+        onKeyDown={event => {
+          if (event.key !== 'Home') return
+          event.preventDefault()
+          reset()
+        }}>
+        <TopologyScene layout={layout} selected={selected} onSelect={select} />
+      </svg>
+    </div>
     <div className="topology-inspector" aria-live="polite">
-      {active ? <>
+      {active && <>
         <strong>{active.label}</strong><span>{topologyZones[active.zone].label}</span>
         <ul>{layout.edges.filter(edge => edge.from === active.id || edge.to === active.id).map(edge => {
           const linked = edge.from === active.id ? edge.target : edge.source
           return <li key={`${linked.id}/${edge.kind}`}>{relationLabels[edge.kind]} · {linked.label}</li>
         })}</ul>
-      </> : <span>选择空间查看关系，可拖动节点或图谱。</span>}
+      </>}
     </div>
   </>
 }

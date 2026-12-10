@@ -144,6 +144,22 @@ def test_first_evidence_read_recovers_from_an_unlinked_unit_identifier(service):
                for item in recovered["evidence_references"])
 
 
+def test_lexical_lookup_does_not_construct_semantic_client(service, monkeypatch):
+    knowledge, _ = service
+    reference = fixture_reference(knowledge)
+
+    def unexpected_client():
+        raise AssertionError("A lexical lookup must not initialize a semantic client")
+
+    monkeypatch.setattr("knowledge.service.service.ApiYi.from_env", unexpected_client)
+    lookup, evidence = knowledge_tools(knowledge)
+    args = {"query": "5.1.1", "kind": "clause", "strict_reference": True, "lexical_only": True}
+    result = lookup.run(parse(lookup.parameters, call(lookup.name, args)))
+    assert result["retrieval_mode"] == "bm25"
+    assert result["results"][0]["record_id"] == reference["record_id"]
+    assert evidence.run(reference)["evidence_references"][0]["reference"] == reference
+
+
 def run_graph(store, model, knowledge, task_type, operation, **options):
     config = graph_config(str(uuid4()))
     with tracing_context(enabled=False):
@@ -196,6 +212,47 @@ def test_topology_reuses_applied_finding_from_the_published_brief(service, tmp_p
     edited = apply_patch(brief, {"requirements": [{"id": "entry", "description": "调整入口布置"}]})
     assert "knowledge_evidence" not in edited["requirements"][0]
     assert edited["relationships"][0]["knowledge_evidence"] == [entry]
+
+
+def test_basis_revision_preserves_evidence_in_current_lead_receipt(service, tmp_path):
+    knowledge, _ = service
+    store = Store(tmp_path / "project.sqlite3")
+    entry = {"reference": fixture_reference(knowledge), "support": "source_excerpt",
+             "finding": "Separate entrance", "application": "Reserve an entrance",
+             "limitations": "Confirm operation scope"}
+    brief = example_brief()
+    brief["relationships"][0]["knowledge_evidence"] = [entry]
+    brief["rooms"][0]["unit_net_m2"]["knowledge_evidence"] = [entry]
+    brief["site"]["site_m2"]["knowledge_evidence"] = [entry]
+    store.seed({BRIEF_KEY: brief})
+    link = brief["relationships"][0]
+    patch = {
+        "relationships": [{key: link[key] for key in ("from_id", "to_id", "relation")} | {"basis": "Reworded basis"}],
+        "rooms": [{"id": brief["rooms"][0]["id"],
+                   "unit_net_m2": {key: brief["rooms"][0]["unit_net_m2"][key] for key in ("value", "status")}
+                   | {"basis": "Reworded area basis"}}],
+        "site": {"site_m2": {key: brief["site"]["site_m2"][key] for key in ("value", "status")}
+                 | {"basis": "Reworded site basis"}},
+    }
+    state, events = run_graph(store, ScriptedModel(
+        analyst("revise"), create(0, 1, patch), publish(1, 1), finish(),
+        reply(call("read_design_brief_areas", {"revision": 2})), finish()), knowledge, "requirements", "revise")
+    assert state["status"] == "completed"
+    revision, formal = store.read([BRIEF_KEY])[BRIEF_KEY]
+    assert revision == 2
+    assert formal["relationships"][0]["knowledge_evidence"] == [entry]
+    assert formal["rooms"][0]["unit_net_m2"]["knowledge_evidence"] == [entry]
+    assert formal["site"]["site_m2"]["knowledge_evidence"] == [entry]
+    data, = [row["receipt"]["data"] for row in events
+             if row.get("receipt", {}).get("tool") == "read_design_brief_areas"]
+    assert data["artifact"] == {"key": BRIEF_KEY, "revision": 2}
+    assert data["evidence_reference_count"] == 3
+    assert data["area_statistics"] == state["completion_result"]["area_statistics"]
+    patch["relationships"][0]["knowledge_evidence"] = []
+    patch["rooms"][0]["unit_net_m2"]["value"] += 1
+    revised = apply_patch(formal, patch)
+    assert revised["relationships"][0]["knowledge_evidence"] == []
+    assert "knowledge_evidence" not in revised["rooms"][0]["unit_net_m2"]
 
 
 def test_unresolvable_adoption_is_rejected_without_publishing(service, tmp_path):

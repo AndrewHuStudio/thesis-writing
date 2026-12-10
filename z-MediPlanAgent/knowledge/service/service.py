@@ -18,24 +18,24 @@ class KnowledgeService:
     processed_root: Path = DEFAULT_PROCESSED
 
     def search(self, query, *, kind=None, source_type=None, source=None, edition=None,
-               identifier=None, normative=False, limit=4):
+               identifier=None, normative=False, limit=4, lexical_only=False):
         if not 1 <= limit <= 6:
             raise ValueError("Choose between one and six results")
         filters = {"kind": kind, "source_type": source_type, "source": source, "edition": edition, "identifier": identifier,
                    "normative": normative, "limit": limit}
         warnings = []
         try:
-            try:
-                api = ApiYi.from_env()
-            except ValueError:
-                api = None
-                warnings.append("semantic_configuration_unavailable")
-            if api is not None:
+            if not lexical_only:
                 try:
-                    found = search(self.index_path, query, api, **filters)
-                except (ModelError, EmbeddingIndexMismatch):
-                    warnings.append("semantic_retrieval_unavailable")
-            if warnings:
+                    api = ApiYi.from_env()
+                except ValueError:
+                    warnings.append("semantic_configuration_unavailable")
+                else:
+                    try:
+                        found = search(self.index_path, query, api, **filters)
+                    except (ModelError, EmbeddingIndexMismatch):
+                        warnings.append("semantic_retrieval_unavailable")
+            if lexical_only or warnings:
                 found = search(self.index_path, query, mode="bm25", **filters)
             root = self.processed_root.resolve()
             hits = [{

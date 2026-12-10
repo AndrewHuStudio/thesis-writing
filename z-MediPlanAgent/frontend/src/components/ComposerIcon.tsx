@@ -1,5 +1,7 @@
 const paths = {
   plan: 'M2 2h12v12H2zM7 2v6h3M7 11v3M12 8h2',
+  clipboard: 'M5 3H3v11h10V3h-2M5 2h6v3H5zM5.5 8h5m-5 3h5',
+  refine: 'M5 2H2v3m9-3h3v3m0 6v3h-3m-9-3v3h3m0-6 2 2 4-4',
   brief: 'M3 1.5h6l4 4v9H3zM9 1.5v4h4M8 12V7M5.8 9.2 8 7l2.2 2.2',
   image: 'M2 2h12v12H2zM2 11l4-4 3 3 2-2 3 3M11 5h.01',
   redline: 'M8 2l6 4-2.2 7H4.2L2 6z',

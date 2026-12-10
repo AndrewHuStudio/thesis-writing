@@ -22,6 +22,7 @@ def knowledge_tools(service: KnowledgeService):
             identifier=query if args.get("strict_reference") and identifiers(query) else None,
             normative=args.get("normative", False),
             limit=args.get("limit", 4),
+            lexical_only=args.get("lexical_only", False),
         )
 
     lookup = Tool(
@@ -33,6 +34,7 @@ def knowledge_tools(service: KnowledgeService):
         "query contains a standard, clause, table or room number that must match exactly. Search distinct clauses "
         "separately when using strict_reference. Use normative for "
         "transcribed clauses in pinned editions. Results carry source, edition, PDF pages and record IDs. "
+        "For a known title and clause number, lexical_only can retrieve locally without semantic API calls. "
         "Match scores rank relevance. Read the evidence when an exact requirement, value or drawing matters.",
         object_schema(
             query=SHORT_TEXT | {"maxLength": 600},
@@ -42,6 +44,7 @@ def knowledge_tools(service: KnowledgeService):
             strict_reference={"type": "boolean", "description": "True only for a literal reference number in query, "
                               "such as GB 51039-2014 第5.7.3A条, 表 6.4.1 or R1010125."},
             normative={"type": "boolean", "description": "Limit to eligible pinned normative clauses."},
+            lexical_only={"type": "boolean", "description": "Use local keyword retrieval only. Defaults to hybrid when configured."},
             limit={"type": "integer", "minimum": 1, "maximum": 6},
         ) | {"required": ["query"]},
         search_records,
