@@ -63,6 +63,56 @@ def test_rejected_payload_is_not_resent_and_a_changed_payload_can_publish(tmp_pa
         "invalid_issue_response", "repeated_tool_error", None]
 
 
+def test_changed_invalid_parameters_report_the_same_precondition_failure(tmp_path):
+    rejected = [
+        reply(call("publish_design_brief", {
+            "expected_revision": 0, "draft_revision": 1,
+            "issue_responses": [{"issue_id": str(uuid4()), "change": "Respond to issue"}],
+        }, f"unknown-{index}"))
+        for index in range(3)
+    ]
+    read_issues = reply(call("read_state", {"keys": ["design_issues"]}, "check-issue-register"))
+    model = ScriptedModel(delegate("draft"), create(0, 0, example_brief()), rejected[0], read_issues, *rejected[1:],
+                          publish(0, 1), finish(), finish())
+    goal = {"goal": "Deliver an ordinary brief", "task_type": "requirements", "task_scope": {"operation": "draft"}}
+    state, events = execute(tmp_path, model, goal)
+    rejected_receipts = [event["receipt"] for event in events
+                         if event.get("receipt", {}).get("error", {}).get("code") == "invalid_issue_response"]
+    first, second, last = rejected_receipts
+    assert "execution_feedback" not in first and "execution_feedback" not in second
+    feedback = last["execution_feedback"]
+    assert feedback["kind"] == "repeated_precondition_failure"
+    assert feedback["evidence_call_ids"] == ["unknown-0", "unknown-1", "unknown-2"]
+    assert feedback["occurrences"] == 3
+    assert feedback["scope"]["design_brief_draft"]["revision"] == 1
+    sent = [decode(message["content"])["execution_feedback"] for messages, _ in model.requests
+            for message in messages if message.get("tool_call_id") == "unknown-2"]
+    assert sent and all(item == feedback for item in sent)
+    assert state["status"] == "completed"
+    assert state["completion_result"]["artifact"]["revision"] == 1
+
+
+def test_an_updated_issue_register_allows_exact_arguments_to_be_checked_again(tmp_path):
+    invalid = {"expected_revision": 0, "draft_revision": 1, "issue_responses": [
+        {"issue_id": str(uuid4()), "change": "Check the registered issue"},
+    ]}
+
+    def update_register(_):
+        Store(tmp_path / "probe.sqlite3").seed({"design_issues": {"issues": {}}})
+        return reply(call("publish_design_brief", invalid, "after-register-update"))
+
+    model = ScriptedModel(delegate("draft"), create(0, 0, example_brief()),
+                          reply(call("publish_design_brief", invalid, "before-register-update")),
+                          update_register, publish(0, 1), finish(), finish())
+    goal = {"goal": "Draft and publish", "task_type": "requirements", "task_scope": {"operation": "draft"}}
+    state, events = execute(tmp_path, model, goal)
+    failures = [event["receipt"]["error"] for event in events
+                if event.get("receipt", {}).get("tool") == "publish_design_brief" and not event["receipt"]["ok"]]
+    assert [error["code"] for error in failures] == ["invalid_issue_response", "invalid_issue_response"]
+    assert [error["scope"]["design_issues"]["revision"] for error in failures] == [0, 1]
+    assert state["status"] == "completed"
+
+
 def test_direct_deepseek_adapter_uses_official_model_and_token_limit():
     model = ApiyiModel.from_agent_config({"AGENT_MODEL": "deepseek-flash", "BaseURL": "https://api.deepseek.com",
                                          "API_KEY": "fixture", "AGENT_MAX_INPUT_TOKENS": "24000",
@@ -89,12 +139,24 @@ def test_direct_deepseek_adapter_uses_official_model_and_token_limit():
     assert result["usage"] == usage
 
 
-def test_third_consecutive_schema_rejection_stops_the_cycle(tmp_path):
+def test_repeated_schema_rejections_give_the_model_a_chance_to_recover(tmp_path):
     invalid = {"keys": []}
-    model = ScriptedModel(*(reply(call("read_state", invalid, f"invalid-{i}")) for i in range(3)))
+    attempts = [reply(call("read_state", invalid, f"invalid-{i}")) for i in range(3)]
+    model = ScriptedModel(*attempts, reply(call("read_state", {"keys": ["area_memo"]}, "valid")), finish())
     goal = {"goal": "Read the area memo", "task_type": "read_state", "task_scope": {"keys": ["area_memo"]}}
     state, events = execute(tmp_path, model, goal)
-    assert state["status"] == "blocked"
-    assert state["stop_reason"] == "repetition_stalled"
-    assert [event["receipt"]["error"]["code"] for event in events if event["kind"] == "tool_result"] == [
-        "invalid_input", "repeated_tool_error", "repetition_stalled"]
+    assert state["status"] == "completed"
+    receipts = [event["receipt"] for event in events if event["kind"] == "tool_result"]
+    assert [receipt.get("error", {}).get("code") for receipt in receipts] == [
+        "invalid_input", "repeated_tool_error", "repeated_tool_error", None, None]
+    assert receipts[2]["execution_feedback"]["error_code"] == "invalid_input"
+    assert receipts[2]["error"]["original_call_id"] == "invalid-0"
+
+
+def test_persistent_rejections_still_stop_at_the_shared_resource_boundary(tmp_path):
+    model = ScriptedModel(*(reply(call("read_state", {"keys": []}, f"invalid-{i}")) for i in range(3)))
+    goal = {"goal": "Read an area memo", "task_type": "conversation", "task_budget": 3}
+    state, events = execute(tmp_path, model, goal)
+    assert state["status"] == "limit_reached" and state["stop_reason"] == "task_budget"
+    assert len(model.requests) == 3
+    assert events[-1]["budget"] == {"limit": 3, "used": 3, "remaining": 0}

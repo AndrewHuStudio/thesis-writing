@@ -5,12 +5,20 @@ from .model import encode
 
 
 TOKEN_BUDGET = "token_budget"
+INSUFFICIENT_TOKENS = "insufficient_tokens"
+MISSING_REQUEST_BOUND = "missing_request_bound"
+ATTEMPT_ALREADY_RECORDED = "attempt_already_recorded"
+PROVIDER_BOUND_EXCEEDED = "provider_bound_exceeded"
 
 
 def token_limit(value):
     if type(value) is not int or value < 1:
         raise ValueError("Token limits must be positive integers")
     return value
+
+
+def token_pause_kind(state):
+    return (state.get("pause_detail") or {}).get("kind")
 
 
 def summary(record):
@@ -40,15 +48,43 @@ class TokenBudget:
         def reserve(root):
             # The model-step claim creates the shared record before any transport call.
             record = root.get("tokens") or {"limit": limit, "attempts": {}}
-            if record["limit"] != limit:
-                raise ValueError("The persisted cumulative token limit cannot change")
+            if record.get("initial_limit", record["limit"]) != limit:
+                raise ValueError("The starting token limit cannot change during the task")
             view = summary(record)
-            if view["bound_exceeded"] or amount > view["remaining"] or identifier in record["attempts"]:
-                return root, (None, view)
+            if view["bound_exceeded"]:
+                return root, (None, view | {"reservation_failure": PROVIDER_BOUND_EXCEEDED})
+            if identifier in record["attempts"]:
+                return root, (None, view | {"reservation_failure": ATTEMPT_ALREADY_RECORDED})
+            if amount > view["remaining"]:
+                return root, (None, view | {"reservation_failure": INSUFFICIENT_TOKENS})
             record = record | {"attempts": record["attempts"] | {identifier: {"reserved": amount}}}
             return root | {"tokens": record}, (identifier, summary(record))
 
         return self.store.execution_record(task_identity(state), reserve)
+
+    def extend(self, state, amount):
+        amount = token_limit(amount)
+        if state.get("stop_reason") != TOKEN_BUDGET or token_pause_kind(state) != INSUFFICIENT_TOKENS:
+            raise ValueError("Only an insufficient token allowance can receive a grant")
+        pause = state["turn_id"]
+
+        def grant(root):
+            if root is None:
+                raise ValueError("No cumulative budget has been recorded for this task")
+            initial = state["task_token_limit"]
+            record = root.get("tokens") or {"limit": initial, "attempts": {}}
+            grants = record.get("grants", {})
+            if pause in grants:
+                if grants[pause] != amount:
+                    raise ValueError("This pause already received a different token grant")
+                return root, summary(record)
+            if record.get("bound_exceeded"):
+                raise ValueError("The provider bound must be reconciled before execution can continue")
+            record = record | {"initial_limit": initial, "limit": record["limit"] + amount,
+                               "grants": grants | {pause: amount}}
+            return root | {"tokens": record}, summary(record)
+
+        return self.store.execution_record(task_identity(state), grant)
 
     def settle(self, state, identifier, usage):
         value = usage.get("total_tokens")

@@ -7,7 +7,7 @@ from tools.design_brief import (
     AREA, BRIEF_KEY, BRIEF_SCHEMA, COUNT, DESIGN_BRIEF, IDENTIFIER, RELATIONSHIP, REVISION_FEEDBACK, ROOM_INPUT,
     check_confirmed_inputs, entries, merge_knowledge_row, merge_rows,
 )
-from tools.design_issues import ISSUE_CHANGES, issue_responses
+from tools.design_issues import ISSUE_CHANGES, ISSUES_KEY, issue_responses
 
 
 DRAFT_KEY = "design_brief_draft"
@@ -176,5 +176,5 @@ PUBLISH_BRIEF = Tool(
     "from design_issues and the applied change.",
     object_schema(expected_revision=REVISION, draft_revision=REVISION | {"minimum": 1},
                   issue_responses=ISSUE_CHANGES) | {"required": ["expected_revision", "draft_revision"]},
-    promote_brief, publishes=BRIEF_KEY,
+    promote_brief, publishes=BRIEF_KEY, failure_dependencies=("project", BRIEF_KEY, DRAFT_KEY, ISSUES_KEY),
 )

@@ -11,10 +11,9 @@ from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 
 from core.artifacts import byte_size, read_artifact
 from core.context import COMPACT_AT, prepare_context
-from core.model import decode, encode
-from core.repeated_calls import reject_repeat
+from core.model import decode
+from core.repeated_calls import normalized_arguments
 from core.store import Store
-from core.tools import ToolError
 from experiments.phase09_topology import archive, read
 from mediplan import load_prompt, mediplan
 
@@ -42,7 +41,7 @@ def check_contexts(source, runtime):
                 scope = state.get("completion_scope", {})
                 system = {"role": "system", "content": load_prompt(role.prompt)}
                 history = state["messages"]
-                repeated = historical_rejection(state, runtime.store)
+                repeated = historical_rejection(state)
                 if repeated:
                     repeat_pairs.add(repeated)
                 options = {"task_start": state.get("task_start", 0), "read_keys": role.read_keys,
@@ -62,24 +61,20 @@ def check_contexts(source, runtime):
     return stats, len(repeat_pairs)
 
 
-def historical_rejection(state, store):
+def historical_rejection(state):
     history = state["messages"]
     if len(history) < 4 or [row["role"] for row in history[-4:]] != ["assistant", "tool", "assistant", "tool"]:
         return None
     previous, rejected, latest, _ = history[-4:]
     calls = latest.get("tool_calls", [])
+    prior_calls = previous.get("tool_calls", [])
     receipt = decode(rejected["content"])
-    if len(calls) != 1 or receipt.get("error", {}).get("code") != "invalid_issue_response":
+    if len(calls) != 1 or len(prior_calls) != 1 or receipt.get("error", {}).get("code") != "invalid_issue_response":
         return None
-    # The same application validator labels this historical error as requiring an argument change today.
-    receipt["error"]["retry_unchanged"] = False
-    checked = history[:-3] + [rejected | {"content": encode(receipt)}, latest]
-    try:
-        reject_repeat(store, state | {"messages": checked}, calls[0])
-    except ToolError as error:
-        if error.code == "repeated_tool_error":
-            return previous["tool_calls"][0]["id"], calls[0]["id"]
-        raise
+    left, right = prior_calls[0]["function"], calls[0]["function"]
+    if (rejected["tool_call_id"] == prior_calls[0]["id"] and left["name"] == right["name"]
+            and normalized_arguments(left["arguments"]) == normalized_arguments(right["arguments"])):
+        return prior_calls[0]["id"], calls[0]["id"]
     return None
 
 

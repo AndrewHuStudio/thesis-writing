@@ -1,5 +1,7 @@
 import { designStudySources } from './answer-sources'
 import { outpatientTopology } from './outpatient-topology'
+import { outpatientGrossArea, outpatientProgram } from './outpatient-program.ts'
+import { zoneGroups, zoneVisual } from '../features/artifacts/topology/topology-taxonomy.ts'
 
 export const outpatientStudy = {
   intro: '我会结合医疗建筑规范和同类案例，整理门诊任务书、空间关系和流线，再复核设计条件。',
@@ -7,27 +9,29 @@ export const outpatientStudy = {
   topology: outpatientTopology,
 }
 
-const program = [
-  ['公共接待与候诊', 420, '预检分诊、导引、公共与分组候诊'],
-  ['门诊诊疗', 840, '诊室组团、治疗处置、诊区工作位'],
-  ['门诊药房', 168, '取药窗口、配药、药品储存'],
-  ['检查与医技辅助', 378, '采样、检查及其专属等候'],
-  ['医辅及其他支持', 294, '工作人员用房、洁污暂存和配套'],
-] as const
-const baselineArea = 3000
+const rooms = outpatientProgram.flatMap(group => group.rooms)
+const program = zoneGroups.flatMap(group => group.zones.flatMap(zone => {
+  const rows = rooms.filter(room => room[3] === zone)
+  return rows.length ? [{
+    name: zoneVisual(zone).label,
+    count: rows.reduce((sum, row) => sum + row[4], 0),
+    area: rows.reduce((sum, row) => sum + row[4] * row[5], 0),
+    rooms: rows.slice(0, 3).map(row => row[1]).join('、'),
+  }] : []
+}))
 const areaText = (area: number) => area.toLocaleString('en-US')
-const shareFormat = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 1 })
 
-export function designStudyBody(confirmation: string, grossArea = baselineArea) {
-  const ratio = grossArea / baselineArea
-  const scaledProgram = program.map(([name, area, rooms]) => ({ name, area: Math.round(area * ratio), rooms }))
-  const netArea = scaledProgram.reduce((total, space) => total + space.area, 0)
-  const areaRows = scaledProgram.map(({ name, area, rooms }) =>
-    `| ${name} | ${areaText(area)} | ${shareFormat.format(area / netArea)} | ${rooms} |`).join('\n')
-  const rooms = Math.round(24 * ratio)
-  return `## 约 ${areaText(grossArea)} m² 医院门诊设计策划
+export function designStudyBody(confirmation: string) {
+  const programmedArea = program.reduce((total, space) => total + space.area, 0)
+  const spaceCount = program.reduce((total, space) => total + space.count, 0)
+  const consultRows = rooms.filter(row => row[2] === 'consultation')
+  const consultCount = consultRows.reduce((sum, row) => sum + row[4], 0)
+  const consultArea = consultRows.reduce((sum, row) => sum + row[4] * row[5], 0)
+  const areaRows = program.map(({ name, count, area, rooms: examples }) =>
+    `| ${name} | ${count} | ${areaText(area)} | ${examples}等 |`).join('\n')
+  return `## 约 ${areaText(outpatientGrossArea)} m² 综合门诊首层任务书
 
-本轮为 **Mock 设计演示**。按已提交的建设规模和模拟场地条件编制示例，实际运营条件及出入口仍待核实。
+本轮为 **Mock 设计演示**。下表与图谱共用一份模拟首层房间清单，实际运营条件及出入口仍待核实。
 
 ${confirmation}
 
@@ -47,22 +51,22 @@ ${confirmation}
 
 ### 3. 任务书与初步面积策划
 
-| 功能分区 | 净面积（m²） | 净面积占比 | 拟配置空间 |
+| 功能分区 | 空间数 | 策划面积（m²） | 典型空间 |
 | --- | ---: | ---: | --- |
 ${areaRows}
-| **净面积合计** | **${areaText(netArea)}** | **100%** | 模拟策划值 |
+| **已列空间合计** | **${spaceCount}** | **${areaText(programmedArea)}** | 与图谱实例一致 |
 
-净面积为 **${areaText(netArea)} m²**，建筑面积与净面积之间暂留 **${areaText(grossArea - netArea)} m²**，用于公共交通、墙柱、竖井及其它非净面积项目。公共候诊计入净面积，公共主廊计入非净面积，避免重复计算。诊疗区可先用 **${rooms} 间普通诊室 × 16 m² = ${areaText(rooms * 16)} m²** 验算，再以余额配治疗、处置和诊区支持用房。诊室数量和单间面积均为演示假设，需结合设备与运营复核。
+已列空间含公共主廊、诊区内廊及后勤内廊，占 **${areaText(programmedArea)} m²**。余下 **${areaText(outpatientGrossArea - programmedArea)} m²** 为墙柱、未列竖井及方案调整预留。全科、内科、外科和专科诊区共 **${consultCount} 间诊室**，合计 **${areaText(consultArea)} m²**。房间面积需结合设备与运营复核。
 
 ### 4. 交通组织与空间关系
 
 - **患者路径**由入口经导引或预检进入候诊，再到诊室、检查或取药。寻路研究{{cite:devlin-wayfinding}}提示，平面构型和可见线索会共同影响定位。可让主廊交叉点直视诊区入口，并将药房排队区移至主线之外。
-- **医护与物资路径**按本轮确认的后勤流线条件复核治疗处置与配药区的联系。结合门诊中心设计核对表{{cite:chd-clinic}}，后续应分别标出医护到达、洁物补给和污物回收路线，逐处核对与公众流线的交叉。
+- **医护、洁物与污物路径**在 Mock 成果中分别记录。医护从独立入口经后勤内廊到诊区前室，洁物从补给口经接收间抵达治疗洁物间，污物从治疗污物间经后勤内廊到暂存间后外运。三条路径部分共用后勤内廊，时段分隔和转运条件待核对{{cite:chd-clinic}}。
 - **候诊与诊疗环境**可参考诊所循证设计专著和医疗环境研究{{cite:devlin-book,ulrich-2008}}，把视听隐私、日光、视景与噪声列为后续方案比选指标。临床服务条件明确后，再核对需独立候诊的专科和可共用的设施。
 
 ### 5. 模拟复核与设计策略
 
-拓扑图从任务书抽取代表性空间实例，表达通行、建议邻近、医护通行和避免直接连通四类关系。依据入口组织条文{{cite:gb51039-outpatient}}，将预检分诊直接联系主入口，并在示例图中将污物暂存与公共候诊之间标为避免直连。图上的连通性校验只覆盖这些模拟关系。实际净宽、疏散距离、无障碍和设备搬运仍须凭场地与图纸查验。
+拓扑图展示清单中的全部实例，区分直接通行、邻接、邻近、经由和分隔。依据入口组织条文{{cite:gb51039-outpatient}}，预检分诊设在门厅并与主入口邻接，公共候诊和污物暂存须避免直连。实际净宽、疏散距离、无障碍和设备搬运仍须凭场地与图纸查验。
 
 **下一步**　结合实际平面比较主廊式与分组候诊式布局，并核对取药回流、共享设施到达距离及后勤交叉点。`
 }

@@ -12,11 +12,14 @@ REVISION = {"type": "integer", "minimum": 0}
 
 
 class ToolError(ValueError):
-    def __init__(self, code, message, *, affected_entities=(), retry_unchanged=True):
+    def __init__(self, code, message, *, affected_entities=(), retry_unchanged=True,
+                 precondition=None, input_only=False):
         super().__init__(message)
         self.code = code
         self.affected_entities = affected_entities
         self.retry_unchanged = retry_unchanged
+        self.precondition = precondition
+        self.input_only = input_only
 
 
 def object_schema(**properties):
@@ -31,6 +34,7 @@ class Tool:
     parameters: dict
     run: Callable[[dict], object] | Callable[[dict, StateReader], object]
     publishes: str | None = None
+    failure_dependencies: tuple[str, ...] = ()
 
     def definition(self):
         return {"type": "function", "function": {"name": self.name, "description": self.description,

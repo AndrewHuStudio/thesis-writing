@@ -3,6 +3,7 @@ import type { BatchReceipt, DecisionAnswer, DecisionBatch, DecisionEvent, Decisi
 import type { SiteBoundaries } from '../features/decision/site-boundaries'
 import { designStudyBody } from './design-study'
 import { siteBoundaryRequest } from './decisions'
+import { outpatientGrossArea } from './outpatient-program.ts'
 
 export const decisionStudyRequests = [
   { id: 'organization', taskId: 'planning', agentId: 'invoke-analyst-1', kind: 'choice',
@@ -100,7 +101,9 @@ export function decisionStudyReport(turn: Turn) {
   const exceedsFootprint = grossArea !== undefined && setback?.status === 'confirmed' && grossArea > setback.geometry.area
   const confirmation = `### 本轮人工确认
 
-本轮按 **${summary('area')}** 的建筑面积和用户确认的模拟可建范围开展概念推敲，优先配置 **${markdownText(summary('functions'))}**。
+本轮确认的建筑面积为 **${summary('area')}**，优先配置 **${markdownText(summary('functions'))}**。${grossArea !== undefined && grossArea !== outpatientGrossArea
+    ? `下文采用 ${outpatientGrossArea.toLocaleString('zh-CN')} m² 首层样本用于比较，房间配置尚需按本轮规模调整。`
+    : '下文采用对应规模的首层样本。'}
 
 **场地条件**　${summary('site-boundaries')}。${exceedsFootprint
     ? '建设规模超过当前模拟退线内的面积，单层方案需复核场地容量，并比较调整规模或采用多层的可行性。'
@@ -111,5 +114,5 @@ export function decisionStudyReport(turn: Turn) {
     ? '按确认条件从服务侧组织独立后勤路径，下一轮检查补给和污物外运与公共主廊的交叉点。'
     : '维持原设计条件，将后勤与门诊公共流线的交叉纳入下一轮专项复核。'}
 `
-  return designStudyBody(confirmation, grossArea)
+  return designStudyBody(confirmation)
 }

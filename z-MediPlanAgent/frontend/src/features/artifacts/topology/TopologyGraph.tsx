@@ -1,84 +1,73 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
 import { createGraphLayout, graphBounds } from './graph-layout'
-import type { GraphEdge, GraphNode } from './graph-layout'
-import { topologyZones } from './topology-types'
-import type { TopologyArtifact, TopologyNode } from './topology-types'
+import type { GraphNode } from './graph-layout'
+import { TopologyScene } from './TopologyScene'
+import { zoneGroups, zoneVisual } from './topology-taxonomy.ts'
+import type { FunctionalZone } from './topology-taxonomy.ts'
+import type { TopologyView } from './topology-types.ts'
+import { useGraphScale } from './use-graph-scale'
 
-type Layout = ReturnType<typeof createGraphLayout>
 type Point = { x: number; y: number }
 type Camera = Point & { zoom: number }
 type Gesture = { pointerId: number; start: Point; origin: Point; node?: GraphNode; moved: boolean }
-type Selection = { node: string } | { zone: TopologyNode['zone'] }
 
 const fitted: Camera = { x: 0, y: 0, zoom: 1 }
+const minZoom = .75
+const maxZoom = 4
 
-function edgePath(edge: GraphEdge) {
-  const a = edge.source, b = edge.target
-  const dx = b.x - a.x, dy = b.y - a.y
-  const bend = Math.min(20, Math.hypot(dx, dy) * .085) * (edge.kind === 'access' ? 1 : -1)
-  const distance = Math.hypot(dx, dy) || 1
-  const nx = -dy / distance * bend, ny = dx / distance * bend
-  return `M ${a.x} ${a.y} C ${a.x + dx * .32 + nx} ${a.y + dy * .32 + ny}, ${b.x - dx * .32 + nx} ${b.y - dy * .32 + ny}, ${b.x} ${b.y}`
-}
-
-// Shared SVG scene based on legacy GraphScene's zone colors, curved edges and focus behavior.
-export function TopologyScene({ layout, compact = false, selection, onSelect }: {
-  layout: Layout
-  compact?: boolean
-  selection?: Selection
-  onSelect?: (id: string) => void
-}) {
-  const selected = selection && 'node' in selection ? selection.node : undefined
-  const zone = selection && 'zone' in selection ? selection.zone : undefined
-  const isLinked = (edge: GraphEdge) => selected
-    ? edge.from === selected || edge.to === selected
-    : Boolean(zone && edge.source.zone === zone && edge.target.zone === zone)
-  const neighbors = new Set(selected ? [selected] : [])
-  if (selected) for (const edge of layout.edges) {
-    if (!isLinked(edge)) continue
-    neighbors.add(edge.from)
-    neighbors.add(edge.to)
-  }
-  return <>
-    <g aria-hidden="true">
-      {layout.edges.map(edge => {
-        const linked = isLinked(edge)
-        return <path key={`${edge.from}/${edge.to}/${edge.kind}`} d={edgePath(edge)}
-          className="topology-edge" data-kind={edge.kind} data-linked={linked || undefined}
-          data-muted={Boolean(selection && !linked) || undefined} />
-      })}
-    </g>
-    {[...layout.nodes.values()].map(node => (
-      <g key={node.id} className="topology-node" data-node={node.id} data-zone={node.zone}
-        data-muted={(zone ? node.zone !== zone : Boolean(selected && !neighbors.has(node.id))) || undefined}
-        data-highlighted={Boolean(zone && node.zone === zone) || undefined}
-        data-related={Boolean(selected && neighbors.has(node.id)) || undefined} data-level={node.level}
-        transform={`translate(${node.x} ${node.y})`} role={compact ? undefined : 'button'}
-        tabIndex={compact ? undefined : 0} aria-label={compact ? undefined : node.label}
-        aria-pressed={compact ? undefined : selected === node.id} onKeyDown={compact ? undefined : event => {
-          if (event.key !== 'Enter' && event.key !== ' ') return
-          event.preventDefault()
-          onSelect?.(node.id)
-        }}>
-        <circle r={node.radius + (compact && node.level === 'room' ? 0 : 7)} className="topology-node-hit" />
-        <circle r={node.radius} fill={topologyZones[node.zone].color} className="topology-node-dot" />
-        {(!compact || node.level !== 'room') && <text textAnchor="middle" y={node.radius + 16}>{node.label}</text>}
-      </g>
-    ))}
-  </>
-}
-
-export function TopologyGraph({ artifact }: { artifact: TopologyArtifact }) {
-  const [layout, setLayout] = useState(() => createGraphLayout(artifact))
+export function TopologyGraph({ view }: { view: TopologyView }) {
+  const [layout, setLayout] = useState(() => createGraphLayout(view))
   const [base, setBase] = useState(() => graphBounds(layout.nodes))
   const [camera, setCamera] = useState(fitted)
-  const [selection, setSelection] = useState<Selection>()
+  const [selected, setSelected] = useState<string>()
+  const [focused, setFocused] = useState<string>()
+  const [zones, setZones] = useState<ReadonlySet<FunctionalZone>>(new Set())
+  const present = new Set(view.nodes.map(node => node.semantics.functional_zone))
   const [dragging, setDragging] = useState(false)
   const [, setFrame] = useState(0)
   const gesture = useRef<Gesture | null>(null)
   const width = base.width / camera.zoom, height = base.height / camera.zoom
   const viewBox = [base.x + (base.width - width) / 2 + camera.x, base.y + (base.height - height) / 2 + camera.y, width, height]
+
+  const { ref, scale } = useGraphScale(width, height)
+
+  const zoom = useCallback((factor: number, anchor?: Point) => {
+    setCamera(current => {
+      const next = Math.min(maxZoom, Math.max(minZoom, current.zoom * factor))
+      if (next === current.zoom) return current
+      const shift = 1 / current.zoom - 1 / next
+      return {
+        x: current.x + (anchor?.x ?? 0) * base.width * shift,
+        y: current.y + (anchor?.y ?? 0) * base.height * shift,
+        zoom: next,
+      }
+    })
+  }, [base.width, base.height])
+
+  useEffect(() => {
+    const svg = ref.current
+    if (!svg) return
+
+    const wheel = (event: WheelEvent) => {
+      const mode = event.deltaMode
+      if (!event.deltaY) return
+      const matrix = svg.getScreenCTM()
+      if (!matrix?.a || !matrix.d) return
+      event.preventDefault()
+
+      // Normalize against the rendered viewBox so consecutive wheel events can share a pending camera update.
+      const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix.inverse())
+      const box = svg.viewBox.baseVal
+      const anchor = { x: (point.x - box.x) / box.width - .5, y: (point.y - box.y) / box.height - .5 }
+      const unit = mode === WheelEvent.DOM_DELTA_LINE ? 16 :
+        mode === WheelEvent.DOM_DELTA_PAGE ? svg.clientHeight : 1
+      zoom(Math.exp(-event.deltaY * unit * .0018), anchor)
+    }
+
+    svg.addEventListener('wheel', wheel, { passive: false })
+    return () => svg.removeEventListener('wheel', wheel)
+  }, [ref, zoom])
 
   useEffect(() => {
     layout.simulation.on('tick', () => setFrame(frame => frame + 1))
@@ -86,19 +75,27 @@ export function TopologyGraph({ artifact }: { artifact: TopologyArtifact }) {
   }, [layout])
 
   function select(id?: string) {
-    setSelection(current => !id || (current && 'node' in current && current.node === id) ? undefined : { node: id })
+    setSelected(current => current === id ? undefined : id)
   }
 
-  function zoom(factor: number) {
-    setCamera(current => ({ ...current, zoom: Math.min(3, Math.max(.75, current.zoom * factor)) }))
+  function toggleZone(zone: FunctionalZone) {
+    setSelected(undefined)
+    setZones(current => {
+      const next = new Set(current)
+      if (next.has(zone)) next.delete(zone)
+      else next.add(zone)
+      return next
+    })
   }
 
   function reset() {
-    const next = createGraphLayout(artifact)
+    const next = createGraphLayout(view)
     setLayout(next)
     setBase(graphBounds(next.nodes))
     setCamera(fitted)
-    setSelection(undefined)
+    setSelected(undefined)
+    setFocused(undefined)
+    setZones(new Set())
   }
 
   function start(event: PointerEvent<SVGSVGElement>) {
@@ -143,13 +140,28 @@ export function TopologyGraph({ artifact }: { artifact: TopologyArtifact }) {
 
   return <>
     <div className="topology-controls" role="group" aria-label="图谱缩放">
-      <button type="button" aria-label="放大图谱" disabled={camera.zoom >= 3} onClick={() => zoom(1.25)}>+</button>
-      <button type="button" aria-label="缩小图谱" disabled={camera.zoom <= .75} onClick={() => zoom(1 / 1.25)}>−</button>
+      <button type="button" aria-label="放大图谱" disabled={camera.zoom >= maxZoom} onClick={() => zoom(1.25)}>+</button>
+      <button type="button" aria-label="缩小图谱" disabled={camera.zoom <= minZoom} onClick={() => zoom(1 / 1.25)}>−</button>
       <output aria-label="图谱缩放比例">{Math.round(camera.zoom * 100)}%</output>
     </div>
+    <div className="topology-filters" role="group" aria-label="功能分区">
+      {zoneGroups.map(group => {
+        const visible = group.zones.filter(zone => present.has(zone))
+        if (!visible.length) return null
+        return <ul key={group.label} aria-label={group.label}>
+          {visible.map(zone => {
+            const visual = zoneVisual(zone)
+            return <li key={zone}>
+              <button type="button" aria-pressed={zones.has(zone)} onClick={() => toggleZone(zone)}>
+                <span style={{ backgroundColor: visual.color }} aria-hidden="true" />{visual.label}
+              </button>
+            </li>
+          })}
+        </ul>
+      })}
+    </div>
     <div className="topology-viewport">
-      <svg className="topology-interactive" viewBox={viewBox.join(' ')} data-dragging={dragging || undefined}
-        data-overview={camera.zoom <= 1.25 || undefined}
+      <svg ref={ref} className="topology-interactive" viewBox={viewBox.join(' ')} data-dragging={dragging || undefined}
         role="group" aria-label="空间关系图" aria-keyshortcuts="Home" tabIndex={0}
         onPointerDown={start} onPointerMove={move} onPointerUp={end}
         onPointerCancel={end} onLostPointerCapture={end} onDoubleClick={reset}
@@ -158,19 +170,8 @@ export function TopologyGraph({ artifact }: { artifact: TopologyArtifact }) {
           event.preventDefault()
           reset()
         }}>
-        <TopologyScene layout={layout} selection={selection} onSelect={select} />
+        <TopologyScene layout={layout} scale={scale} selected={selected} focused={focused} zones={zones} onSelect={select} onFocus={setFocused} />
       </svg>
     </div>
-    <ul className="topology-legend" aria-label="功能分区">
-      {Object.entries(topologyZones).map(([key, zone]) => {
-        const id = key as TopologyNode['zone']
-        const active = Boolean(selection && 'zone' in selection && selection.zone === id)
-        return <li key={id}>
-          <button type="button" aria-pressed={active} onClick={() => setSelection(active ? undefined : { zone: id })}>
-            <span style={{ backgroundColor: zone.color }} aria-hidden="true" />{zone.label}
-          </button>
-        </li>
-      })}
-    </ul>
   </>
 }

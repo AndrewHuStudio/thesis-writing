@@ -53,6 +53,8 @@ CLI 默认使用 `workspace/state/project.sqlite3`。使用 `--db` 可指定其�
 
 CLI 启动新任务可用 `--task-steps` 设置累计步骤额度，默认 300 步。累计额度耗尽后，用 `resume <task_id> --extend-steps 30` 在原任务授权追加 30 步。CLI 和 Studio 使用相同的角色预算与图保护配置。 [预算和续办](docs/development.md#执行预算与续办)
 
+Token 余量不足时，暂停结果会给出所需预留。用 `resume <task_id> --extend-tokens N` 给原任务追加已授权的额度。用 `inspect` 核对暂停原因、已用额度和未结算预留。
+
 `seed` 只可写入此前缺失的键。调用方用 `--task-type` 和 `--task-scope` 声明完成标准。上面命令的 JSON 转义适用于 Windows PowerShell 5.1。使用 PowerShell 7.3 或更新版本的标准原生命令参数传递时，单引号内的 JSON 双引号直接书写。
 
 | 任务类型 | 范围与完成标准 |

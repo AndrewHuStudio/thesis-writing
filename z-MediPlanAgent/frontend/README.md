@@ -16,7 +16,7 @@ npm run build
 npm run preview
 ```
 
-构建先做 TypeScript 类型检查，再生成 `dist/`。`preview` 用于本地检查构建结果。前端测试放在 `tests/`，随功能引入所需的测试工具。
+构建先做 TypeScript 类型检查，再生成 `dist/`。`preview` 用于本地检查构建结果。前端通过仓库中的正式空间词典构建，请从完整仓库检出。前端测试放在 `tests/`，随功能引入所需的测试工具。
 
 首页从 [src/App.tsx](src/App.tsx) 进入。欢迎组件、Canvas 背景及房间线稿位于 `src/features/welcome/`。
 
@@ -35,6 +35,6 @@ python tests/verify-decision-dock.py 400 --height 430 --shortcut brief
 python tests/verify-decision-dock.py 320 --height 620 --reduced --legacy-url --shortcut review
 ```
 
-浏览器验收使用 Playwright 和本机 Chrome。截图和记录写入 `workspace/acceptance/f04-topology-header/`。打开报告中的空间拓扑图谱，可用图谱上方的按钮缩放，双击图谱或在图谱聚焦时按 Home 可重置视图。
+浏览器验收使用 Playwright 和本机 Chrome。截图和记录写入 `workspace/acceptance/topology-semantics/`。图谱顶部支持多选功能分区和缩放。把鼠标移到图谱上，可用滚轮围绕指针位置缩放。双击图谱或在图谱聚焦时按 Home 可重置视图。 [空间语义适配验收](topology-acceptance.md)
 
 目录职责与后续模式接入见[前端架构](../docs/frontend-architecture.md)。

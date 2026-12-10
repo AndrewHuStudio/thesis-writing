@@ -10,9 +10,10 @@ parser.add_argument("width", type=int)
 parser.add_argument("--height", type=int, default=900)
 parser.add_argument("--reduced", action="store_true")
 parser.add_argument("--legacy-url", action="store_true")
+parser.add_argument("--base-url", default="http://127.0.0.1:4174")
 parser.add_argument("--shortcut", choices=["plan", "brief", "review"], default="plan")
 args = parser.parse_args()
-output = Path(__file__).resolve().parents[2] / "workspace/acceptance/f04-topology-selection"
+output = Path(__file__).resolve().parents[2] / "workspace/acceptance/topology-semantics"
 output.mkdir(parents=True, exist_ok=True)
 prefix = f"{args.width}x{args.height}"
 
@@ -58,7 +59,7 @@ with sync_playwright() as playwright:
       observer.observe(document, { childList: true, subtree: true })
     })()""")
     suffix = "?mock=decision" if args.legacy_url else ""
-    assert page.goto(f"http://127.0.0.1:4174/{suffix}", wait_until="networkidle").ok
+    assert page.goto(f"{args.base_url}/{suffix}", wait_until="networkidle").ok
     composer = page.get_by_role("form", name="消息输入")
     editor = composer.get_by_role("textbox")
     assert 44 <= composer.bounding_box()["height"] <= 48
@@ -129,6 +130,7 @@ with sync_playwright() as playwright:
     dots = card.locator(".decision-dot")
     receipts = page.locator(".chat-decision-receipt")
     first = card.get_by_role("button", name=re.compile("公共主廊式"))
+    expect(dots.nth(1)).to_be_visible()
     first.click()
     area = card.get_by_role("textbox", name="总建筑面积")
     expect(area).to_be_visible()
@@ -192,19 +194,19 @@ with sync_playwright() as playwright:
     reselect = redline.get_by_role("button", name="重选红线")
     reselect.click()
     return_valid.click()
-    expect(redline.locator(".site-frame .site-value")).to_have_text("4,800 ㎡")
+    expect(redline.locator(".site-frame .site-value")).to_have_text("5,600 ㎡")
     choose_setback.click()
     return_valid.click()
     expect(question).to_contain_text("哪些功能")
     card.get_by_role("button", name="上一项决策").click()
-    expect(setback).to_contain_text("3,000 ㎡")
+    expect(setback).to_contain_text("4,200 ㎡")
     expect(combined.locator("polygon")).to_have_count(2)
-    expect(combined.locator(".site-frame .site-value")).to_contain_text("3,000 ㎡")
+    expect(combined.locator(".site-frame .site-value")).to_contain_text("4,200 ㎡")
     reselect.click()
     card.get_by_role("button", name="取消选择").click()
     reselect.click()
     return_valid.click()
-    expect(redline).to_contain_text("5,250 ㎡")
+    expect(redline).to_contain_text("5,625 ㎡")
     expect(setback.locator(".site-frame .site-value")).to_have_text("待重选")
     expect(combined.locator("polygon")).to_have_count(1)
     expect(combined.locator(".site-value")).to_have_count(0)
@@ -213,7 +215,7 @@ with sync_playwright() as playwright:
     return_valid.click()
     expect(question).to_contain_text("哪些功能")
     card.get_by_role("button", name="上一项决策").click()
-    expect(setback.locator(".site-frame .site-value")).to_have_text("3,575 ㎡")
+    expect(setback.locator(".site-frame .site-value")).to_have_text("4,225 ㎡")
     expect(combined.locator("polygon")).to_have_count(2)
     expect(card.get_by_text("已确认 · 闭合")).to_have_count(0)
     expect(card.get_by_text("模拟场地", exact=True)).to_have_count(0)
@@ -282,16 +284,16 @@ with sync_playwright() as playwright:
     summary.press("Enter")
     expect(confirmation).to_have_attribute("open", "")
     expect(page.locator(".answer-body")).to_contain_text("3,400 ㎡", timeout=12_000)
-    expect(page.locator(".answer-body")).to_contain_text("用地面积 5,250 ㎡ · 可建面积 3,575 ㎡")
+    expect(page.locator(".answer-body")).to_contain_text("用地面积 5,625 ㎡ · 可建面积 4,225 ㎡")
     expect(page.locator(".answer-body")).to_contain_text("检验与采样、门诊药房、增设老年评估")
     expect(page.locator(".answer-body")).to_contain_text("按确认条件" if args.width >= 1000 else "维持原设计条件")
     expect(composer.get_by_role("button", name="发送消息")).to_be_enabled()
     expect(confirmation).not_to_have_attribute("open", "")
-    expect(page.get_by_role("heading", name="约 3,400 m² 医院门诊设计策划")).to_be_visible()
+    expect(page.get_by_role("heading", name="约 4,000 m² 综合门诊首层任务书")).to_be_visible()
     expect(page.locator(".answer-body")).to_have_count(1)
     tables = page.locator(".answer-body .table-scroll")
     expect(tables).to_have_count(2)
-    expect(tables.last.get_by_role("cell", name="2,379", exact=True)).to_be_visible()
+    expect(tables.last.get_by_role("cell", name="3,024", exact=True)).to_be_visible()
     tables.last.scroll_into_view_if_needed()
     screenshot(page, "06-area-table")
     expect(page.locator(".answer-source-card")).to_have_count(10)
@@ -308,13 +310,16 @@ with sync_playwright() as playwright:
     expect(page.get_by_role("dialog", name="来源预览").get_by_role("link")).to_have_count(2)
     page.keyboard.press("Escape")
     artifact = page.get_by_role("region", name="模拟空间拓扑成果")
-    expect(artifact).to_contain_text("19 个空间 · 22 条关系")
+    expect(artifact).to_contain_text("118 个空间 · 132 条关系")
     artifact.get_by_role("button", name="查看空间拓扑图谱").click()
     dialog = page.get_by_role("dialog", name="空间拓扑图谱")
     expect(dialog).to_be_visible()
     title = dialog.get_by_role("heading", name="空间拓扑图谱")
-    count = dialog.get_by_text("Mock · 19 个空间 · 22 条关系", exact=True)
-    assert abs(title.bounding_box()["y"] - count.bounding_box()["y"]) < title.bounding_box()["height"]
+    count = dialog.get_by_text("Mock · 118 个空间 · 132 条关系", exact=True)
+    if args.width <= 360:
+        assert count.bounding_box()["y"] > title.bounding_box()["y"]
+    else:
+        assert abs(title.bounding_box()["y"] - count.bounding_box()["y"]) < title.bounding_box()["height"]
     graph = dialog.get_by_role("group", name="空间关系图")
     controls = dialog.get_by_role("group", name="图谱缩放")
     plus = controls.get_by_role("button", name="放大图谱")
@@ -324,12 +329,35 @@ with sync_playwright() as playwright:
     bounds, toolbar = graph.bounding_box(), controls.bounding_box()
     assert toolbar["x"] >= bounds["x"] and toolbar["x"] + toolbar["width"] <= bounds["x"] + bounds["width"] + 1
     assert toolbar["y"] + toolbar["height"] <= bounds["y"]
-    legend = dialog.get_by_role("list", name="功能分区")
-    assert legend.evaluate("el => getComputedStyle(el).borderTopWidth") == "0px"
-    assert legend.bounding_box()["y"] >= bounds["y"] + bounds["height"]
+    filters = dialog.get_by_role("group", name="功能分区")
+    assert filters.bounding_box()["y"] + filters.bounding_box()["height"] <= bounds["y"]
+    expect(filters.get_by_role("button")).to_have_count(9)
+    expect(filters.get_by_role("button", name="急诊急救区")).to_have_count(0)
+    expect(graph.locator(".topology-node")).to_have_count(118)
+    expect(artifact.locator(".topology-thumbnail .topology-node")).to_have_count(118)
+    assert graph.locator(".topology-labels text").count() < 35
+    screenshot(page, "06-topology-overview")
     expect(dialog.get_by_text("选择空间查看关系，可拖动节点或图谱。")).to_have_count(0)
     expect(dialog.get_by_role("button", name="重置视图")).to_have_count(0)
     original = graph.get_attribute("viewBox")
+    cursor = {"x": round(bounds["x"] + bounds["width"] * .64), "y": round(bounds["y"] + bounds["height"] * .43)}
+    graph_point = """(svg, {x, y}) => {
+      const point = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM().inverse())
+      return [point.x, point.y]
+    }"""
+    anchor = graph.evaluate(graph_point, cursor)
+    page.mouse.move(cursor["x"], cursor["y"])
+    page.mouse.wheel(0, -120)
+    expect(percent).not_to_have_text("100%")
+    assert int(percent.inner_text().rstrip("%")) > 100
+    assert all(abs(a - b) < .01 for a, b in zip(anchor, graph.evaluate(graph_point, cursor)))
+    screenshot(page, "06-topology-wheel-zoom")
+    page.mouse.move(cursor["x"], cursor["y"])
+    page.mouse.wheel(0, 120)
+    expect(percent).to_have_text("100%")
+    assert all(abs(a - b) < .01 for a, b in zip(anchor, graph.evaluate(graph_point, cursor)))
+    graph.press("Home")
+    expect(graph).to_have_attribute("viewBox", original)
     plus.click()
     expect(percent).to_have_text("125%")
     assert graph.get_attribute("viewBox") != original
@@ -349,23 +377,35 @@ with sync_playwright() as playwright:
     waiting = graph.get_by_role("button", name="公共候诊", exact=True)
     waiting.locator(".topology-node-dot").click()
     expect(waiting).to_have_attribute("aria-pressed", "true")
-    expect(graph.locator('.topology-edge[data-linked][data-kind="separated"]')).to_have_count(1)
-    expect(graph.locator('[data-node="used"][data-related]:not([data-muted])')).to_have_count(1)
-    expect(graph.get_by_role("button", name="污物暂存", exact=True).locator("text")).to_be_visible()
-    expect(graph.locator('[data-node="exit"][data-muted]')).to_have_count(1)
-    expect(dialog.get_by_text("避免直接连通 · 污物暂存", exact=True)).to_have_count(0)
+    expect(graph.locator('.topology-edge[data-linked][data-kind="separate"]')).to_have_count(1)
+    expect(graph.locator('[data-node="brief:waste-hold:1"][data-related]:not([data-muted])')).to_have_count(1)
+    expect(graph.locator('[data-node="brief:exit:1"][data-muted]')).to_have_count(1)
+    expect(dialog.get_by_text("避免直接连通 · 污物暂存间", exact=True)).to_have_count(0)
     screenshot(page, "06-topology-node")
-    circulation = legend.get_by_role("button", name="公共交通", exact=True)
+    circulation = filters.get_by_role("button", name="交通与出入接口区", exact=True)
+    clinics = filters.get_by_role("button", name="门诊诊察区", exact=True)
     circulation.click()
+    clinics.click()
     expect(circulation).to_have_attribute("aria-pressed", "true")
+    expect(clinics).to_have_attribute("aria-pressed", "true")
     expect(waiting).to_have_attribute("aria-pressed", "false")
-    expect(graph.locator('[data-zone="circulation"][data-highlighted]:not([data-muted])')).to_have_count(3)
-    expect(graph.locator('.topology-node[data-muted]')).to_have_count(16)
-    expect(graph.locator('.topology-edge[data-linked]')).to_have_count(2)
+    expect(graph.locator('[data-zone="Z14"][data-highlighted]:not([data-muted])')).to_have_count(10)
+    expect(graph.locator('[data-zone="Z02"][data-highlighted]:not([data-muted])')).to_have_count(44)
+    expect(graph.locator('.topology-node[data-muted]')).to_have_count(64)
     screenshot(page, "06-topology-category")
     circulation.press("Enter")
     expect(circulation).to_have_attribute("aria-pressed", "false")
+    expect(clinics).to_have_attribute("aria-pressed", "true")
+    clinics.click()
     expect(graph.locator('.topology-node[data-muted]')).to_have_count(0)
+    node_before = waiting.get_attribute("transform")
+    dot = waiting.locator(".topology-node-dot").bounding_box()
+    start_x, start_y = dot["x"] + dot["width"] / 2, dot["y"] + dot["height"] / 2
+    page.mouse.move(start_x, start_y)
+    page.mouse.down()
+    page.mouse.move(start_x + 22, start_y + 17, steps=5)
+    page.mouse.up()
+    page.wait_for_function("(prior) => document.querySelector('[data-node=\"brief:waiting:1\"][role=button]').getAttribute('transform') !== prior", arg=node_before)
     page.keyboard.press("Escape")
     screenshot(page, "06-resumed")
     summary.scroll_into_view_if_needed()
@@ -378,6 +418,7 @@ with sync_playwright() as playwright:
         expect(page.locator(".chat-turn")).to_have_count(2)
         next_turn = page.locator(".chat-turn").last
         expect(question).to_contain_text("门诊优先", timeout=14_000)
+        expect(dots).to_have_count(5, timeout=8_000)
         card.get_by_role("button", name=re.compile("公共主廊式")).click()
         expect(question).to_contain_text("建筑面积")
         composer.get_by_role("button", name="停止模拟执行").click()
@@ -389,6 +430,6 @@ with sync_playwright() as playwright:
     (output / f"{prefix}.json").write_text(json.dumps({
         **stats, "reducedMotion": args.reduced, "animatedOpening": interpolated,
         "shortcut": label, "pageErrors": errors, "decisionReceipts": 5, "reportTables": 2, "sources": 10,
-        "topologyNodes": 19, "topologyEdges": 22,
+        "topologyNodes": 118, "topologyEdges": 132, "topologyWheelZoom": True,
     }, indent=2), encoding="utf-8")
     print(f"{prefix}: decision, receipt, recovery and composer checks passed")

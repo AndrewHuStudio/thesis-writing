@@ -1,6 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from uuid import uuid4
 
 from langgraph.checkpoint.sqlite import SqliteSaver
@@ -12,7 +13,7 @@ from core.model import decode, encode
 from core.runtime import Agent, Runtime
 from core.store import Store
 from core.tools import Tool, object_schema
-from mediplan import graph_config
+from mediplan import continue_graph, graph_config
 from test_runtime import ScriptedModel, call, finish, reply
 
 
@@ -90,6 +91,19 @@ class ContextTests(unittest.TestCase):
         context = prepare_context(system, history, tools, task_start=0, read_keys=())
         self.assertEqual(context.messages, [system, *history])
         self.assertGreater(context.request_bytes, CONTEXT_LIMIT)
+
+    def test_context_protection_pauses_before_transport_and_keeps_same_work(self):
+        model = ScriptedModel()
+        with patch("core.runtime.CONTEXT_LIMIT", 1):
+            paused, _ = self.run_graph(model, {"goal": "Analyze the supplied scope.", "task_type": "conversation"})
+        self.assertFalse(model.requests)
+        self.assertEqual(paused.values["stop_reason"], "context_limit")
+        self.assertTrue(paused.interrupts)
+        ready, command = continue_graph(paused, None)
+        self.assertTrue(ready)
+        completed, _ = self.run_graph(ScriptedModel(finish()), command)
+        self.assertEqual(completed.values["status"], "completed")
+        self.assertEqual(completed.values["work_id"], paused.values["work_id"])
 
     def test_scope_prioritizes_older_relevant_exchanges_under_pressure(self):
         history = [{"role": "user", "content": "Read the requested schedule."}]

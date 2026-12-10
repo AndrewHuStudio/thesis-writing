@@ -76,3 +76,28 @@ class AgentModelConfigTests(TestCase):
         receipt = decode(tool_result["content"])
         self.assertEqual(receipt["tool"], "read_state")
         self.assertTrue(receipt["ok"])
+
+    def test_cli_grants_tokens_to_the_original_paused_work(self):
+        with TemporaryDirectory() as directory, patch.dict(os.environ, {}, clear=True), \
+                patch("core.model.build_opener") as opener, redirect_stdout(io.StringIO()) as output:
+            root = Path(directory)
+            env_file = root / ".env"
+            settings = CUSTOM | {"AGENT_MAX_INPUT_TOKENS": "20", "AGENT_MAX_OUTPUT_TOKENS": "5"}
+            env_file.write_text("\n".join(f"{key}={value}" for key, value in settings.items()), encoding="utf-8")
+            db = root / "test.sqlite3"
+            cli = ["--env-file", str(env_file), "--db", str(db)]
+            transport = opener.return_value.open
+            transport.return_value = tool_response(finish()["tool_calls"][0])
+            self.assertEqual(main([*cli, "start", "Budget probe", "--task-type", "conversation",
+                                   "--task-tokens", "24"]), 1)
+            paused = decode(output.getvalue())
+            self.assertEqual(paused["pause_detail"]["kind"], "insufficient_tokens")
+            self.assertEqual(transport.call_count, 0)
+            output.seek(0)
+            output.truncate()
+            self.assertEqual(main([*cli, "resume", paused["task_id"], "--extend-tokens", "1"]), 0)
+            completed = decode(output.getvalue())
+            self.assertEqual(completed["status"], "completed")
+            self.assertEqual(completed["task_id"], paused["task_id"])
+            self.assertEqual(completed["token_budget"]["limit"], 25)
+            self.assertEqual(transport.call_count, 1)

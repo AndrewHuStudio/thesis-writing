@@ -6,7 +6,16 @@ from langsmith import trace, tracing_context
 
 from .context import PROTOCOL_REMINDER
 from .model import ModelError
-from .token_budget import TOKEN_BUDGET
+from .token_budget import (ATTEMPT_ALREADY_RECORDED, INSUFFICIENT_TOKENS, MISSING_REQUEST_BOUND,
+                           PROVIDER_BOUND_EXCEEDED, TOKEN_BUDGET)
+
+
+TOKEN_STOP_MESSAGES = {
+    INSUFFICIENT_TOKENS: "The current token allowance cannot cover another model attempt.",
+    MISSING_REQUEST_BOUND: "This model has no verified per-request token bound.",
+    ATTEMPT_ALREADY_RECORDED: "This model attempt already has a reservation. Reconcile the saved attempt before continuing.",
+    PROVIDER_BOUND_EXCEEDED: "Provider usage exceeded its declared request bound.",
+}
 
 
 def token_usage(usage):
@@ -14,9 +23,14 @@ def token_usage(usage):
     return {name: usage[key] for key, name in keys.items() if usage and type(usage.get(key)) is int}
 
 
-def stop_tokens(emit, state, budget, reason):
-    emit(state, "token_budget_stopped", token_budget=budget, reason=reason, stop_reason=TOKEN_BUDGET)
-    return {"status": "blocked", "stop_reason": TOKEN_BUDGET, "result": reason}
+def stop_tokens(emit, state, budget, kind, *, reservation=None):
+    reason = TOKEN_STOP_MESSAGES[kind]
+    detail = {"kind": kind}
+    if reservation is not None:
+        detail["required_reservation"] = reservation
+    emit(state, "token_budget_stopped", token_budget=budget, reason=reason, stop_reason=TOKEN_BUDGET,
+         pause_detail=detail)
+    return {"status": "limit_reached", "stop_reason": TOKEN_BUDGET, "result": reason, "pause_detail": detail}
 
 
 def complete_turn(runtime, state, messages, definitions, metadata, budget, emit):
@@ -31,10 +45,11 @@ def complete_turn(runtime, state, messages, definitions, metadata, budget, emit)
             amount = getattr(model, "token_reservation", None)
             if type(amount) is not int or amount < 1:
                 return stop_tokens(emit, state, runtime.token_budget.inspect(state),
-                                   "This model has no verified per-request token bound")
+                                   MISSING_REQUEST_BOUND)
             reservation, token_account = runtime.token_budget.reserve(state, attempt, amount)
             if reservation is None:
-                return stop_tokens(emit, state, token_account, "Cannot reserve another model attempt safely")
+                kind = token_account["reservation_failure"]
+                return stop_tokens(emit, state, token_account, kind, reservation=amount)
         streamed = False
 
         def publish(text):
@@ -76,7 +91,7 @@ def complete_turn(runtime, state, messages, definitions, metadata, budget, emit)
             trace_budget["cache_read_tokens"] = cache
         emit(state, "model_finished", model=model_name, usage=usage, attempt=attempt, budget=budget, **trace_budget)
         if token_account and token_account["bound_exceeded"]:
-            return stop_tokens(emit, state, token_account, "Provider usage exceeded its declared request bound")
+            return stop_tokens(emit, state, token_account, PROVIDER_BOUND_EXCEEDED, reservation=amount)
         updates = [message]
         if not message.get("tool_calls"):
             updates.append({"role": "user", "content": PROTOCOL_REMINDER})

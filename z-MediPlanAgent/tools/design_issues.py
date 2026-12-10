@@ -103,13 +103,13 @@ def issue_responses(changes, read, *, target, base_revision):
             raise ToolError("invalid_issue_response",
                             "This issue ID is not in design_issues. For ordinary publication omit issue_responses "
                             "or pass []; to answer a real issue, read its exact ID from design_issues.",
-                            affected_entities=(identifier,), retry_unchanged=False)
+                            affected_entities=(identifier,), retry_unchanged=False, precondition="issue_not_registered")
         if identifier in seen:
             raise ToolError("invalid_issue_response", "An issue ID may be answered only once per publication.",
-                            affected_entities=(identifier,), retry_unchanged=False)
+                            affected_entities=(identifier,), retry_unchanged=False, precondition="issue_answered_twice")
         if not any(ref["key"] == target and ref["revision"] <= base_revision for ref in issue["artifact_refs"]):
             raise ToolError("invalid_issue_response", "The issue must refer to the artifact being revised",
-                            retry_unchanged=False)
+                            retry_unchanged=False, precondition="issue_source_mismatch")
         seen.add(identifier)
         response.append(row | {"artifact_refs": issue["artifact_refs"]})
     return response

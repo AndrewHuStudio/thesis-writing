@@ -24,11 +24,12 @@ export function mockBoundaryResult(site: SiteBoundaries, outcome: Outcome): Boun
         geometry: { id: selection.attemptId, area: 0, closed: false, points: [[4, 4], [70, 4], [68, 46], [18, 59]] } }
     case 'confirmed': {
       const redline = site.redline.status === 'confirmed' ? site.redline.geometry : undefined
-      const larger = selection.target === 'redline' ? !redline?.id.includes('80x60') : redline?.id.includes('80x60')
-      const width = selection.target === 'redline' ? (larger ? 80 : 75) : (larger ? 60 : 65)
-      const height = selection.target === 'redline' ? (larger ? 60 : 70) : (larger ? 50 : 55)
-      const x = selection.target === 'redline' ? 0 : (larger ? 10 : 5)
-      const y = selection.target === 'redline' ? 0 : (larger ? 5 : 8)
+      const firstSite = redline?.id.includes('80x70')
+      const [width, height] = selection.target === 'redline'
+        ? firstSite ? [75, 75] : [80, 70]
+        : firstSite ? [70, 60] : [65, 65]
+      const x = selection.target === 'redline' ? 0 : 5
+      const y = x
       const points: SitePoint[] = [[x, y], [x + width, y], [x + width, y + height], [x, y + height]]
       const geometry: BoundaryGeometry = {
         id: `${selection.attemptId}-${width}x${height}`, points, area: width * height, closed: true,

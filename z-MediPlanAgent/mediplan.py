@@ -29,7 +29,8 @@ from core.model import ApiyiModel, decode, encode
 from core.observability import observe, settings, trace_url
 from core.runtime import Runtime
 from core.store import Store
-from core.token_budget import TOKEN_BUDGET, TokenBudget, token_limit
+from core.token_budget import (INSUFFICIENT_TOKENS, MISSING_REQUEST_BOUND, TOKEN_BUDGET,
+                               TokenBudget, token_limit, token_pause_kind)
 from core.workspace import STATE, prepare_workspace
 from knowledge.service import KnowledgeService
 from tools.area import AREA_MEMO, area_tool
@@ -96,14 +97,25 @@ def graph_config(task_id):
             "metadata": {"thread_id": task_id, "task_id": task_id, "application": "mediplan-v2"}}
 
 
-def continue_graph(snapshot, message, task_options=None, *, additional_steps=None):
+def continue_graph(snapshot, message, task_options=None, *, additional_steps=None, additional_tokens=None):
     status = snapshot.values.get("status")
     task_options = task_options or {}
     if not snapshot.values:
         raise ValueError("No saved task matched this ID in the selected project database")
-    if snapshot.values.get("stop_reason") == TOKEN_BUDGET:
+    cause = snapshot.values.get("stop_reason")
+    token_pause = token_pause_kind(snapshot.values) if cause == TOKEN_BUDGET and snapshot.interrupts else None
+    if additional_tokens is not None:
+        token_limit(additional_tokens)
+        if token_pause != INSUFFICIENT_TOKENS:
+            raise ValueError("Use --extend-tokens only at an insufficient-token pause")
+        if task_options or additional_steps is not None:
+            raise ValueError("Authorize tokens on the same task without changing its classification or step budget")
+        return True, Command(resume={"message": message, "additional_tokens": additional_tokens})
+    if cause == TOKEN_BUDGET and token_pause != MISSING_REQUEST_BOUND:
         if message or task_options or additional_steps is not None:
-            raise ValueError("The task stopped at its token budget. Inspect its saved work before starting a new task.")
+            if token_pause == INSUFFICIENT_TOKENS:
+                raise ValueError("Use --extend-tokens to authorize additional tokens for this task")
+            raise ValueError("Inspect the saved token stop and reconcile the prior attempt before continuing")
         return False, None
     exhausted = bool(snapshot.interrupts) and snapshot.values.get("stop_reason") == TASK_BUDGET
     if additional_steps is not None:
@@ -153,6 +165,7 @@ def main(argv=None):
     resume.add_argument("task_id", type=UUID)
     resume.add_argument("--message")
     resume.add_argument("--extend-steps", type=int, help="Authorize additional model steps for an exhausted task")
+    resume.add_argument("--extend-tokens", type=int, help="Authorize additional tokens for the current paused task")
     for task in (start, resume):
         task.add_argument("--task-type", choices=["conversation", "read_state", *COMPLETION_STANDARDS])
         task.add_argument("--task-scope", help="JSON scope for the selected task type")
@@ -194,7 +207,8 @@ def main(argv=None):
                 task_options["task_tokens"] = token_limit(args.task_tokens)
             ready, graph_input = ((True, {"goal": args.goal, **task_options}) if args.command == "start"
                                   else continue_graph(snapshot, args.message, task_options,
-                                                      additional_steps=args.extend_steps))
+                                                      additional_steps=args.extend_steps,
+                                                      additional_tokens=args.extend_tokens))
             run_info = None
             if ready:
                 print(encode({"kind": "task_started", "task_id": task_id}), file=sys.stderr, flush=True)
@@ -210,6 +224,8 @@ def main(argv=None):
                       "budget": TaskBudget(store).inspect(snapshot.values)}
             if snapshot.values.get("completion_result") is not None:
                 result["completion"] = snapshot.values["completion_result"]
+            if snapshot.values.get("pause_detail"):
+                result["pause_detail"] = snapshot.values["pause_detail"]
             if snapshot.values.get("task_token_limit"):
                 result["token_budget"] = TokenBudget(store).inspect(snapshot.values)
             if run_info:

@@ -507,6 +507,8 @@ Lead 的优化以真实调度表现为依据，不通过增加固定业务分支
 
 累计用尽时，状态为 `limit_reached`，原因是 `task_budget`，继续执行需要调用方授权追加步数。单轮用尽的原因为 `role_budget`。CLI 使用 `resume <task_id> --extend-steps 30` 授权追加 30 步。Studio 或 API 使用原线程的中断恢复入口传入 `{"additional_steps": 30}`。CLI 可用 `--task-steps` 配置新任务额度。已经提交的检查点、工具回执和累计用量随原任务保存。
 
+启用累计 Token 账本后，原因 `token_budget` 下的 `pause_detail.kind` 表示具体保护条件。额度不足时，CLI 使用 `resume <task_id> --extend-tokens N`，Studio 或 API 使用原线程的中断恢复入口传入 `{"additional_tokens": N}`。同一暂停只追加一次，已有预留继续计入原工作项。缺少可信上界可以在配置修正后续办，已有尝试或供应商超界须先核对记录。
+
 原委派执行中断时，LangGraph 恢复对应检查点。原委派已结束时，Lead 根据情况选择新委派或通过 `delegate.resume_from` 续办。续办引用限于同一根任务下原角色和原范围，并沿用原委派的只读限制。省略 `task_scope` 时沿用原范围。Core 向专业智能体提供有来源的确认条件、决策、待办和经权限与版本检查的成果引用。失效引用附当前版本提示。已有发布回执仍由该角色的完成标准核验，正式版本由 Store 的操作 ID 保证幂等。
 
 累计计数用现有项目库的内部记录完成原子更新，任务与委派状态保存在现有检查点。专业正文仍由各角色通过正式成果和获授权的工具保存，Core 仅交接工作记录与引用。

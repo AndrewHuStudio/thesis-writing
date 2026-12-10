@@ -22,7 +22,8 @@ from .delegation import PARALLEL, WORKER, delegation_tools, install_parallel
 from .feedback import visible_feedback
 from .model import decode, encode
 from .model_turn import complete_turn
-from .repeated_calls import reject_repeat
+from .repeated_calls import (dependency_scope, failure_feedback, input_scope, matching_rejection, prior_receipts,
+                             reject_duplicate_assignment)
 from .token_budget import TokenBudget
 from .task import intake, wait
 from .store import StaleState
@@ -74,6 +75,7 @@ class State(Delegation, total=False):
     agent: str
     status: str
     stop_reason: str | None
+    pause_detail: dict | None
     result: str
     steps: int
     completion_type: str | None
@@ -98,22 +100,26 @@ def error_receipt(error, code=None):
         details["affected_entities"] = list(error.affected_entities)
     if not getattr(error, "retry_unchanged", True):
         details["retry_unchanged"] = False
+    if getattr(error, "precondition", None):
+        details["precondition"] = error.precondition
     return {"ok": False, "error": details}
 
 
 def parse(parameters, call):
     raw = call["function"]["arguments"]
     if len(raw) > 24_000:
-        raise ToolError("invalid_input", "Tool arguments exceed the size limit", retry_unchanged=False)
+        raise ToolError("invalid_input", "Tool arguments exceed the size limit", retry_unchanged=False,
+                        precondition="argument_size", input_only=True)
     try:
         args = decode(raw)
     except (ValueError, RecursionError):
-        raise ToolError("invalid_input", "Tool arguments must contain valid JSON", retry_unchanged=False) from None
+        raise ToolError("invalid_input", "Tool arguments must contain valid JSON", retry_unchanged=False,
+                        precondition="invalid_json", input_only=True) from None
     invalid = next(Draft202012Validator(parameters).iter_errors(args), None)
     if invalid:
         path = ".".join(map(str, invalid.absolute_path)) or "arguments"
         raise ToolError("invalid_input", f"{path} failed schema validation ({invalid.validator})",
-                        retry_unchanged=False)
+                        retry_unchanged=False, precondition=f"schema:{path}:{invalid.validator}", input_only=True)
     return args
 
 
@@ -357,6 +363,8 @@ class Runtime:
         contract = {"task_type": task_type, "scope": state.get("completion_scope", {}),
                     "criteria": standard.description if standard else "Caller has not selected a task type",
                     "budget": {"task": available, "role": {"limit": role_limit, "used": state["steps"]}}}
+        if state.get("task_token_limit"):
+            contract["budget"]["tokens"] = self.token_budget.inspect(state)
         if self.task_context and (context := self.task_context(state)):
             contract["project_work"] = context
         if state.get("handoff_context"):
@@ -377,7 +385,7 @@ class Runtime:
         if prepared.original_bytes > COMPACT_AT or prepared.previewed_receipts:
             emit(state, "context_prepared", **context_metrics)
         if prepared.request_bytes > CONTEXT_LIMIT:
-            return {"status": "blocked", "stop_reason": "context_limit",
+            return {"status": "limit_reached", "stop_reason": "context_limit",
                     "result": "Required task context exceeds the model request allowance. "
                               "Continue with narrower inputs and saved artifact references."}
         accepted, budget = self.task_budget.claim(state)
@@ -427,7 +435,7 @@ class Runtime:
                     {"completion": check.result} if check.result is not None else {})
             return tool.run(args)
 
-        updates, receipt = self.run_tool(state, call, run)
+        updates, receipt = self.run_tool(state, call, run, tool=tool)
         if name == "finish" and receipt["ok"]:
             status = receipt["data"]["status"]
             updates.update(status=status, result=receipt["data"]["message"],
@@ -472,6 +480,8 @@ class Runtime:
                                  "role_step_limits": state.get("role_step_limits", self.agent_step_budgets)})
         evidence = child.get("evidence", [])
         result = {key: child.get(key) for key in ("task_id", "agent", "status", "stop_reason", "result")}
+        if child.get("pause_detail"):
+            result["pause_detail"] = child["pause_detail"]
         result["budget"] = self.task_budget.inspect(child)
         result["role_budget"] = {"used": child["steps"], "limit": child.get("role_step_limits", {}).get(
             child["agent"], self.agent_step_budgets[child["agent"]])}
@@ -514,7 +524,7 @@ class Runtime:
                 continued[result["task_id"]] = saved
                 return result
 
-            updates, receipt = self.run_tool(state, call, run)
+            updates, receipt = self.run_tool(state, call, run, tool=tool)
             if receipt["ok"]:
                 updates["evidence"] = [*state.get("evidence", ()), *child_evidence]
                 updates["continuations"] = state.get("continuations", {}) | continued
@@ -525,21 +535,34 @@ class Runtime:
     def operation_id(state, call):
         return str(uuid5(NAMESPACE_URL, encode([state["task_id"], state["turn_id"], state["steps"], call["id"]])))
 
-    def run_tool(self, state, call, run):
+    def run_tool(self, state, call, run, *, tool=None):
         name = call["function"]["name"]
         started = perf_counter()
         emit(state, "tool_started", tool=name, call_id=call["id"])
         inputs = {"arguments": call["function"]["arguments"]}
         metadata = identity(state) | {"call_id": call["id"]}
+        allowed = self.agents[state["agent"]].read_keys
+        scope = dependency_scope(self.store, tool, allowed)
+        history = list(prior_receipts(state, call)) if tool is not None else []
+        schema = input_scope(tool)
         with tracing_context(metadata=metadata), trace(name=name, run_type="tool", inputs=inputs) as span:
             try:
-                reject_repeat(self.store, state, call)
-                data = run()
-                if len(encode(data).encode()) > RESULT_LIMIT:
-                    raise ToolError("result_too_large", "Tool result exceeds the receipt size limit")
-                receipt = {"ok": True, "data": data}
+                if name == "delegate":
+                    reject_duplicate_assignment(self.store, history, inputs["arguments"], allowed)
+                cached = matching_rejection(history, inputs["arguments"], scope, schema)
+                if cached and (cached["scope"] == schema or scope == dependency_scope(self.store, tool, allowed)):
+                    receipt = {"ok": False, "error": cached}
+                else:
+                    data = run()
+                    if len(encode(data).encode()) > RESULT_LIMIT:
+                        raise ToolError("result_too_large", "Tool result exceeds the receipt size limit")
+                    receipt = {"ok": True, "data": data}
             except ToolError as error:
                 receipt = error_receipt(error)
+                stable_scope = schema if error.input_only else scope
+                if (error.precondition and not error.retry_unchanged and stable_scope is not None
+                        and (error.input_only or scope == dependency_scope(self.store, tool, allowed))):
+                    receipt["error"]["scope"] = stable_scope
             except StaleState as error:
                 receipt = error_receipt(error, "stale_revision") | {"current_revision": error.actual}
             except (OSError, ValueError) as error:
@@ -547,12 +570,12 @@ class Runtime:
                 receipt = error_receipt("The tool failed during execution", "execution_failed")
             if not receipt["ok"]:
                 span.add_metadata({"error_code": receipt["error"]["code"]})
+                if feedback := failure_feedback(history, call, state["agent"], receipt["error"]):
+                    receipt["execution_feedback"] = feedback
+                    span.add_metadata({"feedback_kind": feedback["kind"], "feedback_occurrences": feedback["occurrences"]})
             span.end(outputs=receipt)
         message = self.receipt(state, call, receipt, started)
-        updates = {"messages": [message]}
-        if receipt.get("error", {}).get("code") == "repetition_stalled":
-            updates.update(status="blocked", stop_reason="repetition_stalled", result=receipt["error"]["message"])
-        return updates, receipt
+        return {"messages": [message]}, receipt
 
     @staticmethod
     def receipt(state, call, receipt, started):
