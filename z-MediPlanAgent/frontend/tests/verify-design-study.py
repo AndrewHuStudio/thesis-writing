@@ -8,8 +8,9 @@ from playwright.sync_api import expect, sync_playwright
 parser = argparse.ArgumentParser(description="Verify the outpatient design Mock from its home shortcuts.")
 parser.add_argument("width", type=int)
 parser.add_argument("focus", choices=["plan", "brief", "review"])
+parser.add_argument("--prompt", help="Send a written request instead of using the shortcut.")
 args = parser.parse_args()
-output = Path(__file__).resolve().parents[2] / "workspace/acceptance/f03-design-study"
+output = Path(__file__).resolve().parents[2] / "workspace/acceptance/f04-plan-decision-pager"
 output.mkdir(parents=True, exist_ok=True)
 shortcut, heading, follow_up = {
     "plan": ("生成门诊平面", "约 3,000 m² 医院门诊设计策划", "推敲两套门诊平面组织方案"),
@@ -40,15 +41,18 @@ with sync_playwright() as playwright:
     }).observe(document, {childList: true, subtree: true, characterData: true})""")
     assert page.goto("http://127.0.0.1:4174/", wait_until="networkidle").ok
     home = page.get_by_role("region", name="MediPlan 首页")
-    home.get_by_role("button", name=shortcut).click()
     editor = page.get_by_role("textbox", name="询问 MediPlan")
-    expect(editor).to_have_value(re.compile(r"3000㎡"))
+    if args.prompt:
+        editor.fill(args.prompt)
+    else:
+        home.get_by_role("button", name=shortcut).click()
+        expect(editor).to_have_value(re.compile(r"3000㎡"))
     expect(page.locator(".chat-turn")).to_have_count(0)
     screenshot(page, "01-home")
     editor.press("Enter")
 
     turn = page.locator(".chat-turn").first
-    expect(turn.locator(".chat-user")).to_contain_text("3000㎡")
+    expect(turn.locator(".chat-user")).to_contain_text(args.prompt or "3000㎡")
     screenshot(page, "01-message", turn.locator(".chat-user"))
     expect(page.locator(".chat-header")).to_contain_text("模拟运行")
     crew = turn.locator(".chat-crew")
@@ -74,11 +78,72 @@ with sync_playwright() as playwright:
     no_page_overflow(page)
 
     answer = turn.locator(".answer")
+    decision = page.locator(".decision-card")
+    question, receipt = {
+        "plan": ("你希望采用哪种门诊建设定位？", "已确认模拟场地 · 用地面积 4,800 ㎡ · 可建面积 3,000 ㎡"),
+        "brief": ("哪些功能需要优先配置？", "检验与采样"),
+        "review": ("是否将后勤流线分设列为设计条件？", "同意分设后勤流线"),
+    }[args.focus]
+    expect(decision.get_by_role("heading", level=2)).to_have_text(question, timeout=30000)
+    expect(answer).to_have_count(0)
+    page.wait_for_function("""() => {
+      const heading = document.querySelector('.decision-heading')
+      const layer = heading?.closest('.decision-layer')
+      return layer && heading.getBoundingClientRect().top >= layer.getBoundingClientRect().top
+    }""")
+    screenshot(page, "02-decision")
+    if args.focus == "plan":
+        pager = decision.get_by_role("navigation", name="切换待决事项")
+        expect(pager).to_contain_text("1/3")
+        first = decision.get_by_role("button", name=re.compile("综合门诊"))
+        second = decision.get_by_role("button", name=re.compile("专科门诊"))
+        first.click()
+        expect(first).to_have_attribute("aria-pressed", "true")
+        second.click()
+        expect(second).to_have_attribute("aria-pressed", "true")
+        expect(first).to_have_attribute("aria-pressed", "false")
+        expect(turn.locator(".chat-decision-receipt")).to_have_count(0)
+        decision.get_by_role("button", name="下一项决策").click()
+        expect(pager).to_contain_text("2/3")
+        prefer_sample = decision.get_by_role("button", name=re.compile("检验与采样"))
+        prefer_sample.click()
+        decision.get_by_role("button", name="上一项决策").click()
+        expect(second).to_have_attribute("aria-pressed", "true")
+        screenshot(page, "02-positioning-selected")
+        if args.width < 400:
+            positioning = "综合门诊并加强老年友好服务"
+            decision.get_by_role("textbox", name="自定义回答").fill(positioning)
+            expect(second).to_have_attribute("aria-pressed", "false")
+        else:
+            positioning = "专科门诊"
+        decision.get_by_role("button", name="确认选择").click()
+        expect(prefer_sample).to_have_attribute("aria-pressed", "true")
+        decision.get_by_role("button", name=re.compile("门诊药房")).click()
+        decision.get_by_role("button", name="确认所选功能").click()
+        for boundary in ["红线", "退线"]:
+            decision.get_by_role("button", name=f"选择{boundary}").click()
+            decision.get_by_role("button", name="选取示例边界").click()
+        screenshot(page, "02-site-confirmed")
+        decision.get_by_role("button", name="确认并继续").click()
+    elif args.focus == "brief":
+        decision.get_by_role("button", name=re.compile("检验与采样")).click()
+        decision.get_by_role("button", name="确认所选功能").click()
+    else:
+        decision.get_by_role("button", name="确认变更").click()
+    expect(decision).to_have_count(0)
+    expect(turn.locator(".chat-decision-receipt")).to_have_count(3 if args.focus == "plan" else 1)
+    expect(turn.locator(".chat-decision-receipt").last).to_contain_text(receipt)
+
     expect(answer.locator(".answer-source-card")).to_have_count(10, timeout=38000)
     expect(answer).to_have_attribute("aria-busy", "true")
     expect(answer.get_by_role("heading", name=heading)).to_be_visible()
     screenshot(page, "03-streaming-reply", answer)
     expect(answer.get_by_role("button", name=follow_up)).to_be_visible(timeout=35000)
+    expect(answer.get_by_role("heading", name="本轮人工确认")).to_be_visible()
+    expect(answer.locator(".answer-body")).to_contain_text(receipt)
+    if args.focus == "plan":
+        expect(answer.locator(".answer-body")).to_contain_text(positioning)
+        expect(answer.locator(".answer-body")).to_contain_text("检验与采样、门诊药房")
     expect(crew).not_to_have_attribute("open", "")
     crew.locator(":scope > summary").click()
     for role in ["Lead", "Analyst", "Topology", "Reviewer"]:
@@ -192,13 +257,14 @@ with sync_playwright() as playwright:
     editor.fill("请保留现场测绘条件。")
     answer.get_by_role("button", name=follow_up).click()
     expect(editor).to_be_focused()
-    assert editor.input_value().startswith("请保留现场测绘条件。\n\n")
+    expect(editor).to_have_value(re.compile(r"^请保留现场测绘条件。\n\n"))
     expect(page.locator(".chat-turn")).to_have_count(1)
     screenshot(page, "09-next-steps")
     no_page_overflow(page)
     assert not page.evaluate("window.citeLeak"), "A raw citation marker was displayed"
     assert not errors, errors
-    result = {"width": args.width, "shortcut": shortcut, "sources": 10, "case_findings": 4,
+    result = {"width": args.width, "shortcut": shortcut, "decision": question, "receipt": receipt,
+              "sources": 10, "case_findings": 4,
               "synced_tools": 9, "nodes": 19, "relations": 22, "browser_errors": errors}
     (output / f"{args.width}-checks.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(result, ensure_ascii=False))

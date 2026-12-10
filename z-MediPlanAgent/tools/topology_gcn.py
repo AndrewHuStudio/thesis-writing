@@ -145,7 +145,7 @@ def predict_access(args, store):
 def predict_access_tool(store):
     return Tool(
         TOOL_NAME,
-        "Score advisory direct-access candidates using frozen Frequency (default), MLP or GCN. Pin the current "
+        "Optional direct-access candidates from frozen Frequency (default), MLP (optional) or GCN (research comparison). Pin the current "
         "published topology revision, or set brief_revision before publishing. In brief mode provide room_semantics "
         "using read_topology_taxonomy; unresolved fields remain unknown and unknown quantities are not instantiated. "
         "Endpoints are stable individual instance IDs. Explicit separation conflicts are withheld without backfilling. "

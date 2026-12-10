@@ -5,7 +5,7 @@ from core.tools import REVISION, object_schema
 from tools.design_brief import BRIEF_KEY
 from tools.design_issues import ISSUE_IDS, ISSUES_KEY
 from tools.publish_topology import PUBLISH_TOPOLOGY
-from tools.spatial_topology import INSTANCE_SCHEMA_VERSIONS, TOPOLOGY_KEY
+from tools.spatial_topology import INSTANCE_SCHEMA_VERSIONS, SCHEMA_VERSION, TOPOLOGY_KEY
 
 
 TASK_TYPE = "topology"
@@ -37,6 +37,9 @@ def check_topology(context):
     readiness = topology.get("geometry_readiness")
     geometry_status = readiness["status"] if readiness else "blocked"
     blockers = sorted({row["code"] for row in readiness["blockers"]}) if readiness else ["missing_instance_plan"]
+    if topology["schema_version"] != SCHEMA_VERSION:
+        geometry_status = "blocked"
+        blockers.append("topology_schema_upgrade_required")
     if context.scope.get("require_geometry_ready") and geometry_status != "ready":
         return CompletionCheck("The current topology is not ready for geometry: " + ", ".join(blockers))
     rechecks = {}
@@ -52,6 +55,7 @@ def check_topology(context):
             rechecks[identifier] = record["outcome"]
         rechecks = {"issue_rechecks": rechecks, "issue_register": {"key": ISSUES_KEY, "revision": ledger_revision}}
     return CompletionCheck(result={"artifact": ref, "brief": {"key": BRIEF_KEY, "revision": brief_revision},
+                                   "topology_schema_version": topology["schema_version"],
                                    "concept_topology": "completed", "geometry_readiness": geometry_status,
                                    "geometry_blocker_codes": blockers,
                                    "geometry_review": "not_reviewed",

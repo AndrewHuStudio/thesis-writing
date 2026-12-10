@@ -1,17 +1,20 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { Composer } from './components/Composer'
+import { ComposerDock } from './components/ComposerDock'
 import type { ComposerPrompt } from './components/Composer'
 import { Conversation } from './features/chat/Conversation'
 import { isTerminal } from './features/chat/runEvents'
 import type { Message } from './features/chat/runEvents'
 import { useConversation } from './features/chat/useConversation'
 import { Welcome } from './features/welcome/Welcome'
+import type { DecisionFocus } from './features/decision/DecisionCard'
 
 export default function App() {
   const [draftPrompt, setDraftPrompt] = useState<ComposerPrompt | null>(null)
   const followUp = useCallback((prompt: string) => setDraftPrompt({ prompt, mode: 'append' }), [])
-  const { turns, send, stop } = useConversation()
+  const { turns, send, stop, submitDecision, selectSite } = useConversation()
+  const [decisionFocus, setDecisionFocus] = useState<DecisionFocus | null>(null)
+  const revealDecision = useCallback((id: string) => setDecisionFocus({ id }), [])
   const dock = useRef<HTMLDivElement>(null)
   const origin = useRef<number | null>(null)
   const reduced = useReducedMotion()
@@ -35,6 +38,7 @@ export default function App() {
 
   function submit(message: Message) {
     if (!docked && dock.current) origin.current = dock.current.getBoundingClientRect().top
+    setDecisionFocus(null)
     send(message)
   }
 
@@ -46,10 +50,10 @@ export default function App() {
           <Welcome onShortcut={prompt => setDraftPrompt({ prompt, mode: 'shortcut' })} />
         </motion.section>}
       </AnimatePresence>
-      {docked && <Conversation turns={turns} onSuggestion={followUp} />}
-      <div ref={dock} className="compose-dock">
-        <Composer draftPrompt={draftPrompt} busy={busy} docked={docked} onSend={submit} onStop={stop} />
-      </div>
+      {docked && <Conversation turns={turns} onSuggestion={followUp} onDecision={revealDecision} />}
+      <ComposerDock dockRef={dock} draftPrompt={draftPrompt} busy={busy} docked={docked}
+        turn={busy ? active : undefined} focus={decisionFocus} onDecision={submitDecision}
+        onSiteSelection={selectSite} onSend={submit} onStop={stop} />
     </main>
   )
 }

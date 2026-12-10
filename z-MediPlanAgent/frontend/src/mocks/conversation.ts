@@ -1,10 +1,12 @@
 import { appendMockAnswer } from './answers'
 import type { DesignStudy } from './design-study'
-import type { RunEvent } from '../features/chat/runEvents'
+import type { RunEvent, Turn } from '../features/chat/runEvents'
 import type { ToolCall } from '../features/execution/tool-call'
 import { toolVisual } from '../features/execution/tool-registry'
 import type { ToolKey } from '../features/execution/tool-registry'
 import type { CrewStatus } from '../features/crew/crew-shared'
+import { decisionStudyRequests, decisionStudySummary, defaultDecisionSummary, defaultStudyDecisions } from './decision-study'
+import type { DecisionRequest } from '../features/decision/decision-types'
 
 const roles = {
   Lead: ['#3676cc', '协调设计委派与成果交接'],
@@ -15,10 +17,11 @@ const roles = {
 }
 type Role = keyof typeof roles
 const invocationId = (role: Role) => `invoke-${role.toLowerCase()}-1`
-type Step = { delay: number; event: RunEvent }
+export type MockStep = { delay: number; event: RunEvent | ((turn: Turn) => RunEvent) } |
+  { waitForDecisions: string[] }
 
-export function mockConversation(turnIndex: number, study?: DesignStudy): Step[] {
-  const steps: Step[] = []
+export function mockConversation(turnIndex: number, study?: DesignStudy, fullDecisionDemo = false): MockStep[] {
+  const steps: MockStep[] = []
   let serial = 0
   const push = (event: RunEvent, delay = 120) => steps.push({ delay, event })
   const say = (text: string) => {
@@ -44,6 +47,12 @@ export function mockConversation(turnIndex: number, study?: DesignStudy): Step[]
       result, findings: options.findings, error: options.error, source: `Mock · ${toolVisual(call).label}样例` } }, delay) }
   }
   const done = () => push({ type: 'status', status: 'done' }, 650)
+  const ask = (request: DecisionRequest) => push({ type: 'decision-request', turnId: String(turnIndex), request }, 90)
+  const waitFor = (requests: DecisionRequest[]) => {
+    push({ type: 'status', status: 'waiting', label: '等待确认门诊设计条件' })
+    steps.push({ waitForDecisions: requests.map(request => request.id) })
+    push({ type: 'status', status: 'running' })
+  }
 
   if (study) {
     say(study.intro)
@@ -60,7 +69,51 @@ export function mockConversation(turnIndex: number, study?: DesignStudy): Step[]
     thinking('正在核对本地规范和公开案例')
     standards.finish(1650)
     cases.finish(1050)
+    if (fullDecisionDemo) {
+      say('案例与规范的初步梳理已完成。有几项设计条件需要你确认，审查可以先核对案例中的公共流线。')
+      agent('Topology', 'active', '整理用地边界与空间组织条件', .15)
+      agent('Reviewer', 'active', '并行核对公共流线', .08)
+      handoff('Lead', 'Reviewer', '委派公共流线复核')
+      const review = tool('Reviewer', 'analyze_circulation', '演示复核候诊、取药与公共通道的交叉位置。')
+      decisionStudyRequests.slice(0, -1).forEach(ask)
+      review.finish(2450)
+      ask(decisionStudyRequests[4])
+      agent('Lead', 'waiting', '等待设计条件确认后汇总', .16)
+      waitFor(decisionStudyRequests)
+      agent('Lead', 'active', '汇总已确认的设计条件', .26)
+      thinking('正在据已确认条件组织门诊空间')
+      handoff('Analyst', 'Topology', '交接已确认的门诊需求')
+      agent('Analyst', 'done', '交接确认后的功能及面积条件', .48)
+      const topology = tool('Topology', 'design_topology', '依据确认的功能和用地条件，整理本轮概念组织及待复核关系。')
+      topology.finish(1350)
+      agent('Topology', 'done', '交接概念组织意见', .39)
+      handoff('Topology', 'Reviewer', '移交概念组织意见供复核')
+      const verify = tool('Reviewer', 'review_constraints', '已整理需在后续平面中实测的面积和流线条件。')
+      verify.finish(950)
+      agent('Reviewer', 'done', '提交复核范围与待核对条件', .31)
+      agent('Lead', 'done', '汇总门诊组织与复核要点', .43)
+      const replyId = 'decision-study'
+      push({ type: 'answer-sources', replyId, sources: study.sources })
+      steps.push({ delay: 280, event: turn => ({ type: 'answer-delta', replyId, delta: decisionStudySummary(turn) }) })
+      push({ type: 'answer-suggestions', replyId, suggestions: study.suggestions.slice(1) })
+      done()
+      return steps
+    }
+    const decisions = defaultStudyDecisions(study.focus)
+    const confirm = () => {
+      decisions.forEach(ask)
+      agent('Lead', 'waiting', '等待设计条件确认', .18)
+      waitFor(decisions)
+      agent('Lead', 'active', '衔接已确认的设计条件', .26)
+    }
+    if (study.focus === 'plan') {
+      agent('Topology', 'active', '核对场地边界', .11)
+      handoff('Lead', 'Topology', '委派场地边界核对')
+      say('已完成初步需求分析，请确认门诊定位、优先功能和场地边界。')
+      confirm()
+    }
     say('已整理本地条文与公开案例。先按公共服务、诊疗、医技、药事和后勤分区配面积，再把空间需求编入任务书。')
+    if (study.focus === 'brief') confirm()
     const area = tool('Analyst', 'calculate_area', study.areaSummary)
     const brief = tool('Analyst', 'draft_program', '形成五个分区的示例面积额度，列出拟配置空间和待确认条件。')
     thinking('正在核算分区面积与任务书')
@@ -90,11 +143,13 @@ export function mockConversation(turnIndex: number, study?: DesignStudy): Step[]
     const check = tool('Reviewer', 'analyze_circulation', '标出主廊与取药队列的潜在冲突，复查后勤与公共候诊分隔。')
     thinking('正在复核空间关系与流线')
     check.finish(1350)
+    if (study.focus === 'review') confirm()
     agent('Reviewer', 'done', '提交待核对项', .35)
     handoff('Reviewer', 'Lead', '汇总成果与待核对项')
     agent('Lead', 'done', '汇总演示结果', .46)
     say('以下是本轮模拟的设计分析、任务书与空间拓扑图。')
-    appendMockAnswer(push, study)
+    const replyId = appendMockAnswer(push, study)
+    steps.push({ delay: 120, event: turn => ({ type: 'answer-delta', replyId, delta: defaultDecisionSummary(turn, decisions) }) })
     done()
     return steps
   }

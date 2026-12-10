@@ -92,18 +92,23 @@ function ToolStep({ call, running }: { call: ToolCall; running: boolean }) {
   )
 }
 
-export function ToolActivity({ calls, running }: { calls: ToolCall[]; running: boolean }) {
+export function ToolActivity({ calls, running, waiting }: {
+  calls: ToolCall[]
+  running: boolean
+  waiting: { has: (agentId: string) => boolean }
+}) {
   const [open, setOpen] = useState(false)
   const visuals = calls.map(toolVisual)
   const state = calls.some(call => call.status === 'running') ? 'running' :
     calls.some(call => call.status === 'failed') ? 'failed' :
     calls.some(call => call.status === 'cancelled') ? 'cancelled' : 'done'
+  const live = running && calls.some(call => call.status === 'running' && !waiting.has(call.agentId))
   return (
     <ExecutionDisclosure kind="tool" icon={visuals[0].icon} label={visuals.map(tool => tool.label).join('、')}
-      running={running && state === 'running'} open={open} onToggle={setOpen}
-      detail={<ToolState state={state} running={running} />}>
+      running={live} open={open} onToggle={setOpen}
+      detail={<ToolState state={state} running={live} />}>
       <ul className="chat-tool-steps">
-        {calls.map(call => <ToolStep key={call.id} call={call} running={running} />)}
+        {calls.map(call => <ToolStep key={call.id} call={call} running={running && !waiting.has(call.agentId)} />)}
       </ul>
     </ExecutionDisclosure>
   )

@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { STATUS, resting, walk, depthOf, pct, kTokens, used, reduced, WAVE, pattern, StatusIcon } from "./crew-shared";
+import { STATUS, resting, walk, depthOf, pct, kTokens, used, reduced, StatusIcon } from "./crew-shared";
+import { AgentMark } from "./AgentMark";
 import type { CrewAgent, CrewHandoff, Side, Link, Pulse } from "./crew-shared";
 import { ExecutionIcon } from "../execution/ExecutionIcon";
 import { Light, HandoffHighlight } from "./crew-effects";
@@ -9,11 +10,12 @@ export type { CrewAgent, CrewHandoff, CrewStatus } from "./crew-shared";
 
 const minimumZoom = 0.85;
 
-export function AgentCrew({ root, handoffs, suspended, renderToolReceipt }: {
+export function AgentCrew({ root, handoffs, suspended, renderToolReceipt, onDecision }: {
   root: CrewAgent;
   handoffs: CrewHandoff[];
   suspended: boolean;
   renderToolReceipt: (id: string) => ReactNode;
+  onDecision: (id: string) => void;
 }) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -173,6 +175,11 @@ export function AgentCrew({ root, handoffs, suspended, renderToolReceipt }: {
   const panelRef = useRef<HTMLDivElement>(null);
   const [panelAt, setPanelAt] = useState<{ x: number; y: number; w: number; up: boolean } | null>(null);
   const pick = (a: CrewAgent) => {
+    if (a.decisionId) {
+      setOpenId(null);
+      onDecision(a.decisionId);
+      return;
+    }
     setOpenId((o) => (o === a.id ? null : a.id));
   };
   const close = () => {
@@ -271,8 +278,8 @@ export function AgentCrew({ root, handoffs, suspended, renderToolReceipt }: {
         data-call-id={a.toolId}
         data-open={openId === a.id ? "" : undefined}
         role="button"
-        aria-expanded={openId === a.id}
-        aria-haspopup="dialog"
+        aria-expanded={a.decisionId ? undefined : openId === a.id}
+        aria-haspopup={a.decisionId ? undefined : "dialog"}
         style={{ "--ui-acrc-c": colorOf.get(a.id) } as CSSProperties}
         ref={(el) => {
           if (el) nodes.current.set(a.id, el);
@@ -290,11 +297,7 @@ export function AgentCrew({ root, handoffs, suspended, renderToolReceipt }: {
         <div className="ui-acrc__top">
           <span className="ui-acrc__avatar" aria-hidden="true">
             {a.toolIcon ? <ExecutionIcon name={a.toolIcon} /> : (
-              <span className="ui-acrc__mark" data-busy={a.status === "active" ? "" : undefined}>
-                {pattern(a.name).map((on, i) => (
-                  <i key={i} data-on={on ? "" : undefined} style={{ animationDelay: `${WAVE[i]}ms` }} />
-                ))}
-              </span>
+              <AgentMark name={a.name} busy={!suspended && a.status === "active"} />
             )}
           </span>
           <span className="ui-acrc__who">

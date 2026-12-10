@@ -13,7 +13,7 @@ def connectivity_schema(identifier, minimum_components=0):
 CONNECTIVITY = connectivity_schema(IDENTIFIER, minimum_components=1)
 
 
-def access_connectivity(nodes, relations):
+def access_neighbours(nodes, relations):
     neighbours = {node["id"]: set() for node in nodes}
     for relation in relations:
         if relation["kind"] == "access":
@@ -21,6 +21,11 @@ def access_connectivity(nodes, relations):
             if start in neighbours and end in neighbours:
                 neighbours[start].add(end)
                 neighbours[end].add(start)
+    return neighbours
+
+
+def access_connectivity(nodes, relations):
+    neighbours = access_neighbours(nodes, relations)
     entrances = {node["id"] for node in nodes if node["semantics"]["type"] == "entrance"}
     pending = set(neighbours)
     components, unreachable = [], []

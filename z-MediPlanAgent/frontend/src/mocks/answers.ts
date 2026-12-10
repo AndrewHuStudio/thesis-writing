@@ -137,4 +137,5 @@ export function appendMockAnswer(emit: (event: RunEvent, delay?: number) => void
   for (const delta of deltas) emit({ type: 'answer-delta', replyId, delta }, 29)
   if (scenario.topology) emit({ type: 'answer-topology', replyId, topology: scenario.topology }, 280)
   emit({ type: 'answer-suggestions', replyId, suggestions: scenario.suggestions }, 190)
+  return replyId
 }

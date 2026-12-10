@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { FormEvent, KeyboardEvent } from 'react'
+import type { FormEvent, KeyboardEvent, RefObject } from 'react'
 import { Icon } from './ComposerIcon'
 import { shortcuts } from '../features/welcome/shortcuts'
 import type { Message } from '../features/chat/runEvents'
@@ -19,40 +19,63 @@ const attachmentOptions = [...fileOptions, ...siteOptions]
 type FileOption = (typeof fileOptions)[number]
 type AttachmentKind = (typeof attachmentOptions)[number]['kind']
 
-function fitEditor(editor: HTMLTextAreaElement) {
-  editor.style.height = '0px'
-  editor.style.height = `${editor.scrollHeight}px`
+function ImagePreview({ file }: { file: File }) {
+  const image = useRef<HTMLImageElement>(null)
+  useEffect(() => {
+    const element = image.current
+    const url = URL.createObjectURL(file)
+    if (element) element.src = url
+    return () => URL.revokeObjectURL(url)
+  }, [file])
+  return <img ref={image} className="composer-thumbnail" alt="" />
 }
 
 export type ComposerPrompt = { prompt: string; mode: 'shortcut' | 'append' }
 
-export function Composer({ draftPrompt, busy, docked, onSend, onStop }: {
+export function Composer({ draftPrompt, busy, docked, inputRef: input, onSend, onStop }: {
   draftPrompt: ComposerPrompt | null
   busy: boolean
   docked: boolean
+  inputRef: RefObject<HTMLTextAreaElement | null>
   onSend: (message: Message) => void
   onStop: () => void
 }) {
   const [draft, setDraft] = useState('')
   const [attachments, setAttachments] = useState<Partial<Record<AttachmentKind, File | true>>>({})
-  const input = useRef<HTMLTextAreaElement>(null)
+  const [expanded, setExpanded] = useState(false)
+  const [wrapped, setWrapped] = useState(false)
+  const form = useRef<HTMLFormElement>(null)
+  const measure = useRef<HTMLTextAreaElement>(null)
   const picker = useRef<HTMLInputElement>(null)
   const fileKind = useRef<FileOption['kind']>('brief')
   const menu = useRef<HTMLDivElement>(null)
   const addedOptions = attachmentOptions.filter(option => attachments[option.kind])
   const canSend = Boolean(draft.trim() || addedOptions.length) && !busy
+  const stacked = expanded || wrapped || addedOptions.length > 0
 
   useLayoutEffect(() => {
-    if (input.current) fitEditor(input.current)
-  }, [draft])
-
-  useEffect(() => {
+    const container = form.current
     const editor = input.current
-    if (!editor) return
-    const fit = () => fitEditor(editor)
-    window.addEventListener('resize', fit)
-    return () => window.removeEventListener('resize', fit)
-  }, [])
+    const probe = measure.current
+    if (!container || !editor || !probe) return
+    const fit = () => {
+      probe.value = editor.value
+      const line = Number.parseFloat(getComputedStyle(editor).lineHeight)
+      setWrapped(probe.scrollHeight > Math.ceil(line) + 1)
+      probe.style.width = `${editor.clientWidth}px`
+      editor.style.height = `${probe.scrollHeight}px`
+      probe.style.width = ''
+    }
+    fit()
+    let width = container.clientWidth
+    const observer = new ResizeObserver(() => {
+      if (width === container.clientWidth) return
+      width = container.clientWidth
+      fit()
+    })
+    observer.observe(container)
+    return () => observer.disconnect()
+  }, [draft, expanded, input, stacked])
 
   useEffect(() => {
     if (!draftPrompt) return
@@ -63,7 +86,7 @@ export function Composer({ draftPrompt, busy, docked, onSend, onStop }: {
       return notes.trim() ? `${draftPrompt.prompt}\n${notes}` : draftPrompt.prompt
     })
     input.current?.focus()
-  }, [draftPrompt])
+  }, [draftPrompt, input])
 
   function chooseFile(option: FileOption) {
     const control = picker.current
@@ -95,6 +118,7 @@ export function Composer({ draftPrompt, busy, docked, onSend, onStop }: {
     })
     setDraft('')
     setAttachments({})
+    setExpanded(false)
     menu.current?.hidePopover()
     input.current?.focus({ preventScroll: true })
   }
@@ -105,17 +129,21 @@ export function Composer({ draftPrompt, busy, docked, onSend, onStop }: {
     event.currentTarget.form?.requestSubmit()
   }
 
+  function toggleExpanded() {
+    setExpanded(value => !value)
+    input.current?.focus({ preventScroll: true })
+  }
+
   return (
-    <form className="welcome-composer" data-docked={docked || undefined} aria-label="消息输入" onSubmit={send}>
+    <form ref={form} className="welcome-composer" data-docked={docked || undefined} data-stacked={stacked || undefined}
+      data-expanded={expanded || undefined} aria-label="消息输入" onSubmit={send}>
       <input ref={picker} type="file" hidden
         onChange={event => {
           const selected = event.currentTarget.files?.[0]
           if (selected) setAttachment(fileKind.current, selected)
           event.currentTarget.value = ''
         }} />
-      <textarea ref={input} aria-label="询问 MediPlan" title="Enter 发送，Shift + Enter 换行"
-        rows={1} placeholder="询问 MediPlan…" value={draft}
-        onChange={event => setDraft(event.currentTarget.value)} onKeyDown={editorKeyDown} />
+      <textarea ref={measure} className="composer-measure" rows={1} readOnly aria-hidden="true" tabIndex={-1} />
 
       {addedOptions.length > 0 && (
         <div className="welcome-attachments">
@@ -124,7 +152,8 @@ export function Composer({ draftPrompt, busy, docked, onSend, onStop }: {
             const caption = value instanceof File ? value.name : `${name}（模拟）`
             return (
               <span className="welcome-attachment" key={kind} title={caption}>
-                <Icon name={kind} /><span>{caption}</span>
+                {kind === 'image' && value instanceof File ? <ImagePreview file={value} /> : <Icon name={kind} />}
+                <span>{caption}</span>
                 <button type="button" aria-label={`移除${name}`} onClick={() => setAttachment(kind, undefined)}>
                   <Icon name="close" />
                 </button>
@@ -134,7 +163,7 @@ export function Composer({ draftPrompt, busy, docked, onSend, onStop }: {
         </div>
       )}
 
-      <div className="welcome-toolbar">
+      <div className="composer-add-slot">
         <button type="button" className="welcome-add" popoverTarget="welcome-add-options"
           aria-label="添加资料或场地条件" title="添加资料或场地条件">
           <Icon name="add" />
@@ -155,6 +184,15 @@ export function Composer({ draftPrompt, busy, docked, onSend, onStop }: {
             ))}
           </div>
         </div>
+      </div>
+      <textarea ref={input} className="composer-editor" aria-label="询问 MediPlan" title="Enter 发送，Shift + Enter 换行"
+        rows={1} placeholder="询问 MediPlan…" value={draft}
+        onChange={event => setDraft(event.currentTarget.value)} onKeyDown={editorKeyDown} />
+      <div className="composer-actions">
+        <button type="button" className="composer-expand" aria-label={expanded ? '收起书写区域' : '展开书写区域'}
+          title={expanded ? '收起书写区域' : '展开书写区域'} aria-pressed={expanded} onClick={toggleExpanded}>
+          <Icon name={expanded ? 'collapse' : 'expand'} />
+        </button>
         {busy ? (
           <button type="button" className="welcome-send" aria-label="停止模拟执行" onClick={onStop}>
             <span className="composer-stop" aria-hidden="true" />

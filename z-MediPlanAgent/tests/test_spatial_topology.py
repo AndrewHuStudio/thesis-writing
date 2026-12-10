@@ -133,14 +133,16 @@ class TopologyTests(unittest.TestCase):
         exam_1, exam_2, exam_3 = (f"brief:exam:{number}" for number in (1, 2, 3))
         pairs = [(entrance, wait_1), (entrance, wait_2), (wait_1, exam_1), (wait_1, exam_2), (wait_2, exam_3)]
         plan = {"relations": [{"from_id": start, "to_id": end, "kind": "access"} for start, end in pairs],
-                "circulation": [{"flow_id": "patients", "route": [entrance, wait_1, exam_1]}],
+                "circulation": [{"flow_id": "patients", "route": [entrance, wait_1, exam_1]},
+                                {"flow_id": "patients", "route": [entrance, wait_1, exam_2]},
+                                {"flow_id": "patients", "route": [entrance, wait_2, exam_3]}],
                 "via": [{"relation_id": "r3", "route": [entrance, wait_1, exam_1]}],
                 "blocking_questions": []}
         return patch, plan
 
     def test_layout_handoff_requires_explicit_instance_connections(self):
         patch, plan = self.instance_handoff_fixture()
-        partial_plan = plan | {"relations": plan["relations"][:-1], "via": []}
+        partial_plan = plan | {"relations": plan["relations"][:-1], "via": [], "circulation": plan["circulation"][:-1]}
         state, _ = self.run_graph([delegate("design"), publication(0, 1, patch | {"instance_plan": partial_plan}),
                                    finish(), finish()], "topology", {"operation": "design"})
         self.assertEqual(state["status"], "completed")
@@ -149,6 +151,7 @@ class TopologyTests(unittest.TestCase):
         self.assertEqual(before["instance_connectivity"]["unreachable_node_ids"], ["brief:exam:3"])
         self.assertIn("unmet_confirmed_direct_access", state["completion_result"]["geometry_blocker_codes"])
         self.assertIn("unrealized_via", state["completion_result"]["geometry_blocker_codes"])
+        self.assertIn("incomplete_circulation_coverage", state["completion_result"]["geometry_blocker_codes"])
 
         state, _ = self.run_graph([delegate("revise"), publication(1, 1, {"instance_plan": plan}), finish(),
                                    reply(call("read_artifact", {"key": TOPOLOGY_KEY, "revision": 2,
@@ -181,6 +184,82 @@ class TopologyTests(unittest.TestCase):
         self.assertEqual(rejected["code"], "completion_unverified")
         self.assertIn("missing_instance_plan", rejected["message"])
 
+    def test_connected_rooms_still_need_routes_for_every_flow_endpoint(self):
+        patch, plan = self.instance_handoff_fixture()
+        representative = plan | {"circulation": plan["circulation"][:1]}
+        self.publish(0, 1, patch | {"instance_plan": representative})
+        topology = self.store.read_revision(TOPOLOGY_KEY, 1)[0]
+        self.assertEqual(topology["instance_connectivity"]["unreachable_node_ids"], [])
+        self.assertEqual(topology["geometry_readiness"], {"status": "blocked", "blockers": [
+            {"code": "incomplete_circulation_coverage", "affected_ids": ["patients", "brief:exam:2", "brief:exam:3"]},
+        ]})
+
+    def test_required_flow_has_to_reference_a_released_route(self):
+        self.brief["requirements"].append({"id": "required_flow", "kind": "circulation", "entity_ids": [],
+                                           "description": "患者经过候诊到诊室", "priority": "required",
+                                           "status": "user_confirmed", "basis": "任务书"})
+        patch, plan = self.instance_handoff_fixture()
+        patch["basis"].append({"id": "requirement", "kind": "brief_requirement", "reference": "required_flow",
+                               "statement": "记录任务书流线"})
+        hard = {"id": "req", "kind": "circulation", "priority": "hard", "entity_ids": ["exam"],
+                "description": "就诊流线", "applies_when": "门诊开放", "basis_ids": ["requirement"]}
+        self.publish(0, 1, patch | {"constraints": [*patch["constraints"], hard], "instance_plan": plan})
+        self.assertEqual(self.store.read_revision(TOPOLOGY_KEY, 1)[0]["geometry_readiness"]["blockers"], [
+            {"code": "unmapped_required_circulation", "affected_ids": ["required_flow"]}])
+        self.publish(1, 1, {"constraints": [hard | {"entity_ids": ["patients"]}], "instance_plan": plan})
+        self.assertEqual(self.store.read_revision(TOPOLOGY_KEY, 2)[0]["geometry_readiness"]["status"], "ready")
+
+    def test_version_three_readiness_is_historical_and_upgrade_rechecks_circulation(self):
+        patch, plan = self.instance_handoff_fixture()
+        self.publish(0, 1, patch | {"instance_plan": plan})
+        legacy = self.store.read_revision(TOPOLOGY_KEY, 1)[0]
+        legacy.pop("entrance_assignments")
+        legacy["schema_version"] = 3
+        legacy["instance_plan"]["circulation"] = plan["circulation"][:1]
+        with TemporaryDirectory() as directory:
+            self.store = Store(Path(directory) / "legacy.sqlite3")
+            self.store.seed({BRIEF_KEY: self.brief, TOPOLOGY_KEY: legacy})
+            validate_value(TOPOLOGY_KEY, SPATIAL_TOPOLOGY, legacy, self.store.read)
+            self.publish(1, 1, {})
+            self.assertEqual(self.store.read_revision(TOPOLOGY_KEY, 1)[0], legacy)
+            upgraded = self.store.read_revision(TOPOLOGY_KEY, 2)[0]
+            self.assertEqual(upgraded["instances"], legacy["instances"])
+            self.assertEqual(upgraded["geometry_readiness"]["status"], "blocked")
+            self.assertEqual(upgraded["geometry_readiness"]["blockers"][0]["code"], "incomplete_circulation_coverage")
+
+    def test_entrance_assignments_gate_handoff_for_separate_networks(self):
+        patch, plan = self.instance_handoff_fixture()
+        extra = patch["nodes"][2] | {"id": "work_entry", "name": "辅助入口"}
+        back = extra | {"id": "back", "name": "辅助走廊", "semantics": extra["semantics"] | {"type": "corridor"}}
+        patch["nodes"] += [extra, back]
+        patch["relations"].append(patch["relations"][0] | {"id": "back_access", "from_id": "work_entry", "to_id": "back"})
+        plan["relations"].append({"from_id": "topology:work_entry:1", "to_id": "topology:back:1", "kind": "access"})
+        self.publish(0, 1, patch | {"instance_plan": plan})
+        topology = self.store.read_revision(TOPOLOGY_KEY, 1)[0]
+        self.assertEqual(topology["instance_connectivity"]["unreachable_node_ids"], [])
+        self.assertEqual(len(topology["instance_connectivity"]["components"]), 2)
+        self.assertEqual(topology["geometry_readiness"]["blockers"], [
+            {"code": "unassigned_entrance_targets", "affected_ids": ["back", "exam", "wait"]}])
+
+        patient = {"id": "patient_access", "entrance_node_ids": ["hallway"], "target_node_ids": ["exam", "wait"],
+                   "transit_node_ids": ["wait"], "basis_ids": ["decision"]}
+        service = {"id": "service_access", "entrance_node_ids": ["work_entry"], "target_node_ids": ["back"],
+                   "transit_node_ids": [], "basis_ids": ["decision"]}
+        crossed = patient | {"entrance_node_ids": ["work_entry"]}
+        self.publish(1, 1, {"entrance_assignments": [crossed, service], "instance_plan": plan})
+        blocked = self.store.read_revision(TOPOLOGY_KEY, 2)[0]["geometry_readiness"]["blockers"]
+        self.assertEqual(blocked[0]["code"], "unreachable_from_designated_entrance")
+        self.assertIn("brief:exam:3", blocked[0]["affected_ids"])
+        self.publish(2, 1, {"entrance_assignments": [patient | {"transit_node_ids": []}], "instance_plan": plan})
+        blocked = self.store.read_revision(TOPOLOGY_KEY, 3)[0]["geometry_readiness"]["blockers"]
+        self.assertEqual(blocked, [{"code": "unreachable_from_designated_entrance", "affected_ids": [
+            "patient_access", "brief:exam:1", "brief:exam:2", "brief:exam:3"]}])
+        with self.assertRaisesRegex(ToolError, "active entrance origins"):
+            self.publish(3, 1, {"entrance_assignments": [patient | {"entrance_node_ids": ["back"]}],
+                                "instance_plan": plan})
+        self.publish(3, 1, {"entrance_assignments": [patient], "instance_plan": plan})
+        self.assertEqual(self.store.read_revision(TOPOLOGY_KEY, 4)[0]["geometry_readiness"]["status"], "ready")
+
     def test_instance_plan_rejects_inactive_endpoints_conflicts_and_unconnected_routes(self):
         patch, plan = self.instance_handoff_fixture()
         invalid = (
@@ -201,7 +280,7 @@ class TopologyTests(unittest.TestCase):
         self.publish(0, 1, patch)
         current = self.store.read_revision(TOPOLOGY_KEY, 1)[0]
         legacy = {key: value for key, value in current.items()
-                  if key not in {"instance_plan", "instance_connectivity", "geometry_readiness"}}
+                  if key not in {"instance_plan", "instance_connectivity", "geometry_readiness", "entrance_assignments"}}
         legacy["schema_version"] = 2
         with TemporaryDirectory() as directory:
             self.store = Store(Path(directory) / "legacy.sqlite3")

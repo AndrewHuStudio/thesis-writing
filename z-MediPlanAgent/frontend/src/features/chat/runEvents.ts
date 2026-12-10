@@ -1,11 +1,14 @@
 import type { CrewAgent, CrewHandoff } from '../crew/crew-shared'
 import type { ToolCall } from '../execution/tool-call'
 import type { AnswerBlock, AnswerEvent } from '../answer/answer-types'
+import { applyDecisionEvent } from '../decision/decision-events.ts'
+import type { DecisionEvent, DecisionRecord } from '../decision/decision-types'
 
 export type Message = { text: string; attachments: string[] }
 
 export type RunEvent =
   | AnswerEvent
+  | DecisionEvent
   | { type: 'status'; status: 'running' | 'paused' | 'waiting' | 'done' | 'failed' | 'stopped'; label?: string }
   | { type: 'thinking'; label: string }
   | { type: 'text'; id: string; delta: string }
@@ -18,6 +21,7 @@ type StreamText = { kind: 'text'; id: string; stream: string; text: string }
 type Tools = { kind: 'tools'; id: string; callIds: string[] }
 type Collaboration = { kind: 'crew'; id: 'crew' }
 type CrewNode = { agent: CrewAgent; parent?: string }
+type DecisionBlock = { kind: 'decision'; id: string; question: string; summary: string }
 
 export type Turn = {
   id: string
@@ -32,12 +36,13 @@ export type Turn = {
   nodes: CrewNode[]
   tools: ReadonlyMap<string, ToolCall>
   handoffs: CrewHandoff[]
-  blocks: (StreamText | Tools | Collaboration | AnswerBlock)[]
+  decisions: ReadonlyMap<string, DecisionRecord>
+  blocks: (StreamText | Tools | Collaboration | AnswerBlock | DecisionBlock)[]
 }
 
 export function createTurn(id: string, message: Message, now: number): Turn {
   return { id, message, started: now, status: 'running', thinking: '正在思考', crewLabel: '',
-    nodes: [], tools: new Map(), handoffs: [], blocks: [] }
+    nodes: [], tools: new Map(), handoffs: [], decisions: new Map(), blocks: [] }
 }
 
 export function isTerminal(status: Turn['status']) {
@@ -48,6 +53,13 @@ export function applyEvent(turn: Turn, event: RunEvent, now: number): Turn {
   if (isTerminal(turn.status)) return turn
   const last = turn.blocks.at(-1)
   switch (event.type) {
+    case 'decision-request':
+    case 'decision-submit':
+    case 'decision-receipt':
+    case 'decision-resume':
+    case 'decision-site-select':
+    case 'decision-site-result':
+      return applyDecisionEvent(turn, event)
     case 'status': {
       const terminal = isTerminal(event.status)
       const finishStatus: 'failed' | 'stopped' = event.status === 'failed' ? 'failed' : 'stopped'

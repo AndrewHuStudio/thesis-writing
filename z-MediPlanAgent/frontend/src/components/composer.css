@@ -1,0 +1,140 @@
+.compose-dock {
+  position: absolute;
+  z-index: 3;
+  top: var(--welcome-dock-top);
+  left: 50%;
+  translate: -50% -23px;
+  width: min(40rem, calc(100% - 2 * var(--chat-gutter)));
+}
+
+[data-chat] .compose-dock {
+  position: relative;
+  grid-row: 2;
+  inset: auto;
+  translate: none;
+  justify-self: center;
+  width: min(46rem, calc(100% - 2 * var(--chat-gutter)));
+  margin-bottom: clamp(8px, 2vh, 18px);
+}
+
+.welcome-composer {
+  --composer-padding: 6px;
+  --composer-button: 32px;
+  --composer-gap: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+  gap: var(--composer-gap);
+  min-height: 46px;
+  padding: var(--composer-padding);
+  border: 1px solid #d6d6d6;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 3px 6px #00000008;
+  pointer-events: auto;
+  transition: border-color 160ms, box-shadow 160ms, border-radius 170ms, padding-block 170ms ease-out;
+}
+
+.welcome-composer:focus-within {
+  border-color: #a6a6a6;
+  box-shadow: 0 4px 12px #0000000c;
+}
+
+.welcome-composer[data-stacked] {
+  padding-block: 10px calc(var(--composer-padding) + var(--composer-button) + var(--composer-gap));
+  border-radius: 19px;
+}
+
+.welcome-composer textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  line-height: var(--line-height-body);
+  resize: none;
+}
+
+.welcome-composer .composer-editor {
+  flex: none;
+  width: calc(100% - 3 * var(--composer-button) - 3 * var(--composer-gap));
+  margin-inline-start: calc(var(--composer-button) + var(--composer-gap));
+  min-height: 1lh;
+  max-height: min(6lh, 20dvh);
+  transition: height 170ms ease-out, min-height 170ms ease-out, max-height 170ms ease-out;
+  scrollbar-width: thin;
+}
+
+.welcome-composer[data-stacked] .composer-editor {
+  width: calc(100% - 16px);
+  margin-inline-start: 8px;
+}
+
+.welcome-composer[data-expanded] .composer-editor {
+  min-height: min(7lh, 24dvh);
+  max-height: min(15lh, 34dvh);
+}
+
+.welcome-composer textarea::placeholder { color: #737373; }
+
+.welcome-composer .composer-measure {
+  position: absolute;
+  visibility: hidden;
+  overflow: hidden;
+  height: 1lh;
+  width: calc(100% - 2 * var(--composer-padding) - 3 * var(--composer-button) - 3 * var(--composer-gap) - 2px);
+}
+
+.composer-add-slot, .composer-actions { position: absolute; bottom: var(--composer-padding); }
+.composer-add-slot { left: var(--composer-padding); }
+.composer-actions { right: var(--composer-padding); display: flex; gap: var(--composer-gap); }
+.composer-expand, .welcome-add, .welcome-send {
+  --welcome-control-icon: var(--welcome-toolbar-icon);
+  display: grid;
+  place-items: center;
+  width: var(--composer-button);
+  height: var(--composer-button);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 160ms, color 160ms, transform 160ms;
+}
+
+.composer-expand { background: transparent; color: #626262; }
+.composer-expand:hover, .composer-expand[aria-pressed="true"] { background: #eee; }
+.composer-stop { width: 10px; height: 10px; border-radius: 2px; background: currentColor; }
+
+.welcome-composer[data-docked] .welcome-add-options {
+  inset: auto auto anchor(top) anchor(left);
+  margin: 0 0 8px;
+}
+
+.welcome-attachments {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 2px 2px 0;
+  max-height: min(98px, 14dvh);
+  overflow: auto;
+}
+
+.composer-thumbnail {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+@media (max-height: 430px) {
+  .welcome-composer[data-expanded] .composer-editor {
+    min-height: 20dvh;
+    max-height: 25dvh;
+  }
+}

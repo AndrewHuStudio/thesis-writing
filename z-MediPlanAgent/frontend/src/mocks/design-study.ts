@@ -48,12 +48,16 @@ const areaRows = program.map(([name, area, rooms]) => `| ${name} | ${area} | ${s
 
 export function designStudy(message: Message) {
   const text = message.text
-  if (!/门诊/u.test(text) || !/(?:3[,，]?000\s*(?:㎡|m\s*(?:²|2)|平方米|平米)|三千平方米)/iu.test(text)) return
+  if (!/门诊/u.test(text)) return
+  const baseline = /(?:3[,，]?000\s*(?:㎡|m\s*(?:²|2)|平方米|平米)|三千平方米)/iu.test(text)
+  const sitePlan = /场地|红线|退线|设计[^。！？\n]*门诊平面/u.test(text) && /平面/u.test(text)
+  if (!baseline && !sitePlan) return
   const opening = text.split(/[。！？\n]/u)[0]
-  const focus = /优化|审阅|审查|复核/u.test(opening) ? 'review' :
+  const focus: keyof typeof focusOptions = /优化|审阅|审查|复核/u.test(opening) ? 'review' :
     /任务书/u.test(opening) ? 'brief' : 'plan'
   const option = focusOptions[focus]
   return {
+    focus,
     intro: option.intro,
     areaSummary: `示例净面积合计 ${areaText(netArea)} m²，余 ${areaText(grossArea - netArea)} m² 为交通、墙柱及其他非净面积预留。`,
     sources: designStudySources,

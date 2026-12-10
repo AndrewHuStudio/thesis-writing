@@ -8,13 +8,20 @@ import { collaborationVisual, toolVisual } from '../execution/tool-registry'
 import { isTerminal } from './runEvents'
 import type { Turn } from './runEvents'
 import { Thinking } from './Thinking'
+import { DecisionReceipt } from '../decision/DecisionReceipt'
+import type { DecisionRequest } from '../decision/decision-types'
 import './conversation.css'
 
 const ReplyMarkdown = lazy(() => import('./ReplyMarkdown').then(module => ({ default: module.ReplyMarkdown })))
 const Answer = lazy(() => import('../answer/Answer').then(module => ({ default: module.Answer })))
 const CrewTree = memo(AgentCrew)
 
-function CrewRow({ turn, renderReceipt }: { turn: Turn; renderReceipt: (id: string) => ReactNode }) {
+function CrewRow({ turn, waiting, renderReceipt, onDecision }: {
+  turn: Turn
+  waiting: ReadonlyMap<string, DecisionRequest>
+  renderReceipt: (id: string) => ReactNode
+  onDecision: (id: string) => void
+}) {
   const terminal = isTerminal(turn.status)
   const running = turn.status === 'running'
   const [override, setOverride] = useState<{ terminal: boolean; open: boolean }>()
@@ -31,7 +38,7 @@ function CrewRow({ turn, renderReceipt }: { turn: Turn; renderReceipt: (id: stri
     turn.status === 'paused' ? '多智能体协作已暂停' :
     turn.status === 'waiting' ? '等待用户输入' : turn.crewLabel
   const open = override?.terminal === terminal ? override.open : !terminal
-  const root = useMemo(() => crewRoot(turn.nodes, turn.tools), [turn.nodes, turn.tools])
+  const root = useMemo(() => crewRoot(turn.nodes, turn.tools, waiting), [turn.nodes, turn.tools, waiting])
   const handoffs = useMemo(() => crewHandoffs(turn.handoffs), [turn.handoffs])
 
   return (
@@ -39,23 +46,35 @@ function CrewRow({ turn, renderReceipt }: { turn: Turn; renderReceipt: (id: stri
       open={open} onToggle={open => setOverride({ terminal, open })}
       detail={<span className="chat-elapsed">· {elapsed} 秒</span>}>
       {root && <div className="chat-crew-tree">
-        <CrewTree root={root} handoffs={handoffs} suspended={!running} renderToolReceipt={renderReceipt} />
+        <CrewTree root={root} handoffs={handoffs} suspended={!running} renderToolReceipt={renderReceipt} onDecision={onDecision} />
       </div>}
     </ExecutionDisclosure>
   )
 }
 
-const TurnView = memo(function TurnView({ turn, onSuggestion }: { turn: Turn; onSuggestion: (prompt: string) => void }) {
+const TurnView = memo(function TurnView({ turn, onSuggestion, onDecision }: {
+  turn: Turn
+  onSuggestion: (prompt: string) => void
+  onDecision: (id: string) => void
+}) {
   const names = useMemo(() => new Map(turn.nodes.map(({ agent }) => [agent.id, agent.name])), [turn.nodes])
   const tools = turn.tools
   const running = turn.status === 'running'
+  const waiting = useMemo(() => {
+    const agents = new Map<string, DecisionRequest>()
+    if (!isTerminal(turn.status)) for (const { request, resumed } of turn.decisions.values()) {
+      if (!resumed && !agents.has(request.agentId)) agents.set(request.agentId, request)
+    }
+    return agents
+  }, [turn.status, turn.decisions])
   const renderReceipt = useCallback((id: string) => {
     const call = tools.get(id)
     if (!call) return null
     const previous = call.retryOf ? tools.get(call.retryOf) : undefined
     const retryName = previous ? toolVisual(previous).label : undefined
-    return <ToolReceipt call={call} agentName={names.get(call.agentId) ?? call.agentId} retryName={retryName} running={running} />
-  }, [names, running, tools])
+    return <ToolReceipt call={call} agentName={names.get(call.agentId) ?? call.agentId} retryName={retryName}
+      running={running && !waiting.has(call.agentId)} />
+  }, [names, running, tools, waiting])
 
   return (
     <article className="chat-turn" aria-label={`第 ${Number(turn.id) + 1} 轮对话`}>
@@ -77,8 +96,10 @@ const TurnView = memo(function TurnView({ turn, onSuggestion }: { turn: Turn; on
               <Answer reply={block} streaming={turn.streaming === block.id} complete={turn.status === 'done'} onSuggestion={onSuggestion} />
             </Suspense>
           )
-          if (block.kind === 'crew') return <CrewRow key={block.id} turn={turn} renderReceipt={renderReceipt} />
-          return <ToolActivity key={block.id} calls={block.callIds.map(id => tools.get(id)!)} running={running} />
+          if (block.kind === 'decision') return <DecisionReceipt key={block.id} question={block.question} summary={block.summary} />
+          if (block.kind === 'crew') return <CrewRow key={block.id} turn={turn} renderReceipt={renderReceipt}
+            waiting={waiting} onDecision={onDecision} />
+          return <ToolActivity key={block.id} calls={block.callIds.map(id => tools.get(id)!)} running={running} waiting={waiting} />
         })}
         {running && turn.thinking && <Thinking label={turn.thinking} />}
         {turn.statusLabel && <p className="chat-run-status" role="status">{turn.statusLabel}</p>}
@@ -87,7 +108,11 @@ const TurnView = memo(function TurnView({ turn, onSuggestion }: { turn: Turn; on
   )
 })
 
-export function Conversation({ turns, onSuggestion }: { turns: Turn[]; onSuggestion: (prompt: string) => void }) {
+export function Conversation({ turns, onSuggestion, onDecision }: {
+  turns: Turn[]
+  onSuggestion: (prompt: string) => void
+  onDecision: (id: string) => void
+}) {
   const scroll = useRef<HTMLDivElement>(null)
   const transcript = useRef<HTMLDivElement>(null)
   const stick = useRef(true)
@@ -132,7 +157,7 @@ export function Conversation({ turns, onSuggestion }: { turns: Turn[]; onSuggest
       <header className="chat-header"><strong>MediPlan</strong><span>模拟运行</span></header>
       <div ref={scroll} className="chat-scroll" onScroll={handleScroll} tabIndex={0} aria-label="对话记录">
         <div ref={transcript} className="chat-transcript">
-          {turns.map(turn => <TurnView turn={turn} key={turn.id} onSuggestion={onSuggestion} />)}
+          {turns.map(turn => <TurnView turn={turn} key={turn.id} onSuggestion={onSuggestion} onDecision={onDecision} />)}
         </div>
       </div>
       {showJump && <button className="chat-jump" type="button" onClick={jump} aria-label="跳到最新消息"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25"

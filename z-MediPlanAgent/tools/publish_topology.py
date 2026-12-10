@@ -6,6 +6,7 @@ from tools.space_instances import expand_instances
 from tools.spatial_topology import (COLLECTIONS, FIELDS, IDS, SCHEMA_VERSION, SUPPORTED_VERSIONS,
                                     TOPOLOGY_KEY, instance_handoff, source_brief)
 from tools.topology_connectivity import access_connectivity
+from tools.topology_entrances import ENTRANCE_ASSIGNMENTS
 from tools.topology_instance_plan import READINESS_FIELDS
 from tools.topology_semantics import TAXONOMY_VERSION
 
@@ -21,6 +22,7 @@ def build_topology(args, read):
         raise ToolError("unsupported_topology_version", "Migrate the current topology before editing")
     patch = args["patch"]
     updated = current.copy() if current else {**{key: [] for key in COLLECTIONS}, "open_questions": []}
+    updated.setdefault(ENTRANCE_ASSIGNMENTS, [])
     for key in ("summary", "open_questions"):
         if key in patch:
             updated[key] = patch[key]
@@ -35,7 +37,8 @@ def build_topology(args, read):
         previous = expand_instances(previous["nodes"], {})
     updated.update(expand_instances(updated["nodes"], previous),
                    connectivity=access_connectivity(updated["nodes"], updated["relations"]))
-    unchanged = current and all(updated[key] == current[key] for key in (*COLLECTIONS, "brief_revision", "open_questions"))
+    unchanged = current and all(updated[key] == current.get(key, [])
+                                for key in (*COLLECTIONS, "brief_revision", "open_questions"))
     updated["instance_plan"] = patch.get("instance_plan", current.get("instance_plan") if unchanged else None)
     updated.update(instance_handoff(updated, source_brief(read, args["brief_revision"])))
     if updated == current:
@@ -52,7 +55,9 @@ PUBLISH_TOPOLOGY = Tool(
     "for deletions. Reconcile changed brief conditions and references before rebasing. An empty patch can "
     "rebase an unchanged design onto a newer formal brief. Publication derives independent space instances, "
     "carries forward stable identities. Supply instance_plan from active instance IDs to validate explicit access "
-    "and circulation for Layout. A concept or brief revision needs a new plan to regain geometry readiness.",
+    "and circulation for Layout. Cover every instance of both endpoint nodes for each circulation flow. "
+    "For multiple entrances, assign all non-entrance nodes to their designated entrance alternatives and "
+    "allowed transit nodes in entrance_assignments. A concept or brief revision needs a new plan to regain readiness.",
     object_schema(expected_revision=REVISION, brief_revision=REVISION | {"minimum": 1}, patch=PATCH),
     build_topology, publishes=TOPOLOGY_KEY,
 )

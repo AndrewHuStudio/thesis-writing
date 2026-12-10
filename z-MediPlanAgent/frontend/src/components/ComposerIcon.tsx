@@ -10,6 +10,10 @@ const paths = {
   add: 'M8 2.5v11M2.5 8h11',
   send: 'M8 13V3M3.5 7.5 8 3l4.5 4.5',
   close: 'm4 4 8 8m0-8-8 8',
+  expand: 'M6 3H3v3m7-3h3v3m0 4v3h-3m-4 0H3v-3',
+  collapse: 'M3 6h3V3m4 0v3h3m0 4h-3v3m-4 0v-3H3',
+  previous: 'm9.5 3.5-4.5 4.5 4.5 4.5',
+  next: 'm6.5 3.5 4.5 4.5-4.5 4.5',
 }
 
 export function Icon({ name }: { name: keyof typeof paths }) {

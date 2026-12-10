@@ -9,13 +9,15 @@ from core.tools import REVISION, SHORT_TEXT, ToolError, object_schema
 from tools.design_brief import BRIEF_KEY, COUNT, DESIGN_BRIEF, IDENTIFIER, by_id, entries, knowledge_backed
 from tools.space_instances import INSTANCE_FIELDS, validate_instances
 from tools.topology_connectivity import CONNECTIVITY, access_connectivity
+from tools.topology_entrances import ASSIGNMENTS, ENTRANCE_ASSIGNMENTS
 from tools.topology_instance_plan import READINESS_FIELDS, check_instance_plan
 from tools.topology_semantics import SEMANTICS, TAXONOMY_VERSION, read_taxonomy
 
 
 TOPOLOGY_KEY = "spatial_topology"
-SCHEMA_VERSION = 3
-INSTANCE_SCHEMA_VERSIONS = (2, SCHEMA_VERSION)
+SCHEMA_VERSION = 4
+PLAN_SCHEMA_VERSIONS = (3, SCHEMA_VERSION)
+INSTANCE_SCHEMA_VERSIONS = (2, *PLAN_SCHEMA_VERSIONS)
 SUPPORTED_VERSIONS = (1, *INSTANCE_SCHEMA_VERSIONS)
 CONFIRMED = {"user_confirmed", "project_record"}
 TOPOLOGY_REQUIREMENTS = {"access", "circulation", "relationship"}
@@ -58,6 +60,7 @@ BASIS = knowledge_backed(object_schema(
 COLLECTIONS = {
     "nodes": entries(NODE, 1), "groups": entries(GROUP, 1), "relations": entries(RELATION),
     "circulation": entries(FLOW), "constraints": entries(CONSTRAINT), "basis": entries(BASIS, 1),
+    ENTRANCE_ASSIGNMENTS: ASSIGNMENTS,
 }
 FIELDS = {"summary": SHORT_TEXT, **COLLECTIONS, "open_questions": entries(SHORT_TEXT)}
 GENERATED_FIELDS = INSTANCE_FIELDS | {"connectivity": CONNECTIVITY}
@@ -65,13 +68,17 @@ TOPOLOGY_SCHEMA = object_schema(
     schema_version={"enum": list(SUPPORTED_VERSIONS)}, taxonomy_version={"const": TAXONOMY_VERSION},
     brief_revision=REVISION | {"minimum": 1}, **FIELDS, **GENERATED_FIELDS, **READINESS_FIELDS,
 ) | {
-    "required": ["schema_version", "taxonomy_version", "brief_revision", *FIELDS],
+    "required": ["schema_version", "taxonomy_version", "brief_revision",
+                 *(key for key in FIELDS if key != ENTRANCE_ASSIGNMENTS)],
     "allOf": [
         {"if": {"properties": {"schema_version": {"enum": list(INSTANCE_SCHEMA_VERSIONS)}}},
          "then": {"required": list(GENERATED_FIELDS)}},
-        {"if": {"properties": {"schema_version": {"const": SCHEMA_VERSION}}},
+        {"if": {"properties": {"schema_version": {"enum": list(PLAN_SCHEMA_VERSIONS)}}},
          "then": {"required": list(READINESS_FIELDS)},
          "else": {"not": {"anyOf": [{"required": [key]} for key in READINESS_FIELDS]}}},
+        {"if": {"properties": {"schema_version": {"const": SCHEMA_VERSION}}},
+         "then": {"required": [ENTRANCE_ASSIGNMENTS]},
+         "else": {"not": {"required": [ENTRANCE_ASSIGNMENTS]}}},
     ],
 }
 
@@ -93,7 +100,7 @@ def reject(message, *entity_ids):
 
 
 def index_entities(value):
-    indices = {key: by_id(value[key]) for key in COLLECTIONS}
+    indices = {key: by_id(value.get(key, [])) for key in COLLECTIONS}
     used = set()
     for collection in indices.values():
         if overlap := used & collection.keys():
@@ -191,7 +198,8 @@ def check_basis_and_constraints(indices, brief, brief_rooms):
                 or kind == "brief_requirement" and requirements[reference]["priority"] == "required"
                 or kind == "brief_relationship" and relationships[reference]["status"] in CONFIRMED):
             hard_sources.add(basis_id)
-    targets = set().union(*(indices[key].keys() for key in ("nodes", "groups", "relations", "circulation")))
+    targets = set().union(*(indices[key].keys() for key in
+                            ("nodes", "groups", "relations", "circulation", ENTRANCE_ASSIGNMENTS)))
     for constraint in indices["constraints"].values():
         if set(constraint["entity_ids"]) - targets:
             reject("Unknown entity in the professional constraint", constraint["id"])
@@ -239,8 +247,25 @@ def instance_access_violations(brief, instances, access):
     yield from confirmed_access_violations(brief, placements, access)
 
 
+def missing_circulation_requirements(topology, brief):
+    requirements = {row["id"] for row in brief["requirements"]
+                    if row["kind"] == "circulation" and row["priority"] == "required"}
+    if not requirements:
+        return []
+    flows = by_id(topology["circulation"])
+    cited = {key for flow in flows.values() for key in flow["basis_ids"]}
+    cited.update(key for row in topology["constraints"] if row["priority"] == "hard"
+                 and flows.keys() & set(row["entity_ids"]) for key in row["basis_ids"])
+    mapped = {row["reference"] for row in topology["basis"]
+              if row["kind"] == "brief_requirement" and row["id"] in cited}
+    return sorted(requirements - mapped)
+
+
 def instance_handoff(topology, brief):
     connectivity, readiness = check_instance_plan(topology, partial(instance_access_violations, brief))
+    if ENTRANCE_ASSIGNMENTS in topology and (requirements := missing_circulation_requirements(topology, brief)):
+        readiness["status"] = "blocked"
+        readiness["blockers"].append({"code": "unmapped_required_circulation", "affected_ids": requirements})
     return {"instance_connectivity": connectivity, "geometry_readiness": readiness}
 
 
@@ -257,7 +282,7 @@ def validate_topology(value, read):
         validate_instances(value)
         if value["connectivity"] != access_connectivity(value["nodes"], value["relations"]):
             reject("Connectivity report disagrees with the topology relations")
-    if value["schema_version"] == SCHEMA_VERSION:
+    if value["schema_version"] in PLAN_SCHEMA_VERSIONS:
         if any(value[key] != result for key, result in instance_handoff(value, brief).items()):
             reject("Geometry readiness or instance connectivity disagrees with the instance plan")
 

@@ -15,6 +15,7 @@ export type CrewAgent = {
   task?: string;
   color: string;
   children?: CrewAgent[];
+  decisionId?: string;
 };
 
 export type CrewHandoff = { id: string; from: string; to: string; label?: string };

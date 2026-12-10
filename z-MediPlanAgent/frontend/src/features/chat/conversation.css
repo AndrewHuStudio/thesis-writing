@@ -1,6 +1,7 @@
 .mediplan-shell.welcome {
   --chat-width: 52rem;
   --chat-gutter: clamp(12px, 3vw, 28px);
+  --welcome-dock-top: 56%;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   place-items: stretch;
@@ -12,32 +13,9 @@
 .welcome-stage { position: absolute; inset: 0; isolation: isolate; }
 .welcome-intro {
   position: absolute;
-  bottom: calc(44% + 45px);
+  bottom: calc(100% - var(--welcome-dock-top) + 23px);
   inset-inline: var(--chat-gutter);
 }
-.compose-dock {
-  position: absolute;
-  z-index: 3;
-  top: 56%;
-  left: 50%;
-  translate: -50% -45px;
-  width: min(40rem, calc(100% - 2 * var(--chat-gutter)));
-}
-[data-chat] .compose-dock {
-  position: relative;
-  grid-row: 2;
-  inset: auto;
-  translate: none;
-  justify-self: center;
-  width: min(var(--chat-width), calc(100% - 2 * var(--chat-gutter)));
-  margin-block: 0 clamp(8px, 2vh, 18px);
-}
-.welcome-composer[data-docked] .welcome-add-options {
-  inset: auto auto anchor(top) anchor(left);
-  margin: 0 0 8px;
-}
-.composer-stop { width: 10px; height: 10px; border-radius: 2px; background: currentColor; }
-
 .chat {
   position: relative;
   display: grid;
@@ -132,8 +110,7 @@
 .crew-details dt, .crew-details small { color: #626262; }
 .crew-details dd { margin: 0; }
 @media (max-height: 430px) {
-  .welcome-intro { bottom: calc(39% + 45px); }
-  .compose-dock { top: 61%; }
+  .mediplan-shell.welcome { --welcome-dock-top: 53%; }
 }
 @media (prefers-reduced-motion: reduce) {
   .chat { animation: none; }
