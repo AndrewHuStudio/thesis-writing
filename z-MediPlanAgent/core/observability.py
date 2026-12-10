@@ -9,12 +9,13 @@ from uuid import uuid4
 from dotenv import dotenv_values
 from langsmith import Client, NotFoundError, trace, tracing_context
 from langsmith.utils import LangSmithNotFoundError
+from .model import AGENT_CONFIG_KEYS, AGENT_LIMIT_KEYS
 from .workspace import ROOT
 
 
 PROJECT = "MediPlan-V2"
 CONFIG_KEYS = {"APIYI_BASE_URL", "APIYI_API_KEY", "APIYI_MODEL", "LANGSMITH_API_KEY", "LANGSMITH_ENDPOINT",
-               "LANGSMITH_WORKSPACE_ID", "LANGSMITH_TRACING", "MEDIPLAN_STUDIO_DB"}
+               "LANGSMITH_WORKSPACE_ID", "LANGSMITH_TRACING", "MEDIPLAN_STUDIO_DB", *AGENT_CONFIG_KEYS, *AGENT_LIMIT_KEYS}
 
 
 def settings(path=None):

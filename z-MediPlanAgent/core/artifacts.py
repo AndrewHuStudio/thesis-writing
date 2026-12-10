@@ -59,11 +59,14 @@ def read_tool(read, keys, *, describe=None, read_revision=None):
         }},
         offset={"type": "integer", "minimum": 0},
         limit={"type": "integer", "minimum": 1, "maximum": 2000},
+        item_ids={"type": "array", "minItems": 1, "maxItems": 20, "uniqueItems": True,
+                  "items": {"type": "string", "minLength": 1, "maxLength": 120}},
     )
     if read_revision:
         schema["properties"]["historical"] = {"type": "boolean", "description": "Read an archived snapshot for comparison."}
     return Tool("read_artifact", "Read a page by exact artifact key and revision. "
-                "Use path with names or indices to select nested values. Continue with next_offset.",
+                "Use path with names or indices to select nested values. For named rows in a list such as rooms "
+                "or requirements, pass item_ids to read only those IDs. Continue with next_offset.",
                 schema, lambda args: read_artifact(read, **args, describe=describe, read_revision=read_revision,
                                                    allowed_sources=keys))
 
@@ -88,7 +91,7 @@ def select(value, path):
     return value
 
 
-def read_artifact(read, key, revision, path=None, offset=0, limit=50, *, historical=False,
+def read_artifact(read, key, revision, path=None, offset=0, limit=50, *, historical=False, item_ids=None,
                   describe=None, read_revision=None, allowed_sources=None):
     revision, offset, limit = int(revision), int(offset), int(limit)
     metadata = {}
@@ -112,6 +115,20 @@ def read_artifact(read, key, revision, path=None, offset=0, limit=50, *, histori
     path = [segment if isinstance(segment, str) else int(segment) for segment in path or []]
     value = select(value, path)
     result = {"artifact": {"key": key, "revision": revision}, "path": path} | metadata
+    if item_ids is not None:
+        if not isinstance(value, list):
+            raise ToolError("invalid_artifact_path", "item_ids requires a path to a list of records")
+        selected = set(item_ids)
+        rows = [(index, row) for index, row in enumerate(value)
+                if isinstance(row, dict) and isinstance(row.get("id"), str) and row["id"] in selected]
+        missing = selected - {row["id"] for _, row in rows}
+        if missing:
+            raise ToolError("unknown_artifact_items", "These IDs do not occur at this version and path",
+                            affected_entities=sorted(missing))
+        page = read_collection([row for _, row in rows], result | {"item_ids": item_ids}, offset, limit)
+        for item in page["items"]:
+            item["index"] = rows[item["index"]][0]
+        return page
     if isinstance(value, (dict, list)):
         return read_collection(value, result, offset, limit)
     if isinstance(value, str):

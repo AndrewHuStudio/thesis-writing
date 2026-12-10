@@ -13,12 +13,11 @@ export type TopologyNode = {
   zone: keyof typeof topologyZones
   level: 'hub' | 'entry' | 'room'
 }
-export const relationLabels = { access: '通行', nearby: '建议邻近', staff: '医护通行', separated: '避免直接连通' } as const
 
 export type TopologyEdge = {
   from: string
   to: string
-  kind: keyof typeof relationLabels
+  kind: 'access' | 'nearby' | 'staff' | 'separated'
 }
 export type TopologyArtifact = {
   id: string

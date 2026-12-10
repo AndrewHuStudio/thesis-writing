@@ -47,7 +47,7 @@ def install_parallel(builder, runtime, roles, tool, parse, identify, after_actio
                     return "execute"
                 seen.append(identity)
                 child_id = runtime.operation_id(state, call | {"id": f"{call['id']}:{index}"})
-                fields = ("work_id", "task_start", "task_step_limit", "role_step_limits")
+                fields = ("work_id", "task_start", "task_step_limit", "task_token_limit", "role_step_limits")
                 parent = identify(state) | {key: state[key] for key in fields if key in state}
                 prepared = prepare_handoff(runtime.store, state, args, runtime.agents[args["agent"]].read_keys)
                 jobs.append(Send(WORKER, {"parent": parent, "index": index, "args": args,

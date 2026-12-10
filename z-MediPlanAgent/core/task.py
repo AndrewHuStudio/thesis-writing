@@ -6,6 +6,7 @@ from langchain_core.runnables import RunnableConfig
 from langgraph.types import interrupt
 
 from .budget import TASK_BUDGET, positive_steps
+from .token_budget import token_limit
 
 
 def check_input(value):
@@ -21,10 +22,12 @@ def intake(self, agent, child, state, config: RunnableConfig):
     working = state.get("working_context", {})
     requested = state.get("task_step_limit") if child else state.get("task_budget")
     limit = self.task_budget.default_limit if requested is None else positive_steps(requested)
+    tokens = state.get("task_token_limit") if child else state.get("task_tokens")
     role_limits = state.get("role_step_limits", self.agent_step_budgets) if child else self.agent_step_budgets
     return {"task_id": task_id, "parent_task_id": state.get("parent_task_id"), "agent": agent.name,
             "work_id": state["work_id"] if child and state.get("work_id") else uuid4().hex,
             "task_step_limit": limit, "task_budget": None, "role_step_limits": role_limits,
+            "task_token_limit": token_limit(tokens) if tokens is not None else None, "task_tokens": None,
             "turn_id": uuid4().hex, "status": "running", "stop_reason": None, "result": "", "steps": 0,
             "task_start": len(state.get("messages", ())),
             "working_context": {key: working[key] for key in ("confirmed_requirements", "decisions") if key in working},

@@ -109,6 +109,6 @@ if __name__ == "__main__":
 else:
     prepare_workspace()
     configuration = settings()
-    graph = mediplan(ApiyiModel.from_env(configuration), Store(studio_db(configuration))).with_config(
+    graph = mediplan(ApiyiModel.from_agent_config(configuration), Store(studio_db(configuration))).with_config(
         recursion_limit=DEFAULT_RECURSION_LIMIT,
     )

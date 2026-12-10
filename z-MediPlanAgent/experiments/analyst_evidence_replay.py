@@ -44,6 +44,17 @@ def replay_lookups(source, service, brief):
             "retry_location_count": len(retry["evidence_references"]), "verified_references": list(references.values())}
 
 
+def restore_county_baseline(source_db, store):
+    with sqlite3.connect(source_db.resolve().as_uri() + "?mode=ro", uri=True) as conn:
+        for key in ("project", BRIEF_KEY, DRAFT_KEY):
+            for revision, value in conn.execute(
+                "select revision, value from artifact_revisions where key = ? and revision <= 3 order by revision",
+                [key],
+            ):
+                store.commit(f"baseline-{key}-{revision}", key=key, expected_revision=revision - 1,
+                             value=json.loads(value))
+
+
 def replay_revision(source, target, service):
     folder = source / "county-evidence-recovered"
     calls, _ = checkpoint_index(folder)
@@ -52,18 +63,8 @@ def replay_revision(source, target, service):
     published = with_knowledge_validation(DESIGN_BRIEF, BRIEF_KEY, brief_evidence_rows, service)
     store = Store(target)
     source_db = folder / "project.sqlite3"
-    with sqlite3.connect(source_db.resolve().as_uri() + "?mode=ro", uri=True) as conn:
-        historical, = conn.execute(
-            "select value from artifact_revisions where key = ? and revision = 4", [BRIEF_KEY]
-        ).fetchone()
-        original = json.loads(historical)
-        for key in ("project", BRIEF_KEY, DRAFT_KEY):
-            for revision, value in conn.execute(
-                "select revision, value from artifact_revisions where key = ? and revision <= 3 order by revision",
-                [key],
-            ):
-                store.commit(f"baseline-{key}-{revision}", key=key, expected_revision=revision - 1,
-                             value=json.loads(value))
+    restore_county_baseline(source_db, store)
+    original = read_stage(folder / "04-finish-evidence-review")[0]["state"][BRIEF_KEY]["value"]
     _, before = store.read([BRIEF_KEY])[BRIEF_KEY]
     publications = []
     for tool in stages:

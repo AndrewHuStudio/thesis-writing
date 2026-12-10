@@ -41,7 +41,8 @@ def preceding_assignment(state, args):
     previous = assignments.get(source)
     if (not previous or previous["agent"] != args["agent"] or previous["status"] not in RESUMABLE
             or source in continued_sources(state, assignments)):
-        raise ToolError("invalid_continuation", "Choose an unfinished assignment for this role in the active task")
+        raise ToolError("invalid_continuation", "Choose an unfinished assignment for this role in the active task",
+                        retry_unchanged=False)
     return previous
 
 

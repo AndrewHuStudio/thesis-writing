@@ -10,7 +10,7 @@ from tools.knowledge_evidence import (DOCUMENT_VERSION, EVIDENCE_ID, PAGE, READ_
 SEARCH_KNOWLEDGE = "search_professional_knowledge"
 
 
-def knowledge_tools(service: KnowledgeService):
+def knowledge_tools(service: KnowledgeService, *, local_only=False):
     def search_records(args):
         query = args["query"]
         kind = args.get("kind", "any")
@@ -22,7 +22,7 @@ def knowledge_tools(service: KnowledgeService):
             identifier=query if args.get("strict_reference") and identifiers(query) else None,
             normative=args.get("normative", False),
             limit=args.get("limit", 4),
-            lexical_only=args.get("lexical_only", False),
+            lexical_only=local_only or args.get("lexical_only", False),
         )
 
     lookup = Tool(

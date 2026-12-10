@@ -25,7 +25,21 @@ uv pip install --python .venv/Scripts/python.exe -r requirements-studio.txt
 .venv/Scripts/python.exe -X utf8 -m unittest discover -s tests -v
 ```
 
-APIYI 至少需要 `APIYI_API_KEY`。默认服务地址为 `https://api.apiyi.com/v1`，默认模型为 `gpt-6.1-sol`。追踪需要 `LANGSMITH_API_KEY`，非默认区域或工作区可另设 `LANGSMITH_ENDPOINT`、`LANGSMITH_WORKSPACE_ID`。配置优先读取进程环境，其次读取本目录 `.env`，最后补读仓库根目录的旧配置。`--env-file` 可显式指定文件。配置文件和本地数据库均已排除在 Git 外。
+智能体支持配置 OpenAI Chat Completions 接口。在本目录 `.env` 中同时设置以下三项，词易 DeepSeek Flash 的配置示例如下。
+
+```dotenv
+AGENT_MODEL=deepseek-v4.1-flash-1017/hs14
+BaseURL=https://tokease.cn/v1
+API_KEY=填写自己的词易Key
+```
+
+`BaseURL` 使用 HTTPS，填基础地址或完整的 `/chat/completions` 地址均可。通过新配置接入 DeepSeek 时，请求关闭思考模式，便于多轮工具调用。三项都未设置时，智能体沿用 `APIYI_*`，默认服务地址为 `https://api.apiyi.com/v1`，默认模型为 `gpt-6.1-sol`，并需要 `APIYI_API_KEY`。知识库的在线检索和图纸识别继续读取各自原有配置。
+
+DeepSeek 官方直连使用 `AGENT_MODEL=deepseek-flash` 和 `BaseURL=https://api.deepseek.com`，凭据使用 DeepSeek 官方账号的 API Key。代理模型标识以代理实际登记值为准。 [DeepSeek 模型清单](https://api-docs.deepseek.com/quick_start/pricing/)
+
+CLI 新任务可用 `--task-tokens` 设置所有角色共享的对话 Token 上限。先从同一模型端点核实服务端会强制执行的单请求最大输入 Token，并填入 `AGENT_MAX_INPUT_TOKENS`。用 `AGENT_MAX_OUTPUT_TOKENS` 设置请求输出上限，缺省为 9,000。限额未配置或剩余额度无法覆盖输入和输出预留时，CLI 会在发送前停止。无用量回执的尝试保留预留。用 `inspect` 查看累计已回传、未结算和剩余额度。`--local-research` 将该次运行的研究工具限制在本机索引和原文，便于独立控制对话用量。
+
+追踪需要 `LANGSMITH_API_KEY`，非默认区域或工作区可另设 `LANGSMITH_ENDPOINT`、`LANGSMITH_WORKSPACE_ID`。配置优先读取进程环境，其次读取本目录 `.env`，最后补读仓库根目录的旧配置。`--env-file` 可显式指定文件。配置文件和本地数据库均已排除在 Git 外。
 
 ```powershell
 $mp = '.venv/Scripts/python.exe'

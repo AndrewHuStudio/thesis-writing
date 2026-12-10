@@ -11,6 +11,7 @@ COMPACT_AT = 144_000
 CONTEXT_LIMIT = 192_000
 SUMMARY_BUDGET = 12_000
 PAGE_PREVIEW_AT = 4_000
+PAGE_PROJECTION_AT = 64_000
 WORKING_BUDGET = 8_000
 PROTOCOL_REMINDER = "Runtime protocol: call an available tool or use finish alone."
 WORKING_LABEL = "Current thread notes. Confirmed requirements quote prior user input. Decisions and pending items are working notes.\n"
@@ -131,7 +132,7 @@ def preview_page(message, allowed):
     preview = {key: receipt[key] for key in ("ok", "tool", "call_id", "elapsed_ms")}
     preview.update(artifacts=refs, context_preview=True)
     if receipt["tool"] == "read_artifact":
-        fields = ("path", "kind", "offset", "next_offset", "total", "historical", "stale")
+        fields = ("path", "kind", "offset", "next_offset", "total", "historical", "stale", "item_ids")
         preview.update({key: data[key] for key in fields if key in data})
     else:
         preview["missing_keys"] = [key for key in allowed if key in data and data[key]["revision"] == 0]
@@ -188,7 +189,7 @@ def prepare_context(system, history, tools, *, task_start, read_keys, publishing
 
     messages = request(history)
     original = request_size(messages, tools)
-    if original <= COMPACT_AT:
+    if original <= PAGE_PROJECTION_AT:
         return PreparedContext(messages, original, original)
 
     groups = list(exchanges(history))

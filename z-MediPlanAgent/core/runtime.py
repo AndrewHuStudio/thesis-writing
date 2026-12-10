@@ -3,7 +3,7 @@
 import operator
 from dataclasses import dataclass
 from functools import partial
-from time import perf_counter, sleep
+from time import perf_counter
 from typing import Annotated, NotRequired, TypedDict
 from uuid import NAMESPACE_URL, uuid5
 
@@ -15,12 +15,15 @@ from langsmith import trace, tracing_context
 from .artifacts import Artifact, handoff_artifacts, read_state, read_tool, validate_value
 from .budget import DEFAULT_TASK_STEPS, ROLE_BUDGET, TASK_BUDGET, TaskBudget, positive_steps, task_identity
 from .completion import CONVERSATION, READ_STATE, CompletionCheck, CompletionContext, ExecutionEvidence
-from .context import COMPACT_AT, CONTEXT_LIMIT, PROTOCOL_REMINDER, RECORD_CONTEXT, prepare_context, save_context, task_boundary
+from .context import COMPACT_AT, CONTEXT_LIMIT, RECORD_CONTEXT, prepare_context, save_context, task_boundary
 from .continuity import (RESUMABLE, completed_assignment, current_references, pending_assignments,
                          preceding_assignment, prepare_handoff)
 from .delegation import PARALLEL, WORKER, delegation_tools, install_parallel
 from .feedback import visible_feedback
-from .model import ModelError, decode, encode
+from .model import decode, encode
+from .model_turn import complete_turn
+from .repeated_calls import reject_repeat
+from .token_budget import TokenBudget
 from .task import intake, wait
 from .store import StaleState
 from .tools import RESULT_LIMIT, REVISION, SHORT_TEXT, Tool, ToolError, object_schema
@@ -48,6 +51,7 @@ class Goal(TypedDict):
     task_type: NotRequired[str | None]
     task_scope: NotRequired[dict | None]
     task_budget: NotRequired[int | None]
+    task_tokens: NotRequired[int | None]
 
 
 class Delegation(Goal, total=False):
@@ -55,6 +59,7 @@ class Delegation(Goal, total=False):
     parent_task_id: str
     work_id: str
     task_step_limit: int
+    task_token_limit: int | None
     role_step_limits: dict[str, int]
     handoff_context: dict
     inherited_evidence: list[ExecutionEvidence]
@@ -91,21 +96,24 @@ def error_receipt(error, code=None):
     details = {"code": code or error.code, "message": str(error)}
     if getattr(error, "affected_entities", ()):
         details["affected_entities"] = list(error.affected_entities)
+    if not getattr(error, "retry_unchanged", True):
+        details["retry_unchanged"] = False
     return {"ok": False, "error": details}
 
 
 def parse(parameters, call):
     raw = call["function"]["arguments"]
     if len(raw) > 24_000:
-        raise ToolError("invalid_input", "Tool arguments exceed the size limit")
+        raise ToolError("invalid_input", "Tool arguments exceed the size limit", retry_unchanged=False)
     try:
         args = decode(raw)
     except (ValueError, RecursionError):
-        raise ToolError("invalid_input", "Tool arguments must contain valid JSON") from None
+        raise ToolError("invalid_input", "Tool arguments must contain valid JSON", retry_unchanged=False) from None
     invalid = next(Draft202012Validator(parameters).iter_errors(args), None)
     if invalid:
         path = ".".join(map(str, invalid.absolute_path)) or "arguments"
-        raise ToolError("invalid_input", f"{path} failed schema validation ({invalid.validator})")
+        raise ToolError("invalid_input", f"{path} failed schema validation ({invalid.validator})",
+                        retry_unchanged=False)
     return args
 
 
@@ -129,6 +137,7 @@ class Runtime:
         if configured_steps.keys() - self.agents.keys():
             raise ValueError("Step budgets must refer to registered agents")
         self.agent_step_budgets = {name: positive_steps(configured_steps.get(name, max_steps)) for name in self.agents}
+        self.token_budget = TokenBudget(store)
         self.task_budget = TaskBudget(store, task_step_limit)
         self.task_context = task_context
         self.assignment_context = assignment_context
@@ -365,7 +374,7 @@ class Runtime:
         context_metrics = {"context_original_bytes": prepared.original_bytes, "context_bytes": prepared.request_bytes,
                            "context_previewed_receipts": prepared.previewed_receipts,
                            "context_compacted_messages": prepared.compacted_messages}
-        if prepared.original_bytes > COMPACT_AT:
+        if prepared.original_bytes > COMPACT_AT or prepared.previewed_receipts:
             emit(state, "context_prepared", **context_metrics)
         if prepared.request_bytes > CONTEXT_LIMIT:
             return {"status": "blocked", "stop_reason": "context_limit",
@@ -374,46 +383,7 @@ class Runtime:
         accepted, budget = self.task_budget.claim(state)
         if not accepted:
             return self.stop_for_task_budget(state, budget)
-        messages = prepared.messages
-        for attempt in (1, 2):
-            streamed = False
-
-            def publish(text):
-                nonlocal streamed
-                streamed = True
-                emit(state, "model_text", text=text, provisional=True, attempt=attempt)
-
-            try:
-                model_name = getattr(self.model, "name", type(self.model).__name__)
-                metadata = identity(state) | {"ls_provider": "apiyi", "ls_model_name": model_name,
-                                              "ls_model_type": "chat", "attempt": attempt} | context_metrics
-                # LangSmith gives tracing-context fields priority over span-local fields.
-                with tracing_context(metadata=metadata), trace(
-                    name=model_name, run_type="llm", inputs={"messages": messages, "tools": definitions}
-                ) as span:
-                    reply = self.model.complete(messages, definitions, publish)
-                    message = {key: value for key, value in reply.items() if key != "usage"}
-                    usage = self.token_usage(reply.get("usage"))
-                    output = {"message": message, **({"usage_metadata": usage} if usage else {})}
-                    span.end(outputs=output)
-            except ModelError as error:
-                retry = error.retryable and not streamed and attempt == 1
-                emit(state, "model_failed", message=str(error), retrying=retry, attempt=attempt)
-                if retry:
-                    sleep(self.retry_delay)
-                    continue
-                return {"status": "failed", "stop_reason": "model_error",
-                        "result": str(error), "steps": state["steps"] + 1}
-            emit(state, "model_finished", model=model_name, usage=usage, attempt=attempt, budget=budget)
-            updates = [message]
-            if not message.get("tool_calls"):
-                updates.append({"role": "user", "content": PROTOCOL_REMINDER})
-            return {"messages": updates, "steps": state["steps"] + 1}
-
-    @staticmethod
-    def token_usage(usage):
-        keys = {"prompt_tokens": "input_tokens", "completion_tokens": "output_tokens", "total_tokens": "total_tokens"}
-        return {name: usage[key] for key, name in keys.items() if usage and type(usage.get(key)) is int}
+        return complete_turn(self, state, prepared.messages, definitions, identity(state) | context_metrics, budget, emit)
 
     def execute(self, state, tools):
         calls = state["messages"][-1]["tool_calls"]
@@ -496,6 +466,7 @@ class Runtime:
         child = subgraph.invoke({"goal": args["assignment"], "task_id": child_id,
                                  "parent_task_id": state["task_id"], "task_scope": scope,
                                  "work_id": task_identity(state), "handoff_context": handoff,
+                                 "task_token_limit": state.get("task_token_limit"),
                                  "inherited_evidence": inherited, "delegation_read_only": read_only,
                                  "task_step_limit": state.get("task_step_limit", self.task_budget.default_limit),
                                  "role_step_limits": state.get("role_step_limits", self.agent_step_budgets)})
@@ -562,6 +533,7 @@ class Runtime:
         metadata = identity(state) | {"call_id": call["id"]}
         with tracing_context(metadata=metadata), trace(name=name, run_type="tool", inputs=inputs) as span:
             try:
+                reject_repeat(self.store, state, call)
                 data = run()
                 if len(encode(data).encode()) > RESULT_LIMIT:
                     raise ToolError("result_too_large", "Tool result exceeds the receipt size limit")
@@ -577,7 +549,10 @@ class Runtime:
                 span.add_metadata({"error_code": receipt["error"]["code"]})
             span.end(outputs=receipt)
         message = self.receipt(state, call, receipt, started)
-        return {"messages": [message]}, receipt
+        updates = {"messages": [message]}
+        if receipt.get("error", {}).get("code") == "repetition_stalled":
+            updates.update(status="blocked", stop_reason="repetition_stalled", result=receipt["error"]["message"])
+        return updates, receipt
 
     @staticmethod
     def receipt(state, call, receipt, started):

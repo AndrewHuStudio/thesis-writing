@@ -4,6 +4,7 @@ import argparse
 import asyncio
 import sqlite3
 import sys
+from dataclasses import replace
 from pathlib import Path
 from uuid import UUID, uuid4
 
@@ -28,6 +29,7 @@ from core.model import ApiyiModel, decode, encode
 from core.observability import observe, settings, trace_url
 from core.runtime import Runtime
 from core.store import Store
+from core.token_budget import TOKEN_BUDGET, TokenBudget, token_limit
 from core.workspace import STATE, prepare_workspace
 from knowledge.service import KnowledgeService
 from tools.area import AREA_MEMO, area_tool
@@ -46,6 +48,7 @@ from tools.topology_gcn import predict_access_tool
 from tools.topology_collaboration import TOPOLOGY_FEEDBACK, compare_brief_tool
 from tools.topology_semantics import READ_TAXONOMY
 from tools.web_search import SEARCH_EXTERNAL_CASES
+from core.tools import ToolError
 
 
 ROLE_STEP_BUDGETS = {'lead': 40, 'analyst': 60, 'topology': 80, 'layout': 100, 'reviewer': 40}
@@ -62,7 +65,12 @@ def load_prompt(name):
                        for key in ("runtime", name))
 
 
-def mediplan(model, store, *, checkpointer=None, knowledge_service=None, **limits):
+def local_research_only(_):
+    raise ToolError("external_research_disabled", "This run uses local research only. Use local knowledge search.",
+                    retry_unchanged=False)
+
+
+def mediplan(model, store, *, checkpointer=None, knowledge_service=None, local_research=False, **limits):
     if "max_steps" not in limits:
         limits.setdefault("agent_step_budgets", ROLE_STEP_BUDGETS)
     knowledge_service = knowledge_service if knowledge_service is not None else KnowledgeService()
@@ -70,10 +78,11 @@ def mediplan(model, store, *, checkpointer=None, knowledge_service=None, **limit
     topology = with_knowledge_validation(SPATIAL_TOPOLOGY, TOPOLOGY_KEY,
                                          lambda value: value.get("basis", ()), knowledge_service)
     limits.setdefault("assignment_context", resume_knowledge_reads)
+    external = (replace(SEARCH_EXTERNAL_CASES, run=local_research_only) if local_research else SEARCH_EXTERNAL_CASES)
     runtime = Runtime(model, store, (LEAD, ANALYST, TOPOLOGY, LAYOUT, REVIEWER),
                       (area_tool(store), PUBLISH_AREA_REVIEW, REPORT_ANALYSIS, CREATE_BRIEF_DRAFT,
                        read_brief_draft_tool(store), read_brief_areas_tool(store), UPDATE_BRIEF_DRAFT, PUBLISH_BRIEF,
-                       *knowledge_tools(knowledge_service), SEARCH_EXTERNAL_CASES, READ_TAXONOMY, PUBLISH_TOPOLOGY,
+                       *knowledge_tools(knowledge_service, local_only=local_research), external, READ_TAXONOMY, PUBLISH_TOPOLOGY,
                        predict_access_tool(store), *TOPOLOGY_FEEDBACK, compare_brief_tool(store)),
                       load_prompt=load_prompt,
                       artifacts={"area_memo": AREA_MEMO, AREA_REPORT_KEY: AREA_REPORT, BRIEF_KEY: brief,
@@ -92,6 +101,10 @@ def continue_graph(snapshot, message, task_options=None, *, additional_steps=Non
     task_options = task_options or {}
     if not snapshot.values:
         raise ValueError("No saved task matched this ID in the selected project database")
+    if snapshot.values.get("stop_reason") == TOKEN_BUDGET:
+        if message or task_options or additional_steps is not None:
+            raise ValueError("The task stopped at its token budget. Inspect its saved work before starting a new task.")
+        return False, None
     exhausted = bool(snapshot.interrupts) and snapshot.values.get("stop_reason") == TASK_BUDGET
     if additional_steps is not None:
         positive_steps(additional_steps)
@@ -105,7 +118,7 @@ def continue_graph(snapshot, message, task_options=None, *, additional_steps=Non
             raise ValueError("Use --extend-steps to authorize a budget extension for this task")
         return False, None
     if snapshot.interrupts:
-        if "task_budget" in task_options:
+        if {"task_budget", "task_tokens"} & task_options.keys():
             raise ValueError("The starting budget cannot change when resuming an interrupted task")
         if status == "needs_input" and message is None:
             return False, None
@@ -129,6 +142,7 @@ def main(argv=None):
     parser.add_argument("--env-file", type=Path, help="Use this file instead of the default local settings")
     parser.add_argument("--events", action="store_true", help="Emit JSONL graph events to stderr")
     parser.add_argument("--trace", action="store_true", help="Send private-payload traces to MediPlan-V2 and verify the link")
+    parser.add_argument("--local-research", action="store_true", help="Use local-only knowledge retrieval for this run")
     parser.add_argument("--synthetic-trace", action="store_true",
                         help="Include input/output content; use only with synthetic test data")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -143,6 +157,7 @@ def main(argv=None):
         task.add_argument("--task-type", choices=["conversation", "read_state", *COMPLETION_STANDARDS])
         task.add_argument("--task-scope", help="JSON scope for the selected task type")
         task.add_argument("--task-steps", type=int, help="Cumulative model step budget for a new task")
+        task.add_argument("--task-tokens", type=int, help="Hard cumulative chat token limit for a new task")
     commands.add_parser("inspect").add_argument("task_id", type=UUID)
     args = parser.parse_args(argv)
     try:
@@ -154,17 +169,19 @@ def main(argv=None):
             print(encode({"keys": list(context)}))
             return 0
         values = settings(args.env_file)
-        model = None if args.command == "inspect" else ApiyiModel.from_env(values)
+        model = None if args.command == "inspect" else ApiyiModel.from_agent_config(values)
         task_id = str(getattr(args, "task_id", None) or uuid4())
         config = graph_config(task_id)
         with SqliteSaver.from_conn_string(str(args.db)) as saver:
-            graph = mediplan(model, store, checkpointer=saver)
+            graph = mediplan(model, store, checkpointer=saver, local_research=args.local_research)
             snapshot = graph.get_state(config)
             if args.command == "inspect":
                 if not snapshot.values:
                     raise ValueError("Task not found in this project")
-                print(encode(dict(snapshot.values) | {"pending_nodes": list(snapshot.next),
-                                                      "budget": TaskBudget(store).inspect(snapshot.values)}))
+                summary = {"pending_nodes": list(snapshot.next), "budget": TaskBudget(store).inspect(snapshot.values)}
+                if snapshot.values.get("task_token_limit"):
+                    summary["token_budget"] = TokenBudget(store).inspect(snapshot.values)
+                print(encode(dict(snapshot.values) | summary))
                 return 0
             task_options = {}
             if args.task_type is not None:
@@ -173,6 +190,8 @@ def main(argv=None):
                 task_options["task_scope"] = decode(args.task_scope)
             if args.task_steps is not None:
                 task_options["task_budget"] = positive_steps(args.task_steps)
+            if args.task_tokens is not None:
+                task_options["task_tokens"] = token_limit(args.task_tokens)
             ready, graph_input = ((True, {"goal": args.goal, **task_options}) if args.command == "start"
                                   else continue_graph(snapshot, args.message, task_options,
                                                       additional_steps=args.extend_steps))
@@ -191,10 +210,12 @@ def main(argv=None):
                       "budget": TaskBudget(store).inspect(snapshot.values)}
             if snapshot.values.get("completion_result") is not None:
                 result["completion"] = snapshot.values["completion_result"]
+            if snapshot.values.get("task_token_limit"):
+                result["token_budget"] = TokenBudget(store).inspect(snapshot.values)
             if run_info:
                 result["trace_url"] = asyncio.run(trace_url(*run_info))
             print(encode(result))
-            return 1 if result["status"] in {"failed", "limit_reached"} else 0
+            return 1 if result["status"] in {"failed", "limit_reached"} or result["stop_reason"] == TOKEN_BUDGET else 0
     except (ValueError, OSError, sqlite3.Error, LangSmithError, APIError) as error:
         print(f"MediPlan: {error}", file=sys.stderr)
         return 2

@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
 import { createGraphLayout, graphBounds } from './graph-layout'
 import type { GraphEdge, GraphNode } from './graph-layout'
-import { relationLabels, topologyZones } from './topology-types'
-import type { TopologyArtifact } from './topology-types'
+import { topologyZones } from './topology-types'
+import type { TopologyArtifact, TopologyNode } from './topology-types'
 
 type Layout = ReturnType<typeof createGraphLayout>
 type Point = { x: number; y: number }
 type Camera = Point & { zoom: number }
 type Gesture = { pointerId: number; start: Point; origin: Point; node?: GraphNode; moved: boolean }
+type Selection = { node: string } | { zone: TopologyNode['zone'] }
 
 const fitted: Camera = { x: 0, y: 0, zoom: 1 }
 
@@ -22,31 +23,37 @@ function edgePath(edge: GraphEdge) {
 }
 
 // Shared SVG scene based on legacy GraphScene's zone colors, curved edges and focus behavior.
-export function TopologyScene({ layout, compact = false, selected, onSelect }: {
+export function TopologyScene({ layout, compact = false, selection, onSelect }: {
   layout: Layout
   compact?: boolean
-  selected?: string
+  selection?: Selection
   onSelect?: (id: string) => void
 }) {
-  const neighbors = new Set([selected])
-  for (const edge of layout.edges) {
-    if (edge.from === selected || edge.to === selected) {
-      neighbors.add(edge.from)
-      neighbors.add(edge.to)
-    }
+  const selected = selection && 'node' in selection ? selection.node : undefined
+  const zone = selection && 'zone' in selection ? selection.zone : undefined
+  const isLinked = (edge: GraphEdge) => selected
+    ? edge.from === selected || edge.to === selected
+    : Boolean(zone && edge.source.zone === zone && edge.target.zone === zone)
+  const neighbors = new Set(selected ? [selected] : [])
+  if (selected) for (const edge of layout.edges) {
+    if (!isLinked(edge)) continue
+    neighbors.add(edge.from)
+    neighbors.add(edge.to)
   }
   return <>
     <g aria-hidden="true">
       {layout.edges.map(edge => {
-        const linked = edge.from === selected || edge.to === selected
+        const linked = isLinked(edge)
         return <path key={`${edge.from}/${edge.to}/${edge.kind}`} d={edgePath(edge)}
           className="topology-edge" data-kind={edge.kind} data-linked={linked || undefined}
-          data-muted={Boolean(selected && !linked) || undefined} />
+          data-muted={Boolean(selection && !linked) || undefined} />
       })}
     </g>
     {[...layout.nodes.values()].map(node => (
-      <g key={node.id} className="topology-node" data-node={node.id}
-        data-muted={Boolean(selected && !neighbors.has(node.id)) || undefined} data-level={node.level}
+      <g key={node.id} className="topology-node" data-node={node.id} data-zone={node.zone}
+        data-muted={(zone ? node.zone !== zone : Boolean(selected && !neighbors.has(node.id))) || undefined}
+        data-highlighted={Boolean(zone && node.zone === zone) || undefined}
+        data-related={Boolean(selected && neighbors.has(node.id)) || undefined} data-level={node.level}
         transform={`translate(${node.x} ${node.y})`} role={compact ? undefined : 'button'}
         tabIndex={compact ? undefined : 0} aria-label={compact ? undefined : node.label}
         aria-pressed={compact ? undefined : selected === node.id} onKeyDown={compact ? undefined : event => {
@@ -66,7 +73,7 @@ export function TopologyGraph({ artifact }: { artifact: TopologyArtifact }) {
   const [layout, setLayout] = useState(() => createGraphLayout(artifact))
   const [base, setBase] = useState(() => graphBounds(layout.nodes))
   const [camera, setCamera] = useState(fitted)
-  const [selected, setSelected] = useState<string>()
+  const [selection, setSelection] = useState<Selection>()
   const [dragging, setDragging] = useState(false)
   const [, setFrame] = useState(0)
   const gesture = useRef<Gesture | null>(null)
@@ -79,7 +86,7 @@ export function TopologyGraph({ artifact }: { artifact: TopologyArtifact }) {
   }, [layout])
 
   function select(id?: string) {
-    setSelected(current => current === id ? undefined : id)
+    setSelection(current => !id || (current && 'node' in current && current.node === id) ? undefined : { node: id })
   }
 
   function zoom(factor: number) {
@@ -91,7 +98,7 @@ export function TopologyGraph({ artifact }: { artifact: TopologyArtifact }) {
     setLayout(next)
     setBase(graphBounds(next.nodes))
     setCamera(fitted)
-    setSelected(undefined)
+    setSelection(undefined)
   }
 
   function start(event: PointerEvent<SVGSVGElement>) {
@@ -134,7 +141,6 @@ export function TopologyGraph({ artifact }: { artifact: TopologyArtifact }) {
     else if (event.type === 'pointerup') select(active.node?.id)
   }
 
-  const active = selected ? layout.nodes.get(selected) : undefined
   return <>
     <div className="topology-controls" role="group" aria-label="图谱缩放">
       <button type="button" aria-label="放大图谱" disabled={camera.zoom >= 3} onClick={() => zoom(1.25)}>+</button>
@@ -152,17 +158,19 @@ export function TopologyGraph({ artifact }: { artifact: TopologyArtifact }) {
           event.preventDefault()
           reset()
         }}>
-        <TopologyScene layout={layout} selected={selected} onSelect={select} />
+        <TopologyScene layout={layout} selection={selection} onSelect={select} />
       </svg>
     </div>
-    <div className="topology-inspector" aria-live="polite">
-      {active && <>
-        <strong>{active.label}</strong><span>{topologyZones[active.zone].label}</span>
-        <ul>{layout.edges.filter(edge => edge.from === active.id || edge.to === active.id).map(edge => {
-          const linked = edge.from === active.id ? edge.target : edge.source
-          return <li key={`${linked.id}/${edge.kind}`}>{relationLabels[edge.kind]} · {linked.label}</li>
-        })}</ul>
-      </>}
-    </div>
+    <ul className="topology-legend" aria-label="功能分区">
+      {Object.entries(topologyZones).map(([key, zone]) => {
+        const id = key as TopologyNode['zone']
+        const active = Boolean(selection && 'zone' in selection && selection.zone === id)
+        return <li key={id}>
+          <button type="button" aria-pressed={active} onClick={() => setSelection(active ? undefined : { zone: id })}>
+            <span style={{ backgroundColor: zone.color }} aria-hidden="true" />{zone.label}
+          </button>
+        </li>
+      })}
+    </ul>
   </>
 }

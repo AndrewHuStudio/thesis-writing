@@ -151,7 +151,9 @@ async def verify_cloud(stages):
             metadata = span.metadata or {}
             role = metadata.get("agent", "unknown")
             if span.run_type == "llm":
-                model_usage.setdefault(role, Counter()).update((span.outputs or {}).get("usage_metadata") or {})
+                usage = (span.outputs or {}).get("usage_metadata") or {}
+                model_usage.setdefault(role, Counter()).update({key: value for key, value in usage.items()
+                                                                 if type(value) is int})
                 if "context_bytes" in metadata:
                     context_bytes.setdefault(role, []).append([metadata["context_original_bytes"], metadata["context_bytes"]])
                 if span.start_time and span.end_time:

@@ -2,7 +2,6 @@ import { useId, useMemo, useRef, useState } from 'react'
 import { ExecutionIcon } from '../../execution/ExecutionIcon'
 import { createGraphLayout, graphBounds } from './graph-layout'
 import { TopologyGraph, TopologyScene } from './TopologyGraph'
-import { topologyZones } from './topology-types'
 import type { TopologyArtifact } from './topology-types'
 import './topology.css'
 
@@ -42,9 +41,6 @@ export function TopologyCard({ artifact }: { artifact: TopologyArtifact }) {
           <ExecutionIcon name="X" />
         </button>
         {open && <TopologyGraph artifact={artifact} />}
-        <ul className="topology-legend" aria-label="功能分区">
-          {Object.values(topologyZones).map(zone => <li key={zone.label}><span style={{ backgroundColor: zone.color }} />{zone.label}</li>)}
-        </ul>
       </dialog>
     </section>
   )
