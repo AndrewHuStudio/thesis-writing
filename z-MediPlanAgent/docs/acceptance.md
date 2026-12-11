@@ -19,6 +19,10 @@
 
 缺陷修复及对应的回归结果集中记录在[修复记录](fix-log.md)。
 
+### Layout 01 后端基础验收（2026-12-11）
+
+Layout 已注册只读角色与版本化几何候选成果。10、11、35 实例的当前第 4 版正式拓扑通过离线预检。正式设计委派待几何工具与完成标准验证后开放。 [开发方案](Layout开发方案.md) · [阶段验收报告](Layout01阶段验收报告.md)
+
 ### 智能体模型接口配置（2026-12-10）
 
 CLI 与 Studio 支持通过 `AGENT_MODEL`、`BaseURL`、`API_KEY` 配置对话模型。自动化测试使用合成密钥和临时 SQLite，验证 CLI 从 `.env` 读取配置、解析流式工具调用、回传读取回执并完成任务。Studio 使用测试配置启动本地 API，`/assistants/search` 返回 `mediplan_v2`。 [配置说明](../README.md#本地运行) · [自动化测试](../tests/test_agent_model_config.py)

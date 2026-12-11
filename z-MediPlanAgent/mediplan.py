@@ -41,6 +41,7 @@ from tools.design_brief_draft import CREATE_BRIEF_DRAFT, DRAFT, DRAFT_KEY, PUBLI
 from tools.design_issues import ISSUES, ISSUES_KEY
 from tools.professional_knowledge import knowledge_tools
 from tools.knowledge_evidence import resume_knowledge_reads, with_knowledge_validation
+from tools.layout_contract import FLOOR_LAYOUT, LAYOUT_KEY
 from tools.publish_topology import PUBLISH_TOPOLOGY
 from tools.read_brief_draft import read_brief_draft_tool
 from tools.requirements_analysis import REPORT_ANALYSIS
@@ -87,7 +88,8 @@ def mediplan(model, store, *, checkpointer=None, knowledge_service=None, local_r
                        predict_access_tool(store), *TOPOLOGY_FEEDBACK, compare_brief_tool(store)),
                       load_prompt=load_prompt,
                       artifacts={"area_memo": AREA_MEMO, AREA_REPORT_KEY: AREA_REPORT, BRIEF_KEY: brief,
-                                 DRAFT_KEY: DRAFT, TOPOLOGY_KEY: topology, ISSUES_KEY: ISSUES},
+                                 DRAFT_KEY: DRAFT, TOPOLOGY_KEY: topology, ISSUES_KEY: ISSUES,
+                                 LAYOUT_KEY: FLOOR_LAYOUT},
                       completion_standards=COMPLETION_STANDARDS, **limits)
     return runtime.graph(LEAD.name, checkpointer=checkpointer)
 
