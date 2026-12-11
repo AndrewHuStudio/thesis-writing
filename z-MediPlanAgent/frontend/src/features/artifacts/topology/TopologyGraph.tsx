@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { PointerEvent } from 'react'
-import { createGraphLayout, graphBounds } from './graph-layout'
+import { useReducedMotion } from 'motion/react'
+import { createGraphLayout } from './graph-layout'
 import type { GraphNode } from './graph-layout'
 import { TopologyScene } from './TopologyScene'
 import { zoneGroups, zoneVisual } from './topology-taxonomy.ts'
@@ -17,8 +18,9 @@ const minZoom = .75
 const maxZoom = 4
 
 export function TopologyGraph({ view }: { view: TopologyView }) {
-  const [layout, setLayout] = useState(() => createGraphLayout(view))
-  const [base, setBase] = useState(() => graphBounds(layout.nodes))
+  const reduceMotion = useReducedMotion()
+  const [layout, setLayout] = useState(() => createGraphLayout(view, { animateOpening: !reduceMotion }))
+  const base = layout.bounds
   const [camera, setCamera] = useState(fitted)
   const [selected, setSelected] = useState<string>()
   const [focused, setFocused] = useState<string>()
@@ -70,8 +72,10 @@ export function TopologyGraph({ view }: { view: TopologyView }) {
   }, [ref, zoom])
 
   useEffect(() => {
-    layout.simulation.on('tick', () => setFrame(frame => frame + 1))
-    return () => { layout.simulation.stop().on('tick', null) }
+    const { simulation } = layout
+    simulation.on('tick', () => setFrame(frame => frame + 1))
+    if (simulation.alpha() > simulation.alphaMin()) simulation.restart()
+    return () => { simulation.stop().on('tick', null) }
   }, [layout])
 
   function select(id?: string) {
@@ -89,9 +93,7 @@ export function TopologyGraph({ view }: { view: TopologyView }) {
   }
 
   function reset() {
-    const next = createGraphLayout(view)
-    setLayout(next)
-    setBase(graphBounds(next.nodes))
+    setLayout(createGraphLayout(view))
     setCamera(fitted)
     setSelected(undefined)
     setFocused(undefined)

@@ -1,6 +1,6 @@
 import { useId, useMemo, useRef, useState } from 'react'
 import { ExecutionIcon } from '../../execution/ExecutionIcon'
-import { createGraphLayout, graphBounds } from './graph-layout'
+import { createGraphLayout } from './graph-layout'
 import { TopologyGraph } from './TopologyGraph'
 import { TopologyScene } from './TopologyScene'
 import { adaptTopology } from './topology-adapter.ts'
@@ -26,7 +26,7 @@ function TopologyPreview({ view, mock }: { view: TopologyView; mock?: true }) {
   const opener = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(false)
   const layout = useMemo(() => createGraphLayout(view), [view])
-  const { x, y, width, height } = graphBounds(layout.nodes)
+  const { x, y, width, height } = layout.bounds
   const { ref, scale } = useGraphScale(width, height)
   const counts = `${view.nodes.length} 个空间 · ${view.edges.length} 条关系`
   const metadata = mock ? `Mock · ${counts}` : counts

@@ -13,7 +13,7 @@ export type GraphNode = TopologyNode & Required<Pick<SimulationNodeDatum, 'x' | 
 export type GraphEdge = TopologyEdge & SimulationLinkDatum<GraphNode> & { source: GraphNode; target: GraphNode }
 const goldenAngle = Math.PI * (3 - Math.sqrt(5))
 
-export function createGraphLayout(view: TopologyView) {
+export function createGraphLayout(view: TopologyView, { animateOpening = false } = {}) {
   const buckets = new Map<FunctionalZone, Map<string, TopologyNode[]>>()
   for (const node of view.nodes) {
     const zone = node.semantics.functional_zone
@@ -62,11 +62,23 @@ export function createGraphLayout(view: TopologyView) {
     .force('zone-x', forceX<GraphNode>(node => node.anchorX).strength(.26))
     .force('zone-y', forceY<GraphNode>(node => node.anchorY).strength(.26))
     .force('collide', forceCollide<GraphNode>(node => node.radius + 9).iterations(2))
-  simulation.tick(120).alphaDecay(.055)
-  return { nodes, edges, simulation }
+  simulation.tick(120).alphaDecay(.055).alphaMin(.004).alpha(0)
+  const bounds = graphBounds(nodes)
+  if (animateOpening) {
+    const centerX = bounds.x + bounds.width / 2
+    const centerY = bounds.y + bounds.height / 2
+    // Start inside the fitted view and let the existing forces separate the nodes.
+    for (const node of nodes.values()) {
+      node.x = centerX + (node.x - centerX) * .86
+      node.y = centerY + (node.y - centerY) * .86
+      node.vx = node.vy = 0
+    }
+    simulation.alpha(.44)
+  }
+  return { nodes, edges, simulation, bounds }
 }
 
-export function graphBounds(nodes: Map<string, GraphNode>) {
+function graphBounds(nodes: Map<string, GraphNode>) {
   const rooms = [...nodes.values()]
   const left = Math.min(-100, ...rooms.map(node => node.x - 52))
   const top = Math.min(-80, ...rooms.map(node => node.y - 28))

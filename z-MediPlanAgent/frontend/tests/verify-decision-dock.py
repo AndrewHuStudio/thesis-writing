@@ -311,9 +311,43 @@ with sync_playwright() as playwright:
     page.keyboard.press("Escape")
     artifact = page.get_by_role("region", name="模拟空间拓扑成果")
     expect(artifact).to_contain_text("118 个空间 · 132 条关系")
+    page.evaluate("""() => {
+      const dialog = document.querySelector('.topology-dialog')
+      window.topologyOpening = new Promise(resolve => {
+        const observer = new MutationObserver(() => {
+          const graph = dialog.querySelector('.topology-interactive')
+          if (!graph) return
+          observer.disconnect()
+          const first = graph.querySelector('[data-node="brief:waiting:1"]')
+          const second = graph.querySelector('[data-node="brief:rx-wait:1"]')
+          const distance = () => {
+            const a = first.transform.baseVal.getItem(0).matrix
+            const b = second.transform.baseVal.getItem(0).matrix
+            return Math.hypot(a.e - b.e, a.f - b.f)
+          }
+          const initial = distance()
+          const viewport = graph.getAttribute('viewBox')
+          setTimeout(() => {
+            const settled = distance()
+            setTimeout(() => resolve({
+              expansion: settled - initial,
+              settling: Math.abs(distance() - settled),
+              fixedViewport: viewport === graph.getAttribute('viewBox'),
+            }), 250)
+          }, 2000)
+        })
+        observer.observe(dialog, { childList: true, subtree: true })
+      })
+    }""")
     artifact.get_by_role("button", name="查看空间拓扑图谱").click()
     dialog = page.get_by_role("dialog", name="空间拓扑图谱")
     expect(dialog).to_be_visible()
+    opening = page.evaluate("window.topologyOpening")
+    assert opening["fixedViewport"] and opening["settling"] < .5, opening
+    if args.reduced:
+        assert abs(opening["expansion"]) < .01, opening
+    else:
+        assert opening["expansion"] > 15, opening
     title = dialog.get_by_role("heading", name="空间拓扑图谱")
     count = dialog.get_by_text("Mock · 118 个空间 · 132 条关系", exact=True)
     if args.width <= 360:
@@ -430,6 +464,6 @@ with sync_playwright() as playwright:
     (output / f"{prefix}.json").write_text(json.dumps({
         **stats, "reducedMotion": args.reduced, "animatedOpening": interpolated,
         "shortcut": label, "pageErrors": errors, "decisionReceipts": 5, "reportTables": 2, "sources": 10,
-        "topologyNodes": 118, "topologyEdges": 132, "topologyWheelZoom": True,
+        "topologyNodes": 118, "topologyEdges": 132, "topologyWheelZoom": True, "topologyOpening": opening,
     }, indent=2), encoding="utf-8")
     print(f"{prefix}: decision, receipt, recovery and composer checks passed")
