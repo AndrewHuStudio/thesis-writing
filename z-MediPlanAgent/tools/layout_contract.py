@@ -112,8 +112,7 @@ def prepare_layout_input(store, request):
     return request | {BRIEF_KEY: brief, TOPOLOGY_KEY: topology}
 
 
-def validate_layout(value, read):
-    _, topology = check_handoff(value, read(CURRENT_KEYS))
+def check_layout_spaces(value, topology):
     spaces = row_index(value["spaces"], "Space")
     instances = {row["id"]: row["room_id"] for row in topology["instances"]}
     if spaces.keys() != instances.keys():
@@ -123,6 +122,10 @@ def validate_layout(value, read):
         raise ToolError("layout_room_mismatch", "Keep each instance linked to its formal brief room ID",
                         affected_entities=mismatches)
 
+
+def validate_layout(value, read):
+    _, topology = check_handoff(value, read(CURRENT_KEYS))
+    check_layout_spaces(value, topology)
     entrances = {row["id"] for row in value["site"]["entrance_anchors"]}
     access = {frozenset((row["from_id"], row["to_id"])) for row in topology["instance_plan"]["relations"]
               if row["kind"] == "access"}
