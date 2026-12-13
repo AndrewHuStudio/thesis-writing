@@ -1,0 +1,545 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="180mm" height="45mm" viewBox="0 0 1440 360">
+  <title>基于统计频率的空间连通关系预测模型</title>
+  <desc>正式划分 20261207。训练案例02，预测样本09 S231、S232。用途矩阵为子矩阵。向量色块示意。完整语义示例均为已确认的房间与开放空间，依次同属门诊、急诊、共享医技。全局 N 为有效训练对数。预测只查询训练计数，不使用目标通行标签。</desc>
+  <rect x="0" y="0" width="1440" height="360" fill="white" stroke="none" stroke-width="1" />
+  <g id="training-plan">
+    <text x="84" y="29" font-family="Microsoft YaHei" font-size="19" fill="#272c32" text-anchor="middle">训练集标注案例</text>
+    <polygon points="71.13,56.00 71.13,61.74 64.77,61.74 64.77,74.46 58.10,74.46 58.10,102.09 65.09,102.09 77.70,102.09 89.89,102.09 95.93,102.09 102.71,102.09 102.71,95.94 102.71,92.91 102.71,89.79 102.71,78.32 102.71,74.46 96.04,74.46 96.04,68.41 96.04,61.74 89.89,61.74 89.89,56.00" fill="#ede8fa" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S258" />
+    <polygon points="146.68,153.50 142.51,153.50 139.39,153.50 136.05,153.50 133.45,153.50 125.32,153.50 121.26,153.50 114.69,153.50 111.67,153.50 109.17,153.50 102.71,153.50 95.93,153.50 92.49,153.50 87.91,153.50 77.28,153.50 71.13,153.50 58.10,153.50 53.52,153.50 53.52,159.76 57.48,159.76 57.48,171.75 57.48,178.63 57.48,206.37 53.00,206.37 53.00,212.00 64.67,212.00 70.61,212.00 70.61,206.37 70.61,205.53 70.61,203.34 70.61,198.65 64.67,198.65 64.67,159.76 96.04,159.76 105.83,159.76 109.58,159.76 113.44,159.76 115.94,159.76 121.88,159.76 146.68,159.76 149.81,159.76 149.81,153.50" fill="#fcf4cb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S276" />
+    <polygon points="102.71,153.50 102.71,146.93 102.71,145.57 102.71,142.03 102.71,140.57 102.71,137.34 102.71,134.63 102.71,118.93 95.93,118.93 95.93,127.85 71.13,127.85 71.13,118.93 58.10,118.93 58.10,153.50 71.13,153.50 71.13,147.14 71.13,130.87 95.93,130.87 95.93,147.14 95.93,153.50" fill="#fcf4cb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S260" />
+    <polygon points="105.83,168.41 96.04,168.41 96.04,173.10 101.73,173.10 101.73,174.56 101.04,174.56 101.04,176.96 101.04,178.84 101.04,180.30 101.04,186.24 103.02,186.24 109.58,186.24 109.58,198.65 133.76,177.07 133.76,173.10 121.88,173.10 121.88,166.53 121.88,164.66 115.94,164.66 114.38,164.66 112.71,164.66 109.58,164.66 105.83,164.66" fill="#ede8fa" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S274" />
+    <polygon points="102.71,118.93 102.71,134.63 105.10,134.63 110.73,134.63 112.29,134.63 112.81,134.63 118.03,134.63 120.11,134.63 126.78,134.63 128.97,134.63 131.16,134.63 133.66,134.63 133.66,132.23 129.49,132.23 123.13,132.23 119.28,132.23 117.71,132.23 116.36,132.23 114.90,132.23 112.29,132.23 108.96,132.23 108.96,127.53 112.29,127.53 112.29,127.22 112.29,120.86 112.29,115.54 118.34,115.54 120.53,115.54 122.71,115.54 125.63,115.54 140.43,115.54 140.43,114.08 136.99,114.08 133.55,114.08 130.01,114.08 127.30,114.08 123.34,114.08 120.94,114.08 117.09,114.08 114.17,114.08 112.29,114.08 111.67,114.08 108.96,114.08 108.96,110.22 111.67,110.22 112.29,110.22 114.17,110.22 117.09,110.22 120.94,110.22 123.34,110.22 127.30,110.22 130.01,110.22 133.55,110.22 136.99,110.22 140.43,110.22 140.43,108.03 134.91,108.03 133.14,108.03 131.36,108.03 126.47,108.03 122.30,108.03 120.68,108.03 119.07,108.03 114.69,108.03 110.52,108.03 108.85,108.03 107.19,108.03 102.71,108.03 102.71,110.22" fill="#fcf4cb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S264" />
+    <polygon points="133.45,78.32 133.45,89.79 102.71,89.79 102.71,78.32" fill="#ede8fa" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S117" />
+    <polygon points="102.71,118.93 102.71,108.03 102.71,103.76 102.71,102.40 102.71,102.09 95.93,102.09 95.93,108.24 89.89,108.24 88.43,108.24 84.36,108.24 82.07,108.24 79.68,108.24 77.70,108.24 71.13,108.24 65.09,108.24 65.09,102.09 58.10,102.09 58.10,118.93 71.13,118.93 71.13,110.02 95.93,110.02 95.93,118.93" fill="#fcf4cb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S259" />
+    <polygon points="32.47,181.45 38.09,182.18 39.81,181.94 40.48,181.93 43.67,181.41 43.71,181.40 44.14,181.34 44.47,181.15 46.64,180.44 49.15,179.13 50.10,178.18 48.52,178.84 48.52,176.13 48.52,173.73 48.52,169.14 50.29,170.50 51.54,172.37 51.85,173.73 51.85,174.93 52.01,173.59 51.72,171.42 50.69,169.60 49.04,168.00 46.47,166.69 43.50,165.89 40.36,165.54 37.22,165.54 34.48,165.89 33.41,166.19 32.47,166.22 32.47,166.45 32.47,180.91" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S246" />
+    <polygon points="58.00,130.56 58.00,140.67 34.76,140.67 34.76,130.56" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S092" />
+    <polygon points="121.88,159.76 146.68,159.76 146.68,166.53 142.51,166.53 142.51,173.10 133.76,173.10 133.76,166.53 121.88,166.53" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S225" />
+    <polygon points="29.23,96.18 29.23,97.50 32.57,97.50 32.57,102.09 27.26,102.09 27.26,103.55 27.26,110.22 30.80,110.22 30.80,106.78 33.72,106.78 33.72,110.22 37.68,110.22 37.68,108.24 37.68,102.09 47.89,102.09 47.89,108.24 47.89,110.22 50.18,110.22 50.18,108.24 50.18,106.99 50.18,102.09 50.18,98.02 50.18,95.94 51.85,95.94 54.66,95.94 58.00,95.94 58.00,92.91 53.52,92.91 53.52,95.63 51.75,95.63 49.77,95.63 49.77,92.91 47.89,92.91 47.89,100.01 37.68,100.01 37.68,92.91 32.57,92.91 32.57,96.18" fill="#ede8fa" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S255" />
+    <polygon points="85.72,196.78 96.04,186.24 100.83,186.24 100.83,203.34 89.68,203.34 89.68,200.53" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S229" />
+    <polygon points="32.57,128.58 27.26,128.58 27.26,130.56 32.57,130.56 32.57,133.17 32.57,135.67 32.57,138.17 32.57,147.56 34.76,147.56 34.76,143.18 58.00,143.18 58.00,140.67 34.76,140.67 34.76,130.56 53.00,130.56 53.00,128.58 50.18,128.58 50.18,126.18 53.00,126.18 53.00,124.61 50.18,124.61 50.18,122.84 50.18,122.58 47.89,122.58 47.89,124.61 47.89,128.58 42.68,128.58 34.76,128.58 34.76,124.61 34.76,122.58 32.57,122.58" fill="#fcf4cb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S257" />
+    <polygon points="140.43,115.54 140.43,127.22 125.63,127.22 125.63,115.54" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S170" />
+    <polygon points="27.26,110.22 27.26,112.62 27.26,115.44 32.57,115.44 32.57,118.67 32.57,122.58 34.76,122.58 34.76,120.55 37.57,120.55 40.07,120.55 42.58,120.55 45.18,120.55 47.89,120.55 47.89,122.58 50.18,122.58 50.18,120.55 51.85,120.55 53.52,120.55 55.71,120.55 58.00,120.55 58.00,118.67 55.50,118.67 52.89,118.67 50.18,118.67 50.18,115.44 50.18,113.98 50.18,112.41 53.00,112.41 58.00,112.41 58.00,110.95 50.18,110.95 50.18,110.22 47.89,110.22 47.89,115.33 47.89,118.67 45.18,118.67 42.58,118.67 40.07,118.67 37.68,118.67 37.68,115.33 37.68,112.21 37.68,110.22 33.72,110.22 30.80,110.22" fill="#fff09d" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S256" />
+    <polygon points="53.00,82.59 53.00,92.91 37.68,92.91 37.68,82.59" fill="#fae8da" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S045" />
+    <polygon points="102.71,89.79 133.45,89.79 133.45,92.91 126.67,92.91 126.67,95.94 108.85,95.94 108.85,92.91 102.71,92.91" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S134" />
+    <polygon points="26.09,179.13 28.37,181.07 31.51,182.61 34.94,183.53 38.65,183.87 42.65,183.64 46.07,183.01 49.32,181.98 51.78,180.50 53.21,178.56 54.01,175.99 57.48,175.99 57.48,171.42 54.01,171.42 52.69,168.68 50.35,166.46 47.21,164.86 43.50,163.95 39.22,163.66 35.22,163.89 31.51,164.75 28.37,166.17 25.81,168.17 24.44,170.57 24.25,172.28 25.88,172.28 26.01,171.12 27.26,168.20 29.86,166.64 32.47,166.22 33.41,166.19 34.48,165.89 37.22,165.54 40.36,165.54 43.50,165.89 46.47,166.69 49.04,168.00 50.69,169.60 51.72,171.42 52.01,173.59 51.85,174.93 51.85,176.13 51.54,177.59 50.10,178.18 49.15,179.13 46.64,180.44 44.47,181.15 44.14,181.34 43.71,181.40 43.67,181.41 40.48,181.93 39.81,181.94 38.09,182.18 32.47,181.45 29.86,180.61 27.26,178.42 25.71,175.13 24.37,175.13 24.66,176.62" fill="#fcf4cb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S250" />
+    <polygon points="37.68,80.71 37.68,92.91 27.26,92.91 27.26,80.71" fill="#fae8da" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S046" />
+    <polygon points="103.02,212.00 103.02,206.37 103.02,203.45 103.02,200.74 103.02,198.65 103.02,186.24 101.04,186.24 100.83,186.24 100.83,203.34 89.68,203.34 83.74,203.34 77.38,203.34 70.61,203.34 70.61,205.53 83.74,205.53 100.83,205.53 100.83,212.00" fill="#fcf4cb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S275" />
+    <polygon points="133.45,74.46 133.45,78.32 102.71,78.32 102.71,74.46" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S116" />
+    <polygon points="100.83,205.53 100.83,212.00 83.74,212.00 83.74,205.53" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S239" />
+    <polygon points="58.00,143.18 58.00,147.56 34.76,147.56 34.76,143.18" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S093" />
+    <polygon points="133.45,69.03 133.45,74.46 115.42,74.46 115.42,69.03" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S113" />
+    <polygon points="121.05,95.94 121.05,102.40 106.04,102.40 106.04,95.94" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S137" />
+    <polygon points="121.05,95.94 130.95,95.94 130.95,92.91 133.45,92.91 133.45,102.40 121.05,102.40" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S138" />
+    <polygon points="83.74,205.53 83.74,212.00 70.61,212.00 70.61,205.53" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S238" />
+    <polygon points="105.83,159.76 105.83,168.41 96.04,168.41 96.04,159.76" fill="#dfefdf" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S221" />
+    <polygon points="32.57,138.17 32.57,147.56 23.61,147.56 23.61,138.17" fill="#dfefdf" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S097" />
+    <polygon points="27.26,103.55 27.26,112.62 18.19,112.62 18.19,103.55" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S053" />
+    <polygon points="109.58,186.24 109.58,198.65 103.02,198.65 103.02,186.24" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S230" />
+    <polygon points="27.26,168.20 29.86,166.64 32.47,166.22 32.47,181.45 29.86,180.61 27.26,178.42 25.59,174.88 26.01,171.12" fill="#ede8fa" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S245" />
+    <polygon points="133.76,166.53 133.76,173.10 121.88,173.10 121.88,166.53" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S226" />
+    <polygon points="77.70,102.09 77.70,108.24 65.09,108.24 65.09,102.09" fill="#dfefdf" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S098" />
+    <polygon points="47.89,92.91 47.89,100.01 37.68,100.01 37.68,92.91" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S052" />
+    <polygon points="142.51,106.26 140.43,106.26 140.43,108.03 140.43,110.22 140.43,114.08 140.43,115.54 140.43,127.22 140.43,127.53 140.43,134.63 140.43,139.32 140.43,140.57 142.51,140.57 142.51,139.32 142.51,134.63 142.51,130.04 142.51,127.22 142.51,121.28 142.51,118.57 142.51,113.98" fill="#fcf4cb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S268" />
+    <polygon points="133.66,134.63 131.16,134.63 131.16,139.32 128.97,139.32 126.78,139.32 120.11,139.32 118.03,139.32 118.03,140.57 112.81,140.57 112.81,142.03 113.02,142.03 115.32,142.03 117.61,142.03 121.26,142.03 125.63,142.03 127.61,142.03 130.84,142.03 131.89,142.03 133.45,142.03 133.45,140.57 133.66,140.57 140.43,140.57 140.43,139.32 133.66,139.32" fill="#fcf4cb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S265" />
+    <polygon points="42.16,204.28 53.00,204.28 53.00,212.00 44.97,212.00 44.97,206.37 42.16,206.37" fill="#ede8fa" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S243" />
+    <polygon points="87.91,147.14 87.91,153.50 77.28,153.50 77.28,147.14" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S107" />
+    <polygon points="47.89,102.09 47.89,108.24 37.68,108.24 37.68,102.09" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S055" />
+    <polygon points="37.68,71.75 37.68,80.71 30.90,80.71 30.90,71.75" fill="#fae8da" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S040" />
+    <polygon points="140.43,69.03 140.43,77.17 133.45,77.17 133.45,69.03" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S114" />
+    <polygon points="133.45,146.93 133.45,153.50 125.32,153.50 125.32,146.93" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S219" />
+    <polygon points="32.57,118.67 32.57,128.58 27.26,128.58 27.26,118.67" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S078" />
+    <polygon points="140.43,102.40 133.45,102.40 121.05,102.40 106.04,102.40 102.71,102.40 102.71,103.76 107.19,103.76 110.52,103.76 114.69,103.76 119.07,103.76 122.30,103.76 126.47,103.76 131.36,103.76 134.91,103.76 140.43,103.76" fill="#fcf4cb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S263" />
+    <polygon points="115.42,69.03 115.42,74.46 106.35,74.46 106.35,69.03" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S112" />
+    <polygon points="140.43,127.53 140.43,134.63 133.66,134.63 133.66,127.53" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S180" />
+    <polygon points="131.89,145.57 130.84,145.57 127.61,145.57 125.63,145.57 121.26,145.57 117.61,145.57 115.32,145.57 113.02,145.57 110.42,145.57 108.75,145.57 107.08,145.57 105.94,145.57 104.58,145.57 102.71,145.57 102.71,146.93 109.17,146.93 111.67,146.93 114.69,146.93 121.26,146.93 125.32,146.93 131.89,146.93 133.45,146.93 133.45,145.57 133.45,142.03 131.89,142.03" fill="#fcf4cb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S272" />
+    <polygon points="53.00,198.65 53.00,204.28 44.97,204.28 44.97,198.65" fill="#dfefdf" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S241" />
+    <polygon points="140.43,95.94 140.43,102.40 133.45,102.40 133.45,95.94" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S010" />
+    <polygon points="37.68,79.31 37.68,80.71 37.68,82.59 53.00,82.59 58.00,82.59 58.00,80.61 53.00,80.61 53.00,79.31 50.91,79.31 50.91,80.61 42.68,80.61 39.24,80.61 39.24,79.31" fill="#fcf4cb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S254" />
+    <polygon points="121.26,146.93 121.26,153.50 114.69,153.50 114.69,146.93" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S217" />
+    <polygon points="109.17,146.93 109.17,153.50 102.71,153.50 102.71,146.93" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S212" />
+    <polygon points="138.87,140.57 138.87,148.29 133.45,148.29 133.45,140.57" fill="#dfefdf" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S208" />
+    <polygon points="140.43,102.40 140.43,103.76 140.43,106.26 142.51,106.26 142.51,103.55 142.51,96.04 142.51,93.23 142.51,91.56 142.51,89.79 142.51,86.76 140.43,86.76 140.43,89.79 140.43,92.91 140.43,95.94" fill="#fcf4cb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S262" />
+    <polygon points="102.71,68.41 102.71,74.46 96.04,74.46 96.04,68.41" fill="#dfefdf" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S110" />
+    <polygon points="77.28,147.14 77.28,153.50 71.13,153.50 71.13,147.14" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S106" />
+    <polygon points="146.68,68.41 146.68,74.46 140.43,74.46 140.43,68.41" fill="#dfefdf" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S115" />
+    <polygon points="95.93,102.09 95.93,108.24 89.89,108.24 89.89,102.09" fill="#d9efeb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S105" />
+    <polygon points="32.57,92.91 23.61,92.91 23.61,97.50 29.23,97.50 29.23,96.18 32.57,96.18" fill="#d9efeb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S050" />
+    <polygon points="47.89,108.24 47.89,115.33 42.78,115.33 42.78,108.24" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S058" />
+    <polygon points="89.89,102.09 89.89,105.01 77.70,105.01 77.70,102.09" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S099" />
+    <polygon points="115.42,127.22 118.34,127.22 118.34,127.53 121.05,127.53 123.13,127.53 129.49,127.53 133.66,127.53 140.43,127.53 140.43,127.22 125.63,127.22 125.63,125.97 121.99,125.97 118.34,125.97 118.34,123.99 118.34,120.86 115.42,120.86" fill="#fcf4cb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S267" />
+    <polygon points="146.68,74.46 146.68,82.49 142.51,82.49 142.51,74.46" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S118" />
+    <polygon points="110.73,134.63 110.73,140.57 105.10,140.57 105.10,134.63" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S016" />
+    <polygon points="146.68,106.26 146.68,113.98 142.51,113.98 142.51,106.26" fill="#d9efeb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S171" />
+    <polygon points="118.34,115.54 118.34,120.86 112.29,120.86 112.29,115.54" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S164" />
+    <polygon points="77.38,198.65 77.38,203.34 70.61,203.34 70.61,198.65" fill="#d9efeb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S235" />
+    <polygon points="42.68,124.61 42.68,128.58 34.76,128.58 34.76,124.61" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S085" />
+    <polygon points="146.68,96.04 146.68,103.55 142.51,103.55 142.51,96.04" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S132" />
+    <polygon points="126.78,134.63 126.78,139.32 120.11,139.32 120.11,134.63" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S017" />
+    <polygon points="118.03,134.63 118.03,140.57 112.81,140.57 112.81,134.63" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S185" />
+    <polygon points="58.00,76.75 53.00,76.75 47.89,76.75 42.99,76.75 37.68,76.75 37.68,79.31 39.24,79.31 39.24,78.00 42.68,78.00 50.91,78.00 50.91,79.31 53.00,79.31 53.00,78.00 58.00,78.00" fill="#fcf4cb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S253" />
+    <polygon points="129.49,127.53 129.49,132.23 123.13,132.23 123.13,127.53" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S178" />
+    <polygon points="83.74,198.65 83.74,203.34 77.38,203.34 77.38,198.65" fill="#dfefdf" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S236" />
+    <polygon points="83.74,198.65 85.72,196.78 89.68,200.53 89.68,203.34 83.74,203.34" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S237" />
+    <polygon points="101.04,180.30 101.04,186.24 96.04,186.24 96.04,180.30" fill="#dfefdf" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S228" />
+    <polygon points="92.49,147.14 92.49,153.50 87.91,153.50 87.91,147.14" fill="#d9efeb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S108" />
+    <polygon points="121.88,159.76 121.88,164.66 115.94,164.66 115.94,159.76" fill="#dfefdf" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S224" />
+    <polygon points="32.57,115.44 32.57,118.67 23.61,118.67 23.61,115.44" fill="#dfefdf" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S079" />
+    <polygon points="114.90,127.53 114.90,132.23 108.96,132.23 108.96,127.53" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S174" />
+    <polygon points="42.99,71.75 42.99,76.75 37.68,76.75 37.68,71.75" fill="#fae8da" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S001" />
+    <polygon points="142.51,74.46 142.51,86.76 140.43,86.76 140.43,74.46" fill="#fcf4cb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S261" />
+    <polygon points="53.00,71.75 53.00,76.75 47.89,76.75 47.89,71.75" fill="#fae8da" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S003" />
+    <polygon points="58.00,71.75 58.00,76.75 53.00,76.75 53.00,71.75" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S041" />
+    <polygon points="47.89,71.75 47.89,76.75 42.99,76.75 42.99,71.75" fill="#fae8da" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S002" />
+    <polygon points="32.57,97.50 32.57,102.09 27.26,102.09 27.26,97.50" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S051" />
+    <polygon points="125.63,120.65 125.63,123.99 118.34,123.99 118.34,120.65" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S167" />
+    <polygon points="140.43,83.32 140.43,86.76 133.45,86.76 133.45,83.32" fill="#d9efeb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S123" />
+    <polygon points="101.73,174.56 101.73,173.10 96.04,173.10 96.04,173.52 96.04,174.56 96.04,180.30 98.75,180.30 98.75,174.56" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S227" />
+    <polygon points="140.43,103.76 140.43,108.03 134.91,108.03 134.91,103.76" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S153" />
+    <polygon points="138.87,143.28 140.43,143.28 140.43,145.37 140.43,148.29 140.43,149.33 142.51,149.33 142.51,148.18 142.51,145.37 142.51,143.28 142.51,140.57 140.43,140.57 138.87,140.57" fill="#fcf4cb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S271" />
+    <polygon points="125.63,117.63 125.63,120.65 118.34,120.65 118.34,117.63" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S166" />
+    <polygon points="54.66,102.09 54.66,106.99 50.18,106.99 50.18,102.09" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S007" />
+    <polygon points="95.93,147.14 95.93,153.50 92.49,153.50 92.49,147.14" fill="#dfefdf" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S109" />
+    <polygon points="140.43,89.79 140.43,92.91 133.45,92.91 133.45,89.79" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S126" />
+    <polygon points="106.04,95.94 106.04,102.40 102.71,102.40 102.71,95.94" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S136" />
+    <polygon points="50.91,78.00 50.91,80.61 42.68,80.61 42.68,78.00" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S043" />
+    <polygon points="30.90,71.54 30.90,74.46 23.61,74.46 23.61,71.54" fill="#dfefdf" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S037" />
+    <polygon points="58.00,108.24 58.00,110.95 50.18,110.95 50.18,108.24" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S071" />
+    <polygon points="140.43,86.76 140.43,89.79 133.45,89.79 133.45,86.76" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S125" />
+    <polygon points="140.43,92.91 140.43,95.94 133.45,95.94 133.45,92.91" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S127" />
+    <polygon points="131.36,103.76 131.36,108.03 126.47,108.03 126.47,103.76" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S152" />
+    <polygon points="47.89,124.61 47.89,128.58 42.68,128.58 42.68,124.61" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S086" />
+    <polygon points="58.00,95.94 58.00,102.09 54.66,102.09 54.66,95.94" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S066" />
+    <polygon points="115.42,120.86 115.42,127.22 112.29,127.22 112.29,120.86" fill="#dfefdf" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S165" />
+    <polygon points="58.00,124.61 58.00,128.58 53.00,128.58 53.00,124.61" fill="#dfefdf" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S091" />
+    <polygon points="106.35,69.03 106.35,74.46 102.71,74.46 102.71,69.03" fill="#d9efeb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S111" />
+    <polygon points="133.66,127.53 133.66,132.23 129.49,132.23 129.49,127.53" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S179" />
+    <polygon points="146.68,134.63 146.68,139.32 142.51,139.32 142.51,134.63" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S194" />
+    <polygon points="58.00,89.06 58.00,92.91 53.00,92.91 53.00,89.06" fill="#dfefdf" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S049" />
+    <polygon points="109.58,203.45 109.58,206.37 103.02,206.37 103.02,203.45" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S234" />
+    <polygon points="107.19,103.76 107.19,108.03 102.71,108.03 102.71,103.76" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S139" />
+    <polygon points="146.68,130.04 146.68,134.63 142.51,134.63 142.51,130.04" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S021" />
+    <polygon points="146.68,113.98 146.68,118.57 142.51,118.57 142.51,113.98" fill="#dfefdf" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S172" />
+    <polygon points="88.43,105.01 88.43,108.24 82.55,108.24 82.55,105.01" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S103" />
+    <polygon points="119.07,103.76 119.07,108.03 114.69,108.03 114.69,103.76" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S141" />
+    <polygon points="108.85,92.91 108.85,95.94 102.71,95.94 102.71,92.91" fill="#dfefdf" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S135" />
+    <polygon points="109.58,159.76 109.58,164.66 105.83,164.66 105.83,159.76" fill="#dfefdf" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S222" />
+    <polygon points="50.18,98.02 54.66,98.02 54.66,102.09 50.18,102.09" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S065" />
+    <polygon points="146.68,82.49 146.68,86.76 142.51,86.76 142.51,82.49" fill="#ede8fa" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S124" />
+    <polygon points="114.69,103.76 114.69,108.03 110.52,108.03 110.52,103.76" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S140" />
+    <polygon points="126.47,103.76 126.47,108.03 122.30,108.03 122.30,103.76" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S142" />
+    <polygon points="109.58,200.74 109.58,203.45 103.02,203.45 103.02,200.74" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S233" />
+    <polygon points="58.00,82.59 58.00,85.82 53.00,85.82 53.00,82.59" fill="#d9efeb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S047" />
+    <polygon points="58.00,85.82 58.00,89.06 53.00,89.06 53.00,85.82" fill="#d9efeb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S048" />
+    <polygon points="140.43,134.63 140.43,139.32 136.99,139.32 136.99,134.63" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S193" />
+    <polygon points="42.78,112.21 42.78,115.33 37.68,115.33 37.68,112.21" fill="#fae8da" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S059" />
+    <polygon points="44.97,198.65 44.97,204.28 42.16,204.28 42.16,198.65" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S240" />
+    <polygon points="44.97,206.37 44.97,212.00 42.16,212.00 42.16,206.37" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S242" />
+    <polygon points="136.99,134.63 136.99,139.32 133.66,139.32 133.66,134.63" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S192" />
+    <polygon points="125.63,142.03 125.63,145.57 121.26,145.57 121.26,142.03" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S204" />
+    <polygon points="127.30,110.22 127.30,114.08 123.34,114.08 123.34,110.22" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S159" />
+    <polygon points="113.44,161.74 115.94,161.74 115.94,159.76 113.44,159.76 109.58,159.76 109.58,161.74 109.58,164.66 110.46,164.66 110.46,161.74" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S223" />
+    <polygon points="58.00,112.41 58.00,115.44 53.00,115.44 53.00,112.41" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S074" />
+    <polygon points="120.94,110.22 120.94,114.08 117.09,114.08 117.09,110.22" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S157" />
+    <polygon points="146.68,150.06 146.68,153.50 142.51,153.50 142.51,150.06" fill="#ede8fa" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S024" />
+    <polygon points="102.71,142.03 104.58,142.03 105.94,142.03 107.08,142.03 108.75,142.03 110.42,142.03 112.29,142.03 112.29,140.57 110.73,140.57 105.10,140.57 102.71,140.57" fill="#fcf4cb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S266" />
+    <polygon points="125.32,146.93 125.32,150.37 121.26,150.37 121.26,146.93" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S218" />
+    <polygon points="139.39,149.33 139.39,153.50 136.05,153.50 136.05,149.33" fill="#ede8fa" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S025" />
+    <polygon points="32.57,130.56 32.57,133.17 27.26,133.17 27.26,130.56" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S094" />
+    <polygon points="133.55,110.22 133.55,114.08 130.01,114.08 130.01,110.22" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S161" />
+    <polygon points="32.57,135.67 32.57,138.17 27.26,138.17 27.26,135.67" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S096" />
+    <polygon points="32.57,133.17 32.57,135.67 27.26,135.67 27.26,133.17" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S095" />
+    <polygon points="136.99,110.22 136.99,114.08 133.55,114.08 133.55,110.22" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S162" />
+    <polygon points="140.43,110.22 140.43,114.08 136.99,114.08 136.99,110.22" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S163" />
+    <polygon points="58.00,78.00 58.00,80.61 53.00,80.61 53.00,78.00" fill="#fae8da" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S044" />
+    <polygon points="142.51,149.33 142.51,153.50 139.39,153.50 139.39,149.33" fill="#fae8da" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S034" />
+    <polygon points="121.26,142.03 121.26,145.57 117.61,145.57 117.61,142.03" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S203" />
+    <polygon points="114.69,149.22 114.69,153.50 111.67,153.50 111.67,149.22" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S216" />
+    <polygon points="125.32,150.37 125.32,153.50 121.26,153.50 121.26,150.37" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S026" />
+    <polygon points="146.68,86.76 146.68,89.79 142.51,89.79 142.51,86.76" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S128" />
+    <polygon points="146.68,93.23 146.68,96.04 142.51,96.04 142.51,93.23" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S131" />
+    <polygon points="146.68,127.22 146.68,130.04 142.51,130.04 142.51,127.22" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S020" />
+    <polygon points="146.68,145.37 146.68,148.18 142.51,148.18 142.51,145.37" fill="#fae8da" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S022" />
+    <polygon points="58.00,102.09 58.00,105.53 54.66,105.53 54.66,102.09" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S067" />
+    <polygon points="130.84,142.03 130.84,145.57 127.61,145.57 127.61,142.03" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S206" />
+    <polygon points="37.57,120.55 37.57,124.61 34.76,124.61 34.76,120.55" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S080" />
+    <polygon points="30.90,74.46 30.90,77.59 27.26,77.59 27.26,74.46" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S038" />
+    <polygon points="30.90,77.59 30.90,80.71 27.26,80.71 27.26,77.59" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S039" />
+    <polygon points="146.68,103.55 146.68,106.26 142.51,106.26 142.51,103.55" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S133" />
+    <polygon points="146.68,118.57 146.68,121.28 142.51,121.28 142.51,118.57" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S173" />
+    <polygon points="146.68,140.57 146.68,143.28 142.51,143.28 142.51,140.57" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S210" />
+    <polygon points="117.09,110.22 117.09,114.08 114.17,114.08 114.17,110.22" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S156" />
+    <polygon points="140.43,77.17 140.43,80.30 136.89,80.30 136.89,77.17" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S120" />
+    <polygon points="47.89,120.55 47.89,124.61 45.18,124.61 45.18,120.55" fill="#d7effc" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S084" />
+    <polygon points="136.05,149.33 136.05,153.50 133.45,153.50 133.45,149.33" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S220" />
+    <polygon points="136.89,77.17 136.89,80.30 133.45,80.30 133.45,77.17" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S119" />
+    <polygon points="42.78,108.24 42.78,112.21 40.07,112.21 40.07,108.24" fill="#fae8da" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S057" />
+    <polygon points="140.43,80.30 140.43,83.32 136.89,83.32 136.89,80.30" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S122" />
+    <polygon points="111.67,149.22 111.67,153.50 109.17,153.50 109.17,149.22" fill="#fae8da" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S214" />
+    <polygon points="45.18,120.55 45.18,124.61 42.58,124.61 42.58,120.55" fill="#d7effc" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S083" />
+    <polygon points="111.67,110.22 111.67,114.08 108.96,114.08 108.96,110.22" fill="#ede8fa" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S154" />
+    <polygon points="130.01,110.22 130.01,114.08 127.30,114.08 127.30,110.22" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S160" />
+    <polygon points="136.89,80.30 136.89,83.32 133.45,83.32 133.45,80.30" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S121" />
+    <polygon points="42.58,120.55 42.58,124.61 40.07,124.61 40.07,120.55" fill="#d7effc" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S082" />
+    <polygon points="40.07,120.55 40.07,124.61 37.57,124.61 37.57,120.55" fill="#d7effc" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S081" />
+    <polygon points="33.72,106.78 33.72,110.22 30.80,110.22 30.80,106.78" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S054" />
+    <polygon points="48.52,169.14 50.29,170.50 51.54,172.37 51.85,173.73 48.52,173.73" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S247" />
+    <polygon points="134.91,103.76 134.91,106.57 131.36,106.57 131.36,103.76" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S149" />
+    <polygon points="58.00,128.58 58.00,130.56 53.00,130.56 53.00,128.58" fill="#ede8fa" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S277" />
+    <polygon points="114.17,110.22 114.17,114.08 111.67,114.08 111.67,110.22" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S155" />
+    <polygon points="40.07,108.24 40.07,112.21 37.68,112.21 37.68,108.24" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S056" />
+    <polygon points="110.52,103.76 110.52,106.57 107.19,106.57 107.19,103.76" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S143" />
+    <polygon points="58.00,120.55 58.00,124.61 55.71,124.61 55.71,120.55" fill="#d7effc" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S088" />
+    <polygon points="121.05,127.53 121.05,129.83 116.98,129.83 116.98,127.53" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S176" />
+    <polygon points="113.02,142.03 113.02,145.57 110.42,145.57 110.42,142.03" fill="#d9efeb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S200" />
+    <polygon points="122.30,103.76 122.30,106.57 119.07,106.57 119.07,103.76" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S146" />
+    <polygon points="58.00,105.53 58.00,108.24 54.66,108.24 54.66,105.53" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S068" />
+    <polygon points="47.89,115.33 47.89,118.67 45.18,118.67 45.18,115.33" fill="#d7effc" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S063" />
+    <polygon points="42.68,78.00 42.68,80.61 39.24,80.61 39.24,78.00" fill="#fae8da" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S042" />
+    <polygon points="112.81,136.29 112.81,140.57 110.73,140.57 110.73,136.29" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S184" />
+    <polygon points="55.71,120.55 55.71,124.61 53.52,124.61 53.52,120.55" fill="#d7effc" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S087" />
+    <polygon points="52.89,115.44 52.89,118.67 50.18,118.67 50.18,115.44" fill="#d7effc" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S075" />
+    <polygon points="146.68,143.28 146.68,145.37 142.51,145.37 142.51,143.28" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S211" />
+    <polygon points="45.18,115.33 45.18,118.67 42.58,118.67 42.58,115.33" fill="#fae8da" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S062" />
+    <polygon points="55.50,115.44 55.50,118.67 52.89,118.67 52.89,115.44" fill="#d7effc" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S076" />
+    <polygon points="42.58,115.33 42.58,118.67 40.07,118.67 40.07,115.33" fill="#d7effc" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S061" />
+    <polygon points="117.61,142.03 117.61,145.57 115.32,145.57 115.32,142.03" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S202" />
+    <polygon points="115.32,142.03 115.32,145.57 113.02,145.57 113.02,142.03" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S201" />
+    <polygon points="58.00,115.44 58.00,118.67 55.50,118.67 55.50,115.44" fill="#d7effc" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S077" />
+    <polygon points="40.07,115.33 40.07,118.67 37.68,118.67 37.68,115.33" fill="#b4e4f9" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S060" />
+    <polygon points="51.85,173.73 51.85,176.13 48.52,176.13 48.52,173.73" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S248" />
+    <polygon points="142.51,148.18 142.51,150.06 144.60,150.06 146.68,150.06 146.68,148.18 144.60,148.18" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S023" />
+    <polygon points="140.43,143.28 140.43,148.29 138.87,148.29 138.87,143.28" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S209" />
+    <polygon points="105.10,137.34 105.10,140.57 102.71,140.57 102.71,137.34" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S182" />
+    <polygon points="146.68,89.79 146.68,91.56 142.51,91.56 142.51,89.79" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S129" />
+    <polygon points="121.99,123.99 121.99,125.97 118.34,125.97 118.34,123.99" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S168" />
+    <polygon points="125.63,123.99 125.63,125.97 121.99,125.97 121.99,123.99" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S169" />
+    <polygon points="127.61,142.03 127.61,145.57 125.63,145.57 125.63,142.03" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S205" />
+    <polygon points="82.55,105.01 82.55,108.24 80.38,108.24 80.38,105.01" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S102" />
+    <polygon points="146.68,91.56 146.68,93.23 142.51,93.23 142.51,91.56" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S130" />
+    <polygon points="106.35,198.65 106.35,200.74 103.02,200.74 103.02,198.65" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S231" />
+    <polygon points="114.69,146.93 114.69,149.22 111.67,149.22 111.67,146.93" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S215" />
+    <polygon points="53.00,126.18 53.00,128.58 50.18,128.58 50.18,126.18" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S090" />
+    <polygon points="109.58,198.65 109.58,200.74 106.35,200.74 106.35,198.65" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S232" />
+    <polygon points="104.58,142.03 104.58,145.57 102.71,145.57 102.71,142.03" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S195" />
+    <polygon points="130.95,92.91 130.95,95.94 128.76,95.94 128.76,92.91" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S012" />
+    <polygon points="112.71,164.66 112.71,161.74 110.46,161.74 110.46,164.66" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S028" />
+    <polygon points="48.52,176.13 51.85,176.13 51.54,177.59 48.52,178.84" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S249" />
+    <polygon points="105.10,134.63 105.10,137.34 102.71,137.34 102.71,134.63" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S181" />
+    <polygon points="128.76,92.91 128.76,95.94 126.67,95.94 126.67,92.91" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S011" />
+    <polygon points="120.11,136.29 120.11,139.32 118.03,139.32 118.03,136.29" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S187" />
+    <polygon points="125.63,115.54 125.63,117.63 122.71,117.63 122.71,115.54" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S015" />
+    <polygon points="110.42,142.03 110.42,145.57 108.75,145.57 108.75,142.03" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S199" />
+    <polygon points="53.52,122.84 53.52,124.61 50.18,124.61 50.18,122.84" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S089" />
+    <polygon points="108.75,142.03 108.75,145.57 107.08,145.57 107.08,142.03" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S198" />
+    <polygon points="54.66,95.94 54.66,98.02 51.85,98.02 51.85,95.94" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S064" />
+    <polygon points="111.67,146.93 111.67,149.22 109.17,149.22 109.17,146.93" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S213" />
+    <polygon points="128.97,134.63 128.97,137.23 126.78,137.23 126.78,134.63" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S188" />
+    <polygon points="131.16,134.63 131.16,137.23 128.97,137.23 128.97,134.63" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S189" />
+    <polygon points="101.04,176.96 101.04,174.56 98.75,174.56 98.75,176.96" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S031" />
+    <polygon points="51.75,92.91 51.75,95.63 49.77,95.63 49.77,92.91" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S004" />
+    <polygon points="123.34,110.22 123.34,112.41 120.94,112.41 120.94,110.22" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S036" />
+    <polygon points="146.68,139.32 142.51,139.32 142.51,140.57 146.68,140.57" fill="#fcf4cb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S269" />
+    <polygon points="114.38,161.74 114.38,164.66 112.71,164.66 112.71,161.74" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S029" />
+    <polygon points="53.52,92.91 53.52,95.63 51.75,95.63 51.75,92.91" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S005" />
+    <polygon points="105.94,142.03 105.94,145.57 104.58,145.57 104.58,142.03" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S196" />
+    <polygon points="116.98,127.53 116.98,129.83 114.90,129.83 114.90,127.53" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S175" />
+    <polygon points="123.13,127.53 123.13,129.83 121.05,129.83 121.05,127.53" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S177" />
+    <polygon points="89.89,105.01 89.89,108.24 88.43,108.24 88.43,105.01" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S104" />
+    <polygon points="80.38,105.01 80.38,108.24 78.95,108.24 78.95,105.01" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S101" />
+    <polygon points="120.53,115.54 120.53,117.63 118.34,117.63 118.34,115.54" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S013" />
+    <polygon points="122.71,115.54 122.71,117.63 120.53,117.63 120.53,115.54" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S014" />
+    <polygon points="115.94,161.74 115.94,164.66 114.38,164.66 114.38,161.74" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S030" />
+    <polygon points="128.97,137.23 128.97,139.32 126.78,139.32 126.78,137.23" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S190" />
+    <polygon points="131.16,137.23 131.16,139.32 128.97,139.32 128.97,137.23" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S191" />
+    <polygon points="53.00,112.41 53.00,113.98 50.18,113.98 50.18,112.41" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S072" />
+    <polygon points="101.04,176.96 101.04,178.84 98.75,178.84 98.75,176.96" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S032" />
+    <polygon points="53.00,113.98 53.00,115.44 50.18,115.44 50.18,113.98" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S073" />
+    <polygon points="107.08,142.03 107.08,145.57 105.94,145.57 105.94,142.03" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S197" />
+    <polygon points="78.95,105.01 78.95,108.24 77.70,108.24 77.70,105.01" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S100" />
+    <polygon points="123.34,112.41 123.34,114.08 120.94,114.08 120.94,112.41" fill="#d9efeb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S158" />
+    <polygon points="51.85,120.55 51.85,122.84 50.18,122.84 50.18,120.55" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S008" />
+    <polygon points="53.52,120.55 53.52,122.84 51.85,122.84 51.85,120.55" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S009" />
+    <polygon points="119.28,129.83 119.28,132.23 117.71,132.23 117.71,129.83" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S035" />
+    <polygon points="131.89,142.03 131.89,145.57 130.84,145.57 130.84,142.03" fill="#d9efeb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S207" />
+    <polygon points="116.36,129.83 116.36,132.23 114.90,132.23 114.90,129.83" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S018" />
+    <polygon points="51.85,95.94 51.85,98.02 50.18,98.02 50.18,95.94" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S006" />
+    <polygon points="112.81,134.63 112.81,136.29 110.73,136.29 110.73,134.63" fill="#d7effc" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S183" />
+    <polygon points="120.11,134.63 120.11,136.29 118.03,136.29 118.03,134.63" fill="#d7effc" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S186" />
+    <polygon points="101.04,178.84 101.04,180.30 98.75,180.30 98.75,178.84" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S033" />
+    <polygon points="117.71,129.83 117.71,132.23 116.36,132.23 116.36,129.83" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S019" />
+    <polygon points="54.66,106.99 54.66,108.24 52.37,108.24 52.37,106.99" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S070" />
+    <polygon points="52.37,106.99 52.37,108.24 50.18,108.24 50.18,106.99" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S069" />
+    <polygon points="133.14,106.57 133.14,108.03 131.36,108.03 131.36,106.57" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S150" />
+    <polygon points="134.91,106.57 134.91,108.03 133.14,108.03 133.14,106.57" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S151" />
+    <polygon points="108.85,106.57 108.85,108.03 107.19,108.03 107.19,106.57" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S144" />
+    <polygon points="110.52,106.57 110.52,108.03 108.85,108.03 108.85,106.57" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S145" />
+    <polygon points="120.68,106.57 120.68,108.03 119.07,108.03 119.07,106.57" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S147" />
+    <polygon points="122.30,106.57 122.30,108.03 120.68,108.03 120.68,106.57" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S148" />
+    <polygon points="112.29,140.57 112.29,142.03 112.81,142.03 112.81,140.57" fill="#fcf4cb" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S270" />
+    <polygon points="64.67,159.76 96.04,159.76 96.04,186.24 83.74,198.65 64.67,198.65" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S251" />
+    <polygon points="146.68,61.74 146.68,68.41 102.71,68.41 102.71,61.74" fill="#f3eff8" stroke="#798b99" stroke-width="0.54" stroke-linejoin="round" id="room-S252" />
+    <text x="84" y="240" font-family="Microsoft YaHei" font-size="16" fill="#272c32" text-anchor="middle">首层平面（02）</text>
+    <line x1="164" y1="134" x2="184.0" y2="134.0" stroke="#64696e" stroke-width="1.65" stroke-dasharray="none" />
+    <polygon points="184.00,139.00 193.00,134.00 184.00,129.00" fill="#64696e" stroke="none" stroke-width="1" stroke-linejoin="round" />
+  </g>
+  <g id="semantic-features">
+    <text x="251" y="29" font-family="Microsoft YaHei" font-size="19" fill="#272c32" text-anchor="middle">空间语义矩阵</text>
+    <text x="251" y="55" font-family="Microsoft YaHei" font-size="15" fill="#515960" text-anchor="middle">初始特征示意</text>
+    <polygon points="196.00,93.00 219.00,70.00 309.00,70.00 286.00,93.00" fill="#f3f3f3" stroke="#515960" stroke-width="1" stroke-linejoin="round" />
+    <rect x="196" y="93" width="90" height="20" fill="#b4e4f9" stroke="#919796" stroke-width="0.8" />
+    <polygon points="286.00,93.00 309.00,70.00 309.00,90.00 286.00,113.00" fill="#b4e4f9" stroke="#919796" stroke-width="0.8" stroke-linejoin="round" />
+    <rect x="196" y="113" width="90" height="20" fill="#fff09d" stroke="#919796" stroke-width="0.8" />
+    <polygon points="286.00,113.00 309.00,90.00 309.00,110.00 286.00,133.00" fill="#fff09d" stroke="#919796" stroke-width="0.8" stroke-linejoin="round" />
+    <rect x="196" y="133" width="90" height="20" fill="#f8dbc0" stroke="#919796" stroke-width="0.8" />
+    <polygon points="286.00,133.00 309.00,110.00 309.00,130.00 286.00,153.00" fill="#f8dbc0" stroke="#919796" stroke-width="0.8" stroke-linejoin="round" />
+    <rect x="196" y="153" width="90" height="20" fill="#d5dd9d" stroke="#919796" stroke-width="0.8" />
+    <polygon points="286.00,153.00 309.00,130.00 309.00,150.00 286.00,173.00" fill="#d5dd9d" stroke="#919796" stroke-width="0.8" stroke-linejoin="round" />
+    <rect x="196" y="173" width="90" height="20" fill="#ededed" stroke="#919796" stroke-width="0.8" />
+    <polygon points="286.00,173.00 309.00,150.00 309.00,170.00 286.00,193.00" fill="#ededed" stroke="#919796" stroke-width="0.8" stroke-linejoin="round" />
+    <line x1="214.0" y1="93" x2="214.0" y2="193" stroke="#969fa0" stroke-width="0.75" stroke-dasharray="none" />
+    <line x1="214.0" y1="93" x2="237.0" y2="70" stroke="#969fa0" stroke-width="0.75" stroke-dasharray="none" />
+    <line x1="232.0" y1="93" x2="232.0" y2="193" stroke="#969fa0" stroke-width="0.75" stroke-dasharray="none" />
+    <line x1="232.0" y1="93" x2="255.0" y2="70" stroke="#969fa0" stroke-width="0.75" stroke-dasharray="none" />
+    <line x1="250.0" y1="93" x2="250.0" y2="193" stroke="#969fa0" stroke-width="0.75" stroke-dasharray="none" />
+    <line x1="250.0" y1="93" x2="273.0" y2="70" stroke="#969fa0" stroke-width="0.75" stroke-dasharray="none" />
+    <line x1="268.0" y1="93" x2="268.0" y2="193" stroke="#969fa0" stroke-width="0.75" stroke-dasharray="none" />
+    <line x1="268.0" y1="93" x2="291.0" y2="70" stroke="#969fa0" stroke-width="0.75" stroke-dasharray="none" />
+    <line x1="203.66666666666666" y1="85.33333333333333" x2="293.6666666666667" y2="85.33333333333333" stroke="#969fa0" stroke-width="0.75" stroke-dasharray="none" />
+    <line x1="293.6666666666667" y1="85.33333333333333" x2="293.6666666666667" y2="185.33333333333334" stroke="#969fa0" stroke-width="0.75" stroke-dasharray="none" />
+    <line x1="211.33333333333334" y1="77.66666666666667" x2="301.3333333333333" y2="77.66666666666667" stroke="#969fa0" stroke-width="0.75" stroke-dasharray="none" />
+    <line x1="301.3333333333333" y1="77.66666666666667" x2="301.3333333333333" y2="177.66666666666666" stroke="#969fa0" stroke-width="0.75" stroke-dasharray="none" />
+    <polygon points="196.00,93.00 219.00,70.00 309.00,70.00 309.00,170.00 286.00,193.00 196.00,193.00" fill="none" stroke="#272c32" stroke-width="1.25" stroke-linejoin="round" />
+    <line x1="196" y1="93" x2="286" y2="93" stroke="#272c32" stroke-width="1.3" stroke-dasharray="none" />
+    <line x1="286" y1="93" x2="286" y2="193" stroke="#272c32" stroke-width="1.3" stroke-dasharray="none" />
+    <line x1="286" y1="93" x2="309" y2="70" stroke="#272c32" stroke-width="1.3" stroke-dasharray="none" />
+    <text x="251" y="240" font-family="Times New Roman" font-size="21" fill="#272c32" text-anchor="middle">X  (N × 74)</text>
+  </g>
+  <g id="unordered-pair">
+    <text x="395" y="29" font-family="Microsoft YaHei" font-size="19" fill="#272c32" text-anchor="middle">无序空间对</text>
+    <line x1="311" y1="103" x2="331.0" y2="103.0" stroke="#64696e" stroke-width="1.65" stroke-dasharray="none" />
+    <polygon points="331.00,108.00 340.00,103.00 331.00,98.00" fill="#64696e" stroke="none" stroke-width="1" stroke-linejoin="round" />
+    <rect x="348" y="93" width="88" height="20" fill="#b4e4f9" stroke="#515960" stroke-width="1.1" />
+    <line x1="365.6" y1="93" x2="365.6" y2="113" stroke="#798487" stroke-width="0.8" stroke-dasharray="none" />
+    <line x1="383.2" y1="93" x2="383.2" y2="113" stroke="#798487" stroke-width="0.8" stroke-dasharray="none" />
+    <line x1="400.8" y1="93" x2="400.8" y2="113" stroke="#798487" stroke-width="0.8" stroke-dasharray="none" />
+    <line x1="418.4" y1="93" x2="418.4" y2="113" stroke="#798487" stroke-width="0.8" stroke-dasharray="none" />
+    <text x="392" y="84" font-family="Microsoft YaHei" font-size="16" fill="#272c32" text-anchor="middle">诊室</text>
+    <path d="M311 121 H319 Q324 121 324 126 V162 Q324 167 329 167" stroke="#64696e" stroke-width="1.65" fill="none" />
+    <line x1="329" y1="167" x2="332.0" y2="167.0" stroke="#64696e" stroke-width="1.65" stroke-dasharray="none" />
+    <polygon points="332.00,172.00 341.00,167.00 332.00,162.00" fill="#64696e" stroke="none" stroke-width="1" stroke-linejoin="round" />
+    <rect x="348" y="157" width="88" height="20" fill="#fff09d" stroke="#515960" stroke-width="1.1" />
+    <line x1="365.6" y1="157" x2="365.6" y2="177" stroke="#798487" stroke-width="0.8" stroke-dasharray="none" />
+    <line x1="383.2" y1="157" x2="383.2" y2="177" stroke="#798487" stroke-width="0.8" stroke-dasharray="none" />
+    <line x1="400.8" y1="157" x2="400.8" y2="177" stroke="#798487" stroke-width="0.8" stroke-dasharray="none" />
+    <line x1="418.4" y1="157" x2="418.4" y2="177" stroke="#798487" stroke-width="0.8" stroke-dasharray="none" />
+    <text x="392" y="148" font-family="Microsoft YaHei" font-size="16" fill="#272c32" text-anchor="middle">通道</text>
+    <path d="M440 93 q10 0 10 10 v20 q0 12 10 12 q-10 0 -10 12 v20 q0 10 -10 10" fill="none" stroke="#515960" stroke-width="1.6" />
+    <text x="386" y="218" font-family="Microsoft YaHei" font-size="16" fill="#272c32" text-anchor="middle">用途组合计数</text>
+    <text x="386" y="241" font-family="Microsoft YaHei" font-size="16" fill="#272c32" text-anchor="middle">完整语义组合计数</text>
+    <rect x="23" y="271" width="19" height="17" fill="#b4e4f9" stroke="#64696e" stroke-width="1" />
+    <text x="70" y="286" font-family="Microsoft YaHei" font-size="17" fill="#272c32" text-anchor="middle">正例</text>
+    <rect x="119" y="271" width="19" height="17" fill="#f8dbc0" stroke="#64696e" stroke-width="1" />
+    <text x="166" y="286" font-family="Microsoft YaHei" font-size="17" fill="#272c32" text-anchor="middle">负例</text>
+    <text x="325" y="286" font-family="Microsoft YaHei" font-size="17" fill="#515960" text-anchor="middle">未知关系不参与统计</text>
+    <line x1="463" y1="134" x2="480.0" y2="134.0" stroke="#64696e" stroke-width="1.65" stroke-dasharray="none" />
+    <polygon points="480.00,139.00 489.00,134.00 480.00,129.00" fill="#64696e" stroke="none" stroke-width="1" stroke-linejoin="round" />
+  </g>
+  <g id="global">
+    <text x="568" y="29" font-family="Microsoft YaHei" font-size="19" fill="#272c32" text-anchor="middle">全局连通频率</text>
+    <text x="568" y="84" font-family="Microsoft YaHei" font-size="17" fill="#272c32" text-anchor="middle">16,421 对有效样本</text>
+    <rect x="493.0" y="111" width="77.30649777723646" height="46" fill="#b4e4f9" stroke="#515960" stroke-width="1" />
+    <text x="531.6532488886182" y="140" font-family="Microsoft YaHei" font-size="18" fill="#272c32" text-anchor="middle">8,463</text>
+    <text x="531.6532488886182" y="182" font-family="Microsoft YaHei" font-size="16" fill="#272c32" text-anchor="middle">正例</text>
+    <rect x="570.3064977772365" y="111" width="72.69350222276354" height="46" fill="#f8dbc0" stroke="#515960" stroke-width="1" />
+    <text x="606.6532488886182" y="140" font-family="Microsoft YaHei" font-size="18" fill="#272c32" text-anchor="middle">7,958</text>
+    <text x="606.6532488886182" y="182" font-family="Microsoft YaHei" font-size="16" fill="#272c32" text-anchor="middle">负例</text>
+    <text x="568" y="220" font-family="Microsoft YaHei" font-size="22" fill="#326d83" text-anchor="middle">0.515</text>
+    <line x1="650" y1="134" x2="669.0" y2="134.0" stroke="#64696e" stroke-width="1.65" stroke-dasharray="none" />
+    <polygon points="669.00,139.00 678.00,134.00 669.00,129.00" fill="#64696e" stroke="none" stroke-width="1" stroke-linejoin="round" />
+  </g>
+  <g id="use-pair">
+    <text x="793" y="29" font-family="Microsoft YaHei" font-size="19" fill="#272c32" text-anchor="middle">空间用途组合频率</text>
+    <text x="741" y="65" font-family="Microsoft YaHei" font-size="15" fill="#272c32" text-anchor="middle">诊室</text>
+    <text x="700" y="99" font-family="Microsoft YaHei" font-size="15" fill="#272c32" text-anchor="middle">诊室</text>
+    <rect x="721.5" y="75" width="39" height="36" fill="#ecf3f6" stroke="#ffffff" stroke-width="1.4" />
+    <rect x="760.5" y="75" width="39" height="36" fill="#eef4f7" stroke="#ffffff" stroke-width="1.4" />
+    <rect x="799.5" y="75" width="39" height="36" fill="#f0f5f8" stroke="#ffffff" stroke-width="1.4" />
+    <rect x="838.5" y="75" width="39" height="36" fill="#629cb3" stroke="#ffffff" stroke-width="1.4" />
+    <text x="780" y="65" font-family="Microsoft YaHei" font-size="15" fill="#272c32" text-anchor="middle">治疗</text>
+    <text x="700" y="135" font-family="Microsoft YaHei" font-size="15" fill="#272c32" text-anchor="middle">治疗</text>
+    <rect x="721.5" y="111" width="39" height="36" fill="#eef4f7" stroke="#ffffff" stroke-width="1.4" />
+    <rect x="760.5" y="111" width="39" height="36" fill="#c6dbe3" stroke="#ffffff" stroke-width="1.4" />
+    <rect x="799.5" y="111" width="39" height="36" fill="#e4eef2" stroke="#ffffff" stroke-width="1.4" />
+    <rect x="838.5" y="111" width="39" height="36" fill="#6ca2b8" stroke="#ffffff" stroke-width="1.4" />
+    <text x="819" y="65" font-family="Microsoft YaHei" font-size="15" fill="#272c32" text-anchor="middle">办公</text>
+    <text x="700" y="171" font-family="Microsoft YaHei" font-size="15" fill="#272c32" text-anchor="middle">办公</text>
+    <rect x="721.5" y="147" width="39" height="36" fill="#f0f5f8" stroke="#ffffff" stroke-width="1.4" />
+    <rect x="760.5" y="147" width="39" height="36" fill="#e4eef2" stroke="#ffffff" stroke-width="1.4" />
+    <rect x="799.5" y="147" width="39" height="36" fill="#d9e7ed" stroke="#ffffff" stroke-width="1.4" />
+    <rect x="838.5" y="147" width="39" height="36" fill="#5795ad" stroke="#ffffff" stroke-width="1.4" />
+    <text x="858" y="65" font-family="Microsoft YaHei" font-size="15" fill="#272c32" text-anchor="middle">通道</text>
+    <text x="700" y="207" font-family="Microsoft YaHei" font-size="15" fill="#272c32" text-anchor="middle">通道</text>
+    <rect x="721.5" y="183" width="39" height="36" fill="#629cb3" stroke="#ffffff" stroke-width="1.4" />
+    <rect x="760.5" y="183" width="39" height="36" fill="#6ca2b8" stroke="#ffffff" stroke-width="1.4" />
+    <rect x="799.5" y="183" width="39" height="36" fill="#5795ad" stroke="#ffffff" stroke-width="1.4" />
+    <rect x="838.5" y="183" width="39" height="36" fill="#4a8da7" stroke="#ffffff" stroke-width="1.4" />
+    <rect x="721.5" y="75" width="156" height="144" fill="none" stroke="#515960" stroke-width="1" />
+    <rect x="838.5" y="75" width="39" height="36" fill="none" stroke="#b06435" stroke-width="3" />
+    <rect x="721.5" y="183" width="39" height="36" fill="none" stroke="#b06435" stroke-width="1.6" />
+    <rect x="745.0" y="232" width="2.8" height="10" fill="#f4f8fa" stroke="none" stroke-width="1" />
+    <rect x="747.7" y="232" width="2.8" height="10" fill="#eff5f8" stroke="none" stroke-width="1" />
+    <rect x="750.4" y="232" width="2.8" height="10" fill="#ebf2f6" stroke="none" stroke-width="1" />
+    <rect x="753.1" y="232" width="2.8" height="10" fill="#e6eff3" stroke="none" stroke-width="1" />
+    <rect x="755.8" y="232" width="2.8" height="10" fill="#e2edf1" stroke="none" stroke-width="1" />
+    <rect x="758.5" y="232" width="2.8" height="10" fill="#ddeaef" stroke="none" stroke-width="1" />
+    <rect x="761.2" y="232" width="2.8" height="10" fill="#d9e7ed" stroke="none" stroke-width="1" />
+    <rect x="763.9" y="232" width="2.8" height="10" fill="#d4e4eb" stroke="none" stroke-width="1" />
+    <rect x="766.6" y="232" width="2.8" height="10" fill="#d0e1e8" stroke="none" stroke-width="1" />
+    <rect x="769.3" y="232" width="2.8" height="10" fill="#cbdee6" stroke="none" stroke-width="1" />
+    <rect x="772.0" y="232" width="2.8" height="10" fill="#c7dce4" stroke="none" stroke-width="1" />
+    <rect x="774.7" y="232" width="2.8" height="10" fill="#c2d9e2" stroke="none" stroke-width="1" />
+    <rect x="777.4" y="232" width="2.8" height="10" fill="#bed6e0" stroke="none" stroke-width="1" />
+    <rect x="780.1" y="232" width="2.8" height="10" fill="#b9d3dd" stroke="none" stroke-width="1" />
+    <rect x="782.8" y="232" width="2.8" height="10" fill="#b5d0db" stroke="none" stroke-width="1" />
+    <rect x="785.5" y="232" width="2.8" height="10" fill="#b0cdd9" stroke="none" stroke-width="1" />
+    <rect x="788.2" y="232" width="2.8" height="10" fill="#accad7" stroke="none" stroke-width="1" />
+    <rect x="790.9" y="232" width="2.8" height="10" fill="#a7c8d5" stroke="none" stroke-width="1" />
+    <rect x="793.6" y="232" width="2.8" height="10" fill="#a3c5d2" stroke="none" stroke-width="1" />
+    <rect x="796.3" y="232" width="2.8" height="10" fill="#9ec2d0" stroke="none" stroke-width="1" />
+    <rect x="799.0" y="232" width="2.8" height="10" fill="#9abfce" stroke="none" stroke-width="1" />
+    <rect x="801.7" y="232" width="2.8" height="10" fill="#95bccc" stroke="none" stroke-width="1" />
+    <rect x="804.4" y="232" width="2.8" height="10" fill="#91b9c9" stroke="none" stroke-width="1" />
+    <rect x="807.1" y="232" width="2.8" height="10" fill="#8cb7c7" stroke="none" stroke-width="1" />
+    <rect x="809.8" y="232" width="2.8" height="10" fill="#88b4c5" stroke="none" stroke-width="1" />
+    <rect x="812.5" y="232" width="2.8" height="10" fill="#83b1c3" stroke="none" stroke-width="1" />
+    <rect x="815.2" y="232" width="2.8" height="10" fill="#7faec1" stroke="none" stroke-width="1" />
+    <rect x="817.9" y="232" width="2.8" height="10" fill="#7aabbe" stroke="none" stroke-width="1" />
+    <rect x="820.6" y="232" width="2.8" height="10" fill="#76a8bc" stroke="none" stroke-width="1" />
+    <rect x="823.3" y="232" width="2.8" height="10" fill="#71a5ba" stroke="none" stroke-width="1" />
+    <rect x="826.0" y="232" width="2.8" height="10" fill="#6da3b8" stroke="none" stroke-width="1" />
+    <rect x="828.7" y="232" width="2.8" height="10" fill="#68a0b6" stroke="none" stroke-width="1" />
+    <rect x="831.4" y="232" width="2.8" height="10" fill="#649db3" stroke="none" stroke-width="1" />
+    <rect x="834.1" y="232" width="2.8" height="10" fill="#5f9ab1" stroke="none" stroke-width="1" />
+    <rect x="836.8" y="232" width="2.8" height="10" fill="#5b97af" stroke="none" stroke-width="1" />
+    <rect x="839.5" y="232" width="2.8" height="10" fill="#5694ad" stroke="none" stroke-width="1" />
+    <rect x="842.2" y="232" width="2.8" height="10" fill="#5292ab" stroke="none" stroke-width="1" />
+    <rect x="844.9" y="232" width="2.8" height="10" fill="#4d8fa8" stroke="none" stroke-width="1" />
+    <rect x="847.6" y="232" width="2.8" height="10" fill="#498ca6" stroke="none" stroke-width="1" />
+    <rect x="850.3" y="232" width="2.8" height="10" fill="#4489a4" stroke="none" stroke-width="1" />
+    <text x="730" y="243" font-family="Microsoft YaHei" font-size="15" fill="#272c32" text-anchor="middle">0</text>
+    <text x="867" y="243" font-family="Microsoft YaHei" font-size="15" fill="#272c32" text-anchor="middle">1</text>
+    <line x1="879" y1="75" x2="924" y2="46" stroke="#b06435" stroke-width="1.2" stroke-dasharray="5 4" />
+    <line x1="879" y1="111" x2="924" y2="218" stroke="#b06435" stroke-width="1.2" stroke-dasharray="5 4" />
+  </g>
+  <g id="exact-pair">
+    <text x="1054" y="29" font-family="Microsoft YaHei" font-size="19" fill="#272c32" text-anchor="middle">完整空间语义组合估计</text>
+    <text x="1054" y="59" font-family="Microsoft YaHei" font-size="16" fill="#b06435" text-anchor="middle">诊室与通道    618 / 744   →   0.829</text>
+    <text x="1054" y="83" font-family="Microsoft YaHei" font-size="15" fill="#515960" text-anchor="middle">均为已确认的房间与开放空间</text>
+    <text x="965" y="109" font-family="Microsoft YaHei" font-size="15" fill="#515960" text-anchor="middle">归属 / 分区</text>
+    <text x="1052" y="109" font-family="Microsoft YaHei" font-size="15" fill="#515960" text-anchor="middle">正例 / 总数</text>
+    <text x="1141" y="109" font-family="Microsoft YaHei" font-size="15" fill="#515960" text-anchor="middle">评分</text>
+    <text x="965" y="136" font-family="Microsoft YaHei" font-size="16" fill="#272c32" text-anchor="middle">门诊 Z02</text>
+    <text x="1052" y="136" font-family="Microsoft YaHei" font-size="16" fill="#272c32" text-anchor="middle">104/164</text>
+    <rect x="1102" y="120" width="78" height="21" fill="#eff3f5" stroke="none" stroke-width="1" />
+    <rect x="1102" y="120" width="49.825209986348774" height="21" fill="#b4e4f9" stroke="none" stroke-width="1" />
+    <text x="1141" y="136" font-family="Microsoft YaHei" font-size="16" fill="#272c32" text-anchor="middle">0.639</text>
+    <text x="965" y="168" font-family="Microsoft YaHei" font-size="16" fill="#272c32" text-anchor="middle">急诊 Z06</text>
+    <text x="1052" y="168" font-family="Microsoft YaHei" font-size="16" fill="#272c32" text-anchor="middle">85/85</text>
+    <rect x="1102" y="152" width="78" height="21" fill="#eff3f5" stroke="none" stroke-width="1" />
+    <rect x="1102" y="152" width="77.40039637872579" height="21" fill="#b4e4f9" stroke="none" stroke-width="1" />
+    <text x="1141" y="168" font-family="Microsoft YaHei" font-size="16" fill="#272c32" text-anchor="middle">0.992</text>
+    <text x="965" y="200" font-family="Microsoft YaHei" font-size="16" fill="#272c32" text-anchor="middle">医技 Z03</text>
+    <text x="1052" y="200" font-family="Microsoft YaHei" font-size="16" fill="#272c32" text-anchor="middle">3/3</text>
+    <rect x="1102" y="184" width="78" height="21" fill="#eff3f5" stroke="none" stroke-width="1" />
+    <rect x="1102" y="184" width="70.37646824379921" height="21" fill="#b4e4f9" stroke="none" stroke-width="1" />
+    <text x="1141" y="200" font-family="Microsoft YaHei" font-size="16" fill="#272c32" text-anchor="middle">0.902</text>
+    <text x="1054" y="235" font-family="Microsoft YaHei" font-size="16" fill="#515960" text-anchor="middle">样本越少，上级频率权重越大</text>
+  </g>
+  <g id="hierarchical-smoothing">
+    <text x="500.0" y="288" font-family="Times New Roman" font-size="23" fill="#272c32" text-anchor="middle" font-style="italic">p</text>
+    <text x="508.0" y="293" font-family="Times New Roman" font-size="15" fill="#272c32" text-anchor="start">0</text>
+    <text x="531.0" y="288" font-family="Times New Roman" font-size="22" fill="#272c32" text-anchor="middle">=</text>
+    <line x1="551.0" y1="281" x2="637.0" y2="281" stroke="#272c32" stroke-width="1.3" stroke-dasharray="none" />
+    <text x="567" y="274" font-family="Times New Roman" font-size="23" fill="#272c32" text-anchor="middle" font-style="italic">N</text>
+    <text x="581" y="266" font-family="Times New Roman" font-size="16" fill="#272c32" text-anchor="middle">+</text>
+    <text x="610" y="274" font-family="Times New Roman" font-size="22" fill="#272c32" text-anchor="middle">+ 1</text>
+    <text x="573" y="303" font-family="Times New Roman" font-size="23" fill="#272c32" text-anchor="middle" font-style="italic">N</text>
+    <text x="606" y="303" font-family="Times New Roman" font-size="22" fill="#272c32" text-anchor="middle">+ 2</text>
+    <text x="711.5" y="288" font-family="Times New Roman" font-size="23" fill="#272c32" text-anchor="middle" font-style="italic">p</text>
+    <text x="719.5" y="293" font-family="Times New Roman" font-size="15" fill="#272c32" text-anchor="start" font-style="italic">u</text>
+    <text x="742.5" y="288" font-family="Times New Roman" font-size="22" fill="#272c32" text-anchor="middle">=</text>
+    <line x1="762.5" y1="281" x2="873.5" y2="281" stroke="#272c32" stroke-width="1.3" stroke-dasharray="none" />
+    <text x="777" y="274" font-family="Times New Roman" font-size="23" fill="#272c32" text-anchor="middle" font-style="italic">n</text>
+    <text x="785" y="279" font-family="Times New Roman" font-size="15" fill="#272c32" text-anchor="start" font-style="italic">u</text>
+    <text x="791" y="266" font-family="Times New Roman" font-size="16" fill="#272c32" text-anchor="middle">+</text>
+    <text x="811" y="274" font-family="Times New Roman" font-size="22" fill="#272c32" text-anchor="middle">+</text>
+    <text x="830" y="274" font-family="Times New Roman" font-size="23" fill="#272c32" text-anchor="middle" font-style="italic">λ</text>
+    <text x="844" y="274" font-family="Times New Roman" font-size="23" fill="#272c32" text-anchor="middle" font-style="italic">p</text>
+    <text x="852" y="279" font-family="Times New Roman" font-size="15" fill="#272c32" text-anchor="start">0</text>
+    <text x="791" y="303" font-family="Times New Roman" font-size="23" fill="#272c32" text-anchor="middle" font-style="italic">n</text>
+    <text x="799" y="308" font-family="Times New Roman" font-size="15" fill="#272c32" text-anchor="start" font-style="italic">u</text>
+    <text x="821" y="303" font-family="Times New Roman" font-size="22" fill="#272c32" text-anchor="middle">+</text>
+    <text x="842" y="303" font-family="Times New Roman" font-size="23" fill="#272c32" text-anchor="middle" font-style="italic">λ</text>
+    <text x="976.5" y="288" font-family="Times New Roman" font-size="23" fill="#272c32" text-anchor="middle" font-style="italic">p</text>
+    <text x="984.5" y="293" font-family="Times New Roman" font-size="15" fill="#272c32" text-anchor="start" font-style="italic">ij</text>
+    <line x1="973.5" y1="275" x2="977.5" y2="272" stroke="#272c32" stroke-width="1.25" stroke-dasharray="none" />
+    <line x1="977.5" y1="272" x2="981.5" y2="275" stroke="#272c32" stroke-width="1.25" stroke-dasharray="none" />
+    <text x="1007.5" y="288" font-family="Times New Roman" font-size="22" fill="#272c32" text-anchor="middle">=</text>
+    <line x1="1027.5" y1="281" x2="1138.5" y2="281" stroke="#272c32" stroke-width="1.3" stroke-dasharray="none" />
+    <text x="1042" y="274" font-family="Times New Roman" font-size="23" fill="#272c32" text-anchor="middle" font-style="italic">n</text>
+    <text x="1050" y="279" font-family="Times New Roman" font-size="15" fill="#272c32" text-anchor="start" font-style="italic">s</text>
+    <text x="1056" y="266" font-family="Times New Roman" font-size="16" fill="#272c32" text-anchor="middle">+</text>
+    <text x="1076" y="274" font-family="Times New Roman" font-size="22" fill="#272c32" text-anchor="middle">+</text>
+    <text x="1095" y="274" font-family="Times New Roman" font-size="23" fill="#272c32" text-anchor="middle" font-style="italic">λ</text>
+    <text x="1109" y="274" font-family="Times New Roman" font-size="23" fill="#272c32" text-anchor="middle" font-style="italic">p</text>
+    <text x="1117" y="279" font-family="Times New Roman" font-size="15" fill="#272c32" text-anchor="start" font-style="italic">u</text>
+    <text x="1056" y="303" font-family="Times New Roman" font-size="23" fill="#272c32" text-anchor="middle" font-style="italic">n</text>
+    <text x="1064" y="308" font-family="Times New Roman" font-size="15" fill="#272c32" text-anchor="start" font-style="italic">s</text>
+    <text x="1086" y="303" font-family="Times New Roman" font-size="22" fill="#272c32" text-anchor="middle">+</text>
+    <text x="1107" y="303" font-family="Times New Roman" font-size="23" fill="#272c32" text-anchor="middle" font-style="italic">λ</text>
+    <line x1="654" y1="281" x2="686.0" y2="281.0" stroke="#64696e" stroke-width="1.65" stroke-dasharray="none" />
+    <polygon points="686.00,286.00 695.00,281.00 686.00,276.00" fill="#64696e" stroke="none" stroke-width="1" stroke-linejoin="round" />
+    <line x1="883" y1="281" x2="933.0" y2="281.0" stroke="#64696e" stroke-width="1.65" stroke-dasharray="none" />
+    <polygon points="933.00,286.00 942.00,281.00 933.00,276.00" fill="#64696e" stroke="none" stroke-width="1" stroke-linejoin="round" />
+  </g>
+  <g id="new-pair">
+    <text x="1318" y="29" font-family="Microsoft YaHei" font-size="19" fill="#272c32" text-anchor="middle">待预测空间对（09）</text>
+    <text x="1256" y="67" font-family="Microsoft YaHei" font-size="17" fill="#272c32" text-anchor="middle">诊室</text>
+    <circle cx="1256" cy="92" r="13" fill="#b4e4f9" stroke="#42474a" stroke-width="1.45" />
+    <rect x="1211" y="119" width="90" height="20" fill="#b4e4f9" stroke="#515960" stroke-width="1.1" />
+    <line x1="1229.0" y1="119" x2="1229.0" y2="139" stroke="#798487" stroke-width="0.8" stroke-dasharray="none" />
+    <line x1="1247.0" y1="119" x2="1247.0" y2="139" stroke="#798487" stroke-width="0.8" stroke-dasharray="none" />
+    <line x1="1265.0" y1="119" x2="1265.0" y2="139" stroke="#798487" stroke-width="0.8" stroke-dasharray="none" />
+    <line x1="1283.0" y1="119" x2="1283.0" y2="139" stroke="#798487" stroke-width="0.8" stroke-dasharray="none" />
+    <text x="1381" y="67" font-family="Microsoft YaHei" font-size="17" fill="#272c32" text-anchor="middle">通道</text>
+    <circle cx="1381" cy="92" r="13" fill="#fff09d" stroke="#42474a" stroke-width="1.45" />
+    <rect x="1336" y="119" width="90" height="20" fill="#fff09d" stroke="#515960" stroke-width="1.1" />
+    <line x1="1354.0" y1="119" x2="1354.0" y2="139" stroke="#798487" stroke-width="0.8" stroke-dasharray="none" />
+    <line x1="1372.0" y1="119" x2="1372.0" y2="139" stroke="#798487" stroke-width="0.8" stroke-dasharray="none" />
+    <line x1="1390.0" y1="119" x2="1390.0" y2="139" stroke="#798487" stroke-width="0.8" stroke-dasharray="none" />
+    <line x1="1408.0" y1="119" x2="1408.0" y2="139" stroke="#798487" stroke-width="0.8" stroke-dasharray="none" />
+    <text x="1318" y="167" font-family="Microsoft YaHei" font-size="16" fill="#272c32" text-anchor="middle">仅输入 74 维语义向量</text>
+    <line x1="1318" y1="180" x2="1318.0" y2="198.0" stroke="#64696e" stroke-width="1.65" stroke-dasharray="none" />
+    <polygon points="1313.00,198.00 1318.00,207.00 1323.00,198.00" fill="#64696e" stroke="none" stroke-width="1" stroke-linejoin="round" />
+    <text x="1318" y="226" font-family="Microsoft YaHei" font-size="17" fill="#272c32" text-anchor="middle">按用途和完整语义查表</text>
+    <line x1="1186" y1="225" x2="1212.0" y2="225.0" stroke="#64696e" stroke-width="1.65" stroke-dasharray="none" />
+    <polygon points="1212.00,230.00 1221.00,225.00 1212.00,220.00" fill="#64696e" stroke="none" stroke-width="1" stroke-linejoin="round" />
+  </g>
+  <g id="candidate-link">
+    <line x1="1247" y1="282" x2="1389" y2="282" stroke="#272c32" stroke-width="1.8" stroke-dasharray="none" />
+    <circle cx="1247" cy="282" r="17" fill="#b4e4f9" stroke="#42474a" stroke-width="1.45" />
+    <circle cx="1389" cy="282" r="17" fill="#fff09d" stroke="#42474a" stroke-width="1.45" />
+    <text x="1277" y="261" font-family="Times New Roman" font-size="23" fill="#272c32" text-anchor="middle" font-style="italic">p</text>
+    <text x="1285" y="266" font-family="Times New Roman" font-size="15" fill="#272c32" text-anchor="start" font-style="italic">ij</text>
+    <line x1="1274" y1="248" x2="1278" y2="245" stroke="#272c32" stroke-width="1.25" stroke-dasharray="none" />
+    <line x1="1278" y1="245" x2="1282" y2="248" stroke="#272c32" stroke-width="1.25" stroke-dasharray="none" />
+    <text x="1337" y="261" font-family="Times New Roman" font-size="22" fill="#272c32" text-anchor="middle">= 0.639</text>
+    <text x="1318" y="315" font-family="Microsoft YaHei" font-size="16" fill="#272c32" text-anchor="middle">候选连通关系</text>
+  </g>
+  <g id="captions">
+    <text x="235" y="348" font-family="Microsoft YaHei" font-size="21" fill="#272c32" text-anchor="middle">(a) 空间语义组合统计</text>
+    <text x="831" y="348" font-family="Microsoft YaHei" font-size="21" fill="#272c32" text-anchor="middle">(b) 分层平滑估计</text>
+    <text x="1318" y="348" font-family="Microsoft YaHei" font-size="21" fill="#272c32" text-anchor="middle">(c) 空间连通关系预测</text>
+  </g>
+</svg>
