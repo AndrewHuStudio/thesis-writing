@@ -19,6 +19,10 @@ from tools.layout_geometry.routes import clear_path, inner_portal, visible_path
 
 
 def independent(layout, m, inp):
+    if shape(m['court']).is_empty:
+        # An empty GeometryCollection has no boundary in GEOS. A polygon has an empty one.
+        from shapely.geometry import mapping
+        m=dict(m,court=mapping(Polygon()))
     # Use the locked 02H-A geometry audit, mapping the translated H4 drawing
     # to its expected temporary coordinate frame without moving any portal.
     if m['to_site_mm'][:4]==[0,-1,1,0]:
@@ -88,14 +92,16 @@ def extra_seats(poly,doors,audit,k):
     return best
 
 
-def review(root,folder,inp,store):
+def review(root,folder,inp,store,*,expected_mask=None):
     name=folder.name
     n=len(inp['spatial_topology']['instances'])
     old=name in ['A','C']
     target=root/('prior-'+name) if old else folder
     target.mkdir(exist_ok=True)
     m=trace('H5',17) if old else read(folder/'mask.json')
-    assert fingerprint(m)==fingerprint(trace('H5' if n==17 else 'H4',n,n==63))
+    if expected_mask is None:
+        expected_mask=trace('H5' if n==17 else 'H4',n,n==63)
+    assert fingerprint(m)==fingerprint(expected_mask)
     layout=read(folder/'floor_layout.json')
     result=read(folder/'result.json')
     assert result['geometry_hash']==fingerprint(layout)
