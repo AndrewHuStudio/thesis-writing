@@ -1,0 +1,192 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="146.6mm" height="36.65mm" viewBox="0 0 1320 330">
+  <title>基于多层感知机的空间连通关系预测模型</title>
+  <desc>两个节点分别用同一编码器 Linear(74,d) → ReLU → Linear(d,d) 得到隐藏向量。z_ij = Concat(|h_i − h_j|, h_i ⊙ h_j)。解码器 Linear(2d,d) → ReLU → Linear(d,1) 输出原始排序得分 s_ij = s_ji。虚线连接的彩色节点表示候选关系。向量色块为示意。</desc>
+  <rect x="0" y="0" width="1320" height="330" fill="white" stroke="none" stroke-width="1" />
+  <g id="semantic-input">
+    <text x="108" y="34" font-family="Microsoft YaHei" font-size="21" fill="#272c32" text-anchor="middle">74 维空间语义特征</text>
+    <circle cx="35" cy="90" r="18" fill="#b4e4f9" stroke="#42474a" stroke-width="1.6" />
+    <text x="35" y="135" font-family="Microsoft YaHei" font-size="20" fill="#272c32" text-anchor="middle">诊室</text>
+    <text x="71" y="97" font-family="Times New Roman" font-size="28" fill="#272c32" text-anchor="middle" font-style="italic">x</text>
+    <text x="83" y="103" font-family="Times New Roman" font-size="20.16" fill="#272c32" text-anchor="middle" font-style="italic">i</text>
+    <rect x="98" y="77" width="100" height="26" fill="#b4e4f9" stroke="#555c61" stroke-width="1.3" />
+    <line x1="118.0" y1="77" x2="118.0" y2="103" stroke="#859193" stroke-width="1" stroke-dasharray="none" />
+    <line x1="138.0" y1="77" x2="138.0" y2="103" stroke="#859193" stroke-width="1" stroke-dasharray="none" />
+    <line x1="158.0" y1="77" x2="158.0" y2="103" stroke="#859193" stroke-width="1" stroke-dasharray="none" />
+    <line x1="178.0" y1="77" x2="178.0" y2="103" stroke="#859193" stroke-width="1" stroke-dasharray="none" />
+    <circle cx="142.0" cy="90" r="1.6" fill="#555c61" />
+    <circle cx="148.0" cy="90" r="1.6" fill="#555c61" />
+    <circle cx="154.0" cy="90" r="1.6" fill="#555c61" />
+    <line x1="202" y1="90" x2="219" y2="90" stroke="#555c61" stroke-width="1.55" stroke-dasharray="none" />
+    <polygon points="218,84.5 228,90 218,95.5" fill="#555c61" />
+    <circle cx="35" cy="220" r="18" fill="#fff09d" stroke="#42474a" stroke-width="1.6" />
+    <text x="35" y="265" font-family="Microsoft YaHei" font-size="20" fill="#272c32" text-anchor="middle">通道</text>
+    <text x="71" y="227" font-family="Times New Roman" font-size="28" fill="#272c32" text-anchor="middle" font-style="italic">x</text>
+    <text x="83" y="233" font-family="Times New Roman" font-size="20.16" fill="#272c32" text-anchor="middle" font-style="italic">j</text>
+    <rect x="98" y="207" width="100" height="26" fill="#fff09d" stroke="#555c61" stroke-width="1.3" />
+    <line x1="118.0" y1="207" x2="118.0" y2="233" stroke="#859193" stroke-width="1" stroke-dasharray="none" />
+    <line x1="138.0" y1="207" x2="138.0" y2="233" stroke="#859193" stroke-width="1" stroke-dasharray="none" />
+    <line x1="158.0" y1="207" x2="158.0" y2="233" stroke="#859193" stroke-width="1" stroke-dasharray="none" />
+    <line x1="178.0" y1="207" x2="178.0" y2="233" stroke="#859193" stroke-width="1" stroke-dasharray="none" />
+    <circle cx="142.0" cy="220" r="1.6" fill="#555c61" />
+    <circle cx="148.0" cy="220" r="1.6" fill="#555c61" />
+    <circle cx="154.0" cy="220" r="1.6" fill="#555c61" />
+    <line x1="202" y1="220" x2="219" y2="220" stroke="#555c61" stroke-width="1.55" stroke-dasharray="none" />
+    <polygon points="218,214.5 228,220 218,225.5" fill="#555c61" />
+  </g>
+  <g id="shared-encoder">
+    <text x="401" y="34" font-family="Microsoft YaHei" font-size="21" fill="#272c32" text-anchor="middle">共享参数的两层全连接编码器</text>
+    <rect x="231" y="59" width="90" height="62" fill="#e1e5f5" stroke="#969fca" stroke-width="1.35" />
+    <text x="276" y="85" font-family="Arial" font-size="21" fill="#272c32" text-anchor="middle">Linear</text>
+    <text x="276" y="110" font-family="Times New Roman" font-size="22" fill="#272c32" text-anchor="middle"><tspan>(</tspan><tspan>7</tspan><tspan>4</tspan><tspan>,</tspan><tspan> </tspan><tspan font-style="italic">d</tspan><tspan>)</tspan></text>
+    <line x1="324" y1="90" x2="340" y2="90" stroke="#555c61" stroke-width="1.55" stroke-dasharray="none" />
+    <polygon points="339,84.5 349,90 339,95.5" fill="#555c61" />
+    <line x1="373" y1="65" x2="373" y2="95" stroke="#555c61" stroke-width="1.2" stroke-dasharray="none" />
+    <line x1="351" y1="90" x2="398" y2="90" stroke="#555c61" stroke-width="1.2" stroke-dasharray="none" />
+    <path d="M352 90 H373 l22 -22" fill="none" stroke="#3a6381" stroke-width="3" stroke-linejoin="round" />
+    <text x="374" y="116" font-family="Arial" font-size="19" fill="#272c32" text-anchor="middle">ReLU</text>
+    <line x1="402" y1="90" x2="417" y2="90" stroke="#555c61" stroke-width="1.55" stroke-dasharray="none" />
+    <polygon points="416,84.5 426,90 416,95.5" fill="#555c61" />
+    <rect x="429" y="59" width="90" height="62" fill="#e1e5f5" stroke="#969fca" stroke-width="1.35" />
+    <text x="474" y="85" font-family="Arial" font-size="21" fill="#272c32" text-anchor="middle">Linear</text>
+    <text x="474" y="110" font-family="Times New Roman" font-size="22" fill="#272c32" text-anchor="middle"><tspan>(</tspan><tspan font-style="italic">d</tspan><tspan>,</tspan><tspan> </tspan><tspan font-style="italic">d</tspan><tspan>)</tspan></text>
+    <line x1="522" y1="90" x2="538" y2="90" stroke="#555c61" stroke-width="1.55" stroke-dasharray="none" />
+    <polygon points="537,84.5 547,90 537,95.5" fill="#555c61" />
+    <rect x="551" y="77" width="72" height="26" fill="#b4e4f9" stroke="#555c61" stroke-width="1.3" />
+    <line x1="569.0" y1="77" x2="569.0" y2="103" stroke="#859193" stroke-width="1" stroke-dasharray="none" />
+    <line x1="587.0" y1="77" x2="587.0" y2="103" stroke="#859193" stroke-width="1" stroke-dasharray="none" />
+    <line x1="605.0" y1="77" x2="605.0" y2="103" stroke="#859193" stroke-width="1" stroke-dasharray="none" />
+    <text x="582" y="67" font-family="Times New Roman" font-size="28" fill="#272c32" text-anchor="middle" font-style="italic">h</text>
+    <text x="594" y="73" font-family="Times New Roman" font-size="20.16" fill="#272c32" text-anchor="middle" font-style="italic">i</text>
+    <rect x="231" y="189" width="90" height="62" fill="#e1e5f5" stroke="#969fca" stroke-width="1.35" />
+    <text x="276" y="215" font-family="Arial" font-size="21" fill="#272c32" text-anchor="middle">Linear</text>
+    <text x="276" y="240" font-family="Times New Roman" font-size="22" fill="#272c32" text-anchor="middle"><tspan>(</tspan><tspan>7</tspan><tspan>4</tspan><tspan>,</tspan><tspan> </tspan><tspan font-style="italic">d</tspan><tspan>)</tspan></text>
+    <line x1="324" y1="220" x2="340" y2="220" stroke="#555c61" stroke-width="1.55" stroke-dasharray="none" />
+    <polygon points="339,214.5 349,220 339,225.5" fill="#555c61" />
+    <line x1="373" y1="195" x2="373" y2="225" stroke="#555c61" stroke-width="1.2" stroke-dasharray="none" />
+    <line x1="351" y1="220" x2="398" y2="220" stroke="#555c61" stroke-width="1.2" stroke-dasharray="none" />
+    <path d="M352 220 H373 l22 -22" fill="none" stroke="#3a6381" stroke-width="3" stroke-linejoin="round" />
+    <text x="374" y="246" font-family="Arial" font-size="19" fill="#272c32" text-anchor="middle">ReLU</text>
+    <line x1="402" y1="220" x2="417" y2="220" stroke="#555c61" stroke-width="1.55" stroke-dasharray="none" />
+    <polygon points="416,214.5 426,220 416,225.5" fill="#555c61" />
+    <rect x="429" y="189" width="90" height="62" fill="#e1e5f5" stroke="#969fca" stroke-width="1.35" />
+    <text x="474" y="215" font-family="Arial" font-size="21" fill="#272c32" text-anchor="middle">Linear</text>
+    <text x="474" y="240" font-family="Times New Roman" font-size="22" fill="#272c32" text-anchor="middle"><tspan>(</tspan><tspan font-style="italic">d</tspan><tspan>,</tspan><tspan> </tspan><tspan font-style="italic">d</tspan><tspan>)</tspan></text>
+    <line x1="522" y1="220" x2="538" y2="220" stroke="#555c61" stroke-width="1.55" stroke-dasharray="none" />
+    <polygon points="537,214.5 547,220 537,225.5" fill="#555c61" />
+    <rect x="551" y="207" width="72" height="26" fill="#fff09d" stroke="#555c61" stroke-width="1.3" />
+    <line x1="569.0" y1="207" x2="569.0" y2="233" stroke="#859193" stroke-width="1" stroke-dasharray="none" />
+    <line x1="587.0" y1="207" x2="587.0" y2="233" stroke="#859193" stroke-width="1" stroke-dasharray="none" />
+    <line x1="605.0" y1="207" x2="605.0" y2="233" stroke="#859193" stroke-width="1" stroke-dasharray="none" />
+    <text x="582" y="197" font-family="Times New Roman" font-size="28" fill="#272c32" text-anchor="middle" font-style="italic">h</text>
+    <text x="594" y="203" font-family="Times New Roman" font-size="20.16" fill="#272c32" text-anchor="middle" font-style="italic">j</text>
+    <line x1="276" y1="123" x2="276" y2="139" stroke="#969fca" stroke-width="1.8" stroke-dasharray="4 3" />
+    <line x1="276" y1="171" x2="276" y2="187" stroke="#969fca" stroke-width="1.8" stroke-dasharray="4 3" />
+    <text x="256" y="162" font-family="Times New Roman" font-size="23" fill="#272c32" text-anchor="middle" font-style="italic">W</text>
+    <text x="268" y="168" font-family="Times New Roman" font-size="16.56" fill="#272c32" text-anchor="middle">1</text>
+    <text x="277" y="161" font-family="Times New Roman" font-size="19" fill="#272c32" text-anchor="middle">,</text>
+    <text x="292" y="162" font-family="Times New Roman" font-size="23" fill="#272c32" text-anchor="middle" font-style="italic">b</text>
+    <text x="304" y="168" font-family="Times New Roman" font-size="16.56" fill="#272c32" text-anchor="middle">1</text>
+    <line x1="474" y1="123" x2="474" y2="139" stroke="#969fca" stroke-width="1.8" stroke-dasharray="4 3" />
+    <line x1="474" y1="171" x2="474" y2="187" stroke="#969fca" stroke-width="1.8" stroke-dasharray="4 3" />
+    <text x="454" y="162" font-family="Times New Roman" font-size="23" fill="#272c32" text-anchor="middle" font-style="italic">W</text>
+    <text x="466" y="168" font-family="Times New Roman" font-size="16.56" fill="#272c32" text-anchor="middle">2</text>
+    <text x="475" y="161" font-family="Times New Roman" font-size="19" fill="#272c32" text-anchor="middle">,</text>
+    <text x="490" y="162" font-family="Times New Roman" font-size="23" fill="#272c32" text-anchor="middle" font-style="italic">b</text>
+    <text x="502" y="168" font-family="Times New Roman" font-size="16.56" fill="#272c32" text-anchor="middle">2</text>
+    <text x="374" y="162" font-family="Times New Roman" font-size="22" fill="#272c32" text-anchor="middle"><tspan font-style="italic">d</tspan><tspan> </tspan><tspan>=</tspan><tspan> </tspan><tspan>6</tspan><tspan>4</tspan></text>
+  </g>
+  <g id="symmetric-operations">
+    <text x="753" y="34" font-family="Microsoft YaHei" font-size="21" fill="#272c32" text-anchor="middle">对称特征构建</text>
+    <path d="M626 90 H637 L680 220 H691" fill="none" stroke="#555c61" stroke-width="1.6" stroke-linejoin="round" />
+    <path d="M626 220 H637 L680 90 H691" fill="none" stroke="white" stroke-width="6" stroke-linejoin="round" />
+    <path d="M626 220 H637 L680 90 H691" fill="none" stroke="#555c61" stroke-width="1.6" stroke-linejoin="round" />
+    <line x1="626" y1="90" x2="689" y2="90" stroke="#555c61" stroke-width="1.55" stroke-dasharray="none" />
+    <polygon points="688,84.5 698,90 688,95.5" fill="#555c61" />
+    <circle cx="637" cy="90" r="2.8" fill="#555c61" />
+    <line x1="626" y1="220" x2="689" y2="220" stroke="#555c61" stroke-width="1.55" stroke-dasharray="none" />
+    <polygon points="688,214.5 698,220 688,225.5" fill="#555c61" />
+    <circle cx="637" cy="220" r="2.8" fill="#555c61" />
+    <text x="753" y="68" font-family="Microsoft YaHei" font-size="20" fill="#272c32" text-anchor="middle">绝对差</text>
+    <text x="720" y="98" font-family="Times New Roman" font-size="28" fill="#272c32" text-anchor="middle" font-style="italic">h</text>
+    <text x="732" y="104" font-family="Times New Roman" font-size="20.16" fill="#272c32" text-anchor="middle" font-style="italic">i</text>
+    <text x="775" y="98" font-family="Times New Roman" font-size="28" fill="#272c32" text-anchor="middle" font-style="italic">h</text>
+    <text x="787" y="104" font-family="Times New Roman" font-size="20.16" fill="#272c32" text-anchor="middle" font-style="italic">j</text>
+    <line x1="705" y1="76" x2="705" y2="104" stroke="#272c32" stroke-width="1.6" stroke-dasharray="none" />
+    <line x1="800" y1="76" x2="800" y2="104" stroke="#272c32" stroke-width="1.6" stroke-dasharray="none" />
+    <text x="752" y="98" font-family="Times New Roman" font-size="25" fill="#272c32" text-anchor="middle">−</text>
+    <rect x="717" y="115" width="72" height="26" fill="#f7d5b6" stroke="#555c61" stroke-width="1.3" />
+    <line x1="735.0" y1="115" x2="735.0" y2="141" stroke="#859193" stroke-width="1" stroke-dasharray="none" />
+    <line x1="753.0" y1="115" x2="753.0" y2="141" stroke="#859193" stroke-width="1" stroke-dasharray="none" />
+    <line x1="771.0" y1="115" x2="771.0" y2="141" stroke="#859193" stroke-width="1" stroke-dasharray="none" />
+    <text x="753" y="198" font-family="Microsoft YaHei" font-size="20" fill="#272c32" text-anchor="middle">逐元素乘积</text>
+    <text x="720" y="228" font-family="Times New Roman" font-size="28" fill="#272c32" text-anchor="middle" font-style="italic">h</text>
+    <text x="732" y="234" font-family="Times New Roman" font-size="20.16" fill="#272c32" text-anchor="middle" font-style="italic">i</text>
+    <text x="775" y="228" font-family="Times New Roman" font-size="28" fill="#272c32" text-anchor="middle" font-style="italic">h</text>
+    <text x="787" y="234" font-family="Times New Roman" font-size="20.16" fill="#272c32" text-anchor="middle" font-style="italic">j</text>
+    <circle cx="752" cy="219" r="8" stroke="#272c32" stroke-width="1.6" fill="none" />
+    <circle cx="752" cy="219" r="2.3" fill="#272c32" />
+    <rect x="717" y="245" width="72" height="26" fill="#cedfa8" stroke="#555c61" stroke-width="1.3" />
+    <line x1="735.0" y1="245" x2="735.0" y2="271" stroke="#859193" stroke-width="1" stroke-dasharray="none" />
+    <line x1="753.0" y1="245" x2="753.0" y2="271" stroke="#859193" stroke-width="1" stroke-dasharray="none" />
+    <line x1="771.0" y1="245" x2="771.0" y2="271" stroke="#859193" stroke-width="1" stroke-dasharray="none" />
+  </g>
+  <g id="concatenation">
+    <text x="906" y="34" font-family="Microsoft YaHei" font-size="21" fill="#272c32" text-anchor="middle">特征拼接</text>
+    <path d="M794 128 H803 Q812 128 812 137 V146 Q812 155 821 155" fill="none" stroke="#555c61" stroke-width="1.6" stroke-linejoin="round" />
+    <path d="M794 258 H803 Q812 258 812 249 V164 Q812 155 821 155" fill="none" stroke="#555c61" stroke-width="1.6" stroke-linejoin="round" />
+    <line x1="819" y1="155" x2="830" y2="155" stroke="#555c61" stroke-width="1.55" stroke-dasharray="none" />
+    <polygon points="829,149.5 839,155 829,160.5" fill="#555c61" />
+    <rect x="842" y="142" width="64" height="26" fill="#f7d5b6" stroke="#555c61" stroke-width="1.3" />
+    <line x1="858.0" y1="142" x2="858.0" y2="168" stroke="#859193" stroke-width="1" stroke-dasharray="none" />
+    <line x1="874.0" y1="142" x2="874.0" y2="168" stroke="#859193" stroke-width="1" stroke-dasharray="none" />
+    <line x1="890.0" y1="142" x2="890.0" y2="168" stroke="#859193" stroke-width="1" stroke-dasharray="none" />
+    <rect x="906" y="142" width="64" height="26" fill="#cedfa8" stroke="#555c61" stroke-width="1.3" />
+    <line x1="922.0" y1="142" x2="922.0" y2="168" stroke="#859193" stroke-width="1" stroke-dasharray="none" />
+    <line x1="938.0" y1="142" x2="938.0" y2="168" stroke="#859193" stroke-width="1" stroke-dasharray="none" />
+    <line x1="954.0" y1="142" x2="954.0" y2="168" stroke="#859193" stroke-width="1" stroke-dasharray="none" />
+    <text x="901" y="122" font-family="Times New Roman" font-size="28" fill="#272c32" text-anchor="middle" font-style="italic">z</text>
+    <text x="918" y="128" font-family="Times New Roman" font-size="20.16" fill="#272c32" text-anchor="middle" font-style="italic">ij</text>
+    <text x="906" y="202" font-family="Times New Roman" font-size="22" fill="#272c32" text-anchor="middle"><tspan>2</tspan><tspan font-style="italic">d</tspan></text>
+    <line x1="974" y1="155" x2="1000" y2="155" stroke="#555c61" stroke-width="1.55" stroke-dasharray="none" />
+  </g>
+  <g id="mlp-decoder">
+    <text x="1066" y="34" font-family="Microsoft YaHei" font-size="21" fill="#272c32" text-anchor="middle">MLP 解码器</text>
+    <rect x="1021" y="56" width="90" height="62" fill="#e1e5f5" stroke="#969fca" stroke-width="1.35" />
+    <text x="1066" y="82" font-family="Arial" font-size="21" fill="#272c32" text-anchor="middle">Linear</text>
+    <text x="1066" y="107" font-family="Times New Roman" font-size="22" fill="#272c32" text-anchor="middle"><tspan>(</tspan><tspan>2</tspan><tspan font-style="italic">d</tspan><tspan>,</tspan><tspan> </tspan><tspan font-style="italic">d</tspan><tspan>)</tspan></text>
+    <rect x="1021" y="192" width="90" height="62" fill="#e1e5f5" stroke="#969fca" stroke-width="1.35" />
+    <text x="1066" y="218" font-family="Arial" font-size="21" fill="#272c32" text-anchor="middle">Linear</text>
+    <text x="1066" y="243" font-family="Times New Roman" font-size="22" fill="#272c32" text-anchor="middle"><tspan>(</tspan><tspan font-style="italic">d</tspan><tspan>,</tspan><tspan> </tspan><tspan>1</tspan><tspan>)</tspan></text>
+    <text x="1066" y="162" font-family="Arial" font-size="20" fill="#272c32" text-anchor="middle">ReLU</text>
+    <line x1="1066" y1="121" x2="1066" y2="133" stroke="#555c61" stroke-width="1.55" stroke-dasharray="none" />
+    <polygon points="1061,132 1071,132 1066,141" fill="#555c61" />
+    <line x1="1066" y1="169" x2="1066" y2="181" stroke="#555c61" stroke-width="1.55" stroke-dasharray="none" />
+    <polygon points="1061,180 1071,180 1066,189" fill="#555c61" />
+    <path d="M1000 155 V87 H1008" fill="none" stroke="#555c61" stroke-width="1.6" stroke-linejoin="round" />
+    <line x1="1007" y1="87" x2="1010" y2="87" stroke="#555c61" stroke-width="1.55" stroke-dasharray="none" />
+    <polygon points="1009,81.5 1019,87 1009,92.5" fill="#555c61" />
+    <path d="M1112 223 H1130 V155 H1137" fill="none" stroke="#555c61" stroke-width="1.6" stroke-linejoin="round" />
+    <line x1="1136" y1="155" x2="1144" y2="155" stroke="#555c61" stroke-width="1.55" stroke-dasharray="none" />
+    <polygon points="1143,149.5 1153,155 1143,160.5" fill="#555c61" />
+  </g>
+  <g id="candidate-score">
+    <text x="1229" y="34" font-family="Microsoft YaHei" font-size="21" fill="#272c32" text-anchor="middle">空间连通关系</text>
+    <text x="1229" y="63" font-family="Microsoft YaHei" font-size="20" fill="#272c32" text-anchor="middle">预测得分（logit）</text>
+    <line x1="1179" y1="155" x2="1281" y2="155" stroke="#272c32" stroke-width="2" stroke-dasharray="7 4" />
+    <circle cx="1179" cy="155" r="19" fill="#b4e4f9" stroke="#42474a" stroke-width="1.6" />
+    <circle cx="1281" cy="155" r="19" fill="#fff09d" stroke="#42474a" stroke-width="1.6" />
+    <text x="1225" y="131" font-family="Times New Roman" font-size="30" fill="#272c32" text-anchor="middle" font-style="italic">s</text>
+    <text x="1242" y="137" font-family="Times New Roman" font-size="21.599999999999998" fill="#272c32" text-anchor="middle" font-style="italic">ij</text>
+    <text x="1189" y="225" font-family="Times New Roman" font-size="30" fill="#272c32" text-anchor="middle" font-style="italic">s</text>
+    <text x="1206" y="231" font-family="Times New Roman" font-size="21.599999999999998" fill="#272c32" text-anchor="middle" font-style="italic">ij</text>
+    <text x="1230" y="225" font-family="Times New Roman" font-size="26" fill="#272c32" text-anchor="middle">=</text>
+    <text x="1259" y="225" font-family="Times New Roman" font-size="30" fill="#272c32" text-anchor="middle" font-style="italic">s</text>
+    <text x="1276" y="231" font-family="Times New Roman" font-size="21.599999999999998" fill="#272c32" text-anchor="middle" font-style="italic">ji</text>
+  </g>
+  <g id="panel-titles">
+    <text x="117" y="312" font-family="Microsoft YaHei" font-size="23" fill="#272c32" text-anchor="middle">(a) 空间语义特征输入</text>
+    <text x="425" y="312" font-family="Microsoft YaHei" font-size="23" fill="#272c32" text-anchor="middle">(b) 空间节点特征学习</text>
+    <text x="970" y="312" font-family="Microsoft YaHei" font-size="23" fill="#272c32" text-anchor="middle">(c) 空间对称特征解码与关系预测</text>
+  </g>
+</svg>
