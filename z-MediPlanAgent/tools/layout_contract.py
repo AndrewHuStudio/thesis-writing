@@ -1,4 +1,4 @@
-"""Offline Layout handoff and unverified geometry artifact contract."""
+"""Formal handoff and geometry contract. Independent checks bind the bare layout."""
 
 from math import isfinite
 
@@ -137,6 +137,23 @@ def validate_layout(value, read):
                             affected_entities=(row["id"],))
     check_coordinates(value["spaces"])
     check_coordinates(value["openings"])
+    if "delivery" in value:
+        # A legacy v1 can still be saved unreviewed. A delivery must match the chosen study.
+        from tools.layout_quality import measure
+        from tools.layout_design import Snapshot
+        from tools.layout_geometry.audit import fingerprint
+
+        binding = value["delivery"]
+        study = require_current(read(["layout_study"]), "layout_study", binding["study_revision"])
+        index = binding["candidate"] - 1
+        if index >= len(study["alternatives"]):
+            raise ToolError("unknown_candidate", "Select a measured candidate from the current study")
+        row = study["alternatives"][index]
+        if (row["layout"] != {k: v for k, v in value.items() if k != "delivery"}
+                or binding["assessment_sha256"] != fingerprint(row["assessment"])
+                or binding["criteria"] != row["options"]["criteria"]):
+            raise ToolError("unbound_layout", "Delivery does not match the selected study and measurements")
+        measure(Snapshot(read), value)
 
 
 def layout_dependencies(value):
@@ -151,4 +168,12 @@ FLOOR_LAYOUT = Artifact(
                   **INPUT_FIELDS, spaces=entries(SPACE, 1), openings=entries(OPENING)),
     validate_layout,
     layout_dependencies,
+)
+
+
+# Optional for archived v1 geometry. Only the controlled publication tool creates a delivery.
+FLOOR_LAYOUT.schema["properties"]["delivery"] = object_schema(
+    study_revision=POSITIVE_REVISION, candidate=POSITIVE_REVISION, decision=SHORT_TEXT,
+    geometry_sha256=SHORT_TEXT, assessment_sha256=SHORT_TEXT, method=SHORT_TEXT,
+    criteria=entries({"type": "object"}), checks={"type": "object"},
 )

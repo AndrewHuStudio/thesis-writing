@@ -5,6 +5,7 @@ from core.tools import REVISION, object_schema
 from tools.design_brief import BRIEF_KEY
 from tools.design_issues import ISSUE_IDS, ISSUES_KEY
 from tools.publish_topology import PUBLISH_TOPOLOGY
+from tools.topology_access_network import PUBLISH_NETWORK
 from tools.spatial_topology import INSTANCE_SCHEMA_VERSIONS, SCHEMA_VERSION, TOPOLOGY_KEY
 
 
@@ -23,7 +24,7 @@ def check_topology(context):
     ref = {"key": TOPOLOGY_KEY, "revision": revision}
     initial = context.scope["operation"] == "design"
     publications = [item for item in context.evidence if item["agent"] == "topology"
-                    and item["tool"] == PUBLISH_TOPOLOGY.name and item["receipt"]["ok"]]
+                    and item["tool"] in (PUBLISH_TOPOLOGY.name, PUBLISH_NETWORK.name) and item["receipt"]["ok"]]
     if not any(item.get("artifact") == ref and (initial or item["arguments"]["expected_revision"] > 0)
                for item in publications) or (initial and not any(
                    item["arguments"]["expected_revision"] == 0 for item in publications)):

@@ -28,6 +28,8 @@ Topology 根据正式设计任务书设计单层空间组织。Lead 根据任务
 
 ## 实例关系与 Layout 交接
 
+单入口、纯直接通行、患者流线任务可由 Topology 用 `publish_access_network` 传入完整房间类型、补充节点、直接通行边和路径。沿用正式房间 ID、分组、数量和实例展开机制。每条边或路径最多有一类重复实例。多入口分配、经由、隔离和专项硬约束使用完整发布工具。两条路径均经 `build_topology` 和第 4 版成果校验。见[正式平面交接](Layout03-04后端闭环验收.md)。
+
 第 3 版成果的 `instance_plan` 由 Topology 显式提交，可为空。`relations` 用实例 ID 记录无向 `access` 和 `separate`。供 Layout 使用的直接开口连接以已提交的 `access` 对为全集。`circulation` 用 `flow_id` 对应概念流线，`via` 用 `relation_id` 对应概念经由关系，两者都用有序实例 ID 表达实际路径。`blocking_questions` 保存会阻止本版进入几何生成的待确认事项。
 
 程序拒绝退役或不存在的实例、冲突的通行边、违反已确认分隔的通行边、缺少通行边的实例路径，以及引用无效节点的入口分配。程序另存 `instance_connectivity`，其中 `*_node_ids` 字段在这个报告中指实例 ID。整层交接要求数量已确定，概念通行和路径在实例层有明确落实，任务书要求的直接通行成立，每个实例可从至少一个入口到达，并且没有 `blocking_questions`。概念发布可以保留尚未通过交接的方案，`geometry_readiness.blockers` 指明受影响的对象。

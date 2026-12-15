@@ -216,17 +216,18 @@ def test_store_revises_history_and_rejects_stale_sources(project, candidate, req
     assert archived["dependencies"] == [{"key": BRIEF_KEY, "revision": 1}, {"key": TOPOLOGY_KEY, "revision": 1}]
 
 
-def test_application_registers_read_only_artifact_without_new_delegation(project):
+def test_application_delegates_layout_with_controlled_publications(project):
     with patch("mediplan.Runtime", wraps=Runtime) as assembly:
         graph = mediplan(None, project)
     configuration = assembly.call_args
     assert configuration.kwargs["artifacts"][LAYOUT_KEY] is FLOOR_LAYOUT
-    assert "layout" not in configuration.kwargs["completion_standards"]
-    assert "specialist_layout" not in graph.get_graph().nodes
+    assert "layout" in configuration.kwargs["completion_standards"]
+    assert "specialist_layout" in graph.get_graph().nodes
     runtime = Runtime(*configuration.args, **configuration.kwargs)
     registry = runtime.registry(LAYOUT, allow_delegation=False)
     assert set(registry["read_artifact"].parameters["properties"]["key"]["enum"]) == {
-        BRIEF_KEY, TOPOLOGY_KEY, LAYOUT_KEY, PROJECT_KEY,
+        BRIEF_KEY, TOPOLOGY_KEY, LAYOUT_KEY, PROJECT_KEY, "layout_study", "design_issues", "measured_layout_study",
     }
     assert "write_state" not in registry
-    assert not any(tool.publishes for tool in registry.values())
+    assert {tool.publishes for tool in registry.values() if tool.publishes} == {LAYOUT_KEY, "layout_study", "design_issues",
+                                                                            "measured_layout_study"}

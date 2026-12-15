@@ -19,6 +19,7 @@ from langsmith.utils import LangSmithError
 from agents.analyst import ANALYST
 from agents.area_completion import AREA_DELIVERY, AREA_REVIEW
 from agents.layout import LAYOUT
+from agents.layout_completion import LAYOUT_COMPLETION, DELIVERY
 from agents.lead import LEAD
 from agents.requirements_completion import REQUIREMENTS, TASK_TYPE as REQUIREMENTS_TASK
 from agents.reviewer import REVIEWER
@@ -42,7 +43,10 @@ from tools.design_issues import ISSUES, ISSUES_KEY
 from tools.professional_knowledge import knowledge_tools
 from tools.knowledge_evidence import resume_knowledge_reads, with_knowledge_validation
 from tools.layout_contract import FLOOR_LAYOUT, LAYOUT_KEY
+from tools.layout_network.tool import NETWORK_KEY, REBUILD, STUDY as NETWORK_STUDY
+from tools.layout_tools import layout_tools, STUDY_KEY, STUDY
 from tools.publish_topology import PUBLISH_TOPOLOGY
+from tools.topology_access_network import PUBLISH_NETWORK
 from tools.read_brief_draft import read_brief_draft_tool
 from tools.requirements_analysis import REPORT_ANALYSIS
 from tools.spatial_topology import SPATIAL_TOPOLOGY, TOPOLOGY_KEY
@@ -59,7 +63,8 @@ DEFAULT_RECURSION_LIMIT = 1000
 
 PROMPTS = Path(__file__).resolve().parent / "prompts"
 COMPLETION_STANDARDS = {"area_review": AREA_REVIEW, "area_delivery": AREA_DELIVERY,
-                        REQUIREMENTS_TASK: REQUIREMENTS, TOPOLOGY_TASK: TOPOLOGY_COMPLETION}
+                        REQUIREMENTS_TASK: REQUIREMENTS, TOPOLOGY_TASK: TOPOLOGY_COMPLETION,
+                        "layout": LAYOUT_COMPLETION, "plan_delivery": DELIVERY}
 
 
 def load_prompt(name):
@@ -84,12 +89,13 @@ def mediplan(model, store, *, checkpointer=None, knowledge_service=None, local_r
     runtime = Runtime(model, store, (LEAD, ANALYST, TOPOLOGY, LAYOUT, REVIEWER),
                       (area_tool(store), PUBLISH_AREA_REVIEW, REPORT_ANALYSIS, CREATE_BRIEF_DRAFT,
                        read_brief_draft_tool(store), read_brief_areas_tool(store), UPDATE_BRIEF_DRAFT, PUBLISH_BRIEF,
-                       *knowledge_tools(knowledge_service, local_only=local_research), external, READ_TAXONOMY, PUBLISH_TOPOLOGY,
-                       predict_access_tool(store), *TOPOLOGY_FEEDBACK, compare_brief_tool(store)),
+                       *knowledge_tools(knowledge_service, local_only=local_research), external, READ_TAXONOMY,
+                       PUBLISH_TOPOLOGY, PUBLISH_NETWORK, predict_access_tool(store), *TOPOLOGY_FEEDBACK,
+                       compare_brief_tool(store), *layout_tools(store), REBUILD),
                       load_prompt=load_prompt,
                       artifacts={"area_memo": AREA_MEMO, AREA_REPORT_KEY: AREA_REPORT, BRIEF_KEY: brief,
                                  DRAFT_KEY: DRAFT, TOPOLOGY_KEY: topology, ISSUES_KEY: ISSUES,
-                                 LAYOUT_KEY: FLOOR_LAYOUT},
+                                 LAYOUT_KEY: FLOOR_LAYOUT, STUDY_KEY: STUDY, NETWORK_KEY: NETWORK_STUDY},
                       completion_standards=COMPLETION_STANDARDS, **limits)
     return runtime.graph(LEAD.name, checkpointer=checkpointer)
 

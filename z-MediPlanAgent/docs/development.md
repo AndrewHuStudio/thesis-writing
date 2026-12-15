@@ -339,13 +339,15 @@ GCN 主要用于空间关系预测及拓扑设计辅助，不直接承担完整�
 
 ### 5.3 Layout — 平面生成智能体
 
+当前专业任务为 `layout`，按项目、任务书和 ready 拓扑三个修订号委派。总体任务为 `plan_delivery`，由 Layout 与 Lead 各自复测。未选择标准时沿用 Core 的未分类处理。几何生成调用 `generate_layout`，摘要与比选用 `inspect_layout`，局部移门用 `revise_layout`，选定后用 `publish_floor_layout` 与 `measure_floor_layout`。问题登记和复核复用 `report_layout_issue` 与 `verify_layout_issue`。测绘输入只进入 `study_measured_layout`。见[支持范围、版本和工具](Layout03-04后端闭环验收.md)及[迁移清单](Layout03-04迁移清单.md)。
+
 核心目标：将空间需求及拓扑关系落实为满足相应设计条件的可编辑几何平面。
 
 重点能力：
 
 - 理解建筑边界、功能配置、出入口及空间拓扑。
 - 根据当前项目选择适当的平面组织策略。
-- 调用布局算法、几何计算及 Rhino 建模工具。
+- 调用布局算法和几何计算工具。Rhino 建模留待后续对接。
 - 根据空间尺度、几何冲突和交通条件进行调整。
 - 保留合理且已验证的设计部分，优先开展局部修复。
 - 识别无法通过几何调整解决的上游需求或拓扑问题。

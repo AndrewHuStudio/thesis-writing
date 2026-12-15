@@ -1,12 +1,17 @@
-"""Define Layout's read permissions while plan design remains offline."""
+"""Define controlled layout study, issue and delivery permissions."""
 
 from core.runtime import Agent
+from tools.design_issues import ISSUES_KEY
 from tools.layout_contract import CURRENT_KEYS, LAYOUT_KEY
+from tools.layout_network.tool import NETWORK_KEY, REBUILD
+from tools.layout_tools import INSPECT, LAYOUT_TOOLS, MEASURE, STUDY_KEY
 
 
 LAYOUT = Agent(
     name="layout",
     description="Develop and iteratively repair plan geometry using confirmed topology and measured feedback.",
     prompt="layout",
-    read_keys=(*CURRENT_KEYS, LAYOUT_KEY),
+    tools=(*(tool.name for tool in LAYOUT_TOOLS), INSPECT, MEASURE, REBUILD.name),
+    read_keys=(*CURRENT_KEYS, LAYOUT_KEY, STUDY_KEY, ISSUES_KEY, NETWORK_KEY),
+    delegated_task_type="layout",
 )

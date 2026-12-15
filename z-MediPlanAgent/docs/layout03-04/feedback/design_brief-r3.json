@@ -1,0 +1,133 @@
+{
+  "groups": [
+    {
+      "id": "G_clinic",
+      "name": "诊疗区（普通诊室）"
+    },
+    {
+      "id": "G_waiting",
+      "name": "候诊区（候诊厅）"
+    },
+    {
+      "id": "G_support",
+      "name": "辅助存储区（库房、资料室）"
+    }
+  ],
+  "rooms": [
+    {
+      "id": "R_waiting",
+      "name": "候诊厅",
+      "group_id": "G_waiting",
+      "count": {
+        "value": 1,
+        "status": "user_confirmed",
+        "basis": "用户确认：候诊厅1间（count 仍为1）；本轮仅压缩单间净面积，间数不变。"
+      },
+      "unit_net_m2": {
+        "value": 2.5,
+        "status": "user_confirmed",
+        "basis": "用户本轮明确要求的试行限额：候诊厅单间净面积由36㎡压缩为2.5㎡（净面积口径，不含墙体）。按“先记录、后评估”记录该数值，其可行性不作预先判定。"
+      }
+    },
+    {
+      "id": "R_store",
+      "name": "库房",
+      "group_id": "G_support",
+      "count": {
+        "value": 1,
+        "status": "user_confirmed",
+        "basis": "用户确认：库房1间，净面积13.5㎡。"
+      },
+      "unit_net_m2": {
+        "value": 13.5,
+        "status": "user_confirmed",
+        "basis": "用户确认净面积13.5㎡（净面积口径，不含墙体）；本轮修订不变。"
+      }
+    },
+    {
+      "id": "R_archive",
+      "name": "资料室",
+      "group_id": "G_support",
+      "count": {
+        "value": 1,
+        "status": "user_confirmed",
+        "basis": "用户确认：资料室1间，净面积13.5㎡。"
+      },
+      "unit_net_m2": {
+        "value": 13.5,
+        "status": "user_confirmed",
+        "basis": "用户确认净面积13.5㎡（净面积口径，不含墙体）；本轮修订不变。"
+      }
+    },
+    {
+      "count": {
+        "basis": "用户确认：普通诊室5间（净面积口径，不含墙体）。该组共5间同型诊室，单间净面积18㎡。",
+        "status": "user_confirmed",
+        "value": 5
+      },
+      "group_id": "G_clinic",
+      "id": "R_consult",
+      "name": "普通诊室",
+      "unit_net_m2": {
+        "basis": "用户确认单间净面积18㎡（净面积口径，不含墙体）；本轮修订不变。",
+        "status": "user_confirmed",
+        "value": 18
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "id": "REQ_main_corridor_pref",
+      "kind": "circulation",
+      "priority": "provisional",
+      "status": "assumption",
+      "entity_ids": [],
+      "description": "设计建议（非强制）：西端入口可直接接一条水平主廊；各诊室宜具备完整的患者流线；候诊厅宜靠近诊室。入口过渡空间与交通拓扑待后续拓扑推导确定。",
+      "basis": "委托方说明的空间组织建议，属偏好；用户明确不作硬约束，故标为 provisional 假设。"
+    },
+    {
+      "id": "REQ_room_list",
+      "kind": "other",
+      "priority": "required",
+      "status": "user_confirmed",
+      "entity_ids": [
+        "R_consult",
+        "R_waiting",
+        "R_store",
+        "R_archive"
+      ],
+      "description": "必设房间仅限四项：普通诊室5间、候诊厅1间、库房1间、资料室1间，净面积合计119.5㎡（5×18+2.5+13.5+13.5）；候诊厅按用户本轮试行限额取单间净面积2.5㎡。除上述房间外的其他空间按设计建议处理，不列入必设房间清单。",
+      "basis": "用户确认的房间清单与净面积口径（净面积，不含墙体）；本轮按用户要求将候诊厅单间净面积由36㎡改为试行限额2.5㎡，间数与其他房间数值不变。"
+    },
+    {
+      "id": "REQ_site_record",
+      "kind": "site",
+      "priority": "preferred",
+      "status": "project_record",
+      "entity_ids": [],
+      "description": "场地数值仅作记录：红线段840㎡（42×20m）、可建范围720㎡（40×18m）、扣除固定核心与绿地后695㎡、西侧入口锚点(0,10)为接近点、候诊最低席数4席；这些条件的约束由 project 结构化条件承担，此处不复述为设计要求。",
+      "basis": "用户确认的数值与来源（合成验收用地条件单 A）+ project revision 1；用户明确要求任务书不将这四项重复写成额外文字硬约束，故仅作来源与数值记录，优先级按非强制处理。"
+    }
+  ],
+  "relationships": [],
+  "open_questions": [],
+  "project_revision": 1,
+  "summary": "社区全科门诊单层示意平面任务书（修订版，待发布 revision 3）。房间清单由用户确认：普通诊室5间×18㎡、候诊厅1间×2.5㎡（用户本轮试行限额，由36㎡压缩）、库房1间×13.5㎡、资料室1间×13.5㎡，净面积合计119.5㎡（诊疗区90.0+候诊区2.5+辅助27.0）；面积口径为房间净面积，不含墙体，不计总建筑面积。候诊最低4席仍由 project.minimum_waiting_seats=4 的结构化条件承担，任务书不新增、不改写为文字硬约束；该2.5㎡为“先记录、后评估”的试行限额，本任务书不预先判定其可行性，也不预设备选面积。另有空间按设计建议处理，不列入必设房间清单。场地条件取自项目记录 revision 1（合成验收用地条件单 A，米制本地坐标，原点西南角、X向东Y向北）：红线外轮廓42×20m=840㎡；可建范围40×18m=720㎡，扣除固定核心core与绿地garden后为695㎡；西侧入口锚点(0,10)为接近点（非实体构造）。空间组织（西端入口直连水平主廊、各诊室具备完整患者流线、候诊靠近诊室）为设计建议/偏好，不作硬约束，具体拓扑另行推导。",
+  "site": {
+    "site_m2": {
+      "value": 840,
+      "status": "user_confirmed",
+      "basis": "用户确认红线段面积840㎡（42×20m）；与项目记录 revision 1 layout_site.boundary 外轮廓一致，来源为合成验收用地条件单 A，原点西南角、X向东Y向北。"
+    },
+    "buildable_footprint_m2": {
+      "value": 720,
+      "status": "project_record",
+      "basis": "项目记录 revision 1 layout_site.buildable_areas 与用户确认：可建范围40×18m=720㎡；扣除固定核心core(36,14)-(40,18)与绿地garden(30,2)-(33,5)后为695㎡。该值为布置上限，非建筑基底设计值。"
+    },
+    "target_gross_floor_m2": {
+      "basis": "用户明确不计墙体与总建筑面积，故不设定总建筑面积目标，保留为待确认项。",
+      "status": "pending",
+      "value": null
+    }
+  }
+}

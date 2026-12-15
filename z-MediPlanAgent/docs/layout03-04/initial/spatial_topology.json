@@ -1,0 +1,496 @@
+{
+  "nodes": [
+    {
+      "id": "R_consult",
+      "room_id": "R_consult",
+      "group_id": "G_clinic",
+      "name": "普通诊室",
+      "quantity": 4,
+      "semantics": {
+        "type": "consultation",
+        "level": "room",
+        "known": "unknown",
+        "scope": "outpatient",
+        "functional_zone": "unknown"
+      },
+      "basis_ids": [
+        "network_decision"
+      ]
+    },
+    {
+      "id": "R_waiting",
+      "room_id": "R_waiting",
+      "group_id": "G_waiting",
+      "name": "候诊厅",
+      "quantity": 1,
+      "semantics": {
+        "type": "hall",
+        "level": "open_space",
+        "known": "unknown",
+        "scope": "outpatient",
+        "functional_zone": "unknown"
+      },
+      "basis_ids": [
+        "network_decision"
+      ]
+    },
+    {
+      "id": "R_store",
+      "room_id": "R_store",
+      "group_id": "G_support",
+      "name": "库房",
+      "quantity": 1,
+      "semantics": {
+        "type": "storage",
+        "level": "room",
+        "known": "unknown",
+        "scope": "outpatient",
+        "functional_zone": "unknown"
+      },
+      "basis_ids": [
+        "network_decision"
+      ]
+    },
+    {
+      "id": "R_archive",
+      "room_id": "R_archive",
+      "group_id": "G_support",
+      "name": "资料室",
+      "quantity": 1,
+      "semantics": {
+        "type": "storage",
+        "level": "room",
+        "known": "unknown",
+        "scope": "outpatient",
+        "functional_zone": "unknown"
+      },
+      "basis_ids": [
+        "network_decision"
+      ]
+    },
+    {
+      "id": "E_entry",
+      "room_id": null,
+      "group_id": "network_support",
+      "name": "西端入口门斗",
+      "quantity": 1,
+      "semantics": {
+        "type": "entrance",
+        "level": "open_space",
+        "known": "unknown",
+        "scope": "outpatient",
+        "functional_zone": "unknown"
+      },
+      "basis_ids": [
+        "network_decision"
+      ]
+    },
+    {
+      "id": "C_corridor",
+      "room_id": null,
+      "group_id": "network_support",
+      "name": "东西向水平主廊",
+      "quantity": 1,
+      "semantics": {
+        "type": "corridor",
+        "level": "open_space",
+        "known": "unknown",
+        "scope": "outpatient",
+        "functional_zone": "unknown"
+      },
+      "basis_ids": [
+        "network_decision"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "G_clinic",
+      "name": "诊疗区（普通诊室）",
+      "basis_ids": [
+        "network_decision"
+      ]
+    },
+    {
+      "id": "G_waiting",
+      "name": "候诊区（候诊厅）",
+      "basis_ids": [
+        "network_decision"
+      ]
+    },
+    {
+      "id": "G_support",
+      "name": "辅助存储区（库房、资料室）",
+      "basis_ids": [
+        "network_decision"
+      ]
+    },
+    {
+      "id": "network_support",
+      "name": "补充交通空间",
+      "basis_ids": [
+        "network_decision"
+      ]
+    }
+  ],
+  "relations": [
+    {
+      "id": "link1",
+      "from_id": "E_entry",
+      "to_id": "C_corridor",
+      "kind": "access",
+      "via_ids": [],
+      "basis_ids": [
+        "network_decision"
+      ]
+    },
+    {
+      "id": "link2",
+      "from_id": "C_corridor",
+      "to_id": "R_waiting",
+      "kind": "access",
+      "via_ids": [],
+      "basis_ids": [
+        "network_decision"
+      ]
+    },
+    {
+      "id": "link3",
+      "from_id": "C_corridor",
+      "to_id": "R_consult",
+      "kind": "access",
+      "via_ids": [],
+      "basis_ids": [
+        "network_decision"
+      ]
+    },
+    {
+      "id": "link4",
+      "from_id": "C_corridor",
+      "to_id": "R_store",
+      "kind": "access",
+      "via_ids": [],
+      "basis_ids": [
+        "network_decision"
+      ]
+    },
+    {
+      "id": "link5",
+      "from_id": "C_corridor",
+      "to_id": "R_archive",
+      "kind": "access",
+      "via_ids": [],
+      "basis_ids": [
+        "network_decision"
+      ]
+    }
+  ],
+  "circulation": [
+    {
+      "id": "patient1",
+      "kind": "patient",
+      "route": [
+        "E_entry",
+        "C_corridor",
+        "R_waiting"
+      ],
+      "description": "单层社区全科门诊：西端入口经过渡门斗接一条东西向水平主廊，候诊厅沿主廊中部布置并靠近诊室，4间普通诊室直接开向主廊，库房与资料室布置于主廊西段尽端，避开固定核心(36,14)-(40,18)与绿地(30,2)-(33,5)。",
+      "basis_ids": [
+        "network_decision"
+      ]
+    },
+    {
+      "id": "patient2",
+      "kind": "patient",
+      "route": [
+        "E_entry",
+        "C_corridor",
+        "R_consult"
+      ],
+      "description": "单层社区全科门诊：西端入口经过渡门斗接一条东西向水平主廊，候诊厅沿主廊中部布置并靠近诊室，4间普通诊室直接开向主廊，库房与资料室布置于主廊西段尽端，避开固定核心(36,14)-(40,18)与绿地(30,2)-(33,5)。",
+      "basis_ids": [
+        "network_decision"
+      ]
+    }
+  ],
+  "constraints": [],
+  "basis": [
+    {
+      "id": "network_decision",
+      "kind": "design_judgment",
+      "reference": null,
+      "statement": "单层社区全科门诊：西端入口经过渡门斗接一条东西向水平主廊，候诊厅沿主廊中部布置并靠近诊室，4间普通诊室直接开向主廊，库房与资料室布置于主廊西段尽端，避开固定核心(36,14)-(40,18)与绿地(30,2)-(33,5)。"
+    }
+  ],
+  "entrance_assignments": [],
+  "open_questions": [],
+  "summary": "单层社区全科门诊：西端入口经过渡门斗接一条东西向水平主廊，候诊厅沿主廊中部布置并靠近诊室，4间普通诊室直接开向主廊，库房与资料室布置于主廊西段尽端，避开固定核心(36,14)-(40,18)与绿地(30,2)-(33,5)。",
+  "schema_version": 4,
+  "taxonomy_version": "0.4.0",
+  "brief_revision": 1,
+  "instances": [
+    {
+      "room_id": "R_archive",
+      "group_id": "G_support",
+      "name": "资料室",
+      "semantics": {
+        "type": "storage",
+        "level": "room",
+        "known": "unknown",
+        "scope": "outpatient",
+        "functional_zone": "unknown"
+      },
+      "id": "brief:R_archive:1",
+      "node_id": "R_archive"
+    },
+    {
+      "room_id": "R_consult",
+      "group_id": "G_clinic",
+      "name": "普通诊室",
+      "semantics": {
+        "type": "consultation",
+        "level": "room",
+        "known": "unknown",
+        "scope": "outpatient",
+        "functional_zone": "unknown"
+      },
+      "id": "brief:R_consult:1",
+      "node_id": "R_consult"
+    },
+    {
+      "room_id": "R_consult",
+      "group_id": "G_clinic",
+      "name": "普通诊室",
+      "semantics": {
+        "type": "consultation",
+        "level": "room",
+        "known": "unknown",
+        "scope": "outpatient",
+        "functional_zone": "unknown"
+      },
+      "id": "brief:R_consult:2",
+      "node_id": "R_consult"
+    },
+    {
+      "room_id": "R_consult",
+      "group_id": "G_clinic",
+      "name": "普通诊室",
+      "semantics": {
+        "type": "consultation",
+        "level": "room",
+        "known": "unknown",
+        "scope": "outpatient",
+        "functional_zone": "unknown"
+      },
+      "id": "brief:R_consult:3",
+      "node_id": "R_consult"
+    },
+    {
+      "room_id": "R_consult",
+      "group_id": "G_clinic",
+      "name": "普通诊室",
+      "semantics": {
+        "type": "consultation",
+        "level": "room",
+        "known": "unknown",
+        "scope": "outpatient",
+        "functional_zone": "unknown"
+      },
+      "id": "brief:R_consult:4",
+      "node_id": "R_consult"
+    },
+    {
+      "room_id": "R_store",
+      "group_id": "G_support",
+      "name": "库房",
+      "semantics": {
+        "type": "storage",
+        "level": "room",
+        "known": "unknown",
+        "scope": "outpatient",
+        "functional_zone": "unknown"
+      },
+      "id": "brief:R_store:1",
+      "node_id": "R_store"
+    },
+    {
+      "room_id": "R_waiting",
+      "group_id": "G_waiting",
+      "name": "候诊厅",
+      "semantics": {
+        "type": "hall",
+        "level": "open_space",
+        "known": "unknown",
+        "scope": "outpatient",
+        "functional_zone": "unknown"
+      },
+      "id": "brief:R_waiting:1",
+      "node_id": "R_waiting"
+    },
+    {
+      "room_id": null,
+      "group_id": "network_support",
+      "name": "东西向水平主廊",
+      "semantics": {
+        "type": "corridor",
+        "level": "open_space",
+        "known": "unknown",
+        "scope": "outpatient",
+        "functional_zone": "unknown"
+      },
+      "id": "topology:C_corridor:1",
+      "node_id": "C_corridor"
+    },
+    {
+      "room_id": null,
+      "group_id": "network_support",
+      "name": "西端入口门斗",
+      "semantics": {
+        "type": "entrance",
+        "level": "open_space",
+        "known": "unknown",
+        "scope": "outpatient",
+        "functional_zone": "unknown"
+      },
+      "id": "topology:E_entry:1",
+      "node_id": "E_entry"
+    }
+  ],
+  "instance_sequences": {
+    "brief:R_archive": 1,
+    "brief:R_consult": 4,
+    "brief:R_store": 1,
+    "brief:R_waiting": 1,
+    "topology:C_corridor": 1,
+    "topology:E_entry": 1
+  },
+  "connectivity": {
+    "components": [
+      [
+        "C_corridor",
+        "E_entry",
+        "R_archive",
+        "R_consult",
+        "R_store",
+        "R_waiting"
+      ]
+    ],
+    "isolated_node_ids": [],
+    "entrance_node_ids": [
+      "E_entry"
+    ],
+    "unreachable_node_ids": []
+  },
+  "instance_plan": {
+    "relations": [
+      {
+        "from_id": "topology:E_entry:1",
+        "to_id": "topology:C_corridor:1",
+        "kind": "access"
+      },
+      {
+        "from_id": "topology:C_corridor:1",
+        "to_id": "brief:R_waiting:1",
+        "kind": "access"
+      },
+      {
+        "from_id": "topology:C_corridor:1",
+        "to_id": "brief:R_consult:1",
+        "kind": "access"
+      },
+      {
+        "from_id": "topology:C_corridor:1",
+        "to_id": "brief:R_consult:2",
+        "kind": "access"
+      },
+      {
+        "from_id": "topology:C_corridor:1",
+        "to_id": "brief:R_consult:3",
+        "kind": "access"
+      },
+      {
+        "from_id": "topology:C_corridor:1",
+        "to_id": "brief:R_consult:4",
+        "kind": "access"
+      },
+      {
+        "from_id": "topology:C_corridor:1",
+        "to_id": "brief:R_store:1",
+        "kind": "access"
+      },
+      {
+        "from_id": "topology:C_corridor:1",
+        "to_id": "brief:R_archive:1",
+        "kind": "access"
+      }
+    ],
+    "circulation": [
+      {
+        "flow_id": "patient1",
+        "route": [
+          "topology:E_entry:1",
+          "topology:C_corridor:1",
+          "brief:R_waiting:1"
+        ]
+      },
+      {
+        "flow_id": "patient2",
+        "route": [
+          "topology:E_entry:1",
+          "topology:C_corridor:1",
+          "brief:R_consult:1"
+        ]
+      },
+      {
+        "flow_id": "patient2",
+        "route": [
+          "topology:E_entry:1",
+          "topology:C_corridor:1",
+          "brief:R_consult:2"
+        ]
+      },
+      {
+        "flow_id": "patient2",
+        "route": [
+          "topology:E_entry:1",
+          "topology:C_corridor:1",
+          "brief:R_consult:3"
+        ]
+      },
+      {
+        "flow_id": "patient2",
+        "route": [
+          "topology:E_entry:1",
+          "topology:C_corridor:1",
+          "brief:R_consult:4"
+        ]
+      }
+    ],
+    "via": [],
+    "blocking_questions": []
+  },
+  "instance_connectivity": {
+    "components": [
+      [
+        "brief:R_archive:1",
+        "brief:R_consult:1",
+        "brief:R_consult:2",
+        "brief:R_consult:3",
+        "brief:R_consult:4",
+        "brief:R_store:1",
+        "brief:R_waiting:1",
+        "topology:C_corridor:1",
+        "topology:E_entry:1"
+      ]
+    ],
+    "isolated_node_ids": [],
+    "entrance_node_ids": [
+      "topology:E_entry:1"
+    ],
+    "unreachable_node_ids": []
+  },
+  "geometry_readiness": {
+    "status": "ready",
+    "blockers": []
+  }
+}

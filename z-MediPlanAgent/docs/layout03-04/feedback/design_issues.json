@@ -1,0 +1,61 @@
+{
+  "issues": {
+    "d55ae1c4-1b87-544c-b51b-f157263b6dd4": {
+      "category": "conflicting_requirements",
+      "rule_id": "waiting_seat_footprint_vs_net_area",
+      "affected_entities": [
+        "brief:R_waiting:1",
+        "R_waiting",
+        "REQ_room_list"
+      ],
+      "severity": "blocking",
+      "artifact_refs": [
+        {
+          "key": "design_brief",
+          "revision": 3
+        },
+        {
+          "key": "project",
+          "revision": 1
+        },
+        {
+          "key": "spatial_topology",
+          "revision": 5
+        }
+      ],
+      "evidence": {
+        "observation": "按现行座位几何判据（单座足迹 0.6m×1.2m，4 席，project.minimum_waiting_seats=4）实测：layout_study r11 候选1（spine）status=area_conflict，required_lower_bound_m2=2.88，target_net_m2=2.5，shortfall_m2=0.38。该 2.88㎡ 仅为座位净足迹下界，尚未计门洞开启与候诊通行净宽所需空间，故 2.5㎡ 下实测可布置标准座位数为 4×2.5/2.88≈3.47→不足 4 席（几何卡在座位足迹面积，门/通道预留只会使缺口更大）。",
+        "basis": "设计任务书 design_brief r3 REQ_room_list 要求候诊厅单间净面积 2.5㎡；project r1 minimum_waiting_seats=4；spatial_topology r5 候诊厅为单实例 brief:R_waiting:1 且须保留 C_corridor→R_waiting 通行。两项硬条件（净面积 2.5㎡ 与最少 4 席）在现行几何判据下互斥，差额 0.38㎡ 为纯座位足迹下界。不得为通过而缩小座位尺寸或间距。",
+        "recommended_change": "请 Lead/用户二择一：将 R_waiting 单间净面积上调至不小于座席足迹下界 2.88㎡ 并留出通道/门洞余量（按现行判据含通行预留的可行区间约 3.6–4.5㎡，需以 generate_layout 实测确认），或书面下调 minimum_waiting_seats 至 3；调整后按新数值重新基准 design_brief 并重新出图。"
+      },
+      "issue_id": "d55ae1c4-1b87-544c-b51b-f157263b6dd4",
+      "source_agent": "layout",
+      "suggested_agent": "analyst",
+      "affected_count": 3,
+      "status": "resolved",
+      "verification": {
+        "agent": "layout",
+        "artifact_refs": [
+          {
+            "key": "design_brief",
+            "revision": 4
+          },
+          {
+            "key": "project",
+            "revision": 1
+          },
+          {
+            "key": "spatial_topology",
+            "revision": 7
+          },
+          {
+            "key": "floor_layout",
+            "revision": 3
+          }
+        ],
+        "outcome": "resolved",
+        "evidence": "原报告来源三件均已更新：design_brief r3→r4（R_waiting:1 由 2.5㎡ 改为 27.0㎡，账本 5×18+27+13.5+13.5=144.0㎡）、spatial_topology r5→r7（geometry_readiness=ready，10 实例）、project r1（minimum_waiting_seats=4 未变）。新平面 floor_layout r3 经 measure_floor_layout 独立复测：seats=9 ≥ minimum_seats 4，geometry=passed，blocks 为空，instances 10/openings 10，consultations_fit 5/5，routes 6，occupied 247.917㎡。原实测缺口 2.88−2.50=0.38㎡ 的条件已不成立。"
+      }
+    }
+  }
+}

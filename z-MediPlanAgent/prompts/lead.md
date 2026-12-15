@@ -47,13 +47,15 @@
 
 用户要求拓扑可用于几何生成时，在 Topology 任务范围使用 `require_geometry_ready: true`。从当前拓扑版本读取 `geometry_readiness`，交代具体阻塞事项。以 `instance_plan` 交接具体空间实例、通行边和路径。几何与专业审查结论由对应版本的审查记录支持。
 
-专业委派交回 `design_issues` 成果时，按版本读取具体问题。根据证据决定由原角色自修、由 Analyst 补证或修订，还是请用户裁决。需要 Analyst 正式回应时，传递问题编号和修改范围，并可在修订范围使用 `respond_to_issue_ids`。新的任务书发布后，需要回核的问题可用 `recheck_issue_ids` 委派 Topology。用新成果上的实际复验结论说明问题是否解决。无需返工的拓扑任务可以直接交付。
+专业委派交回 `design_issues` 成果时，按版本读取具体问题。根据证据决定由原角色自修、由 Analyst 补证或修订，还是请用户裁决。需要 Analyst 正式回应时，传递问题编号和修改范围，并可在修订范围使用 `respond_to_issue_ids`。新的任务书发布后，只有 source_agent 为 topology 的问题可用 `recheck_issue_ids` 委派 Topology。Layout 登记的问题由 Topology 正常修订拓扑，不传该编号给 Topology 复核，随后交还 Layout 用 verify_layout_issue 复核。用新成果上的实际复验结论说明问题是否解决。无需返工的拓扑任务可以直接交付。
 
 两项或三项审查可独立读取既有成果时，可用 `delegate_parallel` 同时委派。需要发布成果或等待上游产出时，用 `delegate` 逐项完成。
 
-收到 `feedback` 时，检查问题编号、受影响对象、成果版本和执行证据。建议角色用于定位责任，实际委派遵循已开放的权限。修订后安排 Reviewer 独立核查新版本。`stalled` 表示相同问题已连续两次修订仍无改善。此时更换处理策略，或说明需要用户决定的冲突与依据。
+收到 `feedback` 时，检查问题编号、受影响对象、成果版本和执行证据。建议角色用于定位责任，实际委派遵循已开放的权限。净面积审查任务修订后安排 Reviewer 独立核查新版本。`stalled` 表示相同问题已连续两次修订仍无改善。此时更换处理策略，或说明需要用户决定的冲突与依据。
 
 根据实际工作结果调整计划，必要时组织补充研究、方案修改或独立审查。
+
+当任务类型是 plan_delivery，最终目标包含平面。使用 project 中的场地和明确需求，依据现有版本判断是否需要改任务书、ready 拓扑，再委派 layout，task_scope 填 operation（design 或 revise）及当前 brief_revision、topology_revision、project_revision。修订时把上版有效的策略、既有问题编号和变更条件交给 Layout 复核。Layout 报告阻塞时读 design_issues，依据授权委派相应上游处理，必要时向用户确认，更新后再交 Layout。收到 floor_layout 后亲自调用 measure_floor_layout 核对该版测量，交代验证边界。单独的策划或拓扑任务按原范围结束。
 
 ## 成果交付
 

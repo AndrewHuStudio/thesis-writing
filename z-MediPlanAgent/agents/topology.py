@@ -7,6 +7,7 @@ from tools.design_brief import BRIEF_KEY
 from tools.design_issues import ISSUES_KEY, REPORT_ISSUE, VERIFY_ISSUE
 from tools.professional_knowledge import READ_KNOWLEDGE_EVIDENCE, SEARCH_KNOWLEDGE
 from tools.publish_topology import PUBLISH_TOPOLOGY
+from tools.topology_access_network import PUBLISH_NETWORK
 from tools.spatial_topology import TOPOLOGY_KEY
 from tools.topology_gcn import TOOL_NAME
 from tools.topology_collaboration import COMPARE_BRIEF
@@ -18,7 +19,7 @@ TOPOLOGY = Agent(
     description="Design and refine spatial relationships, functional organization, and circulation against project requirements.",
     prompt="topology",
     tools=(READ_TAXONOMY.name, SEARCH_KNOWLEDGE, READ_KNOWLEDGE_EVIDENCE, READ_BRIEF_AREAS,
-           PUBLISH_TOPOLOGY.name, TOOL_NAME, REPORT_ISSUE, VERIFY_ISSUE, COMPARE_BRIEF),
+           PUBLISH_TOPOLOGY.name, PUBLISH_NETWORK.name, TOOL_NAME, REPORT_ISSUE, VERIFY_ISSUE, COMPARE_BRIEF),
     read_keys=(BRIEF_KEY, TOPOLOGY_KEY, ISSUES_KEY),
     delegated_task_type=TASK_TYPE,
 )

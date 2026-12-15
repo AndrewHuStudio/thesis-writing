@@ -74,7 +74,30 @@ def draw_labels(root, layout, measured, project, scale):
                                        "text-anchor": "middle", "fill": "#486274"}, f"{row['area_m2']:.2f} m²")
 
 
-def render_svg(layout, report, *, flow_ids=(), primary_ids=(), canvas_width=980):
+def draw_witnesses(drawing, project, witnesses):
+    def block(bounds, fill, role):
+        x, y, u, v = bounds
+        corners = [(x,y),(x,v),(u,v),(u,y)]
+        element(drawing, "polygon", {"points": svg_points(corners, project), "stroke": "#ffffff",
+                                    "fill": fill, "stroke-width": "0.9", "data-witness": role})
+
+    for fit in witnesses["furniture"].values():
+        if fit:
+            for label, bounds in fit.get("items", {}).items():
+                block(bounds, "#96b9c5", label)
+            for label in ("bed", "desk"):
+                if label in fit:
+                    block(fit[label], "#96b9c5", label)
+    for row in witnesses.get("interfaces", []):
+        if row["kind"] == "service" and row.get("segment"):
+            element(drawing, "polyline", {"points":svg_points(row["segment"], project),
+                                         "data-service-id":row["id"], "stroke":"#bb6614","stroke-width":"4"})
+    for hall in witnesses["waiting"].values():
+        for seat in hall["seats"]:
+            block(seat, "#88b79a", "seat")
+
+
+def render_svg(layout, report, *, flow_ids=(), primary_ids=(), canvas_width=980, fixed=(), witnesses=None):
     """Render the exact assessed candidate. Requested routes appear as an optional overlay."""
     if report["layout"]["sha256"] != fingerprint(layout):
         raise ToolError("layout_render_mismatch", "The audit report belongs to different geometry")
@@ -114,6 +137,16 @@ def render_svg(layout, report, *, flow_ids=(), primary_ids=(), canvas_width=980)
     for row in site["buildable_areas"]:
         polygon_path(drawing, row["polygon"], project, fill="none", stroke="#769b92",
                      **{"stroke-width": "1.4", "stroke-dasharray": "4 4"})
+    for row in fixed:
+        color = "#b7d8bb" if row["kind"] != "core" else "#cbd0d9"
+        path = polygon_path(drawing, row["polygon"], project, fill=color, stroke="#657787",
+                            **{"data-fixed-id": row["id"]})
+        element(path, "title", label=row["id"])
+        pts = row["polygon"]["exterior"]
+        x, y = project([sum(axis) / len(pts) for axis in zip(*pts)])
+        label = {"core": "固定核心", "landscape": "景观", "court": "庭院"}[row["kind"]]
+        element(drawing, "text", {"x":str(x), "y":str(y), "font-size":"12", "fill":"#354453",
+                                  "text-anchor":"middle"}, label)
     measured = {row["id"]: row for row in report["spaces"]}
     local_errors = {identifier for row in report["issues"]
                     if row["code"] in {"space_overlap", "space_outside_site", "space_outside_buildable"}
@@ -136,6 +169,8 @@ def render_svg(layout, report, *, flow_ids=(), primary_ids=(), canvas_width=980)
                             **{"stroke-width": "1.6", "data-space-id": row["id"], "data-group-id": space["group_id"]})
         element(path, "title", label=f"{space['name']} · {row['id']}")
 
+    if witnesses:
+        draw_witnesses(drawing, project, witnesses)
     for row in report["circulation"]:
         if row["flow_id"] in flow_ids and row["status"] == "realized":
             for part in row["parts"]:
@@ -175,6 +210,10 @@ def render_svg(layout, report, *, flow_ids=(), primary_ids=(), canvas_width=980)
                            "fill": "#425969"}, f"{bar:g} m")
     legend = ("虚线 场地及可建范围　青色 主交通　浅蓝 支路　黄色 入口　红色 未通过" if primary_ids else
               "虚线 用地与可建范围　绿色 有效开口　红色 未通过")
+    if witnesses:
+        legend = "虚线 用地与可建范围　绿色 有效开口与候诊座位　蓝灰 诊室家具　示意净尺寸，未计墙厚"
+        if flow_ids:
+            legend += "　彩色虚线 流线"
     element(root, "text", {"x": str(width - 32), "y": str(baseline + 4), "text-anchor": "end", "font-size": "12",
                            "fill": "#425969"}, legend)
     return '<?xml version="1.0" encoding="UTF-8"?>\n' + tostring(root, encoding="unicode") + "\n"

@@ -1,0 +1,102 @@
+{
+  "status": "topology_conflict",
+  "attempts": [
+    {
+      "strategy": "spine",
+      "reason": "The prototype supports one public interface per group",
+      "ids": [
+        "brief:chronic:1",
+        "brief:chronic:2",
+        "brief:chronic:3",
+        "brief:clinic_wait:1",
+        "brief:clinic_wait:2",
+        "brief:diagnostic_wait:1",
+        "brief:exam:1",
+        "brief:exam:2",
+        "brief:exam:3",
+        "brief:exam:4",
+        "brief:imaging:1",
+        "brief:imaging:2",
+        "brief:observation:1",
+        "brief:observation:2",
+        "brief:pharmacy:1",
+        "brief:registration:1",
+        "brief:rehab:1",
+        "brief:sample:1",
+        "brief:sample:2",
+        "brief:toilet:1",
+        "brief:treatment:1",
+        "brief:treatment:2",
+        "brief:triage:1",
+        "brief:wait:1",
+        "topology:public_spine:1",
+        "topology:therapy_wait:1"
+      ]
+    },
+    {
+      "strategy": "embedding",
+      "config": {
+        "objective": "compact",
+        "seconds": 4,
+        "grid_mm": 500,
+        "seed": 2026,
+        "workers": 1,
+        "first": true,
+        "approach_band_m": 8,
+        "area_tolerance": 0,
+        "bend_busiest": false,
+        "entry_recess_m": 0
+      },
+      "status": "nonplanar",
+      "witness": {
+        "type": "K3,3",
+        "instance_ids": [
+          "brief:observation:2",
+          "brief:treatment:1",
+          "brief:treatment:2",
+          "topology:dirty_spine:1",
+          "topology:therapy_wait:1",
+          "topology:work_spine:1"
+        ],
+        "edges": [
+          [
+            "brief:observation:2",
+            "topology:dirty_spine:1"
+          ],
+          [
+            "brief:observation:2",
+            "topology:therapy_wait:1"
+          ],
+          [
+            "brief:observation:2",
+            "topology:work_spine:1"
+          ],
+          [
+            "brief:treatment:1",
+            "topology:dirty_spine:1"
+          ],
+          [
+            "brief:treatment:1",
+            "topology:therapy_wait:1"
+          ],
+          [
+            "brief:treatment:1",
+            "topology:work_spine:1"
+          ],
+          [
+            "brief:treatment:2",
+            "topology:dirty_spine:1"
+          ],
+          [
+            "brief:treatment:2",
+            "topology:therapy_wait:1"
+          ],
+          [
+            "brief:treatment:2",
+            "topology:work_spine:1"
+          ]
+        ]
+      }
+    }
+  ]
+}
