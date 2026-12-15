@@ -23,6 +23,7 @@ from tools.layout_contract import (
 from tools.layout_embedding import Search, formal_graph, solve_embedding
 from tools.layout_generation import Strategy, generate_candidate
 from tools.layout_geometry.audit import fingerprint
+from tools.layout_units import unit_input
 
 FIXED = Artifact(
     entries(
@@ -125,11 +126,8 @@ def feasibility(prepared, project):
     areas = {r["id"]: r["unit_net_m2"]["value"] for r in rooms}
     if minimum and not waiting:
         return {"status": "missing_input", "reason": "A seat target needs a programmed waiting hall"}
-    if minimum and len({r["room_id"] for r in waiting}) > 1:
-        return {
-            "status": "unsupported",
-            "reason": "Waiting capacity currently requires one identified hall type",
-        }
+    if condition := unit_input(project, instances, areas):
+        return condition
     available_wait = sum(areas[r["room_id"]] for r in waiting)
     if minimum * 0.6 * 1.2 > available_wait + 1e-6:
         return {
@@ -181,9 +179,14 @@ def generate(snapshot, request, prepared, options):
     )
     strategy = options["strategy"]
     attempts = []
-    if strategy in ("auto", "spine"):
+    methods = (
+        ("balanced", "spine")
+        if strategy in ("auto", "balanced")
+        else ("spine",) if strategy == "spine" else ()
+    )
+    for method in methods:
         parameters = Strategy(
-            "spine",
+            method,
             options.get("depth_mm", 4500),
             0,
             0,
@@ -192,18 +195,19 @@ def generate(snapshot, request, prepared, options):
         )
         try:
             layout, info = generate_candidate(snapshot, request, heads, parameters)
-            attempts.append({"strategy": "spine", "config": asdict(parameters), **info})
+            attempts.append({"strategy": method, "config": asdict(parameters), **info})
             if (
                 not info["unplaced_openings"]
                 and info["outside_area_estimate_m2"] < 1e-6
                 or strategy == "spine"
+                or (strategy == "balanced" and method == "spine")
             ):
                 return identify(layout), {"status": "generated", "attempts": attempts}
         except ToolError as error:
             if error.code != "unsupported_layout_graph":
                 raise
-            attempts.append({"strategy": "spine", "reason": str(error), "ids": error.affected_entities})
-            if strategy == "spine":
+            attempts.append({"strategy": method, "reason": str(error), "ids": error.affected_entities})
+            if strategy == "spine" or (strategy == "balanced" and method == "spine"):
                 return None, {"status": "unsupported", "attempts": attempts}
     config = Search(
         "frontage" if strategy == "frontage" else "compact",
@@ -216,7 +220,11 @@ def generate(snapshot, request, prepared, options):
     layout, info = solve_embedding(snapshot, request, config)
     attempts.append({"strategy": "embedding", "config": asdict(config), **info})
     if layout is None:
-        status = "topology_conflict" if info["status"] == "nonplanar" else "search_miss"
+        status = {
+            "nonplanar": "topology_conflict",
+            "dimension_domain_empty": "dimension_domain_empty",
+            "infeasible": "infeasible_in_model",
+        }.get(info["status"], "search_miss")
         return None, {"status": status, "attempts": attempts}
     return identify(layout), {"status": "generated", "attempts": attempts}
 

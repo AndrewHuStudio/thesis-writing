@@ -56,7 +56,7 @@ PUBLISH_TOPOLOGY = Tool(
     "rebase an unchanged design onto a newer formal brief. Publication derives independent space instances, "
     "carries forward stable identities. Supply instance_plan from active instance IDs to validate explicit access "
     "and circulation for Layout. Cover every instance of both endpoint nodes for each circulation flow. "
-    "For multiple entrances, assign all non-entrance nodes to their designated entrance alternatives and "
+    "For multiple entrances, assign service targets to their designated entrances and list permitted "
     "allowed transit nodes in entrance_assignments. A concept or brief revision needs a new plan to regain readiness.",
     object_schema(expected_revision=REVISION, brief_revision=REVISION | {"minimum": 1}, patch=PATCH),
     build_topology, publishes=TOPOLOGY_KEY,

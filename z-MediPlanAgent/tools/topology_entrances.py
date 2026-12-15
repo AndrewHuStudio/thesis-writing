@@ -32,6 +32,9 @@ def validate_assignments(assignments, nodes):
 
 def entrance_blockers(assignments, entrances, nodes, instances, relations):
     covered = {node for row in assignments for node in row["target_node_ids"]}
+    # A permitted circulation node is not itself a service destination.
+    covered.update(key for row in assignments for key in row["transit_node_ids"]
+                   if nodes[key]["room_id"] is None and nodes[key]["semantics"]["type"] in ("corridor", "hall"))
     if len(entrances) > 1 or sum(row["node_id"] in entrances for row in instances) > 1:
         if missing := sorted(nodes.keys() - (covered | entrances)):
             yield {"code": "unassigned_entrance_targets", "affected_ids": missing}

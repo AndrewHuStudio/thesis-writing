@@ -1,6 +1,6 @@
 # MediPlan V2
 
-Lead 是运行入口，可委派 Analyst 分析门诊需求与编制任务书、Topology 基于正式任务书设计或修订空间拓扑，以及 Reviewer 复核净面积。Analyst 可检索本地医疗建筑知识和公开建筑案例。项目提供版本化共享状态和本地 Studio。Lead 可委派 Layout 生成、测量、局部修订和交付单层示意平面。 [Layout 后端验收与运行示例](docs/Layout03-04后端闭环验收.md) · [空间拓扑成果契约](docs/topology.md) · [知识服务和本地索引](knowledge/README.md#knowledge-service)
+Lead 是运行入口，可委派 Analyst 分析门诊需求与编制任务书、Topology 基于正式任务书设计或修订空间拓扑，以及 Reviewer 复核净面积。Analyst 可检索本地医疗建筑知识和公开建筑案例。项目提供版本化共享状态和本地 Studio。Lead 可委派 Layout 生成、测量、局部修订和交付单层示意平面。 [Layout 05 规模验收](docs/Layout05规模验证验收.md) · [Layout 后端验收与运行示例](docs/Layout03-04后端闭环验收.md) · [空间拓扑成果契约](docs/topology.md) · [知识服务和本地索引](knowledge/README.md#knowledge-service)
 
 ## 项目结构
 
@@ -69,7 +69,7 @@ Token 余量不足时，暂停结果会给出所需预留。用 `resume <task_id
 
 任务书沿用相同的 `requirements` 入口。Analyst 创建并按需读取和更新私有草稿，通过校验后发布正式 `design_brief`。简单任务可在创建时一并填入内容。继续未发布任务时，使用原项目库、任务 ID，并在消息中说明继续已有草稿。
 
-需求起点的平面任务在同一项目库中先用 `seed` 载入[米制场地示例](docs/layout03-04/site.json)，指定 `--task-type plan_delivery` 和 `--task-scope '{"operation":"design"}'`。变更时在原线程用 `resume` 发起 `revise`。需要核实的房间可列入 `confirmed_rooms`。用 `python -m experiments.layout_acceptance docs/layout03-04` 可离线复测已归档的三版平面。
+需求起点的平面任务在同一项目库中先用 `seed` 载入[米制场地示例](docs/layout03-04/site.json)，指定 `--task-type plan_delivery` 和 `--task-scope '{"operation":"design"}'`。变更时在原线程用 `resume` 发起 `revise`。需要核实的房间可列入 `confirmed_rooms`。用 `python -m experiments.layout_acceptance docs/layout03-04` 可离线复测已归档的三版平面。`python -m experiments.layout05_report` 可离线核对新版交付和规模试验。详见[输入条件与能力清单](docs/layout05/能力清单.md)。
 
 有正式任务书后，可用 `--task-type topology --task-scope '{"operation":"design"}'` 在同一项目库中发起拓扑设计。局部修订用 `revise`。Lead 收到 `spatial_topology` 的版本引用，可以按路径读取概念节点、独立实例、流线、约束和依据。正式任务书变化后，原拓扑保留供历史对照，修订发布后再用于下游。正式任务书的净面积和分组小计可用 `read_design_brief_areas` 按版本查询。
 

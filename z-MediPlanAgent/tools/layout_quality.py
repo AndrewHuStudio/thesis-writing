@@ -14,8 +14,29 @@ from tools.layout_geometry.audit import fingerprint
 from tools.layout_geometry.routes import RouteTracer
 from tools.layout_interfaces import interfaces
 from tools.layout_use import room_witnesses, waiting_test
+from tools.layout_units import check_units, unit_input
 
-METHOD = "metric-schematic-1"
+METHOD = "metric-schematic-2"
+SCHEDULE_ONLY = "按本版房间表逐项核对数量和单间净面积。"
+
+
+def mapping_digest(source, rules, rooms):
+    """Pin the interpretation to all text, target values and checks, not just the source ID."""
+    return fingerprint({"source": source, "rules": rules, "rooms": rooms})
+
+
+def verified_mapping(row, project, rules, rooms):
+    src = row["source_record"]
+    if rooms and src["description"] == SCHEDULE_ONLY and not rules:
+        return True
+    digest = mapping_digest(src, rules, rooms)
+    return bool(rooms or rules) and any(
+        isinstance(review, dict)
+        and review.get("sha256") == digest
+        and review.get("reference")
+        and review.get("kind") in ("project_record", "user_confirmed")
+        for review in project.get("reviewed_layout_mappings", [])
+    )
 
 
 def permitted_routes(topology, audit, prohibited):
@@ -33,10 +54,14 @@ def permitted_routes(topology, audit, prohibited):
     defaults = {r["id"] for r in instances if r["semantics"]["type"] in ("corridor", "hall")}
     missing = []
     defaults -= prohibited
+    infrastructure = {
+        r["id"] for r in instances if r["room_id"] is None and r["semantics"]["type"] in ("hall", "corridor")
+    }
     for target in set(nodes) - origins:
         choices = [(origins, defaults)] if not assignments else []
         for row in audit["entrances"]["assignments"]:
-            if target in row["reached_ids"] or target in row["missing_ids"]:
+            transfer = target in infrastructure and target in row["transit_ids"] and target not in prohibited
+            if transfer or target in row["reached_ids"] or target in row["missing_ids"]:
                 choices.append((set(row["entrance_ids"]), set(row["transit_ids"]) - prohibited))
         if not any(
             nx.has_path(doors.subgraph(transit | {start, target}), start, target)
@@ -135,7 +160,8 @@ def assess(snapshot, layout, criteria):
         raise ToolError("unknown_schedule", "Use the ID of an existing full room schedule requirement")
     for row in report["professional_text"]:
         src = row["source_record"]
-        if row["kind"] == "brief_requirement" and src["id"] in schedules:
+        schedule = row["kind"] == "brief_requirement" and src["id"] in schedules
+        if schedule:
             if (
                 src["kind"] != "other"
                 or set(src["entity_ids"]) != set(targets)
@@ -154,8 +180,11 @@ def assess(snapshot, layout, criteria):
                 measured_counts=dict(inventory),
                 measured_total_m2=sum(s["area_m2"] for s in report["spaces"] if s["room_id"]),
             )
-            continue
-        if src["priority"] in ("hard", "required") and not row["mapped_rule_ids"]:
+        rules = [r for r in criteria if r.get("id") in row["mapped_rule_ids"]]
+        if src["priority"] in ("hard", "required") and not verified_mapping(
+            row, project, rules, brief["rooms"] if schedule else []
+        ):
+            row["status"] = "text_requires_professional_review"
             blocks.append(["unverified_text", [row["kind"], src["id"]]])
     for item in report["spatial_preferences"]:
         source = item["source"]["record"]
@@ -187,6 +216,12 @@ def assess(snapshot, layout, criteria):
     minimum = project.get("minimum_waiting_seats", 0)
     if type(minimum) is not int or minimum < 0:
         raise ToolError("invalid_waiting_capacity", "Specify a nonnegative integer minimum_waiting_seats")
+    if "waiting_units" in project or (minimum and len(waits) > 1):
+        areas = {r["id"]: r["unit_net_m2"]["value"] for r in brief["rooms"]}
+        if problem := unit_input(project, topology["instances"], areas):
+            blocks.append(["waiting_unit_input", [problem]])
+        else:
+            check_units(project, topology, report, waits, rooms, blocks)
     if capacity < minimum:
         blocks.append(["waiting_capacity", [capacity, minimum]])
     patient_endpoints = {
@@ -213,7 +248,7 @@ def assess(snapshot, layout, criteria):
         "routes": len(report["circulation"]),
         "unverified": report["not_evaluated"] + ["other_room_furniture", "full_waiting_capacity"],
     }
-    result = {"summary": summary, "audit": report, "waiting": waits, "furniture": fits}
+    result = {"method": METHOD, "summary": summary, "audit": report, "waiting": waits, "furniture": fits}
     if extra:
         result["interfaces"] = extra
     return result

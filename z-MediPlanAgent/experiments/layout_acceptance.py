@@ -243,7 +243,22 @@ def verify(dest):
             for k, rev in row["sources"].items()
         }
         floor = load(phase / "floor_layout.json")
-        result = measure(Snapshot(lambda keys: {k: state[k] for k in keys}), floor)
+        snapshot = Snapshot(lambda keys: {k: state[k] for k in keys})
+        if floor["delivery"]["method"] == "metric-schematic-1":
+            # Read-only archive replay. Project review is external to the original evidence.
+            from tools.layout_quality import assess
+            reviews = load(Path(__file__).resolve().parents[1] / "docs/layout05/reviews.json")
+            snapshot.rows["project"] = (row["sources"]["project"], project | {
+                "reviewed_layout_mappings": [reviews[row["phase"]]]
+            })
+            bare = {k: v for k, v in floor.items() if k != "delivery"}
+            require(fingerprint(bare) == floor["delivery"]["geometry_sha256"], "Changed archived geometry")
+            result = assess(snapshot, bare, floor["delivery"]["criteria"])
+            print("Current review", row["phase"], result["method"], fingerprint(result), result["summary"]["eligible"])
+            require(result["summary"]["eligible"], "New checks reject this archive")
+            result = {k: v for k, v in result.items() if k != "method"}
+        else:
+            result = measure(snapshot, floor)
         digest = fingerprint(result)
         require(digest == row["assessment_sha256"], "Portable snapshot mismatch")
         if (phase / "assessment.json").exists():

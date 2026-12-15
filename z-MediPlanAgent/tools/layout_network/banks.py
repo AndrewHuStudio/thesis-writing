@@ -11,8 +11,13 @@ from .program import only, Unsupported
 def apportion(p, groups, bays):
     """Minimise worst percentage load and then prefer the nearer bay for multi-interface blocks."""
     groups = sorted(groups, key=lambda g: (-sum(p.area[k] for k in g), g))
-    caps = [floor(w * h) for w, h in bays]
     weights = [ceil(sum(p.area[k] for k in g)) for g in groups]
+    return balance_components(groups, weights, bays, p.log)
+
+
+def balance_components(groups, weights, bays, log):
+    """Assign whole groups to bays. Loads and capacities must use the same units."""
+    caps = [floor(w * h) for w, h in bays]
     model = cp_model.CpModel()
     x = {(i, j): model.new_bool_var(f"b{i}_{j}") for i in range(len(groups)) for j in range(len(caps))}
     peak = model.new_int_var(0, 1000, "peak")
@@ -28,7 +33,7 @@ def apportion(p, groups, bays):
     status = solver.solve(model)
     if status not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         raise Unsupported("no assignment within frontage budget: " + solver.status_name(status))
-    p.log.append(
+    log.append(
         dict(
             operation="whole-component allocation",
             peak=solver.value(peak),

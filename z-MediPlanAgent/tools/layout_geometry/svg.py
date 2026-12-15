@@ -81,6 +81,9 @@ def draw_witnesses(drawing, project, witnesses):
         element(drawing, "polygon", {"points": svg_points(corners, project), "stroke": "#ffffff",
                                     "fill": fill, "stroke-width": "0.9", "data-witness": role})
 
+    for probe in witnesses.get("equipment", {}).values():
+        if probe.get("status") == "passed" and (probe.get("witness") or {}).get("block"):
+            block(probe["witness"]["block"], "#c3b6db", "equipment")
     for fit in witnesses["furniture"].values():
         if fit:
             for label, bounds in fit.get("items", {}).items():
@@ -129,6 +132,8 @@ def render_svg(layout, report, *, flow_ids=(), primary_ids=(), canvas_width=980,
     errors = sum(row["severity"] == "error" for row in report["issues"])
     warnings = sum(row["severity"] == "warning" for row in report["issues"])
     summary = f"示意几何校验 · {len(layout['spaces'])} 个空间 · {errors} 个错误 · {warnings} 个提示"
+    if witnesses and witnesses.get("note"):
+        summary += " · " + witnesses["note"]
     element(root, "text", {"x": "32", "y": "50", "font-size": "12", "fill": "#526674"}, summary)
     drawing = element(root, "g", {"stroke-linejoin": "round", "stroke-linecap": "round"})
     site = layout["site"]
@@ -212,6 +217,8 @@ def render_svg(layout, report, *, flow_ids=(), primary_ids=(), canvas_width=980,
               "虚线 用地与可建范围　绿色 有效开口　红色 未通过")
     if witnesses:
         legend = "虚线 用地与可建范围　绿色 有效开口与候诊座位　蓝灰 诊室家具　示意净尺寸，未计墙厚"
+        if witnesses.get("equipment"):
+            legend += "　紫色 设备试摆"
         if flow_ids:
             legend += "　彩色虚线 流线"
     element(root, "text", {"x": str(width - 32), "y": str(baseline + 4), "text-anchor": "end", "font-size": "12",

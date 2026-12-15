@@ -55,7 +55,8 @@ def main(argv=None):
                 if criteria is None:
                     report = assessment["audit"] | {"layout": report["layout"]}
             svg = render_svg(layout, report, flow_ids=args.flow, fixed=fixed,
-                             witnesses=assessment, canvas_width=1360 if assessment else 980)
+                             witnesses=(assessment | {"equipment": equipment_checks(layout, assessment)})
+                             if assessment else None, canvas_width=1360 if assessment else 980)
         args.output_dir.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(prefix=".layout-audit-", dir=args.output_dir) as staging:
             audit_path, svg_path = Path(staging) / "audit.json", Path(staging) / "plan.svg"

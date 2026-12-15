@@ -181,6 +181,37 @@ def coordinate_set(clusters, hubs, areas, strategy):
     return plans, length
 
 
+def balanced_plan(clusters, hubs, areas, strategy, spaces, log):
+    """Adapt measured wing allocation to typed brief frontages, without survey coordinates."""
+    from tools.layout_network.banks import balance_components
+    from tools.layout_network.program import Unsupported
+
+    if len(hubs) != 1 or any(c.branch for c in clusters):
+        fail("Two-sided frontage needs one main corridor with directly served spaces", hubs)
+    rows = {c.bundles[0][0]: group_plan(c, areas, strategy) for c in clusters}
+    if not rows:
+        fail("No room frontages", hubs)
+    keys = sorted(rows, key=lambda k: (-rows[k].width, k))
+    total = sum(row.width for row in rows.values())
+    try:
+        # A one-millimetre unit strip turns the area allocator into a frontage allocator.
+        banks = balance_components(keys, [rows[k].width for k in keys], [(total, 1)] * 2, log)
+    except Unsupported as error:
+        fail(str(error), hubs)
+    length = max(sum(rows[key].width for key in bank) for bank in banks)
+    top = strategy.main_width_mm
+    plans = {hubs[0]: rectangle(0, 0, length, top)}
+    for bank, base, sign in zip(banks, (0,top), (-1,1)):
+        def order(k):
+            return {"hall":0, "consultation":1}.get(spaces[k]["semantics"]["type"],2), k
+        start = 0
+        for key in sorted(bank, key=order, reverse=strategy.reverse_clusters):
+            plans[key] = [(start+x,base+sign*y) for x,y in rows[key].shapes[key]]
+            start += rows[key].width
+    log.append(dict(operation="frontage_mm", banks=banks, length=length))
+    return plans, length
+
+
 def mm_polygon(row):
     return Polygon([(round(x * 1000), round(y * 1000)) for x, y in row["exterior"]],
                    holes=[[(round(x * 1000), round(y * 1000)) for x, y in ring] for ring in row["holes"]])
@@ -278,7 +309,11 @@ def generate_candidate(store, request, primary_ids, strategy):
              if row["unit_net_m2"]["value"] is not None}
     targets = {key: areas[space["room_id"]] for key, space in spaces.items() if space["room_id"] in areas}
     clusters = classify(graph, spaces, hubs, set(anchors))
-    plans, length = coordinate_set(clusters, hubs, targets, strategy)
+    allocation = []
+    if strategy.name == "balanced":
+        plans, length = balanced_plan(clusters,hubs,targets,strategy,spaces,allocation)
+    else:
+        plans, length = coordinate_set(clusters, hubs, targets, strategy)
     envelope = union_all([mm_polygon(row["polygon"]) for row in site["buildable_areas"]])
     outside_walls = add_entries(plans, length, graph, hubs, anchors, envelope, targets)
     (dx, dy), placements, outside = choose_origin(plans, outside_walls, anchors, envelope)
@@ -300,6 +335,6 @@ def generate_candidate(store, request, primary_ids, strategy):
             missing.append([start, end])
     layout = {key: prepared[key] for key in INPUT_FIELDS}
     layout.update(schema_version=1, geometry_review="unverified", spaces=rooms, openings=openings)
-    return layout, {"group_components": len(clusters), "translation_probes": placements,
+    return layout, {**({"allocation":allocation} if allocation else {}), "group_components": len(clusters), "translation_probes": placements,
                     "outside_area_estimate_m2": outside, "unplaced_openings": missing,
                     "primary_ids": list(hubs), "branch_instances": sum(cluster.branch is not None for cluster in clusters)}

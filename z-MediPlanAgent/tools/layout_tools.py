@@ -1,5 +1,7 @@
 """Store-backed design alternatives, measurement and controlled delivery."""
 
+from time import perf_counter
+
 from core.artifacts import Artifact
 from core.tools import REVISION, SHORT_TEXT, Tool, ToolError, object_schema
 from tools.design_brief import IDENTIFIER, entries
@@ -27,7 +29,7 @@ DECISION = SHORT_TEXT | {"maxLength": 600}
 PARAMETERS = object_schema(
     expected_revision=REVISION,
     **PIN,
-    strategy={"enum": ["auto", "spine", "compact", "frontage"]},
+    strategy={"enum": ["auto", "balanced", "spine", "compact", "frontage"]},
     decision=DECISION,
 )
 PARAMETERS["properties"].update(
@@ -37,7 +39,7 @@ PARAMETERS["properties"].update(
     schedule_requirements=entries(IDENTIFIER)
     | {
         "uniqueItems": True,
-        "description": "Only IDs of required brief rows that restate the complete confirmed room schedule. "
+        "description": "Only IDs of pure schedule rows. Free text also requires a project-reviewed digest. "
         "Verifies exact room coverage, counts and measured unit areas.",
     },
     criteria=entries(RULE) | {"maxItems": 48},
@@ -62,7 +64,10 @@ STUDY = Artifact(
 
 
 def add(snapshot, study, args, options, layout, details):
+    started = perf_counter()
     assessment = assess(snapshot, layout, options["criteria"]) if layout else None
+    if layout:
+        details = details | {"assessment_s": perf_counter() - started}
     row = dict(
         decision=args["decision"], options=options, details=details, layout=layout, assessment=assessment
     )
@@ -72,7 +77,7 @@ def add(snapshot, study, args, options, layout, details):
 def effective_options(options):
     method = options["strategy"]
     keys = [method, options["criteria"]]
-    if method in ("spine", "auto"):
+    if method in ("spine", "balanced", "auto"):
         keys.extend([options.get("depth_mm", 4500), options.get("reverse", False)])
     if method in ("auto", "compact", "frontage"):
         keys.append(options.get("bend", False))
@@ -104,7 +109,9 @@ def generate_study(args, read):
             raise ToolError(
                 "repeated_design", f"Inspect candidate {idx} or change its inputs", retry_unchanged=False
             )
+    started = perf_counter()
     layout, details = generate(snapshot, request, prepared, options)
+    details["solve_s"] = perf_counter() - started
     return add(snapshot, study, args, options, layout, details)
 
 
@@ -259,7 +266,7 @@ REPORT, VERIFY = feedback_tools(
 GENERATE = Tool(
     "generate_layout",
     "Create a measured study from project.layout_site and pinned ready sources. "
-    "expected_revision refers to layout_study. auto tries corridor spine then contact embedding. "
+    "expected_revision refers to layout_study. balanced allocates rooms to both faces then tries spine. auto also tries contact embedding. "
     "spine takes depth_mm (4500 default), reverse. For a single-door consultation test use depth >=4200 mm and frontage >=3350 mm. compact/frontage use 500 mm contact grid, optional bend. "
     "Map pure room-list restatements via schedule_requirements. Use criteria only for faithful numeric mappings of explicit source records. Inspect after publication.",
     PARAMETERS,
