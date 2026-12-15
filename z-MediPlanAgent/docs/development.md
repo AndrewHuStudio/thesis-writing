@@ -339,6 +339,8 @@ GCN 主要用于空间关系预测及拓扑设计辅助，不直接承担完整�
 
 ### 5.3 Layout — 平面生成智能体
 
+Layout 06 有分厅服务的项目可用 `generate_layout(strategy="organize")` 比选场地分区。一次生成可写入多个候选，`study_revision` 与 `candidate` 分开传。发布复核服务路径，独立测量返回旅程及摘要指纹。见[候选选择与合同](layout06/能力清单.md)。
+
 Layout 05 沿用同一成果与完成接口。测量方法更新为 `metric-schematic-2`，硬文本映射绑定完整来源、结构化规则及适用清单。只有独立清单句可直接核验。多候诊最低容量须同时提供 `project.waiting_units` 及每厅服务对象。`balanced` 优先试单主廊双侧分配，`auto` 还可回退到接触嵌入。见[输入示例和验收边界](layout05/能力清单.md)。
 
 当前专业任务为 `layout`，按项目、任务书和 ready 拓扑三个修订号委派。总体任务为 `plan_delivery`，由 Layout 与 Lead 各自复测。未选择标准时沿用 Core 的未分类处理。几何生成调用 `generate_layout`，摘要与比选用 `inspect_layout`，局部移门用 `revise_layout`，选定后用 `publish_floor_layout` 与 `measure_floor_layout`。问题登记和复核复用 `report_layout_issue` 与 `verify_layout_issue`。测绘输入只进入 `study_measured_layout`。见[支持范围、版本和工具](Layout03-04后端闭环验收.md)及[迁移清单](Layout03-04迁移清单.md)。

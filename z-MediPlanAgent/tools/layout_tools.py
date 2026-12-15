@@ -21,6 +21,8 @@ from tools.layout_geometry.audit import fingerprint
 from tools.layout_geometry.criteria import RULE
 from tools.layout_quality import METHOD, assess, measure, equipment_checks
 from tools.layout_use import room_witnesses
+from tools.layout_organization import alternatives
+from tools.layout_journeys import service, recommend, ORDER
 
 STUDY_KEY = "layout_study"
 PIN = {key: POSITIVE_REVISION for key in ("brief_revision", "topology_revision", "project_revision")}
@@ -29,7 +31,7 @@ DECISION = SHORT_TEXT | {"maxLength": 600}
 PARAMETERS = object_schema(
     expected_revision=REVISION,
     **PIN,
-    strategy={"enum": ["auto", "balanced", "spine", "compact", "frontage"]},
+    strategy={"enum": ["auto", "balanced", "spine", "compact", "frontage", "organize"]},
     decision=DECISION,
 )
 PARAMETERS["properties"].update(
@@ -67,6 +69,8 @@ def add(snapshot, study, args, options, layout, details):
     started = perf_counter()
     assessment = assess(snapshot, layout, options["criteria"]) if layout else None
     if layout:
+        if snapshot.rows["project"][1].get("waiting_units"):
+            details = details | {"service": service(layout, assessment, snapshot.rows["project"][1])}
         details = details | {"assessment_s": perf_counter() - started}
     row = dict(
         decision=args["decision"], options=options, details=details, layout=layout, assessment=assessment
@@ -109,6 +113,15 @@ def generate_study(args, read):
             raise ToolError(
                 "repeated_design", f"Inspect candidate {idx} or change its inputs", retry_unchanged=False
             )
+    if options["strategy"] == "organize":
+        choices, search = alternatives(prepared, project, min(3, 8 - len(study["alternatives"])))
+        if not choices:
+            return add(snapshot, study, args, options, None, search)
+        for i, (layout, details) in enumerate(choices):
+            if i == 0:
+                details.update(search=search, solve_s=search["solve_s"])
+            study = add(snapshot, study, args, options, layout, details)
+        return study
     started = perf_counter()
     layout, details = generate(snapshot, request, prepared, options)
     details["solve_s"] = perf_counter() - started
@@ -156,6 +169,12 @@ def publish(args, read):
         raise ToolError(
             "not_deliverable", "Inspect the candidate and resolve failed or unverified conditions first"
         )
+    if "service" in row["details"]:
+        actual = service(layout, result, read(["project"])["project"][1])
+        if actual["complete"] != actual["requested"] or fingerprint(actual) != fingerprint(
+            row["details"]["service"]
+        ):
+            raise ToolError("not_deliverable", "Recheck the assigned entrance, waiting and return journeys")
     return layout | {
         "delivery": {k: args[k] for k in (*CHOICE, "decision")}
         | {
@@ -173,6 +192,7 @@ def inspect(store, args):
     if stale or not rev or rev != args["study_revision"]:
         raise ToolError("stale_dependency", f"Inspect current study only, latest revision {rev}")
     choices = []
+    preferred, differences = recommend(study["alternatives"])
     for index, row in enumerate(study["alternatives"], 1):
         choice = {
             "candidate": index,
@@ -185,6 +205,15 @@ def inspect(store, args):
                 summary, geometry_sha256=fingerprint(row["layout"]), assessment_sha256=fingerprint(result)
             )
             choice["blocks"] = summary["blocks"][:6]
+            if data := row["details"].get("service"):
+                choice["organization"] = row["details"].get("organization", choice["strategy"])
+                choice["service"] = {k: data[k] for k in (*ORDER, "complete", "requested")}
+                choice["comparison"] = differences.get(index, "not_qualified")
+                if data["complete"] != data["requested"]:
+                    choice["eligible"] = False
+                    choice["blocks"].append(
+                        ["missing_service_journey", [x["clinic"] for x in data["records"] if "reason" in x]]
+                    )
             if any(block[0] == "consultation_furniture" for block in summary["blocks"]):
                 types = {r["id"]: r["type"] for r in result["audit"]["spaces"]}
                 _, _, offsets = room_witnesses(row["layout"], types, move=True)
@@ -211,9 +240,14 @@ def inspect(store, args):
                 and r["status"] == "text_requires_professional_review"
             ][:4]
         else:
-            choice.update(row["details"], eligible=False)
+            choice.update(
+                {k: v for k, v in row["details"].items() if k not in ("regions", "routing")}, eligible=False
+            )
         choices.append(choice)
-    return {"study_revision": rev, "alternatives": choices}
+    result = {"study_revision": rev, "alternatives": choices}
+    if preferred:
+        result.update(recommended=preferred, comparison_order=list(ORDER))
+    return result
 
 
 def verify_current(store, args):
@@ -223,7 +257,15 @@ def verify_current(store, args):
         raise ToolError("stale_dependency", f"Measure current floor only, latest revision {rev}")
     snapshot = Snapshot(lambda keys: {k: state[k][:2] for k in keys})
     result = measure(snapshot, floor)
+    extra = {}
+    if state["project"][1].get("waiting_units"):
+        measured = service(floor, result, state["project"][1])
+        if measured["complete"] != measured["requested"]:
+            raise ToolError("missing_service_journey", "Not all designated journeys have a measured return")
+        extra["service"] = {k: measured[k] for k in (*ORDER, "complete", "requested")}
+        extra["service_sha256"] = fingerprint(measured)
     return {
+        **extra,
         "revision": rev,
         "sources": dict(layout_dependencies(floor)),
         "assessment_sha256": fingerprint(result),
@@ -266,6 +308,9 @@ REPORT, VERIFY = feedback_tools(
 GENERATE = Tool(
     "generate_layout",
     "Create a measured study from project.layout_site and pinned ready sources. "
+    "For 2-3 waiting_units use organize: one trunk, each matching local corridor linked directly or via its "
+    "own waiting hall, terminal rooms on that corridor, 1-2 entrances (optional foyer). Compares up to three "
+    "site allocations in one study revision. No depth/bend/reverse parameters. Inspect recommended and journey metrics. "
     "expected_revision refers to layout_study. balanced allocates rooms to both faces then tries spine. auto also tries contact embedding. "
     "spine takes depth_mm (4500 default), reverse. For a single-door consultation test use depth >=4200 mm and frontage >=3350 mm. compact/frontage use 500 mm contact grid, optional bend. "
     "Map pure room-list restatements via schedule_requirements. Use criteria only for faithful numeric mappings of explicit source records. Inspect after publication.",
@@ -299,13 +344,13 @@ def layout_tools(store):
         *LAYOUT_TOOLS,
         Tool(
             INSPECT,
-            "Compare measured alternatives, 1-based. Inspect after every generation or local repair.",
+            "Compare measured alternatives, 1-based. Inspect after every generation or local repair. For waiting_units, recommended minimizes longest and median qualified patient returns, then cross-hall distance, traffic share and approach.",
             object_schema(study_revision=POSITIVE_REVISION),
             lambda args: inspect(store, args),
         ),
         Tool(
             MEASURE,
-            "Independently remeasure the delivered floor_layout revision and check binding and sources.",
+            "Independently remeasure the delivered floor_layout revision, binding, sources and assigned waiting journeys.",
             object_schema(revision=POSITIVE_REVISION),
             lambda args: verify_current(store, args),
         ),

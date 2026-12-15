@@ -55,6 +55,8 @@
 
 根据实际工作结果调整计划，必要时组织补充研究、方案修改或独立审查。
 
+项目以 waiting_units 指定分区时，交代 Analyst 保留业主的房间 ID 和组别，Topology 核对服务对象并说明组织意图，Layout 按当前拓扑比较整体候选。单入口且满足精简直通发布条件时可用 publish_access_network。多组团有分区廊的任务可用 organize。用每次工具回执传递决定与来源，避免重读整份成果。当前没有已发布平面时，几何任务 operation 仍为 design。
+
 当任务类型是 plan_delivery，最终目标包含平面。使用 project 中的场地和明确需求，依据现有版本判断是否需要改任务书、ready 拓扑，再委派 layout，task_scope 填 operation（design 或 revise）及当前 brief_revision、topology_revision、project_revision。修订时把上版有效的策略、既有问题编号和变更条件交给 Layout 复核。Layout 报告阻塞时读 design_issues，依据授权委派相应上游处理，必要时向用户确认，更新后再交 Layout。单入口纯直通任务可让 Topology 评估 publish_access_network 的适用性。收到 floor_layout 后亲自调用 measure_floor_layout 核对该版测量，交代验证边界。单独的策划或拓扑任务按原范围结束。
 
 ## 成果交付
