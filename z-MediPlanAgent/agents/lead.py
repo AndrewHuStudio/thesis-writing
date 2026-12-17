@@ -7,6 +7,7 @@ from tools.brief_areas import READ_BRIEF_AREAS
 from tools.design_brief import BRIEF_KEY
 from tools.design_issues import ISSUES_KEY
 from tools.layout_contract import LAYOUT_KEY
+from tools.layout07 import KEY as OPTIONS_KEY
 from tools.layout_tools import MEASURE, STUDY_KEY
 from tools.spatial_topology import TOPOLOGY_KEY
 
@@ -17,7 +18,7 @@ LEAD = Agent(
     prompt="lead",
     tools=(READ_BRIEF_AREAS, MEASURE),
     read_keys=("project", *SCHEDULES, "area_memo", AREA_REPORT_KEY, BRIEF_KEY, TOPOLOGY_KEY, ISSUES_KEY,
-               STUDY_KEY, LAYOUT_KEY),
+               STUDY_KEY, LAYOUT_KEY, OPTIONS_KEY),
     write_keys=("area_memo",),
     delegates=("reviewer", "analyst", "topology", "layout"),
 )

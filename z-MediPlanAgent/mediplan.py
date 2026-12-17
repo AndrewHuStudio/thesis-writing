@@ -44,6 +44,7 @@ from tools.professional_knowledge import knowledge_tools
 from tools.knowledge_evidence import resume_knowledge_reads, with_knowledge_validation
 from tools.layout_contract import FLOOR_LAYOUT, LAYOUT_KEY
 from tools.layout_network.tool import NETWORK_KEY, REBUILD, STUDY as NETWORK_STUDY
+from tools.layout07 import EXPLORE, ADOPT, REALIZE, OPTIONS, KEY as OPTIONS_KEY
 from tools.layout_tools import layout_tools, STUDY_KEY, STUDY
 from tools.publish_topology import PUBLISH_TOPOLOGY
 from tools.topology_access_network import PUBLISH_NETWORK
@@ -91,11 +92,12 @@ def mediplan(model, store, *, checkpointer=None, knowledge_service=None, local_r
                        read_brief_draft_tool(store), read_brief_areas_tool(store), UPDATE_BRIEF_DRAFT, PUBLISH_BRIEF,
                        *knowledge_tools(knowledge_service, local_only=local_research), external, READ_TAXONOMY,
                        PUBLISH_TOPOLOGY, PUBLISH_NETWORK, predict_access_tool(store), *TOPOLOGY_FEEDBACK,
-                       compare_brief_tool(store), *layout_tools(store), REBUILD),
+                       compare_brief_tool(store), *layout_tools(store), REBUILD, EXPLORE, ADOPT, REALIZE),
                       load_prompt=load_prompt,
                       artifacts={"area_memo": AREA_MEMO, AREA_REPORT_KEY: AREA_REPORT, BRIEF_KEY: brief,
                                  DRAFT_KEY: DRAFT, TOPOLOGY_KEY: topology, ISSUES_KEY: ISSUES,
-                                 LAYOUT_KEY: FLOOR_LAYOUT, STUDY_KEY: STUDY, NETWORK_KEY: NETWORK_STUDY},
+                                 LAYOUT_KEY: FLOOR_LAYOUT, STUDY_KEY: STUDY, NETWORK_KEY: NETWORK_STUDY,
+                                 OPTIONS_KEY: OPTIONS},
                       completion_standards=COMPLETION_STANDARDS, **limits)
     return runtime.graph(LEAD.name, checkpointer=checkpointer)
 

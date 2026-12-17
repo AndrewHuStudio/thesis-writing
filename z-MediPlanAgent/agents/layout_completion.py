@@ -5,10 +5,26 @@ from core.tools import object_schema
 from tools.design_brief import ROOM_INPUT, check_confirmed_inputs, entries
 from tools.design_issues import ISSUES_KEY
 from tools.layout_contract import CURRENT_KEYS, LAYOUT_KEY, layout_dependencies
+from tools.layout07 import EXPLORE, REALIZE, KEY as OPTIONS_KEY, SOURCE
 from tools.layout_tools import GENERATE, INSPECT, MEASURE, PIN, PUBLISH, REPAIR, STUDY_KEY
 
 
 def check(context, lead):
+    if not lead and context.scope["operation"] == "explore":
+        state = context.read([OPTIONS_KEY, "project", "design_brief"])
+        version, options = state[OPTIONS_KEY]
+        ref = {"key": OPTIONS_KEY, "revision": version}
+        if not options or not options["comparison"] or not any(
+            item["agent"] == "layout" and item["tool"] == EXPLORE.name and item["receipt"]["ok"]
+            and item.get("artifact") == ref for item in context.evidence
+        ):
+            return CompletionCheck("Need current, measured joint options from Layout")
+        if any(options[key] != context.scope[key] for key in SOURCE) or (
+            state["project"][0] != options["project_revision"]
+            or state["design_brief"][0] != options["brief_revision"]
+        ):
+            return CompletionCheck("Options have changed sources")
+        return CompletionCheck(result={"artifact": ref, "advisory": True, "count": len(options["comparison"])})
     state = context.read([*CURRENT_KEYS, ISSUES_KEY, LAYOUT_KEY])
     revision, floor = state[LAYOUT_KEY]
     binding = (floor or {}).get("delivery")
@@ -27,7 +43,7 @@ def check(context, lead):
     study = {"key": STUDY_KEY, "revision": binding["study_revision"]}
     evidence = [r for r in context.evidence if r["receipt"]["ok"]]
     layout = [r for r in evidence if r["agent"] == "layout"]
-    if not any(r["tool"] in (GENERATE.name, REPAIR.name) and r.get("artifact") == study for r in layout):
+    if not any(r["tool"] in (GENERATE.name, REPAIR.name, REALIZE.name) and r.get("artifact") == study for r in layout):
         return CompletionCheck("Missing a Layout generation or revision in this task")
     if not any(
         r["tool"] == INSPECT
@@ -75,9 +91,10 @@ def check(context, lead):
 
 OPERATION = {"enum": ["design", "revise"]}
 LAYOUT_COMPLETION = CompletionStandard(
-    "Generate or locally revise, inspect, publish and measure the current floor. Report upstream conflicts and "
+    "Explore produces measured options only. For delivery, generate or revise, inspect, publish and measure. "
     "finish blocked when unable to deliver. Verify outstanding blocking issues after repair.",
-    object_schema(operation=OPERATION, **PIN),
+    {"anyOf": [object_schema(operation=OPERATION, **PIN),
+               object_schema(operation={"const": "explore"}, **SOURCE)]},
     lambda context: check(context, False),
 )
 DELIVERY = CompletionStandard(

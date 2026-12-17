@@ -339,6 +339,10 @@ GCN 主要用于空间关系预测及拓扑设计辅助，不直接承担完整�
 
 ### 5.3 Layout — 平面生成智能体
 
+Layout 07-A 允许 Layout 在正式拓扑之前受委派执行 `operation=explore`。来源为 `project_revision` 和 `brief_revision`。项目须有单入口、二至三个 `waiting_units` 及 `joint_program`。其中 `room_types` 按任务书房间 ID 指定类别，`public_rooms` 给出允许前移的房间 ID，`mandatory_halls` 按实例 ID 指定不可绕行的候诊厅。存在额外文本要求、关系或未决事项时，交 Topology 澄清。见[构造条件单](../experiments/layout07_cases.py)和[实测边界](layout07A/README.md)。
+
+Layout 用 `explore_layout_options` 写入独立的 `layout_options`，按 `comparison` 的 candidate 数字讨论。Topology 可采纳、拒绝或提出修订。仅 `adopt_layout_option` 允许从候选生成正式 v4 拓扑。Layout 在 design/revise 委派下以候选集版本、原候选号和三项来源版本调用 `realize_layout_option`，几何重新绑定当前实例。再按实际 `layout_study` 版本和其中的编号检查、发布、复测。Lead 必须独立测量，explore 完成只表示产生了可比方案。已有人为补充的专业条件时使用完整拓扑修订，避免覆盖判断。
+
 Layout 06 有分厅服务的项目可用 `generate_layout(strategy="organize")` 比选场地分区。一次生成可写入多个候选，`study_revision` 与 `candidate` 分开传。发布复核服务路径，独立测量返回旅程及摘要指纹。见[候选选择与合同](layout06/能力清单.md)。
 
 Layout 05 沿用同一成果与完成接口。测量方法更新为 `metric-schematic-2`，硬文本映射绑定完整来源、结构化规则及适用清单。只有独立清单句可直接核验。多候诊最低容量须同时提供 `project.waiting_units` 及每厅服务对象。`balanced` 优先试单主廊双侧分配，`auto` 还可回退到接触嵌入。见[输入示例和验收边界](layout05/能力清单.md)。

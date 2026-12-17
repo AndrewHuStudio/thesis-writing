@@ -226,8 +226,14 @@ def test_application_delegates_layout_with_controlled_publications(project):
     runtime = Runtime(*configuration.args, **configuration.kwargs)
     registry = runtime.registry(LAYOUT, allow_delegation=False)
     assert set(registry["read_artifact"].parameters["properties"]["key"]["enum"]) == {
-        BRIEF_KEY, TOPOLOGY_KEY, LAYOUT_KEY, PROJECT_KEY, "layout_study", "design_issues", "measured_layout_study",
+        BRIEF_KEY, TOPOLOGY_KEY, LAYOUT_KEY, PROJECT_KEY, "layout_study", "design_issues", "measured_layout_study", "layout_options",
     }
     assert "write_state" not in registry
     assert {tool.publishes for tool in registry.values() if tool.publishes} == {LAYOUT_KEY, "layout_study", "design_issues",
-                                                                            "measured_layout_study"}
+                                                                            "measured_layout_study", "layout_options"}
+    from agents.topology import TOPOLOGY
+
+    topo_tools = runtime.registry(TOPOLOGY, allow_delegation=False)
+    assert "adopt_layout_option" in topo_tools and "adopt_layout_option" not in registry
+    for tool in ("explore_layout_options", "realize_layout_option"):
+        assert tool in registry and tool not in topo_tools

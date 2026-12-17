@@ -10,6 +10,8 @@ MediPlan 是面向单层门诊平面设计的多智能体协同系统，以大�
 
 ## 2. 整体架构
 
+Layout 07-A 将建筑组织试排作为可选专业任务。Layout 在独立成果 `layout_options` 中比较多种拓扑和几何，记录项目和任务书版本。Topology 负责发布或修订正式 `spatial_topology`。正式几何仍经 `layout_study` 与 `floor_layout` 的检查、发布、复测，候选试排不替代正式交付。权限与接入方式见[专业工具开发说明](development.md#53-layout--平面生成智能体)。
+
 系统由交互层、智能体层、核心运行层、专业工具层和数据支撑层构成。
 
 | 层级       | 组成                                                  | 职责                                         |
