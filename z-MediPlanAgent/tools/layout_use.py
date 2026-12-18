@@ -69,7 +69,7 @@ def clear_after_seating(poly, doors, seats):
     return nav.component(inset(free, first)) is not None and all(nav.path(first, d) for d in others)
 
 
-def waiting_test(key, poly, audit):
+def waiting_test(key, poly, audit, *, multiple_walls=False):
     lines = [
         LineString(part["points_m"])
         for flow in audit["circulation"]
@@ -93,6 +93,10 @@ def waiting_test(key, poly, audit):
                 if poly.buffer(1e-6).covers(seat) and (seat & reserve).area < 1e-8:
                     choices.append(seat.bounds)
             alternatives.append(choices)
+    if multiple_walls:
+        from tools.layout08.portals import wall_sets
+
+        alternatives.extend(wall_sets(poly, reserve))
     accepted = next(
         (
             seats

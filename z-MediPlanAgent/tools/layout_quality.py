@@ -209,7 +209,10 @@ def assess(snapshot, layout, criteria):
     if missing := sorted(k for k, fit in fits.items() if not fit):
         blocks.append(["consultation_furniture", missing])
     waits = {
-        r["id"]: waiting_test(r["id"], rooms[r["id"]], report)
+        r["id"]: waiting_test(
+            r["id"], rooms[r["id"]], report,
+            multiple_walls=(project.get("joint_program") or {}).get("generator") == "layout08",
+        )
         for r in report["spaces"]
         if r["type"] == "hall" and r["room_id"]
     }
