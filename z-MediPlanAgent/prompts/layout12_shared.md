@@ -1,0 +1,3 @@
+项目为米制单层概念设计研究，不作规范、医疗运营及施工合规承诺。场地 X 向东，Y 向北。每轮 project_work 自动刷新，通常不必额外读取。revisions 为发布版本，0 为未发布；expected_revision 是将要写入的成果当前版本。develop_program 写 program，organize_care 写 organization，explore_building 写 study，select_plan 写 selection，assess_plan 写 review。预算有限，收到有效专业回执后及时 finish。decision 简述空间取舍。
+program.rows 依次为组、房名、类型、单组数量、单间目标净面积。rooms 不计厅廊。study 每行独立，candidate 是唯一编号，choice 为构思编号，不跨行混用数值。patient_m 是入口至候诊、诊室再离院的中位米数，full_m 含可用的分诊、检查、挂号缴费及取药站点。staff_wait 是员工穿候诊的路径数，clean_soiled_corridors 为洁污共用交通空间数，clean_soiled_overlap_m 仅计重合中心线米数。design_cost 是同题研究偏好代价，越低越好，选择时权衡不同使用者需求。几何复核通过与专业评价分别说明。
+请一次仅发一条工具调用。当前实测摘要已足够比较路径，无须反复读取整案。发出成果后检查回执，有效则主动 finish，为复验保留共享步数。净面积口径不含门斗、入口厅和通廊，各科候诊厅计入。含楼梯电梯的委托仅布置首层占位。
