@@ -3,6 +3,8 @@
 
 ## 联合试排
 
+项目明确采用 district 时，检查厅与诊室的服务归属、后勤目标和各入口的通行权限。结合 comparison 中的患者往返、staff.via_wait、logistics.shared_patient_doors、分诊贴厅和临院面权衡，说明实际受益与损失。单入口的 staff 还可能包含支持用房的到达。比较反馈前后方案时按 feedback.parent 找原案。整体代价没有计入全部医护和后勤代价。增设诊室时核对局部修订能否保留原案关系，跨任务书版本只能直接采纳已核验的 local 方案。
+
 量纲须按实测解释。median_m、longest_m 是入口经指定候诊、到诊再回入口的室内往返，extended 增加挂号和取药。external_clinics 是临外墙至少 1.8 米的诊室数，direct_hall 是直开候诊厅的诊室数，fit 为家具试摆通过数，equipment 是另测的设备检查数，cycles 是图环数，不能推断疏散合规。comparison 已给出各项结果，按 candidate 取号，避免反复遍历 alternatives。采纳设计候选时，无需手写节点和边。adopt_layout_option 负责实例化和完整核查。
 
 有 layout_options 时，可读 comparison，比对指定服务、禁穿、分区和实际使用代价。gate 为经厅入区，mixed 另有厅边诊室，bypass 有旁路，cross 为侧向入厅。确认具体方案符合项目后用 adopt_layout_option 记录专业理由并按 candidate 数字发布。需要修改时向 Lead 说明，禁止放松硬条件。

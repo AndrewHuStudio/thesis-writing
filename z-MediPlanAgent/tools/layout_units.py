@@ -1,11 +1,12 @@
 """Coverage, capacity and walkability of explicitly commissioned waiting units."""
 
 from collections import Counter
+from functools import lru_cache
 
 import networkx as nx
 from jsonschema import Draft202012Validator
 
-from core.tools import object_schema
+from core.tools import ToolError, object_schema
 from tools.design_brief import IDENTIFIER, entries
 from tools.layout_contract import INSTANCE_ID
 from tools.layout_geometry.routes import RouteTracer
@@ -15,6 +16,85 @@ UNIT = object_schema(
     serves=entries(IDENTIFIER, 1) | {"uniqueItems": True},
     minimum_seats={"type": "integer", "minimum": 1},
 )
+
+
+@lru_cache(64)
+def catchments(halls, clinics):
+    """Assign whole consultation rows to halls. A single worker makes independent replay stable."""
+    from ortools.sat.python import cp_model
+
+    model = cp_model.CpModel()
+    total = sum(n for _, _, n in clinics)
+    capacity = sum(n for _, _, n in halls)
+    assign = {
+        (i, j): model.new_bool_var(f"x{i}_{j}") for i in range(len(clinics)) for j in range(len(halls))
+    }
+    penalties = []
+    for i, (_, group, n) in enumerate(clinics):
+        model.add_exactly_one(assign[i, j] for j in range(len(halls)))
+        for j, (_, g, _) in enumerate(halls):
+            if g != group:
+                penalties.append(assign[i, j] * n * capacity * 2)
+    for j, (_, _, seats) in enumerate(halls):
+        load = sum(n * assign[i, j] for i, (_, _, n) in enumerate(clinics))
+        model.add(load >= 1)
+        deviation = model.new_int_var(0, total * capacity, f"spread{j}")
+        model.add_abs_equality(deviation, capacity * load - total * seats)
+        penalties.append(deviation)
+    model.minimize(sum(penalties))
+    solver = cp_model.CpSolver()
+    solver.parameters.num_search_workers = 1
+    solver.parameters.random_seed = 2029
+    solver.parameters.max_deterministic_time = 0.3
+    if solver.solve(model) not in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        raise ToolError("unsupported", "No complete whole-row service assignment within search budget")
+    return tuple(
+        tuple(k for i, (k, _, _) in enumerate(clinics) if solver.value(assign[i, j]))
+        for j in range(len(halls))
+    )
+
+
+def service_project(project, brief):
+    """A derived view only. Never replace explicit service or infer seats from drawing pixels."""
+    spec = project.get("joint_program") or {}
+    if spec.get("engine") != "district" or "hall_minima" not in spec:
+        return project
+    if "waiting_units" in project:
+        raise ToolError("ambiguous_service", "Give explicit waiting units or hall_minima, not both")
+    minima = spec["hall_minima"]
+    types = spec.get("room_types", {})
+
+    def rows(kind):
+        return sorted(
+            (r["id"], r["group_id"], r["count"]["value"])
+            for r in brief["rooms"]
+            if types.get(r["id"]) == kind
+        )
+
+    programmed = rows("hall")
+    clinics = tuple(rows("consultation"))
+    if (
+        not isinstance(minima, dict)
+        or not programmed
+        or len(programmed) > 16
+        or set(minima) != {f"brief:{k}:1" for k, _, _ in programmed}
+        or any(n != 1 for _, _, n in programmed)
+        or any(type(n) != int or not 1 <= n <= 100000 for n in minima.values())
+        or not clinics
+        or any(not n for _, _, n in clinics)
+        or sum(n for _, _, n in clinics) > 320
+    ):
+        raise ToolError(
+            "missing_input", "Need each programmed hall with a seat minimum and confirmed counts"
+        )
+    halls = tuple((k, g, minima[f"brief:{k}:1"]) for k, g, _ in programmed)
+    chosen = catchments(halls, clinics)
+    return project | dict(
+        waiting_units=[
+            dict(hall=f"brief:{k}:1", serves=list(chosen[j]), minimum_seats=n)
+            for j, (k, _, n) in enumerate(halls)
+        ]
+    )
 
 
 def unit_input(project, instances, areas):

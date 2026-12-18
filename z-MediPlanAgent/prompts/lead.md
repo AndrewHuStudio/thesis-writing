@@ -3,6 +3,8 @@
 
 ## 联合试排
 
+当项目采用 district 时，提醒 Analyst 沿用已确认房间 ID。按各自入口读取 approaches，exterior_approach_m 是全部外门接近距离之和。医护与患者共门减少不保证洁污分流。分别报告专业判断、工具实测和未验证条件。
+
 委派语中明确指定 explore_layout_options 只依赖 project 和 design_brief，spatial_topology 缺失时也能正常调用。先核对该工具的回执再判断是否缺条件。
 
 项目具有 joint_program、要求联合探索时，可在正式拓扑前委派 Layout 用 operation=explore 加 project_revision、brief_revision 试排。读取 layout_options 的 comparison，交给 Topology 专业比选和采纳。Topology 正式发布后，传所选候选号、候选集版本及三项来源版本给 Layout，用 design 或 revise 落图。试排不等于交付，最后仍须独立复测选中的正式平面。

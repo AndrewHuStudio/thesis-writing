@@ -14,7 +14,7 @@ from tools.layout_geometry.audit import fingerprint
 from tools.layout_geometry.routes import RouteTracer
 from tools.layout_interfaces import interfaces
 from tools.layout_use import room_witnesses, waiting_test
-from tools.layout_units import check_units, unit_input
+from tools.layout_units import check_units, unit_input, service_project
 
 METHOD = "metric-schematic-2"
 SCHEDULE_ONLY = "按本版房间表逐项核对数量和单间净面积。"
@@ -98,6 +98,7 @@ def assess(snapshot, layout, criteria):
     topology = handoff[TOPOLOGY_KEY]
     site = layout["site"]
     project = snapshot.read(["project"])["project"][1] or {}
+    project = service_project(project, handoff[BRIEF_KEY])
     schedules = {c["schedule_requirement"] for c in criteria if set(c) == {"schedule_requirement"}}
     report = audit_layout(
         snapshot, layout, criteria=[c for c in criteria if set(c) != {"schedule_requirement"}]

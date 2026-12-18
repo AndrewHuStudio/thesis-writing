@@ -23,7 +23,7 @@ from tools.layout_contract import (
 from tools.layout_embedding import Search, formal_graph, solve_embedding
 from tools.layout_generation import Strategy, generate_candidate
 from tools.layout_geometry.audit import fingerprint
-from tools.layout_units import unit_input
+from tools.layout_units import unit_input, service_project
 
 FIXED = Artifact(
     entries(
@@ -107,10 +107,10 @@ def project_input(snapshot, revisions):
             for g in getattr(usable, "geoms", [usable])
         ]
     prepared = prepare_layout_input(snapshot, request)
-    return request, prepared, project
+    return request, prepared, service_project(project, prepared[BRIEF_KEY])
 
 
-def feasibility(prepared, project):
+def feasibility(prepared, project, *, instance_limit=60):
     rooms = prepared[BRIEF_KEY]["rooms"]
     instances = prepared[TOPOLOGY_KEY]["instances"]
     pending = [r["id"] for r in rooms if r["unit_net_m2"]["value"] is None]
@@ -141,10 +141,10 @@ def feasibility(prepared, project):
             "room_ids": sorted({r["room_id"] for r in waiting}),
             "instance_ids": [r["id"] for r in waiting],
         }
-    if len(instances) > 60:
+    if len(instances) > instance_limit:
         return {
             "status": "unsupported",
-            "reason": "Formal search is limited to 60 instances",
+            "reason": f"Formal search is limited to {instance_limit} instances",
             "count": len(instances),
         }
     total = sum(r["count"]["value"] * r["unit_net_m2"]["value"] for r in rooms)

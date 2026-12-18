@@ -8,7 +8,7 @@ from tools.layout_geometry.audit import fingerprint
 from tools.layout_tools import PIN, DECISION, STUDY_KEY, add
 from tools.spatial_topology import COLLECTIONS
 from .units import PRIOR, programme
-from .assembly import search, improve
+from .assembly import search as search_single_entry, improve
 from .court import courtyards
 from .proposal import assess_trial, generate, revise, instance_plan
 
@@ -59,9 +59,16 @@ def explore(args, read):
     start = perf_counter()
     project, brief = sources(args, read)
     pins = {k: args[k] for k in SOURCE}
+    if project.get("joint_program", {}).get("engine") == "district":
+        from .search import districts
+        result = districts(project, brief, pins, args["decision"])
+        if args.get("expected_revision", 0) and pins["brief_revision"] > 1:
+            from .revision import try_local
+            try_local(result, read, project, brief, pins)
+        return result
     entry, rooms, groups = programme(project, brief)
     log = dict(tested=0, rejected=[], attempts=[], prior=PRIOR)
-    pool, context = search(project, entry, groups, rooms, PRIOR, log)
+    pool, context = search_single_entry(project, entry, groups, rooms, PRIOR, log)
     eligible = []
 
     # Different graph families get a turn before spending more budget inside the best family.
@@ -173,10 +180,12 @@ def adopt(args, read):
     if old:
         # Never displace unrelated hard conditions, explicit circulation or new professional judgments.
         options = read([KEY])[KEY][1]
-        if (
-            old["brief_revision"] != args["brief_revision"]
-            or not any(same_organization(old, r["patch"]) for r in options["alternatives"])
-            or [r["id"] for r in old["basis"]] != ["organization"]
+        from .revision import guarded_revision
+        related = old["brief_revision"] == args["brief_revision"] and any(
+            same_organization(old, r["patch"]) for r in options["alternatives"]
+        )
+        if [r["id"] for r in old["basis"]] != ["organization"] or (
+            not related and not guarded_revision(chosen, old, read)
         ):
             raise ToolError(
                 "unsupported", "Reconcile existing design constraints with full Topology revision"
@@ -213,7 +222,8 @@ PICK = dict(options_revision=POSITIVE_REVISION, candidate=POSITIVE_REVISION)
 EXPLORE = Tool(
     "explore_layout_options",
     "Study alternative organizations on the project joint_program and current brief, before committing any "
-    "topology. Only for 2-3 explicitly grouped waiting units and one approach. Read comparison and journal.",
+    "topology. Default 2-3 waiting units and one approach. For joint_program.engine=district use named "
+    "catchments and 1-3 role-specific approaches. Read comparison and journal.",
     object_schema(**COMMON, **SOURCE),
     explore,
     publishes=KEY,

@@ -3,6 +3,8 @@
 
 ## 联合试排
 
+当 joint_program.engine 为 district 时，按项目退界、固定物和入口分工试排。明确给定的 waiting_units 必须保留。若项目授权按 hall_minima 推导服务关系，在 journal.catchments 核对各厅服务范围。分别比较入口接近、公共廊、医护穿厅和后勤共门，留意临院与临外的区别。局部增加诊室先核对 local 版本和新增通道，重测全部门、设备与路径。无可用方案时向 Topology 返回受阻对象和试排依据。
+
 comparison 可一次读取，各行有 candidate 编号，无需逐个读取几何。median_m 和 longest_m 为室内往返，extended 另含挂号取药，external_clinics 是临外墙的诊室数。operation=explore 时，直接调用 explore_layout_options，参数仅 expected_revision（layout_options 首次为 0）、project_revision、brief_revision 和 decision。它独立于 spatial_topology，r0 就能试排，候选不会改变正式关系。不要用 generate_layout 代替试排。以下涉及已有拓扑和交付的规则用于 design / revise。
 
 委派 explore 时，用 explore_layout_options 计算联合试排，用 read_artifact 读取 layout_options 的 comparison 路径，根据实测说明服务方式、得失与建议，返回 Topology 判断。正式拓扑已采纳某方案时，使用 realize_layout_option 按采纳的原候选号重建。随后按本版 layout_study 内的候选号检查、发布、复测，两个编号可能不同。

@@ -341,6 +341,8 @@ GCN 主要用于空间关系预测及拓扑设计辅助，不直接承担完整�
 
 Layout 07-A 允许 Layout 在正式拓扑之前受委派执行 `operation=explore`。来源为 `project_revision` 和 `brief_revision`。项目须有单入口、二至三个 `waiting_units` 及 `joint_program`。其中 `room_types` 按任务书房间 ID 指定类别，`public_rooms` 给出允许前移的房间 ID，`mandatory_halls` 按实例 ID 指定不可绕行的候诊厅。存在额外文本要求、关系或未决事项时，交 Topology 澄清。见[构造条件单](../experiments/layout07_cases.py)和[实测边界](layout07A/README.md)。
 
+Layout 07 B–F 保留上述缺省入口。显式设定 `joint_program.engine = "district"` 后，可以给既有 `waiting_units`，或给 `joint_program.hall_minima` 由程序分配诊室清单行，二者不能同时给。多入口时以 `joint_program.entrance_roles` 映射锚点实例与患者、医护、后勤角色。先审查权限与服务范围，再比较实门路径和员工穿厅。新增诊室时，若出现 `local` 候选，应与全局重排一起比较。详见[委托样例](../experiments/layout07bf/cases.py)、[实现与限制](layout07BF/methods.md)及[验收](layout07BF/README.md)。医护口和环院双支廊是独立脚本原型。
+
 Layout 用 `explore_layout_options` 写入独立的 `layout_options`，按 `comparison` 的 candidate 数字讨论。Topology 可采纳、拒绝或提出修订。仅 `adopt_layout_option` 允许从候选生成正式 v4 拓扑。Layout 在 design/revise 委派下以候选集版本、原候选号和三项来源版本调用 `realize_layout_option`，几何重新绑定当前实例。再按实际 `layout_study` 版本和其中的编号检查、发布、复测。Lead 必须独立测量，explore 完成只表示产生了可比方案。已有人为补充的专业条件时使用完整拓扑修订，避免覆盖判断。
 
 Layout 06 有分厅服务的项目可用 `generate_layout(strategy="organize")` 比选场地分区。一次生成可写入多个候选，`study_revision` 与 `candidate` 分开传。发布复核服务路径，独立测量返回旅程及摘要指纹。见[候选选择与合同](layout06/能力清单.md)。

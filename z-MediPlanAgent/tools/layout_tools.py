@@ -17,6 +17,7 @@ from tools.layout_contract import (
     require_current,
 )
 from tools.layout_design import Snapshot, generate, project_input
+from tools.layout_units import service_project
 from tools.layout_geometry.audit import fingerprint
 from tools.layout_geometry.criteria import RULE
 from tools.layout_quality import METHOD, assess, measure, equipment_checks
@@ -69,8 +70,9 @@ def add(snapshot, study, args, options, layout, details):
     started = perf_counter()
     assessment = assess(snapshot, layout, options["criteria"]) if layout else None
     if layout:
-        if snapshot.rows["project"][1].get("waiting_units"):
-            details = details | {"service": service(layout, assessment, snapshot.rows["project"][1])}
+        project = service_project(snapshot.rows["project"][1], snapshot.rows["design_brief"][1])
+        if project.get("waiting_units"):
+            details = details | {"service": service(layout, assessment, project)}
         details = details | {"assessment_s": perf_counter() - started}
     row = dict(
         decision=args["decision"], options=options, details=details, layout=layout, assessment=assessment
@@ -170,7 +172,9 @@ def publish(args, read):
             "not_deliverable", "Inspect the candidate and resolve failed or unverified conditions first"
         )
     if "service" in row["details"]:
-        actual = service(layout, result, read(["project"])["project"][1])
+        source = read(["project", "design_brief"])
+        project = service_project(source["project"][1], source["design_brief"][1])
+        actual = service(layout, result, project)
         if actual["complete"] != actual["requested"] or fingerprint(actual) != fingerprint(
             row["details"]["service"]
         ):
@@ -258,8 +262,9 @@ def verify_current(store, args):
     snapshot = Snapshot(lambda keys: {k: state[k][:2] for k in keys})
     result = measure(snapshot, floor)
     extra = {}
-    if state["project"][1].get("waiting_units"):
-        measured = service(floor, result, state["project"][1])
+    project = service_project(state["project"][1], state["design_brief"][1])
+    if project.get("waiting_units"):
+        measured = service(floor, result, project)
         if measured["complete"] != measured["requested"]:
             raise ToolError("missing_service_journey", "Not all designated journeys have a measured return")
         extra["service"] = {k: measured[k] for k in (*ORDER, "complete", "requested")}

@@ -168,7 +168,9 @@ def expand_faces(layout, geometry, types):
 def generate(read, pins, proposal):
     snapshot = Snapshot(read)
     request, prepared, project = project_input(snapshot, pins)
-    if failure := feasibility(prepared, project):
+    district = proposal.get("exteriors") and project.get("joint_program", {}).get("engine") == "district"
+    limit = 320 if district else 60
+    if failure := feasibility(prepared, project, instance_limit=limit):
         raise ToolError(failure["status"], str(failure))
     topo = prepared["spatial_topology"]
     rows = {r["id"]: r for r in topo["instances"]}
@@ -181,7 +183,8 @@ def generate(read, pins, proposal):
             else polygon(proposal["unions"][slot])
         )
     entry = prepared["site"]["entrance_anchors"][0]["id"]
-    doors = [dict(from_id=entry, to_id=None, segment=proposal["outside"])]
+    exteriors = proposal.get("exteriors") or {entry: proposal["outside"]}
+    doors = [dict(from_id=k, to_id=None, segment=v) for k, v in sorted(exteriors.items())]
     layout, moves = build(prepared, rows, formal_graph(topo), geometry, doors)
     moves += expand_faces(layout, geometry, {k: v["semantics"]["type"] for k, v in rows.items()})
     return snapshot, request, project, layout, moves
