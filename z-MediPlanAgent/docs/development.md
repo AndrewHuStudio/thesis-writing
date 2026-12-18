@@ -528,3 +528,11 @@ Lead 的优化以真实调度表现为依据，不通过增加固定业务分支
 原委派执行中断时，LangGraph 恢复对应检查点。原委派已结束时，Lead 根据情况选择新委派或通过 `delegate.resume_from` 续办。续办引用限于同一根任务下原角色和原范围，并沿用原委派的只读限制。省略 `task_scope` 时沿用原范围。Core 向专业智能体提供有来源的确认条件、决策、待办和经权限与版本检查的成果引用。失效引用附当前版本提示。已有发布回执仍由该角色的完成标准核验，正式版本由 Store 的操作 ID 保证幂等。
 
 累计计数用现有项目库的内部记录完成原子更新，任务与委派状态保存在现有检查点。专业正文仍由各角色通过正式成果和获授权的工具保存，Core 仅交接工作记录与引用。
+
+## Layout11 研究入口　2026-12-18
+
+[几何服务](../tools/layout11/search.py)的 solve 接收 project、schedule、required 及可选 intent。组团生长与递归分区共用墙体、门扇、家具和通行查询，最多保留四个不同厅廊网络。空结果由 journal 区分净容量不足、无初排或无可用深化。revise 复核版本与母版摘要，[外侧扩建](../tools/layout11/local.py)仅允许有余地的单实例用房。原 Layout10 保留为密排对照。
+
+[研究配置](../tools/layout11/agents_runtime.py)复用 V2 运行与权限机制。Topology 发布一至两项含方位、软邻近、公共空间偏好和生成方法的组织意图。Layout 选择试算参数并按构思与候选编号发布选案。Reviewer 复查当前选案，上游修订会使依赖回执失效。无解时由 Layout 再试或交回 Topology。研究配置只在[实模实验](../experiments/layout11/live.py)中显式装配，正式入口、Core 和 Rhino 注册均保持原状。
+
+[方法与接口](layout11/methods.md) · [复现实验](layout11/progress.md) · [验收](acceptance.md)
