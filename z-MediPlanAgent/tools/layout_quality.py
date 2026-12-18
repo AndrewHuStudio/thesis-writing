@@ -211,7 +211,7 @@ def assess(snapshot, layout, criteria):
     waits = {
         r["id"]: waiting_test(
             r["id"], rooms[r["id"]], report,
-            multiple_walls=(project.get("joint_program") or {}).get("generator") == "layout08",
+            multiple_walls=(project.get("joint_program") or {}).get("generator") in ("layout08", "layout09"),
         )
         for r in report["spaces"]
         if r["type"] == "hall" and r["room_id"]

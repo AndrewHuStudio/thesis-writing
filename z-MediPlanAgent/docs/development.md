@@ -345,6 +345,8 @@ Layout 07 B–F 保留上述缺省入口。显式设定 `joint_program.engine = 
 
 Layout08 在 `joint_program.engine = "district"` 下显式设置 `joint_program.generator = "layout08"` 启用。沿用上述候诊输入与角色合同，由[二维剖分与搜索](../tools/layout08/search.py)生成整案，复用正式选案、实门重建、校验与发布工具。08 支持多墙摆座，暂不提供局部增建。省略生成器字段仍走原路径。参阅[方法、对照与限制](layout08/README.md)和[配对验收脚本](../experiments/layout08/bench.py)。
 
+Layout09 使用相同的 district 输入，显式设置 `joint_program.generator = "layout09"`。由[整体搜索](../tools/layout09/search.py)协调公共前沿、诊区分配、后场切分和场地，沿用 08 的多墙摆座和 V2 正式选案流程。单个候选的 `design.outline` 分别记录内孔、外凹和对向槽。旧 `metrics.void` 仍只度量内孔。读取 `journal.feedback` 可追溯部分任务的行程反馈。参阅[生成方法与验收边界](layout09/README.md)及[独立复核](../experiments/layout09/check.py)。
+
 Layout 用 `explore_layout_options` 写入独立的 `layout_options`，按 `comparison` 的 candidate 数字讨论。Topology 可采纳、拒绝或提出修订。仅 `adopt_layout_option` 允许从候选生成正式 v4 拓扑。Layout 在 design/revise 委派下以候选集版本、原候选号和三项来源版本调用 `realize_layout_option`，几何重新绑定当前实例。再按实际 `layout_study` 版本和其中的编号检查、发布、复测。Lead 必须独立测量，explore 完成只表示产生了可比方案。已有人为补充的专业条件时使用完整拓扑修订，避免覆盖判断。
 
 Layout 06 有分厅服务的项目可用 `generate_layout(strategy="organize")` 比选场地分区。一次生成可写入多个候选，`study_revision` 与 `candidate` 分开传。发布复核服务路径，独立测量返回旅程及摘要指纹。见[候选选择与合同](layout06/能力清单.md)。

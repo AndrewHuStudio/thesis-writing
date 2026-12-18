@@ -60,6 +60,9 @@ def explore(args, read):
     project, brief = sources(args, read)
     pins = {k: args[k] for k in SOURCE}
     if project.get("joint_program", {}).get("engine") == "district":
+        if project["joint_program"].get("generator") == "layout09":
+            from tools.layout09.search import explore as explore_whole
+            return explore_whole(project, brief, pins, args["decision"])
         if project["joint_program"].get("generator") == "layout08":
             from tools.layout08.search import explore as explore_2d
             return explore_2d(project, brief, pins, args["decision"])
@@ -227,7 +230,8 @@ EXPLORE = Tool(
     "Study alternative organizations on the project joint_program and current brief, before committing any "
     "topology. Default 2-3 waiting units and one approach. For joint_program.engine=district use named "
     "catchments and 1-3 role-specific approaches. Set joint_program.generator=layout08 for "
-    "experimental two-dimensional room cuts. Read comparison and journal.",
+    "experimental two-dimensional room cuts, or layout09 for joint perimeter and service planning. "
+    "Read comparison and journal.",
     object_schema(**COMMON, **SOURCE),
     explore,
     publishes=KEY,

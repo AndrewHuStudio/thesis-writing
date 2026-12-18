@@ -187,7 +187,7 @@ def generate(read, pins, proposal):
     doors = [dict(from_id=k, to_id=None, segment=v) for k, v in sorted(exteriors.items())]
     layout, moves = build(prepared, rows, formal_graph(topo), geometry, doors)
     moves += expand_faces(layout, geometry, {k: v["semantics"]["type"] for k, v in rows.items()})
-    if district and project["joint_program"].get("generator") == "layout08":
+    if district and project["joint_program"].get("generator") in ("layout08", "layout09"):
         from tools.layout08.portals import seat_halls
         # project_input already resolved hall_minima on a private copy.
         units = project["waiting_units"]
