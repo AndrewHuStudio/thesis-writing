@@ -1,6 +1,6 @@
 # MediPlan V2
 
-Lead 是运行入口，可委派 Analyst 分析门诊需求与编制任务书、Topology 基于正式任务书设计或修订空间拓扑，以及 Reviewer 复核净面积。Analyst 可检索本地医疗建筑知识和公开建筑案例。项目提供版本化共享状态和本地 Studio。Lead 可委派 Layout 生成、测量、局部修订和交付单层示意平面。 [Layout 06 场地与整体组织](docs/Layout06场地与整体组织验收.md) · [Layout 05 规模验收](docs/Layout05规模验证验收.md) · [Layout 后端验收与运行示例](docs/Layout03-04后端闭环验收.md) · [空间拓扑成果契约](docs/topology.md) · [知识服务和本地索引](knowledge/README.md#knowledge-service)
+Lead 是运行入口，可委派 Analyst 分析门诊需求与编制任务书、Topology 基于正式任务书设计或修订空间拓扑，以及 Reviewer 复核净面积。Analyst 可检索本地医疗建筑知识和公开建筑案例。项目提供版本化共享状态和本地 Studio。Lead 可委派 Layout 生成、测量、局部修订和交付单层示意平面。 [Layout 06 场地与整体组织](docs/archive/layout03-07/Layout06场地与整体组织验收.md) · [Layout 05 规模验收](docs/archive/layout03-07/Layout05规模验证验收.md) · [Layout 后端验收与运行示例](docs/archive/layout03-07/Layout03-04后端闭环验收.md) · [空间拓扑成果契约](docs/topology.md) · [知识服务和本地索引](knowledge/README.md#knowledge-service)
 
 ## 项目结构
 
@@ -91,7 +91,7 @@ $taskId = '<task_id>'
 & $mp -X utf8 mediplan.py --db $db --trace resume $taskId --task-type read_state --task-scope '{\"keys\":[\"design_brief\"]}' --message '现在普通诊室有几间？单间净面积是多少？'
 ```
 
-外部案例检索使用腾讯云官方 WSA SDK 的 `SearchPro`。沿用根目录或本目录 `.env` 中的 `TENCENTCLOUD_SECRET_ID` 与 `TENCENTCLOUD_SECRET_KEY`，环境变量可以覆盖。只有 Analyst 发起外部案例检索时才读取凭据并调用接口。回执包含原页 URL、可用摘要、正文片段、原图链接和请求 ID。 [SearchPro 接口](https://cloud.tencent.com/document/product/1806/121811) · [Analyst 元宝搜索验收](docs/Analyst元宝搜索验收报告.md)
+外部案例检索使用腾讯云官方 WSA SDK 的 `SearchPro`。沿用根目录或本目录 `.env` 中的 `TENCENTCLOUD_SECRET_ID` 与 `TENCENTCLOUD_SECRET_KEY`，环境变量可以覆盖。只有 Analyst 发起外部案例检索时才读取凭据并调用接口。回执包含原页 URL、可用摘要、正文片段、原图链接和请求 ID。 [SearchPro 接口](https://cloud.tencent.com/document/product/1806/121811) · [Analyst 元宝搜索验收](docs/archive/system/Analyst元宝搜索验收报告.md)
 
 ## Studio
 

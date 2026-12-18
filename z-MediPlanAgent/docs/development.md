@@ -295,7 +295,7 @@ Topology 使用 `compare_design_brief` 查看历史版本至当前有效版的�
 
 已知规范名称和条款编号时可在 `search_professional_knowledge` 设置 `lexical_only: true`，直接走本地关键词索引。默认仍在配置可用时使用混合检索。
 
-同一委派续办时，`prior_knowledge_reads` 最多提示六处此前可读的位置。它用于找回尚未整理的资料，正式采用以成果条目的 `knowledge_evidence` 为依据。发布程序检验来源可定位性和支持类型，规范适用性与专业充分性仍由相应角色判断。 [研究证据修复及验收记录](fix-log.md)
+同一委派续办时，`prior_knowledge_reads` 最多提示六处此前可读的位置。它用于找回尚未整理的资料，正式采用以成果条目的 `knowledge_evidence` 为依据。发布程序检验来源可定位性和支持类型，规范适用性与专业充分性仍由相应角色判断。 [研究证据修复及验收记录](archive/system/fix-log.md)
 
 草稿面积回执、正式任务书的 `read_design_brief_areas` 和交付的 `completion.area_statistics` 使用同一程序统计。正式面积读取绑定当前有效版本，返回总计、分组明细和缺项。净面积有缺项时保留已知小计及未定的全量值。自由文本只说明面积口径，正式净面积以版本化统计为准。
 
@@ -353,7 +353,7 @@ Layout 06 有分厅服务的项目可用 `generate_layout(strategy="organize")` 
 
 Layout 05 沿用同一成果与完成接口。测量方法更新为 `metric-schematic-2`，硬文本映射绑定完整来源、结构化规则及适用清单。只有独立清单句可直接核验。多候诊最低容量须同时提供 `project.waiting_units` 及每厅服务对象。`balanced` 优先试单主廊双侧分配，`auto` 还可回退到接触嵌入。见[输入示例和验收边界](layout05/能力清单.md)。
 
-当前专业任务为 `layout`，按项目、任务书和 ready 拓扑三个修订号委派。总体任务为 `plan_delivery`，由 Layout 与 Lead 各自复测。未选择标准时沿用 Core 的未分类处理。几何生成调用 `generate_layout`，摘要与比选用 `inspect_layout`，局部移门用 `revise_layout`，选定后用 `publish_floor_layout` 与 `measure_floor_layout`。问题登记和复核复用 `report_layout_issue` 与 `verify_layout_issue`。测绘输入只进入 `study_measured_layout`。见[支持范围、版本和工具](Layout03-04后端闭环验收.md)及[迁移清单](Layout03-04迁移清单.md)。
+当前专业任务为 `layout`，按项目、任务书和 ready 拓扑三个修订号委派。总体任务为 `plan_delivery`，由 Layout 与 Lead 各自复测。未选择标准时沿用 Core 的未分类处理。几何生成调用 `generate_layout`，摘要与比选用 `inspect_layout`，局部移门用 `revise_layout`，选定后用 `publish_floor_layout` 与 `measure_floor_layout`。问题登记和复核复用 `report_layout_issue` 与 `verify_layout_issue`。测绘输入只进入 `study_measured_layout`。见[支持范围、版本和工具](archive/layout03-07/Layout03-04后端闭环验收.md)及[迁移清单](archive/layout03-07/Layout03-04迁移清单.md)。
 
 核心目标：将空间需求及拓扑关系落实为满足相应设计条件的可编辑几何平面。
 
@@ -503,7 +503,7 @@ Lead 的优化以真实调度表现为依据，不通过增加固定业务分支
 
 涉及真实设计资料时，遵循项目的数据安全及追踪配置要求。
 
-专业智能体开发中的真实模型测试、联合调度和研究实验统一使用 LangSmith 的 `MediPlan-V2` 项目。通过现有 Core 和 LangGraph 追踪保留根任务、子任务、模型和工具之间的父子关系。发生委派、反馈、续办、成果发布和完成验证时，保留对应事件及实际回执。研究实验在根追踪设置实验、案例、方法、模型和重复编号，并将 Token、耗时、工具调用、异常、状态以及对应成果版本的独立评价关联到同一次运行。阶段报告给出追踪链接与本地证据路径。真实项目正文保持云端隐藏，专业能力验收使用真实模型、工具和成果。 [03-B 运行和核对范例](Topology03B阶段验收报告.md)
+专业智能体开发中的真实模型测试、联合调度和研究实验统一使用 LangSmith 的 `MediPlan-V2` 项目。通过现有 Core 和 LangGraph 追踪保留根任务、子任务、模型和工具之间的父子关系。发生委派、反馈、续办、成果发布和完成验证时，保留对应事件及实际回执。研究实验在根追踪设置实验、案例、方法、模型和重复编号，并将 Token、耗时、工具调用、异常、状态以及对应成果版本的独立评价关联到同一次运行。在现有验收条目或重大阶段 README 中注明可公开的证据位置，按隐私配置保留追踪标识。真实项目正文保持云端隐藏，专业能力验收使用真实模型、工具和成果。 [03-B 运行和核对范例](archive/system/Topology03B阶段验收报告.md)
 
 ## 9. 开发推进原则
 

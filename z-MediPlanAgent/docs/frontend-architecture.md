@@ -58,7 +58,7 @@ Thinking、协作摘要和工具摘要共用 `components/TextShimmer.tsx`。轮�
 
 ## 初始化验收
 
-运行入口见[前端 README](../frontend/README.md)，实测结果见[系统验收记录](acceptance.md#mediplan-v2-前端工程初始化)。
+运行入口见[前端 README](../frontend/README.md)，实测结果见[系统验收记录](archive/acceptance.md#mediplan-v2-前端工程初始化)。
 
 ## F04 人工决策与底部输入区
 

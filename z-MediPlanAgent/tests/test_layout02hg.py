@@ -1,5 +1,6 @@
 """Tests read preserved full-floor attempts. No extra budget is used."""
 from copy import deepcopy
+from hashlib import sha256
 from pathlib import Path
 from collections import Counter
 import re
@@ -60,7 +61,15 @@ def test_first_failure_is_preserved(root,p):
     assert initial['firstLog']==digest(root/'g1.log')
     assert 'horizontal projecting edge' in (root/'g1.log').read_text('utf8')
     frozen = read(root/'freeze.json')
-    assert all(digest(Path(k))==v for k,v in frozen['sources'].items())
+    for k, expected in frozen['sources'].items():
+        path = Path(k)
+        if path.parent == Path('docs') and path.match('Layout02H-F*.md'):
+            # Reverse only the two directory levels added to links in the archived reports.
+            archived = Path('docs/archive/layout01-02') / path.name
+            original = archived.read_bytes().replace(b'](../../../', b'](../')
+            assert sha256(original).hexdigest() == expected, k
+        else:
+            assert digest(path) == expected, k
     assert initial['inputs']['combined']==validate(p.data)
 
 
