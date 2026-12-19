@@ -1,8 +1,8 @@
 # MediPlan V2 研发总览与验收
 
-**截至 Layout16，MediPlan 研究版能从场地条件或全院门诊委托分配楼层需求，生成含门诊、急诊、医技、药房和住院联系的首层平面。十科和十三科入口双翼方案的同科室往返缩短，四个中小规模同题仍变长。**
+**Layout18 研究版已把真实诊区统计和第三章关系预测用于首层排布与改案。开启 Frequency 后，8 道同题对照中 7 道改变了几何，患者全程 3 题缩短、4 题增加、1 题不变。双入口社区的急诊面宽不足已有解，医护穿候诊、洁污交接和长直廊仍需独立审查。**
 
-[最新平面](layout16/Layout16.pdf) · [Layout16 实验报告](layout16/README.md) · [Layout15 平面](layout15/Layout15.pdf) · [Layout15 研究总结](layout15/README.md) · [Layout14 平面](layout14/Layout14.pdf) · [Layout14 研究总结](layout14/README.md) · [Layout12 平面](layout12/Layout12.pdf) · [两代同题对照](layout12/Comparison.pdf) · [真实医院对读](layout12/RealCases.pdf) · [流线](layout12/Circulation.pdf) · [实验评价](layout12/Evaluation.md) · [归档前完整验收记录](archive/acceptance.md)
+[最新平面](layout18/Layout18.pdf) · [Layout18 研究总结](layout18/README.md) · [Layout17 平面](layout17/Layout17.pdf) · [Layout17 研究总结](layout17/README.md) · [Layout16 平面](layout16/Layout16.pdf) · [Layout16 实验报告](layout16/README.md) · [Layout15 平面](layout15/Layout15.pdf) · [Layout15 研究总结](layout15/README.md) · [Layout14 平面](layout14/Layout14.pdf) · [Layout14 研究总结](layout14/README.md) · [Layout12 平面](layout12/Layout12.pdf) · [两代同题对照](layout12/Comparison.pdf) · [真实医院对读](layout12/RealCases.pdf) · [流线](layout12/Circulation.pdf) · [实验评价](layout12/Evaluation.md) · [归档前完整验收记录](archive/acceptance.md)
 
 ## 1　当前能力和使用边界
 
@@ -38,6 +38,8 @@
 | [14](layout14/README.md) · [图册](layout14/Layout14.pdf) · [证据](layout14/evidence.zip) | 柱网前置、共享边界、区域服务和避柱重算。未找到 Layout13 可复现基线 | 66 次请求中 61 份可行，183 间同题获 4 种组织。无网组共享后墙后短边合计也从 183 降至 0。与 Layout12 比，12 题有 8 题全程变长，交通占比均上升。未验算结构或跨层连续性 |
 | [15](layout15/README.md) · [图册](layout15/Layout15.pdf) · [证据](layout15/evidence.zip) | 分用途面积和形态分布、厅街错位、后场择向、外围尺寸与代表房间选标 | 24 组运行通过几何及路径复核。五科同题诊室净面积由 1 档增至 11 档，患者全程 101.5 → 120.2 m。四组同柱距消融的留出相对面积误差 0.3222 → 0.3108。大型方案洁污仍有交叉，未做合规审查 |
 | [16](layout16/README.md) · [图册](layout16/Layout16.pdf) · [证据](layout16/evidence.zip) | 分层策划、首层分区与六类流线。110 张标注中 42 张明确为首层，生成 18 案并复算 6 份 Layout15 同题 | 入口双翼与前版按共同科室比较，十科往返 201.8 → 151.4 m，十三科 173.5 → 165.4 m。交通面积占比仍高，检查与急诊转运共道。上层仅分配需求，V2 用脚本模型验收 |
+| [17](layout17/README.md) · [图册](layout17/Layout17.pdf) · [证据](layout17/evidence.zip) | 可建区与入口参与逐组拼接，比较同址五案、八种地块、跨规模和一块社区医疗留出地。主实验及对照 26 案，另有 2 案复选 | 五科患者室内往返较 Layout16 围院从 191.23 降至 115.32 m，穿候诊医护路线从 8 降至 4 条。十三科仍慢于上版双翼。单入口盲测通过，按原图双入口补测时自动推定的急诊面宽不足 |
+| [18](layout18/README.md) · [图册](layout18/Layout18.pdf) · [证据](layout18/evidence.zip) | 训练案例、功能分区与软关系进入诊区分割和组团拼接。8 题 10 组对照，20 题 24 份展示方案，另做 7 份既有测试来源的诊室数量迁移 | 五科改案使患者室内外往返从 219.01 降至 173.41 m，仍有 4 条医护路线穿候诊。真实模型完成选案并收到退回意见，未获认可。研究入口和 Reviewer 交接见报告 |
 
 ## 4　Layout12 的论文证据与反例
 
