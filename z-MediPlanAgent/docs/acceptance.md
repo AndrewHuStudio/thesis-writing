@@ -1,8 +1,8 @@
 # MediPlan V2 研发总览与验收
 
-**截至 Layout15，MediPlan 研究版可从科室任务和场地条件生成带柱网、门、家具及分级尺寸的门诊首层平面。六组同题的房间面积差异扩大，公共直通段缩短，四组患者全程仍变长。**
+**截至 Layout16，MediPlan 研究版能从场地条件或全院门诊委托分配楼层需求，生成含门诊、急诊、医技、药房和住院联系的首层平面。十科和十三科入口双翼方案的同科室往返缩短，四个中小规模同题仍变长。**
 
-[最新平面](layout15/Layout15.pdf) · [Layout15 研究总结](layout15/README.md) · [Layout14 平面](layout14/Layout14.pdf) · [Layout14 研究总结](layout14/README.md) · [Layout12 平面](layout12/Layout12.pdf) · [两代同题对照](layout12/Comparison.pdf) · [真实医院对读](layout12/RealCases.pdf) · [流线](layout12/Circulation.pdf) · [实验评价](layout12/Evaluation.md) · [归档前完整验收记录](archive/acceptance.md)
+[最新平面](layout16/Layout16.pdf) · [Layout16 实验报告](layout16/README.md) · [Layout15 平面](layout15/Layout15.pdf) · [Layout15 研究总结](layout15/README.md) · [Layout14 平面](layout14/Layout14.pdf) · [Layout14 研究总结](layout14/README.md) · [Layout12 平面](layout12/Layout12.pdf) · [两代同题对照](layout12/Comparison.pdf) · [真实医院对读](layout12/RealCases.pdf) · [流线](layout12/Circulation.pdf) · [实验评价](layout12/Evaluation.md) · [归档前完整验收记录](archive/acceptance.md)
 
 ## 1　当前能力和使用边界
 
@@ -37,6 +37,7 @@
 | [12](layout12/README.md) · [图册](layout12/Layout12.pdf) | 将用途尺度、公共服务、分科工作面、多门指派和实际路径纳入生成与审查 | 含服务的全程明显缩短。后场仍与候诊冲突，真实模型未自主完成返修 |
 | [14](layout14/README.md) · [图册](layout14/Layout14.pdf) · [证据](layout14/evidence.zip) | 柱网前置、共享边界、区域服务和避柱重算。未找到 Layout13 可复现基线 | 66 次请求中 61 份可行，183 间同题获 4 种组织。无网组共享后墙后短边合计也从 183 降至 0。与 Layout12 比，12 题有 8 题全程变长，交通占比均上升。未验算结构或跨层连续性 |
 | [15](layout15/README.md) · [图册](layout15/Layout15.pdf) · [证据](layout15/evidence.zip) | 分用途面积和形态分布、厅街错位、后场择向、外围尺寸与代表房间选标 | 24 组运行通过几何及路径复核。五科同题诊室净面积由 1 档增至 11 档，患者全程 101.5 → 120.2 m。四组同柱距消融的留出相对面积误差 0.3222 → 0.3108。大型方案洁污仍有交叉，未做合规审查 |
+| [16](layout16/README.md) · [图册](layout16/Layout16.pdf) · [证据](layout16/evidence.zip) | 分层策划、首层分区与六类流线。110 张标注中 42 张明确为首层，生成 18 案并复算 6 份 Layout15 同题 | 入口双翼与前版按共同科室比较，十科往返 201.8 → 151.4 m，十三科 173.5 → 165.4 m。交通面积占比仍高，检查与急诊转运共道。上层仅分配需求，V2 用脚本模型验收 |
 
 ## 4　Layout12 的论文证据与反例
 
