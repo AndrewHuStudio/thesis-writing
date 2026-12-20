@@ -2,6 +2,8 @@
 
 from collections import Counter
 
+from core.completion import CompletionContext, READ_STATE
+
 from tools.layout18.formal import BRIEF_KEY, LAYOUT_KEY, ORG, REPORT, STUDY
 from tools.layout_geometry.audit import fingerprint
 from tools.ground_program import FIELDS
@@ -139,7 +141,15 @@ def summary(key, item, role="lead"):
     return {}
 
 
-def project_context(store, roles, state):
+def readiness(store, standard, state):
+    """Advisory preflight only. Core still checks the actual evidence at finish."""
+    context = CompletionContext(state["completion_scope"], tuple(state.get("evidence", ())),
+                                store.read, store.published_history)
+    check = standard.check(context)
+    return dict(ready=check.reason is None, missing=check.reason)
+
+
+def project_context(store, roles, state, *, standards=None):
     role = roles[state["agent"]]
     scope = state.get("completion_scope", {})
     if (state.get("completion_type") not in ("ground_delivery", "floor_review")
@@ -187,6 +197,11 @@ def project_context(store, roles, state):
     successes = Counter(r["tool"] for r in reads if r["receipt"]["ok"])
     if successes:
         result["successful_actions"] = dict(successes)
+    if standards and state.get("evidence"):
+        name = state.get("completion_type")
+        standard = READ_STATE if name == "read_state" else standards.get(name)
+        if standard:
+            result["completion_check"] = readiness(store, standard, state)
     if len(reads) >= 4 and all(r["tool"] in ("read_state", "read_artifact") for r in reads[-4:]):
         result["reading"] = "已连续读取四次。利用现有证据采取行动，或交代尚缺的条件，避免重复查询。"
     return result

@@ -267,3 +267,18 @@ def test_raw_access_is_available_on_demand_without_losing_paging():
     ctx["task_type"] = "conversation"
     system["content"] = "role"+CONTRACT+encode(ctx)
     assert projected("read_state", {})[1] == tools
+
+
+def test_readiness_only_after_scoped_receipt_and_current_version(tmp_path):
+    from agents.project_context import readiness
+    from core.store import Store
+    from core.completion import READ_STATE
+    store = Store(tmp_path/"current.sqlite3")
+    store.seed({"project": {"floors": 1}})
+    scope = {"keys": ["project"]}
+    state = dict(completion_scope=scope, evidence=[])
+    assert not readiness(store, READ_STATE, state)["ready"]
+    state["evidence"] = [dict(tool="read_state", receipt={"ok": True, "data": {"project": {"revision": 1}}})]
+    assert readiness(store, READ_STATE, state)["ready"]
+    store.commit("update-project", key="project", expected_revision=1, value={"floors": 2})
+    assert not readiness(store, READ_STATE, state)["ready"]

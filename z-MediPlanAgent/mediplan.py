@@ -99,7 +99,8 @@ def mediplan(model, store, *, checkpointer=None, knowledge_service=None, local_r
     limits.setdefault("assignment_context", resume_knowledge_reads)
     external = (replace(SEARCH_EXTERNAL_CASES, run=local_research_only) if local_research else SEARCH_EXTERNAL_CASES)
     roles = (LEAD, ANALYST, TOPOLOGY, LAYOUT, REVIEWER)
-    limits.setdefault("task_context", partial(project_context, store, {role.name: role for role in roles}))
+    limits.setdefault("task_context", partial(project_context, store, {role.name: role for role in roles},
+                                                standards=COMPLETION_STANDARDS))
     if isinstance(model, ApiyiModel):
         model = DecisionModel(model)
     runtime = Runtime(model, store, roles,
