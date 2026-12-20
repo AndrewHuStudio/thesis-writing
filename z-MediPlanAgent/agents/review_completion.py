@@ -2,7 +2,7 @@
 
 from core.completion import CompletionCheck, CompletionStandard
 from agents.area_completion import AREA_REVIEW
-from tools.reviewer.recheck import comparison, feedback
+from tools.reviewer.recheck import comparison, coverage, feedback, shared_distance
 from tools.reviewer.publication import REPORT_KEY, REVIEW_FLOOR, SCOPE
 
 
@@ -20,6 +20,8 @@ def check_floor(context):
     result = dict(artifact=ref, sources=report["sources"], indoor=report["indoor"],
                   not_evaluated=report["not_evaluated"], skipped=len(report["skipped"]),
                   findings=len(report["issues"]), unverified=report["unverified"])
+    result["coverage"] = coverage(report)
+    result["shared_m"] = shared_distance(report)
     result["feedback"] = list(feedback(report, ref))[:5]
     earlier = context.published_history(REPORT_KEY, "floor_layout", report["sources"]["floor_layout"])
     if earlier:

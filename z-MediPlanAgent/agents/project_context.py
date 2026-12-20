@@ -4,12 +4,26 @@ from collections import Counter
 
 from tools.layout18.formal import BRIEF_KEY, LAYOUT_KEY, ORG, REPORT, STUDY
 from tools.layout_geometry.audit import fingerprint
+from tools.reviewer.recheck import coverage, shared_distance
 
 
 def compact(value):
     if len(value) <= 12:
         return value
     return {"count": len(value), "sample": dict(list(value.items())[:6])}
+
+
+def waiting_conflicts(report):
+    names = {r["id"]: r["name"] for r in report["rooms"]}
+    targets = {r["id"]: r["target"] for r in report["routes"]}
+    crossings = Counter()
+    for issue in report["issues"]:
+        if issue["code"] == "staff_wait":
+            halls = tuple(names[k] for k in issue["roomIds"])
+            for key in issue["routeIds"]:
+                target = targets[key]
+                crossings[("、".join(halls), names.get(target, target))] += 1
+    return [dict(hall=h, target=t, count=n) for (h, t), n in crossings.most_common(12)]
 
 
 def summary(key, item):
@@ -32,6 +46,8 @@ def summary(key, item):
                     doors=len(item["plan"]["doors"]), decision=binding["decision"][:160])
     if key == REPORT:
         return dict(sources=item["sources"], indoor=item["indoor"], skipped=len(item["skipped"]),
+                    waiting_by_target_first12=waiting_conflicts(item),
+                    coverage=coverage(item), shared_m=shared_distance(item),
                     not_evaluated=list(item["not_evaluated"]), findings=dict(Counter(i["code"] for i in item["issues"])),
                     actionable=len(item.get("requests", [])), unverified=item["unverified"])
     return {}
@@ -42,7 +58,7 @@ def project_context(store, roles, state):
     scope = state.get("completion_scope", {})
     if (state.get("completion_type") not in ("ground_delivery", "floor_review")
             and scope.get("operation") not in ("program", "organize", "compose")
-            and "floor_revision" not in scope):
+            and "floor_revision" not in scope and REPORT not in scope.get("keys", [])):
         return {}
     keys = [k for k in (BRIEF_KEY, ORG, STUDY, LAYOUT_KEY, REPORT) if k in role.read_keys]
     result = {}

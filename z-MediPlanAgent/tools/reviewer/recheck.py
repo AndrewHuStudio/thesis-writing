@@ -6,6 +6,21 @@ from core.feedback import issue_id
 from tools.reviewer.changes import signature
 
 
+def coverage(report):
+    total = len(report["routes"])
+    controls = sum(r["role"] == "main_counter" for r in report["routes"])
+    return dict(all_tasks=total, main_counter_controls=controls, excluding_controls=total-controls,
+                skipped=len(report["skipped"]))
+
+
+def shared_distance(report):
+    counts = Counter(r["role"] for r in report["routes"])
+    return [dict(roles=row["roles"], metres=round(row["sharedM"], 3),
+                 tasks_by_role={role: counts[role] for role in row["roles"]},
+                 scope="两类各自全部室内任务的路径先分别求并集，再取交集长度。统计覆盖全楼层，不限于候诊区或穿候诊任务。")
+            for row in report["contacts"]]
+
+
 def comparison(before, after):
     def rooms(view):
         return {(r["id"], r["group"], r["kind"], r["name"]) for r in view["rooms"]}

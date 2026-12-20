@@ -16,6 +16,7 @@ from test_requirements import confirmed, example_brief
 from test_spatial_topology import example_topology
 from tools.design_brief import BRIEF_KEY, DESIGN_BRIEF
 from tools.layout_contract import FLOOR_LAYOUT, LAYOUT_KEY, PROJECT_KEY, prepare_layout_input
+from tools.layout18.formal import FORMAL_FLOOR, ORG, REPORT, STUDY
 from tools.publish_topology import PUBLISH_TOPOLOGY
 from tools.spatial_topology import SPATIAL_TOPOLOGY, TOPOLOGY_KEY
 
@@ -220,17 +221,23 @@ def test_application_delegates_layout_with_controlled_publications(project):
     with patch("mediplan.Runtime", wraps=Runtime) as assembly:
         graph = mediplan(None, project)
     configuration = assembly.call_args
-    assert configuration.kwargs["artifacts"][LAYOUT_KEY] is FLOOR_LAYOUT
+    assert configuration.kwargs["artifacts"][LAYOUT_KEY] is FORMAL_FLOOR
+    assert FORMAL_FLOOR.schema["oneOf"][0] is FLOOR_LAYOUT.schema
+    assert FORMAL_FLOOR.schema["oneOf"][1]["properties"]["schema_version"] == {"const": 2}
     assert "layout" in configuration.kwargs["completion_standards"]
     assert "specialist_layout" in graph.get_graph().nodes
     runtime = Runtime(*configuration.args, **configuration.kwargs)
     registry = runtime.registry(LAYOUT, allow_delegation=False)
     assert set(registry["read_artifact"].parameters["properties"]["key"]["enum"]) == {
         BRIEF_KEY, TOPOLOGY_KEY, LAYOUT_KEY, PROJECT_KEY, "layout_study", "design_issues", "measured_layout_study", "layout_options",
+        ORG, STUDY, REPORT,
     }
     assert "write_state" not in registry
     assert {tool.publishes for tool in registry.values() if tool.publishes} == {LAYOUT_KEY, "layout_study", "design_issues",
-                                                                            "measured_layout_study", "layout_options"}
+                                                                            "measured_layout_study", "layout_options", STUDY}
+    assert registry["reconsider_ground_floor"].publishes == STUDY
+    assert registry["select_ground_floor"].publishes == LAYOUT_KEY
+    assert "review_floor_layout" not in registry and "organize_ground_floor" not in registry
     from agents.topology import TOPOLOGY
 
     topo_tools = runtime.registry(TOPOLOGY, allow_delegation=False)
