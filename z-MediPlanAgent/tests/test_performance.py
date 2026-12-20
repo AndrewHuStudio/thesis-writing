@@ -296,3 +296,49 @@ def test_open_site_offers_existing_clinical_vocabulary_without_making_choices():
     assert "department_vocabulary" not in locked
     assert round(locked["site"]["buildable_m2"]) == 28791
     assert project_summary({"layout_site": {"boundary": None}})["site"] == "unverified"
+
+
+def test_present_circulation_counts_as_journeys_and_exclude_prior_worksheet():
+    from agents.project_context import summary
+    from experiments.performance_run import INPUT
+    from zipfile import ZipFile
+    import json
+    with ZipFile(INPUT) as archive:
+        case = json.loads(archive.read("B.json"))
+    report = summary("floor_review_report", case["review"])
+    floor = summary("floor_layout", case["floor_layout"])
+    assert "staff_wait" not in floor["plan_metrics"]
+    assert "waste_public" not in floor["plan_metrics"]
+    assert report["unit"]["staff_wait"] == "staff_routes_crossing_waiting"
+    assert report["unit"]["clean_pairs"] == "waste_routes_contacting_logistics"
+    assert report["metrics"]["clean_pairs"] == report["findings"]["clean_soiled_contact"]
+
+
+def test_last_three_distinct_current_pages_stay_visible_for_candidate_comparison():
+    from agents.decision_context import CONTRACT, project_request
+    from core.model import encode, decode
+    contract = dict(task_type="layout", scope=dict(operation="compose"),
+                    project_work={"ground_study": dict(revision=3, stale=False)})
+    messages = [dict(role="system", content="role"+CONTRACT+encode(contract)),
+                dict(role="user", content="比较实测候选")]
+    for i, plan in enumerate([0, 1, 0, 2]):
+        messages.append(dict(role="assistant", content="", tool_calls=[{"id": str(i)}]))
+        data = dict(artifact=dict(key="ground_study", revision=3), path=["plans", plan],
+                    offset=18, items=[{"key": "metrics", "value": str(plan)*2300}])
+        messages.append(dict(role="tool", tool_call_id=str(i),
+                             content=encode(dict(ok=True, tool="read_artifact", data=data))))
+    model, _ = project_request(messages, [])
+    pages = [decode(row["content"])["data"] for row in model if row["role"] == "tool"]
+    assert pages[0]["reference_only"]
+    assert [p["path"][-1] for p in pages if "items" in p] == [1, 0, 2]
+
+
+def test_candidate_tradeoffs_do_not_imply_a_single_winner():
+    from agents.project_context import study_summary
+    study = dict(method={"seed": 1}, sources={"ground_organization": 1},
+                 comparison=[dict(candidate=1, staff_wait=7, outpatient_m=101.92),
+                             dict(candidate=2, staff_wait=12, outpatient_m=87.68)])
+    rows = study_summary(study)["alternatives"]
+    assert rows[0]["above_minimum"] == {"outpatient_m": 14.24, "staff_wait": 0}
+    assert rows[1]["above_minimum"] == {"outpatient_m": 0, "staff_wait": 5}
+    assert "chosen" not in study and "above_minimum" not in study["comparison"][0]

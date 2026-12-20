@@ -47,7 +47,19 @@ def study_summary(item):
         access = checks[index].get("global") if index < len(checks) else None
         row["predicted_access"] = ({k: access[k] for k in ("total", "direct", "adjacent_only", "remote")}
                                    if access else None)
+        if index < len(item.get("plans", [])):
+            plan = item["plans"][index]
+            m = plan.get("metrics", {})
+            row["plan_metrics"] = {k: m[k] for k in ("footprint_m2", "reachable", "collisions", "outside_m2",
+                                                     "area_error", "seats", "entries", "doors", "traffic_share",
+                                                     "fixed_overlap_m2", "lobby_m2", "longest_run") if k in m}
         rows.append(row)
+    if len(rows) > 1 and all(r.get("ok", True) for r in rows) and len({r.get("clinics") for r in rows}) == 1:
+        comparable = ("outpatient_m", "staff_wait", "clean_pairs", "waste_public")
+        minima = {k: min(r[k] for r in rows) for k in comparable
+                  if all(type(r.get(k)) in (int, float) for r in rows)}
+        for row in rows:
+            row["above_minimum"] = {k: round(row[k]-value, 3) for k, value in minima.items()}
     return dict(sources=item["sources"], candidates=len(rows), seed=method["seed"],
                 model_version=prediction.get("version"), alternatives=rows)
 
@@ -129,8 +141,8 @@ def summary(key, item, role="lead"):
         plan = item["plan"]
         openings = Counter(d["kind"] for d in plan["doors"])
         fields = ("footprint_m2", "outside_m2", "fixed_overlap_m2", "collisions", "reachable",
-                  "area_error", "entries", "seats", "staff_wait", "clean_soiled_doors",
-                  "shared_staff_entry", "shared_logistics_entry", "waste_public", "shared_staff_doors")
+                  "area_error", "entries", "seats", "clean_soiled_doors",
+                  "shared_staff_entry", "shared_logistics_entry", "shared_staff_doors")
         return dict(sources=item["sources"], method=binding["method"], study_revision=binding["study_revision"],
                     candidate=binding["candidate"], rooms=len(item["plan"]["rooms"]),
                     doors=len(item["plan"]["doors"]), checks=binding["checks"],
@@ -145,6 +157,8 @@ def summary(key, item, role="lead"):
             if row["code"] not in by_code:
                 by_code[row["code"]] = row
         return dict(sources=item["sources"], indoor=item["indoor"], skipped=len(item["skipped"]),
+                    unit=dict(staff_wait="staff_routes_crossing_waiting",
+                              clean_pairs="waste_routes_contacting_logistics"),
                     metrics={k: item.get("metrics", {}).get(k) for k in
                              ("staff_wait", "staff_overlap", "clean_pairs", "waste_public")},
                     first_issue_by_code=by_code if role in ("reviewer", "layout", "lead") else {},

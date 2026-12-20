@@ -58,6 +58,35 @@ def previous_read(message, current):
     return message | {"content": encode(row | {"data": reference})}
 
 
+def comparison_pages(messages, current):
+    """Retain a small working set of distinct original pages for side-by-side decisions."""
+    keys, keep = set(), set()
+    remaining = 12_288
+    for index in range(len(messages)-1, 0, -1):
+        message = messages[index]
+        if message["role"] != "tool":
+            continue
+        row = decode(message["content"])
+        if row.get("tool") != "read_artifact" or not row.get("ok"):
+            continue
+        data = row.get("data", {})
+        ref = data.get("artifact")
+        if not ref or data.get("historical"):
+            continue
+        state = current.get(ref["key"], {})
+        if state.get("revision") != ref["revision"] or state.get("stale"):
+            continue
+        key = (ref["key"], tuple(data.get("path", [])), data.get("offset"), tuple(data.get("item_ids", [])))
+        n = len(message["content"].encode())
+        if key not in keys and n <= remaining:
+            keep.add(index)
+            keys.add(key)
+            remaining -= n
+            if len(keys) == 3:
+                break
+    return keep
+
+
 def project_request(messages, tools):
     if not messages or messages[0]["role"] != "system":
         return messages, tools
@@ -85,7 +114,9 @@ def project_request(messages, tools):
             updated = messages[-1] | {"content": encode(recent | {"project_work": current})}
             payload = encode({k: v for k, v in contract.items() if k != "project_work"})
     result = [messages[0] | {"content": prompt.rstrip()+sep+payload}]
-    result.extend(previous_read(m, current) if i < last else m for i, m in enumerate(messages[1:], 1))
+    keep = comparison_pages(messages, current)
+    result.extend(previous_read(m, current) if i < last and i not in keep else m
+                  for i, m in enumerate(messages[1:], 1))
     if updated is not None:
         result[-1] = updated
     raw = (purpose == "read_state" or recent.get("tool") == "read_artifact"
