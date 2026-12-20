@@ -100,6 +100,7 @@ def reassess(approved, case, plan, org):
     metrics = {"layout": result["report"]["metrics"], "grid": result["check"]["metrics"]}
     if "review" in result:
         metrics["hospital"] = result["review"]
+        metrics["entries"] = result["clearance"]["entries"]
     return sorted(set(result["issues"])), metrics, result["report"]["feedback"]
 
 

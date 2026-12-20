@@ -107,6 +107,7 @@ def reassess(approved, case, plan, org):
             data = examine({"plan": plan, "case": case, "organization": org, "clearance": paths})
             errors += data["issues"]
             metrics["hospital"] = data
+            metrics["entries"] = paths["entries"]
     return sorted(set(errors)), metrics, report["feedback"]
 
 

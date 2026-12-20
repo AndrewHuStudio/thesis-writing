@@ -40,6 +40,11 @@ def issue(c, g, pods, item, clinical):
     for group, (unit, _) in clinical.items():
         built[group] = unit
     rows, pins = join(built, item)
+    return issue_rows(c, g, rows, pins, item)
+
+
+def issue_rows(c, g, rows, pins, item):
+    """Issue both initial placements and locally revised banks through the same checks."""
     current = certify(c, rows)
     org = scheme(g)
     assignments = {}

@@ -1,0 +1,290 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MediPlan Reviewer · site geometry v1",
+  "oneOf": [{"$ref":"#/$defs/scene"},{"$ref":"#/$defs/pair"}],
+  "$defs": {
+    "id": {"type":"string","minLength":1},
+    "ids": {"type":"array","items":{"$ref":"#/$defs/id"},"uniqueItems":true},
+    "digest": {"type":"string","pattern":"^[0-9a-f]{64}$"},
+    "event": {
+      "type":"object",
+      "required":["type","turnId","taskId","revision","sceneId","documentId","redlineId","setbackId"],
+      "properties":{
+        "turnId":{"$ref":"#/$defs/id"},
+        "taskId":{"$ref":"#/$defs/id"},
+        "revision":{"type":"integer","minimum":1},
+        "sceneId":{"$ref":"#/$defs/digest"},
+        "documentId":{"$ref":"#/$defs/id"},
+        "redlineId":{"$ref":"#/$defs/id"},
+        "setbackId":{"$ref":"#/$defs/id"}
+      },
+      "oneOf":[
+        {
+          "required":["scene"],
+          "properties":{"type":{"const":"review-snapshot"},"scene":{"$ref":"#/$defs/scene"}}
+        },
+        {
+          "required":["attemptId","layer","flows"],
+          "properties":{
+            "type":{"const":"review-visibility"},
+            "attemptId":{"$ref":"#/$defs/id"},
+            "layer":{"enum":["plan","zone","heat"]},
+            "flows":{"type":"array","items":{"$ref":"#/$defs/role"},"uniqueItems":true},
+            "overlayId":{"$ref":"#/$defs/digest"}
+          }
+        },
+        {
+          "required":["attemptId","roomIds","routeIds","bounds"],
+          "properties":{
+            "type":{"const":"review-focus"},
+            "attemptId":{"$ref":"#/$defs/id"},
+            "roomIds":{"$ref":"#/$defs/ids"},
+            "routeIds":{"$ref":"#/$defs/ids"},
+            "issueId":{"$ref":"#/$defs/id"},
+            "bounds":{"type":"array","items":{"type":"number"},"minItems":4,"maxItems":4}
+          }
+        },
+        {
+          "required":["roomIds","routeIds","objectIds"],
+          "properties":{
+            "type":{"const":"review-selection"},
+            "roomIds":{"$ref":"#/$defs/ids"},
+            "routeIds":{"$ref":"#/$defs/ids"},
+            "objectIds":{"$ref":"#/$defs/ids"}
+          }
+        },
+        {
+          "required":["attemptId","status"],
+          "properties":{
+            "type":{"const":"review-receipt"},
+            "attemptId":{"$ref":"#/$defs/id"},
+            "status":{"enum":["accepted","expired","failed"]},
+            "message":{"type":"string"}
+          }
+        }
+      ],
+      "unevaluatedProperties":false
+    },
+    "role": {"enum":["patient","staff","logistics","waste","emergency","inpatient","main_counter","family","upper","diagnosis"]},
+    "point": {"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2},
+    "line": {"type":"array","items":{"$ref":"#/$defs/point"},"minItems":2},
+    "ring": {"type":"array","items":{"$ref":"#/$defs/point"},"minItems":4},
+    "shape": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["exterior","holes"],
+      "properties": {"exterior":{"$ref":"#/$defs/ring"},"holes":{"type":"array","items":{"$ref":"#/$defs/ring"},"minItems":0}}
+    },
+    "frame": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["units","space","level","basis","boundary","buildable"],
+      "properties": {
+        "units": {"const":"m"},
+        "space": {"const":"siteXY"},
+        "level": {"const":1},
+        "basis": {
+          "anyOf": [
+            {"type":"null"},
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["origin","ccw_deg"],
+              "properties": {"origin":{"$ref":"#/$defs/point"},"ccw_deg":{"type":"number"}}
+            }
+          ]
+        },
+        "boundary": {"$ref":"#/$defs/shape"},
+        "buildable": {"type":"array","items":{"$ref":"#/$defs/shape"},"minItems":1}
+      }
+    },
+    "room": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id","name","group","kind","zone","points","heat","byRole"],
+      "properties": {
+        "id": {"type":"string","minLength":1},
+        "name": {"type":"string","minLength":1},
+        "group": {"type":"string","minLength":1},
+        "kind": {"type":"string","minLength":1},
+        "zone": {"type":"string","pattern":"^Z(0[1-9]|1[0-4])$"},
+        "points": {"$ref":"#/$defs/ring"},
+        "heat": {"type":"integer","minimum":0},
+        "byRole": {"type":"object","propertyNames":{"$ref":"#/$defs/role"},"additionalProperties":{"type":"integer","minimum":0}}
+      }
+    },
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id","role","target","stops","entryIds","roomIds","doorIds","points","indoorM","fullPoints","totalM"],
+      "properties": {
+        "id": {"type":"string","minLength":1},
+        "role": {"$ref":"#/$defs/role"},
+        "target": {"type":"string","minLength":1},
+        "stops": {"type":"array","items":{"type":"string","minLength":1},"minItems":2},
+        "entryIds": {"type":"array","items":{"type":"string","minLength":1},"minItems":1},
+        "roomIds": {"type":"array","items":{"type":"string","minLength":1},"minItems":1},
+        "doorIds": {"type":"array","items":{"type":"string","minLength":1},"minItems":0},
+        "points": {"$ref":"#/$defs/line"},
+        "indoorM": {"type":"number"},
+        "fullPoints": {"$ref":"#/$defs/line"},
+        "totalM": {"type":"number"}
+      }
+    },
+    "opening": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id","kind","spaces","points"],
+      "properties": {
+        "id": {"type":"string","minLength":1},
+        "kind": {"type":"string","minLength":1},
+        "spaces": {"type":"array","items":{"type":"string","minLength":1},"minItems":2,"maxItems":2},
+        "points": {"$ref":"#/$defs/line"}
+      }
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id","role","doorId","proposed","points"],
+      "properties": {
+        "id": {"type":"string","minLength":1},
+        "role": {"type":"string","minLength":1},
+        "doorId": {"type":"string","minLength":1},
+        "proposed": {"type":"boolean"},
+        "points": {"$ref":"#/$defs/line"}
+      }
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["roomId","points"],
+      "properties": {"roomId":{"type":"string","minLength":1},"points":{"$ref":"#/$defs/line"}}
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id","code","severity","owner","title","suggestion","roomIds","routeIds","entryIds","geometry","bounds"],
+      "properties": {
+        "id": {"type":"string","minLength":1},
+        "code": {
+          "enum": ["staff_wait","waste_public","clean_soiled_contact","emergency_waste_gate","shared_gate","window_missing","window_obstructed","continuous_street"]
+        },
+        "severity": {"enum":["warning","notice"]},
+        "owner": {"enum":["layout","topology","analyst"]},
+        "title": {"type":"string","minLength":1},
+        "suggestion": {"type":"string","minLength":1},
+        "roomIds": {"type":"array","items":{"type":"string","minLength":1},"minItems":0},
+        "routeIds": {"type":"array","items":{"type":"string","minLength":1},"minItems":0},
+        "entryIds": {"type":"array","items":{"type":"string","minLength":1},"minItems":0},
+        "geometry": {"type":"array","items":{"$ref":"#/$defs/geometry"},"minItems":1},
+        "bounds": {"type":"array","items":{"type":"number"},"minItems":4,"maxItems":4}
+      }
+    },
+    "geometry": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type","points"],
+          "properties": {"type":{"const":"Point"},"points":{"type":"array","items":{"$ref":"#/$defs/point"},"minItems":1,"maxItems":1}}
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type","points"],
+          "properties": {"type":{"const":"LineString"},"points":{"$ref":"#/$defs/line"}}
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type","points"],
+          "properties": {"type":{"const":"Polygon"},"points":{"$ref":"#/$defs/ring"}}
+        }
+      ]
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total","urgent","detour","staff_wait","staff_overlap","waste_public","clean_pairs","supply","blind","straight","share","fissure","service"],
+      "properties": {
+        "total": {"type":"number"},
+        "urgent": {"type":"number"},
+        "detour": {"type":"number"},
+        "staff_wait": {"type":"number"},
+        "staff_overlap": {"type":"number"},
+        "waste_public": {"type":"number"},
+        "clean_pairs": {"type":"number"},
+        "supply": {"type":"number"},
+        "blind": {"type":"number"},
+        "straight": {"type":"number"},
+        "share": {"type":"number"},
+        "fissure": {"type":"number"},
+        "service": {"type":"number"}
+      }
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["count","meanM","maxM"],
+      "properties": {"count":{"type":"integer","minimum":1},"meanM":{"type":"number"},"maxM":{"type":"number"}}
+    },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema","candidate","sources","planId","briefId","sceneId","frame","rooms","routes","issues","openings","entries","windows","metrics","flows","footprintM2","warnings","unverified"],
+      "properties": {
+        "schema": {"const":"mediplan.review/1"},
+        "candidate": {"type":"integer","minimum":1},
+        "sources": {"type":"object","minProperties":1,"additionalProperties":{"type":"integer","minimum":1}},
+        "planId": {"type":"string","pattern":"^[0-9a-f]{64}$"},
+        "briefId": {"type":"string","pattern":"^[0-9a-f]{64}$"},
+        "sceneId": {"type":"string","pattern":"^[0-9a-f]{64}$"},
+        "frame": {"$ref":"#/$defs/frame"},
+        "rooms": {"type":"array","items":{"$ref":"#/$defs/room"},"minItems":1},
+        "routes": {"type":"array","items":{"$ref":"#/$defs/route"},"minItems":1},
+        "issues": {"type":"array","items":{"$ref":"#/$defs/issue"},"minItems":0},
+        "openings": {"type":"array","items":{"$ref":"#/$defs/opening"},"minItems":1},
+        "entries": {"type":"array","items":{"$ref":"#/$defs/entry"},"minItems":1},
+        "windows": {"type":"array","items":{"$ref":"#/$defs/window"},"minItems":0},
+        "metrics": {"$ref":"#/$defs/metrics"},
+        "flows": {"type":"object","propertyNames":{"$ref":"#/$defs/role"},"additionalProperties":{"$ref":"#/$defs/summary"}},
+        "footprintM2": {"type":"number"},
+        "warnings": {"type":"array","items":{"type":"string","minLength":1},"minItems":0},
+        "unverified": {"type":"array","items":{"type":"string","minLength":1},"minItems":1}
+      }
+    },
+    "pair": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema","before","after","comparison"],
+      "properties": {
+        "schema": {"const":"mediplan.review/1"},
+        "before": {"$ref":"#/$defs/scene"},
+        "after": {"$ref":"#/$defs/scene"},
+        "comparison": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["adopt","gains","losses","veto","delta","reason","rooms"],
+          "properties": {
+            "adopt": {"type":"boolean"},
+            "gains": {"type":"array","items":{"type":"string","minLength":1},"minItems":0},
+            "losses": {"type":"array","items":{"type":"string","minLength":1},"minItems":0},
+            "veto": {"type":"array","items":{"type":"string","minLength":1},"minItems":0},
+            "delta": {"$ref":"#/$defs/metrics"},
+            "reason": {"const":"paired_review"},
+            "rooms": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["added","removed","changed"],
+              "properties": {
+                "added": {"type":"array","items":{"type":"string","minLength":1},"minItems":0},
+                "removed": {"type":"array","items":{"type":"string","minLength":1},"minItems":0},
+                "changed": {"type":"array","items":{"type":"string","minLength":1},"minItems":0}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
