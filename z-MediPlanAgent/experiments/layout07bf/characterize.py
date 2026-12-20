@@ -6,6 +6,7 @@ from math import dist
 import json
 import networkx as nx
 from shapely import Polygon
+from tools.medigraph import DATASETS
 from tools.layout_design import polygon
 from .run import get, write, ROOT
 from . import SOURCE
@@ -20,7 +21,7 @@ def built(folder):
 
 
 def surveyed():
-    dataset = SOURCE.parent / "m-GCN模型/datasets"
+    dataset = DATASETS
     manifest = get(dataset / "manifest.json")
     refs = {
         x["sample_id"]: x

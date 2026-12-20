@@ -143,7 +143,7 @@ def cube(x,level):
 
 def prior_graph():
     # 仅用先验图的边。坐标为排版位置，和建筑的几何信息无关。
-    dataset = stem.parents[2]/'m-GCN模型'/'datasets'
+    dataset = stem.parents[2]/'m-MediGraph'/'datasets'
     with (dataset/'prior_graph/graphs.jsonl').open(encoding='utf8') as f:
         graph = next(p for p in map(json.loads,f) if p['sample_id']=='76')
     xy = [(220,20),(264,91),(232,91),(522,32),(458,17),(342,15),

@@ -7,10 +7,11 @@ from math import sqrt, pi
 from statistics import median
 import numpy as np
 from shapely import Polygon, STRtree, union_all, get_parts
+from tools.medigraph import DATASETS
 from experiments.layout07bf.run import get, write
 from . import BASE, ROOT, OUT
 
-DATA = ROOT.parent / "m-GCN模型/datasets"
+DATA = DATASETS
 
 
 def read(key):

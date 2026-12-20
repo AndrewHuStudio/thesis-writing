@@ -9,12 +9,13 @@ import pymupdf as pdf
 from PIL import Image
 from shapely import Polygon
 
+from tools.medigraph import DATASETS
 from core.workspace import ACCEPTANCE, ROOT
 from experiments.layout10.draw import GREY, INK, SEA
 
 from .draw import heading
 
-DATA = ROOT.parent / "m-GCN模型/datasets"
+DATA = DATASETS
 OUT = ACCEPTANCE / "layout12/plates/calibration"
 
 # Manual transcription in source-image pixel coordinates before display rotation.

@@ -65,7 +65,7 @@ def relation_review(root, output, audit):
         path = output / f"fold_{row['fold']}_gcn_seed_7" / (plan + '.npz')
         if not path.exists():
             continue
-        sample_path = root / 'm-GCN模型/datasets/单层医院_v1/samples' / (plan + '.json')
+        sample_path = root / 'm-MediGraph/datasets/单层医院_v1/samples' / (plan + '.json')
         source = read_json(sample_path)
         with np.load(path, allow_pickle=False) as predictions:
             scores = predictions['scores']

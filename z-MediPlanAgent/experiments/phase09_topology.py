@@ -12,7 +12,6 @@ from unittest.mock import patch
 from uuid import uuid4
 
 APP = Path(__file__).resolve().parents[1]
-REPO = APP.parent
 sys.path.insert(0, str(APP))
 
 from langgraph.checkpoint.sqlite import SqliteSaver
@@ -28,7 +27,7 @@ from tools import topology_gcn
 
 
 CASE = APP / 'workspace/acceptance/topology-02-20261207/topology.sqlite3'
-RESEARCH = REPO / 'm-GCN模型'
+RESEARCH = topology_gcn.MODEL_DIR
 INDEPENDENT = RESEARCH / 'experiments/phase09-independent'
 PROTOCOL = RESEARCH / 'experiments/09Topology四组应用协议.md'
 BASE = APP / 'workspace/acceptance/phase09-topology'
@@ -99,7 +98,7 @@ def prepare(output):
     if (brief_rev, topo_rev, brief_stale, topo_stale, len(topology['instances'])) != (1, 1, False, False, 7):
         raise ValueError('Expected the archived seven-instance topology and brief at revision 1')
     request = {'taxonomy_version': topology['taxonomy_version'], 'spaces': topology['instances']}
-    completed = subprocess.run([str(REPO / '.venv/gcn-win/Scripts/python.exe'), '-B', '-X', 'utf8', '-m',
+    completed = subprocess.run([str(topology_gcn.prediction_python()), '-B', '-X', 'utf8', '-m',
                                 'evaluation.phase09_topology_scores', str(frozen / '20261207')],
                                input=json.dumps(request), capture_output=True, encoding='utf-8',
                                cwd=RESEARCH, timeout=60, check=True)

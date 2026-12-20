@@ -131,7 +131,7 @@ def execute(folder, case_id):
                  "tools/publish_topology.py", "agents/topology_completion.py", "prompts/topology.md"]
     if case_id in OPEN_CASES:
         filenames += ["experiments/topology04.py", "experiments/topology04_open.py",
-                      "tools/topology_gcn.py", "tools/topology_prediction_inputs.py"]
+                      "tools/medigraph.py", "tools/topology_gcn.py", "tools/topology_prediction_inputs.py"]
     archive(folder / "run-config.json", {"case": case_id, "goal": goal, "scope": scope, "steps": STEPS,
             "cli": command, "input_sha256": digest(folder / "input.json"),
             "source_sha256": {path: digest(ROOT / path) for path in filenames}})

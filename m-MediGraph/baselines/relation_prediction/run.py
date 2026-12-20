@@ -101,7 +101,7 @@ def execute(args, output):
         if not torch.cuda.is_available():
             raise RuntimeError('CUDA was requested but is unavailable')
         torch.cuda.set_device(device)
-    data_dir = root / 'm-GCN模型/datasets/单层医院_v1'
+    data_dir = root / 'm-MediGraph/datasets/单层医院_v1'
     samples, input_paths, vocabulary = load_dataset(data_dir)
     if len(samples) != args.expected_plans:
         raise ValueError(f'Expected {args.expected_plans} plans, found {len(samples)}')
@@ -187,7 +187,7 @@ def main():
     torch.use_deterministic_algorithms(True)
     stamp = datetime.now(ZoneInfo('Asia/Shanghai')).strftime('%Y%m%d_%H%M%S_%f')
     output = args.output_dir or (args.project_root.resolve()
-                                / 'm-GCN模型/experiments/20261113_53图_GCN关系预测' / f'run_{stamp}')
+                                / 'm-MediGraph/experiments/20261113_53图_GCN关系预测' / f'run_{stamp}')
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     write_json(output / 'status.json', {'status': 'running'})

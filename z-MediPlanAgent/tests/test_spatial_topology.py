@@ -68,6 +68,33 @@ def delegate(operation):
 
 
 class TopologyTests(unittest.TestCase):
+    def test_medigraph_assets_belong_to_this_checkout(self):
+        from tools.topology_gcn import MODEL_DIR, FROZEN_RUN
+        from tools.topology_semantics import TAXONOMY_PATH
+
+        expected = Path(__file__).resolve().parents[2] / "m-MediGraph"
+        self.assertEqual(MODEL_DIR, expected)
+        self.assertEqual(TAXONOMY_PATH, expected / "datasets/taxonomy.json")
+        self.assertEqual(FROZEN_RUN, expected / "experiments/phase09-independent/frozen/20261207")
+        self.assertTrue((MODEL_DIR / "training/predict_access.py").is_file())
+        self.assertIn("functional_zone", READ_TAXONOMY.run({})["fields"])
+        for model in ("Frequency", "MLP", "GCN"):
+            self.assertGreater((FROZEN_RUN / f"{model}.pt").stat().st_size, 256)
+
+    def test_prediction_overrides_keep_gcn_specific_scope(self):
+        from tools.medigraph import FROZEN_RUN, prediction_python, prediction_run
+
+        with patch.dict("os.environ", {"MEDIPLAN_GCN_PYTHON": "legacy.exe", "MEDIPLAN_GCN_RUN": "legacy"},
+                        clear=True):
+            self.assertEqual(prediction_python(), Path("legacy.exe").resolve())
+            self.assertEqual(prediction_run("GCN"), Path("legacy"))
+            self.assertEqual(prediction_run("MLP"), FROZEN_RUN)
+            with patch.dict("os.environ", {"MEDIPLAN_PREDICTION_PYTHON": "current.exe",
+                                           "MEDIPLAN_PREDICTION_RUN": "current"}):
+                self.assertEqual(prediction_python(), Path("current.exe").resolve())
+                self.assertEqual(prediction_run("GCN"), Path("current"))
+                self.assertEqual(prediction_run("Frequency", FROZEN_RUN), FROZEN_RUN)
+
     def setUp(self):
         directory = TemporaryDirectory()
         self.addCleanup(directory.cleanup)

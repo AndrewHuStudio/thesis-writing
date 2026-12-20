@@ -7,12 +7,13 @@ from statistics import median
 
 import networkx as nx
 from shapely import Polygon
+from tools.medigraph import DATASETS
 from core.workspace import ROOT
 from tools.layout_geometry.audit import fingerprint
 
 
 def collect():
-    dataset = ROOT.parent / "m-GCN模型/datasets"
+    dataset = DATASETS
 
     def read(file):
         return json.loads(file.read_text(encoding="utf-8-sig"))

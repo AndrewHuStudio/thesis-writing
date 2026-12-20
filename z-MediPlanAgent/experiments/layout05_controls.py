@@ -12,6 +12,7 @@ import sqlite3
 import networkx as nx
 from shapely import Polygon, union_all
 
+from tools.medigraph import DATASETS, REPO
 from core.store import Store
 from core.workspace import ACCEPTANCE
 from experiments.layout05_cases import program, instance_plan
@@ -27,9 +28,9 @@ def read(path):
 def survey(source):
     files = source["files"]
     for record in files.values():
-        if sha256((Path("..") / record["path"]).read_bytes()).hexdigest() != record["sha256"]:
+        if sha256((REPO / record["path"]).read_bytes()).hexdigest() != record["sha256"]:
             raise ValueError("Manifest digest mismatch: " + record["path"])
-    doc = read(Path("..") / files["annotation"]["path"])
+    doc = read(REPO / files["annotation"]["path"])
     key = source["sample_id"]
     spaces = doc["spaces"]
     graph = nx.Graph()
@@ -204,7 +205,7 @@ def main():
     dest = args.directory
     dest.mkdir(parents=True, exist_ok=False)
     conflict(dest / "conflict")
-    samples = read(Path("../m-GCN模型/datasets/manifest.json"))["samples"]
+    samples = read(DATASETS / "manifest.json")["samples"]
     for case in ("64", "55", "72"):
         row = survey(next(r for r in samples if r["sample_id"] == case))
         write(dest / (case + ".json"), row)

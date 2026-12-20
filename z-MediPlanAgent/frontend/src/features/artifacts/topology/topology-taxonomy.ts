@@ -1,4 +1,4 @@
-import taxonomy from '../../../../../../m-GCN模型/datasets/taxonomy.json' with { type: 'json' }
+import taxonomy from '../../../../../../m-MediGraph/datasets/taxonomy.json' with { type: 'json' }
 
 export const taxonomyVersion = taxonomy.version
 

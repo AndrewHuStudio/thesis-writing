@@ -7,6 +7,7 @@ from itertools import chain
 import numpy as np
 import shapely as sh
 
+from tools.medigraph import TAXONOMY_PATH
 from core.workspace import ACCEPTANCE, ROOT
 from experiments.layout11.survey import inputs
 from experiments.layout14.batch import read, write
@@ -68,7 +69,7 @@ def main():
     if sha256(SURVEY.read_bytes()).hexdigest() != SURVEY_HASH:
         raise ValueError("Survey changed")
     samples, _, _, split, info = inputs()
-    dictionary = read(ROOT.parent / "m-GCN模型/datasets/taxonomy.json")
+    dictionary = read(TAXONOMY_PATH)
     zones = {k: v["label"] for k, v in dictionary["functional_zones"].items() if k.startswith("Z")}
     assert len(zones) == 14
     source = {v["id"]: v for v in read(SURVEY)}

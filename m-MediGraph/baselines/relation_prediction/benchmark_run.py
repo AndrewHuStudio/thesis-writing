@@ -167,7 +167,7 @@ def summarize(results, expected_plans):
 
 def execute(args, output):
     root = args.project_root.resolve()
-    directory = root / 'm-GCN模型/datasets/单层医院_v1'
+    directory = root / 'm-MediGraph/datasets/单层医院_v1'
     samples, input_paths, _ = load_dataset(directory)
     hashes = fingerprints(input_paths, root)
     audit = source_audit(directory, samples, args.folds)
@@ -240,7 +240,7 @@ def main():
     if device.type == 'cuda':
         torch.cuda.set_device(device)
     stamp = datetime.now(ZoneInfo('Asia/Shanghai')).strftime('%Y%m%d_%H%M%S_%f')
-    output = args.output_dir or (args.project_root / 'm-GCN模型/experiments/20261116_关系模型分组对照' / f'run_{stamp}')
+    output = args.output_dir or (args.project_root / 'm-MediGraph/experiments/20261116_关系模型分组对照' / f'run_{stamp}')
     output = output.resolve()
     output.mkdir(parents=True, exist_ok=False)
     print('OUTPUT_DIRECTORY=' + str(output), flush=True)

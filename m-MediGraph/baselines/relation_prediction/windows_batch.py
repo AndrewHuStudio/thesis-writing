@@ -23,7 +23,7 @@ def main():
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[3]
     stamp = datetime.now(ZoneInfo('Asia/Shanghai')).strftime('%Y%m%d_%H%M%S_%f')
-    output = root / 'm-GCN模型/experiments/20261114_Windows显卡训练' / f'batch_{stamp}'
+    output = root / 'm-MediGraph/experiments/20261114_Windows显卡训练' / f'batch_{stamp}'
     output.mkdir(parents=True, exist_ok=False)
     state = {'status': 'running', 'pid': os.getpid(),
              'device': args.device, 'epochs_per_run': args.epochs,

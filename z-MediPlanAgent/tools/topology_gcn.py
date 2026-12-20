@@ -2,21 +2,17 @@
 
 from hashlib import sha256
 import json
-import os
-from pathlib import Path
 import subprocess
 
 from core.store import StaleState
 from core.tools import REVISION, Tool, ToolError, object_schema
 from tools.design_brief import BRIEF_KEY
+from tools.medigraph import FROZEN_RUN, MODEL_DIR, REPO, prediction_python, prediction_run
 from tools.spatial_topology import CONFIRMED, INSTANCE_SCHEMA_VERSIONS, TOPOLOGY_KEY, source_brief
 from tools.topology_prediction_inputs import ROOM_SEMANTICS, brief_prediction_inputs
 
 
 TOOL_NAME = "predict_topology_access"
-REPO = Path(__file__).resolve().parents[2]
-MODEL_DIR = REPO / "m-GCN模型"
-FROZEN_RUN = MODEL_DIR / "experiments/phase09-independent/frozen/20261207"
 MODELS = ("Frequency", "MLP", "GCN")
 DEFAULT_MODEL = "Frequency"
 PAGE_SIZE = 30
@@ -57,10 +53,8 @@ def score_batch(inputs, *, model, frozen_run):
 
 
 def _score(request, model, frozen_run, budget):
-    python = Path(os.environ.get("MEDIPLAN_PREDICTION_PYTHON") or os.environ.get("MEDIPLAN_GCN_PYTHON")
-                  or REPO / ".venv/gcn-win/Scripts/python.exe")
-    legacy_run = os.environ.get("MEDIPLAN_GCN_RUN") if model == "GCN" else None
-    run_dir = Path(frozen_run or os.environ.get("MEDIPLAN_PREDICTION_RUN") or legacy_run or FROZEN_RUN)
+    python = prediction_python()
+    run_dir = prediction_run(model, frozen_run)
     if not python.is_file() or not (run_dir / "freeze.json").is_file():
         raise ToolError("prediction_unavailable", f"The local environment or frozen weights for {model} are unavailable")
     command = [str(python.resolve()), "-B", "-X", "utf8"]

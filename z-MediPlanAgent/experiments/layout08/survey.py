@@ -8,6 +8,7 @@ import networkx as nx
 import numpy as np
 from shapely import Polygon, STRtree
 
+from tools.medigraph import DATASETS
 from core.workspace import ROOT
 from experiments.layout05_scale import write
 from tools.layout07.units import PRIOR
@@ -121,7 +122,7 @@ def aggregate(data):
 
 
 def survey():
-    base = ROOT.parent / "m-GCN模型/datasets"
+    base = DATASETS
     manifest = (base / "manifest.json").read_bytes()
     samples = json.loads(manifest)["samples"]
     raw = (base / "access_review/direct_access.jsonl").read_bytes()

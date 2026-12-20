@@ -12,6 +12,7 @@ import numpy as np
 from shapely import LineString, Polygon, get_parts, union_all
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from tools.medigraph import DATASETS
 from core.workspace import ACCEPTANCE, ROOT
 from experiments.layout_scale_metrics import shape
 from tools.layout_embedding import formal_graph, mask_cells, room_sizes
@@ -19,7 +20,7 @@ from tools.layout_geometry.audit import fingerprint
 
 B = ACCEPTANCE / "layout-multiscale-20261212"
 C = ACCEPTANCE / "layout02c-20261212"
-DATA = ROOT.parent / "m-GCN模型/datasets"
+DATA = DATASETS
 
 
 def read(path):

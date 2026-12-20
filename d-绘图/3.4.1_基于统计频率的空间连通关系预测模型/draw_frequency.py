@@ -16,7 +16,7 @@ import resvg_py
 
 OUT = Path(__file__).resolve().parent
 ROOT = OUT.parents[1]
-D = ROOT / 'm-GCN模型' / 'datasets'
+D = ROOT / 'm-MediGraph' / 'datasets'
 TITLE = '基于统计频率的空间连通关系预测模型'
 
 

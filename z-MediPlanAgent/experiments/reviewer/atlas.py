@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 from statistics import mean
 
+from tools.medigraph import TAXONOMY_PATH
 from core.workspace import ROOT
 from tools.reviewer import validate
 from tools.reviewer.scene import PRIMARY
@@ -98,7 +99,7 @@ def journeys(book, view, roles, second=False):
 
 
 def layers(book, view):
-    taxonomy = read(ROOT.parent / "m-GCN模型/datasets/taxonomy.json")["functional_zones"]
+    taxonomy = read(TAXONOMY_PATH)["functional_zones"]
     book.start("05     /     分区与热力", "骨科医护通道承载 70 条主路径，公共服务廊承载 65 条",
                "热力按室内路径经过的空间计数。同一条路线往返经过同一空间只计一次。颜色表示试排路径覆盖，不能据此判断实际拥堵程度。")
     for x, layer, title in [(44, "zone", "功能分区"), (610, "heat", "空间路径覆盖")]:

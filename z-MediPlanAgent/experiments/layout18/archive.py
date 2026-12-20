@@ -150,7 +150,7 @@ def environment():
         },
         "map": {
             "src": "z-MediPlanAgent",
-            "model": "m-GCN模型",
+            "model": MODEL_DIR.name,
             "support": "z-MediPlanAgent/workspace/acceptance",
             "layout18": "z-MediPlanAgent/workspace/acceptance/layout18",
         },

@@ -9,6 +9,7 @@ from shapely.affinity import rotate, translate
 from shapely.affinity import scale as stretch
 from shapely.ops import nearest_points
 
+from tools.medigraph import DATASETS
 from core.workspace import ROOT
 
 # Exterior traces read from the source image reduced to the stated reference width.
@@ -117,7 +118,7 @@ ENTRANCE_IDS = {
 
 def source(sample):
     """Read only the evidence needed for the exterior, existing court and marked entries."""
-    manifest = (ROOT.parent / "m-GCN模型/datasets/manifest.json").read_bytes()
+    manifest = (DATASETS / "manifest.json").read_bytes()
     desc = next(s for s in json.loads(manifest)["samples"] if s["sample_id"] == sample)
     files = desc["files"]
     hashes = {}

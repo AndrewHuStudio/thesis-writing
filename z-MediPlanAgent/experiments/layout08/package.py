@@ -6,6 +6,7 @@ from zipfile import ZipFile, ZIP_DEFLATED
 from copy import deepcopy
 import pymupdf as pdf
 from shapely import Polygon, union_all
+from tools.medigraph import DATASETS
 from experiments.layout07_atlas import Sheet, TEAL, MUTE, FAINT, WHITE, INK
 from experiments.layout07bf.drawing import scale_bar
 from experiments.layout07bf.run import get
@@ -36,7 +37,7 @@ def note(sh, x, y, index, title, lines):
 
 
 def source(doc, key, title, sub, labels, notes):
-    base = ROOT.parent / "m-GCN模型/datasets"
+    base = DATASETS
     manifest = (base / "manifest.json").read_bytes()
     assert sha256(manifest).hexdigest() == get(OUT / "survey.json")["manifest"]
     item = next(s for s in json.loads(manifest)["samples"] if s["sample_id"] == key)

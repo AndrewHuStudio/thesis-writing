@@ -6,13 +6,14 @@ from hashlib import sha256
 import json
 
 import networkx as nx
+from tools.medigraph import DATASETS
 from core.workspace import ROOT
 from experiments.layout07_prior import collect
 from tools.layout07.units import PRIOR
 
 
 def study():
-    base = ROOT.parent / "m-GCN模型/datasets"
+    base = DATASETS
     manifest = json.loads((base / "manifest.json").read_text("utf8"))
     assert collect() == PRIOR
     raw = (base / "access_review/direct_access.jsonl").read_bytes()

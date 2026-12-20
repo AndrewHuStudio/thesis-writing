@@ -55,6 +55,23 @@ def test_no_case_keys_in_generator():
         assert '哈尔滨' not in s and 'reference.json' not in s
 
 
+# Undo only the known path edits for the 2026-12-14 snapshot. Check every other byte.
+PATH_EDITS = {
+    'experiments/layout_evidence.py': [
+        ('from tools.medigraph import DATASETS\n', ''),
+        ('DATA = DATASETS', 'DATA = ROOT.parent / "m-GCN模型/datasets"'),
+    ],
+    'experiments/phase09_topology.py': [
+        ('sys.path.insert(0, str(APP))', 'REPO = APP.parent\nsys.path.insert(0, str(APP))'),
+        ('RESEARCH = topology_gcn.MODEL_DIR', "RESEARCH = REPO / 'm-GCN模型'"),
+        ('str(topology_gcn.prediction_python())', "str(REPO / '.venv/gcn-win/Scripts/python.exe')"),
+    ],
+    'experiments/topology04.py': [
+        ('"tools/medigraph.py", "tools/topology_gcn.py"', '"tools/topology_gcn.py"'),
+    ],
+}
+
+
 def test_first_failure_is_preserved(root,p):
     initial = read(root/'g1.json')
     assert initial['exit']!=0 and initial['freeze']==digest(root/'freeze.json')
@@ -67,6 +84,12 @@ def test_first_failure_is_preserved(root,p):
             # Reverse only the two directory levels added to links in the archived reports.
             archived = Path('docs/archive/layout01-02') / path.name
             original = archived.read_bytes().replace(b'](../../../', b'](../')
+            assert sha256(original).hexdigest() == expected, k
+        elif k in PATH_EDITS:
+            original = path.read_bytes()
+            for now, then in PATH_EDITS[k]:
+                assert original.count(now.encode()) == 1, k
+                original = original.replace(now.encode(), then.encode())
             assert sha256(original).hexdigest() == expected, k
         else:
             assert digest(path) == expected, k
