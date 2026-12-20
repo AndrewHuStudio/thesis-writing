@@ -36,6 +36,21 @@ def waiting_conflicts(report):
     return [dict(hall=h, target=t, count=n) for (h, t), n in crossings.most_common(12)]
 
 
+def patient_journeys(report):
+    """Keep round trips distinct from entrance-to-clinic segments or service-counter controls."""
+    groups = {room["id"]: room["group"] for room in report["rooms"]}
+    paths = {}
+    for route in report["routes"]:
+        if route["role"] == "patient":
+            paths.setdefault(groups.get(route["target"], "未分组"), []).append(route)
+    results = {}
+    for group, rows in paths.items():
+        longest = max(rows, key=lambda r: r["indoorM"])
+        results[group] = dict(count=len(rows), mean_indoor_m=round(sum(r["indoorM"] for r in rows)/len(rows), 3),
+                              longest={k: longest[k] for k in ("id", "target", "indoorM", "entryIds")})
+    return results
+
+
 def study_summary(item):
     method = item["method"]
     prediction = method.get("prediction") or {}
@@ -157,7 +172,12 @@ def summary(key, item, role="lead"):
         for row in locations(item):
             if row["code"] not in by_code:
                 by_code[row["code"]] = row
-        return dict(sources=item["sources"], indoor=item["indoor"], skipped=len(item["skipped"]),
+        journeys = {}
+        if role in ("lead", "reviewer"):
+            journeys = dict(patient_by_group=patient_journeys(item),
+                            patient_scope="按患者目标房间所属诊区统计整条任务的室内段，不能用作入口至诊室的单段距离。"
+                                          "各组最长路径可按 id 回查 routes。")
+        return dict(sources=item["sources"], indoor=item["indoor"], skipped=len(item["skipped"]), **journeys,
                     unit=dict(staff_wait="staff_routes_crossing_waiting",
                               clean_pairs="waste_routes_contacting_logistics"),
                     metrics={k: item.get("metrics", {}).get(k) for k in

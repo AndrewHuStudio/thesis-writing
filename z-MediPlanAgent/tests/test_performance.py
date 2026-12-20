@@ -398,3 +398,26 @@ def test_lead_sees_only_active_scopes_with_permissions_for_current_review():
     stale = continuation_summary(state, LEAD, {"floor_layout": {"revision": 2, "stale": True}})
     assert not any(r["matches_current_floor"] for r in stale)
     assert continuation_summary({}, LEAD, {}) == []
+
+
+def test_grouped_patient_journeys_use_only_patient_targets_and_retain_route_evidence():
+    import json
+    from zipfile import ZipFile
+    from agents.project_context import summary
+    from experiments.performance_run import INPUT
+    from tools.reviewer.publication import REPORT_KEY
+
+    with ZipFile(INPUT) as archive:
+        report = json.loads(archive.read("C.json"))["review"]
+    for role in ("lead", "reviewer"):
+        info = summary(REPORT_KEY, report, role)["patient_by_group"]
+        assert set(info) == {"外科", "内科", "儿科"}
+        assert sum(g["count"] for g in info.values()) == report["indoor"]["patient"]["count"] == 12
+        for group, stats in info.items():
+            targets = {r["id"] for r in report["rooms"] if r["group"] == group}
+            paths = [r for r in report["routes"] if r["role"] == "patient" and r["target"] in targets]
+            assert stats["mean_indoor_m"] == round(sum(r["indoorM"] for r in paths)/len(paths), 3)
+            longest = max(paths, key=lambda r: r["indoorM"])
+            assert stats["longest"] == {k: longest[k] for k in ("id", "target", "indoorM", "entryIds")}
+            assert stats["count"] == len(paths)
+    assert "patient_by_group" not in summary(REPORT_KEY, report, "layout")
