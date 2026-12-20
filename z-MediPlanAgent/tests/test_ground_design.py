@@ -180,3 +180,20 @@ def test_archive_reselection_rejects_changed_sources(tmp_path):
     stage = next(t for t in ground_tools(db) if t.name == "reconsider_ground_floor")
     with pytest.raises(ToolError, match="current project"):
         stage.run(dict(floor_revision=1, expected_revision=0, decision="比较历史备选"), db.read)
+
+def test_study_summary_compares_predicted_pairs_without_repeating_room_pages():
+    from agents.project_context import summary
+    from tools.layout18.formal import STUDY
+
+    counts = dict(total=9, direct=2, adjacent_only=3, remote=4)
+    checks = [{"global": counts | {"outcomes": [{"a": "do not send"}]}}]
+    item = dict(sources={"project": 1}, plans=[{"rooms": [{"box": [0, 1, 2, 3]}]}],
+                method=dict(seed=7, mode="gcn", prediction={"version": "GCN@test"}, model_checks=checks),
+                comparison=[dict(candidate=1, staff_wait=3, clean_pairs=1, outpatient_m=83.1, clinics=7)])
+    brief = summary(STUDY, item)
+    assert brief["model_version"] == "GCN@test"
+    assert brief["alternatives"][0]["predicted_access"] == counts
+    assert brief["alternatives"][0]["clinics"] == 7
+    assert "outcomes" not in str(brief) and "box" not in str(brief)
+    item["method"] = dict(seed=7, mode="reconsider", prediction=None)
+    assert summary(STUDY, item)["alternatives"][0]["predicted_access"] is None

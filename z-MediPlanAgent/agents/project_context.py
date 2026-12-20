@@ -26,6 +26,22 @@ def waiting_conflicts(report):
     return [dict(hall=h, target=t, count=n) for (h, t), n in crossings.most_common(12)]
 
 
+def study_summary(item):
+    method = item["method"]
+    prediction = method.get("prediction") or {}
+    checks = method.get("model_checks", [])
+    rows = []
+    for index, candidate in enumerate(item["comparison"]):
+        row = {k: candidate[k] for k in ("candidate", "clinics", "area_m2", "outpatient_m", "staff_wait",
+                                        "staff_overlap", "clean_pairs", "waste_public") if k in candidate}
+        access = checks[index].get("global") if index < len(checks) else None
+        row["predicted_access"] = ({k: access[k] for k in ("total", "direct", "adjacent_only", "remote")}
+                                   if access else None)
+        rows.append(row)
+    return dict(sources=item["sources"], candidates=len(rows), seed=method["seed"],
+                model_version=prediction.get("version"), alternatives=rows)
+
+
 def summary(key, item):
     if key == BRIEF_KEY and "ground_program" in item:
         case = item["ground_program"]["case"]
@@ -38,7 +54,7 @@ def summary(key, item):
                     entrances=dict(Counter(a["role"] for a in intent["entrances"])),
                     proposed=len(intent["proposed"]), geometry="unverified")
     if key == STUDY:
-        return dict(sources=item["sources"], candidates=len(item["comparison"]), seed=item["method"]["seed"])
+        return study_summary(item)
     if key == LAYOUT_KEY and item.get("schema_version") == 2:
         binding = item["delivery"]
         return dict(sources=item["sources"], method=binding["method"], study_revision=binding["study_revision"],

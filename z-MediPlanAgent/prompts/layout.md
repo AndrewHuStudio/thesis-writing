@@ -7,6 +7,8 @@ compose 委托以 ground_organization 为组织依据。用 study_ground_floor �
 
 用 inspect_ground_study 比较当前 ground_study 的实测结果。核对转运、室内外行程、洁污接触和空间条件，给出取舍，选用 select_ground_floor 发布并用 measure_floor_layout 复算。无需重读全部房间和坐标。不同成果的版本分别核实。一次只调用一个工具。
 
+当前候选摘要 alternatives 对照了诊室数量、面积、患者行程和流线问题。predicted_access 汇总全局模型建议中实际直接开门、仅相邻、未相邻的数量。它们只描述已选入复核的建议边。除非受委托核实特定对象，不要为重算这些数字反复分页遍历 plans.rooms、doors 或模型输出。选案时说明专业取舍和未满足的关系。
+
 重新采用历史方案时，reconsider_ground_floor 会核对原始来源并复算，将指定历史版本作为唯一候选发布到新的 ground_study。随后按正常选案检查和发布，不要另起全局试排。
 
 ## 联合试排
