@@ -375,3 +375,26 @@ def test_repeat_report_query_requires_this_turns_current_read_before_showing_met
     assert "路径总数" in snapshot["reading"] and "患者路径" in snapshot["reading"]
     state["evidence"].clear()
     assert "metrics" not in context()[key]
+
+
+def test_lead_sees_only_active_scopes_with_permissions_for_current_review():
+    from agents.project_context import continuation_summary
+    from agents.lead import LEAD
+
+    def assignment(revision, readonly, previous=None):
+        return dict(agent="reviewer", status="blocked", read_only=readonly, resume_from=previous,
+                    scope={"floor_revision": revision}, notes={"private": "omit"})
+    state = {"continuations": {"base": assignment(1, True), "parallel": assignment(1, True, "base"),
+                               "current": assignment(2, False), "superseded": assignment(1, False),
+                               "other": assignment(2, False) | {"agent": "unrelated"}}}
+    info = continuation_summary(state, LEAD, {"floor_layout": {"revision": 2, "stale": False}})
+    rows = {r["task_id"]: r for r in info}
+    assert set(rows) == {"parallel", "current", "superseded"}
+    assert rows["parallel"]["read_only"] and not rows["parallel"]["matches_current_floor"]
+    assert not rows["superseded"]["matches_current_floor"]
+    assert not rows["current"]["read_only"] and rows["current"]["matches_current_floor"]
+    assert rows["current"]["scope"] == {"floor_revision": 2}
+    assert all("notes" not in r for r in info)
+    stale = continuation_summary(state, LEAD, {"floor_layout": {"revision": 2, "stale": True}})
+    assert not any(r["matches_current_floor"] for r in stale)
+    assert continuation_summary({}, LEAD, {}) == []

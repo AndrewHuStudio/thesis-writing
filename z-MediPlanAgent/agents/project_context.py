@@ -3,6 +3,7 @@
 from collections import Counter
 
 from core.completion import CompletionContext, READ_STATE
+from core.continuity import pending_assignments
 
 from tools.layout18.formal import BRIEF_KEY, LAYOUT_KEY, ORG, REPORT, STUDY
 from tools.layout_geometry.audit import fingerprint
@@ -177,6 +178,21 @@ def readiness(store, standard, state):
     return dict(ready=check.reason is None, missing=check.reason)
 
 
+def continuation_summary(state, role, current):
+    """A continuation keeps its original scope and permissions even under a new assignment."""
+    rows = []
+    for entry in pending_assignments(state, role.delegates):
+        original = state["continuations"][entry["task_id"]]
+        scope = original["scope"]
+        row = dict(task_id=entry["task_id"], scope=scope, read_only=original.get("read_only", False))
+        if "floor_revision" in scope:
+            floor = current.get(LAYOUT_KEY, {})
+            row["matches_current_floor"] = (floor.get("revision") == scope["floor_revision"]
+                                            and floor.get("stale") is False)
+        rows.append(row)
+    return rows
+
+
 def project_context(store, roles, state, *, standards=None):
     role = roles[state["agent"]]
     scope = state.get("completion_scope", {})
@@ -229,6 +245,13 @@ def project_context(store, roles, state, *, standards=None):
                 scope="Existing floor only. study_ground_floor with repair_report reads all source geometry. "
                       "Do not enumerate doors or routes. Retain deferred findings for independent review.",
             )
+    if state["agent"] == "lead" and state.get("completion_type") in ("ground_delivery", "floor_review"):
+        pending = continuation_summary(state, role, result)
+        if pending:
+            result["continuations"] = pending
+            result["resume_rules"] = ("resume_from 沿用原范围和权限，不能升级只读任务或切换平面版本。"
+                                      "需要发布现行审查报告且原委派只读或版本不符时，"
+                                      "可单独新委派 Reviewer，使用当前 floor_revision，省略 resume_from。")
     reads = [r for r in state.get("evidence", []) if r.get("agent") == state["agent"]]
     successes = Counter(r["tool"] for r in reads if r["receipt"]["ok"])
     if successes:
@@ -240,7 +263,8 @@ def project_context(store, roles, state, *, standards=None):
             result["completion_check"] = readiness(store, standard, state)
     if report_query and not result.get(REPORT, {}).get("stale") and REPORT in result:
         result["reading"] = ("区分患者路径数 indoor.patient.count 和全部路径总数 coverage.all_tasks（含对照）。"
-                             "未限定角色的总数应分列两者。staff_wait 计穿过候诊区的医护路径条数。")
+                             "未限定角色的总数应分列两者。main_counter_controls 是主服务台对照任务数。"
+                             "staff_wait 计穿过候诊区的医护路径条数。")
     if len(reads) >= 4 and all(r["tool"] in ("read_state", "read_artifact") for r in reads[-4:]):
         result["reading"] = result.get("reading", "") + "已连续读取四次。利用现有证据采取行动，或交代尚缺的条件，避免重复查询。"
     return result
