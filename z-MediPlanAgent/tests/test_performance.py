@@ -61,3 +61,49 @@ def test_reopen_pause_and_resume_after_compression(tmp_path):
         assert result["status"] == "completed"
         assert result["evidence"][0]["receipt"]["data"]["project"]["revision"] == 1
         assert len(list(graph.get_state_history(cfg))) > 3
+
+
+def test_path_reuse_excludes_changed_obstacles_and_endpoints():
+    from shapely import box
+    from tools.layout_geometry.routes import visible_path, _visible_path
+
+    _visible_path.cache_clear()
+    surface = box(0, 0, 9, 9)
+    a, b = (1, 4), (8, 4)
+    path = visible_path(surface, a, b)
+    path.clear()
+    assert visible_path(box(0, 0, 9, 9), a, b) == [a, b]
+    assert _visible_path.cache_info().hits == 1
+    assert visible_path(surface-box(4, 0, 5, 9), a, b) is None
+    assert len(visible_path(surface-box(4, 1, 5, 7), a, b)) == 4
+    assert visible_path(surface, a, (12, 4)) is None
+    assert _visible_path.cache_info().misses == 4
+
+
+def test_reassessment_revalidates_dependencies_and_protects_results(monkeypatch):
+    from tools.layout17 import agents
+    from tools.layout18.formal import assess
+    from core.tools import ToolError
+    import pytest
+
+    calls = []
+
+    def measure(brief, case, floor, org):
+        calls.append((brief, case, floor, org))
+        return [], {"hospital": {"ok": bool(floor["doors"])}}, []
+
+    monkeypatch.setattr(agents, "reassess", measure)
+    floor = dict(case={"x": 1}, plan=dict(doors=[1]), organization={}, sources={"design_brief": 7})
+    result = assess({}, floor)
+    result["hospital"]["ok"] = False
+    assert assess({}, floor)["hospital"]["ok"] and len(calls) == 1
+    assess({}, floor, phase=("review", 1))
+    assess({}, floor, phase=("review", 2))
+    assess({"area": 4}, floor)
+    assess({}, floor | {"sources": {"design_brief": 8}})
+    assess({}, floor | {"organization": {"entrance": 2}})
+    assert len(calls) == 6
+    for _ in range(2):
+        with pytest.raises(ToolError):
+            assess({}, floor | {"plan": {"doors": []}})
+    assert len(calls) == 8

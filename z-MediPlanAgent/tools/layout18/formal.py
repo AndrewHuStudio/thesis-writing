@@ -1,6 +1,9 @@
 """Versioned ground-floor design tools on the production graph, without a research runtime."""
 
-from functools import partial
+from copy import deepcopy
+from functools import lru_cache, partial
+
+from core.model import decode, encode
 
 from core.artifacts import Artifact
 from core.tools import REVISION, SHORT_TEXT, Tool, ToolError, object_schema
@@ -145,11 +148,23 @@ def inspect(store, args):
                 deferred=data["method"].get("repair", {}).get("deferred", []))
 
 
-def assess(case, value):
+def assess(case, value, *, phase=("selection",)):
     from tools.layout17.agents import reassess
 
+    # Only canonical Store values enter here. Preserve iteration order in the JSON input.
+    # A new algorithm function or any changed version/input misses. Never cache a failed check.
     try:
-        errors, metrics, _ = reassess(case, value["case"], value["plan"], value["organization"])
+        inputs = encode([case, value["case"], value["plan"], value["organization"]])
+        versions = encode(value["sources"])
+        return deepcopy(_measurement(reassess, phase, versions, inputs))
+    except (ValueError, KeyError, IndexError) as exc:
+        raise ToolError("invalid_ground_geometry", str(exc)) from exc
+
+
+@lru_cache(maxsize=6)
+def _measurement(algorithm, phase, versions, inputs):
+    try:
+        errors, metrics, _ = algorithm(*decode(inputs))
     except (ValueError, KeyError, IndexError) as exc:
         raise ToolError("invalid_ground_geometry", str(exc)) from exc
     if errors or not metrics.get("hospital", {}).get("ok"):
@@ -201,10 +216,11 @@ SELECT = Tool(
 )
 
 
-def remeasure(read, value):
+def remeasure(read, value, *, review_revision=None):
     current = checked(read, value["sources"])
-    metrics = assess(current[BRIEF_KEY]["ground_program"]["case"], value)
     binding = value["delivery"]
+    phase = ("review", review_revision) if review_revision is not None else ("measure", binding["study_revision"])
+    metrics = assess(current[BRIEF_KEY]["ground_program"]["case"], value, phase=phase)
     if (fingerprint(metrics) != binding["assessment_sha256"]
             or fingerprint(value["plan"]) != binding["geometry_sha256"]):
         raise ToolError("unbound_layout", "Geometry or measurements changed")
@@ -214,7 +230,7 @@ def remeasure(read, value):
 def verified_scene(read, value, revision):
     from tools.reviewer import scene
 
-    metrics = remeasure(read, value)
+    metrics = remeasure(read, value, review_revision=revision)
     sources = value["sources"] | {LAYOUT_KEY: revision}
     case = read([BRIEF_KEY])[BRIEF_KEY][1]["ground_program"]["case"]
     try:

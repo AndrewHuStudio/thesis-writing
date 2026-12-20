@@ -1,6 +1,7 @@
 """Reconstruct ordered paths through portals and the actual walkable polygons."""
 
 from collections import defaultdict, deque
+from functools import lru_cache
 from heapq import heappop, heappush
 from itertools import combinations, pairwise
 from math import cos, dist, pi
@@ -31,12 +32,20 @@ def polygons(shape):
 
 
 def visible_path(surface, start, end):
+    # Shapely 2 geometries are immutable and compare exact coordinates, including holes.
+    # The surface already represents obstacles and any width-specific erosion.
+    route = _visible_path(surface, tuple(start), tuple(end))
+    return list(route) if route is not None else None
+
+
+@lru_cache(maxsize=2048)
+def _visible_path(surface, start, end):
     """Find a point path within one component, with no gap or corner joining components."""
     for shape in polygons(surface):
         if not all(shape.covers(Point(point)) for point in (start, end)):
             continue
         if covered(shape, start, end):
-            return [start, end] if start != end else [start]
+            return (start, end) if start != end else (start,)
         vertices = [xy for ring in [shape.exterior, *shape.interiors] for xy in list(ring.coords)[:-1]]
         nodes = list(dict.fromkeys([start, end, *vertices]))
         lengths, parents, queue = {0: 0.0}, {}, [(0.0, 0)]
@@ -49,7 +58,7 @@ def visible_path(surface, start, end):
                 while index:
                     index = parents[index]
                     path.append(nodes[index])
-                return path[::-1]
+                return tuple(reversed(path))
             for other, point in enumerate(nodes):
                 step = length + dist(nodes[index], point)
                 if step < lengths.get(other, float("inf")) and covered(shape, nodes[index], point):
