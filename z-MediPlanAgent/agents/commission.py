@@ -1,0 +1,138 @@
+"""Application policies for specialist work. Core owns execution, lineage and continuation rights."""
+
+from dataclasses import replace
+
+from core.runtime import Runtime, emit
+from core.tools import ToolError
+from tools.ground_program import PROGRAM, PROPOSE_SITE
+from tools.layout07 import EXPLORE
+from tools.layout18.formal import (BRIEF_KEY, GENERATE, LAYOUT_KEY, ORGANIZE, ORG, RECONSIDER,
+                                   REPORT, SELECT)
+from tools.reviewer.publication import REVIEW_FLOOR
+
+OUTPUTS = {"analyst": BRIEF_KEY, "topology": ORG, "layout": LAYOUT_KEY, "reviewer": REPORT}
+
+
+def require_source(store, key, field, scope):
+    revision, value, stale = store.describe([key])[key]
+    if not value or stale:
+        raise ToolError("missing_source", f"Obtain a current {key} before delegation.", retry_unchanged=False)
+    if scope[field] != revision:
+        raise ToolError("stale_source", f"Use {field}={revision} in a new assignment without resume_from.",
+                        retry_unchanged=False)
+    return value
+
+
+def check_assignment(store, role, scope):
+    operation = scope.get("operation")
+    if role == "layout" and operation == "explore":
+        project = require_source(store, "project", "project_revision", scope)
+        brief = require_source(store, BRIEF_KEY, "brief_revision", scope)
+        if not project.get("joint_program") or brief.get("ground_program"):
+            revision, org, stale = store.describe([ORG])[ORG]
+            hint = f"organization_revision={revision}" if org and not stale else "organize first"
+            raise ToolError("incompatible_scope", "explore requires joint_program and produces layout_options only. "
+                            f"For a ground floor use compose ({hint}) without resume_from.", retry_unchanged=False)
+    elif role == "layout" and operation == "compose":
+        require_source(store, ORG, "organization_revision", scope)
+    elif role == "topology" and operation == "organize":
+        brief = require_source(store, BRIEF_KEY, "brief_revision", scope)
+        if not brief.get("ground_program"):
+            raise ToolError("missing_source", "Delegate program for a linked brief before organize.",
+                            retry_unchanged=False)
+
+
+def handoffs(store, state):
+    """Pair unsuccessful assignments with subsequent verified work on the adopted dependency chain."""
+    task = state.get("completion_type")
+    if state.get("agent") != "lead" or task not in ("ground_delivery", "floor_review"):
+        return {}
+    review = task == "floor_review" or state["completion_scope"].get("review")
+    assignments = state.get("continuations", {})
+    if not any(row["status"] != "completed" for row in assignments.values()):
+        return {}
+    current = store.describe(list(OUTPUTS.values()))
+    resolved, pending, advisory = [], [], []
+    replacements = {}
+    for identifier, row in reversed(assignments.items()):
+        role = row["agent"]
+        key = OUTPUTS[role]
+        version, _, stale = current[key]
+        ref = dict(key=key, revision=version)
+        published = [r["artifact"] for r in row["publications"]]
+        if row["status"] == "completed":
+            if not stale and ref in published:
+                replacements[role] = dict(task_id=identifier, artifact=ref)
+            continue
+        entry = dict(task_id=identifier, agent=role, status=row["status"], artifacts=published)
+        scope = row["scope"]
+        required = (role == "reviewer" and review and "floor_revision" in scope or
+                    task == "ground_delivery" and (role == "layout" or
+                    role == "analyst" and scope.get("operation") == "program" or
+                    role == "topology" and scope.get("operation") == "organize" or ref in published))
+        if not required:
+            advisory.append(entry)
+        elif role in replacements:
+            resolved.append(entry | {"resolved_by": replacements[role]})
+        elif row["read_only"]:
+            advisory.append(entry | {"read_only": True})
+        else:
+            pending.append(entry)
+    return dict(unresolved=pending, resolved=resolved, other=advisory)
+
+
+def pending_reason(status):
+    if status.get("unresolved"):
+        entry = status["unresolved"][0]
+        return (f"{entry['agent']} {entry['task_id']} is {entry['status']}. "
+                "Complete the current specialist handoff, reassign with current sources or report the blocker. "
+                "Resume a matching writable publication to finish without republishing.")
+
+
+class DesignRuntime(Runtime):
+    def assignment_scope(self, args, state=None):
+        scope = super().assignment_scope(args, state)
+        check_assignment(self.store, args["agent"], scope)
+        return scope
+
+    def scoped_tools(self, state, tools):
+        tools = super().scoped_tools(state, tools)
+        scope = state.get("completion_scope", {})
+        op = scope.get("operation")
+        role = state["agent"]
+        publishers = {
+            ("analyst", "program"): {PROGRAM.name, PROPOSE_SITE.name},
+            ("topology", "organize"): {ORGANIZE.name},
+            ("layout", "compose"): {GENERATE.name, SELECT.name, RECONSIDER},
+            ("layout", "explore"): {EXPLORE.name},
+        }.get((role, op))
+
+        def compatible(tool):
+            if not tool.publishes:
+                return True
+            if publishers is not None:
+                return tool.name in publishers
+            if role == "layout":
+                return tool.name not in {EXPLORE.name, GENERATE.name, RECONSIDER, SELECT.name}
+            if role == "reviewer":
+                return (tool.name == REVIEW_FLOOR.name) == ("floor_revision" in scope)
+            return tool.name != ORGANIZE.name
+
+        tools = {k: t for k, t in tools.items() if compatible(t)}
+        for tool, field in ((GENERATE.name, "organization_revision"), (ORGANIZE.name, "brief_revision"),
+                            (EXPLORE.name, "project_revision"), (EXPLORE.name, "brief_revision"),
+                            (REVIEW_FLOOR.name, "floor_revision")):
+            if tool in tools and field in scope:
+                original = tools[tool]
+                params = original.parameters
+                props = params["properties"] | {field: {"const": scope[field]}}
+                tools = tools | {tool: replace(original, parameters=params | {"properties": props})}
+        return tools
+
+    def validate_completion(self, state):
+        status = handoffs(self.store, state)
+        if reason := pending_reason(status):
+            emit(state, "completion_checked", task_type=state["completion_type"], verified=False, reason=reason)
+            raise ToolError("completion_unverified", reason)
+        check = super().validate_completion(state)
+        return replace(check, result=check.result | {"handoffs": status}) if status else check

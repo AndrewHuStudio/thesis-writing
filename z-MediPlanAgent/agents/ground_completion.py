@@ -76,7 +76,7 @@ TOPOLOGY = replace(TOPOLOGY_COMPLETION, scope_schema={"anyOf": [
 LAYOUT = replace(LAYOUT_COMPLETION, scope_schema={"anyOf": [
     LAYOUT_COMPLETION.scope_schema, object_schema(operation={"const": "compose"}, organization_revision=POSITIVE_REVISION)
 ]}, check=lambda c: delivery(c, False),
-                 description=LAYOUT_COMPLETION.description + " For compose, use a measured Layout18 ground study.")
+                 description=LAYOUT_COMPLETION.description + " Use compose for Layout18 including repairs and reselection. explore only returns joint options.")
 DELIVERY = CompletionStandard(
     "Deliver Layout18. The linked design_brief requires Analyst operation=program, which includes the "
     "room list and working assumptions. For organization use Topology operation=organize, and for design "

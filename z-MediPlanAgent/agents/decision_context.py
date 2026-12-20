@@ -131,9 +131,13 @@ def project_request(messages, tools):
         name = fn["name"]
         if name in OTHER_TOOLS[purpose] or (name == "read_artifact" and not raw):
             continue
+        if name == "delegate" and purpose == "ground_delivery":
+            fn = fn | {"description": fn.get("description", "") +
+                       " Use compose with current organization_revision for Layout18 including edits. "
+                       "explore only produces advisory joint options."}
         if name == "delegate_parallel" and purpose in ("ground_delivery", "floor_review"):
             fn = fn | {"description": fn.get("description", "") +
-                       " Read-only. A floor report cannot be published here or by resuming these tasks."}
+                       " Read-only area checks only. Delegate a floor report individually."}
         if name == "read_state" and purpose == "read_state":
             fn = fn | {"description": "Read scope.keys in this turn to verify current revisions and obtain metrics."}
         elif name == "read_state":

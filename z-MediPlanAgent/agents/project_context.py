@@ -2,6 +2,7 @@
 
 from collections import Counter
 
+from agents.commission import handoffs, pending_reason
 from core.completion import CompletionContext, READ_STATE
 from core.continuity import pending_assignments
 
@@ -192,6 +193,8 @@ def summary(key, item, role="lead"):
 
 def readiness(store, standard, state):
     """Advisory preflight only. Core still checks the actual evidence at finish."""
+    if reason := pending_reason(handoffs(store, state)):
+        return dict(ready=False, missing=reason)
     context = CompletionContext(state["completion_scope"], tuple(state.get("evidence", ())),
                                 store.read, store.published_history)
     check = standard.check(context)
@@ -266,6 +269,10 @@ def project_context(store, roles, state, *, standards=None):
                       "Do not enumerate doors or routes. Retain deferred findings for independent review.",
             )
     if state["agent"] == "lead" and state.get("completion_type") in ("ground_delivery", "floor_review"):
+        if state.get("completion_type") == "ground_delivery":
+            org = result.get(ORG, {})
+            if org.get("revision") and not org.get("stale"):
+                result["ground_layout_scope"] = dict(operation="compose", organization_revision=org["revision"])
         pending = continuation_summary(state, role, result)
         if pending:
             result["continuations"] = pending

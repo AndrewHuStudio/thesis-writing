@@ -82,3 +82,35 @@ def test_stale_or_forged_review_cannot_be_delivered(delivered):
     report["routes"][0]["indoorM"] = 0
     with pytest.raises(ToolError, match="differs"):
         validate_value(REPORT_KEY, REPORT, report, delivered.read)
+
+
+@pytest.mark.parametrize("stop", ["limit_reached", "needs_input"])
+def test_published_report_requires_handoff_and_resolves_without_duplicate(delivered, stop):
+    scope = {"floor_revision": 1}
+    job = dict(agent="reviewer", assignment="独立复核", task_scope=scope)
+
+    def continue_assignment(_):
+        from core.model import decode
+        messages = model.requests[-1][0]
+        receipt = next(decode(row["content"]) for row in reversed(messages)
+                       if row["role"] == "tool" and decode(row["content"])["tool"] == "delegate")
+        assert receipt["data"]["status"] == stop
+        return reply(call("delegate", dict(agent="reviewer", assignment="核实已发布报告，交代未解决项",
+                                           resume_from=receipt["data"]["task_id"])))
+
+    pause = [finish(stop)] if stop == "needs_input" else []
+    model = ScriptedModel(reply(call("delegate", job)),
+                          reply(call("review_floor_layout", scope | {"expected_revision": 0})),
+                          *pause, finish(), continue_assignment, finish(), finish())
+    graph = mediplan(model, delivered, checkpointer=InMemorySaver(),
+                     agent_step_budgets={"reviewer": 1 + len(pause)})
+    state = graph.invoke(dict(goal="审查平面", task_type="floor_review", task_scope=scope),
+                         graph_config(uuid4().hex))
+    assert state["status"] == "completed"
+    first, second = state["continuations"]
+    handoffs = state["completion_result"]["handoffs"]
+    assert not handoffs["unresolved"]
+    resolved, = handoffs["resolved"]
+    assert resolved["task_id"] == first and resolved["status"] == stop
+    assert resolved["resolved_by"] == dict(task_id=second, artifact=dict(key="floor_review_report", revision=1))
+    assert delivered.describe(["floor_review_report"])["floor_review_report"][0] == 1
