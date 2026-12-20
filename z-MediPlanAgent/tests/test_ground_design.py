@@ -76,8 +76,32 @@ def test_registered_layout18_selection_and_independent_floor_review(tmp_path):
     assert report["sources"]["ground_organization"] == 1
     assert state["completion_result"]["review"]["artifact"]["revision"] == 1
     assert "study_ground_floor" not in m.requests[0][1]
+    import pytest
+    from tools.ground_handoff import handoff_snapshot
+    from tools.reviewer import validate
+    from agents.project_context import summary
+
+    snapshot = handoff_snapshot(db)
+    assert not snapshot["historical"]
+    assert validate(snapshot["scene"])["planId"] == report["planId"]
+    assert set(snapshot["analysis"]["journeys"]) == {r["id"] for r in report["routes"]}
+    assert snapshot["analysis"]["indoor"] == report["indoor"]
+    evidence = summary("floor_review_report", report)
+    assert sum(r["count"] for r in evidence["waiting_by_target_first12"]) == report["metrics"]["staff_wait"]
+    assert all(r["hall"] and r["target"] for r in evidence["waiting_by_target_first12"])
+    total = evidence["coverage"]
+    assert total["all_tasks"] == len(report["routes"])
+    assert total["excluding_controls"] + report["indoor"]["main_counter"]["count"] == total["all_tasks"]
+    contact = evidence["shared_m"][0]
+    assert contact["tasks_by_role"] == {k: report["indoor"][k]["count"] for k in ("patient", "staff")}
+    assert evidence["shared_m"] == snapshot["analysis"]["shared_m"] == state["completion_result"]["review"]["shared_m"]
     db.commit("edit", key="project", expected_revision=1, value=request() | {"floors": 2})
     assert all(r[2] for r in db.describe(["floor_layout", "floor_review_report", "ground_study"]).values())
+    with pytest.raises(ValueError, match="stale"):
+        handoff_snapshot(db)
+    assert handoff_snapshot(db, 1) == snapshot | {"historical": True}
+    with pytest.raises(ValueError, match="Missing"):
+        handoff_snapshot(db, 2)
 
 
 def test_program_scope_uses_one_linked_publication(tmp_path):

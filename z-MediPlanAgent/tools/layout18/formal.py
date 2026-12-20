@@ -211,9 +211,8 @@ def remeasure(read, value):
     return metrics
 
 
-def review(read, value, revision):
+def verified_scene(read, value, revision):
     from tools.reviewer import scene
-    from tools.reviewer.changes import requests
 
     metrics = remeasure(read, value)
     sources = value["sources"] | {LAYOUT_KEY: revision}
@@ -223,6 +222,13 @@ def review(read, value, revision):
                      candidate=value["delivery"]["candidate"], sources=sources)
     except (ValueError, KeyError) as exc:
         raise ToolError("invalid_review", str(exc)) from exc
+    return view
+
+
+def review(read, value, revision):
+    from tools.reviewer.changes import requests
+
+    view = verified_scene(read, value, revision)
     return view | dict(requests=requests(view), skipped=[], method="Layout18/door/1")
 
 

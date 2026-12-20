@@ -195,9 +195,18 @@ def main(argv=None):
         task.add_argument("--task-steps", type=int, help="Cumulative model step budget for a new task")
         task.add_argument("--task-tokens", type=int, help="Hard cumulative chat token limit for a new task")
     commands.add_parser("inspect").add_argument("task_id", type=UUID)
+    handoff = commands.add_parser("handoff", help="Export the current verified Layout18 scene or a historical review")
+    handoff.add_argument("--report-revision", type=int, help="Explicitly request a historical review snapshot")
     args = parser.parse_args(argv)
     try:
         prepare_workspace()
+        if args.command == "handoff":
+            from tools.ground_handoff import handoff_snapshot
+
+            if not args.db.is_file():
+                raise ValueError("Project database not found")
+            print(encode(handoff_snapshot(Store(args.db), args.report_revision)))
+            return 0
         store = Store(args.db)
         if args.command == "seed":
             context = decode(args.context.read_text(encoding="utf-8-sig"))
