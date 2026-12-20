@@ -6,7 +6,12 @@ from core.completion import CompletionContext, READ_STATE
 
 from tools.layout18.formal import BRIEF_KEY, LAYOUT_KEY, ORG, REPORT, STUDY
 from tools.layout_geometry.audit import fingerprint
+from shapely import union_all
+from shapely.errors import GEOSException
+from core.tools import ToolError
 from tools.ground_program import FIELDS
+from tools.layout16.analyst import CANDIDATES
+from tools.layout_design import polygon
 from tools.reviewer.publication import locations
 from tools.reviewer.recheck import comparison, coverage, shared_distance
 
@@ -51,8 +56,13 @@ def project_summary(item):
     if not isinstance(item, dict) or not isinstance(item.get("layout_site"), dict):
         return {"site": "unverified"}
     site = item["layout_site"]
-    areas = [a.get("polygon", {}) for a in site.get("buildable_areas", []) if isinstance(a, dict)]
-    boundary = site.get("boundary", {}).get("polygon", {})
+    try:
+        parcel = polygon(site["boundary"])
+        areas = [a["polygon"] for a in site["buildable_areas"]]
+        usable = union_all([polygon(a) for a in site["buildable_areas"]]).intersection(parcel)
+        boundary = site["boundary"]["polygon"]
+    except (ToolError, KeyError, TypeError, ValueError, GEOSException):
+        return {"site": "unverified"}
     constraints = ("waiting_units", "prohibited_transit", "fixed_objects", "schedule", "room_area")
     result = dict(project_inputs={k: item[k] for k in FIELDS if k in item},
                   unspecified=sorted(FIELDS.keys()-item.keys()),
@@ -61,6 +71,10 @@ def project_summary(item):
                   site=dict(units=site.get("units"), frame=site.get("frame"),
                             entrances=site.get("entrance_anchors", []), buildable_parts=len(areas),
                             exclusions=sum(len(a.get("holes", [])) for a in areas)))
+    if site.get("units") == "m":
+        result["site"].update(parcel_m2=round(parcel.area, 2), buildable_m2=round(usable.area, 2))
+    if "departments" not in item:
+        result["department_vocabulary"] = list(CANDIDATES)
     shapes = [boundary, *areas]
     if sum(len(p.get("exterior", [])) for p in shapes) <= 32:
         result["site"]["outlines"] = [p.get("exterior", []) for p in shapes]

@@ -3,9 +3,9 @@
 
 ## 组团设计与局部改案
 
-compose 时以实测为依据。初案探索三个候选，inspect_ground_study 的比较表可直接支撑选案。measure_floor_layout 成功且本轮选案回执齐备时，依据 project_work.floor_layout 的 plan_metrics、分科诊室数和门洞统计直接 finish。doors 包含窗口，door_count 已排除窗口。将详细流线审查交给独立 Reviewer，未审查时没有报告可查。除非具体对象确需澄清，避免枚举 plan、rooms、doors、schedule，也无需定位面积表重复手算。
+compose 时以实测为依据。初案用 count=3 充分探索，即使只要求比较两种也保留第三个备选。inspect_ground_study 的比较表可直接支撑选案。measure_floor_layout 成功且本轮选案回执齐备时，依据 project_work.floor_layout 的 plan_metrics、分科诊室数和门洞统计直接 finish。doors 包含窗口，door_count 已排除窗口。将详细流线审查交给独立 Reviewer，未审查时没有报告可查。除非具体对象确需澄清，避免枚举 plan、rooms、doors、schedule，也无需定位面积表重复手算。
 
-compose 委托以 ground_organization 为组织依据。用 study_ground_floor 试排，初版充分探索三个候选，委托另有要求时按任务需要选择一至三个候选。要求定向改案且有审查依据时，在 study_ground_floor 中传入 repair_report 即可利用已核实的候诊和洁污问题进行局部调整。local_revision 已检查原始几何，不用逐一枚举门和路径。无法产生有效改案时保留原平面，交代阻碍。
+compose 委托以 ground_organization 为组织依据。用 study_ground_floor 试排，委托限定生成数量时按委托执行。要求定向改案且有审查依据时，在 study_ground_floor 中传入 repair_report 即可利用已核实的候诊和洁污问题进行局部调整。local_revision 已检查原始几何，不用逐一枚举门和路径。无法产生有效改案时保留原平面，交代阻碍。
 
 用 inspect_ground_study 比较当前 ground_study 的实测结果。核对转运、室内外行程、洁污接触和空间条件，给出取舍，选用 select_ground_floor 发布并用 measure_floor_layout 复算。无需重读全部房间和坐标。不同成果的版本分别核实。一次只调用一个工具。
 

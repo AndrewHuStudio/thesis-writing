@@ -282,3 +282,17 @@ def test_readiness_only_after_scoped_receipt_and_current_version(tmp_path):
     assert readiness(store, READ_STATE, state)["ready"]
     store.commit("update-project", key="project", expected_revision=1, value={"floors": 2})
     assert not readiness(store, READ_STATE, state)["ready"]
+
+
+def test_open_site_offers_existing_clinical_vocabulary_without_making_choices():
+    from agents.project_context import project_summary
+    from tools.layout16.analyst import CANDIDATES
+    from experiments.performance_run import fixture
+    open_site = project_summary(fixture("E")[1]["project"])
+    assert open_site["department_vocabulary"] == CANDIDATES
+    assert "departments" not in open_site["project_inputs"]
+    assert round(open_site["site"]["buildable_m2"]) == 9912
+    locked = project_summary(fixture("F")[1]["project"])
+    assert "department_vocabulary" not in locked
+    assert round(locked["site"]["buildable_m2"]) == 28791
+    assert project_summary({"layout_site": {"boundary": None}})["site"] == "unverified"

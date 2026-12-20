@@ -204,6 +204,67 @@ def historical(root):
                 for k in "ABCDEFGI"}
 
 
+def quality(directory, key):
+    """Independently rebuild a completed delivery from the exact historical dependency versions."""
+    from tools.layout_geometry.audit import fingerprint
+    from tools.reviewer.floor import build_report
+    from tools.reviewer.recheck import coverage
+    from tools.ground_program import validate_ground_brief
+    from tools.layout18.formal import validate_organization, validate_study
+
+    res = load(directory/"result.json")
+    if res["status"] != "completed":
+        return {"status": res["status"], "stop": res["stop_reason"]}
+    handoff = res["completion"]
+    versions = handoff["sources"] | {"floor_layout": handoff["artifact"]["revision"],
+                                     "ground_study": handoff["study_revision"],
+                                     "floor_review_report": handoff["review"]["artifact"]["revision"]}
+    db = directory.parent/"project.sqlite3"
+    with closing(sqlite3.connect(db.resolve().as_uri()+"?mode=ro", uri=True)) as conn:
+        records = {}
+        for name, rev in versions.items():
+            value, = conn.execute("SELECT value FROM artifact_revisions WHERE key=? AND revision=?",
+                                  (name, rev)).fetchone()
+            records[name] = (rev, json.loads(value))
+    def read(keys):
+        return {k: records[k] for k in keys}
+    with ZipFile(INPUT) as archive:
+        base = json.loads(archive.read(key+".json"))
+    brief, org, study, floor, report = [records[k][1] for k in ("design_brief", "ground_organization",
+                                                               "ground_study", "floor_layout", "floor_review_report")]
+    validate_ground_brief(brief, read)
+    validate_organization(org, read)
+    validate_study(study, read)
+    plan = floor["plan"]
+    assert plan == study["plans"][handoff["candidate"]-1]
+    assert all(versions[k] == v for k, v in report["sources"].items())
+    assert fingerprint(plan) == handoff["geometry_sha256"] == report["planId"]
+    measured = build_report({"floor_revision": versions["floor_layout"]}, read)
+    assert fingerprint(measured) == fingerprint(report)
+    assert all(row["doorIds"] and row["indoorM"] > 0 for row in report["routes"])
+    assert handoff["review"]["coverage"] == coverage(report)
+    case = brief["ground_program"]["case"]
+    reference = base["design_brief"]["ground_program"]["case"]
+    fields = ("departments", "hospital", "floors", "acute", "inpatient", "lab", "pharmacy", "imaging")
+    changes = {k: [reference[k], case[k]] for k in fields if case[k] != reference[k]}
+    functionality = Counter((r["group"], r["kind"]) for r in plan["rooms"])
+    original = Counter((r["group"], r["kind"]) for r in base["floor_layout"]["plan"]["rooms"])
+    details = {k: report["metrics"].get(k) for k in ("staff_wait", "clean_pairs", "waste_public")}
+    geometry = {k: plan["metrics"].get(k) for k in
+                ("collisions", "outside_m2", "fixed_overlap_m2", "area_error", "reachable", "clinics")}
+    return dict(status="rechecked", versions=versions, measured=geometry, brief_rows=len(brief["rooms"]),
+                mode=study["method"].get("mode"), seed=study["method"]["seed"],
+                candidates=len(study["plans"]), selected=handoff["candidate"], differences=changes,
+                rooms=len(plan["rooms"]), missing_vs_original=[[g,k,n] for (g,k),n in (original-functionality).items()],
+                added_vs_original=[[g,k,n] for (g,k),n in (functionality-original).items()],
+                entries=len(report["entries"]), opening_kinds=dict(Counter(d["kind"] for d in plan["doors"])),
+                roles=dict(Counter(r["role"] for r in report["routes"])), coverage=coverage(report),
+                patient=report["indoor"].get("patient"), issues=dict(Counter(i["code"] for i in report["issues"])),
+                unverified=report["unverified"], not_evaluated=report["not_evaluated"],
+                geometry=report["planId"], report=fingerprint(report), findings=details,
+                restored_from=handoff.get("restored_from"))
+
+
 def group_data(root):
     data = {}
     for path in sorted(root.glob("*/design")):
@@ -219,6 +280,7 @@ if __name__ == "__main__":
     parser.add_argument("--original", type=Path)
     parser.add_argument("--db", type=Path)
     parser.add_argument("--fields", action="store_true")
+    parser.add_argument("--check", action="store_true", help="Remeasure finished deliveries")
     parser.add_argument("--copy", type=Path, help="Fresh file in the performance workspace")
     parser.add_argument("--legacy", action="store_true", help="Write an uncompressed Phase 1 copy")
     args = parser.parse_args()
@@ -231,6 +293,11 @@ if __name__ == "__main__":
     elif args.original:
         print(dump(historical(args.original)))
     elif args.group:
-        print(dump(group_data(OUT/args.group)))
+        root = OUT/args.group
+        group = group_data(root)
+        if args.check:
+            for name, row in group.items():
+                row["quality"] = quality(root/name/row["stages"][-1]["name"], name)
+        print(dump(group))
     else:
         parser.error("Choose a group, --original or --db")
