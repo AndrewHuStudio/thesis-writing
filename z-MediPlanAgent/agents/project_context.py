@@ -212,6 +212,9 @@ def continuation_summary(state, role, current):
             floor = current.get(LAYOUT_KEY, {})
             row["matches_current_floor"] = (floor.get("revision") == scope["floor_revision"]
                                             and floor.get("stale") is False)
+            row["can_resume_report"] = row["matches_current_floor"] and not row["read_only"]
+            if not row["can_resume_report"] and floor.get("revision") and not floor.get("stale"):
+                row["new_review_scope"] = dict(floor_revision=floor["revision"])
         rows.append(row)
     return rows
 

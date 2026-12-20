@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 
+from agents.area_completion import AREA_REVIEW
 from core.runtime import Runtime, emit
 from core.tools import ToolError
 from tools.ground_program import PROGRAM, PROPOSE_SITE
@@ -90,8 +91,30 @@ def pending_reason(status):
 
 
 class DesignRuntime(Runtime):
+    def registry(self, agent, allow_delegation, *, read_only=False):
+        tools = super().registry(agent, allow_delegation, read_only=read_only)
+        # Parallel Reviewer only has check_area. A floor report needs a publication right.
+        if parallel := tools.get("delegate_parallel"):
+            params = parallel.parameters
+            batch = params["properties"]["assignments"]
+            jobs = batch["items"]["oneOf"]
+            for job in jobs:
+                if job["properties"]["agent"]["const"] == "reviewer":
+                    job["properties"]["task_scope"] = AREA_REVIEW.scope_schema
+            tools["delegate_parallel"] = replace(parallel, description=parallel.description +
+                                                  " Reviewer: schedules only. Use delegate for floor_revision.")
+        return tools
+
     def assignment_scope(self, args, state=None):
         scope = super().assignment_scope(args, state)
+        if args["agent"] == "reviewer" and "floor_revision" in scope:
+            require_source(self.store, LAYOUT_KEY, "floor_revision", scope)
+            if state and args.get("resume_from"):
+                original = state["continuations"][args["resume_from"]]
+                if original["read_only"]:
+                    raise ToolError("readonly_continuation", "Read-only review cannot publish. "
+                                    f"Use delegate floor_revision={scope['floor_revision']} without resume_from.",
+                                    retry_unchanged=False)
         check_assignment(self.store, args["agent"], scope)
         return scope
 

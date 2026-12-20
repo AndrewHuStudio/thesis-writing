@@ -20,12 +20,14 @@ def artifacts(db):
                 for key, rev, value in c.execute("SELECT key, revision, value FROM artifact_revisions")}
 
 
-def interrupt(group):
+def interrupt(group, case="B"):
     """Interrupt just after publication and before the specialist can return control to Lead."""
-    root = OUT/group/"B"
+    if not group.isascii() or not group.isalnum() or case not in ("B", "F"):
+        raise ValueError("Supply a fresh alphanumeric group and a B or F fixture")
+    root = OUT/group/case
     db = root/"project.sqlite3"
     folder = root/"design"
-    raw, seed, budgets = fixture("B")
+    raw, seed, budgets = fixture(case)
     base = [sys.executable, "-B", "mediplan.py", "--db", str(db)]
     args = ["--env-file", os.environ["MP_CONFIG_FILE"], "--events", "start", "--task-type",
             "ground_delivery", "--task-scope", dump(raw["scope"]), "--task-steps", str(budgets[0]), raw["goal"]]
@@ -34,12 +36,15 @@ def interrupt(group):
     if seed:
         save(root/"seed.json", seed)
         subprocess.run(base+["seed", str(root/"seed.json")], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
-    task = None
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT).decode().strip()
+    save(folder/"run.json", dict(commit=commit, model=MODEL, action=args[3:],
+                                 input_sha256=sha256(dump([seed, raw]).encode()).hexdigest()))
+    task = work = None
     started = perf_counter()
     terminated = False
     env = os.environ | {"PYTHONUTF8": "1", "LANGSMITH_TRACING": "false"}
-    with (folder/"events.jsonl").open("xb") as log, subprocess.Popen(
-            base+args, cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
+    with (folder/"events.jsonl").open("xb") as log, (folder/"result.json").open("xb") as out, subprocess.Popen(
+            base+args, cwd=ROOT, env=env, stdout=out, stderr=subprocess.PIPE,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)) as child:
         for line in child.stderr:
             log.write(line)
@@ -48,6 +53,7 @@ def interrupt(group):
             event = json.loads(line)
             if event["kind"] == "task_started":
                 task = event["task_id"]
+            work = event.get("work_id") or work
             rec = event.get("receipt", {})
             if rec.get("tool") == "program_ground_floor" and rec["ok"] and task:
                 child.terminate()
@@ -57,13 +63,19 @@ def interrupt(group):
         raise RuntimeError("Did not reach the intended publication")
     first = artifacts(db)
     assert "design_brief@1" in first
+    from core.store import Store
+    from core.budget import usage
+    before = usage(Store(db).execution_record(work))
     info = dict(interrupted_after="program_ground_floor", first_s=round(perf_counter()-started, 3),
-                before=first, budget=budgets[0], commit=subprocess.check_output(
-                    ["git", "rev-parse", "HEAD"], cwd=ROOT).decode().strip())
+                task=task, work=work, spent=before, before=first, budget=budgets[0], commit=commit)
     save(root/"interrupt.json", info)
     target = root/"resume"
     target.mkdir()
+    save(target/"run.json", dict(commit=commit, model=MODEL, action=["resume", task]))
     answer = worker(ROOT, db, target, ["resume", task])
+    info["same_work"] = any(e.get("work_id") == work for e in events(target))
+    info["budget_kept"] = (answer["budget"]["limit"] == before["limit"] and
+                           answer["budget"]["used"] >= before["used"])
     final = artifacts(db)
     counts = Counter(k.split("@")[0] for k in final)
     info.update(same_task=task == answer["task_id"], same_model=answer["model"] == MODEL,
@@ -259,14 +271,19 @@ def interrupted_data(root, checked):
 if __name__ == "__main__":
     import argparse
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--group", choices=("crash", "retest"), default="crash")
+    parser.add_argument("--group", default="crash")
+    parser.add_argument("--case", choices=("B", "F"), default="B")
     action = parser.add_mutually_exclusive_group(required=True)
     action.add_argument("--interrupt", action="store_true")
     action.add_argument("--extend", action="store_true")
     action.add_argument("--recommission", action="store_true")
     args = parser.parse_args()
+    if not args.group.isascii() or not args.group.isalnum():
+        parser.error("Use an alphanumeric group")
     if args.interrupt:
-        interrupt(args.group)
+        interrupt(args.group, args.case)
+    elif args.case != "B":
+        parser.error("Only interruption is available for F")
     elif args.extend:
         extend_interrupted(args.group)
     elif args.group == "crash":

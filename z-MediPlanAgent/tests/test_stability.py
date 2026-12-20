@@ -96,3 +96,54 @@ def test_joint_explore_retains_advisory_rights_only(tmp_path):
     assert "study_ground_floor" not in model.requests[1][1]
     assert db.read(["layout_options"])["layout_options"][1]["comparison"]
     assert db.read(["floor_layout"])["floor_layout"] == (0, None)
+
+
+def test_b_reject_stale_review_at_dispatch(tmp_path):
+    db = project(tmp_path, "B")
+    db.commit("revision", key="floor_layout", expected_revision=1, value=db.read(["floor_layout"])["floor_layout"][1])
+    model = ScriptedModel(assign("reviewer", dict(floor_revision=1)), finish("blocked"), finish("blocked"))
+    state = run(db, model)
+    first = receipts(state)[0]
+    assert not first["ok"] and "floor_revision=2" in first["error"]["message"]
+    assert not state["continuations"]
+
+
+def test_crash_b_old_parallel_scope_cannot_be_reused_or_promoted(tmp_path):
+    db = project(tmp_path, "B")
+    db.commit("r2", key="floor_layout", expected_revision=1, value=db.read(["floor_layout"])["floor_layout"][1])
+    previous = dict(agent="reviewer", scope={"floor_revision": 1}, status="blocked", read_only=True,
+                    notes={}, publications=[], references=[], resume_from=None)
+    model = ScriptedModel(action("delegate", agent="reviewer", assignment="请发布报告", resume_from="old"),
+                          finish("blocked"), finish("blocked"))
+    state = replay(db, model, continuations={"old": previous})
+    first = receipts(state)[0]
+    assert not first["ok"] and "floor_revision=2" in first["error"]["message"]
+    assert "resume_from" in first["error"]["message"]
+    assert state["continuations"] == {"old": previous}
+    assert db.read(["floor_review_report"])["floor_review_report"] == (0, None)
+
+
+
+
+def test_current_readonly_worker_must_be_replaced_not_resumed(tmp_path):
+    db = project(tmp_path, "B")
+    previous = dict(agent="reviewer", scope={"floor_revision": 1}, status="blocked", read_only=True,
+                    notes={}, publications=[], references=[], resume_from=None)
+    model = ScriptedModel(action("delegate", agent="reviewer", assignment="继续审查", resume_from="old"),
+                          assign("reviewer", dict(floor_revision=1)),
+                          action("review_floor_layout", expected_revision=0, floor_revision=1), finish(),
+                          finish("blocked"))
+    state = replay(db, model, continuations={"old": previous})
+    assert receipts(state)[0]["error"]["code"] == "readonly_continuation"
+    assert state["continuations"]["old"] == previous
+    new = receipts(state)[1]["data"]
+    assert new["status"] == "completed" and not state["continuations"][new["task_id"]]["read_only"]
+    assert new["artifacts"] == [dict(key="floor_review_report", revision=1)]
+
+
+def test_parallel_scope_rejects_floor_before_launch(tmp_path):
+    db = project(tmp_path, "B")
+    jobs = [dict(agent="reviewer", task_scope=scope, assignment="核对")
+            for scope in ({"floor_revision": 1}, {"schedules": ["area_schedule"]})]
+    state = run(db, ScriptedModel(action("delegate_parallel", assignments=jobs), finish("blocked")))
+    assert not state["continuations"] and not receipts(state)[0]["ok"]

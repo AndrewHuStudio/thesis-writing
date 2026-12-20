@@ -105,6 +105,12 @@ def project_request(messages, tools):
     # Keep all user goals, confirmations, active handoffs, failures and the last tool batch.
     # Earlier large pages are references to the exact path, not new observations.
     current = contract.get("project_work", {})
+    incompatible = {r["task_id"] for r in current.get("continuations", [])
+                    if r.get("can_resume_report") is False}
+    if incompatible:
+        contract["resumable_assignments"] = [r for r in contract.get("resumable_assignments", [])
+                                             if r["task_id"] not in incompatible]
+        payload = encode(contract)
     last = max((i for i, m in enumerate(messages) if m["role"] == "assistant" and m.get("tool_calls")),
                default=len(messages)-1)
     # Place the snapshot beside an actual result without duplicating it in the prefix.
