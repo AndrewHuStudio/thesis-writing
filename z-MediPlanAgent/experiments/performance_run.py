@@ -64,7 +64,7 @@ def observe(args):
     from tools.layout17.agents import reassess
     from tools.layout18.design import explore
     from tools.layout18.revisions import refine_plan
-    from tools.layout18.relations import predict, predict_local
+    from tools.layout18 import relations
     from tools.reviewer.floor import build_report
     from agents.project_context import project_context
     from langgraph.checkpoint.sqlite import SqliteSaver
@@ -75,8 +75,10 @@ def observe(args):
     slot = clock.PROFILER_ID
     clock.use_tool_id(slot, "mediplan bench")
     pending, records = {}, []
-    calls = (ApiyiModel.complete, reassess, explore, refine_plan, predict, predict_local,
+    calls = (ApiyiModel.complete, reassess, explore, refine_plan, relations.predict, relations.predict_local,
              build_report, project_context, SqliteSaver.put, SqliteSaver.put_writes, emit)
+    if hasattr(relations, "predict_groups"):
+        calls += (relations.predict_groups, relations.score_batch)
     labels = {f.__code__: f.__qualname__ for f in calls}
 
     def enter(code, offset):

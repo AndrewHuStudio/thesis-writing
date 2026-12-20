@@ -195,3 +195,35 @@ def test_knowledge_search_projection_preserves_page_lookup_and_read_evidence():
     assert ref["warnings"] == payload["warnings"] and ref["index_generation"] == "v1"
     evidence = msg | {"content": encode(dict(ok=True, tool="read_knowledge_evidence", data=payload))}
     assert previous_read(evidence, {}) == evidence
+
+
+def test_batched_predictions_split_cache_hits_and_validate_each_input(monkeypatch, tmp_path):
+    from tools.layout18 import relations
+    import json
+    from experiments.performance_run import INPUT
+    from zipfile import ZipFile
+    import pytest
+
+    with ZipFile(INPUT) as archive:
+        case = json.loads(archive.read("F.json"))["design_brief"]["ground_program"]["case"]
+    monkeypatch.setattr(relations, "CACHE", tmp_path)
+    seen = []
+
+    def score(inputs, **kwargs):
+        seen.extend(inputs)
+        return [{"topology": top} for top, limit in inputs]
+
+    monkeypatch.setattr(relations, "score_batch", score)
+    monkeypatch.setattr(relations, "_checked_prediction",
+                        lambda c, model, top, raw: {"same": top == raw["topology"]})
+    global_input = relations.projection(case)
+    data = {"topology": global_input, "result": {"topology": global_input}}
+    path = relations.cache_path(global_input, "Frequency")
+    path.write_text(json.dumps({"data": data, "sha256": relations.digest(data)}))
+    main, local = relations.predict_groups(case, "Frequency")
+    assert main["same"] and list(local) == list(case["departments"])
+    assert all(v["same"] and k == v["clinic"] for k, v in local.items())
+    assert len(seen) == len(local) and all(n > 0 and top != global_input for top, n in seen)
+    path.write_text(json.dumps({"data": data, "sha256": "invalid"}))
+    with pytest.raises(ValueError, match="integrity"):
+        relations.predict_groups(case, "Frequency")

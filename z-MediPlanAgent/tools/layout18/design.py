@@ -30,11 +30,9 @@ def preferences(c, mode):
 def proposals(c, mode):
     if mode not in MODELS:
         return {"global": None, "local": {}, "links": []}
-    from .relations import predict, predict_local, forces
+    from .relations import predict_groups, forces
 
-    model = MODELS[mode]
-    receipt = predict(c, model)
-    local = {g: predict_local(c, g, model) for g in c["departments"]}
+    receipt, local = predict_groups(c, MODELS[mode])
     links = forces(receipt, c)
     scale = max(1, sum(t[2] for t in links))
     return {

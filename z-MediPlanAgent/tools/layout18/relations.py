@@ -10,7 +10,7 @@ from tools.layout10.partition import instances
 from tools.layout12.predict import exclusions, semantics
 from tools.layout12.priors import SPLITS_SHA
 from tools.layout17.topology import zone
-from tools.topology_gcn import FROZEN_RUN, MAX_SPACES, MODELS, score_instances
+from tools.topology_gcn import FROZEN_RUN, MAX_SPACES, MODELS, score_batch, score_instances
 from tools.topology_semantics import TAXONOMY_VERSION, read_taxonomy
 
 # These are service fronts in the approved schedule, before placement or wall division.
@@ -227,17 +227,43 @@ def predict_local(c, group, model="Frequency"):
     return _predict(c, model, local_projection(c, group)) | {"clinic": group}
 
 
-def _predict(c, model, topology):
+def _cached_raw(topology, model):
     path = cache_path(topology, model)
     if path.is_file():
         blob = json.loads(path.read_bytes())
         data = blob["data"]
         if digest(data) != blob["sha256"] or data["topology"] != topology:
             raise ValueError("Prediction integrity failure")
-        raw = data["result"]
-    else:
-        limit = min(comb(len(topology["instances"]), 2), MAX_SPACES)
-        raw = score_instances(topology, model=model, budget=limit, frozen_run=FROZEN_RUN)
+        return data["result"]
+    return None
+
+
+def _limit(topology):
+    return min(comb(len(topology["instances"]), 2), MAX_SPACES)
+
+
+def predict_groups(c, model):
+    groups = list(c["departments"])
+    inputs = [projection(c), *(local_projection(c, g) for g in groups)]
+    rows = [_cached_raw(t, model) for t in inputs]
+    missing = [i for i, raw in enumerate(rows) if raw is None]
+    if missing:
+        requests = [(inputs[i], _limit(inputs[i])) for i in missing]
+        outputs = score_batch(requests, model=model, frozen_run=FROZEN_RUN)
+        for index, raw in zip(missing, outputs, strict=True):
+            rows[index] = raw
+    main, *local = [_checked_prediction(c, model, t, raw) for t, raw in zip(inputs, rows, strict=True)]
+    return main, {g: row | {"clinic": g} for g, row in zip(groups, local, strict=True)}
+
+
+def _predict(c, model, topology):
+    raw = _cached_raw(topology, model)
+    if raw is None:
+        raw = score_instances(topology, model=model, budget=_limit(topology), frozen_run=FROZEN_RUN)
+    return _checked_prediction(c, model, topology, raw)
+
+
+def _checked_prediction(c, model, topology, raw):
     budget = _check(raw, model, topology)
     allowed = {r["id"] for r in topology["instances"]}
     if any({p["from_id"], p["to_id"]} - allowed for p in raw["candidates"]):
