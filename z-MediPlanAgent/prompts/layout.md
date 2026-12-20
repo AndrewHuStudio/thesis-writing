@@ -3,7 +3,7 @@
 
 ## 组团设计与局部改案
 
-compose 委托以 ground_organization 为组织依据。用 study_ground_floor 试排，按任务需要选择一至三个候选。要求定向改案且有审查依据时，在 study_ground_floor 中传入 repair_report 即可利用已核实的候诊和洁污问题进行局部调整。local_revision 已检查原始几何，不用逐一枚举门和路径。无法产生有效改案时保留原平面，交代阻碍。
+compose 委托以 ground_organization 为组织依据。用 study_ground_floor 试排，初版充分探索三个候选，委托另有要求时按任务需要选择一至三个候选。要求定向改案且有审查依据时，在 study_ground_floor 中传入 repair_report 即可利用已核实的候诊和洁污问题进行局部调整。local_revision 已检查原始几何，不用逐一枚举门和路径。无法产生有效改案时保留原平面，交代阻碍。
 
 用 inspect_ground_study 比较当前 ground_study 的实测结果。核对转运、室内外行程、洁污接触和空间条件，给出取舍，选用 select_ground_floor 发布并用 measure_floor_layout 复算。无需重读全部房间和坐标。不同成果的版本分别核实。一次只调用一个工具。
 

@@ -4,7 +4,9 @@ from collections import Counter
 
 from tools.layout18.formal import BRIEF_KEY, LAYOUT_KEY, ORG, REPORT, STUDY
 from tools.layout_geometry.audit import fingerprint
-from tools.reviewer.recheck import coverage, shared_distance
+from tools.ground_program import FIELDS
+from tools.reviewer.publication import locations
+from tools.reviewer.recheck import comparison, coverage, shared_distance
 
 
 def compact(value):
@@ -33,7 +35,8 @@ def study_summary(item):
     rows = []
     for index, candidate in enumerate(item["comparison"]):
         row = {k: candidate[k] for k in ("candidate", "clinics", "area_m2", "outpatient_m", "staff_wait",
-                                        "staff_overlap", "clean_pairs", "waste_public") if k in candidate}
+                                        "staff_overlap", "clean_pairs", "waste_public", "warnings", "issues",
+                                        "main_approach_m", "urgent", "service", "ok") if k in candidate}
         access = checks[index].get("global") if index < len(checks) else None
         row["predicted_access"] = ({k: access[k] for k in ("total", "direct", "adjacent_only", "remote")}
                                    if access else None)
@@ -42,29 +45,88 @@ def study_summary(item):
                 model_version=prediction.get("version"), alternatives=rows)
 
 
-def summary(key, item):
+def project_summary(item):
+    if not isinstance(item, dict) or not isinstance(item.get("layout_site"), dict):
+        return {"site": "unverified"}
+    site = item["layout_site"]
+    areas = [a.get("polygon", {}) for a in site.get("buildable_areas", []) if isinstance(a, dict)]
+    boundary = site.get("boundary", {}).get("polygon", {})
+    constraints = ("waiting_units", "prohibited_transit", "fixed_objects", "schedule", "room_area")
+    result = dict(project_inputs={k: item[k] for k in FIELDS if k in item},
+                  unspecified=sorted(FIELDS.keys()-item.keys()),
+                  constraints_to_read=[k for k in constraints if item.get(k)],
+                  concept_assumption=item.get("concept_assumption"),
+                  site=dict(units=site.get("units"), frame=site.get("frame"),
+                            entrances=site.get("entrance_anchors", []), buildable_parts=len(areas),
+                            exclusions=sum(len(a.get("holes", [])) for a in areas)))
+    shapes = [boundary, *areas]
+    if sum(len(p.get("exterior", [])) for p in shapes) <= 32:
+        result["site"]["outlines"] = [p.get("exterior", []) for p in shapes]
+    else:
+        result["site"]["boundary_path"] = ["layout_site", "boundary"]
+    if result["site"]["exclusions"]:
+        result["site"]["holes_path"] = ["layout_site", "buildable_areas"]
+    return result
+
+
+def programme(item):
+    case = item["ground_program"]["case"]
+    count, area = Counter(), Counter()
+    for row in item["rooms"]:
+        group = row["group_id"]
+        n = row["count"]["value"]
+        count[group] += n
+        area[group] += n * row["unit_net_m2"]["value"]
+    groups = {g["name"]: [count[g["id"]], round(area[g["id"]], 2)] for g in item["groups"]}
+    return dict(kind="ground_program", departments=case["departments"], hospital=case["hospital"],
+                vertical=case["vertical"], brief=case["brief"], project_revision=item["project_revision"],
+                required=case["required"], group_count_net_m2=groups,
+                proposal=item["ground_program"]["proposal"], assumptions=item["open_questions"], published=True)
+
+
+def summary(key, item, role="lead"):
+    if key == "project":
+        return project_summary(item)
     if key == BRIEF_KEY and "ground_program" in item:
-        case = item["ground_program"]["case"]
-        return dict(kind="ground_program", departments=compact(case["departments"]),
-                    hospital=compact(case["hospital"]), brief=case["brief"], project_revision=item["project_revision"],
-                    assumptions=item["open_questions"][:3], published=True)
+        info = programme(item)
+        if role in ("topology", "layout"):
+            project = item["ground_program"]["case"]["project"]
+            info["waiting"] = project.get("waiting_units", [])
+            info["requirements"] = [{k: r[k] for k in ("id", "description", "status", "priority")}
+                                    for r in item["requirements"]]
+        if role in ("reviewer", "lead"):
+            info.pop("group_count_net_m2")
+        return info
     if key == ORG:
         intent = item["intent"]
-        return dict(sources=item["sources"], weights=intent["weights"], mode=item["mode"],
-                    entrances=dict(Counter(a["role"] for a in intent["entrances"])),
-                    proposed=len(intent["proposed"]), geometry="unverified")
+        details = dict(sources=item["sources"], weights=intent["weights"], mode=item["mode"],
+                       entrances=dict(Counter(a["role"] for a in intent["entrances"])),
+                       proposed=len(intent["proposed"]), geometry="unverified")
+        if role in ("topology", "layout"):
+            details.update(parts=intent["parts"], links=compact(intent["links"]),
+                           adjacency=intent["adjacency"], unresolved=intent["proposed"])
+        return details
     if key == STUDY:
         return study_summary(item)
     if key == LAYOUT_KEY and item.get("schema_version") == 2:
         binding = item["delivery"]
         return dict(sources=item["sources"], method=binding["method"], study_revision=binding["study_revision"],
                     candidate=binding["candidate"], rooms=len(item["plan"]["rooms"]),
-                    doors=len(item["plan"]["doors"]), decision=binding["decision"][:160])
+                    doors=len(item["plan"]["doors"]), checks=binding["checks"],
+                    kinds=dict(Counter(r["kind"] for r in item["plan"]["rooms"])),
+                    decision=binding["decision"][:160])
     if key == REPORT:
+        by_code = {}
+        for row in locations(item):
+            if row["code"] not in by_code:
+                by_code[row["code"]] = row
         return dict(sources=item["sources"], indoor=item["indoor"], skipped=len(item["skipped"]),
+                    metrics={k: item.get("metrics", {}).get(k) for k in
+                             ("staff_wait", "staff_overlap", "clean_pairs", "waste_public")},
+                    first_issue_by_code=by_code if role in ("reviewer", "layout", "lead") else {},
                     waiting_by_target_first12=waiting_conflicts(item),
                     coverage=coverage(item), shared_m=shared_distance(item),
-                    not_evaluated=list(item["not_evaluated"]), findings=dict(Counter(i["code"] for i in item["issues"])),
+                    not_evaluated=item["not_evaluated"], findings=dict(Counter(i["code"] for i in item["issues"])),
                     actionable=len(item.get("requests", [])), unverified=item["unverified"])
     return {}
 
@@ -76,13 +138,25 @@ def project_context(store, roles, state):
             and scope.get("operation") not in ("program", "organize", "compose")
             and "floor_revision" not in scope and REPORT not in scope.get("keys", [])):
         return {}
-    keys = [k for k in (BRIEF_KEY, ORG, STUDY, LAYOUT_KEY, REPORT) if k in role.read_keys]
+    keys = [k for k in ("project", BRIEF_KEY, ORG, STUDY, LAYOUT_KEY, REPORT) if k in role.read_keys]
+    if "keys" in scope:
+        keys = [k for k in keys if k in scope["keys"]]
+    elif state["agent"] == "topology" and scope.get("operation") == "organize":
+        keys = [k for k in keys if k != REPORT]
     result = {}
     snapshot = store.describe(keys)
     for key, (revision, item, stale) in snapshot.items():
         row = dict(revision=revision, stale=stale)
         if revision and not stale:
-            row.update(summary(key, item))
+            row.update(summary(key, item, state["agent"]))
+            if key == REPORT and revision > 1 and state["agent"] in ("lead", "layout", "reviewer"):
+                history = store.published_history(REPORT, LAYOUT_KEY, item["sources"][LAYOUT_KEY])
+                if history:
+                    prior, previous = history[0]
+                    delta = comparison(previous, item)
+                    row["historical_comparison"] = dict(previous_revision=prior, **{
+                        k: delta[k] for k in ("status", "deltaM", "reasons", "open") if k in delta
+                    })
         result[key] = row
     if state["agent"] in ("lead", "layout") and role.read_keys and REPORT in snapshot and LAYOUT_KEY in snapshot:
         rev, report, stale = snapshot[REPORT]
@@ -102,6 +176,9 @@ def project_context(store, roles, state):
                       "Do not enumerate doors or routes. Retain deferred findings for independent review.",
             )
     reads = [r for r in state.get("evidence", []) if r.get("agent") == state["agent"]]
+    successes = Counter(r["tool"] for r in reads if r["receipt"]["ok"])
+    if successes:
+        result["successful_actions"] = dict(successes)
     if len(reads) >= 4 and all(r["tool"] in ("read_state", "read_artifact") for r in reads[-4:]):
         result["reading"] = "已连续读取四次。利用现有证据采取行动，或交代尚缺的条件，避免重复查询。"
     return result

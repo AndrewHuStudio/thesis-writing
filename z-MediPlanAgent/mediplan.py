@@ -19,6 +19,7 @@ from langsmith.utils import LangSmithError
 
 from checkpoint_storage import PackedCheckpoints
 from agents.analyst import ANALYST
+from agents.decision_context import DecisionModel
 from agents.area_completion import AREA_DELIVERY, AREA_REVIEW
 from agents.layout import LAYOUT
 from agents.layout_completion import DELIVERY
@@ -28,7 +29,7 @@ from agents.lead import LEAD
 from agents.requirements_completion import REQUIREMENTS, TASK_TYPE as REQUIREMENTS_TASK
 from agents.reviewer import REVIEWER
 from agents.review_completion import REVIEW, FLOOR_REVIEW
-from tools.reviewer.publication import REPORT, REPORT_KEY, REVIEW_FLOOR
+from tools.reviewer.publication import REPORT, REPORT_KEY, REVIEW_FLOOR, issue_tool
 from agents.topology import TOPOLOGY
 from agents.topology_completion import TASK_TYPE as TOPOLOGY_TASK
 from core.budget import TASK_BUDGET, TaskBudget, positive_steps
@@ -99,8 +100,10 @@ def mediplan(model, store, *, checkpointer=None, knowledge_service=None, local_r
     external = (replace(SEARCH_EXTERNAL_CASES, run=local_research_only) if local_research else SEARCH_EXTERNAL_CASES)
     roles = (LEAD, ANALYST, TOPOLOGY, LAYOUT, REVIEWER)
     limits.setdefault("task_context", partial(project_context, store, {role.name: role for role in roles}))
+    if isinstance(model, ApiyiModel):
+        model = DecisionModel(model)
     runtime = Runtime(model, store, roles,
-                      (area_tool(store), PUBLISH_AREA_REVIEW, REVIEW_FLOOR, REPORT_ANALYSIS, PROGRAM, CREATE_BRIEF_DRAFT,
+                      (area_tool(store), PUBLISH_AREA_REVIEW, REVIEW_FLOOR, issue_tool(store), REPORT_ANALYSIS, PROGRAM, CREATE_BRIEF_DRAFT,
                        read_brief_draft_tool(store), read_brief_areas_tool(store), UPDATE_BRIEF_DRAFT, PUBLISH_BRIEF,
                        *knowledge_tools(knowledge_service, local_only=local_research), external, READ_TAXONOMY,
                        PUBLISH_TOPOLOGY, PUBLISH_NETWORK, predict_access_tool(store), *TOPOLOGY_FEEDBACK,

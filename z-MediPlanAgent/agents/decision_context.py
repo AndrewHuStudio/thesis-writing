@@ -1,0 +1,92 @@
+"""Only project the model request. Full dialogue, evidence and completion checks stay in LangGraph."""
+
+from core.model import decode, encode
+
+CONTRACT = "\n\nCurrent task completion standard: "
+SECTIONS = ("\n## 联合试排", "\n## 详细策划与逐室任务书")
+# Unrelated alternative publishers have incompatible source schemas in these explicit scopes.
+OTHER_TOOLS = {
+    "program": {"create_brief_draft", "read_brief_draft", "update_brief_draft", "publish_design_brief",
+                "report_requirements_analysis"},
+    "organize": {"publish_spatial_topology", "publish_access_network", "adopt_layout_option"},
+    "compose": {"generate_layout", "revise_layout", "publish_floor_layout", "inspect_layout",
+                "study_measured_layout", "explore_layout_options", "realize_layout_option"},
+    "floor_review": {"check_area", "publish_area_review"},
+    "ground_delivery": set(),
+    "read_state": set(),
+}
+
+
+def ground_scope(contract):
+    scope = contract.get("scope") or {}
+    task = contract.get("task_type")
+    if task in ("ground_delivery", "floor_review"):
+        return task
+    if task == "read_state" and scope.get("keys") == ["floor_review_report"]:
+        return task
+    if task == "review" and "floor_revision" in scope:
+        return "floor_review"
+    operation = scope.get("operation")
+    if (task, operation) in (("layout", "compose"), ("topology", "organize"), ("requirements", "program")):
+        return operation
+    return None
+
+
+def previous_read(message, current):
+    if message.get("role") != "tool":
+        return message
+    row = decode(message["content"])
+    if not row.get("ok"):
+        return message
+    data = row.get("data", {})
+    if row.get("tool") == "search_professional_knowledge" and data.get("results"):
+        keys = ("record_id", "title", "kind", "pages", "reliability")
+        refs = [{k: r[k] for k in keys if k in r} for r in data["results"]]
+        projected = data | {"results": refs, "reference_only": True}
+        return message | {"content": encode(row | {"data": projected})}
+    if row.get("tool") != "read_artifact":
+        return message
+    ref = data.get("artifact")
+    if not ref or ref["key"] not in current:
+        return message
+    state = current[ref["key"]]
+    old = data.get("historical") or state["revision"] != ref["revision"] or state.get("stale")
+    if not old and len(message["content"].encode()) < 1600:
+        return message
+    reference = {k: data[k] for k in ("artifact", "path", "kind", "offset", "next_offset", "total") if k in data}
+    reference.update(historical=bool(old), reference_only=True)
+    return message | {"content": encode(row | {"data": reference})}
+
+
+def project_request(messages, tools):
+    if not messages or messages[0]["role"] != "system":
+        return messages, tools
+    prompt, sep, payload = messages[0]["content"].partition(CONTRACT)
+    if not sep:
+        return messages, tools
+    contract = decode(payload)
+    purpose = ground_scope(contract)
+    if not purpose:
+        return messages, tools
+    for marker in SECTIONS:
+        prompt = prompt.partition(marker)[0]
+    # Keep all user goals, confirmations, active handoffs, failures and the last tool batch.
+    # Earlier large pages are references to the exact path, not new observations.
+    current = contract.get("project_work", {})
+    last = max((i for i, m in enumerate(messages) if m["role"] == "assistant" and m.get("tool_calls")),
+               default=len(messages)-1)
+    result = [messages[0] | {"content": prompt.rstrip()+sep+payload}]
+    result.extend(previous_read(m, current) if i < last else m for i, m in enumerate(messages[1:], 1))
+    return result, [t for t in tools if t["function"]["name"] not in OTHER_TOOLS[purpose]]
+
+
+class DecisionModel:
+    def __init__(self, model):
+        self.model = model
+
+    def __getattr__(self, name):
+        return getattr(self.model, name)
+
+    def complete(self, messages, tools, publish):
+        context, available = project_request(messages, tools)
+        return self.model.complete(context, available, publish)

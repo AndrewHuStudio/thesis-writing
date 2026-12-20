@@ -19,7 +19,7 @@ from agents.layout import LAYOUT
 from agents.lead import LEAD
 from agents.reviewer import REVIEWER
 from agents.review_completion import REVIEW
-from tools.reviewer.publication import REPORT, REPORT_KEY, REVIEW_FLOOR
+from tools.reviewer.publication import REPORT, REPORT_KEY, REVIEW_FLOOR, issue_tool
 from agents.topology import TOPOLOGY
 from core.model import ModelError, decode, encode, streamed_message
 from core.observability import protected_output
@@ -127,14 +127,14 @@ class GraphTests(unittest.TestCase):
             with self.subTest(role=role):
                 with self.assertRaisesRegex(ValueError, f"Cannot delegate to reviewer: .*{missing}"):
                     Runtime(None, self.store, (coordinator, role),
-                            (area_tool(self.store), PUBLISH_AREA_REVIEW, REVIEW_FLOOR),
+                            (area_tool(self.store), PUBLISH_AREA_REVIEW, REVIEW_FLOOR, issue_tool(self.store)),
                             load_prompt=load_prompt, artifacts={AREA_REPORT_KEY: AREA_REPORT, REPORT_KEY: REPORT},
                             completion_standards={"review": REVIEW})
 
     def test_ready_specialist_still_requires_explicit_delegation_permission(self):
         coordinator = Agent("lead", "Coordinate", "lead")
         runtime = Runtime(None, self.store, (coordinator, REVIEWER),
-                          (area_tool(self.store), PUBLISH_AREA_REVIEW, REVIEW_FLOOR),
+                          (area_tool(self.store), PUBLISH_AREA_REVIEW, REVIEW_FLOOR, issue_tool(self.store)),
                           load_prompt=load_prompt, artifacts={AREA_REPORT_KEY: AREA_REPORT, REPORT_KEY: REPORT},
                           completion_standards={"review": REVIEW})
         self.assertEqual(runtime.agents["reviewer"], REVIEWER)

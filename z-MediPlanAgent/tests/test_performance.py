@@ -107,3 +107,91 @@ def test_reassessment_revalidates_dependencies_and_protects_results(monkeypatch)
         with pytest.raises(ToolError):
             assess({}, floor | {"plan": {"doors": []}})
     assert len(calls) == 8
+
+
+def test_current_scope_summaries_and_filtered_findings():
+    from zipfile import ZipFile
+    import json
+    from types import SimpleNamespace
+    import pytest
+    from experiments.performance_run import INPUT
+    from agents.project_context import project_context
+    from agents.analyst import ANALYST
+    from agents.lead import LEAD
+    from agents.topology import TOPOLOGY
+    from tools.reviewer.publication import find_issues, REPORT_KEY
+    from core.tools import ToolError
+
+    with ZipFile(INPUT) as z:
+        case = json.loads(z.read("F.json"))
+    report = case["review"]
+    values = {k: case[k] for k in ("project", "design_brief", "ground_organization", "floor_layout")}
+    values[REPORT_KEY] = report
+    roles = {r.name: r for r in (LEAD, ANALYST, TOPOLOGY)}
+    stale = set()
+    store = SimpleNamespace(describe=lambda keys: {k: (int(k in values), values.get(k), k in stale) for k in keys})
+    def context(role, scope):
+        return project_context(store, roles, dict(agent=role, completion_scope=scope))
+    a = context("analyst", {"operation": "program"})
+    assert REPORT_KEY not in a
+    assert a["project"]["site"]["exclusions"] == 1
+    assert a["design_brief"]["vertical"]["1"] == case["design_brief"]["ground_program"]["case"]["departments"]
+    t = context("topology", {"operation": "organize"})
+    assert t["design_brief"]["required"] == [["调剂药房", "取药窗口"]]
+    assert "links" in t["ground_organization"]
+    assert "floor_layout" not in t
+    l = context("lead", {"keys": [REPORT_KEY]})
+    assert l[REPORT_KEY]["metrics"]["staff_wait"] == report["metrics"]["staff_wait"]
+    assert set(l) == {REPORT_KEY}
+    rows = find_issues(store, dict(revision=1, code="staff_wait"))
+    assert rows["count"] == sum(i["code"] == "staff_wait" for i in report["issues"])
+    for r in rows["items"]:
+        original = report["issues"][r["index"]]
+        assert original["owner"] == r["owner"] and original["bounds"] == r["bounds"]
+        assert original["routeIds"] == r["routeIds"]
+    stale.add(REPORT_KEY)
+    assert context("lead", {"keys": [REPORT_KEY]})[REPORT_KEY] == dict(revision=1, stale=True)
+    with pytest.raises(ToolError):
+        find_issues(store, dict(revision=1))
+
+
+def test_specialist_projection_retains_current_query_and_user_memory():
+    from agents.decision_context import project_request
+    from core.model import encode
+    from mediplan import load_prompt
+
+    context = {"task_type": "layout", "scope": {"operation": "compose", "organization_revision": 2},
+               "project_work": {"floor_layout": {"revision": 3, "stale": False}}}
+    def system():
+        return dict(role="system", content=load_prompt("layout")+"\n\nCurrent task completion standard: "+encode(context))
+    data = dict(artifact={"key": "floor_layout", "revision": 2}, path=["plan", "rooms"], offset=0,
+                items=["old_coordinates"]*200)
+    item = dict(role="tool", tool_call_id="x", content=encode(dict(tool="read_artifact", data=data, ok=True)))
+    history = [system(), {"role": "user", "content": "完整保留眼科"}, {"role": "assistant", "content": "旧版记录"},
+               item, {"role": "assistant", "content": "保留旧版，参考原始数据"}, item | {"tool_call_id": "y"}]
+    definitions = [dict(function=dict(name=k)) for k in ("finish", "read_artifact", "generate_layout",
+                                                          "study_ground_floor", "inspect_ground_study")]
+    messages, tools = project_request(history, definitions)
+    assert messages[1:3] == history[1:3] and messages[-2:] == history[-2:]
+    assert "old_coordinates" not in messages[3]["content"] and "historical" in messages[3]["content"]
+    assert "old_coordinates" in history[3]["content"] and messages[3]["tool_call_id"] == "x"
+    assert [d["function"]["name"] for d in tools] == ["finish", "read_artifact", "study_ground_floor",
+                                                       "inspect_ground_study"]
+    context["scope"]["operation"] = "revise"
+    history[0] = system()
+    assert project_request(history, definitions) == (history, definitions)
+
+
+def test_knowledge_search_projection_preserves_page_lookup_and_read_evidence():
+    from agents.decision_context import previous_read
+    from core.model import encode, decode
+    hit = dict(record_id="authoritative", title="候诊", kind="rule", pages=[5], content="条款" * 800,
+               reliability={"status": "待核实"})
+    payload = dict(index_generation="v1", results=[hit], warnings=["需要核实"])
+    msg = dict(role="tool", content=encode(dict(ok=True, tool="search_professional_knowledge", data=payload)))
+    ref = decode(previous_read(msg, {})["content"])["data"]
+    assert len(encode(ref)) < len(msg["content"]) / 2
+    assert ref["results"][0]["pages"] == [5] and ref["results"][0]["record_id"] == "authoritative"
+    assert ref["warnings"] == payload["warnings"] and ref["index_generation"] == "v1"
+    evidence = msg | {"content": encode(dict(ok=True, tool="read_knowledge_evidence", data=payload))}
+    assert previous_read(evidence, {}) == evidence

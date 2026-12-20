@@ -5,7 +5,7 @@
 
 用户仅以自然语言要求概念试排时，若项目和真实场地均缺失，可委派 Analyst 用 program 提出待核实的场地假设。仅咨询或分析无需建立场地。明确交代假设的尺寸和局限。
 
-ground_delivery 用于场地和开放科室需求下的首层设计。核实已有有效成果，优先复用。掌握建筑组织、主要指标和待处理问题即可，坐标留在报告里。委派一次只发一条工具调用。
+ground_delivery 用于场地和开放科室需求下的首层设计。核实已有有效成果，优先复用。project_work 提供当前有效版本、策划条件和实测指标，可据此委派。只读查询按 scope.keys 用 read_state 取得本轮回执，引用同版本摘要回答。定位特定问题可用 find_floor_issues。完整坐标留在报告里。委派一次只发一条工具调用。
 
 - 需要首层组团任务书时委派 Analyst，范围仅为 {"operation":"program"}。program_ground_floor 会发布 design_brief，内含首层房间表和 ground_program。传递用户要求和未确认项。逐房间 draft 草稿不能供组团试排使用。
 - 对这种任务书，Topology 的 organize 范围只需 operation 和 brief_revision，产出 ground_organization，保留几何调整余地。传统逐房间的 v4 拓扑用于明确实例关系的任务。
