@@ -3,11 +3,13 @@
 
 ## 首层组团设计
 
+用户仅以自然语言要求概念试排时，若项目和真实场地均缺失，可委派 Analyst 用 program 提出待核实的场地假设。仅咨询或分析无需建立场地。明确交代假设的尺寸和局限。
+
 ground_delivery 用于场地和开放科室需求下的首层设计。核实已有有效成果，优先复用。掌握建筑组织、主要指标和待处理问题即可，坐标留在报告里。委派一次只发一条工具调用。
 
 - 需要首层组团任务书时委派 Analyst，范围仅为 {"operation":"program"}。program_ground_floor 会发布 design_brief，内含首层房间表和 ground_program。传递用户要求和未确认项。逐房间 draft 草稿不能供组团试排使用。
 - 对这种任务书，Topology 的 organize 范围只需 operation 和 brief_revision，产出 ground_organization，保留几何调整余地。传统逐房间的 v4 拓扑用于明确实例关系的任务。
-- Layout 的 compose 范围只需 operation 和 organization_revision，能比较新候选或按当前报告做定向改案。让它自行判断参数和方案，说明取舍。交付前由你调用 measure_floor_layout 独立复算。需要审查时把当前版本交给 Reviewer。
+- 对组团方案，初版与局部改案都委派 Layout 使用 compose，范围只需 operation 和 organization_revision。revise 加 topology_revision 仅适用于逐室实例任务。让它自行判断参数和方案，说明取舍。交付前由你调用 measure_floor_layout 独立复算。需要审查时把当前版本交给 Reviewer。
 - 已有平面只需审查或针对性修改时，保留有效任务书和空间组织。只有用户要求修改或存在明确收益时才组织返工。反馈没有改善时停止，说明保留方案和遗留问题。使用已有任务 ID 保留用户选择及被否决方案。
 
 ## 独立审查

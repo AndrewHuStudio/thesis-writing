@@ -27,6 +27,9 @@ def check(context, lead):
         return CompletionCheck(result={"artifact": ref, "advisory": True, "count": len(options["comparison"])})
     state = context.read([*CURRENT_KEYS, ISSUES_KEY, LAYOUT_KEY])
     revision, floor = state[LAYOUT_KEY]
+    if (floor or {}).get("schema_version") == 2:
+        return CompletionCheck("A linked ground floor requires Layout operation=compose with organization_revision. "
+                               "Return the saved references to Lead. Do not repeat the issued geometry.")
     binding = (floor or {}).get("delivery")
     if not binding or not binding.get("checks", {}).get("eligible"):
         return CompletionCheck("Missing an eligible versioned floor_layout")

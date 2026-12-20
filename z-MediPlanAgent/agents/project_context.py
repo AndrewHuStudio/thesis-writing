@@ -3,6 +3,7 @@
 from collections import Counter
 
 from tools.layout18.formal import BRIEF_KEY, LAYOUT_KEY, ORG, REPORT, STUDY
+from tools.layout_geometry.audit import fingerprint
 
 
 def compact(value):
@@ -45,9 +46,30 @@ def project_context(store, roles, state):
         return {}
     keys = [k for k in (BRIEF_KEY, ORG, STUDY, LAYOUT_KEY, REPORT) if k in role.read_keys]
     result = {}
-    for key, (revision, item, stale) in store.describe(keys).items():
+    snapshot = store.describe(keys)
+    for key, (revision, item, stale) in snapshot.items():
         row = dict(revision=revision, stale=stale)
         if revision and not stale:
             row.update(summary(key, item))
         result[key] = row
+    if state["agent"] in ("lead", "layout") and role.read_keys and REPORT in snapshot and LAYOUT_KEY in snapshot:
+        rev, report, stale = snapshot[REPORT]
+        version, floor, obsolete = snapshot[LAYOUT_KEY]
+        if (not stale and not obsolete and report and report.get("requests") and floor
+                and floor.get("schema_version") == 2 and report["sources"][LAYOUT_KEY] == version
+                and report["planId"] == fingerprint(floor["plan"])):
+            from tools.layout18.repair import eligible_repairs
+            from tools.layout18.revisions import repair_targets
+
+            edits = eligible_repairs(floor["plan"], repair_targets(report, report["requests"], report["sources"]))
+            result["local_revision"] = dict(
+                repair_report=rev, entrances_to_review=edits["transfers"][:4],
+                affected_halls=list(edits["lanes"])[:8], deferred=edits["deferred"][:6],
+                admissible=bool(edits["transfers"] or edits["lanes"]),
+                scope="Existing floor only. study_ground_floor with repair_report reads all source geometry. "
+                      "Do not enumerate doors or routes. Retain deferred findings for independent review.",
+            )
+    reads = [r for r in state.get("evidence", []) if r.get("agent") == state["agent"]]
+    if len(reads) >= 4 and all(r["tool"] in ("read_state", "read_artifact") for r in reads[-4:]):
+        result["reading"] = "已连续读取四次。利用现有证据采取行动，或交代尚缺的条件，避免重复查询。"
     return result

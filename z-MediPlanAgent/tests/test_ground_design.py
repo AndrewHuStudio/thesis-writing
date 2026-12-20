@@ -111,3 +111,35 @@ def test_program_summary_keeps_geometry_out_of_model_context(tmp_path):
     assert context["design_brief"]["departments"] == request()["departments"]
     assert "schedule" not in json.dumps(context)
     assert len(json.dumps(context)) < 3000
+
+
+def test_nonlocal_waste_discharge_does_not_suppress_local_edit():
+    from copy import deepcopy
+    from tools.layout18.repair import eligible_repairs
+
+    plan = dict(rooms=[
+        dict(id="rail", box=[0, 0, 8, 3]),
+        dict(id="dirty", via="rail", box=[0, 3, 4, 6], kind="waste_handling", sector="rear"),
+        dict(id="clean", via="rail", box=[4, 3, 8, 6], kind="storage", sector="rear"),
+        dict(id="remote", via="branch", box=[9, 3, 12, 6], kind="waste_handling", sector="rear"),
+    ], doors=[dict(id="out", spaces=["rail", "gate"], segment=[[8, 1], [8, 2]])])
+    request = dict(lanes={}, transfers=[dict(target=k, exit="out") for k in ("remote", "dirty")])
+    original = deepcopy(plan)
+    accepted = eligible_repairs(plan, request)
+    assert accepted["transfers"] == [dict(target="dirty", exit="out")]
+    assert accepted["deferred"] == ["nonlocal_discharge:remote"]
+    assert plan == original
+
+
+def test_explicit_instance_standard_never_accepts_or_crashes_on_a_ground_floor():
+    from agents.layout_completion import LAYOUT_COMPLETION
+    from core.completion import CompletionContext
+
+    floor = dict(schema_version=2, delivery=dict(checks=dict(eligible=True)))
+    scope = dict(operation="revise", brief_revision=1, project_revision=1, topology_revision=1)
+
+    def read(keys):
+        return {k: (2, floor) if k == "floor_layout" else (0, None) for k in keys}
+
+    check = LAYOUT_COMPLETION.check(CompletionContext(scope, (), read))
+    assert "compose" in check.reason

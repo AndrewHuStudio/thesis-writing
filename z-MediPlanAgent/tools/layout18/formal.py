@@ -79,6 +79,7 @@ def study(args, read):
     seed, count = args["seed"], args["count"]
     try:
         if "repair_report" in args:
+            from .repair import eligible_repairs
             from .revisions import refine_plan, repair_targets
             state = read([REPORT, LAYOUT_KEY])
             report = require_current(state, REPORT, args["repair_report"])
@@ -87,6 +88,10 @@ def study(args, read):
                     or not report.get("requests")):
                 raise ToolError("invalid_repair", "Need current linked, actionable circulation findings")
             repair = repair_targets(report, report["requests"], report["sources"] | {REPORT: args["repair_report"]})
+            repair = eligible_repairs(floor["plan"], repair)
+            if not repair["transfers"] and not repair["lanes"]:
+                raise ToolError("no_local_edit", f"No admissible local change. Keep the floor. {repair['deferred'][:5]}",
+                                retry_unchanged=False)
             options = {"original": org["intent"], "repair": repair}
             results, log = refine_plan(case, options, "original", floor["plan"], report)
             seed = results[0]["plan"]["params"]["seed"]
@@ -104,7 +109,7 @@ def study(args, read):
     result = package(sources, args["decision"], forms, results, seed, log)
     pred = log.get("prediction", {}).get("global")
     result["method"]["prediction"] = pred
-    result["method"]["mode"] = org["mode"]
+    result["method"]["mode"] = "local_repair" if "repair_report" in args else org["mode"]
     return result
 
 
@@ -136,7 +141,8 @@ def inspect(store, args):
     data = require_current({STUDY: row[:2]}, STUDY, args["study_revision"])
     pred = data["method"]["prediction"]
     return dict(study_revision=row[0], sources=data["sources"], comparison=data["comparison"],
-                prediction=pred["version"] if pred else None, seed=data["method"]["seed"])
+                prediction=pred["version"] if pred else None, seed=data["method"]["seed"],
+                deferred=data["method"].get("repair", {}).get("deferred", []))
 
 
 def assess(case, value):

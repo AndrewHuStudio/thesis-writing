@@ -140,3 +140,29 @@ def rebuild(approved, organization, original, lanes, transfers, width=2.7, inset
     p["digest"] = fingerprint(p)
     result["edits"] = edits
     return result
+
+
+def eligible_repairs(plan, repair):
+    """Test each independent edit against the original. Retain all original review tasks."""
+    rooms = {r["id"]: r for r in plan["rooms"]}
+    doors = {r["id"]: r for r in plan["doors"]}
+    lanes, transfers, deferred = {}, [], []
+    for action in repair["transfers"]:
+        try:
+            service_order(deepcopy(rooms), action["target"], doors[action["exit"]])
+        except ValueError as exc:
+            deferred.append(str(exc))
+        else:
+            transfers.append(action)
+    for hall, targets in repair["lanes"].items():
+        direct = [t for t in targets if rooms[t].get("via") == hall]
+        deferred.extend("no_direct_wait_face:" + t for t in targets if t not in direct)
+        if not direct:
+            continue
+        try:
+            access_lane(deepcopy(rooms), hall, direct, 2.7, 0, 0)
+        except ValueError as exc:
+            deferred.append(str(exc))
+        else:
+            lanes[hall] = direct
+    return repair | dict(lanes=lanes, transfers=transfers, deferred=deferred)
