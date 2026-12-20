@@ -19,14 +19,15 @@ from langsmith.utils import LangSmithError
 from agents.analyst import ANALYST
 from agents.area_completion import AREA_DELIVERY, AREA_REVIEW
 from agents.layout import LAYOUT
-from agents.layout_completion import LAYOUT_COMPLETION, DELIVERY
+from agents.layout_completion import DELIVERY
+from agents import ground_completion
 from agents.lead import LEAD
 from agents.requirements_completion import REQUIREMENTS, TASK_TYPE as REQUIREMENTS_TASK
 from agents.reviewer import REVIEWER
 from agents.review_completion import REVIEW, FLOOR_REVIEW
 from tools.reviewer.publication import REPORT, REPORT_KEY, REVIEW_FLOOR
 from agents.topology import TOPOLOGY
-from agents.topology_completion import TOPOLOGY_COMPLETION, TASK_TYPE as TOPOLOGY_TASK
+from agents.topology_completion import TASK_TYPE as TOPOLOGY_TASK
 from core.budget import TASK_BUDGET, TaskBudget, positive_steps
 from core.model import ApiyiModel, decode, encode
 from core.observability import observe, settings, trace_url
@@ -37,6 +38,7 @@ from core.token_budget import (INSUFFICIENT_TOKENS, MISSING_REQUEST_BOUND, TOKEN
 from core.workspace import STATE, prepare_workspace
 from knowledge.service import KnowledgeService
 from tools.area import AREA_MEMO, area_tool
+from tools.ground_program import PROGRAM
 from tools.area_report import AREA_REPORT, AREA_REPORT_KEY, PUBLISH_AREA_REVIEW
 from tools.brief_areas import read_brief_areas_tool
 from tools.design_brief import BRIEF_KEY, DESIGN_BRIEF, brief_evidence_rows
@@ -44,7 +46,8 @@ from tools.design_brief_draft import CREATE_BRIEF_DRAFT, DRAFT, DRAFT_KEY, PUBLI
 from tools.design_issues import ISSUES, ISSUES_KEY
 from tools.professional_knowledge import knowledge_tools
 from tools.knowledge_evidence import resume_knowledge_reads, with_knowledge_validation
-from tools.layout_contract import FLOOR_LAYOUT, LAYOUT_KEY
+from tools.layout_contract import LAYOUT_KEY
+from tools.layout18.formal import FORMAL_FLOOR, ORG, ORGANIZATION, STUDY as GROUND_STUDY, STUDY_SPEC, ground_tools
 from tools.layout_network.tool import NETWORK_KEY, REBUILD, STUDY as NETWORK_STUDY
 from tools.layout07 import EXPLORE, ADOPT, REALIZE, OPTIONS, KEY as OPTIONS_KEY
 from tools.layout_tools import layout_tools, STUDY_KEY, STUDY
@@ -66,9 +69,10 @@ DEFAULT_RECURSION_LIMIT = 1000
 
 PROMPTS = Path(__file__).resolve().parent / "prompts"
 COMPLETION_STANDARDS = {"area_review": AREA_REVIEW, "area_delivery": AREA_DELIVERY,
-                        REQUIREMENTS_TASK: REQUIREMENTS, TOPOLOGY_TASK: TOPOLOGY_COMPLETION,
+                        REQUIREMENTS_TASK: REQUIREMENTS, TOPOLOGY_TASK: ground_completion.TOPOLOGY,
+                        "ground_delivery": ground_completion.DELIVERY,
                         "review": REVIEW, "floor_review": FLOOR_REVIEW,
-                        "layout": LAYOUT_COMPLETION, "plan_delivery": DELIVERY}
+                        "layout": ground_completion.LAYOUT, "plan_delivery": DELIVERY}
 
 
 def load_prompt(name):
@@ -91,15 +95,17 @@ def mediplan(model, store, *, checkpointer=None, knowledge_service=None, local_r
     limits.setdefault("assignment_context", resume_knowledge_reads)
     external = (replace(SEARCH_EXTERNAL_CASES, run=local_research_only) if local_research else SEARCH_EXTERNAL_CASES)
     runtime = Runtime(model, store, (LEAD, ANALYST, TOPOLOGY, LAYOUT, REVIEWER),
-                      (area_tool(store), PUBLISH_AREA_REVIEW, REVIEW_FLOOR, REPORT_ANALYSIS, CREATE_BRIEF_DRAFT,
+                      (area_tool(store), PUBLISH_AREA_REVIEW, REVIEW_FLOOR, REPORT_ANALYSIS, PROGRAM, CREATE_BRIEF_DRAFT,
                        read_brief_draft_tool(store), read_brief_areas_tool(store), UPDATE_BRIEF_DRAFT, PUBLISH_BRIEF,
                        *knowledge_tools(knowledge_service, local_only=local_research), external, READ_TAXONOMY,
                        PUBLISH_TOPOLOGY, PUBLISH_NETWORK, predict_access_tool(store), *TOPOLOGY_FEEDBACK,
-                       compare_brief_tool(store), *layout_tools(store), REBUILD, EXPLORE, ADOPT, REALIZE),
+                       compare_brief_tool(store), *layout_tools(store), REBUILD, EXPLORE, ADOPT, REALIZE,
+                       *ground_tools(store)),
                       load_prompt=load_prompt,
                       artifacts={"area_memo": AREA_MEMO, AREA_REPORT_KEY: AREA_REPORT, BRIEF_KEY: brief,
                                  DRAFT_KEY: DRAFT, TOPOLOGY_KEY: topology, ISSUES_KEY: ISSUES,
-                                 LAYOUT_KEY: FLOOR_LAYOUT, STUDY_KEY: STUDY, NETWORK_KEY: NETWORK_STUDY,
+                                 LAYOUT_KEY: FORMAL_FLOOR, STUDY_KEY: STUDY, NETWORK_KEY: NETWORK_STUDY,
+                                 ORG: ORGANIZATION, GROUND_STUDY: STUDY_SPEC,
                                  OPTIONS_KEY: OPTIONS, REPORT_KEY: REPORT},
                       completion_standards=COMPLETION_STANDARDS, **limits)
     return runtime.graph(LEAD.name, checkpointer=checkpointer)

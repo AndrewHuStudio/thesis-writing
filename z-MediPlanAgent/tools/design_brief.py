@@ -92,6 +92,10 @@ def merge_knowledge_row(previous, edit):
 
 
 def validate_brief(value, _read):
+    if "ground_program" in value:
+        from tools.ground_program import validate_ground_brief
+
+        validate_ground_brief(value, _read)
     groups = by_id(value["groups"])
     rooms = by_id(value["rooms"])
     by_id(value["requirements"])
@@ -127,7 +131,11 @@ def dependencies(value):
     return [("project", revision)] if revision is not None else []
 
 
-DESIGN_BRIEF = Artifact(BRIEF_SCHEMA, validate_brief, dependencies)
+# A computed floor programme is published only by its tool, never a free-form draft patch.
+GROUND = object_schema(case={"type": "object"}, proposal={"type": "object"},
+                       project_fields=entries(SHORT_TEXT))
+DESIGN_BRIEF = Artifact(BRIEF_SCHEMA | {"properties": BRIEF_SCHEMA["properties"] | {"ground_program": GROUND}},
+                        validate_brief, dependencies)
 
 
 def check_confirmed_inputs(scope, brief):

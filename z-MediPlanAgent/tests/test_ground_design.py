@@ -1,0 +1,94 @@
+"""Use new metric inputs. Exercise the registered graph without any recorded design output."""
+
+from uuid import uuid4
+
+from langgraph.checkpoint.memory import InMemorySaver
+from core.store import Store
+from mediplan import graph_config, mediplan
+from test_runtime import ScriptedModel, call, finish, reply
+
+
+def request():
+    def box(k):
+        return {"polygon": {"exterior": [[k, k], [106-k, k], [106-k, 83-k], [k, 83-k]], "holes": []}}
+
+    return dict(layout_site=dict(boundary=box(0), buildable_areas=[box(5)], units="m", frame="XY east / north",
+                                 entrance_anchors=[dict(id="south", point=[47.7, 0], role="patient")]),
+                departments={"全科": 5, "眼科": 4}, floors=1, pharmacy=True, lab=True, imaging=False)
+
+
+def assign(agent, scope):
+    return reply(call("delegate", dict(agent=agent, assignment="按实际条件完成委托", task_scope=scope)))
+
+
+def action(name, **args):
+    return reply(call(name, args))
+
+
+def test_formal_ground_brief_uses_project_counts_and_pending_assumptions(tmp_path):
+    db = Store(tmp_path / "ground.sqlite3")
+    db.seed({"project": request()})
+    scope = dict(operation="draft")
+    m = ScriptedModel(assign("analyst", scope),
+                      action("program_ground_floor", project_revision=1, expected_revision=0,
+                             decision="首层设两科，保留检验及药房。"), finish(), finish())
+    state = mediplan(m, db, checkpointer=InMemorySaver()).invoke(
+        dict(goal="编制首层任务书", task_type="requirements", task_scope=scope), graph_config(str(uuid4())))
+    assert state["status"] == "completed"
+    brief = db.read(["design_brief"])["design_brief"][1]
+    assert brief["ground_program"]["case"]["departments"] == request()["departments"]
+    assert {r["unit_net_m2"]["status"] for r in brief["rooms"]} == {"inferred"}
+    assert len({r["unit_net_m2"]["value"] for r in brief["rooms"]}) > 4
+    assert brief["open_questions"]
+    assert "program_ground_floor" not in m.requests[0][1]
+
+
+def test_registered_layout18_selection_and_independent_floor_review(tmp_path):
+    db = Store(tmp_path / "delivery.sqlite3")
+    db.seed({"project": request()})
+    m = ScriptedModel(
+        assign("analyst", dict(operation="draft")),
+        action("program_ground_floor", project_revision=1, expected_revision=0, decision="按两科需求配置"),
+        finish(),
+        assign("topology", dict(operation="organize", brief_revision=1)),
+        action("organize_ground_floor", expected_revision=0, brief_revision=1, decision="按入口分区服务",
+               weights={"proximity": 1.2}, mode="reflect"),
+        finish(),
+        assign("layout", dict(operation="compose", organization_revision=1)),
+        action("study_ground_floor", expected_revision=0, organization_revision=1,
+               decision="紧凑布置，核对外门", seed=71, count=1),
+        action("inspect_ground_study", study_revision=1),
+        action("select_ground_floor", study_revision=1, candidate=1, expected_revision=0, decision="采用实测候选"),
+        action("measure_floor_layout", revision=1), finish(),
+        action("measure_floor_layout", revision=1),
+        assign("reviewer", dict(floor_revision=1)),
+        action("review_floor_layout", floor_revision=1, expected_revision=0), finish(), finish(),
+    )
+    g = mediplan(m, db, checkpointer=InMemorySaver())
+    state = g.invoke(dict(goal="生成首层并复核", task_type="ground_delivery",
+                          task_scope=dict(operation="design", review=True)), graph_config(str(uuid4())))
+    assert state["status"] == "completed"
+    report = db.read(["floor_review_report"])["floor_review_report"][1]
+    floor = db.read(["floor_layout"])["floor_layout"][1]
+    assert report["planId"] == floor["delivery"]["geometry_sha256"]
+    assert report["indoor"]["patient"]["count"] >= 9
+    assert all(r["doorIds"] and r["indoorM"] > 0 for r in report["routes"])
+    assert report["sources"]["ground_organization"] == 1
+    assert state["completion_result"]["review"]["artifact"]["revision"] == 1
+    assert "study_ground_floor" not in m.requests[0][1]
+    db.commit("edit", key="project", expected_revision=1, value=request() | {"floors": 2})
+    assert all(r[2] for r in db.describe(["floor_layout", "floor_review_report", "ground_study"]).values())
+
+
+def test_program_scope_uses_one_linked_publication(tmp_path):
+    db = Store(tmp_path / "program.sqlite3")
+    db.seed({"project": request()})
+    scope = dict(operation="program")
+    m = ScriptedModel(assign("analyst", scope),
+                      action("program_ground_floor", project_revision=1, expected_revision=0,
+                             decision="保留首层需求"), finish(), finish())
+    g = mediplan(m, db, checkpointer=InMemorySaver())
+    state = g.invoke(dict(goal="分层策划", task_type="requirements", task_scope=scope), graph_config(str(uuid4())))
+    assert state["status"] == "completed"
+    assert state["completion_result"]["artifact"]["key"] == "design_brief"
+    assert db.read(["design_brief_draft"])["design_brief_draft"][0] == 0

@@ -1,6 +1,7 @@
 """Define the Lead coordination role and its permissions."""
 
 from core.runtime import Agent
+from tools.layout18.formal import ORG, STUDY
 from tools.area import SCHEDULES
 from tools.area_report import AREA_REPORT_KEY
 from tools.brief_areas import READ_BRIEF_AREAS
@@ -19,7 +20,7 @@ LEAD = Agent(
     prompt="lead",
     tools=(READ_BRIEF_AREAS, MEASURE),
     read_keys=("project", *SCHEDULES, "area_memo", AREA_REPORT_KEY, BRIEF_KEY, TOPOLOGY_KEY, ISSUES_KEY,
-               STUDY_KEY, LAYOUT_KEY, OPTIONS_KEY, REPORT_KEY),
+               STUDY_KEY, LAYOUT_KEY, OPTIONS_KEY, REPORT_KEY, ORG, STUDY),
     write_keys=("area_memo",),
     delegates=("reviewer", "analyst", "topology", "layout"),
 )

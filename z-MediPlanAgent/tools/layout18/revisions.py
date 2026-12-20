@@ -28,6 +28,11 @@ def organize_revision(args, read):
         raise ToolError("stale_review", "退回的空间和路径与选案不一致。")
     if args["forms"] != org["forms"] or args["weights"] != org["options"][org["forms"][0]]["weights"]:
         raise ToolError("changed_intent", "定向改案需保留原构思和权重。")
+    repair = repair_targets(view, changes, versions)
+    return org | dict(decision=args["decision"], options=org["options"] | {"repair": repair})
+
+
+def repair_targets(view, changes, versions):
     routes = {r["id"]: r for r in view["routes"]}
     lanes, transfers = {}, []
     for q in changes:
@@ -40,7 +45,7 @@ def organize_revision(args, read):
             transfers.append(dict(target=first["target"], exit=first["doorIds"][-1]))
     repair = dict(versions=versions, planId=view["planId"], sceneId=view["sceneId"],
                   issues=[q["issue_id"] for q in changes], lanes=lanes, transfers=transfers)
-    return org | dict(decision=args["decision"], options=org["options"] | {"repair": repair})
+    return repair
 
 
 def baseline(read, sources, repair):
@@ -60,6 +65,11 @@ def baseline(read, sources, repair):
 def refine(read, sources, approved, options, form):
     repair = options["repair"]
     p, before = baseline(read, sources, repair)
+    return refine_plan(approved, options, form, p, before)
+
+
+def refine_plan(approved, options, form, p, before):
+    repair = options["repair"]
     base = before["metrics"]
     history = []
     valid = []

@@ -128,6 +128,10 @@ def summarize(view):
 def build_report(args, read):
     rev = args["floor_revision"]
     floor = require_current(read([LAYOUT_KEY]), LAYOUT_KEY, rev)
+    if floor.get("schema_version") == 2:
+        from tools.layout18.formal import review
+
+        return summarize(review(read, floor, rev))
     sources = {LAYOUT_KEY: rev, **dict(layout_dependencies(floor))}
     snapshot = Snapshot(read)
     for key, version in layout_dependencies(floor):

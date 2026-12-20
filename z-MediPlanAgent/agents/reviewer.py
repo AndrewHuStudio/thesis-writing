@@ -1,6 +1,7 @@
 """Define the plan review role and its current permissions."""
 
 from core.runtime import Agent
+from tools.layout18.formal import ORG
 from tools.layout_contract import CURRENT_KEYS, LAYOUT_KEY
 from tools.reviewer.publication import REPORT_KEY, REVIEW_FLOOR
 from tools.area import SCHEDULES
@@ -12,7 +13,7 @@ REVIEWER = Agent(
     description="Review net area (schedules) or measured journeys on a current floor (floor_revision).",
     prompt="reviewer",
     tools=("check_area", PUBLISH_AREA_REVIEW.name, REVIEW_FLOOR.name),
-    read_keys=(*CURRENT_KEYS, LAYOUT_KEY, REPORT_KEY, *SCHEDULES, AREA_REPORT_KEY),
+    read_keys=(*CURRENT_KEYS, LAYOUT_KEY, REPORT_KEY, ORG, *SCHEDULES, AREA_REPORT_KEY),
     delegated_task_type="review",
     parallel_tools=("check_area",),
 )
