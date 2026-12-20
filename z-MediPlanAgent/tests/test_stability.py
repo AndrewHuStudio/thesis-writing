@@ -212,3 +212,31 @@ def test_inspect_does_not_conflate_current_report_with_delivered_task(tmp_path):
     updated = delivery_state(db, old)
     assert not updated["report_current"] and not updated["delivery_current"]
     assert updated["findings"] is None and updated["versions"]["floor_layout"]["revision"] == 2
+
+
+def test_readback_for_c_distinguishes_room_rows_spaces_and_waste_routes(tmp_path):
+    from tools.ground_metrics import measurement_summary
+
+    db = project(tmp_path, "C")
+    with ZipFile(INPUT) as z:
+        db.seed({"floor_review_report": json.loads(z.read("C.json"))["review"]})
+    keys = ["design_brief", "floor_layout", "floor_review_report"]
+    model = ScriptedModel(action("read_state", keys=keys), finish())
+    state = run(db, model, "read_state", keys=keys)
+    actual = state["completion_result"]
+    text = actual["measurement_summary"]
+    assert "首层任务书 r1" in text and "清单 70 行" in text and "房间 67 间" in text
+    assert "诊室" in text and "内科 5 间" in text
+    assert "空间对象 " + str(len(db.read(["floor_layout"])["floor_layout"][1]["plan"]["rooms"])) + " 个" in text
+    assert "报告 r1 对应平面 r1" in text
+    assert "接触净物的污物任务" in text and "共线" in text and "主服务台对照" in text
+    seen = [messages[0]["content"] for messages, _ in model.requests]
+    assert "清单 70 行" not in seen[0] and "清单 70 行" in seen[-1]
+    assert measurement_summary({}) == ""
+    assert "报告" not in measurement_summary({"design_brief": actual["indicators"]["design_brief"]})
+    report = actual["indicators"]["floor_review_report"]
+    absent = dict(report, indoor={}, clean_pairs=dict(sample=0, count=None), staff_wait=dict(sample=0, count=None),
+                  shared_m=[], longest_patient=None)
+    unavailable = measurement_summary({"floor_review_report": absent})
+    assert "接触净物的污物任务未评估" in unavailable and "None" not in unavailable
+    assert "患者室内完整任务未评估" in unavailable

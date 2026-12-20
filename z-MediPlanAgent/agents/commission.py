@@ -5,7 +5,7 @@ from dataclasses import replace
 from agents.area_completion import AREA_REVIEW
 from core.runtime import Runtime, emit
 from core.tools import ToolError
-from tools.ground_metrics import indicators
+from tools.ground_metrics import indicators, measurement_summary
 from tools.ground_program import PROGRAM, PROPOSE_SITE
 from tools.layout07 import EXPLORE
 from tools.layout18.formal import (BRIEF_KEY, GENERATE, LAYOUT_KEY, ORGANIZE, ORG, RECONSIDER,
@@ -170,6 +170,7 @@ class DesignRuntime(Runtime):
                 keys = [BRIEF_KEY, LAYOUT_KEY] + ([REPORT] if state["completion_scope"]["review"] else [])
             if keys and (values := indicators(self.store.describe(keys))):
                 extra["indicators"] = values
+                extra["measurement_summary"] = measurement_summary(values)
         check = super().validate_completion(state)
         return replace(check, result=(check.result or {}) | extra) if extra else check
 

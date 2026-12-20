@@ -64,3 +64,43 @@ def indicators(snapshot):
             continue
         result[key] = dict(revision=revision, **row)
     return result
+
+
+def measurement_summary(values):
+    """Use the same literal quantities in the final model context and the host's verified text."""
+    def area(value):
+        return "未核定" if value is None else f"{value} m²"
+
+    lines = []
+    if brief := values.get(BRIEF_KEY):
+        lines.append(f"首层任务书 r{brief['revision']}，清单 {brief['room_types']} 行，"
+                     f"房间 {brief['room_count']} 间（扣除独立候诊单元），科室 {brief['department_count']} 个。"
+                     f"净面积 {area(brief['net_m2'])}，目标建筑面积估算 {area(brief['target_gross_m2'])}。")
+    if floor := values.get(LAYOUT_KEY):
+        offices = "、".join(f"{k} {n} 间" for k, n in floor["consultations"].items())
+        lines.append(f"平面 r{floor['revision']}，空间对象 {floor['space_count']} 个（含交通和候诊），"
+                     f"首层占地 {area(floor['footprint_m2'])}。诊室按科室统计，{offices or '未列出'}。")
+    if report := values.get(REPORT):
+        cover = report["coverage"]
+        lines.append(f"报告 r{report['revision']} 对应平面 r{report['sources'][LAYOUT_KEY]}。"
+                     f"共 {cover['all_tasks']} 条路径任务，含主服务台对照 {cover['main_counter_controls']} 条，"
+                     f"非对照 {cover['excluding_controls']} 条。")
+        for role, title in (("staff", "医护"), ("logistics", "净物配送"), ("waste", "污物外运")):
+            n = report["indoor"].get(role, {}).get("count")
+            lines.append(f"{title}任务 {n} 条。" if n else f"{title}任务未评估。")
+        if (patient := report["indoor"].get("patient")) and patient["count"]:
+            lines.append(f"患者室内完整任务 {patient['count']} 条，排除室外段和对照。均程 {patient['meanM']} m，"
+                         f"最长 {patient['maxM']} m（{report['longest_patient']['id']}）。")
+        else:
+            lines.append("患者室内完整任务未评估。")
+        for key, title in (("staff_wait", "穿候诊的医护任务"), ("clean_pairs", "接触净物的污物任务")):
+            stat = report[key]
+            if stat["count"] is None:
+                lines.append(title + "未评估。")
+            else:
+                lines.append(f"{title} {stat['count']}/{stat['sample']} 条。")
+        for item in report["shared_m"]:
+            if set(item["roles"]) == {"patient", "staff"} and all(item["tasks_by_role"].values()):
+                lines.append(f"全层医患共线 {item['metres']} m。")
+        lines.append("几何接触与共线长度须分开看。工艺、拥堵和规范合规需另行核实。")
+    return "\n".join(lines)

@@ -12,7 +12,7 @@ from shapely import union_all
 from shapely.errors import GEOSException
 from core.tools import ToolError
 from tools.ground_program import FIELDS
-from tools.ground_metrics import programme_counts, floor_counts
+from tools.ground_metrics import floor_counts, indicators, measurement_summary, programme_counts
 from tools.layout16.analyst import CANDIDATES
 from tools.layout_design import polygon
 from tools.reviewer.publication import locations
@@ -298,6 +298,13 @@ def project_context(store, roles, state, *, standards=None):
         standard = READ_STATE if name == "read_state" else standards.get(name)
         if standard:
             result["completion_check"] = readiness(store, standard, state)
+            if state["agent"] == "lead" and result["completion_check"]["ready"]:
+                if name == "ground_delivery" and not scope["review"]:
+                    snapshot = {k: v for k, v in snapshot.items() if k != REPORT}
+                elif name == "floor_review":
+                    snapshot = {REPORT: snapshot[REPORT]}
+                if text := measurement_summary(indicators(snapshot)):
+                    result["measurement_summary"] = text
     if report_query and not result.get(REPORT, {}).get("stale") and REPORT in result:
         result["reading"] = ("区分患者路径数 indoor.patient.count 和全部路径总数 coverage.all_tasks（含对照）。"
                              "未限定角色的总数应分列两者。main_counter_controls 是主服务台对照任务数。"
