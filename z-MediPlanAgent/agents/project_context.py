@@ -191,6 +191,13 @@ def project_context(store, roles, state, *, standards=None):
         keys = [k for k in keys if k != REPORT]
     result = {}
     snapshot = store.describe(keys)
+    if state.get("completion_type") == "read_state" and scope.get("keys") == [REPORT] and REPORT in snapshot:
+        # A previous answer or the live snapshot alone cannot satisfy a new read-only commission.
+        check = readiness(store, READ_STATE, state)
+        if not check["ready"]:
+            rev, _, stale = snapshot[REPORT]
+            return {REPORT: dict(revision=rev, stale=stale), "completion_check": check,
+                    "reading": "本轮尚无有效读取回执。按 scope.keys 调用 read_state，核对版本后按摘要回答。"}
     for key, (revision, item, stale) in snapshot.items():
         row = dict(revision=revision, stale=stale)
         if revision and not stale:

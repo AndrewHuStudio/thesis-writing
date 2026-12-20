@@ -128,7 +128,9 @@ def project_request(messages, tools):
         name = fn["name"]
         if name in OTHER_TOOLS[purpose] or (name == "read_artifact" and not raw):
             continue
-        if name == "read_state":
+        if name == "read_state" and purpose == "read_state":
+            fn = fn | {"description": "Read scope.keys in this turn to verify current revisions and obtain metrics."}
+        elif name == "read_state":
             fn = fn | {"description": "Read current versions. project_work already covers design decisions. "
                        "For raw evidence request exactly one key to expose read_artifact and its pages."}
         offered.append(t | {"function": fn})

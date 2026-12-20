@@ -342,3 +342,33 @@ def test_candidate_tradeoffs_do_not_imply_a_single_winner():
     assert rows[0]["above_minimum"] == {"outpatient_m": 14.24, "staff_wait": 0}
     assert rows[1]["above_minimum"] == {"outpatient_m": 0, "staff_wait": 5}
     assert "chosen" not in study and "above_minimum" not in study["comparison"][0]
+
+
+def test_repeat_report_query_requires_this_turns_current_read_before_showing_metrics():
+    from types import SimpleNamespace
+    from zipfile import ZipFile
+    import json
+    from agents.lead import LEAD
+    from agents.project_context import project_context
+    from experiments.performance_run import INPUT
+    from mediplan import COMPLETION_STANDARDS
+
+    with ZipFile(INPUT) as z:
+        report = json.loads(z.read("B.json"))["review"]
+    key = "floor_review_report"
+    store = SimpleNamespace(describe=lambda keys: {key: (1, report, False)},
+                            read=lambda keys: {key: (1, report)}, published_history=lambda *args: [])
+    state = dict(agent="lead", completion_type="read_state", completion_scope={"keys": [key]}, evidence=[])
+    def context():
+        return project_context(store, {"lead": LEAD}, state, standards=COMPLETION_STANDARDS)
+    assert "metrics" not in context()[key]
+    assert not context()["completion_check"]["ready"]
+    state["evidence"].append(dict(agent="lead", tool="finish", receipt=dict(ok=False)))
+    assert "metrics" not in context()[key]
+    state["evidence"].append(dict(agent="lead", tool="read_state",
+                                  receipt=dict(ok=True, data={key: dict(revision=1, stale=False)})))
+    snapshot = context()
+    assert snapshot["completion_check"]["ready"]
+    assert snapshot[key]["metrics"]["staff_wait"] == report["metrics"]["staff_wait"]
+    state["evidence"].clear()
+    assert "metrics" not in context()[key]
