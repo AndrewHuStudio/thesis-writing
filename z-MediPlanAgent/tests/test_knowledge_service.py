@@ -295,3 +295,28 @@ def test_successful_unadopted_read_is_locatable_on_resume_without_passing_source
                           resume, inspect_handoff, finish("blocked"))
     run_graph(store, model, knowledge, "requirements", "draft", agent_step_budgets={"analyst": 1})
     assert store.read([BRIEF_KEY])[BRIEF_KEY] == (0, None)
+
+
+def test_failed_program_reassignment_carries_only_verified_source_pointers(service, tmp_path):
+    from core.model import ModelError
+    from test_ground_design import assign
+
+    knowledge, _ = service
+    store = Store(tmp_path / "retry.sqlite3")
+    reference = fixture_reference(knowledge)
+    scope = {"operation": "program"}
+
+    def check(_):
+        system = model.requests[-1][0][0]["content"]
+        handoff = decode(system.split("Current task completion standard: ", 1)[1])["handoff"]
+        prior, = handoff["prior_knowledge_reads"]
+        assert prior["reference"] == reference and "finding" not in prior
+        assert "感染疾病门诊应设置独立出入口。" not in system
+        assert "resume_from" not in handoff
+        return finish("blocked")
+
+    model = ScriptedModel(assign("analyst", scope), reply(call(READ_KNOWLEDGE_EVIDENCE, reference)),
+                          ModelError("stream interrupted"), assign("analyst", scope), check, finish("blocked"))
+    state, _ = run_graph(store, model, knowledge, "requirements", "program")
+    assert [r["status"] for r in state["continuations"].values()] == ["failed", "blocked"]
+    assert not store.read([BRIEF_KEY])[BRIEF_KEY][0]

@@ -80,10 +80,19 @@ def with_knowledge_validation(artifact, key, item_rows, service):
 
 
 def resume_knowledge_reads(state, assignment):
-    if assignment["agent"] not in {"analyst", "topology"} or not assignment.get("resume_from"):
+    if assignment["agent"] not in {"analyst", "topology"}:
         return {}
     ancestors = set()
-    source = assignment["resume_from"]
+    source = assignment.get("resume_from")
+    # Fresh retry after a transport failure. Only citations from this commission, no rights or publications.
+    if not source and assignment["agent"] == "analyst" and assignment.get("task_scope") == {"operation": "program"}:
+        for task, prior in reversed(state.get("continuations", {}).items()):
+            if prior["agent"] == "analyst" and prior["scope"] == assignment["task_scope"]:
+                if prior["status"] == "failed":
+                    source = task
+                break
+    if not source:
+        return {}
     while source and source not in ancestors:
         ancestors.add(source)
         source = state.get("continuations", {}).get(source, {}).get("resume_from")
