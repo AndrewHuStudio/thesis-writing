@@ -1,5 +1,7 @@
 # MediPlan V2 研发总览与验收
 
+[Phase 1.6 协同与恢复验收](phase1-stability/README.md)判定为 **B 级，可进入 Rhino 基础集成与联合调试**。冻结版 ea5f05b8 首轮预算内交付并复算 8/8，专业交接 37/38，另一次断流已有补办。平均 168.21 秒，上轮 175.14 秒。后续 3 项委托遇 HTTP 403，B 末两轮仅在副本受控验证。暂缓正式写入与自动选案。见[图册](phase1-stability/Stability.pdf)及[交接限制](phase1/Rhino-Handoff.md)。
+
 [Phase 1.5 五智能体后端验收](phase1-performance/README.md)的两轮八题都在原首轮预算内交付。审查子任务状态、异常恢复与复杂任务耗时仍有波动，建议暂缓正式进入 Rhino 插件集成。见[性能与质量对照](phase1-performance/Performance.pdf)。
 
 [第一阶段联合验收](phase1/Acceptance.md)记录正式图上新委托的在线运行、版本修订和失败记录。见[首层设计图册](phase1/MediPlan-Phase1.pdf)与[集成交接](phase1/Rhino-Handoff.md)。下列早期研究按各自版本及口径保留。

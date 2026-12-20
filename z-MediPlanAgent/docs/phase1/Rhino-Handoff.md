@@ -1,6 +1,6 @@
 # Rhino 后端交接
 
-可以先接首层平面、功能分区、流线、问题定位和版本对比。首个联调目标是用同一个正式项目的两份审查快照验证图形与版本一致。当前交付只涉及后端，没有启动 Rhino，没有提供插件、原生视窗、WPF 或前端。
+Phase 1.6 判为 B 级。可先接后端、消息、场地输入、基础状态和临时预览。用同一隔离项目的两份审查快照核对图形与版本。正式写入、自动采用、任意 CAD 编辑回传和并发保存待验证。当前交付只涉及后端，没有启动 Rhino，没有提供插件、原生视窗、WPF 或前端。
 
 ## 1　调用与边界
 
@@ -16,7 +16,19 @@
 | 导出当前 | `--db <db> handoff` | 无模型调用。返回重新核验的 mediplan.ground/1 JSON，依赖变化、无报告或已失效时拒绝 |
 | 导出历史 | `--db <db> handoff --report-revision 1` | 此处编号属于审查报告。精确读取历史依赖，始终标记 historical=true，仅供对读 |
 
-CLI 选项 --db、--events、--env-file 放在子命令之前。Windows PowerShell 5.1 的 JSON 转义见[运行说明](README.md)。宿主可用 Python 的 subprocess.run 捕获字节并交给 json.loads。不要直接以系统代码页解码。handoff 沿用 Store 初始化及其数据库版本检查，不写项目成果、检查点和事件。历史审查即使可导出也不得赋予当前有效状态。导出结束后项目仍可并发变化，绘制前再次核对版本。应先使用独立联调库。
+CLI 选项 --db、--events、--env-file 放在子命令之前。Windows PowerShell 5.1 的 JSON 转义见[运行说明](README.md)。宿主可用 Python 的 subprocess.run 捕获字节并交给 json.loads。不要直接以系统代码页解码。handoff 沿用 Store 初始化及其数据库版本检查，不写项目成果、检查点和事件。历史审查即使可导出也不得赋予当前有效状态。回选前先核对 project、design_brief 和 ground_organization 版本。上游已更换时，旧图可查，直接重选会返回 stale_dependency。平面编号以交付回执为准，首份报告可能对应平面 r2。导出结束后项目仍可并发变化，绘制前再次核对版本。应先使用独立联调库。
+
+### Phase 1.6　版本、续办与状态显示
+
+沿用原 CLI 和 mediplan.ground/1。新增字段按可选项读取，旧检查点可能缺失。
+
+- start、resume 的结果增加 work_id。task_id 定位线程，work_id 区分该线程的各次委托。重启时先 inspect，图有未执行完的节点时，先用 resume 加原任务编号，不带新消息。预算或输入暂停按原原因处理。blocked 是终态，带新要求重发会生成另一 work_id。不能将新委托统计为原任务自动恢复。
+- ground_delivery、floor_review 的结果及 inspect 增加 delivery。versions 记录各成果当前版本和 stale。floor_current 表示平面存在且未失效。report_current 表示现行报告指向此图，组团图另核对几何指纹。delivery_current 要求该委托已经完成且要求的成果仍与交付相符。findings 为现行报告的问题数，null 表示没有可引用的当前报告。不能据此宣称方案合规或用户意图全部满足。绘制仍以 handoff 的独立复算为准，采用的候选研究版本取 handoff.versions.ground_study，不能用库中最后一次试排替换。
+- 有异常交接时检查 delivery.handoffs。unresolved 为必要任务未解决的状态，resolved 的 resolved_by 指向补办任务及成果版本，other 保留旁支记录。正式审查要用单独的可写 delegate 和当前 floor_revision。只有原范围、权限和版本均匹配的未完成任务才能续办。旧并行只读审查需省略 resume_from 重新委派。宿主不直接伪造子任务回执。
+- 完成的组团交付及相关 read_state 查询可返回 completion.indicators，按成果键、revision 及 sources 关联。任务书目标面积、已知净面积和外轮廓占地分别读取。报告按角色给出室内行程、对照任务、样本数量及影响路径。completion.measurement_summary 为同源中文实测摘要，收尾时也提供给 Lead。宿主优先展示该摘要与结构化指标。result 中的模型解释可能有误，不能据此覆盖数值、版本和未验证条件。
+- 运行中以 delegated 和带 task_id、parent_task_id 的真实事件识别活跃专业任务。inspect 是持久化快照，不能单凭 running 判断进程仍存活。暂未提供任意时点主动暂停、用户取消、任意 CAD 图元回写或跨宿主写入互斥接口。宿主关闭、休眠、单位往返和并发编辑保护留待联合验证。
+
+具体验收、开放范围和限制见[稳定性验收](../phase1-stability/README.md)。
 
 ## 2　场地与设计输入
 
