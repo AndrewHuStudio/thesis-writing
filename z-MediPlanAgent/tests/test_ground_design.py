@@ -92,3 +92,22 @@ def test_program_scope_uses_one_linked_publication(tmp_path):
     assert state["status"] == "completed"
     assert state["completion_result"]["artifact"]["key"] == "design_brief"
     assert db.read(["design_brief_draft"])["design_brief_draft"][0] == 0
+
+
+def test_program_summary_keeps_geometry_out_of_model_context(tmp_path):
+    import json
+
+    db = Store(tmp_path / "summary.sqlite3")
+    db.seed({"project": request()})
+    scope = dict(operation="program")
+    m = ScriptedModel(assign("analyst", scope),
+                      action("program_ground_floor", project_revision=1, expected_revision=0,
+                             decision="保留首层需求"), finish(), finish())
+    g = mediplan(m, db, checkpointer=InMemorySaver())
+    g.invoke(dict(goal="分层策划", task_type="requirements", task_scope=scope), graph_config(str(uuid4())))
+    message = m.requests[2][0][0]["content"]
+    context = json.loads(message.split("Current task completion standard: ")[-1])["project_work"]
+    assert context["design_brief"]["revision"] == 1
+    assert context["design_brief"]["departments"] == request()["departments"]
+    assert "schedule" not in json.dumps(context)
+    assert len(json.dumps(context)) < 3000

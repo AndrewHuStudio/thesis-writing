@@ -5,6 +5,7 @@ import asyncio
 import sqlite3
 import sys
 from dataclasses import replace
+from functools import partial
 from pathlib import Path
 from uuid import UUID, uuid4
 
@@ -21,6 +22,7 @@ from agents.area_completion import AREA_DELIVERY, AREA_REVIEW
 from agents.layout import LAYOUT
 from agents.layout_completion import DELIVERY
 from agents import ground_completion
+from agents.project_context import project_context
 from agents.lead import LEAD
 from agents.requirements_completion import REQUIREMENTS, TASK_TYPE as REQUIREMENTS_TASK
 from agents.reviewer import REVIEWER
@@ -94,7 +96,9 @@ def mediplan(model, store, *, checkpointer=None, knowledge_service=None, local_r
                                          lambda value: value.get("basis", ()), knowledge_service)
     limits.setdefault("assignment_context", resume_knowledge_reads)
     external = (replace(SEARCH_EXTERNAL_CASES, run=local_research_only) if local_research else SEARCH_EXTERNAL_CASES)
-    runtime = Runtime(model, store, (LEAD, ANALYST, TOPOLOGY, LAYOUT, REVIEWER),
+    roles = (LEAD, ANALYST, TOPOLOGY, LAYOUT, REVIEWER)
+    limits.setdefault("task_context", partial(project_context, store, {role.name: role for role in roles}))
+    runtime = Runtime(model, store, roles,
                       (area_tool(store), PUBLISH_AREA_REVIEW, REVIEW_FLOOR, REPORT_ANALYSIS, PROGRAM, CREATE_BRIEF_DRAFT,
                        read_brief_draft_tool(store), read_brief_areas_tool(store), UPDATE_BRIEF_DRAFT, PUBLISH_BRIEF,
                        *knowledge_tools(knowledge_service, local_only=local_research), external, READ_TAXONOMY,
