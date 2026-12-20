@@ -110,10 +110,18 @@ def summary(key, item, role="lead"):
         return study_summary(item)
     if key == LAYOUT_KEY and item.get("schema_version") == 2:
         binding = item["delivery"]
+        plan = item["plan"]
+        openings = Counter(d["kind"] for d in plan["doors"])
+        fields = ("footprint_m2", "outside_m2", "fixed_overlap_m2", "collisions", "reachable",
+                  "area_error", "entries", "seats", "staff_wait", "clean_soiled_doors",
+                  "shared_staff_entry", "shared_logistics_entry", "waste_public", "shared_staff_doors")
         return dict(sources=item["sources"], method=binding["method"], study_revision=binding["study_revision"],
                     candidate=binding["candidate"], rooms=len(item["plan"]["rooms"]),
                     doors=len(item["plan"]["doors"]), checks=binding["checks"],
-                    kinds=dict(Counter(r["kind"] for r in item["plan"]["rooms"])),
+                    opening_kinds=dict(openings), door_count=len(plan["doors"])-openings["window"],
+                    plan_metrics={k: plan["metrics"][k] for k in fields if k in plan.get("metrics", {})},
+                    clinic_count=dict(Counter(r["group"] for r in plan["rooms"] if r["kind"] == "consultation")),
+                    kinds=dict(Counter(r["kind"] for r in plan["rooms"])),
                     decision=binding["decision"][:160])
     if key == REPORT:
         by_code = {}

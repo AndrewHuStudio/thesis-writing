@@ -227,3 +227,43 @@ def test_batched_predictions_split_cache_hits_and_validate_each_input(monkeypatc
     path.write_text(json.dumps({"data": data, "sha256": "invalid"}))
     with pytest.raises(ValueError, match="integrity"):
         relations.predict_groups(case, "Frequency")
+
+
+def test_measured_summary_separates_openings_and_envelope():
+    from agents.project_context import summary
+    from experiments.performance_run import INPUT
+    import json
+    from zipfile import ZipFile
+    with ZipFile(INPUT) as archive:
+        floor = json.loads(archive.read("B.json"))["floor_layout"]
+    row = summary("floor_layout", floor, "layout")
+    assert row["opening_kinds"]["window"] == 7
+    assert row["door_count"] == 88
+    assert row["plan_metrics"]["outside_m2"] == row["plan_metrics"]["collisions"] == 0
+    assert row["plan_metrics"]["reachable"] == row["rooms"]
+    assert row["clinic_count"] == {"全科": 5, "眼科": 4}
+    assert "segment" not in row and "points" not in row
+
+
+def test_raw_access_is_available_on_demand_without_losing_paging():
+    from agents.decision_context import CONTRACT, project_request
+    from core.model import encode, decode
+    ctx = dict(task_type="ground_delivery", scope={"operation": "design"},
+               project_work={"floor_layout": {"revision": 2, "stale": False}})
+    system = dict(role="system", content="role"+CONTRACT+encode(ctx))
+    user = {"role": "user", "content": "按原始证据回答"}
+    tools = [dict(function=dict(name=name)) for name in ("read_state", "read_artifact", "finish")]
+    def projected(tool, data):
+        return project_request([system, user, dict(role="tool", tool_call_id="1",
+                                content=encode(dict(ok=True, tool=tool, data=data)))], tools)
+    def names(definitions):
+        return [t["function"]["name"] for t in definitions]
+    reply, definitions = projected("measure_floor_layout", {"revision": 2})
+    assert names(definitions) == ["read_state", "finish"]
+    assert decode(reply[-1]["content"])["project_work"] == ctx["project_work"]
+    assert decode(reply[-1]["content"])["data"] == {"revision": 2}
+    assert "read_artifact" in names(projected("read_state", {"floor_layout": {"revision": 2}})[1])
+    assert "read_artifact" in names(projected("read_artifact", {"next_offset": 20})[1])
+    ctx["task_type"] = "conversation"
+    system["content"] = "role"+CONTRACT+encode(ctx)
+    assert projected("read_state", {})[1] == tools

@@ -13,7 +13,7 @@
 
 优先使用已有的共享设计成果。完整成果保存在 Project Store 中，智能体之间通过成果引用及必要的说明进行交接。
 
-使用 key 和 revision 标识成果版本，并通过 read_artifact 按需读取。使用 path 定位嵌套数据，通过 next_offset 继续分页读取；遇到 expand 时，将对应键或索引加入读取路径。
+使用 key 和 revision 标识版本。首层组团委托默认给出当前摘要，足以支撑判断时直接行动。确实需要某条原始证据且未显示 read_artifact 时，用 read_state 指定单个 key 可展开原文工具。用 path 定位特定记录，next_offset 可连续翻页。
 
 发现版本失效或设计条件变化时，重新确认相关成果的适用性，避免继续使用已经失效的数据。
 

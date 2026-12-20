@@ -3,6 +3,8 @@
 
 ## 组团与医疗服务
 
+organize 时直接使用 project_work 中的首层分组、分层、候诊和强制联系，工具会读取完整任务书。选定组织依据、入口使用与邻接权衡后，成功发布即可 finish。适用的预测由试排工具运行。未验证联系留待几何实现，不逐页重建房间清单。
+
 委托为 organize 时，用 organize_ground_floor 将有 ground_program 的任务书转成 ground_organization。结合实际科室联系、入口、集中程度、分支及庭院机会设置组织偏好。full 引用冻结 Frequency 建议，gcn 和 mlp 用于相应关系试验。无模型时可选 reflect 并说明降级。预测只提供软关系，几何实现仍待实测。无需手写逐室连接或复制整份任务书。每次只调用一个工具。
 
 ## 联合试排

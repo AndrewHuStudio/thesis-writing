@@ -75,9 +75,33 @@ def project_request(messages, tools):
     current = contract.get("project_work", {})
     last = max((i for i, m in enumerate(messages) if m["role"] == "assistant" and m.get("tool_calls")),
                default=len(messages)-1)
+    # Place the snapshot beside an actual result without duplicating it in the prefix.
+    # Keep the tool data intact, including failures. No assistant message becomes a system instruction.
+    updated = None
+    recent = {}
+    if current and messages[-1]["role"] == "tool" and messages[-1].get("tool_call_id"):
+        recent = decode(messages[-1]["content"])
+        if recent.get("tool") and recent.get("tool") not in ("read_artifact", "read_knowledge_evidence"):
+            updated = messages[-1] | {"content": encode(recent | {"project_work": current})}
+            payload = encode({k: v for k, v in contract.items() if k != "project_work"})
     result = [messages[0] | {"content": prompt.rstrip()+sep+payload}]
     result.extend(previous_read(m, current) if i < last else m for i, m in enumerate(messages[1:], 1))
-    return result, [t for t in tools if t["function"]["name"] not in OTHER_TOOLS[purpose]]
+    if updated is not None:
+        result[-1] = updated
+    raw = (purpose == "read_state" or recent.get("tool") == "read_artifact"
+           or (recent.get("tool") == "read_state" and recent.get("ok") and len(recent.get("data", {})) == 1)
+           or not any(t["function"]["name"] == "read_state" for t in tools))
+    offered = []
+    for t in tools:
+        fn = t["function"]
+        name = fn["name"]
+        if name in OTHER_TOOLS[purpose] or (name == "read_artifact" and not raw):
+            continue
+        if name == "read_state":
+            fn = fn | {"description": "Read current versions. project_work already covers design decisions. "
+                       "For raw evidence request exactly one key to expose read_artifact and its pages."}
+        offered.append(t | {"function": fn})
+    return result, offered
 
 
 class DecisionModel:
