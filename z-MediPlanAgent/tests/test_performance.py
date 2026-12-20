@@ -370,5 +370,8 @@ def test_repeat_report_query_requires_this_turns_current_read_before_showing_met
     snapshot = context()
     assert snapshot["completion_check"]["ready"]
     assert snapshot[key]["metrics"]["staff_wait"] == report["metrics"]["staff_wait"]
+    assert snapshot[key]["coverage"]["all_tasks"] == len(report["routes"])
+    assert snapshot[key]["coverage"]["all_tasks"] > snapshot[key]["indoor"]["patient"]["count"]
+    assert "路径总数" in snapshot["reading"] and "患者路径" in snapshot["reading"]
     state["evidence"].clear()
     assert "metrics" not in context()[key]

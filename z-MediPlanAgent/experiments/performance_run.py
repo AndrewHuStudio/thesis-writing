@@ -163,7 +163,7 @@ def run(group, key, source, *, follow=None):
     if follow:
         result = load(root/"design"/"result.json")
         task = result["task_id"]
-        if follow in ("read", "read-again"):
+        if follow in ("read", "read-again", "read-3", "read-4"):
             command = ["resume", task, "--message", "请只读当前成果，简短报告患者室内平均和最长行程、路径总数及医护穿候诊数，不做设计改动。",
                        "--task-type", "read_state", "--task-scope", dump({"keys": ["floor_review_report"]}),
                        "--task-steps", "30"]

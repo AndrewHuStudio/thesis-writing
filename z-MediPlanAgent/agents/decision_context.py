@@ -99,6 +99,9 @@ def project_request(messages, tools):
         return messages, tools
     for marker in SECTIONS:
         prompt = prompt.partition(marker)[0]
+    if purpose == "read_state":
+        prompt += ("\n\n本轮仅查询指定审查成果。历史回答和上一轮的读取回执不满足本轮校验。"
+                   "请先按 scope.keys 核实当前版本，再引用相符的本轮数据。")
     # Keep all user goals, confirmations, active handoffs, failures and the last tool batch.
     # Earlier large pages are references to the exact path, not new observations.
     current = contract.get("project_work", {})

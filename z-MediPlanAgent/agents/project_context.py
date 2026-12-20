@@ -191,7 +191,8 @@ def project_context(store, roles, state, *, standards=None):
         keys = [k for k in keys if k != REPORT]
     result = {}
     snapshot = store.describe(keys)
-    if state.get("completion_type") == "read_state" and scope.get("keys") == [REPORT] and REPORT in snapshot:
+    report_query = state.get("completion_type") == "read_state" and scope.get("keys") == [REPORT]
+    if report_query and REPORT in snapshot:
         # A previous answer or the live snapshot alone cannot satisfy a new read-only commission.
         check = readiness(store, READ_STATE, state)
         if not check["ready"]:
@@ -237,6 +238,9 @@ def project_context(store, roles, state, *, standards=None):
         standard = READ_STATE if name == "read_state" else standards.get(name)
         if standard:
             result["completion_check"] = readiness(store, standard, state)
+    if report_query and not result.get(REPORT, {}).get("stale") and REPORT in result:
+        result["reading"] = ("区分患者路径数 indoor.patient.count 和全部路径总数 coverage.all_tasks（含对照）。"
+                             "未限定角色的总数应分列两者。staff_wait 计穿过候诊区的医护路径条数。")
     if len(reads) >= 4 and all(r["tool"] in ("read_state", "read_artifact") for r in reads[-4:]):
-        result["reading"] = "已连续读取四次。利用现有证据采取行动，或交代尚缺的条件，避免重复查询。"
+        result["reading"] = result.get("reading", "") + "已连续读取四次。利用现有证据采取行动，或交代尚缺的条件，避免重复查询。"
     return result
