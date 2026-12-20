@@ -5,6 +5,7 @@ from dataclasses import replace
 from agents.area_completion import AREA_REVIEW
 from core.runtime import Runtime, emit
 from core.tools import ToolError
+from tools.ground_metrics import indicators
 from tools.ground_program import PROGRAM, PROPOSE_SITE
 from tools.layout07 import EXPLORE
 from tools.layout18.formal import (BRIEF_KEY, GENERATE, LAYOUT_KEY, ORGANIZE, ORG, RECONSIDER,
@@ -157,5 +158,17 @@ class DesignRuntime(Runtime):
         if reason := pending_reason(status):
             emit(state, "completion_checked", task_type=state["completion_type"], verified=False, reason=reason)
             raise ToolError("completion_unverified", reason)
+        task = state.get("completion_type")
+        extra = {"handoffs": status} if status else {}
+        if state["agent"] == "lead" and task in ("ground_delivery", "floor_review", "read_state"):
+            if task == "read_state":
+                requested = state["completion_scope"]["keys"]
+                keys = [k for k in (BRIEF_KEY, LAYOUT_KEY, REPORT) if k in requested]
+            elif task == "floor_review":
+                keys = [REPORT]
+            else:
+                keys = [BRIEF_KEY, LAYOUT_KEY] + ([REPORT] if state["completion_scope"]["review"] else [])
+            if keys and (values := indicators(self.store.describe(keys))):
+                extra["indicators"] = values
         check = super().validate_completion(state)
-        return replace(check, result=check.result | {"handoffs": status}) if status else check
+        return replace(check, result=(check.result or {}) | extra) if extra else check

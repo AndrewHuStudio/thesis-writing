@@ -147,3 +147,49 @@ def test_parallel_scope_rejects_floor_before_launch(tmp_path):
             for scope in ({"floor_revision": 1}, {"schedules": ["area_schedule"]})]
     state = run(db, ScriptedModel(action("delegate_parallel", assignments=jobs), finish("blocked")))
     assert not state["continuations"] and not receipts(state)[0]["ok"]
+
+
+def test_b_query_delivers_versioned_denominators_and_separate_area_scopes(tmp_path):
+    db = project(tmp_path, "B")
+    with ZipFile(INPUT) as z:
+        data = json.loads(z.read("B.json"))
+    db.seed({"floor_review_report": data["review"]})
+    keys = ["design_brief", "floor_layout", "floor_review_report"]
+    model = ScriptedModel(action("read_state", keys=keys), finish())
+    state = run(db, model, "read_state", keys=keys)
+    assert state["status"] == "completed"
+    values = state["completion_result"]["indicators"]
+    brief = values["design_brief"]
+    assert brief["net_m2"] == 1039.007 and brief["target_gross_m2"] == 1706.03
+    assert brief["room_count"] == 53 and brief["room_types"] == 55 and brief["department_count"] == 2
+    floor = values["floor_layout"]
+    assert floor["space_count"] == 73 and floor["consultations"] == {"眼科": 4, "全科": 5}
+    assert floor["footprint_m2"] == 2233.5424
+    report = values["floor_review_report"]
+    assert report["revision"] == report["sources"]["floor_layout"] == 1
+    assert report["coverage"] == dict(all_tasks=76, excluding_controls=67, main_counter_controls=9, skipped=0)
+    assert report["indoor"]["patient"] == {"count": 9, "meanM": 96.676, "maxM": 107.973}
+    assert report["longest_patient"]["indoorM"] == 107.973
+    assert report["staff_wait"]["count"] == 5 and report["staff_wait"]["sample"] == 43
+    assert report["clean_pairs"]["count"] == report["clean_pairs"]["sample"] == 2
+    assert len(report["clean_pairs"]["routes"]) == 2 and "emergency" in report["not_evaluated"]
+    assert "m²" not in report["unit"]
+    assert all(db.describe(keys)[key][0] == 1 for key in keys)
+
+
+def test_model_can_only_offer_eligible_continuation_ids():
+    from agents.decision_context import project_request, CONTRACT
+
+    contract = dict(task_type="ground_delivery", scope=dict(operation="design", review=True),
+                    project_work={"continuations": [dict(task_id="old", can_resume_report=False)]},
+                    resumable_assignments=[dict(task_id="old"), dict(task_id="writable")])
+    delegate = dict(function=dict(name="delegate", parameters={"properties": {"resume_from": {"type": "string"}}}))
+
+    def projected():
+        msg = dict(role="system", content="Lead" + CONTRACT + json.dumps(contract))
+        return project_request([msg, dict(role="user", content="审查")], [delegate])[1][0]["function"]
+
+    assert projected()["parameters"]["properties"]["resume_from"] == {"enum": ["writable"]}
+    contract["resumable_assignments"].pop()
+    assert "resume_from" not in projected()["parameters"]["properties"]
+    assert "resume_from" in delegate["function"]["parameters"]["properties"]

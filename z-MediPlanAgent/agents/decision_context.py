@@ -22,7 +22,7 @@ def ground_scope(contract):
     task = contract.get("task_type")
     if task in ("ground_delivery", "floor_review"):
         return task
-    if task == "read_state" and scope.get("keys") == ["floor_review_report"]:
+    if task == "read_state" and set(scope.get("keys", ())) & {"floor_layout", "floor_review_report"}:
         return task
     if task == "review" and "floor_revision" in scope:
         return "floor_review"
@@ -100,7 +100,7 @@ def project_request(messages, tools):
     for marker in SECTIONS:
         prompt = prompt.partition(marker)[0]
     if purpose == "read_state":
-        prompt += ("\n\n本轮仅查询指定审查成果。历史回答和上一轮的读取回执不满足本轮校验。"
+        prompt += ("\n\n本轮仅查询指定正式成果。历史回答和上一轮的读取回执不满足本轮校验。"
                    "请先按 scope.keys 核实当前版本，再引用相符的本轮数据。")
     # Keep all user goals, confirmations, active handoffs, failures and the last tool batch.
     # Earlier large pages are references to the exact path, not new observations.
@@ -137,6 +137,18 @@ def project_request(messages, tools):
         name = fn["name"]
         if name in OTHER_TOOLS[purpose] or (name == "read_artifact" and not raw):
             continue
+        if name == "delegate" and "parameters" in fn:
+            params = fn["parameters"]
+            props = dict(params["properties"])
+            eligible = [r["task_id"] for r in contract.get("resumable_assignments", [])]
+            if eligible:
+                props["resume_from"] = {"enum": eligible}
+                params = params | {"properties": props}
+            else:
+                props.pop("resume_from", None)
+                params = {k: v for k, v in params.items() if k != "anyOf"}
+                params.update(properties=props, required=["agent", "assignment", "task_scope"])
+            fn = fn | {"parameters": params}
         if name == "delegate" and purpose == "ground_delivery":
             fn = fn | {"description": fn.get("description", "") +
                        " Use compose with current organization_revision for Layout18 including edits. "

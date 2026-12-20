@@ -12,6 +12,7 @@ from shapely import union_all
 from shapely.errors import GEOSException
 from core.tools import ToolError
 from tools.ground_program import FIELDS
+from tools.ground_metrics import programme_counts, floor_counts
 from tools.layout16.analyst import CANDIDATES
 from tools.layout_design import polygon
 from tools.reviewer.publication import locations
@@ -78,6 +79,7 @@ def study_summary(item):
         for row in rows:
             row["above_minimum"] = {k: round(row[k]-value, 3) for k, value in minima.items()}
     return dict(sources=item["sources"], candidates=len(rows), seed=method["seed"],
+                scope="试排对照，非正式审查。staff_overlap 是医患共线长度 m。staff_wait 和 clean_pairs 均按任务条数。",
                 model_version=prediction.get("version"), alternatives=rows)
 
 
@@ -134,6 +136,8 @@ def summary(key, item, role="lead"):
         return project_summary(item)
     if key == BRIEF_KEY and "ground_program" in item:
         info = programme(item)
+        if role == "lead":
+            info["counts"] = programme_counts(item)
         if role in ("topology", "layout"):
             project = item["ground_program"]["case"]["project"]
             info["waiting"] = project.get("waiting_units", [])
@@ -165,7 +169,8 @@ def summary(key, item, role="lead"):
                     doors=len(item["plan"]["doors"]), checks=binding["checks"],
                     opening_kinds=dict(openings), door_count=len(plan["doors"])-openings["window"],
                     plan_metrics={k: plan["metrics"][k] for k in fields if k in plan.get("metrics", {})},
-                    clinic_count=dict(Counter(r["group"] for r in plan["rooms"] if r["kind"] == "consultation")),
+                    clinic_count=floor_counts(item)["consultations"],
+                    room_scope="rooms 是空间对象数，含走廊与候诊。footprint_m2 是首层外轮廓占地。",
                     kinds=dict(Counter(r["kind"] for r in plan["rooms"])),
                     decision=binding["decision"][:160])
     if key == REPORT:
@@ -180,7 +185,7 @@ def summary(key, item, role="lead"):
                                           "各组最长路径可按 id 回查 routes。")
         return dict(sources=item["sources"], indoor=item["indoor"], skipped=len(item["skipped"]), **journeys,
                     unit=dict(staff_wait="staff_routes_crossing_waiting",
-                              clean_pairs="waste_routes_contacting_logistics"),
+                              clean_pairs="waste_routes_contacting_logistics", staff_overlap="metres"),
                     metrics={k: item.get("metrics", {}).get(k) for k in
                              ("staff_wait", "staff_overlap", "clean_pairs", "waste_public")},
                     first_issue_by_code=by_code if role in ("reviewer", "layout", "lead") else {},
@@ -224,7 +229,8 @@ def project_context(store, roles, state, *, standards=None):
     scope = state.get("completion_scope", {})
     if (state.get("completion_type") not in ("ground_delivery", "floor_review")
             and scope.get("operation") not in ("program", "organize", "compose")
-            and "floor_revision" not in scope and REPORT not in scope.get("keys", [])):
+            and "floor_revision" not in scope
+            and not {BRIEF_KEY, LAYOUT_KEY, REPORT}.intersection(scope.get("keys", []))):
         return {}
     keys = [k for k in ("project", BRIEF_KEY, ORG, STUDY, LAYOUT_KEY, REPORT) if k in role.read_keys]
     if "keys" in scope:
@@ -233,14 +239,15 @@ def project_context(store, roles, state, *, standards=None):
         keys = [k for k in keys if k != REPORT]
     result = {}
     snapshot = store.describe(keys)
-    report_query = state.get("completion_type") == "read_state" and scope.get("keys") == [REPORT]
-    if report_query and REPORT in snapshot:
+    query = state.get("completion_type") == "read_state"
+    report_query = query and REPORT in snapshot
+    if query and snapshot:
         # A previous answer or the live snapshot alone cannot satisfy a new read-only commission.
         check = readiness(store, READ_STATE, state)
         if not check["ready"]:
-            rev, _, stale = snapshot[REPORT]
-            return {REPORT: dict(revision=rev, stale=stale), "completion_check": check,
-                    "reading": "本轮尚无有效读取回执。按 scope.keys 调用 read_state，核对版本后按摘要回答。"}
+            refs = {k: dict(revision=r, stale=s) for k, (r, _, s) in snapshot.items()}
+            return refs | {"completion_check": check,
+                           "reading": "本轮尚无有效读取回执。按 scope.keys 调用 read_state，核对版本后按摘要回答。"}
     for key, (revision, item, stale) in snapshot.items():
         row = dict(revision=revision, stale=stale)
         if revision and not stale:
@@ -294,7 +301,8 @@ def project_context(store, roles, state, *, standards=None):
     if report_query and not result.get(REPORT, {}).get("stale") and REPORT in result:
         result["reading"] = ("区分患者路径数 indoor.patient.count 和全部路径总数 coverage.all_tasks（含对照）。"
                              "未限定角色的总数应分列两者。main_counter_controls 是主服务台对照任务数。"
-                             "staff_wait 计穿过候诊区的医护路径条数。")
+                             "staff_wait 计穿过候诊区的医护路径条数，clean_pairs 计接触净物的污物路径条数。"
+                             "均程只计整条任务室内段，共线以米计，不能据此判断拥堵或规范违规。")
     if len(reads) >= 4 and all(r["tool"] in ("read_state", "read_artifact") for r in reads[-4:]):
         result["reading"] = result.get("reading", "") + "已连续读取四次。利用现有证据采取行动，或交代尚缺的条件，避免重复查询。"
     return result
