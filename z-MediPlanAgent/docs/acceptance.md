@@ -1,5 +1,7 @@
 # MediPlan V2 研发总览与验收
 
+[Phase 1.5 五智能体后端验收](phase1-performance/README.md)的两轮八题都在原首轮预算内交付。审查子任务状态、异常恢复与复杂任务耗时仍有波动，建议暂缓正式进入 Rhino 插件集成。见[性能与质量对照](phase1-performance/Performance.pdf)。
+
 [第一阶段联合验收](phase1/Acceptance.md)记录正式图上新委托的在线运行、版本修订和失败记录。见[首层设计图册](phase1/MediPlan-Phase1.pdf)与[集成交接](phase1/Rhino-Handoff.md)。下列早期研究按各自版本及口径保留。
 
 **Layout18 研究版已把真实诊区统计和第三章关系预测用于首层排布与改案。开启 Frequency 后，8 道同题对照中 7 道改变了几何，患者全程 3 题缩短、4 题增加、1 题不变。双入口社区的急诊面宽不足已有解，医护穿候诊、洁污交接和长直廊仍需独立审查。**
