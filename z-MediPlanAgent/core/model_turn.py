@@ -1,11 +1,13 @@
 """Send a prepared request and account for each transport attempt."""
 
+from collections import Counter
 from time import sleep
 
 from langsmith import trace, tracing_context
 
-from .context import PROTOCOL_REMINDER
-from .model import ModelError
+from .context import PROTOCOL_REMINDER, prepare_context, task_boundary
+from .model import ModelError, decode, encode
+from .repeated_calls import visible_observations
 from .token_budget import (ATTEMPT_ALREADY_RECORDED, INSUFFICIENT_TOKENS, MISSING_REQUEST_BOUND,
                            PROVIDER_BOUND_EXCEEDED, TOKEN_BUDGET)
 
@@ -33,6 +35,44 @@ def stop_tokens(emit, state, budget, kind, *, reservation=None):
     return {"status": "limit_reached", "stop_reason": TOKEN_BUDGET, "result": reason, "pause_detail": detail}
 
 
+def request_sizes(messages, tools):
+    """Use the same message/definition convention as saved performance profiles."""
+    parts = Counter()
+    for row in messages:
+        role = row["role"]
+        if role == "tool":
+            role += "/" + decode(row["content"]).get("tool", "?")
+        parts[role] += len(encode(row).encode())
+    parts["definitions"] = len(encode(tools).encode())
+    parts["request"] = len(encode([messages, tools]).encode())
+    return dict(parts)
+
+
+def prepare_turn(model, state, system, tools, read_keys, scope, maximum):
+    definitions = [tool.definition() for tool in tools.values()]
+    history = state["messages"]
+    start = state["task_start"] if "task_start" in state else task_boundary(history, state["goal"])
+    budget_for = getattr(model, "history_budget", None)
+    prepared = prepare_context(system, history, definitions, task_start=start, read_keys=read_keys,
+                               publishing_tools={tool.name for tool in tools.values() if tool.publishes},
+                               scope=scope, working=state.get("working_context"),
+                               history_bytes=budget_for(state, maximum) if budget_for else maximum,
+                               project_history=getattr(model, "project_history", None))
+    messages = prepared.messages
+    if project := getattr(model, "project_request", None):
+        messages, definitions = project(messages, definitions)
+    parts = request_sizes(messages, definitions)
+    body = (model.request_body(messages, definitions) if hasattr(model, "request_body")
+            else {"messages": messages, "tools": definitions})
+    last = max((i for i, row in enumerate(messages) if row.get("tool_calls")), default=len(messages))
+    historical = sum(len(encode(m).encode()) for m in messages[:last] if m["role"] == "tool")
+    metrics = {"context_original_bytes": prepared.original_bytes, "context_bytes": len(encode(body).encode()),
+               "historical_receipt_bytes": historical,
+               "context_previewed_receipts": prepared.previewed_receipts,
+               "context_compacted_messages": prepared.compacted_messages, "request_parts": parts}
+    return messages, definitions, metrics
+
+
 def complete_turn(runtime, state, messages, definitions, metadata, budget, emit):
     model = runtime.model
     model_name = getattr(model, "name", type(model).__name__)
@@ -50,6 +90,11 @@ def complete_turn(runtime, state, messages, definitions, metadata, budget, emit)
             if reservation is None:
                 kind = token_account["reservation_failure"]
                 return stop_tokens(emit, state, token_account, kind, reservation=amount)
+        repeated = metadata["historical_receipt_bytes"]
+        if attempt > 1:
+            repeated = sum(n for k, n in metadata["request_parts"].items() if k.startswith("tool/"))
+        emit(state, "model_request", attempt=attempt, request_parts=metadata["request_parts"],
+             context_bytes=metadata["context_bytes"], historical_receipt_bytes=repeated)
         streamed = False
 
         def publish(text):
@@ -64,7 +109,8 @@ def complete_turn(runtime, state, messages, definitions, metadata, budget, emit)
             with tracing_context(metadata=fields), trace(
                 name=model_name, run_type="llm", inputs={"messages": messages, "tools": definitions}
             ) as span:
-                reply = model.complete(messages, definitions, publish)
+                send = getattr(model, "complete_prepared", model.complete)
+                reply = send(messages, definitions, publish)
                 message = {key: value for key, value in reply.items() if key != "usage"}
                 raw_usage = reply.get("usage")
                 raw_usage = raw_usage if isinstance(raw_usage, dict) else {}
@@ -95,4 +141,5 @@ def complete_turn(runtime, state, messages, definitions, metadata, budget, emit)
         updates = [message]
         if not message.get("tool_calls"):
             updates.append({"role": "user", "content": PROTOCOL_REMINDER})
-        return {"messages": updates, "steps": state["steps"] + 1}
+        return {"messages": updates, "steps": state["steps"] + 1,
+                "active_observations": visible_observations(messages)}

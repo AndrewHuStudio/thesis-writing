@@ -165,7 +165,8 @@ def summary(key, item, role="lead"):
                   "area_error", "entries", "seats", "clean_soiled_doors",
                   "shared_staff_entry", "shared_logistics_entry", "shared_staff_doors")
         return dict(sources=item["sources"], method=binding["method"], study_revision=binding["study_revision"],
-                    candidate=binding["candidate"], rooms=len(item["plan"]["rooms"]),
+                    candidate=binding["candidate"], restored_from=binding.get("restored_from"),
+                    compare_from=binding.get("repair_sources", {}).get(LAYOUT_KEY), rooms=len(item["plan"]["rooms"]),
                     doors=len(item["plan"]["doors"]), checks=binding["checks"],
                     opening_kinds=dict(openings), door_count=len(plan["doors"])-openings["window"],
                     plan_metrics={k: plan["metrics"][k] for k in fields if k in plan.get("metrics", {})},
@@ -310,6 +311,6 @@ def project_context(store, roles, state, *, standards=None):
                              "未限定角色的总数应分列两者。main_counter_controls 是主服务台对照任务数。"
                              "staff_wait 计穿过候诊区的医护路径条数，clean_pairs 计接触净物的污物路径条数。"
                              "均程只计整条任务室内段，共线以米计，不能据此判断拥堵或规范违规。")
-    if len(reads) >= 4 and all(r["tool"] in ("read_state", "read_artifact") for r in reads[-4:]):
-        result["reading"] = result.get("reading", "") + "已连续读取四次。利用现有证据采取行动，或交代尚缺的条件，避免重复查询。"
+    if (prior := result.get(LAYOUT_KEY, {}).get("compare_from")) and not query:
+        result["comparison_query"] = dict(before=prior, after=result[LAYOUT_KEY]["revision"])
     return result

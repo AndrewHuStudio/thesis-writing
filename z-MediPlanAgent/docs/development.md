@@ -529,6 +529,18 @@ Lead 的优化以真实调度表现为依据，不通过增加固定业务分支
 
 累计计数用现有项目库的内部记录完成原子更新，任务与委派状态保存在现有检查点。专业正文仍由各角色通过正式成果和获授权的工具保存，Core 仅交接工作记录与引用。
 
+## Phase 1.7 离线复验
+
+在 V2 根目录运行 `python -X utf8 -m experiments.input_replay`。脚本读取 Phase 1.6 的 `evidence.zip`、`workspace/acceptance/performance` 中的事件、性能记录和已关闭的历史数据库。它在临时 Store 中依次重建发布与失效状态，用原角色、范围、权限和预算构造请求，不访问模型服务。时间戳目录 `performance/input-replay/` 下的 `F.json`、`B.json` 包含逐轮字节、动作、版本与分页。对象 ID 在案例内替换为编号。打开 `requests.html` 可查看逐轮曲线和调用明细。`tasks.json` 按项目和 work_id 合并父子任务与后续恢复，保留失败和未知用量。多目录同一工作项最终完成才计为续办成功。
+
+`compare_floor_versions(before, after, offset=0)` 供 Lead、首层 Layout 和平面 Reviewer 使用。before 指同项目较早的平面版本，after 必须为有效现行版。工具核对来源并独立复测，返回分科诊室数、面积、可达性、服务对象、流线、问题和受影响对象。门编号变化与空间连接增减分开统计。用 next_offset 获取余下明细。来源、坐标或服务任务不兼容时查看 reasons 和 unverified，不能据此判断改善。该工具只读，正式审查仍须 Reviewer 发布并交接。
+
+平面委托的 finish 在三种状态下均分开记录发布回执、当前版本、匹配的测量、回退来源和审查状态。recommendation 可表达建议采用、建议回退或尚未决定。版本事实以 handoff_details.facts 为准，专业意见单列。仅完成状态通过原有 Completion Standard 校验才算完成。建议回退必须经过历史平面复测、重新选案与发布，才会产生 restored_from。
+
+`no_progress` 使用既有中断和续办入口。相同范围内连续四次重复已呈现的证据、同一稳定拒绝连续再发生四次，或连续十次仅重取已覆盖内容时暂停。部分重叠且有新增证据的页会打断计数。恢复保留真实证据与累计预算，重新判断当前版本和权限。父任务可以选择调整委派或续办原范围。
+
+回归命令为 `python -X utf8 -m pytest tests -q -ra`。用 `tests/test_input_efficiency.py` 单独复核两组历史分支。真实模型复验应保持同一模型、初始项目、委托、角色和累计额度。先在一个独立项目副本下明确配置任务步骤、Token 额度和可信请求上界。比较完整任务总量时纳入失败、重试、恢复和专业复验，单列未交付结果。
+
 ## Layout11 研究入口　2026-12-18
 
 [几何服务](../tools/layout11/search.py)的 solve 接收 project、schedule、required 及可选 intent。组团生长与递归分区共用墙体、门扇、家具和通行查询，最多保留四个不同厅廊网络。空结果由 journal 区分净容量不足、无初排或无可用深化。revise 复核版本与母版摘要，[外侧扩建](../tools/layout11/local.py)仅允许有余地的单实例用房。原 Layout10 保留为密排对照。

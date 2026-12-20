@@ -98,13 +98,17 @@ class ApiyiModel:
             raise ValueError("APIYI requires the approved HTTPS endpoint and a local API key")
         return cls(values.get("APIYI_MODEL") or "gpt-6.1-sol", key, **limits)
 
-    def complete(self, messages, tools, publish):
+    def request_body(self, messages, tools):
         body = {"model": self.name, "messages": messages, "tools": tools,
                 "stream": True, "stream_options": {"include_usage": True}}
         if self.custom_config and self.name.lower().startswith("deepseek-"):
             body.update(max_tokens=self.max_output_tokens, thinking={"type": "disabled"})
         else:
             body.update(max_completion_tokens=self.max_output_tokens, parallel_tool_calls=False)
+        return body
+
+    def complete(self, messages, tools, publish):
+        body = self.request_body(messages, tools)
         request = Request(self.base_url + CHAT_COMPLETIONS_PATH, data=encode(body).encode(),
                           headers={"Authorization": f"Bearer {self.key}", "Content-Type": "application/json"})
         try:

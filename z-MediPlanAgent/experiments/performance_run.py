@@ -1,7 +1,6 @@
 """Measure the unmodified CLI in an isolated project. Python 3.12, synthetic inputs only."""
 
 import argparse
-from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 import json
@@ -15,6 +14,7 @@ from zipfile import ZipFile
 
 HERE = Path(__file__).resolve()
 sys.path.insert(0, str(Path.cwd()))
+from core.model_turn import request_sizes
 from core.workspace import ACCEPTANCE, ROOT
 
 OUT = ACCEPTANCE / "performance"
@@ -41,18 +41,6 @@ def size(item):
 def database_bytes(path):
     return {k: p.stat().st_size if p.exists() else 0
             for k, p in (("db", path), ("wal", Path(str(path) + "-wal")))}
-
-
-def request_sizes(messages, tools):
-    parts = Counter()
-    for row in messages:
-        role = row["role"]
-        if role == "tool":
-            role += "/" + json.loads(row["content"]).get("tool", "?")
-        parts[role] += size(row)
-    parts["definitions"] = size(tools)
-    parts["request"] = size([messages, tools])
-    return dict(parts)
 
 
 def observe(args):

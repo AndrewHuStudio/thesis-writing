@@ -33,7 +33,8 @@ def intake(self, agent, child, state, config: RunnableConfig):
             "task_start": len(state.get("messages", ())),
             "working_context": {key: working[key] for key in ("confirmed_requirements", "decisions") if key in working},
             "task_type": None, "task_scope": None, "completion_type": task_type, "completion_scope": scope,
-            "completion_result": None, "evidence": state.get("inherited_evidence", []) if child else [],
+            "completion_result": None, "handoff_details": None, "active_observations": [],
+            "evidence": state.get("inherited_evidence", []) if child else [],
             "continuations": {}, "inherited_evidence": [],
             "messages": [{"role": "user", "content": check_input(state["goal"])}]}
 
@@ -77,5 +78,5 @@ def wait(self, notify, state):
     if tokens is not None:
         usage = self.token_budget.extend(state, tokens)
         notify(state, "token_budget_extended", token_budget=usage, additional_tokens=tokens)
-    return updates | {"messages": messages, "status": "running", "stop_reason": None, "pause_detail": None, "steps": 0,
+    return updates | {"messages": messages, "handoff_details": None, "status": "running", "stop_reason": None, "pause_detail": None, "steps": 0,
                       "turn_id": uuid4().hex, "result": ""}

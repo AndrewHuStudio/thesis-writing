@@ -9,9 +9,10 @@ from .tools import Tool, ToolError, object_schema
 
 COMPACT_AT = 144_000
 CONTEXT_LIMIT = 192_000
-SUMMARY_BUDGET = 12_000
+SUMMARY_BUDGET = 1_500
+HISTORY_BYTES = 5_200
 PAGE_PREVIEW_AT = 4_000
-PAGE_PROJECTION_AT = 64_000
+PAGE_PROJECTION_AT = 0  # Legacy replay can delay page previews for a controlled comparison.
 WORKING_BUDGET = 8_000
 PROTOCOL_REMINDER = "Runtime protocol: call an available tool or use finish alone."
 WORKING_LABEL = "Current thread notes. Confirmed requirements quote prior user input. Decisions and pending items are working notes.\n"
@@ -60,8 +61,8 @@ def exchanges(history):
 
 def task_boundary(history, goal):
     """Read older checkpoints conservatively when intake did not save a boundary."""
-    return next((i for i, item in enumerate(history)
-                 if item["role"] == "user" and item["content"] == goal), 0)
+    return next((i for i in reversed(range(len(history)))
+                 if history[i]["role"] == "user" and history[i]["content"] == goal), 0)
 
 
 def save_context(previous, update, history, task_start):
@@ -119,6 +120,21 @@ def artifact_refs(receipt, allowed, publishing_tools=()):
             and type(ref.get("revision")) is int and ref["revision"] > 0]
 
 
+def page_reference(data):
+    fields = ("artifact", "path", "kind", "offset", "next_offset", "total", "historical",
+              "stale", "dependencies", "item_ids")
+    ref = {key: data[key] for key in fields if key in data}
+    if "items" in data:
+        ref["returned"] = len(data["items"])
+        if "item_ids" in data:
+            ref["returned_ids"] = [r["value"]["id"] for r in data["items"]
+                                   if isinstance(r.get("value"), dict) and "id" in r["value"]]
+        expanded = [r["index"] for r in data["items"] if isinstance(r, dict) and r.get("expand")]
+        if expanded:
+            ref["expand"] = expanded
+    return ref
+
+
 def preview_page(message, allowed):
     if message["role"] != "tool" or byte_size(message) <= PAGE_PREVIEW_AT:
         return message
@@ -129,11 +145,10 @@ def preview_page(message, allowed):
     refs = artifact_refs(receipt, allowed)
     if not refs:
         return message
-    preview = {key: receipt[key] for key in ("ok", "tool", "call_id", "elapsed_ms")}
+    preview = {key: receipt[key] for key in ("ok", "tool", "call_id", "elapsed_ms") if key in receipt}
     preview.update(artifacts=refs, context_preview=True)
     if receipt["tool"] == "read_artifact":
-        fields = ("path", "kind", "offset", "next_offset", "total", "historical", "stale", "item_ids")
-        preview.update({key: data[key] for key in fields if key in data})
+        preview.update(page_reference(data))
     else:
         preview["missing_keys"] = [key for key in allowed if key in data and data[key]["revision"] == 0]
         preview["stale_keys"] = [key for key in allowed if key in data and data[key].get("stale")]
@@ -159,7 +174,9 @@ def summarize(groups, allowed, publishing_tools, budget):
                 if not receipt["ok"]:
                     row.update(error=receipt["error"]["code"], excerpt=receipt["error"]["message"][:400])
                 elif isinstance(data, dict) and receipt["tool"] in ("finish", "delegate"):
-                    row.update(status=data["status"], excerpt=data.get("message", data.get("result", ""))[:400])
+                    row.update(status=data.get("status"), excerpt=data.get("message", data.get("result", ""))[:400])
+                elif receipt["tool"] == "read_artifact" and data:
+                    row["page"] = page_reference(data)
                 elif data is not None and byte_size(data) <= 400:
                     row["result"] = data
             else:
@@ -176,7 +193,8 @@ def summarize(groups, allowed, publishing_tools, budget):
             "progress": sorted(progress, key=lambda row: row["message_number"])}
 
 
-def prepare_context(system, history, tools, *, task_start, read_keys, publishing_tools=(), scope=None, working=None):
+def prepare_context(system, history, tools, *, task_start, read_keys, publishing_tools=(), scope=None, working=None,
+                    history_bytes=HISTORY_BYTES, project_history=None):
     working = working or {}
     note = {"role": "assistant", "content": WORKING_LABEL + encode(working)} if any(working.values()) else None
 
@@ -187,33 +205,29 @@ def prepare_context(system, history, tools, *, task_start, read_keys, publishing
             messages.insert(index + 1, note)
         return messages
 
-    messages = request(history)
-    original = request_size(messages, tools)
-    if original <= PAGE_PROJECTION_AT:
-        return PreparedContext(messages, original, original)
-
-    groups = list(exchanges(history))
+    # Keep actual user conditions across commissions. Completed tool batches and old
+    # delivery text stay in the checkpoint. A resume within this task keeps its boundary.
+    groups = [(i, group) for i, group in exchanges(history)
+              if i >= task_start or (group[0]["role"] == "user" and not is_protocol_reminder(history, i, -1))]
+    original = request_size(request(history), tools)
     decisions = [start for start, group in groups if group[0]["role"] == "assistant"]
     recent = set(decisions[-2:])
     allowed = tuple(read_keys)
-    projected = [(start, group if start in recent else [preview_page(item, allowed) for item in group])
-                 for start, group in groups]
-    previews = sum(item is not preview for (_, group), (_, slim) in zip(groups, projected)
-                   for item, preview in zip(group, slim))
-    messages = request(item for _, group in projected for item in group)
-    size = request_size(messages, tools)
-    if size <= COMPACT_AT:
-        return PreparedContext(messages, original, size, previews)
-
-    # Keep recent inputs and every current user condition that has no complete source quote.
-    covered = {entry["message_number"] - 1 for entry in working.get("confirmed_requirements", ())
-               if entry["covers_message"]}
-    user_inputs = [start for start, group in groups if start >= task_start and group[0]["role"] == "user"
-                   and not is_protocol_reminder(history, start, task_start)]
     mandatory = set(decisions[-1:])
-    mandatory.update(set(user_inputs) - covered)
-    mandatory.update(user_inputs[-2:])
-    mandatory.update(user_inputs[:1])
+    mandatory.update(i for i, group in groups if group[0]["role"] == "user"
+                     and not is_protocol_reminder(history, i, task_start))
+    if groups:
+        mandatory.add(groups[-1][0])
+    projected, previews = [], 0
+    for i, group in groups:
+        slim = group
+        if i not in mandatory:
+            if project_history:
+                slim = project_history(group)
+            if original > PAGE_PROJECTION_AT:
+                slim = [preview_page(item, allowed) for item in slim]
+            previews += sum(a is not b and a["role"] == "tool" for a, b in zip(group, slim))
+        projected.append((i, slim))
 
     def keys_for(group):
         return {ref["key"] for item in group if item["role"] == "tool"
@@ -226,25 +240,28 @@ def prepare_context(system, history, tools, *, task_start, read_keys, publishing
 
     def priority(entry):
         start, _ = entry
-        return start in recent, start in relevant, start >= task_start, start
+        return start in relevant, start in recent, start
 
     selected = mandatory.copy()
     reserved = request_size(request(item for start, group in projected if start in mandatory for item in group), tools)
-    remaining = COMPACT_AT - SUMMARY_BUDGET - 1_000 - reserved
+    remaining = min(history_bytes, COMPACT_AT - SUMMARY_BUDGET - 1_000 - reserved)
     for start, group in sorted(projected, key=priority, reverse=True):
         if start in mandatory:
             continue
         # A serialized group includes brackets, which overestimate its added delimiter by one byte.
         cost = byte_size(group)
+        if cost > remaining and start in relevant and group[0].get("tool_calls") and group[0].get("content"):
+            group[0] = group[0] | {"content": ""}
+            cost = byte_size(group)
         if cost <= remaining:
             selected.add(start)
             remaining -= cost
 
     removed = [(start, group) for start, group in groups if start not in selected]
-    if not removed:
-        return PreparedContext(messages, original, size, previews)
     messages = request(item for start, group in projected if start in selected for item in group)
-    budget = min(SUMMARY_BUDGET, CONTEXT_LIMIT - request_size(messages, tools) - 1_000)
+    if not removed:
+        return PreparedContext(messages, original, request_size(messages, tools), previews)
+    budget = min(SUMMARY_BUDGET, history_bytes // 3, CONTEXT_LIMIT - request_size(messages, tools) - 1_000)
     # Keep quoted historical content at assistant priority, after the oldest retained user input.
     first_user = next((i for i, item in enumerate(messages) if item["role"] == "user"), None)
     if budget > 0 and first_user is not None:

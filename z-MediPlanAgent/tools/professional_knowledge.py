@@ -27,15 +27,9 @@ def knowledge_tools(service: KnowledgeService, *, local_only=False):
 
     lookup = Tool(
         SEARCH_KNOWLEDGE,
-        "Search local medical architecture references for outpatient planning, briefs and topology. "
-        "Use natural language for standards, room programs and equipment, plan examples, spatial relationships "
-        "or staff, patient and service circulation. Put source titles and any reference numbers in query. "
-        "Use any for kind and source_type unless a single category is needed. Set strict_reference only when "
-        "query contains a standard, clause, table or room number that must match exactly. Search distinct clauses "
-        "separately when using strict_reference. Use normative for "
-        "transcribed clauses in pinned editions. Results carry source, edition, PDF pages and record IDs. "
-        "For a known title and clause number, lexical_only can retrieve locally without semantic API calls. "
-        "Match scores rank relevance. Read the evidence when an exact requirement, value or drawing matters.",
+        "Search outpatient references by title and topic. Use strict_reference for one exact clause/table "
+        "number, normative for pinned editions, lexical_only for local search. Scores are relevance only. "
+        "Verify values, conditions and figures with read_knowledge_evidence.",
         object_schema(
             query=SHORT_TEXT | {"maxLength": 600},
             kind={"enum": ["any", *KINDS], "description": "Use any for planning or mixed evidence."},
@@ -47,7 +41,7 @@ def knowledge_tools(service: KnowledgeService, *, local_only=False):
             lexical_only={"type": "boolean", "description": "Use local keyword retrieval only. Defaults to hybrid when configured."},
             limit={"type": "integer", "minimum": 1, "maximum": 6},
         ) | {"required": ["query"]},
-        search_records,
+        search_records, observation=True,
     )
     def read_evidence(args):
         result = service.read_evidence(**args)
@@ -62,12 +56,9 @@ def knowledge_tools(service: KnowledgeService, *, local_only=False):
 
     evidence = Tool(
         READ_KNOWLEDGE_EVIDENCE,
-        "On the first read, copy record_id from search_professional_knowledge and leave other fields unset "
-        "or null. You can select a reported physical PDF page. Unit IDs and clause numbers are not evidence IDs. "
-        "For a specific prior source excerpt or image, copy the complete reference returned by this tool "
-        "or stored on an artifact. If the locator does not match, retry the returned retry_arguments. "
-        "Visual observations are labeled as model observations. Cite the source title, edition, PDF page "
-        "and any relevant figure, table or clause; rely on image links for checking exact drawing values.",
+        "Start with record_id only. For specific evidence copy its complete reference. Cite title, edition, "
+        "PDF page and clause. Verify drawings from source images. Model observations are provisional. "
+        "On locator mismatch use retry_arguments.",
         object_schema(
             record_id=RECORD_ID,
             page=PAGE | {"type": ["integer", "null"], "description": "Physical PDF page from the result."},
@@ -75,6 +66,6 @@ def knowledge_tools(service: KnowledgeService, *, local_only=False):
                                        "description": "Actual region ID from a prior evidence read; otherwise null."},
             version_sha256=DOCUMENT_VERSION | {"type": ["string", "null"]},
         ) | {"required": ["record_id"]},
-        read_evidence,
+        read_evidence, observation=True,
     )
     return lookup, evidence

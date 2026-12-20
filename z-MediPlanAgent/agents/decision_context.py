@@ -1,5 +1,6 @@
 """Only project the model request. Full dialogue, evidence and completion checks stay in LangGraph."""
 
+from core.context import page_reference
 from core.model import decode, encode
 
 CONTRACT = "\n\nCurrent task completion standard: "
@@ -40,9 +41,14 @@ def previous_read(message, current):
         return message
     data = row.get("data", {})
     if row.get("tool") == "search_professional_knowledge" and data.get("results"):
-        keys = ("record_id", "title", "kind", "pages", "reliability")
+        keys = ("record_id", "title", "kind", "pages", "source", "reliability", "conditions")
         refs = [{k: r[k] for k in keys if k in r} for r in data["results"]]
         projected = data | {"results": refs, "reference_only": True}
+        return message | {"content": encode(row | {"data": projected})}
+    if row.get("tool") == "read_knowledge_evidence" and data.get("evidence_references"):
+        # Keep the source excerpt intact. A prior image or generated observation is a locator only.
+        projected = {k: v for k, v in data.items() if k not in ("locations", "visual_observations")}
+        projected.update(visual_reference_only=True)
         return message | {"content": encode(row | {"data": projected})}
     if row.get("tool") != "read_artifact":
         return message
@@ -53,9 +59,94 @@ def previous_read(message, current):
     old = data.get("historical") or state["revision"] != ref["revision"] or state.get("stale")
     if not old and len(message["content"].encode()) < 1600:
         return message
-    reference = {k: data[k] for k in ("artifact", "path", "kind", "offset", "next_offset", "total") if k in data}
+    reference = page_reference(data)
     reference.update(historical=bool(old), reference_only=True)
     return message | {"content": encode(row | {"data": reference})}
+
+
+def historical_result(row):
+    name, data = row["tool"], row.get("data")
+    if not row["ok"] or not isinstance(data, dict):
+        return row
+    if name == "read_state":
+        if len(encode(data).encode()) <= 700:
+            return row
+        brief = {key: {k: v for k, v in item.items() if k != "value"} for key, item in data.items()}
+    elif name == "find_floor_issues":
+        brief = data | {"items": [{k: r[k] for k in ("id", "index", "code", "owner", "severity", "routeIds")
+                                   if k in r} for r in data["items"]]}
+    elif name == "measure_floor_layout":
+        brief = {k: v for k, v in data.items() if k in (
+            "revision", "sources", "eligible", "plan_metrics", "study_revision", "restored_from",
+            "geometry_sha256", "assessment_sha256", "service_sha256", "collisions", "outside_m2", "reachable")}
+    elif name in ("delegate", "finish"):
+        brief = {k: v for k, v in data.items() if k in (
+            "agent", "task_id", "status", "stop_reason", "artifacts", "changed_artifacts",
+            "resumable", "revisions", "pause_detail", "facts", "recommendation")}
+        if "handoff_details" in data:
+            brief["facts"] = data["handoff_details"]["facts"]
+            brief["recommendation"] = data["handoff_details"]["recommendation"]
+        if data.get("feedback"):
+            brief["feedback"] = [{k: v for k, v in issue.items() if k in (
+                "issue_id", "status", "code", "suggested_agent", "artifact_refs", "affected_entities")}
+                for issue in data["feedback"]]
+        if data.get("status") != "completed":
+            brief["reason"] = (data.get("unverified_comment") or data.get("result") or data.get("message") or "")[:320]
+            if data.get("unverified_comment"):
+                brief["unverified_comment"] = brief.pop("reason")
+    elif name == "compare_floor_versions":
+        brief = {k: v for k, v in data.items() if k in ("before", "after", "status", "reasons", "counts", "review")}
+    else:
+        return row
+    return row | {"data": brief, "reference_only": True}
+
+
+def project_history(group):
+    """Summarize processed exchanges only. Keep IDs, original query arguments and all errors."""
+    if not group[0].get("tool_calls"):
+        return group
+    result = [group[0] | {"content": ""}]
+    for item in group[1:]:
+        row = decode(previous_read(item, {})["content"])
+        projected = historical_result(row)
+        result.append(item | {"content": encode(projected)} if projected != decode(item["content"]) else item)
+    return result
+
+
+def decision_snapshot(current, purpose):
+    if purpose not in ("compose", "ground_delivery", "floor_review"):
+        return current
+    work = dict(current)
+    report = work.get("floor_review_report")
+    if report and report.get("first_issue_by_code"):
+        examples = {}
+        for code, issue in report["first_issue_by_code"].items():
+            # Large findings link many rooms/routes. Their stable index remains directly addressable.
+            examples[code] = {k: issue[k] for k in ("index", "id", "owner", "severity")}
+            if code in ("staff_wait", "clean_soiled_contact"):
+                examples[code].update(rooms=issue["rooms"], routeIds=issue["routeIds"])
+        report = report | {"first_issue_by_code": examples}
+        report["shared_m"] = [{k: v for k, v in item.items() if k != "scope"}
+                              for item in report["shared_m"]]
+        work["floor_review_report"] = report
+    floor = work.get("floor_layout", {})
+    if floor.get("revision") and not floor.get("stale"):
+        study = work.get("ground_study", {})
+        if study and floor.get("study_revision") == study.get("revision"):
+            work["ground_study"] = {k: v for k, v in study.items() if k != "alternatives"}
+        if purpose == "floor_review":
+            work["floor_layout"] = {k: v for k, v in floor.items()
+                                    if k not in ("decision", "kinds", "room_scope", "opening_kinds")}
+            # Review uses the selected geometry and service mission, not proposal weights.
+            for key in ("ground_organization", "design_brief"):
+                if key in work:
+                    work[key] = {k: v for k, v in work[key].items()
+                                 if k not in ("weights", "proposal", "entrances")}
+        if purpose == "compose" and floor.get("sources"):
+            org = work.get("ground_organization", {})
+            if org.get("revision") == floor["sources"].get("ground_organization"):
+                work["ground_organization"] = {k: v for k, v in org.items() if k not in ("parts", "links")}
+    return work
 
 
 def comparison_pages(messages, current):
@@ -104,7 +195,10 @@ def project_request(messages, tools):
                    "请先按 scope.keys 核实当前版本，再引用相符的本轮数据。")
     # Keep all user goals, confirmations, active handoffs, failures and the last tool batch.
     # Earlier large pages are references to the exact path, not new observations.
-    current = contract.get("project_work", {})
+    current = decision_snapshot(contract.get("project_work", {}), purpose)
+    if current:
+        contract["project_work"] = current
+        payload = encode(contract)
     incompatible = {r["task_id"] for r in current.get("continuations", [])
                     if r.get("can_resume_report") is False}
     if incompatible:
@@ -117,9 +211,10 @@ def project_request(messages, tools):
     # Keep the tool data intact, including failures. No assistant message becomes a system instruction.
     updated = None
     recent = {}
-    if current and messages[-1]["role"] == "tool" and messages[-1].get("tool_call_id"):
+    if messages[-1]["role"] == "tool" and messages[-1].get("tool_call_id"):
         recent = decode(messages[-1]["content"])
-        if recent.get("tool") and recent.get("tool") not in ("read_artifact", "read_knowledge_evidence"):
+        if (current and purpose in ("compose", "ground_delivery", "floor_review") and recent.get("tool")
+                and recent["tool"] not in ("read_artifact", "read_knowledge_evidence")):
             updated = messages[-1] | {"content": encode(recent | {"project_work": current})}
             payload = encode({k: v for k, v in contract.items() if k != "project_work"})
     result = [messages[0] | {"content": prompt.rstrip()+sep+payload}]
@@ -172,6 +267,22 @@ class DecisionModel:
     def __getattr__(self, name):
         return getattr(self.model, name)
 
+    @staticmethod
+    def history_budget(state, maximum):
+        # A read already carries a complete fresh page. Leave more room for active synthesis and research.
+        scope = state.get("completion_scope", {})
+        if scope.get("operation") == "compose" or "floor_revision" in scope:
+            return min(maximum, 2_000)
+        if state.get("completion_type") in ("ground_delivery", "floor_review"):
+            return min(maximum, 3_200)
+        return maximum
+
     def complete(self, messages, tools, publish):
-        context, available = project_request(messages, tools)
-        return self.model.complete(context, available, publish)
+        messages, tools = project_request(messages, tools)
+        return self.complete_prepared(messages, tools, publish)
+
+    def complete_prepared(self, messages, tools, publish):
+        return self.model.complete(messages, tools, publish)
+
+    project_request = staticmethod(project_request)
+    project_history = staticmethod(project_history)

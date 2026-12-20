@@ -63,4 +63,4 @@ def issue_tool(store):
     params = object_schema(revision=POSITIVE_REVISION, owner=text, code=text, room_id=text, offset=REVISION)
     params["required"] = ["revision"]
     return Tool(FIND_ISSUES, "Filter measured findings by code, owner or room ID. For geometry use "
-                "read_artifact on floor_review_report path [issues,index].", params, lambda args: find_issues(store, args))
+                "read_artifact on floor_review_report path [issues,index].", params, lambda args: find_issues(store, args), observation=True)

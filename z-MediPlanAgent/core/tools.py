@@ -35,6 +35,7 @@ class Tool:
     run: Callable[[dict], object] | Callable[[dict, StateReader], object]
     publishes: str | None = None
     failure_dependencies: tuple[str, ...] = ()
+    observation: bool = False
 
     def definition(self):
         return {"type": "function", "function": {"name": self.name, "description": self.description,

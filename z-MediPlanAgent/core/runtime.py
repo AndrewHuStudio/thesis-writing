@@ -15,15 +15,15 @@ from langsmith import trace, tracing_context
 from .artifacts import Artifact, handoff_artifacts, read_state, read_tool, validate_value
 from .budget import DEFAULT_TASK_STEPS, ROLE_BUDGET, TASK_BUDGET, TaskBudget, positive_steps, task_identity
 from .completion import CONVERSATION, READ_STATE, CompletionCheck, CompletionContext, ExecutionEvidence
-from .context import COMPACT_AT, CONTEXT_LIMIT, RECORD_CONTEXT, prepare_context, save_context, task_boundary
+from .context import HISTORY_BYTES, CONTEXT_LIMIT, RECORD_CONTEXT, save_context, task_boundary
 from .continuity import (RESUMABLE, completed_assignment, current_references, pending_assignments,
                          preceding_assignment, prepare_handoff)
 from .delegation import PARALLEL, WORKER, delegation_tools, install_parallel
 from .feedback import visible_feedback
 from .model import decode, encode
-from .model_turn import complete_turn
+from .model_turn import complete_turn, prepare_turn
 from .repeated_calls import (dependency_scope, failure_feedback, input_scope, matching_rejection, prior_receipts,
-                             reject_duplicate_assignment)
+                             reject_duplicate_assignment, observation, progress_pause)
 from .token_budget import TokenBudget
 from .task import intake, wait
 from .store import StaleState
@@ -81,6 +81,8 @@ class State(Delegation, total=False):
     completion_type: str | None
     completion_scope: dict
     completion_result: dict | None
+    handoff_details: dict | None
+    active_observations: list[str]
     evidence: list[ExecutionEvidence]
     continuations: dict
     parallel_results: Annotated[list, operator.add]
@@ -126,7 +128,7 @@ def parse(parameters, call):
 class Runtime:
     def __init__(self, model, store, agents, tools=(), *, load_prompt, artifacts=None,
                  completion_standards=None, max_steps=14, agent_step_budgets=None, task_step_limit=DEFAULT_TASK_STEPS,
-                 task_context=None, assignment_context=None, retry_delay=0.5):
+                 task_context=None, assignment_context=None, retry_delay=0.5, history_bytes=HISTORY_BYTES):
         agents, tools = tuple(agents), tuple(tools)
         self.model, self.store, self.load_prompt = model, store, load_prompt
         self.agents = {agent.name: agent for agent in agents}
@@ -139,6 +141,9 @@ class Runtime:
             raise ValueError("Application completion standards cannot replace core standards")
         self.completion_standards.update(professional_standards)
         self.retry_delay = retry_delay
+        if type(history_bytes) is not int or history_bytes < 1:
+            raise ValueError("history_bytes must be positive")
+        self.history_bytes = history_bytes
         configured_steps = dict(agent_step_budgets or {})
         if configured_steps.keys() - self.agents.keys():
             raise ValueError("Step budgets must refer to registered agents")
@@ -373,25 +378,24 @@ class Runtime:
             contract["resumable_assignments"] = resumable
         system = {"role": "system", "content": self.load_prompt(agent.prompt)
                   + "\n\nCurrent task completion standard: " + encode(contract)}
-        definitions = [tool.definition() for tool in tools.values()]
-        history = state["messages"]
-        start = state["task_start"] if "task_start" in state else task_boundary(history, state["goal"])
-        prepared = prepare_context(system, history, definitions, task_start=start, read_keys=agent.read_keys,
-                                   publishing_tools={tool.name for tool in tools.values() if tool.publishes},
-                                   scope=contract["scope"], working=state.get("working_context"))
-        context_metrics = {"context_original_bytes": prepared.original_bytes, "context_bytes": prepared.request_bytes,
-                           "context_previewed_receipts": prepared.previewed_receipts,
-                           "context_compacted_messages": prepared.compacted_messages}
-        if prepared.original_bytes > COMPACT_AT or prepared.previewed_receipts:
-            emit(state, "context_prepared", **context_metrics)
-        if prepared.request_bytes > CONTEXT_LIMIT:
+        messages, definitions, context_metrics = prepare_turn(
+            self.model, state, system, tools, agent.read_keys, contract["scope"], self.history_bytes)
+        emit(state, "context_prepared", **context_metrics)
+        if context_metrics["context_bytes"] > CONTEXT_LIMIT:
             return {"status": "limit_reached", "stop_reason": "context_limit",
                     "result": "Required task context exceeds the model request allowance. "
                               "Continue with narrower inputs and saved artifact references."}
         accepted, budget = self.task_budget.claim(state)
         if not accepted:
             return self.stop_for_task_budget(state, budget)
-        return complete_turn(self, state, prepared.messages, definitions, identity(state) | context_metrics, budget, emit)
+        return complete_turn(self, state, messages, definitions, identity(state) | context_metrics, budget, emit)
+
+    def finish_result(self, state, args):
+        if args["status"] != "completed":
+            return args
+        check = self.validate_completion(state)
+        return args | {"message": check.message or args["message"]} | (
+            {"completion": check.result} if check.result is not None else {})
 
     def execute(self, state, tools):
         calls = state["messages"][-1]["tool_calls"]
@@ -429,10 +433,8 @@ class Runtime:
                                           produce=partial(tool.run, args),
                                           validate=self.artifact_validator(tool.publishes),
                                           dependencies=self.artifacts[tool.publishes].dependencies)
-            if name == "finish" and args["status"] == "completed":
-                check = self.validate_completion(state)
-                return args | {"message": check.message or args["message"]} | (
-                    {"completion": check.result} if check.result is not None else {})
+            if name == "finish":
+                return self.finish_result(state, args)
             return tool.run(args)
 
         updates, receipt = self.run_tool(state, call, run, tool=tool)
@@ -440,6 +442,7 @@ class Runtime:
             status = receipt["data"]["status"]
             updates.update(status=status, result=receipt["data"]["message"],
                            stop_reason=None if status == "completed" else status,
+                           handoff_details=receipt["data"].get("handoff_details"),
                            completion_result=receipt["data"].get("completion"))
         elif name == RECORD_CONTEXT.name:
             if receipt["ok"]:
@@ -480,6 +483,8 @@ class Runtime:
                                  "role_step_limits": state.get("role_step_limits", self.agent_step_budgets)})
         evidence = child.get("evidence", [])
         result = {key: child.get(key) for key in ("task_id", "agent", "status", "stop_reason", "result")}
+        if details := child.get("handoff_details"):
+            result.update(details)
         if child.get("pause_detail"):
             result["pause_detail"] = child["pause_detail"]
         result["budget"] = self.task_budget.inspect(child)
@@ -557,6 +562,8 @@ class Runtime:
                     if len(encode(data).encode()) > RESULT_LIMIT:
                         raise ToolError("result_too_large", "Tool result exceeds the receipt size limit")
                     receipt = {"ok": True, "data": data}
+                    if tool and (tool.observation or name in ("read_state", "read_artifact")):
+                        observation(self.store, state, call, receipt, allowed, schema)
             except ToolError as error:
                 receipt = error_receipt(error)
                 stable_scope = schema if error.input_only else scope
@@ -570,12 +577,12 @@ class Runtime:
                 receipt = error_receipt("The tool failed during execution", "execution_failed")
             if not receipt["ok"]:
                 span.add_metadata({"error_code": receipt["error"]["code"]})
-                if feedback := failure_feedback(history, call, state["agent"], receipt["error"]):
+                if feedback := failure_feedback(history, call, state["agent"], receipt["error"], state):
                     receipt["execution_feedback"] = feedback
                     span.add_metadata({"feedback_kind": feedback["kind"], "feedback_occurrences": feedback["occurrences"]})
             span.end(outputs=receipt)
         message = self.receipt(state, call, receipt, started)
-        return {"messages": [message]}, receipt
+        return {"messages": [message], **progress_pause(receipt)}, receipt
 
     @staticmethod
     def receipt(state, call, receipt, started):

@@ -3,17 +3,11 @@
 
 ## 组团设计与局部改案
 
-compose 时以实测为依据。试排的 staff_overlap 是医患共线长度，单位为米。正式审查以 Reviewer 的现行报告为准。候选摘要中的 above_minimum 表示相对本组各单项最小值多出的量。关注改善一项指标时牺牲的其他指标，说明与用户目标的关系。不同版本的任务集合变化时不推断改善。已有可比实测表时无须反复打开各候选的 plans 指标页。
+compose 以当前 ground_organization 为依据。初案用 study_ground_floor 比较三个候选，委托限定数量时遵从委托。定向改案可传 repair_report，通过 local_revision 利用已核实的候诊、洁污冲突和原始几何。无法形成有效改案时交代阻碍。用 inspect_ground_study 核对实测、转运、室内外行程、洁污与空间代价。above_minimum 是各项相对本组最小值的增量，predicted_access 只描述已选入复核的建议边。
 
-初案用 count=3 充分探索，即使只要求比较两种也保留第三个备选。inspect_ground_study 的比较表可直接支撑选案。measure_floor_layout 成功且本轮选案回执齐备时，依据 project_work.floor_layout 的 plan_metrics、分科诊室数和门洞统计直接 finish。doors 包含窗口，door_count 已排除窗口。将详细流线审查交给独立 Reviewer，未审查时没有报告可查。除非具体对象确需澄清，避免枚举 plan、rooms、doors、schedule，也无需定位面积表重复手算。
+select_ground_floor 发布后按回执的 floor_layout 版本调用 measure_floor_layout。以独立复测和当前 Store 为准，区分试排版号与正式版号。doors 含窗口，door_count 已排除窗口。staff_overlap 是医患共线米数。用 compare_floor_versions 对照局改影响，服务任务变化时不推断改善。独立审查由 Reviewer 完成。
 
-compose 委托以 ground_organization 为组织依据。用 study_ground_floor 试排，委托限定生成数量时按委托执行。要求定向改案且有审查依据时，在 study_ground_floor 中传入 repair_report 即可利用已核实的候诊和洁污问题进行局部调整。local_revision 已检查原始几何，不用逐一枚举门和路径。无法产生有效改案时保留原平面，交代阻碍。
-
-用 inspect_ground_study 比较当前 ground_study 的实测结果。核对转运、室内外行程、洁污接触和空间条件，给出取舍，选用 select_ground_floor 发布并用 measure_floor_layout 复算。无需重读全部房间和坐标。不同成果的版本分别核实。一次只调用一个工具。
-
-当前候选摘要 alternatives 对照了诊室数量、面积、患者行程和流线问题。predicted_access 汇总全局模型建议中实际直接开门、仅相邻、未相邻的数量。它们只描述已选入复核的建议边。除非受委托核实特定对象，不要为重算这些数字反复分页遍历 plans.rooms、doors 或模型输出。选案时说明专业取舍和未满足的关系。
-
-重新采用历史方案时，reconsider_ground_floor 会核对原始来源并复算，将指定历史版本作为唯一候选发布到新的 ground_study。随后按正常选案检查和发布，不要另起全局试排。
+依据证据说明取舍、未满足条件与待复验项。建议回退用 recommendation=consider_rollback。获准重新选案时，reconsider_ground_floor 核对来源并复测，仅生成历史方案的单一候选，重新选案发布后才算回退。
 
 ## 联合试排
 

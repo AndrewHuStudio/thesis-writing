@@ -29,6 +29,7 @@ from agents.lead import LEAD
 from agents.requirements_completion import REQUIREMENTS, TASK_TYPE as REQUIREMENTS_TASK
 from agents.reviewer import REVIEWER
 from agents.review_completion import REVIEW, FLOOR_REVIEW
+from tools.reviewer.recheck import comparison_tool
 from tools.reviewer.publication import REPORT, REPORT_KEY, REVIEW_FLOOR, issue_tool
 from agents.topology import TOPOLOGY
 from agents.topology_completion import TASK_TYPE as TOPOLOGY_TASK
@@ -101,10 +102,10 @@ def mediplan(model, store, *, checkpointer=None, knowledge_service=None, local_r
     roles = (LEAD, ANALYST, TOPOLOGY, LAYOUT, REVIEWER)
     limits.setdefault("task_context", partial(project_context, store, {role.name: role for role in roles},
                                                 standards=COMPLETION_STANDARDS))
-    if isinstance(model, ApiyiModel):
+    if model is not None and not isinstance(model, DecisionModel):
         model = DecisionModel(model)
     runtime = Runtime(model, store, roles,
-                      (area_tool(store), PUBLISH_AREA_REVIEW, REVIEW_FLOOR, issue_tool(store), REPORT_ANALYSIS, PROGRAM, CREATE_BRIEF_DRAFT,
+                      (area_tool(store), PUBLISH_AREA_REVIEW, REVIEW_FLOOR, issue_tool(store), comparison_tool(store), REPORT_ANALYSIS, PROGRAM, CREATE_BRIEF_DRAFT,
                        read_brief_draft_tool(store), read_brief_areas_tool(store), UPDATE_BRIEF_DRAFT, PUBLISH_BRIEF,
                        *knowledge_tools(knowledge_service, local_only=local_research), external, READ_TAXONOMY,
                        PUBLISH_TOPOLOGY, PUBLISH_NETWORK, predict_access_tool(store), *TOPOLOGY_FEEDBACK,
@@ -265,6 +266,8 @@ def main(argv=None):
             result["work_id"] = snapshot.values.get("work_id")
             if snapshot.values.get("completion_type") in ("ground_delivery", "floor_review"):
                 result["delivery"] = delivery_state(store, snapshot.values)
+            if snapshot.values.get("handoff_details"):
+                result["handoff_details"] = snapshot.values["handoff_details"]
             if snapshot.values.get("completion_result") is not None:
                 result["completion"] = snapshot.values["completion_result"]
             if snapshot.values.get("pause_detail"):
