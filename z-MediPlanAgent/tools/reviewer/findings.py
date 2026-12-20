@@ -5,9 +5,9 @@ from itertools import combinations
 import shapely as sh
 
 
-def findings(entries, routes, rooms, exposure, straight, xy):
+def findings(entries, routes, rooms, exposure, straight, xy, *, polygons=None):
     issues = []
-    boxes = {k: sh.box(*r["box"]) for k, r in rooms.items()}
+    boxes = polygons if polygons is not None else {k: sh.box(*r["box"]) for k, r in rooms.items()}
     lines = {t["id"]: sh.LineString(t["points"]) for t in routes}
 
     def emit(code, title, guidance, owner, geometry, spaces=(), trips=(), gates=(), severity="warning"):

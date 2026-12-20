@@ -13,8 +13,6 @@ from core.workspace import ROOT
 from tools.layout17.frame import world
 from tools.layout17.measure import facts
 from tools.layout17.topology import zone
-from tools.layout18.geometry import exposure
-from tools.layout18.judgment import compare, measure
 from tools.layout_geometry.audit import fingerprint
 
 from .findings import findings
@@ -95,6 +93,10 @@ def routes_for(journeys, entries, rooms, doors):
 
 def scene(approved, case, plan, organization, metrics, *, candidate, sources):
     """Read the results of the independent reassessment, never the candidate's self-score."""
+    # Import the research evaluators only after the formal application registry is ready.
+    from tools.layout18.geometry import exposure
+    from tools.layout18.judgment import measure
+
     review = metrics.get("hospital")
     if not review or not review["ok"] or review["issues"] or review["journeys"]["issues"]:
         raise ValueError("No verified circulation")
@@ -171,6 +173,8 @@ def scene(approved, case, plan, organization, metrics, *, candidate, sources):
 
 
 def differences(before, after):
+    from tools.layout18.judgment import compare
+
     if before["briefId"] != after["briefId"] or before["frame"] != after["frame"]:
         raise ValueError("Cannot overlay different briefs or site frames")
     a, b = index(before["rooms"]), index(after["rooms"])
