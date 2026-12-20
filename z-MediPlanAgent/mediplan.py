@@ -35,7 +35,7 @@ from agents.topology_completion import TASK_TYPE as TOPOLOGY_TASK
 from core.budget import TASK_BUDGET, TaskBudget, positive_steps
 from core.model import ApiyiModel, decode, encode
 from core.observability import observe, settings, trace_url
-from agents.commission import DesignRuntime, delivery_state
+from agents.commission import DesignRuntime as Runtime, delivery_state
 from core.store import Store
 from core.token_budget import (INSUFFICIENT_TOKENS, MISSING_REQUEST_BOUND, TOKEN_BUDGET,
                                TokenBudget, token_limit, token_pause_kind)
@@ -103,7 +103,7 @@ def mediplan(model, store, *, checkpointer=None, knowledge_service=None, local_r
                                                 standards=COMPLETION_STANDARDS))
     if isinstance(model, ApiyiModel):
         model = DecisionModel(model)
-    runtime = DesignRuntime(model, store, roles,
+    runtime = Runtime(model, store, roles,
                       (area_tool(store), PUBLISH_AREA_REVIEW, REVIEW_FLOOR, issue_tool(store), REPORT_ANALYSIS, PROGRAM, CREATE_BRIEF_DRAFT,
                        read_brief_draft_tool(store), read_brief_areas_tool(store), UPDATE_BRIEF_DRAFT, PUBLISH_BRIEF,
                        *knowledge_tools(knowledge_service, local_only=local_research), external, READ_TAXONOMY,
