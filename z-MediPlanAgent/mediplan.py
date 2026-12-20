@@ -35,7 +35,7 @@ from agents.topology_completion import TASK_TYPE as TOPOLOGY_TASK
 from core.budget import TASK_BUDGET, TaskBudget, positive_steps
 from core.model import ApiyiModel, decode, encode
 from core.observability import observe, settings, trace_url
-from agents.commission import DesignRuntime
+from agents.commission import DesignRuntime, delivery_state
 from core.store import Store
 from core.token_budget import (INSUFFICIENT_TOKENS, MISSING_REQUEST_BOUND, TOKEN_BUDGET,
                                TokenBudget, token_limit, token_pause_kind)
@@ -232,6 +232,8 @@ def main(argv=None):
                 summary = {"pending_nodes": list(snapshot.next), "budget": TaskBudget(store).inspect(snapshot.values)}
                 if snapshot.values.get("task_token_limit"):
                     summary["token_budget"] = TokenBudget(store).inspect(snapshot.values)
+                if snapshot.values.get("completion_type") in ("ground_delivery", "floor_review"):
+                    summary["delivery"] = delivery_state(store, snapshot.values)
                 print(encode(dict(snapshot.values) | summary))
                 return 0
             task_options = {}
@@ -260,6 +262,9 @@ def main(argv=None):
             result = {"task_id": task_id, "model": model.name, "status": snapshot.values.get("status"),
                       "result": snapshot.values.get("result"), "stop_reason": snapshot.values.get("stop_reason"),
                       "budget": TaskBudget(store).inspect(snapshot.values)}
+            result["work_id"] = snapshot.values.get("work_id")
+            if snapshot.values.get("completion_type") in ("ground_delivery", "floor_review"):
+                result["delivery"] = delivery_state(store, snapshot.values)
             if snapshot.values.get("completion_result") is not None:
                 result["completion"] = snapshot.values["completion_result"]
             if snapshot.values.get("pause_detail"):

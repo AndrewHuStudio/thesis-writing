@@ -172,3 +172,27 @@ class DesignRuntime(Runtime):
                 extra["indicators"] = values
         check = super().validate_completion(state)
         return replace(check, result=(check.result or {}) | extra) if extra else check
+
+
+def delivery_state(store, state):
+    """A live version check for the host, separate from the saved outcome of a commission."""
+    snapshot = store.describe([BRIEF_KEY, ORG, "ground_study", LAYOUT_KEY, REPORT])
+    versions = {k: dict(revision=r, stale=s) for k, (r, _, s) in snapshot.items()}
+    version, floor, stale = snapshot[LAYOUT_KEY]
+    revision, report, outdated = snapshot[REPORT]
+    floor_current = bool(floor and not stale)
+    aligned = bool(floor_current and report and not outdated and report["sources"][LAYOUT_KEY] == version)
+    if aligned and floor.get("schema_version") == 2:
+        aligned = report.get("planId") == floor["delivery"]["geometry_sha256"]
+    task = state.get("completion_type")
+    completed = state.get("completion_result") or {}
+    needs_report = task == "floor_review" or state.get("completion_scope", {}).get("review")
+    current = state.get("status") == "completed" and task in ("floor_review", "ground_delivery")
+    if task == "ground_delivery":
+        current = current and floor_current and completed.get("artifact") == dict(key=LAYOUT_KEY, revision=version)
+    if needs_report:
+        review = completed.get("review", {}) if task == "ground_delivery" else completed
+        current = current and aligned and review.get("artifact") == dict(key=REPORT, revision=revision)
+    return dict(versions=versions, floor_current=floor_current, report_current=aligned,
+                delivery_current=current, findings=len(report["issues"]) if aligned else None,
+                handoffs=handoffs(store, state))

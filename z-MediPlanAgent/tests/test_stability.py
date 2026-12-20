@@ -193,3 +193,22 @@ def test_model_can_only_offer_eligible_continuation_ids():
     contract["resumable_assignments"].pop()
     assert "resume_from" not in projected()["parameters"]["properties"]
     assert "resume_from" in delegate["function"]["parameters"]["properties"]
+
+
+def test_inspect_does_not_conflate_current_report_with_delivered_task(tmp_path):
+    from agents.commission import delivery_state
+    db = project(tmp_path, "B")
+    with ZipFile(INPUT) as z:
+        db.seed({"floor_review_report": json.loads(z.read("B.json"))["review"]})
+    old = dict(agent="lead", status="completed", completion_type="ground_delivery",
+               completion_scope=dict(operation="design", review=True), work_id="original",
+               completion_result=dict(artifact=dict(key="floor_layout", revision=1),
+                                      review=dict(artifact=dict(key="floor_review_report", revision=1))))
+    before = delivery_state(db, old)
+    assert before["report_current"] and before["delivery_current"]
+    assert before["findings"] > 0
+    assert not delivery_state(db, old | {"status": "blocked"})["delivery_current"]
+    db.commit("external edit", key="floor_layout", expected_revision=1, value=db.read(["floor_layout"])["floor_layout"][1])
+    updated = delivery_state(db, old)
+    assert not updated["report_current"] and not updated["delivery_current"]
+    assert updated["findings"] is None and updated["versions"]["floor_layout"]["revision"] == 2
