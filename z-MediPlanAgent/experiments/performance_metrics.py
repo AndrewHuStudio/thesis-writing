@@ -6,6 +6,10 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import sqlite3
+from contextlib import closing
+from time import perf_counter
+
+from checkpoint_storage import PackedCheckpoints
 from zipfile import ZipFile
 
 import ormsgpack
@@ -58,6 +62,7 @@ def disk(path, fields=False):
         if fields and "checkpoints" in tables:
             tally = Counter()
             for typ, raw in conn.execute("SELECT type,checkpoint FROM checkpoints"):
+                typ, raw = PackedCheckpoints.unpack((typ, raw))
                 if typ != "msgpack":
                     raise ValueError("Channel breakdown requires Phase 1 msgpack")
                 item = ormsgpack.unpackb(raw, option=ormsgpack.OPT_NON_STR_KEYS, ext_hook=lambda code, b: b)
@@ -67,6 +72,44 @@ def disk(path, fields=False):
         return data
     finally:
         conn.close()
+
+
+def repack(source, target, restore=False):
+    """Copy a closed laboratory archive to an exclusively created file and verify every row."""
+    before = disk(source)
+    if not before:
+        raise ValueError("Missing source")
+    target.touch(exist_ok=False)
+    started = perf_counter()
+    uri = source.resolve().as_uri() + "?mode=ro&immutable=1"
+    with closing(sqlite3.connect(uri, uri=True)) as old, closing(sqlite3.connect(target)) as new:
+        old.backup(new)
+        with new:
+            for table, column in (("writes", "value"), ("checkpoints", "checkpoint")):
+                rows = old.execute(f"SELECT rowid,type,{column} FROM {table}")
+                for row, kind, value in rows:
+                    if restore:
+                        updated = PackedCheckpoints.unpack((kind, value))
+                    else:
+                        updated = PackedCheckpoints.pack((kind, value))
+                    if updated[0] != kind:
+                        new.execute(f"UPDATE {table} SET type=?,{column}=? WHERE rowid=?", (*updated, row))
+        new.execute("VACUUM")
+        seconds = perf_counter()-started
+        assert new.execute("PRAGMA integrity_check").fetchall() == [("ok",)]
+        for (table,) in old.execute("SELECT name FROM sqlite_master WHERE type='table'"):
+            if not table.isidentifier():
+                raise ValueError("Unexpected table")
+            query = f'SELECT * FROM "{table}" ORDER BY rowid'
+            columns = [r[1] for r in old.execute(f'PRAGMA table_info("{table}")')]
+            for a, b in zip(old.execute(query), new.execute(query), strict=True):
+                if table in ("checkpoints", "writes"):
+                    i = columns.index("type")
+                    a = a[:i] + PackedCheckpoints.unpack(a[i:i+2]) + a[i+2:]
+                    b = b[:i] + PackedCheckpoints.unpack(b[i:i+2]) + b[i+2:]
+                if a != b:
+                    raise ValueError(f"Copy differs in {table}")
+    return dict(before=before, after=disk(target), seconds=round(seconds, 4), integrity="ok")
 
 
 def timeline(profile):
@@ -176,8 +219,14 @@ if __name__ == "__main__":
     parser.add_argument("--original", type=Path)
     parser.add_argument("--db", type=Path)
     parser.add_argument("--fields", action="store_true")
+    parser.add_argument("--copy", type=Path, help="Fresh file in the performance workspace")
+    parser.add_argument("--legacy", action="store_true", help="Write an uncompressed Phase 1 copy")
     args = parser.parse_args()
-    if args.db:
+    if args.copy:
+        if not args.db or not args.copy.resolve().is_relative_to(OUT.resolve()):
+            parser.error("Choose --db and an unused --copy under workspace/acceptance/performance")
+        print(dump(repack(args.db, args.copy, args.legacy)))
+    elif args.db:
         print(dump(disk(args.db, args.fields)))
     elif args.original:
         print(dump(historical(args.original)))

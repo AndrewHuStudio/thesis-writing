@@ -17,6 +17,7 @@ from langgraph.types import Command
 from langsmith import APIError
 from langsmith.utils import LangSmithError
 
+from checkpoint_storage import PackedCheckpoints
 from agents.analyst import ANALYST
 from agents.area_completion import AREA_DELIVERY, AREA_REVIEW
 from agents.layout import LAYOUT
@@ -218,6 +219,7 @@ def main(argv=None):
         task_id = str(getattr(args, "task_id", None) or uuid4())
         config = graph_config(task_id)
         with SqliteSaver.from_conn_string(str(args.db)) as saver:
+            saver.serde = PackedCheckpoints(saver.serde)
             graph = mediplan(model, store, checkpointer=saver, local_research=args.local_research)
             snapshot = graph.get_state(config)
             if args.command == "inspect":
