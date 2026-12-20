@@ -40,7 +40,7 @@ from core.token_budget import (INSUFFICIENT_TOKENS, MISSING_REQUEST_BOUND, TOKEN
 from core.workspace import STATE, prepare_workspace
 from knowledge.service import KnowledgeService
 from tools.area import AREA_MEMO, area_tool
-from tools.ground_program import PROGRAM
+from tools.ground_program import PROGRAM, PROJECT_SITE, PROPOSE_SITE
 from tools.area_report import AREA_REPORT, AREA_REPORT_KEY, PUBLISH_AREA_REVIEW
 from tools.brief_areas import read_brief_areas_tool
 from tools.design_brief import BRIEF_KEY, DESIGN_BRIEF, brief_evidence_rows
@@ -104,12 +104,12 @@ def mediplan(model, store, *, checkpointer=None, knowledge_service=None, local_r
                        *knowledge_tools(knowledge_service, local_only=local_research), external, READ_TAXONOMY,
                        PUBLISH_TOPOLOGY, PUBLISH_NETWORK, predict_access_tool(store), *TOPOLOGY_FEEDBACK,
                        compare_brief_tool(store), *layout_tools(store), REBUILD, EXPLORE, ADOPT, REALIZE,
-                       *ground_tools(store)),
+                       *ground_tools(store), PROPOSE_SITE),
                       load_prompt=load_prompt,
                       artifacts={"area_memo": AREA_MEMO, AREA_REPORT_KEY: AREA_REPORT, BRIEF_KEY: brief,
                                  DRAFT_KEY: DRAFT, TOPOLOGY_KEY: topology, ISSUES_KEY: ISSUES,
                                  LAYOUT_KEY: FORMAL_FLOOR, STUDY_KEY: STUDY, NETWORK_KEY: NETWORK_STUDY,
-                                 ORG: ORGANIZATION, GROUND_STUDY: STUDY_SPEC,
+                                 ORG: ORGANIZATION, GROUND_STUDY: STUDY_SPEC, "project": PROJECT_SITE,
                                  OPTIONS_KEY: OPTIONS, REPORT_KEY: REPORT},
                       completion_standards=COMPLETION_STANDARDS, **limits)
     return runtime.graph(LEAD.name, checkpointer=checkpointer)
