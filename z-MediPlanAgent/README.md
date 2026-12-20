@@ -1,6 +1,10 @@
 # MediPlan V2
 
-Lead 是运行入口，可委派 Analyst 分析门诊需求与编制任务书、Topology 基于正式任务书设计或修订空间拓扑，以及 Reviewer 复核净面积。Analyst 可检索本地医疗建筑知识和公开建筑案例。项目提供版本化共享状态和本地 Studio。Lead 可委派 Layout 生成、测量、局部修订和交付单层示意平面。 [Layout 06 场地与整体组织](docs/archive/layout03-07/Layout06场地与整体组织验收.md) · [Layout 05 规模验收](docs/archive/layout03-07/Layout05规模验证验收.md) · [Layout 后端验收与运行示例](docs/archive/layout03-07/Layout03-04后端闭环验收.md) · [空间拓扑成果契约](docs/topology.md) · [知识服务和本地索引](knowledge/README.md#knowledge-service)
+[第一阶段后端与正式运行方法](docs/phase1/README.md) · [联合验收图册](docs/phase1/MediPlan-Phase1.pdf) · [真实委托与失败记录](docs/phase1/Acceptance.md) · [Rhino 数据交接](docs/phase1/Rhino-Handoff.md)
+
+Lead 按委托调用 Analyst 编制任务书、Topology 设计空间组织、Layout 生成和修订平面、Reviewer 独立复核面积或流线。现有逐房间方案与 Layout18 组团方案共用正式运行图和项目库。组团方案支持历史重选、独立复测及场地坐标导出。
+
+[Layout 06 场地与整体组织](docs/archive/layout03-07/Layout06场地与整体组织验收.md) · [Layout 05 规模验收](docs/archive/layout03-07/Layout05规模验证验收.md) · [Layout 后端验收与运行示例](docs/archive/layout03-07/Layout03-04后端闭环验收.md) · [空间拓扑成果契约](docs/topology.md) · [知识服务和本地索引](knowledge/README.md#knowledge-service)
 
 ## 项目结构
 
@@ -63,7 +67,9 @@ Token 余量不足时，暂停结果会给出所需预留。用 `resume <task_id
 | `read_state` | `keys` 为要查询的键。必须有这些键的当前版本读取回执，缺失键可报告版本 0。 |
 | `area_review` | `schedules` 为待审查清单。每份清单都要有当前版本的审查结果，可以报告发现问题或资料不全。 |
 | `area_delivery` | `schedules` 为允许采用的清单。备忘须在当前任务保存，且与所采用清单的当前版本和净面积一致。 |
-| `requirements` | `operation` 为 `analyze`（专业分析）、`draft`（初建）或 `revise`（修订）。分析返回可直接交付的结构化发现，编制和修订交付当前任务书版本。发布任务可选传入 `confirmed_site_m2` 和 `confirmed_rooms` 核对已确认数值。 |
+| `ground_delivery` | `operation` 为 `design` 或 `revise`，另需 `review` 布尔值。历史重选在修订时可附 `restore_revision`。 |
+| `floor_review` | `floor_revision` 指定现行平面版本，独立审查室内行程和通行问题。 |
+| `requirements` | `operation` 为 `analyze`（专业分析）、`program`（分层组团策划）、`draft`（初建）或 `revise`（修订）。分析返回可直接交付的结构化发现，编制和修订交付当前任务书版本。发布任务可选传入 `confirmed_site_m2` 和 `confirmed_rooms` 核对已确认数值。 |
 
 `resume` 使用原任务 ID。资料中断时传入 `--message`，连接失败时可直接重试。未指定任务类型的任务可以等待输入或停止。若它因为需要任务类型而暂停，恢复时可以随消息提供类型和范围。已分类任务恢复时沿用其标准，完成后可以用原 ID 启动新的委托并声明新标准。
 

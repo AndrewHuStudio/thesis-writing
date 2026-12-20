@@ -1,5 +1,7 @@
 # MediPlan V2 研发总览与验收
 
+[第一阶段联合验收](phase1/Acceptance.md)记录正式图上新委托的在线运行、版本修订和失败记录。见[首层设计图册](phase1/MediPlan-Phase1.pdf)与[集成交接](phase1/Rhino-Handoff.md)。下列早期研究按各自版本及口径保留。
+
 **Layout18 研究版已把真实诊区统计和第三章关系预测用于首层排布与改案。开启 Frequency 后，8 道同题对照中 7 道改变了几何，患者全程 3 题缩短、4 题增加、1 题不变。双入口社区的急诊面宽不足已有解，医护穿候诊、洁污交接和长直廊仍需独立审查。**
 
 [最新平面](layout18/Layout18.pdf) · [Layout18 研究总结](layout18/README.md) · [Layout17 平面](layout17/Layout17.pdf) · [Layout17 研究总结](layout17/README.md) · [Layout16 平面](layout16/Layout16.pdf) · [Layout16 实验报告](layout16/README.md) · [Layout15 平面](layout15/Layout15.pdf) · [Layout15 研究总结](layout15/README.md) · [Layout14 平面](layout14/Layout14.pdf) · [Layout14 研究总结](layout14/README.md) · [Layout12 平面](layout12/Layout12.pdf) · [两代同题对照](layout12/Comparison.pdf) · [真实医院对读](layout12/RealCases.pdf) · [流线](layout12/Circulation.pdf) · [实验评价](layout12/Evaluation.md) · [归档前完整验收记录](archive/acceptance.md)
