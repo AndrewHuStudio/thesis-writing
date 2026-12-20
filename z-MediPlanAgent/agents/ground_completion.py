@@ -8,7 +8,7 @@ from agents.topology_completion import TOPOLOGY_COMPLETION
 from core.completion import CompletionCheck, CompletionStandard
 from core.tools import object_schema
 from tools.layout18.formal import (GENERATE, INSPECT, LAYOUT_KEY, MEASURE, ORGANIZE, ORG,
-                                   POSITIVE_REVISION, SELECT, STUDY)
+                                   POSITIVE_REVISION, RECONSIDER, SELECT, STUDY)
 
 
 def matches(evidence, role, name, ref=None):
@@ -47,7 +47,10 @@ def delivery(context, lead=True):
     binding = floor["delivery"]
     study = dict(key=STUDY, revision=binding["study_revision"])
     evidence = context.evidence
-    if (not matches(evidence, "layout", GENERATE.name, study)
+    if context.scope.get("restore_revision") and binding.get("restored_from") != context.scope["restore_revision"]:
+        return CompletionCheck("Need the requested historical floor remeasured and published as a new version")
+    producer = RECONSIDER if binding.get("restored_from") else GENERATE.name
+    if (not matches(evidence, "layout", producer, study)
             or not matches(evidence, "layout", SELECT.name, ref)
             or not any(r["arguments"]["study_revision"] == study["revision"] and any(
                 row["candidate"] == binding["candidate"] for row in r["receipt"]["data"]["comparison"]
@@ -79,5 +82,7 @@ DELIVERY = CompletionStandard(
     "room list and working assumptions. For organization use Topology operation=organize, and for design "
     "use Layout operation=compose. Reuse valid sources. Lead must measure the chosen "
     "floor_layout. If review is true, obtain independent Reviewer evidence on that floor.",
-    object_schema(operation={"enum": ["design", "revise"]}, review={"type": "boolean"}), delivery,
+    {"oneOf": [object_schema(operation={"enum": ["design", "revise"]}, review={"type": "boolean"}),
+               object_schema(operation={"const": "revise"}, review={"type": "boolean"},
+                             restore_revision=POSITIVE_REVISION)]}, delivery,
 )

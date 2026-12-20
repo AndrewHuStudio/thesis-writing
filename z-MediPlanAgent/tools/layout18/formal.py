@@ -172,6 +172,10 @@ def select(args, read):
     delivery = dict(candidate=i+1, study_revision=args["study_revision"], decision=args["decision"],
                     geometry_sha256=fingerprint(value["plan"]), assessment_sha256=fingerprint(metrics),
                     method="Layout18", checks={"eligible": True}, seed=method["seed"])
+    if "restored_from" in method:
+        delivery["restored_from"] = method["restored_from"]
+    if "repair" in method:
+        delivery["repair_sources"] = method["repair"]["versions"]
     return value | {"delivery": delivery}
 
 
@@ -223,8 +227,33 @@ def review(read, value, revision):
 
 
 INSPECT = "inspect_ground_study"
+RECONSIDER = "reconsider_ground_floor"
+
+
+def reconsider(store, args, read):
+    revision = args["floor_revision"]
+    prior = store.read_revision(LAYOUT_KEY, revision)
+    if not prior or prior[0].get("schema_version") != 2:
+        raise ToolError("missing_floor", "Only an archived Layout18 floor in this project is supported")
+    floor = prior[0]
+    checked(read, floor["sources"])
+    binding = floor["delivery"]
+    study = store.read_revision(STUDY, binding["study_revision"])
+    i = binding["candidate"] - 1
+    if not study or study[0]["sources"] != floor["sources"] or study[0]["plans"][i] != floor["plan"]:
+        raise ToolError("unbound_layout", "No matching historical study")
+    remeasure(read, floor)
+    row = study[0]["comparison"][i] | {"candidate": 1, "restored_from": revision}
+    method = dict(seed=binding["seed"], mode="reconsider", prediction=None, trials=[],
+                  cases=[floor["case"]], resolved=[floor["organization"]], restored_from=revision)
+    return dict(sources=floor["sources"], decision=args["decision"], plans=[floor["plan"]],
+                comparison=[row], method=method)
 
 
 def ground_tools(store):
-    return (ORGANIZE, GENERATE, SELECT, Tool(INSPECT, "Compare measured ground_study alternatives before adoption.",
-                                          object_schema(study_revision=POSITIVE_REVISION), partial(inspect, store)))
+    restore = Tool(RECONSIDER, "Remeasure a previous floor_layout revision from this project and stage it "
+                   "as one candidate for explicit reselection. expected_revision is for ground_study.",
+                   object_schema(**BASE, floor_revision=POSITIVE_REVISION), partial(reconsider, store), publishes=STUDY)
+    return (ORGANIZE, GENERATE, SELECT, restore,
+            Tool(INSPECT, "Compare measured ground_study alternatives before adoption.",
+                 object_schema(study_revision=POSITIVE_REVISION), partial(inspect, store)))

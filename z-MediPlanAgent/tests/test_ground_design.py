@@ -143,3 +143,16 @@ def test_explicit_instance_standard_never_accepts_or_crashes_on_a_ground_floor()
 
     check = LAYOUT_COMPLETION.check(CompletionContext(scope, (), read))
     assert "compose" in check.reason
+
+
+def test_archive_reselection_rejects_changed_sources(tmp_path):
+    import pytest
+    from core.tools import ToolError
+    from tools.layout18.formal import ground_tools
+
+    db = Store(tmp_path / "restore.sqlite3")
+    db.seed({"project": request(), "floor_layout": {"schema_version": 2, "sources": {"project": 1}}})
+    db.commit("change", key="project", expected_revision=1, value=request() | {"floors": 2})
+    stage = next(t for t in ground_tools(db) if t.name == "reconsider_ground_floor")
+    with pytest.raises(ToolError, match="current project"):
+        stage.run(dict(floor_revision=1, expected_revision=0, decision="比较历史备选"), db.read)
