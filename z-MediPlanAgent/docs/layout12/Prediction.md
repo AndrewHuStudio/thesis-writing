@@ -2,7 +2,7 @@
 
 **三种模型都已通过原推理接口运行。高分候选在 Y09 上影响了部分房间次序，另一份 34 间委托的矩形排布完全不变。** 这里测试模型能否向研究算法提供候选及影响初排。试验由脚本调用专业工具，实际大语言模型是否选择调用、如何采用，另以[协作回执](Agents.md)为准。
 
-[输入、回执和源码快照](../../workspace/acceptance/layout12/prediction/) · [数值汇总](../../workspace/acceptance/layout12/prediction/comparison.json) · [研究接口](../../tools/layout12/predict.py) · [原推理工具](../../tools/topology_gcn.py) · [冻结记录](../../../m-GCN模型/experiments/phase09-independent/frozen/20261207/freeze.json)
+[输入、回执和源码快照](../../workspace/acceptance/layout12/prediction/) · [数值汇总](../../workspace/acceptance/layout12/prediction/comparison.json) · [研究接口](../../tools/layout12/predict.py) · [原推理工具](../../tools/topology_gcn.py) · [冻结记录](../../../m-MediGraph/experiments/phase09-independent/frozen/20261207/freeze.json)
 
 ## 五项语义与证据边界
 
@@ -22,7 +22,7 @@
 
 ## 两份委托、六次实际推理
 
-使用 [20261207 冻结运行](../../../m-GCN模型/experiments/phase09-independent/frozen/20261207/run.json)，CPU 单线程，种子 20261207，训练划分 SHA-256 与[统计先验](Priors.md)相同。Frequency 使用冻结频次表，MLP 最优轮为 3，GCN 为 5。下表列出检查点 SHA-256 前 12 位，完整值在各回执。候选预算取实例数，所有无序对均评分。
+使用 [20261207 冻结运行](../../../m-MediGraph/experiments/phase09-independent/frozen/20261207/run.json)，CPU 单线程，种子 20261207，训练划分 SHA-256 与[统计先验](Priors.md)相同。Frequency 使用冻结频次表，MLP 最优轮为 3，GCN 为 5。下表列出检查点 SHA-256 前 12 位，完整值在各回执。候选预算取实例数，所有无序对均评分。
 
 | 委托 | 模型 | 保留 / 预算 | 截断同分数 / 可用位置 | 诊室与候诊对 / 其中同科 | 跨组对 |
 |---|---|---:|---:|---:|---:|

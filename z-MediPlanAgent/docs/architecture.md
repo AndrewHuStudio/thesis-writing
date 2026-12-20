@@ -1,5 +1,7 @@
 # MediPlan V2 系统架构
 
+[MediGraph](../../m-MediGraph/README.md) 独立维护空间语义、图数据和三种预测模型。MediPlan V2 通过应用层 [资源定位](../tools/medigraph.py) 和 [拓扑预测工具](../tools/topology_gcn.py) 读取当前检出的词典及冻结资产。模型返回直接通行候选及原始分数。Topology 结合约束决定是否采用，Layout 和 Reviewer 负责各自的几何与流线验证。
+
 Layout12 是独立的门诊首层研究入口。开放与指定任务书、可关闭的训练先验、多门服务、实体门墙和独立审查位于 [tools/layout12](../tools/layout12/)。[研究运行器](../experiments/layout12/live.py) 复用 V2 的正式委派、成果版本与检查点机制，按实验单独装配工具。默认入口、Core 和冻结预测模型保持原样。职责与局限见[协作记录](layout12/Agents.md)及[算法说明](layout12/Methods.md)。
 
 ## 1. 系统概述

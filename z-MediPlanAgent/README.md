@@ -1,5 +1,7 @@
 # MediPlan V2
 
+V2 从同级 [MediGraph](../m-MediGraph/README.md) 读取共享空间词典，并通过 `predict_topology_access` 调用本地冻结模型。默认使用 Frequency，可选 MLP 或 GCN。候选分数供专业角色判断。环境配置、独立工作树与验证方法见[迁移说明](../m-MediGraph/docs/Migration.md)。
+
 [第一阶段后端与正式运行方法](docs/phase1/README.md) · [联合验收图册](docs/phase1/MediPlan-Phase1.pdf) · [真实委托与失败记录](docs/phase1/Acceptance.md) · [Rhino 数据交接](docs/phase1/Rhino-Handoff.md)
 
 Lead 按委托调用 Analyst 编制任务书、Topology 设计空间组织、Layout 生成和修订平面、Reviewer 独立复核面积或流线。现有逐房间方案与 Layout18 组团方案共用正式运行图和项目库。组团方案支持历史重选、独立复测及场地坐标导出。

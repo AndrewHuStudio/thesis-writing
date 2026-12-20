@@ -1,5 +1,7 @@
 # MediPlan V2 专业智能体开发指南
 
+跨项目工具和实验通过 `tools.medigraph` 引用 MediGraph 资源。前端构建直接导入同一份 `datasets/taxonomy.json`。更新入口后应验证三模型、词典与历史复现路径，见[迁移与回归说明](../../m-MediGraph/docs/Migration.md)。
+
 ## 1. 开发目标
 
 基于现有 MediPlan Core，逐步完成医疗建筑专业智能体的能力建设，实现需求分析、空间拓扑设计、几何平面生成、方案审查及多智能体协同迭代。

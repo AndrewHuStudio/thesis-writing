@@ -6,7 +6,7 @@
 
 ## 样本与证据
 
-审计以 [原始清单](../../../m-GCN模型/datasets/manifest.json)、[0.4.0 语义](../../../m-GCN模型/datasets/space_semantics.jsonl)、[复核后通行边](../../../m-GCN模型/datasets/access_review/direct_access.jsonl) 和 [06 阶段来源划分](../../../m-GCN模型/datasets/splits.json) 为准。逐图读取标注 JSON，对照语义原始项、空间 ID 和复核边。核验原图、标注、SVG 和说明共 440 个文件的 SHA-256，另核验 12 份冻结资产指纹和 10,523 × 74 特征矩阵形状。未改动样本或训练权重。下面的逐图统计是程序测量，原图人工对照只限后文点名的案例。
+审计以 [原始清单](../../../m-MediGraph/datasets/manifest.json)、[0.4.0 语义](../../../m-MediGraph/datasets/space_semantics.jsonl)、[复核后通行边](../../../m-MediGraph/datasets/access_review/direct_access.jsonl) 和 [06 阶段来源划分](../../../m-MediGraph/datasets/splits.json) 为准。逐图读取标注 JSON，对照语义原始项、空间 ID 和复核边。核验原图、标注、SVG 和说明共 440 个文件的 SHA-256，另核验 12 份冻结资产指纹和 10,523 × 74 特征矩阵形状。未改动样本或训练权重。下面的逐图统计是程序测量，原图人工对照只限后文点名的案例。
 
 | 项目 | 全体 | 训练 | 明示首层 | 严格训练子集 |
 |---|---:|---:|---:|---:|

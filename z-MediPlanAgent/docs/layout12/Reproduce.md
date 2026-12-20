@@ -42,7 +42,7 @@ python -B -X utf8 experiments/layout12/bundle.py restore
 .venv/Scripts/python.exe -B -X utf8 -m experiments.layout12.bench replay_blind blind --jobs 4 --tries 1 --limit 3
 ```
 
-bench 的第一个参数是新的批次目录名，第二个是题源。historic 和 heldout 读取原 Layout11 输入，open 用 15 题加 Resize，off 只对前 15 题关闭先验，model 以 Y09 运行三种预测。blind 必须读取原题集，不能重新命题替代。模型推理还需要 m-GCN模型 中原有只读资产。PDF 对读需要原有标注与图像资产。审计可用 experiments.layout12.survey 重新执行。
+bench 的第一个参数是新的批次目录名，第二个是题源。historic 和 heldout 读取原 Layout11 输入，open 用 15 题加 Resize，off 只对前 15 题关闭先验，model 以 Y09 运行三种预测。blind 必须读取原题集，不能重新命题替代。模型推理还需要 m-MediGraph 中原有只读资产。PDF 对读需要原有标注与图像资产。审计可用 experiments.layout12.survey 重新执行。
 
 以下程序按原批次名读写结果，只在复本中运行，避免覆盖交付目录的报表、图册及证据。复印图册时 PDF 容器的内部标识可能不同，按页复核文本、矢量路径和预览。检查原冻结源时请保留原始换行。
 

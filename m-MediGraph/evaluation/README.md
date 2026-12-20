@@ -17,7 +17,7 @@
 
 复用 07-D 验证预测缓存与 07-C 权重，在六个预算上比较 Frequency、MLP 和 GCN，附节点级排名、二元分类阈值曲线及空间分层。训练集共同邻域诊断按来源留一，开发集五折只生成评估计划。 [评价协议](../experiments/07-E多维评价协议.md) · [性能诊断报告](<../docs/07-E GCN多维评价体系与性能诊断报告.md>)
 
-在 `m-GCN模型/` 下运行，首次生成使用新目录。绘图在装有 NumPy 和 Matplotlib 的 Python 环境执行。
+在 `m-MediGraph/` 下运行，首次生成使用新目录。绘图在装有 NumPy 和 Matplotlib 的 Python 环境执行。
 
 ```powershell
 $output07e = '../.venv/gcn-runs/phase07e-multidimensional'
@@ -30,9 +30,4 @@ python -B -X utf8 -m evaluation.plot_phase07e "$output07e/run.json" 'docs/figure
 
 原始关系基线保留其 [指标实现](../baselines/relation_prediction/benchmark_metrics.py) 和逐折运行入口，用于历史运行追溯。
 
-以下检查读取历史 53 图清单及已有权重，核对特征列序和无向边评分。它用于工程复现验收，测试集性能由独立评估报告给出。
-
-```powershell
-$baseline = 'm-GCN模型/experiments/20261114_Windows显卡训练/batch_20261114_103153_574675/seed_7/weights.pt'
-.venv/gcn-win/Scripts/python.exe -X utf8 'm-GCN模型/evaluation/verify_baseline.py' --checkpoint $baseline
-```
+历史 53 图清单、检查点和基线验证脚本须使用配套版本。请在 Git 版本 `380a6625` 查看当时的实验与运行记录。现行三模型的冻结推理校验见[迁移说明](../docs/Migration.md)。

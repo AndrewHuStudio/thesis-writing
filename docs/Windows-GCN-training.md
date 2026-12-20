@@ -1,4 +1,4 @@
-# Windows GCN训练
+# Windows 上的 MediGraph 研究环境
 
 2026年11月14日在本机配置。训练使用仓库已有53图关系评分基线，当前结果属于训练池诊断。两张NVIDIA RTX 4500 Ada各有24GB显存，本轮选用第二张卡`cuda:1`。
 
@@ -11,17 +11,19 @@
 ```powershell
 uv venv --python 3.12 .venv/gcn-win
 uv pip install --python .venv/gcn-win/Scripts/python.exe torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128 --link-mode copy
-uv pip install --python .venv/gcn-win/Scripts/python.exe -r m-GCN模型/requirements-windows-gcn.txt --index-url https://pypi.tuna.tsinghua.edu.cn/simple --link-mode copy
+uv pip install --python .venv/gcn-win/Scripts/python.exe -r m-MediGraph/requirements-windows-gcn.txt --index-url https://pypi.tuna.tsinghua.edu.cn/simple --link-mode copy
 ```
 
 使用随PyTorch二进制包提供的CUDA运行库。显卡驱动需支持该运行库，本机已通过实际显卡计算验证。
 
-## 启动训练
+## 历史 53 图训练入口
+
+以下记录 2026 年 11 月的 53 图基线，依赖已归档的 `单层医院_v1`。其配套数据与脚本保存在 `380a6625`，请按该版本目录运行。当前 110 图研究使用[正式训练入口](../m-MediGraph/training/README.md)，仅推理时见[冻结模型用法](../m-MediGraph/docs/Migration.md)。
 
 从项目根目录执行以下命令。脚本在后台依次运行种子7、19、43，每次120轮，并返回进程号和启动日志路径。
 
 ```powershell
-powershell -NoProfile -File .\m-GCN模型\开始Windows训练.ps1
+powershell -NoProfile -File .\m-MediGraph\开始Windows训练.ps1
 ```
 
 脚本调用本仓库训练程序，结果与日志保存在项目中。
@@ -29,17 +31,17 @@ powershell -NoProfile -File .\m-GCN模型\开始Windows训练.ps1
 希望在当前终端直接查看任务完成消息时，运行以下命令。
 
 ```powershell
-.venv/gcn-win/Scripts/python.exe -X utf8 m-GCN模型/baselines/relation_prediction/windows_batch.py --device cuda:1 --epochs 120
+.venv/gcn-win/Scripts/python.exe -X utf8 m-MediGraph/baselines/relation_prediction/windows_batch.py --device cuda:1 --epochs 120
 ```
 
-结果位于`m-GCN模型/experiments/20261114_Windows显卡训练/batch_时间戳/`。批次`status.json`保存当前种子和已完成结果。每次训练的`seed_数字.log`记录进度，`seed_数字/`保存权重、配置、曲线、预测及哈希核验。
+结果位于`m-MediGraph/experiments/20261114_Windows显卡训练/batch_时间戳/`。批次`status.json`保存当前种子和已完成结果。每次训练的`seed_数字.log`记录进度，`seed_数字/`保存权重、配置、曲线、预测及哈希核验。
 
 ## 查看进度
 
 在项目根目录运行以下命令。
 
 ```powershell
-$batch = Get-ChildItem -LiteralPath 'm-GCN模型/experiments/20261114_Windows显卡训练' -Directory -Filter 'batch_*' | Sort-Object Name | Select-Object -Last 1
+$batch = Get-ChildItem -LiteralPath 'm-MediGraph/experiments/20261114_Windows显卡训练' -Directory -Filter 'batch_*' | Sort-Object Name | Select-Object -Last 1
 Get-Content -Encoding UTF8 -LiteralPath (Join-Path $batch.FullName 'status.json')
 nvidia-smi
 ```
@@ -60,7 +62,7 @@ nvidia-smi
 
 训练循环耗时取各自`progress.jsonl`最后一轮的`elapsed_seconds`。计时从初始诊断之后开始，覆盖逐轮训练及此前轮次的周期诊断，最后一轮耗时字段在该轮诊断之前写入。数据加载、初始诊断、最终评价、结果导出和权重重载核验另需时间。批次目录时间为10时31分53秒，至完成状态写入约3分57秒。
 
-结果、配置、逐轮日志和训练曲线见[本轮结果目录](../m-GCN模型/experiments/20261114_Windows显卡训练/batch_20261114_103153_574675/)，汇总状态见[批次状态](../m-GCN模型/experiments/20261114_Windows显卡训练/batch_20261114_103153_574675/status.json)。
+训练结果、配置、逐轮日志及批次状态见历史版本 `380a6625` 中的 `batch_20261114_103153_574675`。
 
 ### 训练较快的原因与结果范围
 

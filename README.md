@@ -1,16 +1,18 @@
 # 多智能体协同的单层门诊平面生成方法研究
 
-## MediPlan 当前开发入口
+## 当前开发入口
 
-在 Rhino 9 输入 `OutpatientPlanner` 打开 MediPlan。[系统架构与验证入口](s-门诊平面生成系统/ARCHITECTURE.md) 按功能定位源码、列出构建和测试命令，[Rhino 插件说明](s-门诊平面生成系统/rhino/README.md) 记录安装与实时预览。
+[MediGraph](m-MediGraph/README.md) 是医疗建筑空间关系学习与拓扑预测研究模块。它维护标注数据与语义、空间先验、图构建、Frequency、MLP 和 GCN 的训练与评价，并提供空间实例之间的候选连通关系及分数。
 
-- **单区**可以从确认的空间清单和建筑外轮廓进入拓扑审阅，再生成并检查 2–12 间房的平面。
-- **整层**可以从已确认的首层需求生成、审阅和修改拓扑图谱。整层几何出图仍待接入。
-- **模型和实验**分别从 [GCN 研究模块](m-GCN模型/README.md) 和 [实验评估目录](m-GCN模型/experiments/) 进入。
+[MediPlan V2](z-MediPlanAgent/README.md) 负责需求理解、专业知识检索、功能策划、拓扑设计、平面生成和医疗流线审查。五个智能体根据任务选择工具和协作方式。Topology 在设计约束下评估候选关系，Layout 复核几何可行性，Reviewer 独立审查。
+
+两个目录位于同一检出根目录。使用 Git LFS 获取验收包后，按[安装与迁移说明](m-MediGraph/docs/Migration.md)配置推理环境。参见 [V2 架构](z-MediPlanAgent/docs/architecture.md)和[验收记录](z-MediPlanAgent/docs/acceptance.md)。
 
 ## 历史项目说明
 
-**2026-11-07 跨电脑使用入口：** 本项目通过私有仓库 `AndrewHuStudio/thesis-writing` 同步。[Windows 主机与多电脑同步](docs/Windows主机与多电脑同步.md) 包含首次下载、Git LFS、Python 环境、已有 GCN 小试验及日常交接步骤；依赖见 [requirements-pilot.txt](requirements-pilot.txt)。当前已存在 [GCN 小试验代码](m-GCN模型/legacy/room_layout_pilot/README.md) 和 [实验记录](m-GCN模型/experiments/20261103_09体检区_GCN复原/README.md)。下文是 2026-11-01 的历史进度快照，其“仅占位／尚无实验”等判断需要结合这些后续成果阅读。
+以下保留当时的目录名称、阶段进度和研究结论。旧试验可从 Git 版本 `380a6625` 查阅。现行开发以上述入口为准。
+
+**2026-11-07 跨电脑使用入口：** 本项目通过私有仓库 `AndrewHuStudio/thesis-writing` 同步。[Windows 主机与多电脑同步](docs/Windows主机与多电脑同步.md) 包含首次下载、Git LFS、Python 环境、已有 GCN 小试验及日常交接步骤；依赖见 [requirements-pilot.txt](requirements-pilot.txt)。当前已存在 GCN 小试验代码和实验记录。下文是 2026-11-01 的历史进度快照，其“仅占位／尚无实验”等判断需要结合这些后续成果阅读。
 
 本目录是硕士学位论文写作与相关技术研发的统一项目。论文正文、文献与设计资料、医院平面采集与标注、GCN 空间关系预测、门诊平面生成系统和实验评价在这里共同管理。Codex、CodeBuddy 或其他编程平台进入项目后，应先通过本文件了解研究边界、实际成果与当前任务。
 
@@ -85,7 +87,7 @@ GCN 负责研究空间关系的预测，为生成环节提供关系候选或先�
 | `p-平面标注与数据处理/` | 实际已有标注成果、数据适用性初评、临时核对及辅助脚本所在地；本次保持原路径。 |
 | `r-参考论文/` | 现有参考论文资料，当前有 8 份 PDF；不因本次目标清单未列出而移除。 |
 | `w-论文正文/` | 章节 Word 稿、学位论文模板及现有编辑临时文件；版本与具体内容需结合核查。 |
-| `m-GCN模型/` | GCN 数据准备、关系预测、边界条件布局与模型评估。[模型入口](m-GCN模型/README.md) |
+| `m-GCN模型/` | GCN 数据准备、关系预测、边界条件布局与模型评估。[现行模型入口](m-MediGraph/README.md) |
 | `s-门诊平面生成系统/` | MediPlan 的 Rhino 插件、Python 智能体、几何生成、审查和协议测试。[产品架构](s-门诊平面生成系统/ARCHITECTURE.md) |
 | `m-GCN模型/experiments/` | 保存按日期组织的 GCN 与布局实验、评价及复现记录。 |
 

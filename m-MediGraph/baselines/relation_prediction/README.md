@@ -1,6 +1,8 @@
 # 53图access关系评分基线试跑
 
-Windows显卡环境已于2026年11月14日配置并通过短运行、GPU测试与数据哈希核验。使用项目根目录下的`.venv/gcn-win/Scripts/python.exe`执行本目录`windows_batch.py --device cuda:1 --epochs 120`，依次运行三个随机种子。后台启动入口为`m-GCN模型/开始Windows训练.ps1`，详见`docs/Windows-GCN-training.md`。默认`run.py`仍使用CPU，可通过`--device cuda:1`指定显卡。
+此目录用于历史基线追溯。53 图数据 `datasets/单层医院_v1` 已在 `b4ab9169` 移出当前树。完整历史环境见 Git 版本 `380a6625`。现行三模型入口见[训练说明](../../training/README.md)。
+
+Windows显卡环境已于2026年11月14日配置并通过短运行、GPU测试与数据哈希核验。使用项目根目录下的`.venv/gcn-win/Scripts/python.exe`执行本目录`windows_batch.py --device cuda:1 --epochs 120`，依次运行三个随机种子。后台启动入口为`m-MediGraph/开始Windows训练.ps1`，详见`docs/Windows-GCN-training.md`。默认`run.py`仍使用CPU，可通过`--device cuda:1`指定显卡。
 
 当前研究阶段为模型方案探索。本入口完成了数据读取、一次参数训练、权重保存和候选输出，后续模型定型需要输入图论证、监督假设核验和独立评价。
 
@@ -15,11 +17,11 @@ Windows显卡环境已于2026年11月14日配置并通过短运行、GPU测试�
 从项目根目录运行以下命令。
 
 ```bash
-~/.local/bin/uv run --with torch==2.15.0 --with numpy==2.4.6 --with pillow==12.2.0 python -m unittest discover -s m-GCN模型/baselines/relation_prediction -p 'test_*.py' -v
-~/.local/bin/uv run --with torch==2.15.0 --with numpy==2.4.6 --with pillow==12.2.0 python m-GCN模型/baselines/relation_prediction/run.py --epochs 120 --seed 7 --prior-multiplier 2
+~/.local/bin/uv run --with torch==2.15.0 --with numpy==2.4.6 --with pillow==12.2.0 python -m unittest discover -s m-MediGraph/baselines/relation_prediction -p 'test_*.py' -v
+~/.local/bin/uv run --with torch==2.15.0 --with numpy==2.4.6 --with pillow==12.2.0 python m-MediGraph/baselines/relation_prediction/run.py --epochs 120 --seed 7 --prior-multiplier 2
 ```
 
-输出位于`m-GCN模型/experiments/20261113_53图_GCN关系预测/run_时间戳/`。先查看`结果说明.md`和`verification.json`，候选JSON和全部空间对分数在`predictions/`中。
+输出位于`m-MediGraph/experiments/20261113_53图_GCN关系预测/run_时间戳/`。先查看`结果说明.md`和`verification.json`，候选JSON和全部空间对分数在`predictions/`中。
 
 完整任务约定见`w-论文正文/GCN_train/03_53图首轮关系训练.md`。训练集召回按已有正例数确定预算并均摊并列分数。当前运行完成情况以结果目录中的`status.json`为准。
 
@@ -39,15 +41,15 @@ scores = model.score_pairs(node_features, candidate_pairs).sigmoid()
 `benchmark_run.py`按医院名称与精确源文件哈希建立暂定来源组，对照训练来源关系统计、空间对MLP和现有GCN。每折训练、验证和测试来源组互斥，验证集选择神经网络权重。默认运行5折与3个随机种子，每次最长120轮。
 
 ```powershell
-.venv/gcn-win/Scripts/python.exe -X utf8 m-GCN模型/baselines/relation_prediction/benchmark_run.py --device cuda:1
+.venv/gcn-win/Scripts/python.exe -X utf8 m-MediGraph/baselines/relation_prediction/benchmark_run.py --device cuda:1
 ```
 
-结果保存至`m-GCN模型/experiments/20261116_关系模型分组对照/run_时间戳/`，包含来源审计、分折、逐轮验证记录、权重、留出预测及汇总。主指标为每图保留节点数n对候选时的已标注正例召回，先逐图计算再按来源组平均，保留并列均摊处理。未知空间对在PU训练和评价中保持未标注状态。
+结果保存至`m-MediGraph/experiments/20261116_关系模型分组对照/run_时间戳/`，包含来源审计、分折、逐轮验证记录、权重、留出预测及汇总。主指标为每图保留节点数n对候选时的已标注正例召回，先逐图计算再按来源组平均，保留并列均摊处理。未知空间对在PU训练和评价中保持未标注状态。
 
 完成全部折后，可生成实验说明、来源分组核对表、分区字段清单和30对关系核对清单。
 
 ```powershell
-.venv/gcn-win/Scripts/python.exe -X utf8 m-GCN模型/baselines/relation_prediction/benchmark_report.py "结果目录的完整路径"
+.venv/gcn-win/Scripts/python.exe -X utf8 m-MediGraph/baselines/relation_prediction/benchmark_report.py "结果目录的完整路径"
 ```
 
 2026年11月16日用户确认未来提供建筑边界与空间清单。当前三个对照方法沿用原有50维功能与层级输入，边界条件编码和多个布局方案生成属于后续模型实现。已有分区字段可研究作为辅助监督，输入条件以实际设计用途为准。暂定来源分组需结合项目身份核对，当前实验用于探索性比较。

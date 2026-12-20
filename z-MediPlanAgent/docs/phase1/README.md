@@ -6,7 +6,7 @@
 
 ## 正式运行
 
-从独立工作树的 z-MediPlanAgent 目录运行。Python 3.12 和依赖沿用[项目运行说明](../../README.md#本地运行)。知识查询使用[本地知识服务](../../knowledge/README.md)，预测需要同一仓库的 m-GCN模型、冻结权重与推理环境，可用 MEDIPLAN_GCN_PYTHON 指定解释器。Layout17 分区统计和 Layout18 诊区先验从原项目已校验的数据包读取。清理工作区时应保留正式项目库及验收记录。
+从独立工作树的 z-MediPlanAgent 目录运行。Python 3.12 和依赖沿用[项目运行说明](../../README.md#本地运行)。知识查询使用[本地知识服务](../../knowledge/README.md)，预测需要同一仓库的 m-MediGraph、冻结权重与推理环境，可用 MEDIPLAN_PREDICTION_PYTHON 指定解释器。Layout17 分区统计和 Layout18 诊区先验从原项目已校验的数据包读取。清理工作区时应保留正式项目库及验收记录。
 
 以下是 Windows PowerShell 5.1 的纯文字新委托，脚本中采用仓库新装虚拟环境路径。现场实测复用主工作区的同版本解释器与仓库根配置，日志、检查点和项目数据仍写独立工作树。运行前按本机环境设置解释器路径及密钥。项目名使用随机后缀，防止误续其他委托。
 

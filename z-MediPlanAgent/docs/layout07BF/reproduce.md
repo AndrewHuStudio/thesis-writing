@@ -5,7 +5,7 @@
 ## 恢复本轮材料
 
 - [source.zip](source.zip) 采用 V2 相对路径，包含本次变更的后端、提示词、实验和测试文件。保留仓库基线 679e5154 的目录结构，在独立副本的 z-MediPlanAgent 下展开。它是增量源码包，仍需基线依赖。开发指南和总验收入口的文字更新另存于当前仓库。
-- 复测会读取与 z-MediPlanAgent 同级的 [m-GCN模型/datasets/taxonomy.json](../../../m-GCN模型/datasets/taxonomy.json)。基线已有此文件，版本 0.4.0，SHA-256 为 `ce770af76b383657850aa0f8e7cfde0a201f77ceb44fde3d5ed59b4be39095cf`。只复制 V2 目录会导致空间语义复核失败。这里只读词表，不加载模型权重。
+- 复测会读取与 z-MediPlanAgent 同级的 [m-MediGraph/datasets/taxonomy.json](../../../m-MediGraph/datasets/taxonomy.json)。基线已有此文件，版本 0.4.0，SHA-256 为 `ce770af76b383657850aa0f8e7cfde0a201f77ceb44fde3d5ed59b4be39095cf`。只复制 V2 目录会导致空间语义复核失败。这里只读词表，不加载模型权重。
 - [evidence.zip](evidence.zip) 内为相对证据根目录的资料。无数据库、环境配置、模型请求原文、追踪地址或原始医院图纸。两个压缩包均有 manifest.sha256。外层文件的校验值见 [SHA256SUMS.txt](SHA256SUMS.txt)。
 - 在独立副本里将证据包展开到 `z-MediPlanAgent/workspace/acceptance/layout07BF-20261217`，确保 `z-MediPlanAgent/docs/layout07BF` 目录存在。只核对量测表与附表可直接运行 `python -m experiments.layout07bf.report`。核对公共候诊图使用 `python -m experiments.layout07bf.cohesion shared-halls audit`。后者重写独立副本中的该项复核记录。
 - 原始标注调查需要仓库中既有的标注试样、manifest、splits 与 access_review。抽样和几何复测只读聚合先验与构造任务。完整项目库及每个环节的工具调用仍保留在本机原验收目录。

@@ -1,4 +1,4 @@
-# GCN 正式研究模型的训练与验证
+# MediGraph 正式研究模型的训练与验证
 
 Frequency、MLP 和 GCN 通过同一入口读取冻结的 06 数据。入口只使用训练和验证分区，从数据文件取得固定随机种子。权重和运行记录输出到新目录，目录名由调用方指定。建议使用仓库已忽略的 `.venv/gcn-runs/` 保存本机运行产物。
 
@@ -7,7 +7,7 @@ Frequency、MLP 和 GCN 通过同一入口读取冻结的 06 数据。入口只�
 在仓库根目录执行以下命令进行 07 阶段试跑。可选用 `--device cuda:0` 运行 CUDA。
 
 ```powershell
-Push-Location -LiteralPath 'm-GCN模型'
+Push-Location -LiteralPath 'm-MediGraph'
 try {
     & '../.venv/gcn-win/Scripts/python.exe' -B -X utf8 -m training.run smoke --output '../.venv/gcn-runs/phase07-smoke'
 } finally {
@@ -17,7 +17,7 @@ try {
 
 正式训练使用 `fit --epochs 30` 和新的输出目录。该模式读取全部 88 张训练图和 10 张验证图，核验冻结资产与 16,421 个有效训练对。MLP 和 GCN 每轮在验证集同图全部候选上评分，按每图 `K = min(节点数, 候选数)` 计算已知正例微平均召回。边界并列按概率均摊，召回相同取最早轮次。AP 在所有已复核对上汇总计算。精确率、未知占比和无先验边召回同时记录。
 
-`run.json` 保存训练和验证图、来源组、每轮有效对数、验证指标、随机种子、工作树状态、划分、资产与代码指纹以及环境。每个模型生成自己的 `.pt` 文件。入口逐个恢复模型，并验证交换端点后分数完全一致。正式运行结束后用 `freeze.json` 锁定运行记录、评价协议及三份权重。完成冻结后，用独立命令评价 12 张测试图。以下命令从 `m-GCN模型/` 运行。
+`run.json` 保存训练和验证图、来源组、每轮有效对数、验证指标、随机种子、工作树状态、划分、资产与代码指纹以及环境。每个模型生成自己的 `.pt` 文件。入口逐个恢复模型，并验证交换端点后分数完全一致。正式运行结束后用 `freeze.json` 锁定运行记录、评价协议及三份权重。完成冻结后，用独立命令评价 12 张测试图。以下命令从 `m-MediGraph/` 运行。
 
 ```powershell
 $formalRun = '../.venv/gcn-runs/formal-20261207'
@@ -36,7 +36,7 @@ if ($LASTEXITCODE) { throw 'Formal training failed' }
 
 增强 GCN 在同一个主干中实现 U、B、C、D 和 D 去残差。普通 GCN 的内部实验代号为 A，现有 Frequency、MLP 与普通 GCN 的 `smoke`、`fit` 入口继续使用 07 结构。增强架构在检查点配置中记录内部代号，统一由 GCN 模型入口恢复。
 
-在 `m-GCN模型/` 下运行三组 U／D 配对。筛查性试跑使用 `selection-smoke`，也应指定新的目录。
+在 `m-MediGraph/` 下运行三组 U／D 配对。筛查性试跑使用 `selection-smoke`，也应指定新的目录。
 
 ```powershell
 $seeds07b = 20261207,20261208,20261209
@@ -54,7 +54,7 @@ $pairedRuns07b = @($seeds07b | ForEach-Object { "../.venv/gcn-runs/phase07b-ud-$
 
 ## 07-C 排序诊断和解码器
 
-在 `m-GCN模型/` 下复用本机 07-B 检查点。以下三个模式依次执行评分诊断、原模型逐轮重放、四个参数匹配解码器对照。每一份训练记录保留逐轮指标，以及按 BCE、AP、预算召回选取的各自检查点。输出命令需要使用新目录。
+在 `m-MediGraph/` 下复用本机 07-B 检查点。以下三个模式依次执行评分诊断、原模型逐轮重放、四个参数匹配解码器对照。每一份训练记录保留逐轮指标，以及按 BCE、AP、预算召回选取的各自检查点。输出命令需要使用新目录。
 
 ```powershell
 $runs07c = '../.venv/gcn-runs'
@@ -72,7 +72,7 @@ foreach ($mode07c in 'replay','decoders') {
 
 ## 07-D 排名融合和候选筛选
 
-在 `m-GCN模型/` 下运行以下命令。使用 07-B 的 Frequency 与 07-C 的普通 GCN、MLP 的预算召回检查点。默认从仓库的 `.venv/gcn-runs/` 读取，验证每份权重指纹后重算验证候选 logits。若已有本阶段候选缓存，用 `--reuse-predictions <运行目录>` 直接复用。
+在 `m-MediGraph/` 下运行以下命令。使用 07-B 的 Frequency 与 07-C 的普通 GCN、MLP 的预算召回检查点。默认从仓库的 `.venv/gcn-runs/` 读取，验证每份权重指纹后重算验证候选 logits。若已有本阶段候选缓存，用 `--reuse-predictions <运行目录>` 直接复用。
 
 ```powershell
 & '../.venv/gcn-win/Scripts/python.exe' -B -X utf8 -m training.fusion_selection --output '../.venv/gcn-runs/phase07d-fusion'
@@ -82,7 +82,7 @@ foreach ($mode07c in 'replay','decoders') {
 
 ## 07-F 训练策略对照
 
-从 `m-GCN模型/` 在原 CUDA 环境运行预登记的十种配置。每个种子及配置单独保存逐轮结果和四个检查点。重跑同一目录时，入口先核验已有配置和权重指纹，再继续缺少的配置。
+从 `m-MediGraph/` 在原 CUDA 环境运行预登记的十种配置。每个种子及配置单独保存逐轮结果和四个检查点。重跑同一目录时，入口先核验已有配置和权重指纹，再继续缺少的配置。
 
 ```powershell
 $output07f = '../.venv/gcn-runs/phase07f-training'
@@ -99,7 +99,7 @@ python -B -X utf8 -m evaluation.plot_phase07f $output07f 'docs/figures/gcn-07f-t
 
 ## 07-G 统计先验残差学习
 
-在 `m-GCN模型/` 下运行。入口从冻结的训练来源生成交叉拟合 Frequency 分数，并以验证 N 预算召回择轮。三种独立对照复用 07-D 缓存。每份残差权重与同目录的 `frequency.pt` 共同构成完整模型。使用 `ResidualNetwork` 恢复神经支路，在评分空间对上附加由 Frequency 生成的固定 logit。
+在 `m-MediGraph/` 下运行。入口从冻结的训练来源生成交叉拟合 Frequency 分数，并以验证 N 预算召回择轮。三种独立对照复用 07-D 缓存。每份残差权重与同目录的 `frequency.pt` 共同构成完整模型。使用 `ResidualNetwork` 恢复神经支路，在评分空间对上附加由 Frequency 生成的固定 logit。
 
 ```powershell
 $output07g = '../.venv/gcn-runs/phase07g-residual'
@@ -112,7 +112,7 @@ python -B -X utf8 -m evaluation.plot_phase07g "$output07g/summary.json" 'docs/fi
 
 ## 08-A 来源分组五折
 
-在 `m-GCN模型/` 运行。原 07-E 外折清单须通过指纹核验。入口先生成全部内层分组，再按外折运行。每折记录三个配对种子的择轮轨迹、重训轮数、检查点及评分，完成的外折可在再次执行时验签复用。
+在 `m-MediGraph/` 运行。原 07-E 外折清单须通过指纹核验。入口先生成全部内层分组，再按外折运行。每折记录三个配对种子的择轮轨迹、重训轮数、检查点及评分，完成的外折可在再次执行时验签复用。
 
 ```powershell
 $run08a = '../.venv/gcn-runs/phase08a-nested'
@@ -128,7 +128,7 @@ python -B -X utf8 -m evaluation.plot_phase08a $analysis08a 'docs/figures/gcn-08a
 
 ## 08-B 分区条件专家融合
 
-在 `m-GCN模型/` 依次生成 10 组双折留出缓存、拟合融合权重并用原 08-A 外折预测评价。每次从剩余三折的来源池做内层择轮。生成的专家仅用于内层预测。完整的缓存分组可在重跑时验签复用。
+在 `m-MediGraph/` 依次生成 10 组双折留出缓存、拟合融合权重并用原 08-A 外折预测评价。每次从剩余三折的来源池做内层择轮。生成的专家仅用于内层预测。完整的缓存分组可在重跑时验签复用。
 
 ```powershell
 $crossfit08b = '../.venv/gcn-runs/phase08b-crossfit'

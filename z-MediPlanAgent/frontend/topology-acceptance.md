@@ -6,7 +6,7 @@
 
 | 位置 | 修改 |
 | --- | --- |
-| `src/features/artifacts/topology/topology-taxonomy.ts`、`tsconfig.json` | 直接读取仓库的 [正式词典](../../m-GCN模型/datasets/taxonomy.json)，版本 0.4.0。继承五个空间语义维度及 Z01–Z14 编码，展示层定义三组标签和配色，并为 `unknown`、`not_applicable` 提供中性样式。 |
+| `src/features/artifacts/topology/topology-taxonomy.ts`、`tsconfig.json` | 直接读取仓库的 [正式词典](../../m-MediGraph/datasets/taxonomy.json)，版本 0.4.0。继承五个空间语义维度及 Z01–Z14 编码，展示层定义三组标签和配色，并为 `unknown`、`not_applicable` 提供中性样式。 |
 | `topology-types.ts`、`topology-adapter.ts` | 接收正式 `spatial_topology` 值，保留 `brief_revision`、`taxonomy_version`、概念节点、实例及流线。通过 `node_id` 关联概念节点，通过 `group_id` 识别项目组团，通过 `functional_zone` 着色。 |
 | `TopologyCard.tsx`、`TopologyGraph.tsx`、`TopologyScene.tsx`、`graph-layout.ts`、`use-graph-scale.ts`、`topology.css` | 缩略图和弹窗使用同一份适配结果。弹窗在顶部显示当前成果存在的分区，支持多选、节点关系高亮、拖动和缩放。d3-force 按分区和项目组团布点，标签按当前缩放和可用面积避让。 |
 | `src/mocks/outpatient-program.ts`、`outpatient-topology.ts`、`design-study.ts`、`decision-study.ts`、`decisions.ts`、`src/features/welcome/shortcuts.ts` | 统一首页示例、场地 Mock、房间清单、任务书、面积表和图谱。 |
