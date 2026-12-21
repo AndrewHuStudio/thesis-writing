@@ -124,7 +124,7 @@ def assign(project, org, parts, street, lane, weight, precheck=False):
                 paths[g or endpoint, h or endpoint] += 1
     best = float("inf")
     result = None
-    # Service galleries meet at the rear. Shorter stacks step back from the forecourt.
+    # Service galleries meet at the rear. The shorter wing may slide along the public axis.
     for n in range(1 if len(parts) > 1 else 0, len(parts) if len(parts) > 1 else 1):
         for left in combinations(groups, n):
             right = tuple(k for k in groups if k not in left)
@@ -153,53 +153,63 @@ def assign(project, org, parts, street, lane, weight, precheck=False):
                 for b in permutations(right):
                     if org["first"] not in (*a[:1], *b[:1]):
                         continue
-                    loc, points = {}, {}
-                    cost = fixed
-                    for i, stack in enumerate((a, b)):
-                        sign = 2 * i - 1
-                        y = deep - depths[i] + lane
-                        prev = None
-                        for g in stack:
-                            part = groups[g]
-                            u = part["width"]
-                            tip = part["boxes"][part["hubs"][-1]]
-                            yc = y + (tip[1] + tip[3]) / 2
-                            points[g] = (sign * (street + u) / 2, yc)
-                            if g in entries:
-                                exterior = pos(sign * (street / 2 + u + lane), yc)
-                                cost += 3 * dist(pts[entries[g]], exterior)
-                            if prev is not None:
-                                cost += abs(prev - u) * 1.2
-                            loc[g] = [sign, round(y, 4)]
-                            if g == org["first"]:
-                                cost += yc * 3.5
-                            cost += (
-                                sum(
-                                    1
-                                    for k in part["owners"]
-                                    if project["rooms"][k]["kind"]
-                                    in ("registration", "pharmacy_counter", "triage")
+                    # Optimise the tradeoff between a staff return gallery and repeated patient detours.
+                    gap = round(abs(depths[0] - depths[1]), 4)
+                    shifts = [0]
+                    if gap >= lane + 2 and left and right:
+                        shifts += [gap]
+                        if gap >= 2 * (lane + 2):
+                            shifts.append(gap / 2)
+                    for slide in shifts:
+                        loc, points = {}, {}
+                        cost = fixed + slide * 4.5
+                        for i, stack in enumerate((a, b)):
+                            sign = 2 * i - 1
+                            y = deep - depths[i] + lane - (slide if depths[i] < deep else 0)
+                            prev = None
+                            for g in stack:
+                                part = groups[g]
+                                u = part["width"]
+                                tip = part["boxes"][part["hubs"][-1]]
+                                yc = y + (tip[1] + tip[3]) / 2
+                                points[g] = (sign * (street + u) / 2, yc)
+                                if g in entries:
+                                    exterior = pos(sign * (street / 2 + u + lane), yc)
+                                    cost += 3 * dist(pts[entries[g]], exterior)
+                                if prev is not None:
+                                    cost += abs(prev - u) * 1.2
+                                loc[g] = [sign, round(y, 4)]
+                                if g == org["first"]:
+                                    cost += yc * 3.5
+                                cost += (
+                                    sum(
+                                        1
+                                        for k in part["owners"]
+                                        if project["rooms"][k]["kind"]
+                                        in ("registration", "pharmacy_counter", "triage")
+                                    )
+                                    * yc
+                                    * 0.18
                                 )
-                                * yc
-                                * 0.18
-                            )
-                            y += part["height"] + lane
-                            prev = u
-                    cost += sum(dist(points[x], points[y]) for x, y in org["near"])
-                    points[None] = (0, 0)
-                    cost += sum(abs(points[g][1] - points[h][1]) * n * 0.68 for (g, h), n in paths.items())
-                    if cost < best:
-                        best = cost
-                        result = dict(
-                            loc=loc,
-                            stacks=[list(a), list(b)],
-                            centre=centre,
-                            start=start,
-                            trunk=round(trunk, 4),
-                            street=street,
-                            lane=lane,
-                            entries=entries,
+                                y += part["height"] + lane
+                                prev = u
+                        cost += sum(dist(points[x], points[y]) for x, y in org["near"])
+                        points[None] = (0, 0)
+                        cost += sum(
+                            abs(points[g][1] - points[h][1]) * n * 0.68 for (g, h), n in paths.items()
                         )
+                        if cost < best:
+                            best = cost
+                            result = dict(
+                                loc=loc,
+                                stacks=[list(a), list(b)],
+                                centre=centre,
+                                start=start,
+                                trunk=round(trunk, 4),
+                                street=street,
+                                lane=lane,
+                                entries=entries,
+                            )
     if result is None:
         raise Conflict(
             "combined size exceeds buildable area; regroup or change approach",

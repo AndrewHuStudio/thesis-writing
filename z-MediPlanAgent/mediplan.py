@@ -39,7 +39,8 @@ PROMPTS = Path(__file__).resolve().parent / "prompts"
 
 def load_prompt(name):
     return "\n\n".join(
-        (PROMPTS / f"{key}.md").read_text(encoding="utf-8-sig").strip() for key in ("runtime", name)
+        (PROMPTS / f"{key}.md").read_text(encoding="utf-8-sig").strip()
+        for key in (("group/protocol", name) if name.startswith("group/") else ("runtime", name))
     )
 
 

@@ -118,8 +118,8 @@ def detail(project, org, plan, pitch, previous):
     for k, h in plan["access"].items():
         room = project["rooms"][k]
         if room["kind"] not in BACK:
-            if room["kind"] == "pharmacy_counter":
-                join(k, h, "window", 1.5)
+            if room["kind"] in {"pharmacy_counter", "registration"}:
+                join(k, h, "window", 1.5 if room["kind"] == "pharmacy_counter" else 1.2)
             else:
                 join(k, h, "public", 1.2 if room["kind"] == "hall" else 1.1)
         if room["kind"] in BACK or room["kind"] in {
@@ -169,6 +169,20 @@ def detail(project, org, plan, pitch, previous):
                     break
                 except Conflict:
                     continue
+    # A failed junction is a grid conflict. Do not proceed with an isolated aisle or service hall.
+    circulation = nx.Graph()
+    circulation.add_nodes_from(corridors)
+    circulation.add_edges_from(
+        (d["a"], d["b"]) for d in doors if d["a"] in circulation and d["b"] in circulation
+    )
+    for label, allowed, start in (
+        ("public", {"public", "cross"}, "$vest"),
+        ("staff", {"staff", "cross"}, "$back"),
+    ):
+        graph = circulation.subgraph([k for k in corridors if kinds[k] in allowed])
+        missing = sorted(set(graph) - nx.node_connected_component(graph, start))
+        if missing:
+            raise Conflict("column or opening conflict", label, *missing)
     ends = anchors(project)
     plan["entries"] = {}
 

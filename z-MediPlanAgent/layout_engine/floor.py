@@ -54,6 +54,9 @@ def geometry(project, org, parts, frame):
             )
             if i + 1 == len(side):
                 place("$last:" + g, "后场通道", "staff", 0, h, w + lane, h + lane)
+                gap = round(ymax - y - h, 4)
+                if gap > lane:
+                    place("$return:" + g, "后场联络", "staff", 0, h + lane, lane, h + lane + gap)
             back = set()
             for hub in reversed(part["hubs"]):
                 if (

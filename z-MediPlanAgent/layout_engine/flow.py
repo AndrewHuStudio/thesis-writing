@@ -42,7 +42,9 @@ def orient(project, part, direct):
                 for k in row:
                     v = u + widths[k]
                     overlap = min(v, rect[2]) - max(u, rect[0])
-                    minimum = 2.5 if project["rooms"][k]["kind"] == "pharmacy_counter" else 2.2
+                    minimum = (
+                        2.5 if project["rooms"][k]["kind"] in {"pharmacy_counter", "registration"} else 2.2
+                    )
                     if overlap < minimum - 1e-6:
                         return float("inf"), {}
                     spans[k] = (round(u, 3), round(v, 3))

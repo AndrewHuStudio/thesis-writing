@@ -88,7 +88,7 @@ def measure(project, org, plan):
         room = project["rooms"][k]
         ports = [d for d in plan["doors"] if d["a"] == k and d["b"] == h]
         if room["kind"] not in BACK:
-            wanted = "window" if room["kind"] == "pharmacy_counter" else "public"
+            wanted = "window" if room["kind"] in {"pharmacy_counter", "registration"} else "public"
             if not any(d["kind"] == wanted for d in ports):
                 errors.append("missing service interface " + k)
         elif any(d["kind"] != "staff" or plan["kinds"][h] != "staff" for d in ports):
@@ -134,6 +134,18 @@ def measure(project, org, plan):
         waste_public=crossed("waste", public),
         waste_clean=crossed("waste", clean),
     )
+    issues["direct_risk"] = []
+    for a, b in org["direct"]:
+        uses = {project["rooms"][k]["kind"] for k in (a, b)}
+        if uses == {"consultation"} or "waste_handling" in uses:
+            issues["direct_risk"].append([a, b])
+    issues["dispensing_link"] = []
+    for k, r in project["rooms"].items():
+        if r["kind"] == "pharmacy_counter" and not any(
+            k in edge and any(project["rooms"][j]["kind"] == "pharmacy" for j in edge)
+            for edge in org["direct"]
+        ):
+            issues["dispensing_link"].append(k)
     traffic = sum(s.area for k, s in shapes.items() if k not in project["rooms"])
     return dict(
         errors=errors,

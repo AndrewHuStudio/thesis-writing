@@ -68,7 +68,7 @@ def offset_faces(rooms, group, clusters, limit, target, preference, penalty, bou
                 fit(rooms[key], d, w)
                 model.add(b == a + w)
                 # The door may only use the portion shared with its assigned hub.
-                clearance = 25 if rooms[key].get("kind") == "pharmacy_counter" else 22
+                clearance = 25 if rooms[key].get("kind") in {"pharmacy_counter", "registration"} else 22
                 model.add(b >= frontier + clearance)
                 model.add(a <= end - clearance)
                 for i, on in enumerate((side.Not(), side)):

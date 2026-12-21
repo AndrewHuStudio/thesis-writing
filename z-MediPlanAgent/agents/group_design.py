@@ -82,6 +82,11 @@ def completion(ctx, lead):
                 return CompletionCheck("Require a reviewed local revision and proposal in this task")
         elif f["change"]:
             return CompletionCheck("A local revision is not a new commission")
+        elif not (
+            matches(ctx, "analyst", PROGRAM.name, BRIEF, f["sources"][BRIEF])
+            and matches(ctx, "topology", ORGANIZE.name, ORG, f["sources"][ORG])
+        ):
+            return CompletionCheck("New design needs current Analyst and Topology publications in this task")
         if ctx.scope["review"]:
             from dataclasses import replace
 
@@ -131,13 +136,17 @@ def status(store, state):
     view["usage"] = "遵循委托行程，分流须顾及回程。" if trips else "拟定行程与面积必须有依据。"
     view["anchors"] = anchors(p)
     view["dimensions"] = [s["polygon"]["exterior"] for s in p["layout_site"].get("buildable_areas", [])]
+    if role == "lead":
+        view["delegation_scope"] = (
+            "analyst {operation:program} / topology {operation:organize,brief_revision:n} 或局改 {operation:edit,floor_revision:n} / layout {operation:compose,organization_revision:n} / reviewer 仅 {floor_revision:n}。"
+        )
     view["basis"] = (
         "Project_work is authoritative. Read only missing details; submit one action at a time, finish promptly after verified publication."
     )
     if role in ("analyst", "topology", "reviewer", "layout"):
         rooms = b["problem"]["rooms"] if b else p.get("rooms", {})
         view["room_min_targets_m2"] = " ".join(
-            f"{k}:{v['name']}({round(v['area'], 1)})" for k, v in rooms.items()
+            f"{k}:{v['name']}({v['area']}–{v['cap']:.2f})" for k, v in rooms.items()
         )
     if b:
         view["analyst"] = [b["decision"][:450], b["sharing"][:250], b["waiting"]]
@@ -269,7 +278,7 @@ class GroundRuntime(Runtime):
             omit.add("read_artifact")
         if own.count("read_state") >= 1:
             omit.add("read_state")
-        if state["agent"] != "lead" and progress(self.store, state).get("ready"):
+        if progress(self.store, state).get("ready"):
             return {"finish": registered["finish"]}
         registered = {k: v for k, v in registered.items() if k not in omit}
         if state["agent"] == "topology":
@@ -281,6 +290,14 @@ class GroundRuntime(Runtime):
     def assignment_scope(self, args, state=None):
         scope = super().assignment_scope(args, state)
         if state and state["completion_scope"].get("operation") == "design":
+            # A reviewed decision precedes any new commission on an already published floor.
+            if args["agent"] != "reviewer" and any(
+                row["tool"] == SELECT.name and row["receipt"]["ok"] for row in state.get("evidence", [])
+            ):
+                raise ToolError(
+                    "review_due",
+                    "Verify the selected floor. Delegate reviewer with only {floor_revision:n}, and measure_floor_layout yourself.",
+                )
             if scope.get("operation") == "edit":
                 raise ToolError(
                     "separate_revision",
