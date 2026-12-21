@@ -3,7 +3,7 @@
 from core.artifacts import Artifact
 from core.tools import Tool, ToolError, REVISION, SHORT_TEXT, object_schema
 from layout_engine import measure, Conflict
-from layout_engine.quality import profile
+from layout_engine.quality import profile, usage
 from layout_engine.review import fingerprint, geometry_id, protected
 from layout_engine.study import study, summary, internal_edges, redesign_check
 from .group_brief import (
@@ -179,6 +179,7 @@ def preview(store, args):
         assessment_sha256=fingerprint(check),
         group=group,
         architecture=profile(plan),
+        usage=usage(current(store.read, BRIEF)["problem"], plan, check),
         arrival_cells=wing["boxes"],
         access=internal_edges(plan, group),
         entries=plan["entries"],
@@ -190,16 +191,19 @@ def preview(store, args):
 
 
 def handoff(store, revision=None):
-    if revision is None and not store.read([REPORT])[REPORT][0]:
+    number, _, stale = store.describe([REPORT])[REPORT]
+    if revision is None and (not number or stale):
+        report = None
         n = store.read([FLOOR])[FLOOR][0]
-        f, check = verified(store.read, n)
-        return dict(floor_revision=n, floor=f, check=check, review=None)
-    report = current(store.read, REPORT, revision)
-    n = report["sources"][FLOOR]
+    else:
+        report = current(store.read, REPORT, revision)
+        n = report["sources"][FLOOR]
     floor, check = verified(store.read, n)
     archive = store.read_revision(STUDY, floor["delivery"]["study_revision"])
     if not archive or archive[0]["trials"][floor["delivery"]["candidate"] - 1].get("plan") != floor["plan"]:
         raise ToolError("missing_source", "Selected trial not found or differs from plan")
+    if report is None:
+        return dict(floor_revision=n, floor=floor, check=check, review=None)
     if check != report["check"]:
         raise ToolError("mismatch", "Report does not match current plan")
     return dict(floor_revision=n, floor=floor, review=report)

@@ -113,3 +113,59 @@ def test_design_and_audit_are_separate():
         assert review["status"] == "completed" and not audit
         report = handoff(store)
         assert report["floor"] == first["floor"] and report["review"]["check"] == first["check"]
+        edit = [
+            job("topology", operation="edit", floor_revision=1),
+            (
+                "redesign_arrival",
+                dict(
+                    **fields,
+                    floor_revision=1,
+                    report_revision=1,
+                    replacement=org["groups"][0],
+                    direct=[["R029", "H049"]],
+                ),
+            ),
+            done,
+            job("layout", operation="compose", organization_revision=1),
+            (
+                "study_ground_floor",
+                dict(
+                    decision="edit",
+                    expected_revision=1,
+                    organization_revision=1,
+                    edit_revision=1,
+                    controls=[
+                        dict(
+                            order=["0", "1", "4", "2", "3", "5"],
+                            breadth=43,
+                            link=2.8,
+                            depth=4.8,
+                            pitch=7.5,
+                            weight=2,
+                        )
+                    ],
+                ),
+            ),
+            ("inspect_ground_study", dict(study_revision=2)),
+            (
+                "select_ground_floor",
+                dict(decision="change", expected_revision=1, study_revision=2, candidate=1),
+            ),
+            ("measure_floor_layout", dict(revision=2)),
+            done,
+            ("measure_floor_layout", dict(revision=2)),
+            done,
+        ]
+        revised = mediplan(Script(edit), store).invoke(
+            dict(goal="edit", task_type="ground_delivery", task_scope={"operation": "revise"}),
+            graph_config("edit"),
+        )
+        assert revised["status"] == "completed" and not edit
+        second = handoff(store)
+        assert second["floor_revision"] == 2 and second["review"] is None
+        assert second["floor"]["change"]["base"] == 1
+        import pytest
+        from core.tools import ToolError
+
+        with pytest.raises(ToolError):
+            handoff(store, 1)
