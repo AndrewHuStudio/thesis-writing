@@ -67,6 +67,6 @@
 | D 权限与反馈 | [门图](../../../z-MediPlanAgent/tools/layout07/network.py)、[设计反馈](../../../z-MediPlanAgent/tools/layout07/feedback.py)、[候选调度](../../../z-MediPlanAgent/tools/layout07/search.py) |
 | E 修订与发布 | [原位扩容](../../../z-MediPlanAgent/tools/layout07/revision.py)、[几何入口](../../../z-MediPlanAgent/tools/layout_design.py)、[质量复核](../../../z-MediPlanAgent/tools/layout_quality.py)、[发布](../../../z-MediPlanAgent/tools/layout_tools.py) |
 | F 抽样、审计和图册 | [研究脚本目录](../../../z-MediPlanAgent/experiments/layout07bf)、[主流程行为测试](../../../z-MediPlanAgent/tests/test_layout07bf.py)、[分流测试](../../../z-MediPlanAgent/tests/test_layout07_relay.py)、[环院与跨代引擎测试](../../../z-MediPlanAgent/tests/test_layout07_court.py) |
-| 智能体委托 | [Lead](../../../z-MediPlanAgent/prompts/lead.md)、[Layout](../../../z-MediPlanAgent/prompts/layout.md)、[Topology](../../../z-MediPlanAgent/prompts/topology.md)、[真实项目启动脚本](../../../z-MediPlanAgent/experiments/layout07bf/live.py) |
+| 智能体委托 | [Lead](../../../z-MediPlanAgent/prompts/lead.md)、[Layout](https://github.com/AndrewHuStudio/thesis-writing/blob/009067bcc495f8995ca60612abfca3ad19f05051/z-MediPlanAgent/prompts/layout.md)、[Topology](../../../z-MediPlanAgent/prompts/topology.md)、[真实项目启动脚本](../../../z-MediPlanAgent/experiments/layout07bf/live.py) |
 
 真实联合验收需可用的项目模型服务。live 模块以新的目录名启动 S、D 或 T，只给项目与用户确认的房间清单。仅当事件记录中可核对四个真实角色、有效产物和 Lead 的独立复测时计入完成。脚本补测、重放、模型返回的距离描述均不替代该证据。

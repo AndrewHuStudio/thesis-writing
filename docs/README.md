@@ -6,6 +6,7 @@
 
 | 阶段与技术记录 | 设计图册 | 研究问题与结论 |
 |---|---|---|
+| [Phase 1.10](phase1.10/README.md) | [中型门诊 B 三张首层图](phase1.10/MediPlan-B.pdf) | 四角色直接交付。三案交通网络两两不同，模型请求减少，医护穿越候诊减少，洁物配送距离增加。 |
 | [Phase 2.0](phase2.0/README.md) | [四角色设计与独立审查](phase2.0/MediPlan-Phase2.0.pdf) | 同一 B 案先冻结三份首版，再独立审查。交通网络两两不同，公共及交通占比下降，预约患者折返与洁污共线增加。 |
 | [Phase 1.9](phase1.9/README.md) | [独立引擎与门诊三案](phase1.9/MediPlan-Phase1.9.pdf) | 同一 B 案三份真实交付，五类局部图两两不同。入口重排保护其余七组，医护绕行和药品交接仍需改进。 |
 | [Phase 1.8](phase1.8/README.md) | [三尺度盲测](phase1.8/MediPlan-Phase1.8.pdf) | 受控补测中 A、B 交付，C 未成图。24 条记录的入口前排均相同，见[组团复核](phase1.8/MediPlan-Group-Design-Review.md)。 |

@@ -18,7 +18,7 @@
 
 ## 2　调用链与决策边界
 
-以下源码路径均相对 `z-MediPlanAgent/`。正式项目从 [mediplan.py](../../z-MediPlanAgent/mediplan.py) 的 `group_project` 分流，经 [五角色装配](../../z-MediPlanAgent/agents/group_design.py) 在现有 Core 上运行。新米制场地即使未附完整清单也进入独立流程。先由 Analyst 补齐必要输入，缺项时返回问题。已发布的独立项目延续同一契约。历史档案保持可读，旧实验入口见 [archived_app.py](../../z-MediPlanAgent/experiments/archived_app.py)。历史模块仍保存在仓库供回放和回归，不能通过生成失败切回旧算法。
+以下源码路径均相对 `z-MediPlanAgent/`。正式项目从 [mediplan.py](../../z-MediPlanAgent/mediplan.py) 的 `group_project` 分流，经 [五角色装配](../../z-MediPlanAgent/agents/group_design.py) 在现有 Core 上运行。新米制场地即使未附完整清单也进入独立流程。先由 Analyst 补齐必要输入，缺项时返回问题。已发布的独立项目延续同一契约。历史档案保持可读，旧实验入口见 [archived_app.py](https://github.com/AndrewHuStudio/thesis-writing/blob/009067bcc495f8995ca60612abfca3ad19f05051/z-MediPlanAgent/experiments/archived_app.py)。历史模块仍保存在仓库供回放和回归，不能通过生成失败切回旧算法。
 
 | 角色 | 设计权、输入与产物 | 失败交接 |
 |---|---|---|

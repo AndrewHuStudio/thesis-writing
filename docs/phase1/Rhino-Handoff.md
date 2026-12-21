@@ -58,7 +58,7 @@ CLI 选项 --db、--events、--env-file 放在子命令之前。Windows PowerShe
 
 ## 4　正式数据与绘制顺序
 
-handoff 的外层版本为 `mediplan.ground/1`，当前只接受关联 Layout18 的正式组团平面。代码见 [ground_handoff.py](../../z-MediPlanAgent/tools/ground_handoff.py)。现有逐房间 v1 和面积专项仍通过原工具及 Store 读取。跨端展示使用 scene 子对象，它符合 [review.json](../../z-MediPlanAgent/contracts/schemas/review.json)，可调用 tools.reviewer.validate(scene)。库内 floor_review_report 另含正式审查扩展，不能直接作为该独立场景提交给校验器。
+handoff 的外层版本为 `mediplan.ground/1`，当前只接受关联 Layout18 的正式组团平面。代码见 [ground_handoff.py](https://github.com/AndrewHuStudio/thesis-writing/blob/009067bcc495f8995ca60612abfca3ad19f05051/z-MediPlanAgent/tools/ground_handoff.py)。现有逐房间 v1 和面积专项仍通过原工具及 Store 读取。跨端展示使用 scene 子对象，它符合 [review.json](https://github.com/AndrewHuStudio/thesis-writing/blob/009067bcc495f8995ca60612abfca3ad19f05051/z-MediPlanAgent/contracts/schemas/review.json)，可调用 tools.reviewer.validate(scene)。库内 floor_review_report 另含正式审查扩展，不能直接作为该独立场景提交给校验器。
 
 | 载荷 | 字段与使用方式 |
 | --- | --- |

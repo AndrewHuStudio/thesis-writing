@@ -4,7 +4,7 @@ V2 从同级 [MediGraph](../m-MediGraph/README.md) 读取共享空间词典，�
 
 [第一阶段后端与正式运行方法](../docs/phase1/README.md) · [联合验收图册](../docs/phase1/MediPlan-Phase1.pdf) · [真实委托与失败记录](../docs/phase1/Acceptance.md) · [Rhino 数据交接](../docs/phase1/Rhino-Handoff.md)
 
-[Phase 2.0](../docs/phase2.0/README.md) 采用 4+1 模式。新米制项目默认由 Lead 委派 Analyst 编制任务书、Topology 设计空间组织、Layout 生成平面，交付前校验几何、功能和可达性。用户可另行请求 Reviewer 分析流线或复核指定版本。修改需单独委托，新版本不继承旧版审查结论。见[三份冻结原案与六案比较](../docs/phase2.0/MediPlan-Phase2.0.pdf)。
+[Phase 1.10](../docs/phase1.10/README.md) 的正式首层流程由 Lead 协调 Analyst 编制需求与面积、Topology 组织空间、Layout 生成并选择候选。系统校验场地、功能、几何及可达性。历史 [4+1 实验](../docs/phase2.0/README.md) 保留原始结果，流线计量只用于离线研究。
 
 新米制场地使用独立的 `layout_engine/`，历史项目保留读取和历史研究回放能力。查阅[研究索引](../docs/README.md)、[Phase 1.9 复现说明](../docs/phase1.9/README.md)和[三案平面图册](../docs/phase1.9/MediPlan-Phase1.9.pdf)。
 
@@ -53,7 +53,7 @@ CLI 新任务可用 `--task-tokens` 设置所有角色共享的对话 Token 上�
 ```powershell
 $mp = '.venv/Scripts/python.exe'
 & $mp -X utf8 mediplan.py --db workspace/acceptance/example.sqlite3 seed tests/acceptance-context.json
-& $mp -X utf8 mediplan.py --db workspace/acceptance/example.sqlite3 --events --synthetic-trace start --task-type area_delivery --task-scope '{\"schedules\":[\"area_schedule\",\"area_alternative\"]}' '主表请交同事独立复核；若不能用就核验备选，并保存结果和来源。'
+& $mp -X utf8 mediplan.py --db workspace/acceptance/example.sqlite3 --events --synthetic-trace start --task-type area_delivery --task-scope '{\"schedules\":[\"area_schedule\",\"area_alternative\"]}' '请 Analyst 核算两个清单，选用资料完整的清单，保存结果和来源。'
 & $mp -X utf8 mediplan.py --db workspace/acceptance/example.sqlite3 inspect '<task_id>'
 & $mp -X utf8 mediplan.py --db workspace/acceptance/example.sqlite3 resume '<task_id>' --task-type read_state --task-scope '{\"keys\":[\"area_memo\",\"area_alternative\"]}' --message '读取已存成果，确认来源版本。'
 ```
@@ -70,21 +70,18 @@ Token 余量不足时，暂停结果会给出所需预留。用 `resume <task_id
 | --- | --- |
 | `conversation` | 省略范围。普通对话可以直接结束。 |
 | `read_state` | `keys` 为要查询的键。必须有这些键的当前版本读取回执，缺失键可报告版本 0。 |
-| `area_review` | `schedules` 为待审查清单。每份清单都要有当前版本的审查结果，可以报告发现问题或资料不全。 |
+| `area_analysis` | `schedules` 指定待计算的清单。Analyst 对当前版本核算净面积并标出缺项。 |
 | `area_delivery` | `schedules` 为允许采用的清单。备忘须在当前任务保存，且与所采用清单的当前版本和净面积一致。 |
-| `ground_delivery` | `operation` 为 `design` 或 `revise`，默认设计并交付。`review` 默认关闭，需要联审时可显式开启。局改基于当前楼层，审查可另行委托。 |
-| `floor_review` | `floor_revision` 指定现行平面版本，独立审查室内行程和通行问题。 |
-| `requirements` | `operation` 为 `analyze`（专业分析）、`program`（分层组团策划）、`draft`（初建）或 `revise`（修订）。分析返回可直接交付的结构化发现，编制和修订交付当前任务书版本。发布任务可选传入 `confirmed_site_m2` 和 `confirmed_rooms` 核对已确认数值。 |
+| `ground_delivery` | `operation` 为 `design` 或 `revise`，默认设计。局部修改以当前平面为基准，保持其余组团的几何和开口。 |
+| `requirements` | `operation` 为 `analyze`（专业分析）、`area`（按清单计算面积）、`draft`（初建）或 `revise`（修订）。分析返回可直接交付的结构化发现，编制和修订交付当前任务书版本。发布任务可选传入 `confirmed_site_m2` 和 `confirmed_rooms` 核对已确认数值。 |
 
 `resume` 使用原任务 ID。资料中断时传入 `--message`，连接失败时可直接重试。未指定任务类型的任务可以等待输入或停止。若它因为需要任务类型而暂停，恢复时可以随消息提供类型和范围。已分类任务恢复时沿用其标准，完成后可以用原 ID 启动新的委托并声明新标准。
 
 任务书沿用相同的 `requirements` 入口。Analyst 创建并按需读取和更新私有草稿，通过校验后发布正式 `design_brief`。简单任务可在创建时一并填入内容。继续未发布任务时，使用原项目库、任务 ID，并在消息中说明继续已有草稿。
 
-新首层设计用 `seed` 在独立项目库载入含 `layout_site` 的米制 `project`。新建 `start` 任务默认使用四角色设计。在 PowerShell 7.3 及以上版本，独立审查可用 `python mediplan.py --db $db start "检查到达和洁污路径" --task-type floor_review --task-scope '{"floor_revision":1}'`，版本号按当前平面填写。局改另用 `--task-type ground_delivery --task-scope '{"operation":"revise","review":false}'`。已有明确清单时同时提供 `rooms` 和 `trips`，仅有科室规模时由 Analyst 补齐。历史 `plan_delivery`、`restore_revision` 等研究操作限相应历史环境。用 `python -m experiments.layout_acceptance ../docs/layout/layout03-04` 可离线复测已归档的三版平面。`python -m experiments.layout05_report` 可离线核对规模试验。分区候诊、场地适应及真实旅程用 `python -m experiments.layout06_report` 复算，详见[当前输入条件与能力清单](../docs/layout/layout06/能力清单.md)。
+新首层设计用 `seed` 在独立项目库载入含 `layout_site` 的米制 `project`。新建 `start` 任务默认使用四角色设计。在 PowerShell 7.3 及以上可用 `python mediplan.py --db $db start '调整指定组团' --task-type ground_delivery --task-scope '{"operation":"revise"}'` 单独委托局改。`python mediplan.py --db $db handoff` 导出当前图形及几何校验。已有明确清单时同时提供 `rooms` 和 `trips`，仅有科室规模时由 Analyst 补齐。历史 `plan_delivery`、`restore_revision` 等研究操作限相应历史环境。用 `python -m experiments.layout_acceptance ../docs/layout/layout03-04` 可离线复测已归档的三版平面。`python -m experiments.layout05_report` 可离线核对规模试验。分区候诊、场地适应及真实旅程用 `python -m experiments.layout06_report` 复算，详见[当前输入条件与能力清单](../docs/layout/layout06/能力清单.md)。
 
 旧项目的概念拓扑保留原接口。有正式任务书后，可用 `--task-type topology --task-scope '{"operation":"design"}'` 在同一项目库中发起拓扑设计。局部修订用 `revise`。Lead 收到 `spatial_topology` 的版本引用，可以按路径读取概念节点、独立实例、流线、约束和依据。正式任务书变化后，原拓扑保留供历史对照，修订发布后再用于下游。正式任务书的净面积和分组小计可用 `read_design_brief_areas` 按版本查询。
-
-需要共享审查明细时，在委托中说明要发布报告。Reviewer 可以保存完整的 `area_review_report`，Lead 的交接回执会收到摘要及 `artifacts` 中的版本引用。模型可用 `read_artifact` 读取所需部分。例如，`{"key":"area_review_report","revision":1,"path":["reviews",0,"missing_ids"],"limit":10}` 读取首份审查报告的前十条缺项。若返回 `next_offset`，以同一版本和路径继续读取。引用过期时工具返回 `stale_revision` 和当前版本，任务应按原要求重新核对来源。
 
 `--events` 将实时模型文本和工具回执输出到 stderr。`--trace` 或 `LANGSMITH_TRACING=true` 默认隐藏设计载荷。`--synthetic-trace` 会把输入和输出上传到 LangSmith，仅用于合成资料。正文还会进入本地 SQLite 和必要的模型请求，按项目管理数据库文件和发送内容。
 
@@ -110,7 +107,7 @@ $taskId = '<task_id>'
 .venv/Scripts/python.exe -X utf8 studio.py --port 2024
 ```
 
-打开 [LangGraph Studio](https://smith.langchain.com/studio/?baseUrl=http://127.0.0.1:2024)。同机的 [本地 API 文档](http://127.0.0.1:2024/docs) 和 [健康检查](http://127.0.0.1:2024/ok) 可用于验证服务。Studio 输入为 `goal`、`task_type` 及适用的 `task_scope`，例如 `{"goal":"审查主清单","task_type":"area_review","task_scope":{"schedules":["area_schedule"]}}`。默认项目状态库为 `workspace/state/studio.sqlite3`，可用 `MEDIPLAN_STUDIO_DB` 指定，相对路径按项目根目录解析。Studio 调试线程由本地 Agent Server 保存到 `workspace/state/.langgraph_api/`，命令行线程用 SQLite Checkpointer 保存。如果需要在 Studio 里演练备选路径，可先对 Studio 的项目状态库运行上面的合成 `seed`。加 `--trace` 开启隐藏输入和输出的 Studio 追踪。
+打开 [LangGraph Studio](https://smith.langchain.com/studio/?baseUrl=http://127.0.0.1:2024)。同机的 [本地 API 文档](http://127.0.0.1:2024/docs) 和 [健康检查](http://127.0.0.1:2024/ok) 可用于验证服务。Studio 输入为 `goal`、`task_type` 及适用的 `task_scope`，例如 `{"goal":"核算主清单","task_type":"area_analysis","task_scope":{"schedules":["area_schedule"]}}`。默认项目状态库为 `workspace/state/studio.sqlite3`，可用 `MEDIPLAN_STUDIO_DB` 指定，相对路径按项目根目录解析。Studio 调试线程由本地 Agent Server 保存到 `workspace/state/.langgraph_api/`，命令行线程用 SQLite Checkpointer 保存。如果需要在 Studio 里演练备选路径，可先对 Studio 的项目状态库运行上面的合成 `seed`。加 `--trace` 开启隐藏输入和输出的 Studio 追踪。
 
 ## 旧工作副本迁移
 

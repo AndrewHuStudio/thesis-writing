@@ -46,7 +46,7 @@ Layout 登记[阻塞问题 r1](../layout03-04/feedback/design_issues-r1.json)，
 - 本轮的 1.75 m 最短包围边、1.2 m 通行、0.9 m 门前避让、单门诊室试摆 3.35 × 4.2 m 及座位足迹均为试验判据。候诊在沿墙单排中选可行座位数，扣除座位后复核门间通行。单门仅检查门内可接近。实际诊室摆放还需满足家具、活动区和开口的位置关系。
 - `layout_criteria` 和工具 `criteria` 可附带来源的数值判据。必选文字没有映射时阻止发布。仅重述完整清单的 `other` 条目可由 Layout 显式声明 `schedule_requirements`，程序复核全部房间 ID、确认状态、数量和逐间面积。自然语言与所选映射的等价性仍需专业判断。暂不支持只有区间、没有确定单间目标的自主分配。
 - [工具](../../../z-MediPlanAgent/tools/layout_tools.py) 按同一快照最多保存 8 个可比候选或诊断，记录整体参数、父方案、移门 ID 和模型决策。缺输入、面积矛盾、图冲突、方法不适用和限时搜索未得解分别记录。生成和发布使用 Store 的版本检查与幂等操作。短求解仍占用 SQLite 写事务，未验证多用户并发吞吐。
-- `floor_layout.geometry_review` 保持 `unverified`。可选的 `delivery` 绑定候选集修订、编号、裸几何和测量 SHA-256、判据、方法 `metric-schematic-1` 及选择理由。发布与复测重新计算并校验绑定。平面依赖正式三项来源，后续探索新候选不会单独作废已选平面。几何 audit 通过只是其中一项。[完成标准](../../../z-MediPlanAgent/agents/layout_completion.py) 还要求本任务有实际生成或修订、选中候选的检查、当前发布、复测和阻塞问题处理证据。`plan_delivery` 额外核对 Lead 的复测回执。仅分析或拓扑任务仍按原标准结束。
+- `floor_layout.geometry_review` 保持 `unverified`。可选的 `delivery` 绑定候选集修订、编号、裸几何和测量 SHA-256、判据、方法 `metric-schematic-1` 及选择理由。发布与复测重新计算并校验绑定。平面依赖正式三项来源，后续探索新候选不会单独作废已选平面。几何 audit 通过只是其中一项。[完成标准](https://github.com/AndrewHuStudio/thesis-writing/blob/009067bcc495f8995ca60612abfca3ad19f05051/z-MediPlanAgent/agents/layout_completion.py) 还要求本任务有实际生成或修订、选中候选的检查、当前发布、复测和阻塞问题处理证据。`plan_delivery` 额外核对 Lead 的复测回执。仅分析或拓扑任务仍按原标准结束。
 
 ## D 固定输入迁移回归
 

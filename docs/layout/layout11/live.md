@@ -4,9 +4,9 @@
 
 ## 角色如何协作
 
-[研究入口](../../../z-MediPlanAgent/experiments/layout11/live.py)沿用 MediPlan V2 的 LangGraph、Store、Checkpointer、权限、任务预算与回执校验。Lead 按成果状态委派。Analyst 对详细清单只能原样核算。Topology 通过[组织工具](../../../z-MediPlanAgent/tools/layout11/agents.py)发布重点科室、目标方位、希望相邻的组团对、公共空间偏好和生成方法。客户指定的药房与取药区共墙始终保留。评分策略与这些设计条件分开存放。
+[研究入口](https://github.com/AndrewHuStudio/thesis-writing/blob/009067bcc495f8995ca60612abfca3ad19f05051/z-MediPlanAgent/experiments/layout11/live.py)沿用 MediPlan V2 的 LangGraph、Store、Checkpointer、权限、任务预算与回执校验。Lead 按成果状态委派。Analyst 对详细清单只能原样核算。Topology 通过[组织工具](https://github.com/AndrewHuStudio/thesis-writing/blob/009067bcc495f8995ca60612abfca3ad19f05051/z-MediPlanAgent/tools/layout11/agents.py)发布重点科室、目标方位、希望相邻的组团对、公共空间偏好和生成方法。客户指定的药房与取药区共墙始终保留。评分策略与这些设计条件分开存放。
 
-Layout 在[几何工具](../../../z-MediPlanAgent/tools/layout11/agents_design.py)中选择构思和种子。两个构思共用同一个种子。搜索返回实际生成方法、通行图摘要、组团净面积加权质心、候诊厅与入口的直线距离及按门段计算的行程。无解时保留试算记录，允许换种子或交由 Topology 调整。Reviewer 复算选案。Lead 交付须有当前版本的五项专业回执。上游变更会使依赖成果失效。
+Layout 在[几何工具](https://github.com/AndrewHuStudio/thesis-writing/blob/009067bcc495f8995ca60612abfca3ad19f05051/z-MediPlanAgent/tools/layout11/agents_design.py)中选择构思和种子。两个构思共用同一个种子。搜索返回实际生成方法、通行图摘要、组团净面积加权质心、候诊厅与入口的直线距离及按门段计算的行程。无解时保留试算记录，允许换种子或交由 Topology 调整。Reviewer 复算选案。Lead 交付须有当前版本的五项专业回执。上游变更会使依赖成果失效。
 
 验收沿用 [Layout10 委托方程序](../../../z-MediPlanAgent/experiments/layout10/audit_site.py)，它从房间、墙体、门、家具及场地重建核查对象，独立于生成评分。委托方程序没有调用语言模型。行程来自原路径工具，独立验收复查了几何和连通性，没有另算一套行程。运行使用 tokease 的 `deepseek-v4.1-flash-1214/bd3`，没有给模型设随机种子。只发送合成资料。LangSmith 使用 MediPlan-V2 的私密追踪，链接在本机 result.json。
 

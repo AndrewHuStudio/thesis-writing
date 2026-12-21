@@ -4,7 +4,7 @@ Layout 01 通过后端基础验收。V2 已注册独立的 `floor_layout` 成果
 
 ## 1. 版本与交付
 
-开发基线为本地 `f4149fa7`，复用当前 Core、LangGraph 及上游正式成果接口。新增内容限定在 V2 后端。版本注册接入 `mediplan.py`，Layout 仅获准读取项目、任务书、拓扑和自身成果，Lead 的可委派角色仍为 Analyst、Topology 与 Reviewer。几何候选的 Schema 及存储用法已在隔离的 SQLite 测试库检验。 [角色权限](../../../z-MediPlanAgent/agents/layout.py) · [角色提示词](../../../z-MediPlanAgent/prompts/layout.md) · [组装入口](../../../z-MediPlanAgent/mediplan.py)
+开发基线为本地 `f4149fa7`，复用当前 Core、LangGraph 及上游正式成果接口。新增内容限定在 V2 后端。版本注册接入 `mediplan.py`，Layout 仅获准读取项目、任务书、拓扑和自身成果，Lead 的可委派角色仍为 Analyst、Topology 与 Reviewer。几何候选的 Schema 及存储用法已在隔离的 SQLite 测试库检验。 [角色权限](../../../z-MediPlanAgent/agents/layout.py) · [角色提示词](https://github.com/AndrewHuStudio/thesis-writing/blob/009067bcc495f8995ca60612abfca3ad19f05051/z-MediPlanAgent/prompts/layout.md) · [组装入口](../../../z-MediPlanAgent/mediplan.py)
 
 | 交付 | 验收依据 |
 | --- | --- |

@@ -69,7 +69,7 @@
 2. **拓扑与服务。** [Topology](../../../z-MediPlanAgent/agents/topology.py)发布 v4 ready 的实例和关系。[简化发布](../../../z-MediPlanAgent/tools/topology_access_network.py)限单入口、直通和患者路径，复杂分配走完整发布。[候诊单元](../../../z-MediPlanAgent/tools/layout_units.py)按任务书房间 ID 覆盖诊室。相同 ID 的重复诊室目前不能由 Layout 自行拆给两厅。第三章 GCN 给出的候选关系与分数只供 Topology 判断，保留来源和版本，不作为建筑硬约束。连通、经由、共墙、服务和禁止借道各有不同含义。
 3. **生成。** [正式工具](../../../z-MediPlanAgent/tools/layout_tools.py#L91-L128)把 `organize` 单独分派。[auto](../../../z-MediPlanAgent/tools/layout_design.py#L164-L228)依次尝试 `balanced`、`spine` 和接触嵌入，前面构造满足返回条件便停止。它不会自动比较所有策略，也不会调用 `organize`。手选 `compact`、`frontage` 可以另试嵌入。正式嵌入使用 500 mm 格、4 秒、单线程、指定净面积零松弛且取首个可行解，不能把目标名称当成优化已完成。
 4. **比选与修订。** 每个来源快照最多 8 条候选或诊断，`organize` 每次至多 3 案。[有分厅服务的推荐](../../../z-MediPlanAgent/tools/layout_journeys.py)先查交付与旅程，再按最长往返、中位往返、跨厅往返、交通占比、接近距离逐项排序。只要前一项占优，后面代价再大也不会改变该次推荐。[局部修订](../../../z-MediPlanAgent/tools/layout_tools.py#L141-L162)可沿既有墙段移门。调整组团边界、保留不受影响诊区仍缺少一般解法。
-5. **发布与复核。** [交付契约](../../../z-MediPlanAgent/tools/layout_contract.py#L115-L179)要求实例全集与来源一一对应，室内开口服从正式 `access`。项目、任务书或拓扑变更会影响有效性。[完成标准](../../../z-MediPlanAgent/agents/layout_completion.py)要求 Layout 实际生成或修订、检查、发布、复测，整体交付还要求 Lead 同版复测和阻塞问题销项。[Reviewer](../../../z-MediPlanAgent/agents/reviewer.py)目前独立负责面积审查。测绘诊断只发布 `measured_layout_study`。
+5. **发布与复核。** [交付契约](../../../z-MediPlanAgent/tools/layout_contract.py#L115-L179)要求实例全集与来源一一对应，室内开口服从正式 `access`。项目、任务书或拓扑变更会影响有效性。[完成标准](https://github.com/AndrewHuStudio/thesis-writing/blob/009067bcc495f8995ca60612abfca3ad19f05051/z-MediPlanAgent/agents/layout_completion.py)要求 Layout 实际生成或修订、检查、发布、复测，整体交付还要求 Lead 同版复测和阻塞问题销项。[Reviewer](https://github.com/AndrewHuStudio/thesis-writing/blob/009067bcc495f8995ca60612abfca3ad19f05051/z-MediPlanAgent/agents/reviewer.py)目前独立负责面积审查。测绘诊断只发布 `measured_layout_study`。
 
 ### 形态为什么反复趋同
 
@@ -218,7 +218,7 @@
 
 - [Layout 的反馈工具](../../../z-MediPlanAgent/tools/layout_tools.py#L278-L309)能向 Topology 建议修改，证据可带当前版本、受影响对象、具体观察及替代方向。[问题记录](../../../z-MediPlanAgent/tools/design_issues.py)区分 `info`、`warning` 与 `blocking`。有效方案的备选建议不能冒充阻塞。Topology 按通常修订方式回应，正式问题由提出方复验。
 - [Topology 的读取权限](../../../z-MediPlanAgent/agents/topology.py)没有直接列入 `project` 与 `layout_study`。现阶段可由 [Lead](../../../z-MediPlanAgent/agents/lead.py) 交接场地条件和实测摘要，辅以带版本依据的反馈。候选之间的取舍不应只留在对话中。
-- [正式交接](../../../z-MediPlanAgent/tools/layout_contract.py#L82-L100)仍要求当前 v4 ready。拓扑改版后原研究与平面会失效，历史可对照，不能拿去直接发布。[Topology 完成标准](../../../z-MediPlanAgent/agents/topology_completion.py)要求实际发布，[Layout 完成标准](../../../z-MediPlanAgent/agents/layout_completion.py)要求发布与复测。现有机制能支撑串行修订，无法让两份未选定的拓扑同时作为当前正式输入。
+- [正式交接](../../../z-MediPlanAgent/tools/layout_contract.py#L82-L100)仍要求当前 v4 ready。拓扑改版后原研究与平面会失效，历史可对照，不能拿去直接发布。[Topology 完成标准](../../../z-MediPlanAgent/agents/topology_completion.py)要求实际发布，[Layout 完成标准](https://github.com/AndrewHuStudio/thesis-writing/blob/009067bcc495f8995ca60612abfca3ad19f05051/z-MediPlanAgent/agents/layout_completion.py)要求发布与复测。现有机制能支撑串行修订，无法让两份未选定的拓扑同时作为当前正式输入。
 - **最小增量假设。** 先在隔离试验中，用同一正式来源的临时副本比较两种局部改法，复用现有拓扑校验和几何测量。后续若值得接入，优先研究在专业工具内部试算拟议关系，不写当前正式版本，记录可追溯的比较证据。选定后由 Topology 正式发布、Layout 重新生成和校验、Lead 独立复测。试算不算交付，不放宽现有完成标准。跨角色保存试算结果的方式待讨论。
 
 ### 选回原方案的内存对照

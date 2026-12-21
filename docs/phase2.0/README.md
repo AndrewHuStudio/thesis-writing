@@ -47,7 +47,7 @@ Reviewer 对 C10、C12 只作有条件评价，对 C11 给出否定意见。三�
 | 取药至调剂单向交接 m，另测 | 62.83 | 8.18 |
 | 16 对洁污任务中室内共线超过 0.1 m，按案列出 | 0、0、0 | 6、16、8 |
 
-[路径计算](../../z-MediPlanAgent/layout_engine/itinerary.py)按角色可用门点和避柱折线计长，去掉把设计偏好折算成距离的惩罚。服务窗只作办理终点，公众不得穿越普通房间或工作门。室外段按实际进出次数另计，均程没有按人流量加权。[使用统计](../../z-MediPlanAgent/layout_engine/quality.py)区分同处交通空间、几何共线与过境候诊，不推断同时相遇或感染风险。公共及交通为任务书之外的轴线面积除以总轴线面积，第二种口径把两处候诊一并计入，以观察候诊兼交通的影响。外墙接触未计窗和日照。
+[路径计算](https://github.com/AndrewHuStudio/thesis-writing/blob/009067bcc495f8995ca60612abfca3ad19f05051/z-MediPlanAgent/layout_engine/itinerary.py)按角色可用门点和避柱折线计长，去掉把设计偏好折算成距离的惩罚。服务窗只作办理终点，公众不得穿越普通房间或工作门。室外段按实际进出次数另计，均程没有按人流量加权。[使用统计](https://github.com/AndrewHuStudio/thesis-writing/blob/009067bcc495f8995ca60612abfca3ad19f05051/z-MediPlanAgent/layout_engine/quality.py)区分同处交通空间、几何共线与过境候诊，不推断同时相遇或感染风险。公共及交通为任务书之外的轴线面积除以总轴线面积，第二种口径把两处候诊一并计入，以观察候诊兼交通的影响。外墙接触未计窗和日照。
 
 ## 真实执行及封存
 

@@ -69,13 +69,13 @@ def to_view(v):
     )
 
 
-def floor(c, v):
+def floor(c, v, *, sheet="03   /   首层图纸", patient_label="患者均程", primary="主入口"):
     v = to_view(v)
     p = v["plan"]
     q = v["check"]
     page(
         c,
-        "03   /   首层图纸",
+        sheet,
         title(v),
         f"首层平面图    /    1 ∶ 300     ·     {v['record']['label']}     /     图中标注为净面积",
     )
@@ -102,7 +102,7 @@ def floor(c, v):
             ("外包面积", f"{q['footprint']:,.1f}"),
             ("房间净面积", f"{q['net']:,.1f}"),
             ("公共及交通", f"{q['traffic_ratio']:.1%}"),
-            ("患者均程", f"{q['indoor']['patient']['mean']:.1f} m"),
+            (patient_label, f"{q['indoor']['patient']['mean']:.1f} m"),
         ]
     ):
         x = 708 + 112 * j
@@ -112,7 +112,7 @@ def floor(c, v):
     legend(c, 708, 164, ZONES[4:], 105)
     pos = 708
     for kind, tag, color in (
-        ("main", "主入口", TEAL),
+        ("main", primary, TEAL),
         ("staff", "医护 / 供给", ROLES["staff"]),
         ("waste", "污物外运", ROLES["waste"]),
     ):

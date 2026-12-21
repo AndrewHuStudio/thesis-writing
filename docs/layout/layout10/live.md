@@ -4,9 +4,9 @@
 
 ## 模型与角色的边界
 
-[研究入口](../../../z-MediPlanAgent/experiments/layout10/live.py)调用 MediPlan V2 原有的 ApiyiModel、LangGraph Runtime、Store、SQLite Checkpointer、任务预算、动态委派、反馈、Artifact 依赖和真实回执完成标准。服务为 tokease，模型为 `deepseek-v4.1-flash-1214/bd3`。没有设置模型随机种子，不保证重跑时生成相同答案。运行只发送合成委托和对应设计成果，LangSmith 沿用 MediPlan-V2 私密追踪。没有读取或改写用户的生产项目，也未启用 GCN、外部案例检索、Studio 或 Rhino。
+[研究入口](https://github.com/AndrewHuStudio/thesis-writing/blob/009067bcc495f8995ca60612abfca3ad19f05051/z-MediPlanAgent/experiments/layout10/live.py)调用 MediPlan V2 原有的 ApiyiModel、LangGraph Runtime、Store、SQLite Checkpointer、任务预算、动态委派、反馈、Artifact 依赖和真实回执完成标准。服务为 tokease，模型为 `deepseek-v4.1-flash-1214/bd3`。没有设置模型随机种子，不保证重跑时生成相同答案。运行只发送合成委托和对应设计成果，LangSmith 沿用 MediPlan-V2 私密追踪。没有读取或改写用户的生产项目，也未启用 GCN、外部案例检索、Studio 或 Rhino。
 
-默认版 Reviewer 只审计划面积。此次对五个现有 Agent 使用独立的[研究角色与权限](../../../z-MediPlanAgent/tools/layout10/agents_runtime.py)、[专业发布工具](../../../z-MediPlanAgent/tools/layout10/agents.py)、[几何和审查工具](../../../z-MediPlanAgent/tools/layout10/agents_design.py)以及 `prompts/layout10_*.md`。此研究组合与默认 CLI 的专业配置不同。没有改动 Core、默认角色和默认入口。Lead 启动后由模型自行委派，工具只负责业务校验、几何计算和版本管理。
+默认版 Reviewer 只审计划面积。此次对五个现有 Agent 使用独立的[研究角色与权限](https://github.com/AndrewHuStudio/thesis-writing/blob/009067bcc495f8995ca60612abfca3ad19f05051/z-MediPlanAgent/tools/layout10/agents_runtime.py)、[专业发布工具](https://github.com/AndrewHuStudio/thesis-writing/blob/009067bcc495f8995ca60612abfca3ad19f05051/z-MediPlanAgent/tools/layout10/agents.py)、[几何和审查工具](https://github.com/AndrewHuStudio/thesis-writing/blob/009067bcc495f8995ca60612abfca3ad19f05051/z-MediPlanAgent/tools/layout10/agents_design.py)以及 `prompts/layout10_*.md`。此研究组合与默认 CLI 的专业配置不同。没有改动 Core、默认角色和默认入口。Lead 启动后由模型自行委派，工具只负责业务校验、几何计算和版本管理。
 
 | 角色 | 可以决定和发布什么 | 验收依据 |
 |---|---|---|
@@ -68,6 +68,6 @@ A 只给出规模范围、单层用途和方便初复诊的目标，B 另指定�
 
 每次运行按适用阶段保存 input、change、task、run、events、decisions、artifacts、result、issued、audit 和 SQLite 项目。申请给模型的局部委托与期望动作隔离，委托方按版本重读成果核验。run 保存源文件哈希，result 保存预算、回答和私密追踪链接。表格与模型回答有冲突时应复查对应 issued 和 audit。首案的 10.0.0 快照见 `matrix/snapshot.zip` 及本地几何归档，首次运行的实时脚本和后续修订脚本有区别。
 
-[汇总程序](../../../z-MediPlanAgent/experiments/layout10/live_report.py)读取全部历史事件与交付物，复算委托条件、房间与门、摘要和版本来源。在 V2 目录运行 `.venv/Scripts/python -m experiments.layout10.live_report`，生成 `runs.csv`、`deliveries.csv` 和 `summary.json`。前者逐批保留暂停、异常、角色状态与失败工具回执，第二份按同一任务串接续办。首交付 393 次模型调用，门实验含补测 301 次，对调 97 次。连同两份开发试验共 827 次，事件中累计 6,934,016 个 token，另有 9 个 token 的连通性探测。37 份结果取回 LangSmith 跟踪链接。异常中断的前段仍按本地事件计数。
+[汇总程序](https://github.com/AndrewHuStudio/thesis-writing/blob/009067bcc495f8995ca60612abfca3ad19f05051/z-MediPlanAgent/experiments/layout10/live_report.py)读取全部历史事件与交付物，复算委托条件、房间与门、摘要和版本来源。在 V2 目录运行 `.venv/Scripts/python -m experiments.layout10.live_report`，生成 `runs.csv`、`deliveries.csv` 和 `summary.json`。前者逐批保留暂停、异常、角色状态与失败工具回执，第二份按同一任务串接续办。首交付 393 次模型调用，门实验含补测 301 次，对调 97 次。连同两份开发试验共 827 次，事件中累计 6,934,016 个 token，另有 9 个 token 的连通性探测。37 份结果取回 LangSmith 跟踪链接。异常中断的前段仍按本地事件计数。
 
 当前研究入口可用 `.venv/Scripts/python -m experiments.layout10.live 新批次名 L0A` 对合成输入重新开展真实模型实验。新批次会创建独立目录并消耗配置的模型服务额度。用 `--resume 原批次名` 从预算终止处追加有限步数，用 `--amend 已验收批次名` 产生新的修改委托，附加 `--move` 可在已改门的成果上提出位置对调。每次恢复或修订都使用独立的数据库副本。重跑新版不会覆盖或重现历史模型的全部决策。

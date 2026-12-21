@@ -56,7 +56,7 @@ assert check(case, plans[0])["ok"]
 
 ## 多智能体
 
-[模型实验入口](../../../z-MediPlanAgent/experiments/layout10/live.py)为单独的 V2 研究配置。只传合成场地、需求和设计成果。运行下列命令会调用本机已配置的模型服务并消耗额度。使用唯一批次名。第二条只适用于首条已交付并通过独立复测的情况。需要恢复的预算中止或异常见[多智能体记录](live.md)。
+[模型实验入口](https://github.com/AndrewHuStudio/thesis-writing/blob/009067bcc495f8995ca60612abfca3ad19f05051/z-MediPlanAgent/experiments/layout10/live.py)为单独的 V2 研究配置。只传合成场地、需求和设计成果。运行下列命令会调用本机已配置的模型服务并消耗额度。使用唯一批次名。第二条只适用于首条已交付并通过独立复测的情况。需要恢复的预算中止或异常见[多智能体记录](live.md)。
 
 ```powershell
 .venv/Scripts/python -m experiments.layout10.live demoDesign L0A

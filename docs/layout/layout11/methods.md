@@ -10,7 +10,7 @@
 | 08 | [二维切分](../../../z-MediPlanAgent/tools/layout08/cells.py) · [组团组合](../../../z-MediPlanAgent/tools/layout08/commons.py) · [F](../layout08/Layout08-50.png) | 局部可转角、共用厅，子树接公共前厅时靠退让、补位与额外连接处理边缘。F 三处候诊均有分诊邻接，图上仍能看到组团间空隙。 |
 | 09 | [整体构架](../../../z-MediPlanAgent/tools/layout09/frame.py) · [反向改宽](../../../z-MediPlanAgent/tools/layout09/response.py) · [F](../layout09/F.png) | 共同公共段与两侧布置减少外部缝隙，重新切分可响应尺寸。大量组团仍以同一条公共空间为起点。保留外凹、相向槽与未分配内孔分开测量。 |
 | 10 | [分区](../../../z-MediPlanAgent/tools/layout10/partition.py) · [交换](../../../z-MediPlanAgent/tools/layout10/organization.py) · [定位](../../../z-MediPlanAgent/tools/layout10/location.py) · [搜索](../../../z-MediPlanAgent/tools/layout10/search.py) · [S08](../layout10/S08.png) | 在列数、排数、两侧分组与等高闭合确定后交换组团。位姿检验对孔洞有专门处理，但不能根据障碍物主动调整孔径。最多深化 12 案，达到 4 案可提前停。策略标签还牵动走廊宽度，不能按四种独立算法计。 |
-| 10 智能体 | [组织协议](../../../z-MediPlanAgent/tools/layout10/agents.py) · [设计接口](../../../z-MediPlanAgent/tools/layout10/agents_design.py) | 附加共墙和评分偏好能传递，科室方位、软邻近、候诊组织意图没有专门字段。11 保留原有必需共墙，另加可验证的设计意图。 |
+| 10 智能体 | [组织协议](https://github.com/AndrewHuStudio/thesis-writing/blob/009067bcc495f8995ca60612abfca3ad19f05051/z-MediPlanAgent/tools/layout10/agents.py) · [设计接口](https://github.com/AndrewHuStudio/thesis-writing/blob/009067bcc495f8995ca60612abfca3ad19f05051/z-MediPlanAgent/tools/layout10/agents_design.py) | 附加共墙和评分偏好能传递，科室方位、软邻近、候诊组织意图没有专门字段。11 保留原有必需共墙，另加可验证的设计意图。 |
 
 [基线复算程序](../../../z-MediPlanAgent/experiments/layout11/baseline.py)核对旧冻结散列与五批 297 个原始候选的签名、患者中位数，重跑第二轮 21 题的分区和定位。各阶段按完整矩形、边角退让、内部留孔依次为 1086 / 417 / 175，745 / 336 / 0，62 / 19 / 0，18 / 3 / 0。初始及定位为重新生成，深化及首案取原存档。原有门墙功能可独立复用，定位前的候选空间已限制庭院。[分场地计数](../../../z-MediPlanAgent/workspace/acceptance/layout11/baseline.json)
 

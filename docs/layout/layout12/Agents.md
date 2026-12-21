@@ -6,14 +6,14 @@
 
 两个委托均为本轮合成。输入包含自然语言和可机读的米制红线、可建区、接近点、层数、必设业务与实体房间数范围。没有输入房间清单、每科诊室数、面积、构思或选案。合成题明确比较两种组织。试验检验的是给定这些基本信息后的自主设计，不检验从任意自然语言、手绘总图或 CAD 提取条件的能力。模型没有接收患者信息、标注原图或个人设计资料。
 
-[默认 V2 入口](../../../z-MediPlanAgent/mediplan.py) 注册既有任务书、知识、拓扑、网络和 Layout07 等工具。[本轮研究入口](../../../z-MediPlanAgent/experiments/layout12/live.py) 使用同一套 Core 的 Runtime、委派、共享 Store、任务预算、LangGraph 事件与 SQLite 检查点，另行装配 [Layout12 专业能力](../../../z-MediPlanAgent/tools/layout12/agents_runtime.py)。没有改写 Core 或替换正式入口。专业模型取得的是训练子集统计、结构化参数、已发布成果摘要及其可读详情。它们没有在这两次试验中直接阅读渲染图，也未调用正式入口的外部案例检索。图面复读为试验后的独立工作。
+[默认 V2 入口](../../../z-MediPlanAgent/mediplan.py) 注册既有任务书、知识、拓扑、网络和 Layout07 等工具。[本轮研究入口](https://github.com/AndrewHuStudio/thesis-writing/blob/009067bcc495f8995ca60612abfca3ad19f05051/z-MediPlanAgent/experiments/layout12/live.py) 使用同一套 Core 的 Runtime、委派、共享 Store、任务预算、LangGraph 事件与 SQLite 检查点，另行装配 [Layout12 专业能力](https://github.com/AndrewHuStudio/thesis-writing/blob/009067bcc495f8995ca60612abfca3ad19f05051/z-MediPlanAgent/tools/layout12/agents_runtime.py)。没有改写 Core 或替换正式入口。专业模型取得的是训练子集统计、结构化参数、已发布成果摘要及其可读详情。它们没有在这两次试验中直接阅读渲染图，也未调用正式入口的外部案例检索。图面复读为试验后的独立工作。
 
 | 角色 | 本轮模型能够决定的内容 | 工具与不能越过的边界 |
 |---|---|---|
 | Lead | 给谁派哪项任务，何时复验、继续或停止，如何解释取舍 | 读取委托及各版成果，无权替专业角色写入正式结果 |
-| Analyst | 各科诊室数、候诊席假设、可选业务、希望使用的入口角色 | [develop_program](../../../z-MediPlanAgent/tools/layout12/agents.py) 发布 program。固定业务、诊室数或已有详细清单受保护。辅助房、面积、入口的增补由[策划工具](../../../z-MediPlanAgent/tools/layout12/program.py)计算 |
+| Analyst | 各科诊室数、候诊席假设、可选业务、希望使用的入口角色 | [develop_program](https://github.com/AndrewHuStudio/thesis-writing/blob/009067bcc495f8995ca60612abfca3ad19f05051/z-MediPlanAgent/tools/layout12/agents.py) 发布 program。固定业务、诊室数或已有详细清单受保护。辅助房、面积、入口的增补由[策划工具](../../../z-MediPlanAgent/tools/layout12/program.py)计算 |
 | Topology | 是否查询预测，选择结构类型、优先科室和邻近科室对 | predict_access 只读，给出版本、候选数量和前八条直接通行关系的原始分数。organize_care 发布 organization。未知组、同组自邻、遗漏指定对比由工具拒收 |
-| Layout | 选择构思编号、变体种子，权衡实测表现后选案或改案 | [explore_building](../../../z-MediPlanAgent/tools/layout12/agents_design.py) 发布 study，select_plan 发布 selection。几何算法计算实际门墙、摆件与流线。模型不能直接改分 |
+| Layout | 选择构思编号、变体种子，权衡实测表现后选案或改案 | [explore_building](https://github.com/AndrewHuStudio/thesis-writing/blob/009067bcc495f8995ca60612abfca3ad19f05051/z-MediPlanAgent/tools/layout12/agents_design.py) 发布 study，select_plan 发布 selection。几何算法计算实际门墙、摆件与流线。模型不能直接改分 |
 | Reviewer | 认可或退回，指定返工专业和具体问题，复验新选择 | assess_plan 复核选案指纹并从实体重算，发布 review。无权改变选案或任务书，硬错误不能认可 |
 
 依赖关系约束成果能否使用。模型决定何时委派与是否重做，启动程序没有预写各角色的工具调用序列。修改策划使下游构思和试排失效，重选使旧审查失效。完成条件要求每项当前专业发布有对应工具回执、审查有效且认可。工具回执拒绝、方案审查退回、模型调用失败三者分开记录。结束后重新读取委托和实体，检查成果版本、委托字段、清单、图纸指纹、房间数量与测量一致性。[测量方法](Reviewer.md)与候选筛查共用，独立性限于重新取数和检查。
@@ -104,6 +104,6 @@ Layout 改选种子 417，沿用两个构思。转折型[第一案](../../../z-M
 | 看每轮候选与失败原图 | [全部试排](../../../z-MediPlanAgent/workspace/acceptance/layout12/review/live-studies.json) 中 pilot 为试点，frozen 的前三项依次为自主首轮、自主返工、干预后续办。plans 保留有效候选，method.journal 中的 rejected 保留净短边未过的图纸 |
 | 重新测量 | [首选任务书](../../../z-MediPlanAgent/workspace/acceptance/layout12/review/live-case.json)、[首选图](../../../z-MediPlanAgent/workspace/acceptance/layout12/review/live-first.json)、[复验退回图](../../../z-MediPlanAgent/workspace/acceptance/layout12/review/live-rejected.json) 可直接传入 [audit](../../../z-MediPlanAgent/tools/layout12/review.py)。[实门路径复算](../../../z-MediPlanAgent/workspace/acceptance/layout12/review/live-routes.json) 给出员工受影响房间 ID 和全部路径点 |
 | 查对比表与过门顺序 | [试点](../../../z-MediPlanAgent/workspace/acceptance/layout12/review/live-pilot.json)、[自主试验](../../../z-MediPlanAgent/workspace/acceptance/layout12/review/live-frozen.json)、[续办](../../../z-MediPlanAgent/workspace/acceptance/layout12/review/live-followup.json) 逐一复测 4、6、4 份有效候选记录，含两份重复方案。比较表可直接对照的 346 个指标值全部相同。1,382 条路径、10,104 次室内转换未见漏门、错门、窗口穿越、碰实墙或长度超差。方法见 [Reviewer.md](Reviewer.md) |
-| 核对权限与失效 | [专业工具测试](../../../z-MediPlanAgent/tests/test_layout12_agents.py) 验证明确业务不可删改、权限隔离、旧审查作废、重复实体不可代替复验。脚本测试只说明工具行为，未计入上述真实委派 |
+| 核对权限与失效 | [专业工具测试](https://github.com/AndrewHuStudio/thesis-writing/blob/009067bcc495f8995ca60612abfca3ad19f05051/z-MediPlanAgent/tests/test_layout12_agents.py) 验证明确业务不可删改、权限隔离、旧审查作废、重复实体不可代替复验。脚本测试只说明工具行为，未计入上述真实委派 |
 
 同一角色在试点中多次读取完整结果，Layout 耗尽单轮调用额度后仍有有效选案。冻结任务有 13 次工具拒收，另有多次成功但重复的读取。后续应优先向 Layout 返回相对上一选案的实体差异、未改善的房间和可改变的入口关系，再选择返工范围。只有更多独立委托采用相同预算和盲审标准后，才能估计自主成功率。

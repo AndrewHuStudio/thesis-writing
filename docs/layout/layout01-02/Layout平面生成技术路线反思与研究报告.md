@@ -262,7 +262,7 @@
 
 ### 8.3 六种组织模式对应六种可检验的判断
 
-按第三章 Git 存档 `3cc1deaf` 的“医院首层平面空间组织模式”及表 3-1 核对，原文已强调组合。工作区该版 DOCX 当前缺失，未恢复或覆盖论文。可对照[开发方案](Layout开发方案.md)和[角色提示](../../../z-MediPlanAgent/prompts/layout.md)。
+按第三章 Git 存档 `3cc1deaf` 的“医院首层平面空间组织模式”及表 3-1 核对，原文已强调组合。工作区该版 DOCX 当前缺失，未恢复或覆盖论文。可对照[开发方案](Layout开发方案.md)和[角色提示](https://github.com/AndrewHuStudio/thesis-writing/blob/009067bcc495f8995ca60612abfca3ad19f05051/z-MediPlanAgent/prompts/layout.md)。
 
 | 先验 | 何时尝试与如何调整 | 可能否决它的证据 |
 | --- | --- | --- |
