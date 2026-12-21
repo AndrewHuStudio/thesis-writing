@@ -6,6 +6,7 @@
 
 | 阶段与技术记录 | 设计图册 | 研究问题与结论 |
 |---|---|---|
+| [Phase 1.9](phase1.9/README.md) | [独立引擎与门诊三案](phase1.9/MediPlan-Phase1.9.pdf) | 同一 B 案三份真实交付，五类局部图两两不同。入口重排保护其余七组，医护绕行和药品交接仍需改进。 |
 | [Phase 1.8](phase1.8/README.md) | [三尺度盲测](phase1.8/MediPlan-Phase1.8.pdf) | 受控补测中 A、B 交付，C 未成图。24 条记录的入口前排均相同，见[组团复核](phase1.8/MediPlan-Group-Design-Review.md)。 |
 | [Phase 1.7](../z-MediPlanAgent/docs/development.md#phase-17-离线复验) | 离线回放 | 170 次历史请求中，F 局改和 B 改案的输入字节数分别下降 56.24% 和 53.21%。[原始诊断](phase1.5/Token-Consumption-Diagnosis.md)与线上 Token 分开统计。 |
 | [Phase 1.6](phase1.6/README.md) | [稳定性](phase1.6/Stability.pdf) | 冻结版首组 8/8 交付，第二组遇服务错误。 |

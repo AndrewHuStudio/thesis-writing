@@ -251,11 +251,13 @@ def graph(c, cases):
 
 
 def pharmacy(c, cases):
+    from .replay import handover
+
     page(
         c,
         "04   /   组团构造",
         "取药与调剂之间仍有断点",
-        "橙色为窗口，绿色为调剂，虚线连接两房中心    /    虚线不代表实际通道",
+        "橙色为取药，绿色为调剂    /    虚线为中心直距，蓝线为医护步行",
     )
     for i, v in enumerate(cases):
         x = 35 + 379 * i
@@ -269,12 +271,16 @@ def pharmacy(c, cases):
             rect(c, *m.pt(a, b), (u - a) * m.s, (t - b) * m.s, color)
             points.append(((a + u) / 2, (b + t) / 2))
         line(c, *m.pt(*points[0]), *m.pt(*points[1]), INK, 1, [3, 2])
+        extra = handover(v)
+        m.route(extra, width=1.75)
         for pt, n in zip(points, ["取", "调"]):
             dot(c, *m.pt(*pt), 7.5, INK)
             px, py = m.pt(*pt)
             text(c, px, py - 3, n, 8.5, WHITE, True, "c")
         text(c, x, 265, "房间中心直距", 10, MUTE)
-        text(c, x + 344, 265, f"{dist(*points):.1f} m", 15, INK, True, "r")
+        text(c, x + 149, 265, f"{dist(*points):.1f} m", 13, INK, True, "r")
+        text(c, x + 182, 265, "后场步行", 10, MUTE)
+        text(c, x + 344, 265, f"{extra['indoor']:.2f} m", 15, "#1669A0", True, "r")
         line(c, x, 249, x + 345, 249)
         for j, k in enumerate(["R030", "R031"]):
             text(c, x, 224 - 23 * j, f["names"][k], 10, INK, True)
@@ -284,7 +290,7 @@ def pharmacy(c, cases):
         c,
         35,
         80,
-        "三案均有对公众开放的取药窗和独立工作入口，均未实现 R030 与 R031 之间的直接交接。原 69 条行程没有单独测试调剂到窗口的送药任务，通行完整不能代替工艺审查。",
+        "三案均未实现 R030 与 R031 之间的直接交接。蓝线在原案上按医护权限另行测算，未计入原 69 条行程。02 的后场步行超过百米，需调整两房归属。",
         1100,
         10.2,
         17,

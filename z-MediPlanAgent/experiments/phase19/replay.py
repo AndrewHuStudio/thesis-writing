@@ -14,7 +14,7 @@ from statistics import mean
 import networkx as nx
 from shapely import box
 
-from layout_engine import measure
+from layout_engine import measure, Conflict
 from layout_engine.floor import axis_plan
 from layout_engine.study import redesign_check
 from layout_engine.review import fingerprint
@@ -154,6 +154,24 @@ def waste_factor(v, anchor):
     return dict(plan=f, check=check, problem=p, intent=o, record=v["record"])
 
 
+def interface_test(v, pair):
+    """Append exactly one hard relation and regenerate with the recorded sizing controls."""
+    p = v["problem"]
+    o = v["intent"] | dict(direct=[*v["intent"]["direct"], list(pair)])
+    f = axis_plan(p, o, **v["record"]["control"])
+    return v | dict(plan=f, intent=o, check=measure(p, o, f))
+
+
+def handover(v):
+    """A diagnostic outside the 69 commissioned trips. No re-optimisation."""
+    from layout_engine.routes import walks
+
+    trip = dict(id="extra", role="staff", stops=["R031", "R030"])
+    routes, errors = walks(v["problem"] | dict(trips=[trip]), v["intent"], v["plan"])
+    assert not errors, errors
+    return routes[0]
+
+
 def verify(rows):
     cases = {}
     for x in rows:
@@ -183,5 +201,17 @@ if __name__ == "__main__":
             for key in ("B1", "B2", "B3"):
                 alt = waste_factor(v, key)
                 print(label, key, describe(v["problem"], alt))
-        if label == "B07":
-            print(label, "changed entry", describe(v["problem"], factor(v)))
+        if "base" not in v["record"]:
+            print(label, "R031 to R030 (extra)", handover(v)["indoor"])
+        if label in ("B07", "B08"):
+            for condition in ("entry", ("R030", "R031"), ("R029", "H048")):
+                try:
+                    alt = factor(v) if condition == "entry" else interface_test(v, condition)
+                    print(
+                        label,
+                        condition,
+                        describe(v["problem"], alt)["flows"]["patient"],
+                        alt["check"]["indoor"]["patient"]["maximum"],
+                    )
+                except Conflict as exc:
+                    print(label, condition, "infeasible", exc)

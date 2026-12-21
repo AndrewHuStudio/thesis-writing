@@ -4,7 +4,7 @@ V2 从同级 [MediGraph](../m-MediGraph/README.md) 读取共享空间词典，�
 
 [第一阶段后端与正式运行方法](../docs/phase1/README.md) · [联合验收图册](../docs/phase1/MediPlan-Phase1.pdf) · [真实委托与失败记录](../docs/phase1/Acceptance.md) · [Rhino 数据交接](../docs/phase1/Rhino-Handoff.md)
 
-Lead 按委托调用 Analyst 编制任务书、Topology 设计空间组织、Layout 生成和修订平面、Reviewer 独立复核面积或流线。现有逐房间方案与 Layout18 组团方案共用正式运行图和项目库。组团方案支持历史重选、独立复测及场地坐标导出。
+Lead 按委托调用 Analyst 编制任务书、Topology 设计空间组织、Layout 生成和修订平面、Reviewer 独立复核面积或流线。新米制场地使用独立的 `layout_engine/`，历史项目保留读取和历史研究回放能力。查阅[研究索引](../docs/README.md)、[Phase 1.9 复现说明](../docs/phase1.9/README.md)和[三案平面图册](../docs/phase1.9/MediPlan-Phase1.9.pdf)。
 
 [Layout 06 场地与整体组织](../docs/layout/layout03-07/Layout06场地与整体组织验收.md) · [Layout 05 规模验收](../docs/layout/layout03-07/Layout05规模验证验收.md) · [Layout 后端验收与运行示例](../docs/layout/layout03-07/Layout03-04后端闭环验收.md) · [空间拓扑成果契约](docs/topology.md) · [知识服务和本地索引](knowledge/README.md#knowledge-service)
 
@@ -13,6 +13,7 @@ Lead 按委托调用 Analyst 编制任务书、Topology 设计空间组织、Lay
 | 路径 | 职责 |
 | --- | --- |
 | `core/`、`agents/`、`prompts/`、`tools/`、`knowledge/` | Python 智能体运行、专业能力及知识 |
+| `layout_engine/` | 组团分配、墙柱门洞、路径、局改边界与独立复测 |
 | `frontend/` | 独立 React 前端，当前提供本地 Mock 模式入口 |
 | `contracts/`、`rhino/` | 跨语言契约和 Rhino 宿主的目录及职责说明 |
 | `tests/`、`frontend/tests/`、`rhino/Tests/` | Python、前端和 Rhino 宿主的独立测试目录 |
@@ -69,7 +70,7 @@ Token 余量不足时，暂停结果会给出所需预留。用 `resume <task_id
 | `read_state` | `keys` 为要查询的键。必须有这些键的当前版本读取回执，缺失键可报告版本 0。 |
 | `area_review` | `schedules` 为待审查清单。每份清单都要有当前版本的审查结果，可以报告发现问题或资料不全。 |
 | `area_delivery` | `schedules` 为允许采用的清单。备忘须在当前任务保存，且与所采用清单的当前版本和净面积一致。 |
-| `ground_delivery` | `operation` 为 `design` 或 `revise`，另需 `review` 布尔值。历史重选在修订时可附 `restore_revision`。 |
+| `ground_delivery` | `operation` 为 `design` 或 `revise`，另需 `review` 布尔值。新引擎的局改要求当前楼层和对应审查，正式交付使用 `review=true`。 |
 | `floor_review` | `floor_revision` 指定现行平面版本，独立审查室内行程和通行问题。 |
 | `requirements` | `operation` 为 `analyze`（专业分析）、`program`（分层组团策划）、`draft`（初建）或 `revise`（修订）。分析返回可直接交付的结构化发现，编制和修订交付当前任务书版本。发布任务可选传入 `confirmed_site_m2` 和 `confirmed_rooms` 核对已确认数值。 |
 
@@ -77,9 +78,9 @@ Token 余量不足时，暂停结果会给出所需预留。用 `resume <task_id
 
 任务书沿用相同的 `requirements` 入口。Analyst 创建并按需读取和更新私有草稿，通过校验后发布正式 `design_brief`。简单任务可在创建时一并填入内容。继续未发布任务时，使用原项目库、任务 ID，并在消息中说明继续已有草稿。
 
-需求起点的平面任务在同一项目库中先用 `seed` 载入[米制场地示例](../docs/layout/layout03-04/site.json)，指定 `--task-type plan_delivery` 和 `--task-scope '{"operation":"design"}'`。变更时在原线程用 `resume` 发起 `revise`。需要核实的房间可列入 `confirmed_rooms`。用 `python -m experiments.layout_acceptance ../docs/layout/layout03-04` 可离线复测已归档的三版平面。`python -m experiments.layout05_report` 可离线核对规模试验。分区候诊、场地适应及真实旅程用 `python -m experiments.layout06_report` 复算，详见[当前输入条件与能力清单](../docs/layout/layout06/能力清单.md)。
+新首层设计用 `seed` 在独立项目库载入含 `layout_site` 的米制 `project`，指定 `--task-type ground_delivery` 和 `--task-scope '{"operation":"design","review":true}'`。已有明确清单时同时提供 `rooms` 和 `trips`，仅有科室规模时由 Analyst 补齐。历史 `plan_delivery`、`restore_revision` 等研究操作限相应历史环境。用 `python -m experiments.layout_acceptance ../docs/layout/layout03-04` 可离线复测已归档的三版平面。`python -m experiments.layout05_report` 可离线核对规模试验。分区候诊、场地适应及真实旅程用 `python -m experiments.layout06_report` 复算，详见[当前输入条件与能力清单](../docs/layout/layout06/能力清单.md)。
 
-有正式任务书后，可用 `--task-type topology --task-scope '{"operation":"design"}'` 在同一项目库中发起拓扑设计。局部修订用 `revise`。Lead 收到 `spatial_topology` 的版本引用，可以按路径读取概念节点、独立实例、流线、约束和依据。正式任务书变化后，原拓扑保留供历史对照，修订发布后再用于下游。正式任务书的净面积和分组小计可用 `read_design_brief_areas` 按版本查询。
+旧项目的概念拓扑保留原接口。有正式任务书后，可用 `--task-type topology --task-scope '{"operation":"design"}'` 在同一项目库中发起拓扑设计。局部修订用 `revise`。Lead 收到 `spatial_topology` 的版本引用，可以按路径读取概念节点、独立实例、流线、约束和依据。正式任务书变化后，原拓扑保留供历史对照，修订发布后再用于下游。正式任务书的净面积和分组小计可用 `read_design_brief_areas` 按版本查询。
 
 需要共享审查明细时，在委托中说明要发布报告。Reviewer 可以保存完整的 `area_review_report`，Lead 的交接回执会收到摘要及 `artifacts` 中的版本引用。模型可用 `read_artifact` 读取所需部分。例如，`{"key":"area_review_report","revision":1,"path":["reviews",0,"missing_ids"],"limit":10}` 读取首份审查报告的前十条缺项。若返回 `next_offset`，以同一版本和路径继续读取。引用过期时工具返回 `stale_revision` 和当前版本，任务应按原要求重新核对来源。
 
