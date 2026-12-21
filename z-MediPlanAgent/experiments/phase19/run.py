@@ -122,7 +122,25 @@ def execute(name, action):
                 ]
             else:
                 args += ["--message", REVISION]
-    if action != "recover":
+        if action == "recheck":
+            from tools.group_design import verified
+
+            store = Store(db)
+            n = store.read(["floor_layout"])["floor_layout"][0]
+            f, _ = verified(store.read, n)
+            report = store.read(["floor_review_report"])["floor_review_report"]
+            if (
+                source["status"] != "needs_input"
+                or not f["change"]
+                or f["change"]["report"] != report[0]
+                or f["change"]["previous"] != report[1]["check"]["plan_id"]
+            ):
+                raise ValueError("Expected an interrupted revision awaiting independent recheck")
+            args += [
+                "--message",
+                f"继续原委托。floor_layout 第 {n} 版已发布，旧报告过期是正常版本保护。现在委派 reviewer，task_scope 仅填 floor_revision={n}，由其独立量测、发布 review_floor_layout（expected_revision={report[0]}）。Lead 核对当前版本和实测，交付本次重排与遗留问题即可。无需继续改动或回退，禁止混用旧报告。",
+            ]
+    if action not in ("recover", "recheck"):
         args += [
             "--task-type",
             "ground_delivery",
@@ -169,6 +187,6 @@ def execute(name, action):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("name")
-    parser.add_argument("action", choices=["design", "revise", "recover"])
+    parser.add_argument("action", choices=["design", "revise", "recover", "recheck"])
     opts = parser.parse_args()
     raise SystemExit(execute(opts.name, opts.action))

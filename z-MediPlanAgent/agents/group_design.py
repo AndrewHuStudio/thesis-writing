@@ -317,6 +317,14 @@ class GroundRuntime(Runtime):
                     "Local redesign is a separate revise commission. Report the current review and open issues.",
                 )
         if state and state["completion_scope"].get("operation") == "revise":
+            if args["agent"] == "topology":
+                version = self.store.read([FLOOR])[FLOOR][0]
+                _, review, stale = self.store.describe([REPORT])[REPORT]
+                if not review or stale or review["sources"][FLOOR] != version:
+                    raise ToolError(
+                        "review_due",
+                        f"First delegate reviewer with task_scope={{floor_revision:{version}}} on the already published floor. An old review cannot authorize another edit.",
+                    )
             if args["agent"] == "layout" and not any(
                 row["tool"] == EDIT_GROUP.name and row["receipt"]["ok"] for row in state.get("evidence", [])
             ):

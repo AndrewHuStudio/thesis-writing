@@ -130,6 +130,30 @@ def run():
         assert scene["floor"]["change"]["base"] == 1
         assert db.read_revision("floor_review_report", 1)[1] is True
         assert not seq
+        # An unselected proposal must not inherit a previously completed Lead acceptance.
+        from core.completion import CompletionContext
+        from agents.group_design import completion
+
+        def pending(keys):
+            records = db.read(keys)
+            if "group_edit" in keys:
+                records["group_edit"] = (2, dict(base=2))
+            return records
+
+        evidence = out["evidence"] + [
+            dict(
+                agent="topology",
+                tool="redesign_arrival",
+                receipt={"ok": True},
+                artifact=dict(key="group_edit", revision=2),
+            )
+        ]
+        assert (
+            "Pending edit"
+            in completion(
+                CompletionContext(dict(operation="revise", review=True), tuple(evidence), pending), True
+            ).reason
+        )
         # The old generator must remain unreachable even for a project without any room schedule.
         from tools.commission_input import complete
         from core.tools import ToolError

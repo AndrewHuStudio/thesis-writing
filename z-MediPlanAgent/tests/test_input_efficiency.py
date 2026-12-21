@@ -99,8 +99,10 @@ class InputEfficiencyTests(unittest.TestCase):
         from core.workspace import ACCEPTANCE
         from experiments.input_replay import CASES, restore
         from tools.reviewer.recheck import compare_floors
+        import os
+        archive = Path(os.environ.get("MEDIPLAN_REPLAY_ROOT", ACCEPTANCE / "performance")).resolve()
         for case, revision in zip(CASES, [3, 2]):
-            path = (ACCEPTANCE / "performance" / case).parent / "project.sqlite3"
+            path = (archive / case).parent / "project.sqlite3"
             if not path.is_file():
                 self.skipTest("Phase 1.6 local checkpoint archive absent")
             with (tempfile.TemporaryDirectory() as tmp,
