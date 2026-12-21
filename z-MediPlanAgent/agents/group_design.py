@@ -1,0 +1,270 @@
+"""Use the shared LangGraph runtime and immutable evidence for professional delivery."""
+
+from functools import partial
+from core.runtime import Agent, Runtime
+from core.completion import CompletionCheck, CompletionStandard
+from core.tools import object_schema, ToolError
+from tools.group_brief import (
+    PROJECT,
+    BRIEF,
+    ORG,
+    EDIT,
+    STUDY,
+    FLOOR,
+    REPORT,
+    ALL,
+    POS,
+    PROGRAM,
+    ORGANIZE,
+    EDIT_GROUP,
+)
+from tools.group_design import GENERATE, SELECT, REVIEW, INSPECT, MEASURE, ARTIFACTS, tools, handoff
+from layout_engine.site import anchors
+
+
+def matches(ctx, role, tool, key=None, revision=None):
+    return [
+        r
+        for r in ctx.evidence
+        if r["agent"] == role
+        and r["tool"] == tool
+        and r["receipt"]["ok"]
+        and (not key or r.get("artifact") == dict(key=key, revision=revision))
+    ]
+
+
+def publication(ctx, role, tool):
+    key = tool.publishes
+    n, v = ctx.read([key])[key]
+    if not v or not matches(ctx, role, tool.name, key, n):
+        return CompletionCheck("Need current publication via " + tool.name)
+    if any(v["sources"][k] != rev for k, (rev, _) in ctx.read(list(v["sources"])).items()):
+        return CompletionCheck("Check current sources")
+    if key == REPORT:
+        if v["sources"][FLOOR] != ctx.scope["floor_revision"]:
+            return CompletionCheck("Wrong floor version")
+        if not any(r["arguments"]["revision"] == v["sources"][FLOOR] for r in matches(ctx, role, MEASURE)):
+            return CompletionCheck("Measure the floor independently")
+    if key == ORG and v["sources"][BRIEF] != ctx.scope["brief_revision"]:
+        return CompletionCheck("Wrong brief")
+    if key == EDIT and v["base"] != ctx.scope["floor_revision"]:
+        return CompletionCheck("Wrong baseline")
+    return CompletionCheck(result=dict(artifact=dict(key=key, revision=n), sources=v["sources"]))
+
+
+def completion(ctx, lead):
+    check = publication(ctx, "layout", SELECT)
+    if check.reason:
+        return check
+    n, f = ctx.read([FLOOR])[FLOOR]
+    d = f["delivery"]
+    if ctx.scope.get("organization_revision", f["sources"][ORG]) != f["sources"][ORG]:
+        return CompletionCheck("Wrong organization")
+    s = d["study_revision"]
+    if not matches(ctx, "layout", GENERATE.name, STUDY, s) or not any(
+        r["arguments"]["study_revision"] == s
+        and any(
+            row["valid"] and row["candidate"] == d["candidate"] for row in r["receipt"]["data"]["comparison"]
+        )
+        for r in matches(ctx, "layout", INSPECT)
+    ):
+        return CompletionCheck("Need generation, inspection and verified selection in this task")
+    for role in ["layout", "lead"] if lead else ["layout"]:
+        if not any(
+            r["arguments"]["revision"] == n
+            and r["receipt"]["data"]["assessment_sha256"] == d["assessment_sha256"]
+            for r in matches(ctx, role, MEASURE)
+        ):
+            return CompletionCheck(role + " must measure_floor_layout on this revision")
+    if lead:
+        if ctx.scope["operation"] == "revise":
+            if not f["change"] or not matches(ctx, "topology", EDIT_GROUP.name, EDIT, f["change"]["edit"]):
+                return CompletionCheck("Require a reviewed local revision and proposal in this task")
+        elif f["change"]:
+            return CompletionCheck("A local revision is not a new commission")
+        if ctx.scope["review"]:
+            from dataclasses import replace
+
+            audit = publication(replace(ctx, scope={"floor_revision": n}), "reviewer", REVIEW)
+            if audit.reason:
+                return audit
+            check.result["review"] = audit.result
+    check.result.update(d)
+    return check
+
+
+def status(store, state):
+    data = store.describe(ALL)
+
+    def get(k):
+        return data[k][1] if not data[k][2] else None
+
+    p, b, o, e, f, r = map(get, (PROJECT, BRIEF, ORG, EDIT, FLOOR, REPORT))
+    role = state["agent"]
+    view = dict(
+        revisions={k: n for k, (n, v, s) in data.items()}, stale=[k for k, (_, _, s) in data.items() if s]
+    )
+    if not p:
+        return view
+    view["commission"] = p.get("commission")
+    view["anchors"] = anchors(p)
+    view["dimensions"] = list(p["layout_site"]["buildable_areas"][0]["polygon"]["exterior"])
+    if role in ("analyst", "topology"):
+        rooms = b["problem"]["rooms"] if b else p.get("rooms", {})
+        view["room_min_targets_m2"] = " ".join(
+            f"{k}:{v['name']}({round(v['area'], 1)})" for k, v in rooms.items()
+        )
+    if b:
+        view["analyst"] = [b["decision"][:450], b["sharing"][:250], b["waiting"]]
+        if role == "topology" and b["prediction"]:
+            view["advisory_logits"] = [
+                (c["from_id"], c["to_id"], round(c["logit"], 2)) for c in b["prediction"]["candidates"][:10]
+            ]
+    if o:
+        view["reason"] = o["decision"][:350]
+        intent = f["intent"] if f else o["intent"]
+        view["arrival_group"] = intent["first"]
+        if role in ("topology", "layout", "reviewer"):
+            view["intent"] = intent
+    if e and f and e["base"] == data[FLOOR][0]:
+        view["pending_edit"] = [data[EDIT][0], e["decision"], e["group"]]
+    if f:
+        view["floor"] = {"revision": data[FLOOR][0], "choice": f["decision"], "change": f["change"]}
+    if r:
+        view["review"] = dict(
+            decision=r["decision"], feedback=r["feedback"], target=r["target"], outcome=r["outcome"]
+        )
+    return view
+
+
+STANDARDS = {
+    "requirements": CompletionStandard(
+        "Publish the sized programme with explicit sharing and seats.",
+        object_schema(operation={"const": "program"}),
+        lambda c: publication(c, "analyst", PROGRAM),
+    ),
+    "topology": CompletionStandard(
+        "Publish organization or scoped alternative. Keep every required room ID.",
+        {
+            "oneOf": [
+                object_schema(operation={"const": "organize"}, brief_revision=POS),
+                object_schema(operation={"const": "edit"}, floor_revision=POS),
+            ]
+        },
+        lambda c: publication(c, "topology", EDIT_GROUP if c.scope["operation"] == "edit" else ORGANIZE),
+    ),
+    "layout": CompletionStandard(
+        "Generate, inspect, select, measure. If infeasible return concrete feedback.",
+        object_schema(operation={"const": "compose"}, organization_revision=POS),
+        lambda c: completion(c, False),
+    ),
+    "floor_review": CompletionStandard(
+        "Independently measure and issue review on the assigned floor.",
+        object_schema(floor_revision=POS),
+        lambda c: publication(c, "reviewer", REVIEW),
+    ),
+    "ground_delivery": CompletionStandard(
+        "Coordinate programme, organization, measured layout, Lead measurement and "
+        "independent review. Revise only by an edit proposal on an already reviewed floor.",
+        object_schema(operation={"enum": ["design", "revise"]}, review={"type": "boolean"}),
+        lambda c: completion(c, True),
+    ),
+}
+
+
+def roles():
+    return (
+        Agent(
+            "lead",
+            "Coordinate current versions.",
+            "group/lead",
+            (MEASURE,),
+            ALL,
+            delegates=("analyst", "topology", "layout", "reviewer"),
+        ),
+        Agent(
+            "analyst",
+            "program: plan capacity and sharing",
+            "group/analyst",
+            (PROGRAM.name,),
+            (PROJECT, BRIEF),
+            delegated_task_type="requirements",
+        ),
+        Agent(
+            "topology",
+            "organize via brief_revision or edit via floor_revision",
+            "group/topology",
+            (ORGANIZE.name, EDIT_GROUP.name),
+            ALL,
+            delegated_task_type="topology",
+        ),
+        Agent(
+            "layout",
+            "compose via organization_revision",
+            "group/layout",
+            (GENERATE.name, INSPECT, SELECT.name, MEASURE),
+            ALL,
+            delegated_task_type="layout",
+        ),
+        Agent(
+            "reviewer",
+            "Audit floor_revision",
+            "group/reviewer",
+            (MEASURE, REVIEW.name),
+            ALL,
+            delegated_task_type="floor_review",
+        ),
+    )
+
+
+class GroundRuntime(Runtime):
+    def scoped_tools(self, state, available):
+        registered = super().scoped_tools(state, available)
+        if state["agent"] == "topology":
+            op = state["completion_scope"]["operation"]
+            omit = ORGANIZE.name if op == "edit" else EDIT_GROUP.name
+            return {k: v for k, v in registered.items() if k != omit}
+        return registered
+
+    def assignment_scope(self, args, state=None):
+        scope = super().assignment_scope(args, state)
+        if state and state["completion_scope"].get("operation") == "revise":
+            if args["agent"] == "analyst" or scope.get("operation") == "organize":
+                raise ToolError(
+                    "locked", "Only edit the reviewed arrival group. Do not replace upstream sources."
+                )
+        for name, key in [
+            ("brief_revision", BRIEF),
+            ("organization_revision", ORG),
+            ("floor_revision", FLOOR),
+        ]:
+            if name in scope:
+                n, _, stale = self.store.describe([key])[key]
+                if stale or scope[name] != n:
+                    raise ToolError("stale_source", f"Check {key} r{n} and upstream sources.")
+        return scope
+
+
+def build(model, store, load_prompt, checkpointer, **limits):
+    return GroundRuntime(
+        model,
+        store,
+        roles(),
+        tools(store),
+        artifacts=ARTIFACTS,
+        load_prompt=load_prompt,
+        completion_standards=STANDARDS,
+        task_context=partial(status, store),
+        **limits,
+    ).graph("lead", checkpointer=checkpointer)
+
+
+def delivery_state(store, state):
+    ref = (state.get("completion_result") or {}).get("artifact")
+    if not ref or state.get("status") != "completed":
+        return dict(current=False)
+    try:
+        n = handoff(store)["floor_revision"]
+    except ToolError:
+        return dict(current=False)
+    return dict(current=ref == dict(key=FLOOR, revision=n), revision=n)

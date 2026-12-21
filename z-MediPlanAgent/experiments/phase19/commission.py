@@ -28,6 +28,31 @@ def project():
         for r in schedule
     }
 
+    # Preserve the matched service identity separately from its activity zone.
+    for r in rooms.values():
+        group = r["service"]
+        r["scope"] = {
+            "药房": "shared_medical_technical",
+            "检验中心": "shared_medical_technical",
+            "保障": "institutional_operations",
+            "便民服务": "shared_public_service",
+            "公共服务": "shared_public_service",
+        }.get(group, "outpatient")
+        r["zone"] = {
+            "consultation": "Z02",
+            "hall": "Z01",
+            "triage": "Z01",
+            "vertical_core": "Z14",
+            "office": "Z11",
+            "staff_support": "Z11",
+            "treatment": "Z04",
+            "examination": "Z03",
+            "waste_handling": "Z12",
+            "sterile_supply": "Z12",
+            "storage": "Z12",
+            "toilet": "Z01",
+        }.get(r["kind"], {"药房": "Z05", "检验中心": "Z03", "保障": "Z13"}.get(group, "Z01"))
+
     def endpoint(k):
         return k.split(":")[1] if k.startswith("brief:") else "@"
 

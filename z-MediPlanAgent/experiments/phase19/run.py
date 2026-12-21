@@ -1,0 +1,142 @@
+"""Reproducible headless run of the public CLI. Observe transport without changing agent decisions."""
+
+import argparse
+from contextlib import redirect_stdout, redirect_stderr
+from datetime import datetime, timezone
+import json
+import os
+import re
+import sqlite3
+import subprocess
+import sys
+from time import perf_counter
+
+from core.workspace import ACCEPTANCE, ROOT
+from core.model import ApiyiModel
+from core.observability import settings
+from .commission import GOAL, project
+
+HOME = ACCEPTANCE / "phase19"
+REVISION = """请在本项目现行首层平面和 Reviewer 报告上进行一次真实局部修改。仅重新设计 first 指定的入口公共服务组团，
+在原边界内改变其服务组织和内部通行关系，解决审查提出的问题。不可只改名字或仅开一扇门，需有实际的房间重新组织。
+锁定其他组团、场地接入、任务书和柱网。由 Topology 提案、Layout 局改、Reviewer 独立复验，Lead 决策并交付。
+如不可行请基于冲突再研究同范围内的组织方案，保留失败证据。"""
+
+
+def write(file, value):
+    with file.open("x", encoding="utf8") as out:
+        json.dump(value, out, ensure_ascii=False, indent=2)
+
+
+class BlockOld:
+    def find_spec(self, fullname, path, target=None):
+        if re.search(r"(^|\.)layout(?:0[1-9]|1[0-8])", fullname, re.I):
+            raise RuntimeError(f"Unexpected historical layout dependency {fullname}")
+
+
+def observe_cli(stage, command):
+    from mediplan import main
+
+    t = perf_counter()
+    mon = sys.monitoring
+    slot = mon.PROFILER_ID
+    mon.use_tool_id(slot, "phase19")
+    with (stage / "usage.jsonl").open("x", encoding="utf8") as log:
+
+        def response(code, offset, value):
+            if isinstance(value, dict):
+                calls = [v["function"]["name"] for v in value.get("tool_calls", [])]
+                print(
+                    json.dumps(dict(seconds=perf_counter() - t, calls=calls, usage=value.get("usage"))),
+                    file=log,
+                    flush=True,
+                )
+
+        mon.register_callback(slot, mon.events.PY_RETURN, response)
+        mon.set_local_events(slot, ApiyiModel.complete.__code__, mon.events.PY_RETURN)
+        try:
+            with (
+                (stage / "result.json").open("x", encoding="utf8") as out,
+                (stage / "events.jsonl").open("x", encoding="utf8") as err,
+            ):
+                with redirect_stdout(out), redirect_stderr(err):
+                    return main(command)
+        finally:
+            mon.set_local_events(slot, ApiyiModel.complete.__code__, 0)
+            mon.free_tool_id(slot)
+
+
+def execute(name, action):
+    if not re.fullmatch("[A-Za-z0-9_-]+", name):
+        raise ValueError("Use a new project label")
+    os.environ["LANGSMITH_TRACING"] = "false"
+    sys.meta_path.insert(0, BlockOld())
+    from mediplan import main
+    from core.store import Store
+    from tools.group_design import handoff
+
+    base = HOME / name
+    db = base / "project.sqlite3"
+    if action == "design":
+        base.mkdir(parents=True, exist_ok=False)
+        write(base / "seed.json", {"project": project()})
+        assert main(["--db", str(db), "seed", str(base / "seed.json")]) == 0
+        args = ["start", GOAL]
+    else:
+        old = next(path for path in sorted(base.glob("*/result.json"), reverse=True) if path.stat().st_size)
+        source = json.loads(old.read_bytes())
+        args = ["resume", source["task_id"]]
+        if action == "revise":
+            if not source.get("delivery", {}).get("current"):
+                raise ValueError("Need verified prior delivery")
+            args += ["--message", REVISION]
+    if action != "recover":
+        args += [
+            "--task-type",
+            "ground_delivery",
+            "--task-scope",
+            json.dumps(dict(operation=action, review=True)),
+            "--task-steps",
+            "135" if action == "design" else "100",
+        ]
+    model = ApiyiModel.from_agent_config(settings())
+    stage = base / (f"{len(list(base.glob('*/run.json'))):02}-" + action)
+    stage.mkdir()
+    write(
+        stage / "run.json",
+        dict(
+            start=datetime.now(timezone.utc).isoformat(),
+            args=args,
+            version=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT).decode().strip(),
+            model=model.name,
+            provider=model.provider,
+            output=model.max_output_tokens,
+        ),
+    )
+    start = perf_counter()
+    rc = observe_cli(stage, ["--db", str(db), "--events", *args])
+    seconds = perf_counter() - start
+    rows = [json.loads(s) for s in (stage / "usage.jsonl").read_bytes().splitlines()]
+    total = sum((row["usage"] or {}).get("total_tokens", 0) for row in rows)
+    timing = dict(seconds=seconds, exit=rc, usage=len(rows), total_tokens=total)
+    write(stage / "timing.json", timing)
+    with sqlite3.connect(db) as src, sqlite3.connect(stage / "checkpoint.sqlite3") as dest:
+        src.backup(dest)
+        assert dest.execute("pragma integrity_check").fetchone()[0] == "ok"
+    print(name, action, timing, flush=True)
+    if not (stage / "result.json").stat().st_size:
+        return 2
+    result = json.loads((stage / "result.json").read_bytes())
+    print(result.get("status"), result.get("stop_reason"), result.get("delivery"), flush=True)
+    if result.get("delivery", {}).get("current"):
+        write(stage / "verified.json", handoff(Store(db)))
+        return 0
+    return 1
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("name")
+    parser.add_argument("action", choices=["design", "revise", "recover"])
+    opts = parser.parse_args()
+    raise SystemExit(execute(opts.name, opts.action))
