@@ -23,6 +23,14 @@ class OpenPlan(unittest.TestCase):
         _, _, l, h = common(b["R029"], b["s0"])
         self.assertGreaterEqual(h - l, 3.12)
 
+    def test_explicit_extra_doors(self):
+        p = project()
+        o = sample() | dict(entries={}, secondary=["R002", "R003", "R004"])
+        f = solve(p, o, order=["0", "1", "4", "2", "3", "5"], breadth=43, link=2.8)
+        for k in o["secondary"]:
+            self.assertEqual({d["kind"] for d in f["doors"] if d["a"] == k}, {"staff", "public"})
+        self.assertFalse(measure(p, o, f)["errors"])
+
     def test_shared_access_is_possible(self):
         p = project()
         o = sample() | dict(entries={}, secondary=[])

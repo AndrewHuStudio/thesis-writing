@@ -174,9 +174,9 @@ INTENT = object_schema(
     ),
     near=PAIRS | dict(description="Pairs of group.name only."),
     first=NAME | dict(description="Use an exact group.name for the public arrival group."),
-    main=NAME,
-    staff=NAME,
-    waste=NAME,
+    main=NAME | dict(description="public entrance anchor ID"),
+    staff=NAME | dict(description="staff entrance anchor ID"),
+    waste=NAME | dict(description="waste entrance anchor ID"),
     entries=dict(type="object", additionalProperties=NAME),
 )
 INTENT["properties"]["secondary"] = seq(NAME) | dict(

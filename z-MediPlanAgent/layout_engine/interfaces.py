@@ -30,7 +30,7 @@ def connect(project, org, plan, footprint, fit, join):
         else:
             join(k, h, "staff" if kind in BACK else "public")
         if k in org["secondary"]:
-            for n in corridors:
+            for n in sorted(corridors, key=lambda k: not k.startswith("$bay:")):
                 if n == h or not common(boxes[k], boxes[n]):
                     continue
                 try:
@@ -63,6 +63,6 @@ def connect(project, org, plan, footprint, fit, join):
         if key == org["main"]:
             continue
         g = clinical_group(project, plan["parts"], service)
-        gate("split:" + g, key, corridors, 1.5)
+        gate("split:" + g, key, [k for k in corridors if plan["kinds"][k] != "staff"], 1.5)
     gate("staff", org["staff"], corridors, 1.3)
     gate("waste", org["waste"], corridors, 1.3)

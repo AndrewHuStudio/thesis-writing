@@ -219,7 +219,18 @@ def materialize(p, o, parts, blocks):
             rect = move(
                 turn(tuple(round(t * 10) for t in r), block.rotation), block.rect[0] - a, block.rect[1] - b
             )
-            add(k, rect, "room" if k in part["owners"] else "public", p["rooms"].get(k, {}).get("name", k), g)
+            kind = "room" if k in part["owners"] else "public"
+            if k.startswith(("$turn:", "$bay:")):
+                kind = "staff"
+            add(
+                k,
+                rect,
+                kind,
+                p["rooms"]
+                .get(k, {})
+                .get("name", "工作联系" if kind == "staff" else ("转接" if k.startswith("$") else k)),
+                g,
+            )
         access.update(part["owners"])
     return dict(
         boxes=boxes,
@@ -248,15 +259,37 @@ def assemble(p, o, *, order, breadth, link, pitch=7.5, depth=4.8, weight=2, prev
         raise Conflict("invalid controls")
     if previous:
         parts = {v["group"]: v for v in previous["parts"]}
-        target = parts[editable]["width"], parts[editable]["height"]
+        from .access import extend
+
+        old = parts[editable]
+        width = old.get("work_link", 0)
+        sides = sum(k.startswith("$bay:") for k in old["boxes"])
+        target = old["width"] - width, old["height"] - width * sides
         g = next(g for g in o["groups"] if g["name"] == editable)
         parts[editable] = pack(
             p["rooms"], g, o["direct"], target[0], target=target, depth_hint=depth, compact=weight
         )
+        if width:
+            parts[editable] = extend(parts[editable], o["secondary"], width)
+            if any(parts[editable][k] != old[k] for k in ("width", "height")):
+                raise Conflict("protected local extent")
         layouts = [[Block(**b) for b in previous["frame"]["blocks"]]]
     else:
         parts = modules(p, o, depth, weight)
-        layouts = grow(p, o, parts, order, breadth, link)
+
+        def choices():
+            from .access import extend
+
+            try:
+                yield from grow(p, o, parts, order, breadth, link)
+            except Conflict:
+                if not o["secondary"]:
+                    raise
+            if o["secondary"]:
+                parts.update({k: extend(t, o["secondary"], link) for k, t in parts.items()})
+                yield from grow(p, o, parts, order, breadth, link)
+
+        layouts = choices()
     failure = Conflict("no solution")
     for blocks in layouts:
         plan = materialize(p, o, parts, blocks)

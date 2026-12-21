@@ -139,6 +139,14 @@ def status(store, state):
     }
     view["usage"] = "遵循委托行程，分流须顾及回程。" if trips else "拟定行程与面积必须有依据。"
     view["anchors"] = anchors(p)
+    if role == "analyst":
+        view["waiting_services"] = {
+            r["service"]: r["area"] for r in source.get("rooms", {}).values() if r["kind"] == "hall"
+        }
+    if role == "topology":
+        view["access_policy"] = (
+            "secondary 强制第二面开门。工作房间默认已设医护门，取药与收费默认已经有窗口及工作门。direct 指同一服务段的额外直通门。"
+        )
     view["dimensions"] = [s["polygon"]["exterior"] for s in p["layout_site"].get("buildable_areas", [])]
     if role == "lead":
         view["delegation_scope"] = (
