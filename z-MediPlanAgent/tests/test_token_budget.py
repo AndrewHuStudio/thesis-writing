@@ -67,11 +67,11 @@ def test_budget_shared_across_lead_and_specialist(tmp_path):
     model = ScriptedModel(used(delegate("Review this schedule")),
                           used(reply(call("check_area", {"schedule": "area_schedule", "expected_revision": 1}))))
     model.token_reservation = 20
-    task = {"goal": "Review existing areas", "task_type": "area_review",
+    task = {"goal": "Review existing areas", "task_type": "area_analysis",
             "task_scope": {"schedules": ["area_schedule"]}, "task_tokens": 30}
     resolved, events, total = run(path, model, task)
     assert resolved.values["stop_reason"] == "token_budget"
-    assert [event["agent"] for event in events if event["kind"] == "model_finished"] == ["lead", "reviewer"]
+    assert [event["agent"] for event in events if event["kind"] == "model_finished"] == ["lead", "analyst"]
     assert total["attempts"] == 2 and total["charged"] == 14
 
 

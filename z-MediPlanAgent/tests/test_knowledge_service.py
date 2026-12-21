@@ -8,7 +8,6 @@ from langsmith import tracing_context
 from agents.analyst import ANALYST
 from agents.layout import LAYOUT
 from agents.lead import LEAD
-from agents.reviewer import REVIEWER
 from agents.topology import TOPOLOGY
 from core.model import decode
 from core.runtime import parse
@@ -114,7 +113,7 @@ def test_only_analyst_receives_read_only_knowledge_tools(service):
     assert {search_tool.name, evidence_tool.name} == granted
     assert granted <= set(ANALYST.tools)
     assert granted <= set(TOPOLOGY.tools)
-    assert not any(granted.intersection(role.tools) for role in (LEAD, LAYOUT, REVIEWER))
+    assert not any(granted.intersection(role.tools) for role in (LEAD, LAYOUT))
     assert search_tool.publishes is None and evidence_tool.publishes is None
     data = search_tool.run({"query": "双入口急诊诊室", "kind": "drawing"})
     hit = data["results"][0]
@@ -297,14 +296,15 @@ def test_successful_unadopted_read_is_locatable_on_resume_without_passing_source
     assert store.read([BRIEF_KEY])[BRIEF_KEY] == (0, None)
 
 
-def test_failed_program_reassignment_carries_only_verified_source_pointers(service, tmp_path):
+def test_failed_draft_reassignment_carries_only_verified_source_pointers(service, tmp_path):
     from core.model import ModelError
-    from test_ground_design import assign
+    def assign(role, scope):
+        return reply(call("delegate", dict(agent=role, assignment="编制任务书", task_scope=scope)))
 
     knowledge, _ = service
     store = Store(tmp_path / "retry.sqlite3")
     reference = fixture_reference(knowledge)
-    scope = {"operation": "program"}
+    scope = {"operation": "draft"}
 
     def check(_):
         system = model.requests[-1][0][0]["content"]
@@ -317,6 +317,6 @@ def test_failed_program_reassignment_carries_only_verified_source_pointers(servi
 
     model = ScriptedModel(assign("analyst", scope), reply(call(READ_KNOWLEDGE_EVIDENCE, reference)),
                           ModelError("stream interrupted"), assign("analyst", scope), check, finish("blocked"))
-    state, _ = run_graph(store, model, knowledge, "requirements", "program")
+    state, _ = run_graph(store, model, knowledge, "requirements", "draft")
     assert [r["status"] for r in state["continuations"].values()] == ["failed", "blocked"]
     assert not store.read([BRIEF_KEY])[BRIEF_KEY][0]

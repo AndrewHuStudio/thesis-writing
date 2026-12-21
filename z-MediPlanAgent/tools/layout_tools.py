@@ -259,16 +259,6 @@ def verify_current(store, args):
     rev, floor, stale = state[LAYOUT_KEY]
     if rev != args["revision"] or stale:
         raise ToolError("stale_dependency", f"Measure current floor only, latest revision {rev}")
-    if floor and floor.get("schema_version") == 2:
-        from tools.layout18.formal import remeasure
-
-        measured = remeasure(store.read, floor)["layout"]
-        binding = floor["delivery"]
-        return dict(revision=rev, sources=floor["sources"], eligible=True,
-                    study_revision=binding["study_revision"], restored_from=binding.get("restored_from"),
-                    plan_metrics={k: measured[k] for k in ("collisions", "outside_m2", "fixed_overlap_m2",
-                                                           "reachable", "area_error", "footprint_m2") if k in measured},
-                    geometry_sha256=binding["geometry_sha256"], assessment_sha256=binding["assessment_sha256"])
     snapshot = Snapshot(lambda keys: {k: state[k][:2] for k in keys})
     result = measure(snapshot, floor)
     extra = {}

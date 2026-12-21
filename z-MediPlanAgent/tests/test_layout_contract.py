@@ -16,7 +16,6 @@ from test_requirements import confirmed, example_brief
 from test_spatial_topology import example_topology
 from tools.design_brief import BRIEF_KEY, DESIGN_BRIEF
 from tools.layout_contract import FLOOR_LAYOUT, LAYOUT_KEY, PROJECT_KEY, prepare_layout_input
-from tools.layout18.formal import FORMAL_FLOOR, ORG, REPORT, STUDY
 from tools.publish_topology import PUBLISH_TOPOLOGY
 from tools.spatial_topology import SPATIAL_TOPOLOGY, TOPOLOGY_KEY
 
@@ -217,30 +216,23 @@ def test_store_revises_history_and_rejects_stale_sources(project, candidate, req
     assert archived["dependencies"] == [{"key": BRIEF_KEY, "revision": 1}, {"key": TOPOLOGY_KEY, "revision": 1}]
 
 
-def test_application_delegates_layout_with_controlled_publications(project):
-    with patch("mediplan.Runtime", wraps=Runtime) as assembly:
-        graph = mediplan(None, project)
-    configuration = assembly.call_args
-    assert configuration.kwargs["artifacts"][LAYOUT_KEY] is FORMAL_FLOOR
-    assert FORMAL_FLOOR.schema["oneOf"][0] is FLOOR_LAYOUT.schema
-    assert FORMAL_FLOOR.schema["oneOf"][1]["properties"]["schema_version"] == {"const": 2}
-    assert "layout" in configuration.kwargs["completion_standards"]
-    assert "specialist_layout" in graph.get_graph().nodes
-    runtime = Runtime(*configuration.args, **configuration.kwargs)
-    registry = runtime.registry(LAYOUT, allow_delegation=False)
-    assert set(registry["read_artifact"].parameters["properties"]["key"]["enum"]) == {
-        BRIEF_KEY, TOPOLOGY_KEY, LAYOUT_KEY, PROJECT_KEY, "layout_study", "design_issues", "measured_layout_study", "layout_options",
-        ORG, STUDY, REPORT,
-    }
-    assert "write_state" not in registry
-    assert {tool.publishes for tool in registry.values() if tool.publishes} == {LAYOUT_KEY, "layout_study", "design_issues",
-                                                                            "measured_layout_study", "layout_options", STUDY}
-    assert registry["reconsider_ground_floor"].publishes == STUDY
-    assert registry["select_ground_floor"].publishes == LAYOUT_KEY
-    assert "review_floor_layout" not in registry and "organize_ground_floor" not in registry
-    from agents.topology import TOPOLOGY
+def test_application_delegates_only_current_floor_tools():
+    from agents.group_design import roles, ARTIFACTS, STANDARDS
+    from tools.group_design import tools
+    from mediplan import load_prompt
+    from core.runtime import Runtime
+    from tempfile import TemporaryDirectory
+    from pathlib import Path
 
-    topo_tools = runtime.registry(TOPOLOGY, allow_delegation=False)
-    assert "adopt_layout_option" in topo_tools and "adopt_layout_option" not in registry
-    for tool in ("explore_layout_options", "realize_layout_option"):
-        assert tool in registry and tool not in topo_tools
+    with TemporaryDirectory() as folder:
+        db = Store(Path(folder) / "site.sqlite3")
+        runtime = Runtime(None, db, roles(), tools(db), load_prompt=load_prompt,
+                          artifacts=ARTIFACTS, completion_standards=STANDARDS)
+        assert set(runtime.agents) == {"lead", "analyst", "topology", "layout"}
+        for name, keys in {
+            "lead": set(), "analyst": {"design_brief"}, "topology": {"ground_organization", "group_edit"},
+            "layout": {"floor_layout", "ground_study"},
+        }.items():
+            registry = runtime.registry(runtime.agents[name], allow_delegation=name == "lead")
+            assert {t.publishes for t in registry.values() if t.publishes} == keys
+            assert "write_state" not in registry

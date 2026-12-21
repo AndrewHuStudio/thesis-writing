@@ -42,7 +42,7 @@ class CoreContinuityTests(TestCase):
                 and (data := decode(row["content"]))["tool"] == tool]
 
     def test_parallel_workers_share_a_cumulative_budget_and_resume_with_authorization(self):
-        assignments = [{"agent": "reviewer", "assignment": key, "task_scope": {"schedules": [key]}}
+        assignments = [{"agent": "analyst", "assignment": key, "task_scope": {"operation": "area", "schedules": [key]}}
                        for key in ("area_schedule", "area_alternative")]
         model = ScriptedModel(reply(call("delegate_parallel", {"assignments": assignments})),
                               finish("blocked"), finish())
@@ -156,22 +156,22 @@ class CoreContinuityTests(TestCase):
         self.assertEqual(context["resume_from"], "latest")
 
     def test_continuing_a_parallel_assignment_keeps_its_read_only_permissions(self):
-        assignments = [{"agent": "reviewer", "assignment": key, "task_scope": {"schedules": [key]}}
+        assignments = [{"agent": "analyst", "assignment": key, "task_scope": {"operation": "area", "schedules": [key]}}
                        for key in ("area_schedule", "area_alternative")]
 
         def resume_branch(_):
             prior = decode(model.requests[-1][0][-1]["content"])["data"]["assignments"][0]
-            return reply(call("delegate", {"agent": "reviewer", "assignment": "Continue that branch",
+            return reply(call("delegate", {"agent": "analyst", "assignment": "Continue that branch",
                                            "resume_from": prior["task_id"]}))
 
         model = ScriptedModel(reply(call("delegate_parallel", {"assignments": assignments})),
                               finish("blocked"), finish("blocked"), resume_branch,
-                              reply(call("publish_area_review", {"expected_revision": 0,
+                              reply(call("publish_design_brief", {"expected_revision": 0,
                                                                  "sources": {"area_schedule": 1}})),
                               finish("blocked"), finish())
         _, events = self.run_graph(model, {"goal": "Review both schedules", "task_type": "conversation"})
         publish_attempt, = [row["receipt"] for row in events
-                            if row.get("receipt", {}).get("tool") == "publish_area_review"]
+                            if row.get("receipt", {}).get("tool") == "publish_design_brief"]
         self.assertEqual(publish_attempt["error"]["code"], "permission_denied")
 
     def test_changed_or_unauthorized_artifacts_cannot_supply_inherited_publication(self):

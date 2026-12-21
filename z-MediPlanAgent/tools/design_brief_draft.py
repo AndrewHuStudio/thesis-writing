@@ -80,9 +80,6 @@ def create_brief(args, read):
     if args["base_revision"] != base_revision:
         raise ToolError("stale_brief", f"The current formal brief is revision {base_revision}")
     if base_revision:
-        if "ground_program" in current:
-            raise ToolError("linked_brief", "This formal brief is already published. For linked changes use "
-                            "program_ground_floor and preserve the project conditions.", retry_unchanged=False)
         validate_value(BRIEF_KEY, DESIGN_BRIEF, current, read)
     previous = current if base_revision else {
         "groups": [], "rooms": [], "requirements": [], "relationships": [], "open_questions": [],

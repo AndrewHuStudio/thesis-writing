@@ -13,7 +13,7 @@ from core.budget import TaskBudget
 from core.model import ApiyiModel
 from core.store import Store
 from mediplan import continue_graph, graph_config, mediplan
-from test_ground_design import action
+from test_runtime import reply, call
 from test_runtime import ScriptedModel, finish
 
 
@@ -47,7 +47,7 @@ def query(label):
 
 
 def answer():
-    return ScriptedModel(action("read_artifact", key="project", revision=1, path=["count"]), finish())
+    return ScriptedModel(reply(call("read_artifact", dict(key="project", revision=1, path=["count"]))), finish())
 
 
 @pytest.mark.parametrize("fault,calls", [("timeout", 2), ("partial", 1), ("interrupted", 2),

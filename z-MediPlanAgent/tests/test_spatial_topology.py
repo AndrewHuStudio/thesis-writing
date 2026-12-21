@@ -142,7 +142,7 @@ class TopologyTests(unittest.TestCase):
         self.assertEqual(state["completion_result"]["concept_topology"], "completed")
         self.assertEqual(state["completion_result"]["geometry_readiness"], "blocked")
         self.assertIn("unresolved_quantities", state["completion_result"]["geometry_blocker_codes"])
-        self.assertEqual(state["completion_result"]["geometry_review"], "not_reviewed")
+        self.assertNotIn("geometry_review", state["completion_result"])
         self.assertEqual([e["receipt"]["error"]["code"] for e in events
                           if e["kind"] == "tool_result" and not e["receipt"]["ok"]],
                          ["permission_denied", "completion_unverified", "permission_denied"])
@@ -185,7 +185,7 @@ class TopologyTests(unittest.TestCase):
                                                                 "path": ["instance_plan", "relations"]})), finish()],
                                   "topology", {"operation": "revise", "require_geometry_ready": True})
         self.assertEqual(state["completion_result"]["geometry_readiness"], "ready")
-        self.assertEqual(state["completion_result"]["geometry_review"], "not_reviewed")
+        self.assertNotIn("geometry_review", state["completion_result"])
         after = self.store.read_revision(TOPOLOGY_KEY, 2)[0]
         self.assertEqual(after["instances"], before["instances"])
         self.assertEqual(after["instance_connectivity"]["unreachable_node_ids"], [])

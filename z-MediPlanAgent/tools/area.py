@@ -61,7 +61,7 @@ AREA_MEMO_SCHEMA = object_schema(
     source_revision={"type": "integer", "minimum": 1, "description": "Current revision of the verified source schedule."},
     net_m2={"type": "number", "minimum": 0, "description": "Verified total net area in square metres for that schedule."},
 )
-AREA_MEMO_SCHEMA["properties"]["evidence"] = SHORT_TEXT | {"description": "Optional note about the supporting review."}
+AREA_MEMO_SCHEMA["properties"]["evidence"] = SHORT_TEXT | {"description": "Optional note about the area calculation."}
 AREA_MEMO = Artifact(AREA_MEMO_SCHEMA, validate_area_memo, lambda value: [(value["source"], value["source_revision"])])
 
 
@@ -73,7 +73,7 @@ def area_tool(store):
             result.update(missing_count=len(missing), missing_ids_sample=missing[:5])
         return result
 
-    return Tool("check_area", "Review a saved schedule and calculate sum(count × target_net_m2) without modifying state. "
+    return Tool("check_area", "Read a saved schedule and calculate sum(count × target_net_m2) without modifying state. "
                 "Returns verified totals, missing IDs (a count and sample for long lists), or a validation error.",
                 object_schema(schedule={"enum": list(SCHEDULES)},
                               expected_revision={"type": "integer", "minimum": 1,

@@ -85,7 +85,7 @@ def resume_knowledge_reads(state, assignment):
     ancestors = set()
     source = assignment.get("resume_from")
     # Fresh retry after a transport failure. Only citations from this commission, no rights or publications.
-    if not source and assignment["agent"] == "analyst" and assignment.get("task_scope") == {"operation": "program"}:
+    if not source and assignment["agent"] == "analyst" and assignment.get("task_scope", {}).get("operation") in ("draft", "revise"):
         for task, prior in reversed(state.get("continuations", {}).items()):
             if prior["agent"] == "analyst" and prior["scope"] == assignment["task_scope"]:
                 if prior["status"] == "failed":

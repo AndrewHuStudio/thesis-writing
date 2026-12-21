@@ -45,6 +45,7 @@ def load_prompt(name):
 
 
 TASKS = (
+    "area_analysis",
     "area_delivery",
     "requirements",
     "topology",

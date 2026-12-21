@@ -14,13 +14,8 @@ from langsmith import Client, trace, tracing_context
 from langsmith.run_trees import RunTree
 
 from agents.analyst import ANALYST
-from agents.area_completion import AREA_REVIEW
 from agents.layout import LAYOUT
 from agents.lead import LEAD
-from agents.reviewer import REVIEWER
-from agents.review_completion import REVIEW
-from tools.reviewer.recheck import comparison_tool
-from tools.reviewer.publication import REPORT, REPORT_KEY, REVIEW_FLOOR, issue_tool
 from agents.topology import TOPOLOGY
 from core.model import ModelError, decode, encode, streamed_message
 from core.observability import protected_output
@@ -28,7 +23,6 @@ from core.runtime import Agent, Artifact, Runtime
 from core.store import StaleState, Store
 from mediplan import continue_graph, graph_config, load_prompt, mediplan
 from tools.area import area_tool
-from tools.area_report import AREA_REPORT, AREA_REPORT_KEY, PUBLISH_AREA_REVIEW
 
 
 def call(name, args, identifier="call_1"):
@@ -48,8 +42,8 @@ def area_goal(goal, task_type="area_delivery", schedules=("area_schedule",)):
 
 
 def delegate(assignment, schedule="area_schedule"):
-    return reply(call("delegate", {"agent": "reviewer", "assignment": assignment,
-                                   "task_scope": {"schedules": [schedule]}}))
+    return reply(call("delegate", {"agent": "analyst", "assignment": assignment,
+                                   "task_scope": {"operation": "area", "schedules": [schedule]}}))
 
 
 class ScriptedModel:
@@ -92,7 +86,7 @@ class GraphTests(unittest.TestCase):
     def test_assembly_loads_role_prompts_and_exposes_only_ready_specialists(self):
         prompts = Path(__file__).resolve().parents[1] / "prompts"
         protocol = (prompts / "runtime.md").read_text(encoding="utf-8-sig").strip()
-        for role in (LEAD, ANALYST, TOPOLOGY, LAYOUT, REVIEWER):
+        for role in (LEAD, ANALYST, TOPOLOGY):
             with self.subTest(role=role.name):
                 prompt = load_prompt(role.prompt)
                 instructions = (prompts / f"{role.prompt}.md").read_text(encoding="utf-8-sig").strip()
@@ -100,10 +94,10 @@ class GraphTests(unittest.TestCase):
                 self.assertIn(f"\n# {role.name.title()} ", prompt)
         with patch("mediplan.Runtime", wraps=Runtime) as assemble:
             graph = mediplan(None, self.store)
-        self.assertEqual(assemble.call_args.args[2], (LEAD, ANALYST, TOPOLOGY, LAYOUT, REVIEWER))
+        self.assertEqual(assemble.call_args.args[2], (LEAD, ANALYST, TOPOLOGY))
         nodes = graph.get_graph().nodes
         self.assertEqual({name for name in nodes if name.startswith("specialist_")},
-                         {"specialist_reviewer", "specialist_analyst", "specialist_topology", "specialist_layout"})
+                         {"specialist_analyst", "specialist_topology"})
 
     def test_delegate_requires_layout_and_topology_scope(self):
         model = ScriptedModel(
@@ -117,32 +111,29 @@ class GraphTests(unittest.TestCase):
         self.assertEqual(task.values["status"], "completed")
 
     def test_allowlisted_specialist_requires_professional_capabilities(self):
-        coordinator = Agent("lead", "Coordinate", "lead", delegates=("reviewer",))
+        from agents.group_design import STANDARDS
+        from tools.group_design import ARTIFACTS, tools
+        coordinator = Agent("lead", "Coordinate", "lead", delegates=("layout",))
         cases = (
-            (replace(REVIEWER, tools=()), "professional tools"),
-            (replace(REVIEWER, tools=("check_area",)), "validated artifact output"),
-            (replace(REVIEWER, delegated_task_type=None), "professional completion standard"),
-            (replace(REVIEWER, delegated_task_type="conversation"), "professional completion standard"),
+            (replace(LAYOUT, tools=()), "professional tools"),
+            (replace(LAYOUT, tools=("check_area",)), "validated artifact output"),
+            (replace(LAYOUT, delegated_task_type=None), "professional completion standard"),
+            (replace(LAYOUT, delegated_task_type="conversation"), "professional completion standard"),
         )
         for role, missing in cases:
             with self.subTest(role=role):
-                with self.assertRaisesRegex(ValueError, f"Cannot delegate to reviewer: .*{missing}"):
-                    Runtime(None, self.store, (coordinator, role),
-                            (area_tool(self.store), PUBLISH_AREA_REVIEW, REVIEW_FLOOR, issue_tool(self.store),
-                             comparison_tool(self.store)),
-                            load_prompt=load_prompt, artifacts={AREA_REPORT_KEY: AREA_REPORT, REPORT_KEY: REPORT},
-                            completion_standards={"review": REVIEW})
+                with self.assertRaisesRegex(ValueError, f"Cannot delegate to layout: .*{missing}"):
+                    Runtime(None, self.store, (coordinator, role), (*tools(self.store), area_tool(self.store)),
+                            load_prompt=load_prompt, artifacts=ARTIFACTS, completion_standards=STANDARDS)
 
     def test_ready_specialist_still_requires_explicit_delegation_permission(self):
+        from agents.group_design import STANDARDS
+        from tools.group_design import ARTIFACTS, tools
         coordinator = Agent("lead", "Coordinate", "lead")
-        runtime = Runtime(None, self.store, (coordinator, REVIEWER),
-                          (area_tool(self.store), PUBLISH_AREA_REVIEW, REVIEW_FLOOR, issue_tool(self.store),
-                           comparison_tool(self.store)),
-                          load_prompt=load_prompt, artifacts={AREA_REPORT_KEY: AREA_REPORT, REPORT_KEY: REPORT},
-                          completion_standards={"review": REVIEW})
-        self.assertEqual(runtime.agents["reviewer"], REVIEWER)
-        self.assertNotIn("delegate", runtime.registry(coordinator, allow_delegation=True))
-        self.assertNotIn("specialist_reviewer", runtime.graph("lead").get_graph().nodes)
+        runtime = Runtime(None, self.store, (coordinator, LAYOUT), tools(self.store),
+                          load_prompt=load_prompt, artifacts=ARTIFACTS, completion_standards=STANDARDS)
+        self.assertEqual(runtime.agents["layout"], LAYOUT)
+        self.assertNotIn("specialist_layout", runtime.graph("lead").get_graph().nodes)
 
     def test_langgraph_subgraph_visible_in_events_and_restricted(self):
         model = ScriptedModel(
@@ -157,22 +148,22 @@ class GraphTests(unittest.TestCase):
         snapshot, events = self.run_graph(model, area_goal("委派独立复核并保存"))
         self.assertEqual(snapshot.values["status"], "completed")
         self.assertEqual(self.store.read(["area_memo"])["area_memo"], (1, self.memo))
-        reviewer = [(namespace, e) for namespace, e in events if e["agent"] == "reviewer"]
-        self.assertTrue(reviewer[0][0])
-        self.assertEqual(reviewer[0][1]["parent_task_id"], self.config["configurable"]["thread_id"])
+        analyst = [(namespace, e) for namespace, e in events if e["agent"] == "analyst"]
+        self.assertTrue(analyst[0][0])
+        self.assertEqual(analyst[0][1]["parent_task_id"], self.config["configurable"]["thread_id"])
         self.assertNotIn("check_area", model.requests[0][1])
         self.assertIn("check_area", model.requests[2][1])
         self.assertNotIn("delegate", model.requests[2][1])
         self.assertNotIn("write_state", model.requests[2][1])
-        receipts = [e["receipt"] for _, e in reviewer if e["kind"] == "tool_result"]
+        receipts = [e["receipt"] for _, e in analyst if e["kind"] == "tool_result"]
         self.assertEqual(receipts[0]["data"]["net_m2"], 25)
         self.assertEqual(receipts[1]["error"]["code"], "permission_denied")
         lead_receipts = self.receipts(snapshot)
         self.assertEqual(lead_receipts[0]["error"]["code"], "permission_denied")
-        self.assertEqual(lead_receipts[1]["data"]["agent"], "reviewer")
-        self.assertEqual(lead_receipts[1]["data"]["task_id"], reviewer[0][1]["task_id"])
+        self.assertEqual(lead_receipts[1]["data"]["agent"], "analyst")
+        self.assertEqual(lead_receipts[1]["data"]["task_id"], analyst[0][1]["task_id"])
 
-    def test_review_spans_report_child_identity_under_a_lead_trace(self):
+    def test_area_spans_report_child_identity_under_a_lead_trace(self):
         thread = self.config["configurable"]["thread_id"]
         model = ScriptedModel(
             delegate("核对主清单"),
@@ -186,20 +177,20 @@ class GraphTests(unittest.TestCase):
                 tracing_context(enabled=True, client=client), \
                 trace("test lead", metadata={"agent": "lead", "task_id": thread, "thread_id": thread}):
             graph = mediplan(model, self.store)
-            graph.invoke(area_goal("委派核算", "area_review"), self.config)
+            graph.invoke(area_goal("委派核算", "area_analysis"), self.config)
         runs = [upload.args[0] for upload in uploads.call_args_list]
         delegated = next(run for run in runs if run.name == "delegate")
         audit = next(run for run in runs if run.name == "check_area")
         self.assertEqual(delegated.metadata["agent"], "lead")
         self.assertEqual(delegated.metadata["task_id"], thread)
-        self.assertEqual(audit.metadata["agent"], "reviewer")
+        self.assertEqual(audit.metadata["agent"], "analyst")
         self.assertEqual(audit.metadata["parent_task_id"], thread)
         self.assertEqual(audit.metadata["thread_id"], thread)
         self.assertNotEqual(audit.metadata["task_id"], thread)
         models = [run for run in runs if run.run_type == "llm"]
-        self.assertEqual([run.metadata["agent"] for run in models], ["lead", "reviewer", "reviewer", "lead"])
+        self.assertEqual([run.metadata["agent"] for run in models], ["lead", "analyst", "analyst", "lead"])
         gates = [run for run in runs if run.name == "validate_completion"]
-        self.assertEqual([run.metadata["agent"] for run in gates], ["reviewer", "lead"])
+        self.assertEqual([run.metadata["agent"] for run in gates], ["analyst", "lead"])
         self.assertTrue(all(run.outputs["verified"] for run in gates))
 
     def test_input_pause_resumes_using_new_saver_and_prior_evidence(self):
@@ -211,17 +202,17 @@ class GraphTests(unittest.TestCase):
             reply(call("write_state", {"key": "area_memo", "expected_revision": 5, "value": self.memo})),
             finish("needs_input", "请提供 R1 的处数。"),
         )
-        paused, events = self.run_graph(model, area_goal("核算备选清单", "area_review", ("area_alternative",)))
+        paused, events = self.run_graph(model, area_goal("核算备选清单", "area_analysis", ("area_alternative",)))
         self.assertEqual(paused.interrupts[0].value["question"], "请提供 R1 的处数。")
         receipts = self.receipts(paused)
-        self.assertEqual(receipts[0]["error"]["code"], "invalid_input")
+        self.assertEqual(receipts[0]["error"]["code"], "permission_denied")
         audit = next(event["receipt"]["data"] for _, event in events
-                     if event["kind"] == "tool_result" and event["agent"] == "reviewer"
+                     if event["kind"] == "tool_result" and event["agent"] == "analyst"
                      and event["receipt"]["tool"] == "check_area")
         self.assertEqual(audit["missing_ids"], ["R1"])
         self.assertIsNone(audit["net_m2"])
         self.assertEqual(receipts[1]["data"]["status"], "needs_input")
-        self.assertEqual(receipts[2]["error"]["code"], "stale_revision")
+        self.assertEqual(receipts[2]["error"]["code"], "permission_denied")
         self.assertEqual(self.store.read(["area_memo"])["area_memo"], (0, None))
         model = ScriptedModel(delegate("核对已补件的备选清单", "area_alternative"),
                               reply(call("check_area", {"schedule": "area_alternative", "expected_revision": 2})),
@@ -229,7 +220,7 @@ class GraphTests(unittest.TestCase):
         self.store.commit("supplement", key="area_alternative", expected_revision=1, value=[self.room])
         resumed, _ = self.run_graph(model, Command(resume="已补 2 处"))
         self.assertEqual(resumed.values["status"], "completed")
-        self.assertEqual(resumed.values["completion_result"]["reviews"][0]["source_revision"], 2)
+        self.assertEqual(resumed.values["completion_result"]["totals"][0]["source_revision"], 2)
         self.assertEqual(model.requests[0][0][-1]["content"], "已补 2 处")
         self.assertIn("请提供 R1 的处数。", encode(model.requests[0][0]))
 
@@ -305,27 +296,27 @@ class GraphTests(unittest.TestCase):
         self.assertEqual(completed.values["completion_type"], "read_state")
         self.assertEqual(completed.values["completion_scope"], {"keys": ["area_schedule"]})
 
-    def test_review_completion_requires_scoped_evidence_and_can_report_adverse_findings(self):
+    def test_area_completion_requires_scoped_evidence_and_can_report_adverse_findings(self):
         self.store.commit("duplicate", key="area_schedule", expected_revision=1, value=[self.room, self.room])
         model = ScriptedModel(
-            delegate("审查主清单"),
-            finish(),  # Reviewer cannot complete without a real check.
+            delegate("计算主清单"),
+            finish(),  # Analyst cannot complete without a real check.
             reply(call("check_area", {"schedule": "area_alternative", "expected_revision": 1})),
             finish(),  # A real result from a different schedule is insufficient.
             reply(call("check_area", {"schedule": "area_schedule", "expected_revision": 1})),
             finish(),  # A stale attempt is insufficient too.
             reply(call("check_area", {"schedule": "area_schedule", "expected_revision": 2})),
-            finish(text="审查已完成，主清单有重复编号。"),
-            finish(text="审查已完成，主清单有重复编号。"),
+            finish(text="计算已完成，主清单有重复编号。"),
+            finish(text="计算已完成，主清单有重复编号。"),
         )
-        task, events = self.run_graph(model, area_goal("审查主清单", "area_review"))
+        task, events = self.run_graph(model, area_goal("计算主清单", "area_analysis"))
         checks = [(e["agent"], e["verified"]) for _, e in events if e["kind"] == "completion_checked"]
-        self.assertEqual(checks, [("reviewer", False)] * 3 + [("reviewer", True), ("lead", True)])
+        self.assertEqual(checks, [("analyst", False)] * 3 + [("analyst", True), ("lead", True)])
         for index in (2, 4, 6):
             self.assertIn("area_schedule (revision 2)", decode(model.requests[index][0][-1]["content"])["error"]["message"])
         self.assertEqual(task.values["status"], "completed")
-        lead_review = task.values["completion_result"]["reviews"][0]
-        self.assertEqual((lead_review["status"], lead_review["error"]["code"], lead_review["source_revision"]),
+        calculation = task.values["completion_result"]["totals"][0]
+        self.assertEqual((calculation["status"], calculation["error"]["code"], calculation["source_revision"]),
                          ("issues_found", "duplicate_space", 2))
         self.assertEqual(self.store.read(["area_memo"])["area_memo"], (0, None))
 
@@ -361,135 +352,6 @@ class GraphTests(unittest.TestCase):
         self.assertIn("in this task", rejected["error"]["message"])
         self.assertEqual(followup.values["status"], "blocked")
 
-    def test_large_published_report_handoff_contains_only_reference_and_summary(self):
-        key = "area_review_report"
-        missing_ids = [f"{index:04d}" + "诊" * 60 for index in range(900)]
-        rooms = [{"id": identifier, "count": None, "target_net_m2": 20} for identifier in missing_ids]
-        self.store.commit("large-schedule", key="area_alternative", expected_revision=1, value=rooms)
-        reference = {"key": key, "revision": 1}
-        select = reference | {"path": ["reviews", 0, "missing_ids"], "limit": 2}
-        model = ScriptedModel(
-            delegate("发布完整报告，交接引用", "area_alternative"),
-            reply(call("publish_area_review", {"sources": {"area_alternative": 2}, "expected_revision": 0})),
-            finish(text="备选清单第 2 版缺少处数，已发布报告。"),
-            reply(call("read_state", {"keys": [key, "area_alternative"]})),
-            reply(call("read_artifact", reference | {"path": ["reviews"]})),
-            reply(call("read_artifact", select)),
-            reply(call("read_artifact", select | {"offset": 2})),
-            reply(call("read_artifact", select | {"limit": 2000})),
-            finish(text="核对报告引用和缺项明细。"),
-        )
-        task, events = self.run_graph(model, area_goal("发布并核对备选面积报告", "area_review", ("area_alternative",)))
-        self.assertEqual(task.values["status"], "completed")
-        handoff, lookup, root, first, second, broad_page, _ = self.receipts(task)
-        self.assertEqual(handoff["data"]["artifacts"], [reference])
-        self.assertNotIn("completion", handoff["data"])
-        self.assertNotIn(missing_ids[0], encode(handoff))
-        self.assertEqual(lookup["data"][key], {"revision": 1, "artifact": reference})
-        self.assertEqual(lookup["data"]["area_alternative"]["revision"], 2)
-        self.assertNotIn("value", lookup["data"]["area_alternative"])
-        self.assertEqual(root["data"]["items"], [{"index": 0, "expand": True}])
-        self.assertEqual(first["data"]["next_offset"], 2)
-        self.assertEqual([item["value"] for item in first["data"]["items"] + second["data"]["items"]], missing_ids[:4])
-        self.assertLessEqual(len(encode(broad_page["data"]).encode()), 24_000)
-        self.assertLess(broad_page["data"]["next_offset"], len(missing_ids))
-        publication = next(e["receipt"] for _, e in events
-                           if e["kind"] == "tool_result" and e["receipt"]["tool"] == "publish_area_review")
-        self.assertEqual(publication["data"], reference)
-        self.assertEqual(task.values["completion_result"]["reviews"][0]["missing_count"], len(missing_ids))
-        stored = self.store.read([key])[key][1]
-        self.assertGreater(len(encode(stored).encode()), 48_000)
-        self.assertEqual(stored["reviews"][0]["missing_ids"], missing_ids)
-
-        readonly = ScriptedModel(
-            delegate("仅核算，不发布报告", "area_alternative"),
-            reply(call("check_area", {"schedule": "area_alternative", "expected_revision": 2})),
-            finish(text="备选清单缺少处数。"), finish(),
-        )
-        task, _ = self.run_graph(readonly, area_goal("只读审查备选清单", "area_review", ("area_alternative",)))
-        self.assertEqual(task.values["status"], "completed")
-        review = task.values["completion_result"]["reviews"][0]
-        self.assertEqual(review["missing_count"], len(missing_ids))
-        self.assertEqual(review["missing_ids_sample"], missing_ids[:5])
-        self.assertEqual(self.store.read([key])[key][0], 1)
-
-    def test_superseded_pages_and_ungranted_keys_are_rejected(self):
-        self.store.commit("replacement", key="area_schedule", expected_revision=1, value=[self.room] * 3)
-        self.store.seed({"private": ["undisclosed"]})
-        model = ScriptedModel(
-            reply(call("read_artifact", {"key": "area_schedule", "revision": 1, "offset": 1})),
-            reply(call("read_artifact", {"key": "private", "revision": 1})),
-            reply(call("read_artifact", {"key": "area_schedule", "revision": 2, "limit": 1.0})),
-            finish(text="当前清单第 2 版。"),
-        )
-        task, _ = self.run_graph(model, {"goal": "查看清单版本", "task_type": "conversation"})
-        stale, unauthorized, current, _ = self.receipts(task)
-        self.assertEqual(stale["error"]["code"], "stale_revision")
-        self.assertEqual(stale["current_revision"], 2)
-        self.assertIn("revision 1 is unavailable", stale["error"]["message"])
-        self.assertEqual(unauthorized["error"]["code"], "invalid_input")
-        self.assertNotIn("undisclosed", encode(unauthorized))
-        self.assertEqual(current["data"]["next_offset"], 1)
-
-    def test_handoff_omits_artifacts_the_parent_cannot_read(self):
-        model = ScriptedModel(
-            delegate("发布主清单审查"),
-            reply(call("publish_area_review", {"sources": {"area_schedule": 1}, "expected_revision": 0})),
-            finish(text="审查完成。"),
-            reply(call("read_artifact", {"key": AREA_REPORT_KEY, "revision": 1})),
-            finish(text="已收到审查摘要。"),
-        )
-        coordinator = Agent("lead", "Coordinate", "lead", delegates=("reviewer",))
-        reviewer = Agent("reviewer", "Publish area reports", "reviewer", tools=(PUBLISH_AREA_REVIEW.name,),
-                         read_keys=(AREA_REPORT_KEY,), delegated_task_type="area_review")
-        runtime = Runtime(model, self.store, (coordinator, reviewer), (PUBLISH_AREA_REVIEW,),
-                          load_prompt=load_prompt, artifacts={AREA_REPORT_KEY: AREA_REPORT},
-                          completion_standards={"area_review": AREA_REVIEW})
-        with tracing_context(enabled=False):
-            task = runtime.graph("lead").invoke({"goal": "委派审查", "task_type": "conversation"})
-        handoff, denied, _ = [decode(m["content"]) for m in task["messages"] if m["role"] == "tool"]
-        self.assertEqual(handoff["data"]["artifacts"], [])
-        self.assertNotIn("completion", handoff["data"])
-        self.assertEqual(denied["error"]["code"], "permission_denied")
-        self.assertEqual(self.store.read([AREA_REPORT_KEY])[AREA_REPORT_KEY][0], 1)
-
-    def test_publication_replay_returns_reference_without_generating_again(self):
-        def generate(read):
-            return read(["area_schedule"])["area_schedule"][1]
-
-        def reject(value, read):
-            raise ValueError("invalid report")
-
-        args = {"key": "report", "expected_revision": 0, "request": ["publish", 1], "produce": generate}
-        with self.assertRaisesRegex(ValueError, "invalid report"):
-            self.store.publish("publication", validate=reject, **args)
-        self.assertEqual(self.store.read(["report"])["report"], (0, None))
-        saved = self.store.publish("publication", validate=None, **args)
-        self.store.commit("later", key="report", expected_revision=1, value=[])
-        self.assertEqual(self.store.publish("publication", validate=reject, **(args | {"produce": None})), saved)
-        self.assertEqual(self.store.read(["report"])["report"], (2, []))
-
-    def test_parent_recovers_published_reference_after_handoff_failure(self):
-        receipt = Runtime.receipt
-
-        def interrupt_before_receipt(state, call, result, started):
-            if call["function"]["name"] == "delegate":
-                raise RuntimeError("parent interrupted")
-            return receipt(state, call, result, started)
-
-        model = ScriptedModel(
-            delegate("发布主清单审查"),
-            reply(call("publish_area_review", {"sources": {"area_schedule": 1}, "expected_revision": 0})),
-            finish(text="主清单净面积 25 m²。"),
-        )
-        with patch.object(Runtime, "receipt", staticmethod(interrupt_before_receipt)):
-            with self.assertRaisesRegex(RuntimeError, "parent interrupted"):
-                self.run_graph(model, area_goal("发布主清单审查", "area_review"))
-        task, _ = self.run_graph(ScriptedModel(finish()), None)
-        artifacts = self.receipts(task)[0]["data"]["artifacts"]
-        self.assertEqual(artifacts, [{"key": "area_review_report", "revision": 1}])
-        self.assertEqual(task.values["status"], "completed")
-
     def test_invalid_area_memo_is_rejected_and_model_can_correct_it(self):
         rejected_values = (
             ("25 m²", "area_memo failed schema"),
@@ -505,7 +367,7 @@ class GraphTests(unittest.TestCase):
               for value, _ in rejected_values),
             reply(call("read_state", {"keys": ["area_memo"]})),
             reply(call("write_state", {"key": "area_memo", "expected_revision": 0,
-                                      "value": self.memo | {"evidence": "Reviewer 已核对主清单"}})),
+                                      "value": self.memo | {"evidence": "Analyst 已核对主清单"}})),
             reply(call("write_state", {"key": "area_memo", "expected_revision": 1,
                                       "value": self.memo | {"net_m2": 26}})),
             finish(),
@@ -522,7 +384,7 @@ class GraphTests(unittest.TestCase):
         self.assertEqual(saved["data"]["revision"], 1)
         self.assertEqual(rejected_update["error"]["code"], "invalid_artifact")
         self.assertEqual(self.store.read(["area_memo"])["area_memo"],
-                         (1, self.memo | {"evidence": "Reviewer 已核对主清单"}))
+                         (1, self.memo | {"evidence": "Analyst 已核对主清单"}))
 
     def test_state_write_is_idempotent_and_stale_write_rolls_back(self):
         args = {"key": "area_memo", "expected_revision": 0, "value": "legacy memo"}

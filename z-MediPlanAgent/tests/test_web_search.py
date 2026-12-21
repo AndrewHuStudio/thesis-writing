@@ -6,7 +6,6 @@ import pytest
 from agents.analyst import ANALYST
 from agents.layout import LAYOUT
 from agents.lead import LEAD
-from agents.reviewer import REVIEWER
 from agents.topology import TOPOLOGY
 from core.tools import RESULT_LIMIT, ToolError
 from tools import web_search
@@ -92,4 +91,4 @@ def test_only_analyst_can_use_read_only_external_search():
     tool = web_search.SEARCH_EXTERNAL_CASES
     assert tool.name in ANALYST.tools
     assert tool.publishes is None
-    assert all(tool.name not in role.tools for role in (LEAD, TOPOLOGY, LAYOUT, REVIEWER))
+    assert all(tool.name not in role.tools for role in (LEAD, TOPOLOGY, LAYOUT))

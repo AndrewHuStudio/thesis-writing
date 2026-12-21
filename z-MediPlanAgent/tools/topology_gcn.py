@@ -109,7 +109,6 @@ def predict_access(args, store):
         "candidates": page, "candidate_count": len(candidates),
         "next_offset": offset + len(page) if offset + len(page) < len(candidates) else None,
         "blocked_count": len(blocked), "blocked_examples": blocked[:5],
-        "review_scope": "Explicit separation screened. Review remaining hard constraints before proposing changes.",
     }
 
 

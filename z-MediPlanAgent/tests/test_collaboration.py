@@ -40,7 +40,7 @@ class CollaborationTests(unittest.TestCase):
         self.store.seed({main: [{"id": "A", "count": None, "target_net_m2": 10}],
                          alternate: [{"id": "B", "count": 3, "target_net_m2": 12.5}]})
         barrier = Barrier(2, timeout=8)
-        jobs = [{"agent": "reviewer", "assignment": key, "task_scope": {"schedules": [key]}} for key in (main, alternate)]
+        jobs = [{"agent": "analyst", "assignment": key, "task_scope": {"operation": "area", "schedules": [key]}} for key in (main, alternate)]
 
         class Model:
             def complete(self, messages, tools, publish):
@@ -53,18 +53,17 @@ class CollaborationTests(unittest.TestCase):
                 barrier.wait()
                 return reply(call("check_area", {"schedule": messages[-1]["content"], "expected_revision": 1}))
 
-        state, events = self.run_graph(Model(), area_goal("Compare the two independent schedules", "area_review", (main, alternate)))
+        state, events = self.run_graph(Model(), area_goal("Compare the two independent schedules", "area_analysis", (main, alternate)))
         self.assertEqual(state["status"], "completed")
         handoffs = self.receipt(state, "delegate_parallel")["data"]["assignments"]
         self.assertEqual(len({item["task_id"] for item in handoffs}), 2)
         self.assertEqual(handoffs[0]["feedback"][0]["affected_entities"], ["A"])
-        self.assertEqual(handoffs[1]["completion"]["reviews"][0]["net_m2"], 37.5)
+        self.assertEqual(handoffs[1]["completion"]["totals"][0]["net_m2"], 37.5)
         self.assertEqual([item["arguments"]["schedule"] for item in state["evidence"]], [main, alternate])
-        self.assertEqual(self.store.read(["area_review_report"])["area_review_report"], (0, None))
         self.assertEqual(len([event for event in events if event["kind"] == "delegated"]), 2)
 
     def test_parallel_rejects_duplicate_scopes_before_dispatch(self):
-        job = {"agent": "reviewer", "assignment": "Review the primary list", "task_scope": {"schedules": ["area_schedule"]}}
+        job = {"agent": "analyst", "assignment": "Review the primary list", "task_scope": {"operation": "area", "schedules": ["area_schedule"]}}
         model = ScriptedModel(reply(call("delegate_parallel", {"assignments": [job, job | {"assignment": "Repeat"}]})), finish())
         state, events = self.run_graph(model, {"goal": "Verify scheduling guard", "task_type": "conversation"})
         self.assertEqual(self.receipt(state, "delegate_parallel")["error"]["code"], "invalid_input")
@@ -73,7 +72,7 @@ class CollaborationTests(unittest.TestCase):
     def test_parallel_reports_failed_worker_without_discarding_successful_review(self):
         main, alternate = "area_schedule", "area_alternative"
         self.store.seed({main: [{"id": "A", "count": 2, "target_net_m2": 10}]})
-        jobs = [{"agent": "reviewer", "assignment": key, "task_scope": {"schedules": [key]}} for key in (main, alternate)]
+        jobs = [{"agent": "analyst", "assignment": key, "task_scope": {"operation": "area", "schedules": [key]}} for key in (main, alternate)]
 
         class Model:
             def complete(self, messages, tools, publish):
@@ -88,7 +87,7 @@ class CollaborationTests(unittest.TestCase):
                     return finish()
                 return reply(call("check_area", {"schedule": main, "expected_revision": 1}))
 
-        state, _ = self.run_graph(Model(), area_goal("Review two scopes", "area_review", (main, alternate)))
+        state, _ = self.run_graph(Model(), area_goal("Review two scopes", "area_analysis", (main, alternate)))
         self.assertEqual(state["status"], "blocked")
         batch = self.receipt(state, "delegate_parallel")["data"]["assignments"]
         self.assertEqual([item["status"] for item in batch], ["completed", "failed"])
@@ -133,43 +132,6 @@ class CollaborationTests(unittest.TestCase):
         self.assertIsNone(legacy.read_revision("area_schedule", 6))
         self.assertEqual(legacy.read_revision("area_schedule", 7), ([], False, []))
         self.assertTrue(legacy.describe(["area_memo"])["area_memo"][2])
-
-    def test_review_stalls_on_distinct_unchanged_revisions_and_resolves_after_recheck(self):
-        key, report = "area_schedule", "area_review_report"
-        raw = [{"id": "A-01", "count": None, "target_net_m2": 25}]
-        self.store.seed({key: raw})
-
-        def inspect(source_revision, expected_report):
-            publish = reply(call("publish_area_review", {"sources": {key: source_revision}, "expected_revision": expected_report}))
-            state, _ = self.run_graph(ScriptedModel(delegate("Independently publish the verified review"), publish, finish(), finish()),
-                                      area_goal("Review the current revision", "area_review"))
-            self.assertEqual(state["status"], "completed")
-            return self.receipt(state, "delegate")["data"]
-
-        original = inspect(1, 0)["feedback"][0]
-        self.assertEqual(original["source_agent"], "reviewer")
-        self.assertEqual(original["artifact_refs"], [{"key": key, "revision": 1}, {"key": report, "revision": 1}])
-        for revision in (2, 3):
-            self.store.commit(f"revision-{revision}", key=key, expected_revision=revision - 1, value=raw)
-            self.assertTrue(self.store.describe([report])[report][2])
-            handoff = inspect(revision, revision - 1)
-            self.assertEqual(handoff["feedback"][0]["issue_id"], original["issue_id"])
-            self.assertEqual(handoff["revisions"][0]["status"], "unchanged" if revision == 2 else "stalled")
-        repeated = inspect(3, 3)
-        self.assertEqual(repeated["revisions"][0]["before"]["revision"], 2)
-        self.store.commit("repair", key=key, expected_revision=3, value=[raw[0] | {"count": 2}])
-        model = ScriptedModel(reply(call("read_artifact", {"key": report, "revision": 4})),
-                              reply(call("read_artifact", {"key": report, "revision": 1, "historical": True})), finish())
-        archived, _ = self.run_graph(model, {"goal": "Inspect archived results", "task_type": "conversation"})
-        receipts = [decode(item["content"]) for item in archived["messages"] if item["role"] == "tool"]
-        self.assertEqual(receipts[0]["error"]["code"], "stale_artifact")
-        self.assertTrue(receipts[1]["data"]["historical"])
-        verified = inspect(4, 4)
-        self.assertNotIn("feedback", verified)
-        self.assertEqual(verified["revisions"][0]["status"], "resolved")
-        self.assertEqual(verified["revisions"][0]["resolved_issue_ids"], [original["issue_id"]])
-        self.assertFalse(self.store.describe([report])[report][2])
-
 
 if __name__ == "__main__":
     unittest.main()

@@ -144,15 +144,3 @@ def test_sparse_sheet_recomputes_external_dimensions_and_has_disjoint_labels(sta
     assert all(
         not pdf.Rect(a["box"]).intersects(pdf.Rect(b["box"])) for a, b in combinations(labels.values(), 2)
     )
-
-
-def test_research_roles_keep_separate_write_permissions(tmp_path):
-    from core.store import Store
-    from tools.layout15.agents import bundle
-
-    store = Store(tmp_path / "test.sqlite3")
-    store.seed({"project": questions()["Base"]})
-    rt = bundle(None, store)
-    assert "select_plan" not in rt.agents["reviewer"].tools
-    assert "assess_plan" not in rt.agents["layout"].tools
-    assert "linked" in rt.tools["organize_care"].parameters["properties"]["forms"]["items"]["enum"]

@@ -6,7 +6,7 @@ from itertools import combinations, product
 import shapely as sh
 
 from tools.layout12.review_routes import TRANSIT
-from tools.layout14.agents import brief_issues
+from tools.layout14.schedule import brief_issues
 from tools.layout15.measure import assess, schedule
 
 from .journeys import journeys

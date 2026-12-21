@@ -9,7 +9,6 @@ from test_layout_contract import commit, site
 from test_requirements import confirmed, example_brief
 from core.completion import CompletionContext
 from core.tools import ToolError
-from agents.layout_completion import DELIVERY
 from tools.layout_contract import FLOOR_LAYOUT
 from tools.layout_tools import GENERATE, PUBLISH, REPAIR, STUDY, inspect, verify_current
 from tools.design_brief import DESIGN_BRIEF
@@ -98,7 +97,6 @@ def test_local_repair_publish_and_invalidate(network):
     publish(network, PUBLISH, FLOOR_LAYOUT, args | dict(study_revision=2, candidate=2, decision="verified"))
     checked = verify_current(network, {"revision": 1})
     assert checked["seats"] >= 2 and checked["consultations_fit"] == 3
-    assert DELIVERY.check(CompletionContext({"operation": "design"}, (), network.read)).reason
     current = network.read(["project"])["project"][1]
     network.commit(
         "change", key="project", expected_revision=1, value=current | {"minimum_waiting_seats": 99}
@@ -139,44 +137,6 @@ def test_service_is_not_passage_and_forbidden_transit_blocks(network):
     assert [r["status"] for r in interfaces] == ["passed", "passed"]
     assert interfaces[0]["segment"] != interfaces[1]["segment"]
     assert "transit" in {b[0] for b in current["assessment"]["summary"]["blocks"]}
-
-
-def test_completion_requires_lead_read_of_current_verified_floor(network):
-    evidence = []
-
-    def record(role, name, args, receipt, publication=False):
-        item = {"agent": role, "tool": name, "arguments": args, "receipt": {"ok": True, "data": receipt}}
-        if publication:
-            item["artifact"] = receipt
-        evidence.append(item)
-
-    publish(network, GENERATE, STUDY, INPUT)
-    repair = dict(expected_revision=1, candidate=1, decision="fit")
-    record("layout", REPAIR.name, repair, publish(network, REPAIR, STUDY, repair), True)
-    record("layout", "inspect_layout", {"study_revision": 2}, inspect(network, {"study_revision": 2}))
-    args = dict(expected_revision=0, study_revision=2, candidate=2, decision="reviewed")
-    record("layout", PUBLISH.name, args, publish(network, PUBLISH, FLOOR_LAYOUT, args), True)
-    measurement = verify_current(network, {"revision": 1})
-    record("layout", "measure_floor_layout", {"revision": 1}, measurement)
-
-    def check():
-        return DELIVERY.check(CompletionContext({"operation": "design"}, tuple(evidence), network.read))
-
-    assert "lead" in check().reason
-    record("lead", "measure_floor_layout", {"revision": 1}, measurement)
-    assert check().result["eligible"]
-    evidence[-1]["arguments"]["revision"] = 2
-    assert check().reason
-    evidence[-1]["arguments"]["revision"] = 1
-    current = network.read(["floor_layout"])["floor_layout"][1]
-    current["delivery"]["assessment_sha256"] = "replayed"
-    with pytest.raises(ToolError, match="selected study"):
-        commit(network, "floor_layout", FLOOR_LAYOUT, current, expected=1)
-    current = network.read(["project"])["project"][1]
-    network.commit(
-        "changed", key="project", expected_revision=1, value=current | {"minimum_waiting_seats": 100}
-    )
-    assert "Upstream" in check().reason
 
 
 def test_seat_area_lower_bound_is_not_a_claim_of_capacity(network):
