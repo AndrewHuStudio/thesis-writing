@@ -78,6 +78,9 @@ def completion(ctx, lead):
             return CompletionCheck(role + " must measure_floor_layout on this revision")
     if lead:
         if ctx.scope["operation"] == "revise":
+            edit_rev, edit = ctx.read([EDIT])[EDIT]
+            if edit and edit["base"] == n and matches(ctx, "topology", EDIT_GROUP.name, EDIT, edit_rev):
+                return CompletionCheck("Pending edit has no selected and re-reviewed floor yet")
             if not f["change"] or not matches(ctx, "topology", EDIT_GROUP.name, EDIT, f["change"]["edit"]):
                 return CompletionCheck("Require a reviewed local revision and proposal in this task")
         elif f["change"]:
@@ -178,12 +181,20 @@ def status(store, state):
     if e and f and e["base"] == data[FLOOR][0]:
         if role == "layout":
             view["intent"] = e["intent"]
-        view["pending_edit"] = [data[EDIT][0], e["decision"], e["group"]]
+        view["pending_edit"] = [data[EDIT][0], e["decision"][:380], e["group"]]
+        if role == "layout" and get(STUDY) and get(STUDY)["edit"] == data[EDIT][0]:
+            view["valid_trial_numbers"] = [
+                i for i, t in enumerate(get(STUDY)["trials"], 1) if not t["errors"]
+            ]
+            view["selection_basis"] = "只有选中有效候选才会改变现行 floor。此时测旧版无法判断新提案。"
     if f:
         view["floor"] = {"revision": data[FLOOR][0], "choice": f["decision"], "change": f["change"]}
     if r:
         view["review"] = dict(
-            decision=r["decision"], feedback=r["feedback"], target=r["target"], outcome=r["outcome"]
+            decision=r["decision"][:310],
+            feedback=r["feedback"][:760],
+            target=r["target"],
+            outcome=r["outcome"],
         )
     return view
 
@@ -280,7 +291,7 @@ class GroundRuntime(Runtime):
             omit.add("read_artifact")
         if own.count("read_state") >= 1:
             omit.add("read_state")
-        if progress(self.store, state).get("ready"):
+        if state["agent"] != "lead" and progress(self.store, state).get("ready"):
             return {"finish": registered["finish"]}
         registered = {k: v for k, v in registered.items() if k not in omit}
         if state["agent"] == "topology":

@@ -88,16 +88,38 @@ def execute(name, action):
         args = ["resume", source["task_id"]]
         if action == "revise":
             if not source.get("delivery", {}).get("current"):
-                # A blocked revision may have left the original reviewed floor completely intact.
+                # Restart only from an independently measured floor whose full lineage is still present.
                 baseline = handoff(Store(db))
                 prior = [
                     read
                     for folder in sorted(base.glob("*/verified.json"))
                     if (read := json.loads(folder.read_bytes())) == baseline
                 ]
-                if not prior or source["status"] not in ("blocked", "limit_reached"):
-                    raise ValueError("Need verified prior delivery")
-                args = ["start", REVISION]
+                if source["status"] not in ("blocked", "limit_reached"):
+                    raise ValueError("Need reviewed prior design")
+                if not prior:
+                    from .records import snapshot
+                    from layout_engine.review import protected
+
+                    state, _ = snapshot(old.parent)
+                    floor = baseline["floor"]
+                    change = floor["change"]
+                    if (
+                        not change
+                        or state["floor_layout"] != floor
+                        or state["floor_review_report"] != baseline["review"]
+                    ):
+                        raise ValueError("Missing audited intermediate")
+                    original = Store(db).read_revision("floor_layout", change["base"])[0]
+                    if change["previous"] != original["delivery"]["geometry_sha256"] or protected(
+                        original["plan"], change["group"]
+                    ) != protected(floor["plan"], change["group"]):
+                        raise ValueError("Intermediate changed protected objects")
+                args = [
+                    "start",
+                    REVISION
+                    + "这是上一轮受阻后同一项目上的新委托。请使用最新已审 floor_revision 作为基准，新提案应明确回应本次复验目标。只需交付一版实质性重组并独立复验，记录尚未解决的取舍。",
+                ]
             else:
                 args += ["--message", REVISION]
     if action != "recover":
