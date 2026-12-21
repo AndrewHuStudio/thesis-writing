@@ -353,7 +353,9 @@ class GroundRuntime(Runtime):
             omit.add("read_artifact")
         if own.count("read_state") >= 1:
             omit.add("read_state")
-        if state["agent"] != "lead" and progress(self.store, state).get("ready"):
+        if progress(self.store, state).get("ready") and (
+            state["agent"] != "lead" or not state["completion_scope"].get("review")
+        ):
             return {"finish": registered["finish"]}
         registered = {k: v for k, v in registered.items() if k not in omit}
         if state["agent"] == "topology":
@@ -367,10 +369,15 @@ class GroundRuntime(Runtime):
             raise ToolError("permission_denied", "Reviewer requires an explicit audit request")
         scope = super().assignment_scope(args, state)
         if state and state["completion_scope"].get("operation") == "design":
-            # A reviewed decision precedes any new commission on an already published floor.
+            # Protect a published first design from implicit rework.
             if args["agent"] != "reviewer" and any(
                 row["tool"] == SELECT.name and row["receipt"]["ok"] for row in state.get("evidence", [])
             ):
+                if not state["completion_scope"].get("review"):
+                    raise ToolError(
+                        "published",
+                        "First plan selected. Measure it and finish with unresolved issues. Any edits require a separate commission.",
+                    )
                 raise ToolError(
                     "review_due",
                     "Verify the selected floor. Delegate reviewer with only {floor_revision:n}, and measure_floor_layout yourself.",
@@ -378,7 +385,7 @@ class GroundRuntime(Runtime):
             if scope.get("operation") == "edit":
                 raise ToolError(
                     "separate_revision",
-                    "Local redesign is a separate revise commission. Report the current review and open issues.",
+                    "Local redesign is a separate revise commission. Report the current floor and open issues.",
                 )
         if state and state["completion_scope"].get("operation") == "revise":
             if args["agent"] == "topology" and state["completion_scope"].get("review"):
@@ -396,9 +403,7 @@ class GroundRuntime(Runtime):
                     "new_edit_required", "Use a new reviewed Topology edit in this commission before layout."
                 )
             if args["agent"] == "analyst" or scope.get("operation") == "organize":
-                raise ToolError(
-                    "locked", "Only edit the reviewed arrival group. Do not replace upstream sources."
-                )
+                raise ToolError("locked", "Only edit the requested group. Do not replace upstream sources.")
         for name, key in [
             ("brief_revision", BRIEF),
             ("organization_revision", ORG),
