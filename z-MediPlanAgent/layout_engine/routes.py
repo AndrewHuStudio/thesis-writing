@@ -73,6 +73,10 @@ def guide(plan, space, a, b):
 
 
 def walks(project, org, plan):
+    if plan.get("assembly"):
+        from .itinerary import journeys
+
+        return journeys(project, org, plan)
     kinds = plan["kinds"]
     graphs = {staff: nx.Graph() for staff in [True, False]}
     gates = {}

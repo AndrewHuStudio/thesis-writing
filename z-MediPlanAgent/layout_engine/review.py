@@ -114,7 +114,20 @@ def measure(project, org, plan):
     for k, h in plan["access"].items():
         room = project["rooms"][k]
         ports = [d for d in plan["doors"] if d["a"] == k and d["b"] == h]
-        if room["kind"] not in BACK:
+        if plan.get("assembly"):
+            types = {d["kind"] for d in ports}
+            need = (
+                {"staff", "window"}
+                if room["kind"] in ("registration", "pharmacy_counter")
+                else ({"staff"} if room["kind"] in BACK else {"public"})
+            )
+            if not need <= types:
+                errors.append("no assigned interface " + k)
+            if k in org["secondary"] and not any(
+                d["a"] == k and d["b"] != h and d["kind"] == "staff" for d in plan["doors"]
+            ):
+                errors.append("missing secondary " + k)
+        elif room["kind"] not in BACK:
             wanted = "window" if room["kind"] in {"pharmacy_counter", "registration"} else "public"
             if not any(d["kind"] == wanted for d in ports):
                 errors.append("missing service interface " + k)

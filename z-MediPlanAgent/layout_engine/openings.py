@@ -141,6 +141,8 @@ def detail(project, org, plan, pitch, previous):
     footprint = union_all([box(*r) for r in boxes.values()])
     if footprint.geom_type != "Polygon":
         raise Conflict("disconnected footprint")
+    if plan.get("assembly") and footprint.interiors:
+        raise Conflict("enclosed gap")
     plan["pitch"] = pitch
     plan["grid"] = (
         previous["grid"]
@@ -180,6 +182,10 @@ def detail(project, org, plan, pitch, previous):
     def join(a, b, kind="door", width=1.1):
         return fit(a, b, common(boxes[a], boxes[b]), kind, width)
 
+    if plan.get("assembly"):
+        from .interfaces import connect
+
+        return connect(project, org, plan, footprint, fit, join)
     for a, b in org["direct"]:
         join(a, b, "direct")
     for k, h in plan["access"].items():
@@ -250,6 +256,12 @@ def detail(project, org, plan, pitch, previous):
         missing = sorted(set(graph) - nx.node_connected_component(graph, start))
         if missing:
             raise Conflict("column or opening conflict", label, *missing)
+    gate = gate_factory(project, plan, footprint, fit)
+    historical_gates(project, org, plan, gate, corridors)
+
+
+def gate_factory(project, plan, footprint, fit):
+    boxes = plan["boxes"]
     ends = anchors(project)
     plan["entries"] = {}
 
@@ -286,6 +298,12 @@ def detail(project, org, plan, pitch, previous):
             return
         raise Conflict("no exterior interface", key, role)
 
+    return gate
+
+
+def historical_gates(project, org, plan, gate, corridors):
+    kinds = plan["kinds"]
+    doors = plan["doors"]
     gate("main", org["main"], ["$vest"], 2.4)
     for group, key in plan["frame"]["entries"].items():
         gate("split:" + group, key, ["$end:" + group], 1.6)

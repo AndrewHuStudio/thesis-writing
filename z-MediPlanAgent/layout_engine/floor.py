@@ -87,6 +87,10 @@ def geometry(project, org, parts, frame):
 def solve(project, org, **controls):
     from .openings import resolve_exterior
 
+    if "secondary" in org:
+        from .assembly import assemble
+
+        return assemble(project, org, **controls)
     return resolve_exterior(project, axis_plan(project, org, **controls))
 
 
