@@ -280,6 +280,50 @@ def roles():
 
 
 class GroundRuntime(Runtime):
+    def finish_result(self, state, args):
+        result = super().finish_result(state, args)
+        if (
+            state.get("completion_type") != "ground_delivery"
+            or state["agent"] != "lead"
+            or args["status"] != "completed"
+        ):
+            return result
+        binding = result["completion"]
+        revision = binding["artifact"]["revision"]
+        if not state["completion_scope"]["review"]:
+            return result
+        report = binding["review"]["artifact"]["revision"]
+        scene = handoff(self.store, report)
+        if scene["floor_revision"] != revision:
+            raise ToolError("stale_source", "Recheck the current floor and review before delivery")
+        f = scene["floor"]
+        check = scene["review"]["check"]
+        g = f["intent"]["first"]
+        gaps = [
+            d["width"]
+            for d in f["plan"]["doors"]
+            if d["kind"] == "open" and all(f["plan"]["groups"].get(k) == g for k in (d["a"], d["b"]))
+        ]
+        details = dict(
+            floor_revision=revision,
+            report_revision=report,
+            plan_id=check["plan_id"],
+            change=f["change"],
+            indoor=check["indoor"],
+            issues=check["issues"],
+            internal_openings_m=gaps,
+            unverified=scene["review"]["unverified"],
+            unverified_comment=result["message"],
+        )
+        counts = {k: len(v) for k, v in check["issues"].items() if v}
+        text = (
+            f"已复核首层第 {revision} 版，审查报告第 {report} 版。几何标识 {check['plan_id'][:12]}。"
+            f"已测 {len(check['routes'])} 条行程，公共及交通面积占比 {check['traffic_ratio']:.2%}。"
+            f"入口组团内开口宽度（米）{gaps}。待复核项 {counts}。未作专项合规判定。"
+            "设计意见及实测数据分列于交接记录。"
+        )
+        return result | dict(message=text, handoff_details=details)
+
     def scoped_tools(self, state, available):
         registered = super().scoped_tools(state, available)
         if state.get("completion_type") not in STANDARDS:
@@ -367,7 +411,13 @@ def delivery_state(store, state):
     if not ref or state.get("status") != "completed":
         return dict(current=False)
     try:
-        n = handoff(store)["floor_revision"]
+        if state.get("completion_scope", {}).get("review") is False:
+            from tools.group_design import verified
+
+            n = ref["revision"]
+            verified(store.read, n)
+        else:
+            n = handoff(store)["floor_revision"]
     except ToolError:
         return dict(current=False)
     return dict(current=ref == dict(key=FLOOR, revision=n), revision=n)

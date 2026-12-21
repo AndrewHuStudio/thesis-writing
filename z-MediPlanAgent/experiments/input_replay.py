@@ -22,7 +22,7 @@ from core.runtime import Runtime
 from core.store import Store
 from core.workspace import ACCEPTANCE, ROOT, TEMP
 from experiments.performance_run import request_sizes
-from mediplan import mediplan
+from experiments.archived_app import mediplan
 
 CASES = ("joint16/F/02-local", "restart16/B/04-revise")
 

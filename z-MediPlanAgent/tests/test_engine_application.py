@@ -125,6 +125,8 @@ def run():
             )
             assert out["status"] == "completed", out["result"]
             scene = handoff(db)
+            assert out["handoff_details"]["plan_id"] == scene["review"]["check"]["plan_id"]
+            assert out["handoff_details"]["unverified_comment"] == "verified"
             assert scene["floor_revision"] == version and len(scene["review"]["check"]["routes"]) == 69
             assert not scene["review"]["check"]["errors"]
         assert scene["floor"]["change"]["base"] == 1
@@ -180,6 +182,24 @@ def run():
 
 
 class IndependentGraph(unittest.TestCase):
+    def test_geometry_package_has_no_access_to_old_repository_tools(self):
+        import ast
+
+        root = Path(__file__).resolve().parents[1] / "layout_engine"
+        allowed = set(sys.stdlib_module_names) | {"layout_engine", "networkx", "shapely", "ortools"}
+        for file in root.rglob("*.py"):
+            for node in ast.walk(ast.parse(file.read_text("utf8"))):
+                if isinstance(node, ast.Import):
+                    modules = [item.name for item in node.names]
+                elif isinstance(node, ast.ImportFrom):
+                    if node.level:
+                        self.assertEqual(node.level, 1, file)
+                        continue
+                    modules = [node.module]
+                else:
+                    continue
+                self.assertFalse({k.split(".")[0] for k in modules} - allowed, file)
+
     def test_blocked_import_graph(self):
         result = subprocess.run(
             [
