@@ -2,6 +2,8 @@
 
 from .site import validate, site_frame, assign
 from .packing import pack, Conflict
+from .flow import orient
+from .openings import BACK
 
 
 def geometry(project, org, parts, frame):
@@ -52,9 +54,20 @@ def geometry(project, org, parts, frame):
             )
             if i + 1 == len(side):
                 place("$last:" + g, "后场通道", "staff", 0, h, w + lane, h + lane)
+            back = set()
+            for hub in reversed(part["hubs"]):
+                if (
+                    hub in project["rooms"]
+                    or g in frame["entries"]
+                    or any(
+                        project["rooms"][k]["kind"] not in BACK for k, h in part["owners"].items() if h == hub
+                    )
+                ):
+                    break
+                back.add(hub)
             for k, rect in part["boxes"].items():
                 room = project["rooms"].get(k)
-                kind = "room" if k in part["owners"] else "public"
+                kind = "room" if k in part["owners"] else ("staff" if k in back else "public")
                 place(k, room["name"] if room else k, kind, *rect, owner=g)
             access.update(part["owners"])
     return dict(
@@ -73,8 +86,6 @@ def solve(project, org, *, street=4.5, pitch=7.8, depth=4.8, weight=1, previous=
 
     validate(project, org)
     lane = 2.1
-    sizes, _ = site_frame(project, org)
-    limit = sizes[0] - street - lane - 0.34
     if not 3.6 <= street <= 7.2 or not 6 <= pitch <= 9 or not 3.2 <= depth <= 6.3 or not 0 <= weight <= 8:
         raise Conflict("invalid layout controls")
     if previous:
@@ -83,44 +94,82 @@ def solve(project, org, *, street=4.5, pitch=7.8, depth=4.8, weight=1, previous=
         if editable not in old:
             raise Conflict("unknown editable group", editable)
         pitch = previous["pitch"]
-    parts = []
-    for group in org["groups"]:
-        g = group["name"]
-        if previous and g != editable:
-            parts.append(old[g])
-            continue
-        target = (old[g]["width"], old[g]["height"]) if previous else None
-        # Search on the full site first; a wide group may share a side with narrower neighbours.
-        part = pack(
-            project["rooms"], group, org["direct"], limit, target=target, depth_hint=depth, compact=weight
-        )
-        parts.append(part)
-    if not previous:
-        try:
-            frame = assign(project, org, parts, street, lane, weight)
-        except Conflict:
-            # Repartition the room faces before searching asymmetric left/right allocations.
-            compact = [
-                pack(project["rooms"], g, org["direct"], limit, depth_hint=depth, compact=12)
-                for g in org["groups"]
-            ]
-            try:
-                parts = compact
-                frame = assign(project, org, parts, street, lane, weight)
-            except Conflict:
-                usable = sizes[0] - street - 0.34 - 2 * lane
-                half = usable / 2
-                reduced = {}
-                for g, item in zip(org["groups"], compact):
-                    if item["width"] > half:
-                        try:
-                            reduced[g["name"]] = pack(
-                                project["rooms"], g, org["direct"], half, depth_hint=depth, compact=8
-                            )
-                        except Conflict:
-                            continue
-                parts = [reduced.get(p["group"], p) for p in compact]
-                frame = assign(project, org, parts, street, lane, weight)
+    if previous:
+        parts = []
+        for group in org["groups"]:
+            g = group["name"]
+            if g != editable:
+                parts.append(old[g])
+                continue
+            target = old[g]["width"], old[g]["height"]
+            p = pack(
+                project["rooms"],
+                group,
+                org["direct"],
+                target[0],
+                target=target,
+                depth_hint=depth,
+                compact=weight,
+            )
+            parts.append(orient(project, p, org["direct"]))
+    else:
+        parts, frame = site_search(project, org, street, lane, depth, weight)
+        for part in parts:
+            orient(project, part, org["direct"])
     plan = geometry(project, org, parts, frame)
-    detail(project, org, plan, pitch, previous)
-    return plan
+    # Keep a local redesign on its protected grid. A new grid may shift to clear a doorway.
+    for adjust in [0] if previous else [0, -0.25, 0.25, -0.5, 0.5]:
+        if not 6 <= pitch + adjust <= 9:
+            continue
+        try:
+            detail(project, org, plan, round(pitch + adjust, 3), previous)
+            return plan
+        except Conflict as exc:
+            if exc.code not in ("column or opening conflict", "no exterior interface"):
+                raise
+            failure = exc
+    raise failure
+
+
+def site_search(project, org, street, lane, depth, weight, precheck=False):
+    sizes, _ = site_frame(project, org)
+    usable = sizes[0] - street - 0.34 - 2 * lane
+    limit = usable if len(org["groups"]) > 1 else usable + lane
+    if limit < 3:
+        raise Conflict("no usable width")
+
+    def trial(group, maximum, compact):
+        return pack(project["rooms"], group, org["direct"], maximum, depth_hint=depth, compact=compact)
+
+    for penalty in dict.fromkeys([weight, 12]):
+        parts = [trial(g, limit, penalty) for g in org["groups"]]
+        try:
+            return parts, assign(project, org, parts, street, lane, weight, precheck)
+        except Conflict as exc:
+            if exc.code != "combined size exceeds buildable area; regroup or change approach":
+                raise
+    # Constrain the larger wings first and retry an asymmetric split where needed.
+    for span in sorted(
+        {usable / 2, *[usable - p["width"] for p in parts if usable * 0.5 < p["width"] < usable * 0.77]},
+        reverse=True,
+    ):
+        changed = False
+        for j, group in enumerate(org["groups"]):
+            if parts[j]["width"] <= span:
+                continue
+            try:
+                candidate = trial(group, span, 8)
+            except Conflict:
+                continue
+            parts[j] = candidate
+            changed = True
+        if changed:
+            try:
+                return parts, assign(project, org, parts, street, lane, weight, precheck)
+            except Conflict:
+                pass
+    raise Conflict(
+        "当前求解未排入场地。按两侧分别累加组团进深，每组另加2.1米。两侧各取最大面宽，和不得超过",
+        round(usable, 1),
+        *[f"{p['group']} {p['width']}×{p['height']}" for p in parts],
+    )

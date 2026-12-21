@@ -91,7 +91,7 @@ def measure(project, org, plan):
             wanted = "window" if room["kind"] == "pharmacy_counter" else "public"
             if not any(d["kind"] == wanted for d in ports):
                 errors.append("missing service interface " + k)
-        elif ports:
+        elif any(d["kind"] != "staff" or plan["kinds"][h] != "staff" for d in ports):
             errors.append("unexpected public access " + k)
     for role in ["main", "staff", "waste"]:
         if not any(d["b"] == "@" + role and d.get("anchor") == org[role] for d in plan["doors"]):

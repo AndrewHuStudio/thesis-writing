@@ -99,7 +99,7 @@ def detail(project, org, plan, pitch, previous):
             if not l + margin - 1e-6 <= u <= h - margin + 1e-6:
                 continue
             if any(
-                abs(p[dim] - c) < 0.26 and abs(p[1 - dim] - u) < width / 2 + 0.26 for p in plan["columns"]
+                abs(p[dim] - c) < 0.65 and abs(p[1 - dim] - u) < width / 2 + 0.26 for p in plan["columns"]
             ):
                 continue
             here = point(dim, c, u)
@@ -142,6 +142,8 @@ def detail(project, org, plan, pitch, previous):
             if not possible:
                 raise Conflict("no staff face", k)
             join(k, max(possible)[1], "staff")
+            if kinds[h] == "staff":
+                join(k, h, "staff")
     corridors = [k for k in boxes if kinds[k] != "room"]
     for i, a in enumerate(corridors):
         for b in corridors[i + 1 :]:
@@ -170,7 +172,7 @@ def detail(project, org, plan, pitch, previous):
     ends = anchors(project)
     plan["entries"] = {}
 
-    def gate(role, key, spaces, width):
+    def gate(role, key, spaces, width, origin=None):
         anchor = ends[key]
         choices = []
         for a in spaces:
@@ -188,7 +190,11 @@ def detail(project, org, plan, pitch, previous):
                             continue
                         l, h = sorted(p[1 - dim] for p in (seg.coords[0], seg.coords[-1]))
                         mid = point(dim, val, (l + h) / 2)
-                        choices.append((dist(mid, anchor), a, (dim, val, l, h)))
+                        cost = dist(mid, anchor)
+                        if origin:
+                            # Account for the distance to a disposal room as well as the receiving point.
+                            cost += 3 * dist(mid, origin)
+                        choices.append((cost, a, (dim, val, l, h)))
         for _, a, wall in sorted(choices):
             try:
                 d = fit(a, "@" + role, wall, "entry", width)
@@ -204,10 +210,21 @@ def detail(project, org, plan, pitch, previous):
         gate("split:" + group, key, ["$end:" + group], 1.6)
     service = [k for k in corridors if kinds[k] == "staff"]
     gate("staff", org["staff"], service, 1.4)
-    gate(
-        "waste",
-        org["waste"],
-        [k for k in service if k != plan["entries"]["staff"]["space"]]
-        + [k for k in service if k == plan["entries"]["staff"]["space"] and len(service) == 1],
-        1.3,
-    )
+    # Prefer an outside door on the generating gallery. A shared landing still counts as a conflict.
+    outlets = [k for k in service if k != plan["entries"]["staff"]["space"]] or service
+    trips = [t for t in project["trips"] if t["role"] == "waste"]
+    plan["disposal"] = {}
+    for i, t in enumerate(trips or [None]):
+        key = "waste" if i == 0 else f"waste:{i + 1}"
+        source = next((k for k in t["stops"] if k != "@"), None) if t else None
+        door = next((d for d in doors if d["a"] == source and d["kind"] == "staff"), None)
+        affected = [door["b"]] if door and door["b"] in outlets else []
+        try:
+            gate(key, org["waste"], affected, 1.3, door["point"] if door else None)
+        except Conflict:
+            if i:
+                key = "waste"
+            else:
+                gate(key, org["waste"], outlets, 1.3, door["point"] if door else None)
+        if t:
+            plan["disposal"][t["id"]] = key

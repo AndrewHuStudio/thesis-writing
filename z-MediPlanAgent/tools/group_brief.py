@@ -2,8 +2,9 @@
 
 import json
 from core.tools import Tool, ToolError, REVISION, SHORT_TEXT, object_schema
-from layout_engine import Conflict, pack
-from layout_engine.site import domain, validate, site_frame
+from layout_engine import Conflict
+from layout_engine.floor import site_search
+from layout_engine.site import domain, validate
 from layout_engine.review import fingerprint
 from layout_engine.study import replace_group
 from .medigraph import FROZEN_RUN, TAXONOMY_PATH, score_instances
@@ -108,28 +109,8 @@ def organize(args, read):
     try:
         problem = b["problem"]
         validate(problem, intent)
-        sizes, _ = site_frame(problem, intent)
-        frontage = sizes[0] - 3.6 - 4.2 - 0.32
-        issues = []
-        projections = {}
-        for g in intent["groups"]:
-            try:
-                item = pack(problem["rooms"], g, intent["direct"], frontage, compact=9)
-                projections[g["name"]] = [item["width"], item["height"]]
-            except Conflict:
-                issues.append(g["name"] + " 无法分配两侧开间。合并过短 hub，避免只含一串直通房的独立 hub")
-        if issues:
-            raise Conflict("每段尽量让房间分布于通道两侧，减少不必要的直通门", *issues)
-        if len(projections) > 1:
-            largest = max(projections, key=lambda k: projections[k][0])
-            peak = projections[largest][0]
-            if peak + min(v[0] for v in projections.values()) > frontage:
-                raise Conflict(
-                    "面宽超限。将较大组拆开，小房间并入相邻服务段，候诊可作 hub.name；建议单组面宽约",
-                    round(frontage / 2, 1),
-                    projections,
-                )
-
+        parts, _ = site_search(problem, intent, 3.6, 2.1, 4.8, 6, precheck=True)
+        projections = {p["group"]: [p["width"], p["height"]] for p in parts}
     except Conflict as exc:
         raise ToolError("invalid_intent", str(exc)) from exc
     return make(

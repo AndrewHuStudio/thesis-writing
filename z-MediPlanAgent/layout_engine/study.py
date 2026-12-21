@@ -1,8 +1,9 @@
 """Bounded trials and local redesign; keep failures and rejected alternatives."""
 
 from copy import deepcopy
+import networkx as nx
 from .floor import solve
-from .review import measure, protected, geometry_id
+from .review import measure, protected
 from .packing import Conflict
 
 
@@ -35,6 +36,34 @@ def internal_edges(plan, group):
     )
 
 
+def redesign_check(project, previous, plan, group):
+    if protected(previous, group) != protected(plan, group):
+        raise Conflict("protected object modified", group)
+
+    def local(p):
+        graph = nx.Graph()
+        for k, g in p["groups"].items():
+            if g == group:
+                graph.add_node(k, use=project["rooms"].get(k, {}).get("name", p["kinds"][k]))
+        for d in p["doors"]:
+            if d["a"] in graph and d["b"] in graph:
+                graph.add_edge(d["a"], d["b"], kind=d["kind"])
+        return graph
+
+    if nx.is_isomorphic(
+        local(previous), local(plan), node_match=lambda a, b: a == b, edge_match=lambda a, b: a == b
+    ):
+        raise Conflict("unchanged internal graph", group)
+    moved = [
+        k
+        for k in project["rooms"]
+        if previous["groups"].get(k) == group and previous["boxes"][k] != plan["boxes"][k]
+    ]
+    if not moved:
+        raise Conflict("unchanged room placement", group)
+    return sorted(moved)
+
+
 def summary(result):
     return {k: result[k] for k in ("net", "traffic_ratio", "footprint", "indoor", "issues", "plan_id")}
 
@@ -47,12 +76,7 @@ def study(project, org, controls, previous=None, editable=None):
         try:
             plan = solve(project, org, **control, previous=previous, editable=editable)
             if previous:
-                if protected(previous, editable) != protected(plan, editable):
-                    raise Conflict("protected object modified", editable)
-                if geometry_id(previous) == geometry_id(plan) or internal_edges(
-                    previous, editable
-                ) == internal_edges(plan, editable):
-                    raise Conflict("unchanged internal graph", editable)
+                trial["moved"] = redesign_check(project, previous, plan, editable)
             check = measure(project, org, plan)
             trial.update(plan=plan, metrics=summary(check), errors=check["errors"])
             if not trial["errors"] and any(

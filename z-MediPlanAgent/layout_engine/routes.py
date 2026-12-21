@@ -21,7 +21,7 @@ def length(points):
 def port(project, org, plan, trip):
     role = trip["role"]
     if role in STAFF:
-        return "waste" if role == "waste" else "staff"
+        return plan.get("disposal", {}).get(trip["id"], "waste") if role == "waste" else "staff"
     for k in trip["stops"]:
         room = project["rooms"].get(k)
         if room and room["kind"] == "consultation":
@@ -29,6 +29,14 @@ def port(project, org, plan, trip):
             if org["entries"].get(service, org["main"]) != org["main"]:
                 return "split:" + clinical_group(project, plan["parts"], service)
     return "main"
+
+
+def endpoint(plan, cell):
+    x, y = centre(plan["boxes"][cell])
+    for dx, dy in [(0, 0), (-0.5, 0), (0.5, 0), (0, 0.5), (0, -0.5)]:
+        if all(max(abs(x + dx - px), abs(y + dy - py)) > 0.24 for px, py in plan["columns"]):
+            return [x + dx, y + dy]
+    raise nx.NetworkXNoPath("blocked stop " + cell)
 
 
 def guide(plan, space, a, b):
@@ -113,7 +121,7 @@ def walks(project, org, plan):
 
                     def stop(j):
                         d = plan["doors"][indices[j]]
-                        return d["point"] if d["kind"] == "window" else centre(plan["boxes"][cell])
+                        return d["point"] if d["kind"] == "window" else endpoint(plan, cell)
 
                     a = plan["doors"][indices[i - 1]]["point"] if i else stop(0)
                     b = plan["doors"][indices[i]]["point"] if i + 1 < len(cells) else stop(-1)

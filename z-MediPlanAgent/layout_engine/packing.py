@@ -175,6 +175,14 @@ def pack(rooms, group, direct, max_length, *, target=None, depth_hint=4.8, compa
                 if cost < best:
                     best = cost
                     solution = rows, sizes, (d1, d2), path, hubs, width
+    if len(hubs) > 1 or target or not solution:
+        from .contact import offset_faces
+
+        alternative = offset_faces(rooms, group, clusters, limit, target, depth_hint, compact, bounds)
+        if alternative:
+            cost = alternative["width"] * (alternative["height"] + compact)
+            if not solution or cost < best - 1:
+                return alternative
     if solution is None:
         raise Conflict("no partition within area, short-side and frontage bounds", group["name"], *members)
     result = materialize(*solution)

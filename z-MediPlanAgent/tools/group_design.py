@@ -2,9 +2,9 @@
 
 from core.artifacts import Artifact
 from core.tools import Tool, ToolError, REVISION, SHORT_TEXT, object_schema
-from layout_engine import measure
+from layout_engine import measure, Conflict
 from layout_engine.review import fingerprint, geometry_id, protected
-from layout_engine.study import study, summary, internal_edges
+from layout_engine.study import study, summary, internal_edges, redesign_check
 from .group_brief import (
     BASE,
     POS,
@@ -90,14 +90,17 @@ def select(args, read):
     if s["edit"]:
         old = f["plan"]
         g = s["editable"]
-        if protected(old, g) != protected(plan, g) or internal_edges(old, g) == internal_edges(plan, g):
-            raise ToolError("scope_violation", g)
+        try:
+            moved = redesign_check(problem, old, plan, g)
+        except Conflict as exc:
+            raise ToolError("scope_violation", str(exc)) from exc
         delta = dict(
             base=s["base"],
             report=e["report"],
             edit=s["edit"],
             group=g,
             frozen=protected(old, g),
+            moved=moved,
             previous=geometry_id(old),
         )
     receipt = dict(

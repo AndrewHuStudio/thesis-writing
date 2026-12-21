@@ -96,7 +96,7 @@ def clinical_group(project, parts, service):
     return max(hits)[1]
 
 
-def assign(project, org, parts, street, lane, weight):
+def assign(project, org, parts, street, lane, weight, precheck=False):
     """Enumerate side assignments, then optimise longitudinal order and approach distance."""
     (width, height), world = site_frame(project, org)
     pts = anchors(project)
@@ -112,7 +112,16 @@ def assign(project, org, parts, street, lane, weight):
         for a, b in pairwise(trip["stops"]):
             g, h = group_for.get(a), group_for.get(b)
             if g != h:
-                paths[g, h] += 1
+                # A separate door serves the specified clinic and changes both ends of its journey.
+                endpoint = next(
+                    (
+                        group_for[k]
+                        for k in trip["stops"]
+                        if group_for.get(k) in entries and project["rooms"][k]["kind"] == "consultation"
+                    ),
+                    None,
+                )
+                paths[g or endpoint, h or endpoint] += 1
     best = float("inf")
     result = None
     # Service galleries meet at the rear. Shorter stacks step back from the forecourt.
@@ -127,6 +136,8 @@ def assign(project, org, parts, street, lane, weight):
             deep = max(depths)
             if deep > height - 0.32 + 1e-6:
                 continue
+            if precheck:
+                return {}
             start = max(0.18, min((height - deep) * 0.26, height - deep - 0.16))
             centre = max(spans[0] + street / 2 + 0.16, min(width - spans[1] - street / 2 - 0.16, width / 2))
 
@@ -134,7 +145,7 @@ def assign(project, org, parts, street, lane, weight):
                 return world(centre + x, start + y)
 
             trunk = deep - lane
-            fixed = 1.65 * abs(depths[0] - depths[1]) + weight * deep + dist(pts[org["main"]], pos(0, 0))
+            fixed = 0.8 * abs(depths[0] - depths[1]) + (weight + 4) * deep + dist(pts[org["main"]], pos(0, 0))
             if fixed >= best:
                 continue
             # Avoid combinatorial permutation of rooms; only group order is enumerated here.
@@ -161,7 +172,7 @@ def assign(project, org, parts, street, lane, weight):
                                 cost += abs(prev - u) * 1.2
                             loc[g] = [sign, round(y, 4)]
                             if g == org["first"]:
-                                cost += yc * 3
+                                cost += yc * 3.5
                             cost += (
                                 sum(
                                     1
@@ -176,7 +187,7 @@ def assign(project, org, parts, street, lane, weight):
                             prev = u
                     cost += sum(dist(points[x], points[y]) for x, y in org["near"])
                     points[None] = (0, 0)
-                    cost += sum(abs(points[g][1] - points[h][1]) * n * 0.34 for (g, h), n in paths.items())
+                    cost += sum(abs(points[g][1] - points[h][1]) * n * 0.68 for (g, h), n in paths.items())
                     if cost < best:
                         best = cost
                         result = dict(

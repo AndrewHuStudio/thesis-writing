@@ -2,7 +2,7 @@
 
 from functools import partial
 from core.runtime import Agent, Runtime
-from core.completion import CompletionCheck, CompletionStandard
+from core.completion import CompletionCheck, CompletionStandard, CompletionContext
 from core.tools import object_schema, ToolError
 from tools.group_brief import (
     PROJECT,
@@ -93,6 +93,17 @@ def completion(ctx, lead):
     return check
 
 
+def progress(store, state):
+    rule = STANDARDS.get(state.get("completion_type"))
+    if not rule:
+        return {}
+    ctx = CompletionContext(
+        state["completion_scope"], tuple(state.get("evidence", ())), store.read, store.published_history
+    )
+    check = rule.check(ctx)
+    return {"ready": not check.reason, "missing": check.reason}
+
+
 def status(store, state):
     data = store.describe(ALL)
 
@@ -104,15 +115,24 @@ def status(store, state):
     view = dict(
         revisions={k: n for k, (n, v, s) in data.items()}, stale=[k for k, (_, _, s) in data.items() if s]
     )
+    view["completion_check"] = progress(store, state)
     if not p:
         return view
     view["commission"] = p.get("commission")
+    view["requirements"] = {
+        k: p[k] for k in ("scale", "departments", "pharmacy", "lab", "imaging", "minimum_lobby") if k in p
+    }
+    view["usage"] = (
+        "遵循既定行程。诊疗自入口经挂号、候诊、诊室、检查、结算、取药再返回原入口；分流须顾及回程。"
+        if p.get("trips")
+        else "拟定行程与面积必须有依据。"
+    )
     view["anchors"] = anchors(p)
     view["dimensions"] = list(p["layout_site"]["buildable_areas"][0]["polygon"]["exterior"])
     view["basis"] = (
         "Project_work is authoritative. Read only missing details; submit one action at a time, finish promptly after verified publication."
     )
-    if role in ("analyst", "topology"):
+    if role in ("analyst", "topology", "reviewer", "layout"):
         rooms = b["problem"]["rooms"] if b else p.get("rooms", {})
         view["room_min_targets_m2"] = " ".join(
             f"{k}:{v['name']}({round(v['area'], 1)})" for k, v in rooms.items()
@@ -131,7 +151,17 @@ def status(store, state):
         view["reason"] = o["decision"][:350]
         intent = f["intent"] if f else o["intent"]
         view["arrival_group"] = intent["first"]
-        if role in ("topology", "layout", "reviewer"):
+        if state.get("completion_scope", {}).get("operation") == "edit" and f:
+            first = intent["first"]
+            view["lock"] = dict(
+                replacement=next(g for g in intent["groups"] if g["name"] == first),
+                dimensions=next([p["width"], p["height"]] for p in f["plan"]["parts"] if p["group"] == first),
+                coordinates={
+                    k: r for k, r in f["plan"]["boxes"].items() if f["plan"]["groups"].get(k) == first
+                },
+                direct=[d for d in intent["direct"] if f["plan"]["groups"].get(d[0]) == first],
+            )
+        elif role in ("topology", "layout", "reviewer"):
             view["intent"] = intent
             view["estimated_width_depth"] = o.get("projections")
     if e and f and e["base"] == data[FLOOR][0]:
@@ -228,10 +258,18 @@ def roles():
 class GroundRuntime(Runtime):
     def scoped_tools(self, state, available):
         registered = super().scoped_tools(state, available)
-        # Expose detailed paging after an explicit state request. Summary and version receipts are always live.
-        evidence = state.get("evidence", [])
-        if not any(r["tool"] == "read_state" and r["agent"] == state["agent"] for r in evidence):
-            registered = {k: v for k, v in registered.items() if k != "read_artifact"}
+        if state.get("completion_type") not in STANDARDS:
+            return registered
+        # Complete role views are regenerated from Store. Keep paged records available for targeted checks.
+        own = [r["tool"] for r in state.get("evidence", []) if r["agent"] == state["agent"]]
+        omit = {"record_context"}
+        if "read_state" not in own or own.count("read_artifact") >= 3:
+            omit.add("read_artifact")
+        if own.count("read_state") >= 1:
+            omit.add("read_state")
+        if state["agent"] != "lead" and progress(self.store, state).get("ready"):
+            return {"finish": registered["finish"]}
+        registered = {k: v for k, v in registered.items() if k not in omit}
         if state["agent"] == "topology":
             op = state["completion_scope"]["operation"]
             omit = ORGANIZE.name if op == "edit" else EDIT_GROUP.name
@@ -240,6 +278,12 @@ class GroundRuntime(Runtime):
 
     def assignment_scope(self, args, state=None):
         scope = super().assignment_scope(args, state)
+        if state and state["completion_scope"].get("operation") == "design":
+            if scope.get("operation") == "edit":
+                raise ToolError(
+                    "separate_revision",
+                    "Local redesign is a separate revise commission. Report the current review and open issues.",
+                )
         if state and state["completion_scope"].get("operation") == "revise":
             if args["agent"] == "analyst" or scope.get("operation") == "organize":
                 raise ToolError(
@@ -258,7 +302,7 @@ class GroundRuntime(Runtime):
 
 
 def build(model, store, load_prompt, checkpointer, **limits):
-    limits.setdefault("history_bytes", 7000)
+    limits.setdefault("history_bytes", 5100)
     return GroundRuntime(
         model,
         store,
