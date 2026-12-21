@@ -24,8 +24,20 @@ def replace_group(org, replacement, direct):
     fixed = [edge for edge in org["direct"] if not set(edge) & members]
     changed["groups"] = [g if g["name"] != name else replacement for g in org["groups"]]
     changed["direct"] = fixed + direct
-    if changed == org:
-        raise Conflict("identical intent", name)
+
+    def signature(group, edges):
+        return (
+            tuple(frozenset(h["rooms"]) for h in group["hubs"]),
+            {frozenset(pair) for pair in edges if set(pair) <= members},
+        )
+
+    if signature(old, org["direct"]) == signature(replacement, direct):
+        raise Conflict(
+            "通行关系与原图相同。更名、同一段内换序、反写或重复直通门均无效。必须改变实际分段归属或直连房间对",
+            name,
+        )
+    if len({frozenset(edge) for edge in direct}) != len(direct):
+        raise Conflict("duplicate direct door", name)
     return changed
 
 

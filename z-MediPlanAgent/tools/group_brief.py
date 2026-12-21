@@ -2,7 +2,7 @@
 
 import json
 from core.tools import Tool, ToolError, REVISION, SHORT_TEXT, object_schema
-from layout_engine import Conflict
+from layout_engine import Conflict, pack
 from layout_engine.floor import site_search
 from layout_engine.site import domain, validate
 from layout_engine.review import fingerprint
@@ -137,7 +137,11 @@ def edit(args, read):
         raise ToolError("protected_group", "Only the reviewed arrival group may change")
     try:
         org = replace_group(f["intent"], args["replacement"], args["direct"])
-        validate(current(read, BRIEF)["problem"], org)
+        problem = current(read, BRIEF)["problem"]
+        validate(problem, org)
+        locked = next(p for p in f["plan"]["parts"] if p["group"] == group)
+        target = (locked["width"], locked["height"])
+        pack(problem["rooms"], args["replacement"], args["direct"], target[0], target=target)
     except Conflict as exc:
         raise ToolError("invalid_edit", str(exc)) from exc
     return make(

@@ -176,6 +176,8 @@ def status(store, state):
             view["intent"] = intent
             view["estimated_width_depth"] = o.get("projections")
     if e and f and e["base"] == data[FLOOR][0]:
+        if role == "layout":
+            view["intent"] = e["intent"]
         view["pending_edit"] = [data[EDIT][0], e["decision"], e["group"]]
     if f:
         view["floor"] = {"revision": data[FLOOR][0], "choice": f["decision"], "change": f["change"]}
@@ -304,6 +306,12 @@ class GroundRuntime(Runtime):
                     "Local redesign is a separate revise commission. Report the current review and open issues.",
                 )
         if state and state["completion_scope"].get("operation") == "revise":
+            if args["agent"] == "layout" and not any(
+                row["tool"] == EDIT_GROUP.name and row["receipt"]["ok"] for row in state.get("evidence", [])
+            ):
+                raise ToolError(
+                    "new_edit_required", "Use a new reviewed Topology edit in this commission before layout."
+                )
             if args["agent"] == "analyst" or scope.get("operation") == "organize":
                 raise ToolError(
                     "locked", "Only edit the reviewed arrival group. Do not replace upstream sources."

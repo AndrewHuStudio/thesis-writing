@@ -56,6 +56,18 @@ class FloorTest(unittest.TestCase):
         with self.assertRaises(Conflict):
             replace_group(org, org["groups"][0], [["R029", "R002"]])
 
+    def test_relabel_or_reverse_is_not_redesign(self):
+        from layout_engine.study import replace_group
+        from copy import deepcopy
+
+        org = sample()
+        old = org["groups"][1]
+        replacement = deepcopy(old)
+        replacement["hubs"][0]["name"] = "other"
+        replacement["hubs"][0]["rooms"].reverse()
+        with self.assertRaises(Conflict):
+            replace_group(org, replacement, [["R033", "R032"], ["R031", "R032"]])
+
     def test_split_does_not_change_clinic_load(self):
         p, org = project(), sample()
         single = org | dict(entries={})

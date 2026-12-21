@@ -88,8 +88,18 @@ def execute(name, action):
         args = ["resume", source["task_id"]]
         if action == "revise":
             if not source.get("delivery", {}).get("current"):
-                raise ValueError("Need verified prior delivery")
-            args += ["--message", REVISION]
+                # A blocked revision may have left the original reviewed floor completely intact.
+                baseline = handoff(Store(db))
+                prior = [
+                    read
+                    for folder in sorted(base.glob("*/verified.json"))
+                    if (read := json.loads(folder.read_bytes())) == baseline
+                ]
+                if not prior or source["status"] not in ("blocked", "limit_reached"):
+                    raise ValueError("Need verified prior delivery")
+                args = ["start", REVISION]
+            else:
+                args += ["--message", REVISION]
     if action != "recover":
         args += [
             "--task-type",
