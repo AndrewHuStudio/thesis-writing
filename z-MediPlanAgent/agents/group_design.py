@@ -1,5 +1,6 @@
 """Use the shared LangGraph runtime and immutable evidence for professional delivery."""
 
+from dataclasses import replace
 from functools import partial
 from core.runtime import Agent, Runtime
 from core.completion import CompletionCheck, CompletionStandard, CompletionContext
@@ -19,6 +20,7 @@ from tools.group_brief import (
 )
 from tools.group_design import GENERATE, SELECT, comparison, ARTIFACTS, tools, handoff
 from layout_engine.site import anchors
+from agents.layout import LAYOUT
 
 
 def matches(ctx, role, tool, key=None, revision=None):
@@ -232,14 +234,7 @@ def roles():
             ALL,
             delegated_task_type="topology",
         ),
-        Agent(
-            "layout",
-            "compose via organization_revision",
-            "group/layout",
-            (GENERATE.name, SELECT.name),
-            ALL,
-            delegated_task_type="layout",
-        ),
+        LAYOUT,
     )
 
 
@@ -285,7 +280,23 @@ class GroundRuntime(Runtime):
         if state["agent"] == "topology":
             op = state["completion_scope"]["operation"]
             omit = ORGANIZE.name if op == "edit" else EDIT_GROUP.name
-            return {k: v for k, v in registered.items() if k != omit}
+            registered.pop(omit, None)
+        if state["agent"] == "layout":
+            own_study = any(r["tool"] == GENERATE.name and r["receipt"]["ok"]
+                            for r in state.get("evidence", []))
+            if not own_study:
+                registered.pop(SELECT.name, None)
+        writers = [t for t in registered.values() if t.publishes]
+        if writers:
+            versions = self.store.describe(ALL)
+            for tool in writers:
+                props = dict(tool.parameters["properties"])
+                for field, key in (("expected_revision", tool.publishes), ("project_revision", PROJECT),
+                                   ("study_revision", STUDY), ("brief_revision", BRIEF),
+                                   ("organization_revision", ORG), ("floor_revision", FLOOR)):
+                    if field in props:
+                        props[field] = {**props[field], "const": versions[key][0]}
+                registered[tool.name] = replace(tool, parameters={**tool.parameters, "properties": props})
         return registered
 
     def assignment_scope(self, args, state=None):

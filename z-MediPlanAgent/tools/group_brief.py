@@ -147,7 +147,10 @@ def edit(args, read):
     )
 
 
-HUB = object_schema(name=NAME, rooms=seq(NAME, 1, 16))
+HUB = object_schema(
+    name=NAME | dict(description="Unique new hub name or exact waiting hall ID only. Never a counter or other room ID."),
+    rooms=seq(NAME, 1, 16) | dict(description="1–16 distinct rooms excluding the hub itself."),
+)
 GROUP = object_schema(name=NAME, hubs=seq(HUB, 1, 6))
 PAIRS = seq(seq(NAME, 2, 2))
 INTENT = object_schema(

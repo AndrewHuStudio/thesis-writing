@@ -66,6 +66,9 @@ def test_design_and_explicit_edit():
             available = {x["function"]["name"]: x["function"] for x in tools}
             if "delegate" in available:
                 assert "reviewer" not in available["delegate"]["parameters"]["properties"]["agent"]["enum"]
+            if name in {"program_ground_floor", "select_ground_floor", "study_ground_floor", "organize_ground_floor"}:
+                props = available[name]["parameters"]["properties"]
+                assert props["expected_revision"]["const"] == args["expected_revision"]
             assert name in available
             assert "measure_floor_layout" not in available
             assert "floor_review_report" not in encode(messages)
