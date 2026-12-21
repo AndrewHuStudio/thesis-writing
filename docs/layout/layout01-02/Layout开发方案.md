@@ -57,7 +57,7 @@ Layout 的职责从正式上游成果开始。Analyst 持有需求，Topology �
 | `integrations/models.py`、`agents/generation.py` | 冻结模型后的初排是排序依据，原流程尝试模型候选、镜像及两种走廊策略，再通过原审查器筛选。模型权重、候选种子以及训练接口只在对照实验需要时新建适配。固定尝试顺序、通用走廊假设和旧调度留在 V1。 |
 | `orchestration/generation_request.py`、`concept_generation.py` | 把任务条件压成 V1 单区生成程序及展示回执，可参考输入整理、差错定位和方案比较。V2 使用正式成果版本与实例 ID。布局计算继续独立于 Rhino 活动文档和旧发布链。 |
 
-V1 几何生成（13ad324c^，`s-门诊平面生成系统/backend/domain/layout.py`） · [场地范围（13ad324c^，`s-门诊平面生成系统/backend/domain/site_layout.py`） · [几何审查（13ad324c^，`s-门诊平面生成系统/backend/domain/review.py`） · [交通图（13ad324c^，`s-门诊平面生成系统/backend/domain/routes.py`） · [候选尝试（13ad324c^，`s-门诊平面生成系统/backend/agents/generation.py`） · [模型接入（13ad324c^，`s-门诊平面生成系统/backend/integrations/models.py`） · [旧版概念生成（13ad324c^，`s-门诊平面生成系统/backend/orchestration/concept_generation.py`）
+V1 几何生成（13ad324c^，`s-门诊平面生成系统/backend/domain/layout.py`） · 场地范围（13ad324c^，`s-门诊平面生成系统/backend/domain/site_layout.py`） · 几何审查（13ad324c^，`s-门诊平面生成系统/backend/domain/review.py`） · 交通图（13ad324c^，`s-门诊平面生成系统/backend/domain/routes.py`） · 候选尝试（13ad324c^，`s-门诊平面生成系统/backend/agents/generation.py`） · 模型接入（13ad324c^，`s-门诊平面生成系统/backend/integrations/models.py`） · 旧版概念生成（13ad324c^，`s-门诊平面生成系统/backend/orchestration/concept_generation.py`）
 
 本机能读到 V1 模型适配和权重配置，但配置所指的布局权重及其预测模块在当前工作区不可用。模型初排按静态接口评估，保留为有条件的历史对照。 V1 模型资源配置（13ad324c^，`s-门诊平面生成系统/backend/integrations/resources.py`）
 
