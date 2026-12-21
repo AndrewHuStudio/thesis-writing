@@ -2,6 +2,8 @@
 
 **优先把入口、公共厅廊、候诊与诊疗的服务关系带进组团排布，并让 Layout 在选图前看到实际行程。** 第三章已经给出描述这些问题的语言。当前系统可以选择房间归属、直通门和组团顺序，但正式预测看不到后来生成的绝大多数厅廊，排布也很早就固定了单元形状。即便 69 条行程全部可达，儿科患者仍可能从候诊区走 93 m 才到诊室。
 
+[阅读 24 页可视化研究图册](MediPlan-1.11A.pdf) · [真实图与门向](MediPlan-1.11A.pdf#page=5) · [模型覆盖](MediPlan-1.11A.pdf#page=10) · [首版与离线对照](MediPlan-1.11A.pdf#page=13) · [全样本索引](MediPlan-1.11A.pdf#page=23)
+
 本阶段研究基线为 `cc15c3f1`。证据分为论文与历史试验、原标注复算、Phase 1.10 真实委托回放、本轮固定输入的离线试验。未重训，未更改源数据、模型或生成引擎，未接入 Reviewer 和 Rhino。下述建议留待讨论。没有评价消防、院感、无障碍或实际运营合规性。
 
 ## 一　哪些研究可以直接继承
@@ -129,3 +131,336 @@ D05 和 D06 输入摘要均为 `0564c3760529c2103521a4921a4eae458859ec5b5b1543d4
 三案 $hall 均为轴线 13 × 3.8 m，扣墙短边约 3.6 m，净面积依次为 46.0384、46.0224、46.0384 m²，均超过 44.9 m²。程序按面积试 7.0 × 6.9、10.2 × 4.8、13.0 × 3.8 m，最终集中到宽浅一种。D04、D06 主门中心法线到对面实墙轴均为 3.8 m，D05 第一开口对准，第二开口横向范围 34.0–35.8，门轴 x=33.6 在 6.6 m 处才碰墙。这是中心线诊断，未计导视、家具或完整视域。
 
 三案轴线并集没有内孔，外接矩形填充率 55.88%、78.91%、76.08%。程序排除相对面正投影小于 1.8 m 的正间隙，但 D04 仍有 3.7 × 32.1 m 开槽，D05 局部 2.1 × 10.1 m。D06 北向敞槽东缘 x=28.6，沿 y=9.6、34.2、45.3、53、58.9 四段西缘依次为 24.9、25.3、24.4、24.9。逐段矩形与房间并集面交为零，合计 **181.82 m²**。现有数据未说明用途，不能全计作浪费，也不能认定为有效庭院。
+
+## 五　四组离线对照
+
+工具版本为本机 Python 3.12.7、Shapely 2.2.0、NetworkX 3.7、OR-Tools 9.15.6755。局部 CP-SAT 按现有配置单线程、种子 0、确定性时间上限 0.28。没有新建在线委托。以下反事实都由研究脚本构造，不能据此宣称智能体已有这些自主调整能力。
+
+### 1　按实际开口走一遍
+
+复用 [journeys](../../z-MediPlanAgent/experiments/circulation/itinerary.py)、[端点与绕柱](../../z-MediPlanAgent/experiments/circulation/routes.py)和[身份统计](../../z-MediPlanAgent/experiments/circulation/analysis.py)。仅以患者可用门口建立图，窗口只作服务终点，不借道普通房间。端点取接近房间中心且避柱的位置。六段是原六条预约行程中的候诊至诊室片段，分别取一次。预约全程另按原顺序计算室内及室外往返。分项独立舍入。
+
+| 案 | 全科 R001 到 R002、003、004、005，m | 儿科 R015 到 R016、017，m | 六段均值 m | 每段开口数，全 / 儿 | 预约全程 m |
+|---|---|---|---:|---|---:|
+| D04 | 7.180、6.619、5.404、5.489 | 5.472、6.082 | 6.04 | 1 / 1 | 396.47 |
+| D05 | 10.783、10.933、13.768、13.810 | 93.947、92.796 | 39.34 | 2 / 8 | 273.57 |
+| D06 | 56.025、52.813、49.535、55.756 | 55.173、58.609 | 54.65 | 6 / 7 | 215.81 |
+
+D04 把候诊直接用作服务段，但污物门也落在 R001。D05 把候诊和诊疗拆组并写入 near，儿科仍需经公共大厅、前厅联系廊、检验联系廊、药房联系廊、药房廊、儿科联系廊和儿科诊疗廊。D06 把两个候诊放进公共组成为尽端房，六条路线都折回 $hall。医护经过 R001 或 R015 的计数分别为 6、32、0，分母各 40。D06 有 31 条经过另一个名为“公共候诊厅”的交通单元。未见该段实际座位布置，不将 31 条并入正式候诊室口径。
+
+### 2　保持轮廓与柱网，只重落一扇门
+
+撤出指定门，调用原生 prepare 与 fit，在给定外墙区间放回同宽开口，保持锚点，调用 resolve_exterior。其他门、空间、柱网逐项相等。三案每个试验均通过基础检查，69 条行程均可达。主门看六条预约，分门只看两条儿科预约。
+
+| 案与门心坐标 m | 室内 m | 室外往返 m | 合计 m |
+|---|---:|---:|---:|
+| D04 北侧原门 (36.75, 9.6) | 149.01 | 247.46 | 396.47 |
+| D04 南墙完整区间 (40.1, 5.8) | 144.42 | 21.40 | 165.83 |
+| D04 南墙对齐内口 (46.4, 5.8) | 137.31 | 34.00 | 171.31 |
+| D05 分门原入全科候诊 (40, 50.05) | 359.03 | 42.86 | 401.89 |
+| D05 分门改接儿科联系廊 (20.8, 53.2) | 327.69 | 140.98 | 468.66 |
+| D06 原门 (30, 5.8) | 214.21 | 1.60 | 215.81 |
+| D06 对齐内口 (36.5, 5.8) | 216.79 | 14.21 | 231.00 |
+
+D04 北侧、南侧墙段中点到 B1 直距约 8.17、11.43 m。按直距排序会先取北侧，真实接驳单程却有 123.729 m。南墙完整区间避开中柱，仍对墙，却减少 230.64 m 往返。D06 对齐内口反而增加 15.19 m。**对墙、绕行与室内行程要分别量。** D05 的 R015 与外缘仅点接触，诊疗廊外边又已有污物门。把分门改到儿科联系廊虽缩短室内行程，室外多走 98.12 m。这里需要联动组团位置。
+
+另复建 D04 原始未选的第 2 候选。预约全程仅 142.29 m，但接外墙至少 1.5 m 的诊室从 6 间降到 3 间，医护经过正式候诊从 6 增至 19 条，交通占比由 29.40% 升至 31.42%。只改原案主门可保留其临外墙优势。外墙接触本身不能证明采光达标。
+
+### 3　不改变已选组团，继续检查后续排布
+
+固定每案冻结的 parts、组序、面宽、联系廊及柱距偏好，沿原 grow 的末轮输出顺序编号。D05 使用已经扩展工作面的最终模块。每个排布按现有柱距顺序试到第一档通过即停，失败不补位。全部可行结果再按 69 条行程复量。分母是有限搜索保留的内部排布，不是智能体的正式试排次数。
+
+| 案 | 通过 / 末轮排布 | 主门正对首口 | 13 × 3.8 m 厅 | 主门单程范围 m | 预约全程范围 m |
+|---|---:|---:|---:|---:|---:|
+| D04 | 16 / 23 | 0 | 16 | 114.66–130.05 | 366.87–407.79 |
+| D05 | 52 / 52 | 12 | 52 | 3.32–5.41 | 248.67–316.70 |
+| D06 | 42 / 52 | 13 | 38 | 0.80–6.41 | 192.59–270.79 |
+
+D04 被门位排序限制，D05 的 52 个分入口中 48 个落全科候诊、4 个落北侧后勤段联系廊。两案都不能指望只靠当前排布重排消除问题。D06 则是早停损失了有价值的选择。第 41 个排布在柱距 +0.35 m 时通过，门厅 10.2 × 4.8 m 且主门正对首口，六段均值由 54.65 降到 42.73 m，预约全程由 215.81 降到 192.59 m。代价是附加交通占比由 27.63% 升至 31.69%，临外墙诊室从 6 间降至 5 间。此案由本轮继续搜索得到，原 Layout 没看过。
+
+### 4　把真实小型诊所的候诊组合移到 D06
+
+用 61 的候诊直接分配方式和 D04 的已实现表达，分别把 R001、R015 从入口组移到所属诊区，设为该组第一服务段，分配四间或两间本科诊室。其余成员留原段。固定任务书、直接门、靠近偏好、组序与控制项，重新求解全案。
+
+| D06 首个可行结果 | 六段均值 m | 主门单程 m | 预约全程 m | 医护穿候诊 / 40 | 洁物室内 m |
+|---|---:|---:|---:|---:|---:|
+| 原方案 | 54.65 | 0.80 | 215.81 | 0 | 99.81 |
+| 只移全科 | 23.41 | 135.09 | 464.19 | 4 | 26.34 |
+| 只移儿科 | 27.12 | 2.01 | 268.17 | 31 | 25.35 |
+| 两科都移 | 6.44 | 125.54 | 458.34 | 33 | 33.47 |
+
+两科都移后另查末轮 52 个排布，32 个可行，六段均值 6.32–6.44 m，最短预约全程仍有 455.64 m。收益和损失包括后续全局重排的影响，不能归给单一房间。四组试验合起来表明，短候诊链、正确接驳与后勤避让需要一起比较。每道题应允许选择直通、隔短廊、分散候诊等不同解法。
+
+## 六　建议的下一阶段研究顺序
+
+建议先讨论 **Topology 应交给 Layout 哪些能被几何验证的关系**。继续使用当前四角色、共享成果和版本校验。下列均为待验证建议，没有更改接口或正式运行方式。
+
+1. **把首版测量提前。** 让 Analyst 在现有任务书中区分接驳角色、具体科室、服务对象及是否可共享。沿用确定的面积与场地硬条件，另存设计偏好、待核假设及模型建议。Layout 在生成候选时复用已有实门行程工具，先给出最差科室、门轴、外绕、岗位冲突和具体空间号。以 D04 仅移门为最小复现实验，验证单门变体对其他几何不产生副作用。
+2. **让 Topology 能选骨架。** 按来源、尺度、诊室数和到达方式从训练图检索可追查的局部，保留原图号、S 编号及适用范围。允许提出共享厅分配、主街分支、独立组团等混合组织。为候诊、公共厅、诊廊和庭院保留稳定身份，分别声明服务、人员通行、窗口交接、靠近和禁止穿越。对 D05 可同时提出 B2 到儿科门厅再经 R015 到诊室，或经独立短廊到诊室。若无外墙面，回传受影响 ID、可用边长与冲突门，不用全科候诊代替。
+3. **让 Layout 在固定形状前试界面。** 比较门厅进深、开口面、候诊位置和分支方式，再联合选择单侧、双侧、端部或廊侧候诊。复用既有面积、柱网、真实开口和权限检查。对有明确使用目的的院落单独声明边界与维护、通行条件，未声明的内孔继续阻断。对开放凹槽报告深宽、沿边功能和绕行，不以填充率定优劣。以 D06 排布 41 及两科重组为正反对照。
+4. **再量模型增量。** 沿用 Layout18 全楼与科内的分别投影、同分处理、排除理由和原 ID 到新分段回查。分离“输入可表达、进入候选、被采纳、生成开口、行程改善”五个计数。已核硬约束优先，建议分数无权越过分隔。冻结相同输入与搜索预算，依次比较现状、只补候选测量、增加骨架选择，最后在同一骨架能力上分无模型、Frequency、MLP、GCN 四臂。报告有效率、最差科室、室内外行程、医护与洁污交叠、临外墙机会、交通面积和请求代价。逐题给差值、失败与中位数，不丢失失败题。
+5. **保留自主性与出口。** Lead 依据实际冲突组织局部修订或退回 Topology。先试同骨架换面或改门，所有候选都错落时再换组团。建议先约定连续两轮无新取舍、达到预算或关键硬条件不可满足即停止，保留最后有效结果和未解冲突。先用离线机制试验，另用真实角色、不同规模与接驳方向的新增委托验证是否能自主提出和选择。当前仅一道 B 题，缺少独立新项目和运营反馈，不能把这些结果推广为医院设计定律。
+
+## 七　复查入口
+
+研究图册包含 110 张标注的矢量复绘索引。真实图各自缩放，未据像素推算米制尺寸。量纲为米的对照均来自生成几何或原研究已核尺度链。
+
+本轮另运行 `tests/test_four_roles.py` 与 `tests/test_independent_design.py`，合计 7 项通过。前者使用脚本化模型核对权限及成果交接，未将其计为真实设计。未运行无关的全套前后端回归。初次测试的临时脚本名与模型包重名，隔离解释器路径后复跑通过。复查时请勿将名为 `models.py` 的临时文件放进预测进程的导入路径。
+
+从仓库根目录可按下列方式运行公开基线与核心实验。第一组直接调用[已有复算入口](../../z-MediPlanAgent/experiments/phase110/evidence.py)，第二组从本 README 读取下方三个 Python 块，按顺序在同一解释器运行。第三块需要已有的本机预测环境 `.venv/gcn-win` 及冻结权重。复算不需要在线对话模型。若只需几何对照，可省略第三块。原事件和运行库只用于核对历史决策，不随本报告复制。
+
+```powershell
+Push-Location z-MediPlanAgent
+try {
+    .\.venv\Scripts\python.exe -B -X utf8 -m experiments.phase110.evidence
+} finally {
+    Pop-Location
+}
+$OutputEncoding = [Text.UTF8Encoding]::new($false)
+$report = Get-Content -LiteralPath 'docs/Phase 1.11/README.md' -Encoding UTF8 -Raw
+$blocks = [regex]::Matches($report, '(?ms)^```python\r?\n(.*?)^```\s*$')
+if ($blocks.Count -ne 3) { throw 'Expected three research blocks' }
+($blocks | ForEach-Object { $_.Groups[1].Value }) -join "`n" |
+    .\z-MediPlanAgent\.venv\Scripts\python.exe -B -X utf8 -
+```
+
+核对结果应为 10,523 节点、10,494 对直接通行、578 间共用厅廊的普通诊室。末轮可行数依次为 16、52、42，两科重组为 32。末段各行依次打印模型、变体号、覆盖诊室、端点、与本模型原始集合交叠、截止同分组剩余名额及同分对数。正文记录的未调用情形、失败与采纳边界需要结合原回执解释。
+
+<details>
+<summary>复算 1　全量标注、厅廊子图及院落邻近</summary>
+
+```python
+from pathlib import Path
+from collections import Counter, defaultdict
+from statistics import mean, median
+import sys, json, math, hashlib
+import networkx as nx
+from shapely import Polygon
+
+root = Path.cwd()
+z = root / 'z-MediPlanAgent'
+sys.path.insert(0, str(z))
+M = root / 'm-MediGraph/datasets'
+def read(path):
+    return json.loads(path.read_text("utf-8-sig"))
+def rows(name):
+    return [json.loads(line) for line in (M / name).read_text('utf8').splitlines()]
+
+catalog = read(M / 'manifest.json')['samples']
+assert {Path(r['files']['annotation']['path']) for r in catalog} == set(
+    Path('p-平面标注与数据处理/标注试样').rglob('*.json'))
+training = read(M / 'splits.json')['partitions']['train']
+sem = defaultdict(dict)
+for v in rows('space_semantics.jsonl'):
+    sem[v['sample_id']][v['space_id']] = v
+access = {v['sample_id']: v for v in rows('access_review/direct_access.jsonl')}
+primary = {'main','main_entrance','outpatient','outpatient_main',
+           'outpatient_entrance','main_outpatient'}
+ratios, aspects, courts = defaultdict(list), [], []
+totals, steps, train_steps = Counter(), Counter(), Counter()
+for item in catalog:
+    for file in item['files'].values():
+        assert hashlib.sha256(Path(file['path']).read_bytes()).hexdigest() == file['sha256']
+    data = read(Path(item['files']['annotation']['path']))
+    k = item['sample_id']
+    nodes = {v['id']: v for v in data['spaces']}
+    assert len(nodes) == len(data['spaces'])
+    assert set(nodes) == set(sem[k]) == set(access[k]['space_ids'])
+    geom = {i: Polygon(v['polygon_px']) for i,v in nodes.items()}
+    assert all(p.is_valid for p in geom.values())
+    ty = {i: v['type'] for i,v in sem[k].items()}
+    out = {i for i,v in sem[k].items() if v['scope'] == 'outpatient'}
+    hc = {i for i in nodes if ty[i] in ('hall','corridor')}
+    clinics = {i for i in out if ty[i]=='consultation' and sem[k][i]['level']=='room'}
+    waits = {i for i in hc & out if '候诊' in nodes[i]['name']}
+    G = nx.Graph()
+    G.add_nodes_from(nodes)
+    G.add_edges_from(access[k]['access'])
+    pub = G.subgraph(hc)
+    ratios[item['sample_class']].append(sum(nodes[i].get('area_ratio',0) for i in hc))
+    shared = [set(G[i]) & clinics for i in hc if len(set(G[i]) & clinics)>=2]
+    totals.update(n=len(nodes), edges=G.number_of_edges(), clinics=len(clinics),
+                  shared=len(set().union(*shared)), branches=int(any(d>=3 for _,d in pub.degree)),
+                  loops=int(bool(nx.cycle_basis(pub))), matched=int(bool(clinics and waits)))
+    halls = set()
+    for r in data['relations']:
+        if r['type'] != 'entrance' or r['entrance_type'] not in primary:
+            continue
+        a = r['target']
+        totals['primary'] += 1
+        pool = G[a] if ty[a] in ('entrance','vestibule') else [a]
+        halls.update(i for i in pool if ty[i]=='hall')
+    if halls:
+        p = max((geom[i] for i in sorted(halls)),key=lambda g:g.area)
+        a,b,c = list(p.minimum_rotated_rectangle.exterior.coords)[:3]
+        ratio = math.dist(a,b) / math.dist(b,c)
+        aspects.append(max(ratio,1/ratio))
+    diag = math.hypot(data['image']['width'], data['image']['height'])
+    for i in nodes:
+        if ty[i]=='courtyard' and hc:
+            courts.append(min(geom[i].distance(geom[j]) for j in hc) / diag)
+    for i in clinics if waits else []:
+        dist = nx.single_source_shortest_path_length(G.subgraph(hc | {i}),i)
+        near = min((dist[j] for j in waits if j in dist),default=999)
+        steps[near] += 1
+        if k in training:
+            train_steps[near] += 1
+print(totals, steps, train_steps)
+print({k:median(v) for k,v in ratios.items()}, len(aspects),median(aspects))
+print([sum(x<=t for x in courts) for t in (.002,.005,.01)])
+assert (totals['n'],totals['edges'],totals['shared']) == (10523,10494,578)
+assert (steps[1],steps[2],steps[999]) == (158,128,23)
+```
+
+</details>
+
+<details>
+<summary>复算 2　公开输入重建、换门、固定组团遍历及候诊重组</summary>
+
+```python
+from copy import deepcopy
+from layout_engine import solve, measure, Conflict
+from layout_engine.openings import prepare, resolve_exterior, detail
+from layout_engine.assembly import grow, materialize
+from layout_engine.structure import profile
+from experiments.phase110.evidence import public, rebuild
+from experiments.circulation.itinerary import journeys
+from experiments.circulation.analysis import measure as offline
+
+def move_gate(plan, wall, gate='@main', room='$hall'):
+    b = deepcopy(plan)
+    _, fit, _ = prepare(p, o, b, plan['pitch'], plan)
+    i = next(i for i,d in enumerate(plan['doors']) if d['b']==gate)
+    b['doors'].extend(deepcopy(plan['doors']))
+    old = b['doors'].pop(i)
+    d = fit(room, gate, wall, 'entry', old['width'])
+    d.update(anchor=old['anchor'])
+    b['doors'].insert(i, b['doors'].pop())
+    b['entries'][gate[1:]]['space'] = room
+    resolve_exterior(p, b)
+    assert len(b['doors']) == len(plan['doors'])
+    assert all(b['doors'][j] == t for j,t in enumerate(plan['doors']) if j!=i)
+    assert all(b[k]==plan[k] for k in b if k not in ('doors','entries'))
+    return b
+
+pairs = [('R001',i) for i in ['R002','R003','R004','R005']]
+pairs += [('R015','R016'),('R015','R017')]
+legs = [dict(id=i,role='patient',stops=[a,i]) for a,i in pairs]
+
+def metrics(plan, intent):
+    result = measure(p, intent, plan)
+    assert not result['errors'] and result['reachable']==69
+    check = offline(p, intent, plan)
+    assert not check['errors']
+    paths, errors = journeys(p | dict(trips=legs),intent,plan)
+    assert not errors and len(paths)==6
+    trips = [t for t in check['routes'] if t['role']=='patient']
+    other = profile(plan)['enclosed_rooms']
+    return dict(wait=mean(t['indoor'] for t in paths),
+                doors=[len(t['doors']) for t in paths],
+                patient=mean(t['indoor']+t['outdoor'] for t in trips),
+                child=mean(t['indoor']+t['outdoor'] for t in trips[-2:]),
+                staff=len(check['issues']['staff_wait']),
+                exposed=sum(i not in other for a,i in pairs),
+                traffic=result['traffic_ratio'])
+
+def sweep(plan, intent):
+    parts = {v['group']:v for v in plan['parts']}
+    records = []
+    for n, blocks in enumerate(grow(p,intent,parts,c['order'],c['breadth'],c['link']),1):
+        q = materialize(p,intent,parts,blocks)
+        for delta in (0,-0.35,0.35):
+            try:
+                detail(p,intent,q,c['pitch']+delta,None)
+                resolve_exterior(p,q)
+            except Conflict as exc:
+                if exc.code in ('disconnected footprint','no secondary face','enclosed gap'):
+                    break
+                continue
+            if measure(p,intent,q)['errors']:
+                continue
+            if not records:
+                assert q['boxes']==plan['boxes'] and q['doors']==plan['doors']
+            records.append(metrics(q,intent) | dict(index=n,delta=delta,
+                split=tuple(v['space'] for j,v in q['entries'].items() if j.startswith('split:'))))
+            break
+    print(n,len(records),Counter(x['split'] for x in records),min(records,key=lambda x:x['patient']))
+    return n,len(records)
+
+for doc in public()['designs']:
+    view = rebuild(doc)
+    k,c = doc['label'],doc['control']
+    p,o,f = view['problem'],view['intent'],view['plan']
+    print(k, metrics(f,o))
+    expected = {'D04':(23,16),'D05':(52,52),'D06':(52,42)}
+    assert sweep(f,o)==expected[k]
+    if k=='D04':
+        for wall in [(1,5.8,34.9,47.9),(1,5.8,45,47.8)]:
+            print('south',metrics(move_gate(f,wall),o))
+        order = list(c['order'])
+        order[1],order[2] = order[2],order[1]
+        second = solve(p,o,order=order,breadth=46,link=3.2,depth=5,pitch=8.2,weight=2)
+        print('second',metrics(second,o))
+    if k=='D05':
+        gate = next(d['b'] for d in f['doors'] if d['b'].startswith('@split:'))
+        link = '$join:'+gate.split(':')[1]
+        print('split',metrics(move_gate(f,(0,20.8,51.8,54.6),gate,link),o))
+    if k=='D06':
+        print('aligned',metrics(move_gate(f,(1,5.8,35.1,37.9)),o))
+        for mask in (1,2,3):
+            t = deepcopy(o)
+            for j,w,num in [(1,'R001',4),(2,'R015',2)]:
+                if mask & j:
+                    t['groups'][0]['hubs'][1]['rooms'].remove(w)
+                    hubs = t['groups'][j]['hubs']
+                    h = hubs[0]
+                    hubs.insert(0,dict(name=w,rooms=h['rooms'][:num]))
+                    h['rooms'] = h['rooms'][num:]
+            changed = solve(p,t,**c)
+            print('move',mask,metrics(changed,t))
+            if mask==3:
+                assert sweep(changed,t)==(52,32)
+```
+
+</details>
+
+<details>
+<summary>复算 3　三种冻结模型和四组输入</summary>
+
+```python
+from tools.medigraph import score_batch,FROZEN_RUN
+from layout_engine.validation import fingerprint
+
+rooms = read(z/'experiments/phase110/B.json')['rooms']
+def project(extra, core):
+    nodes = []
+    for k,r in rooms.items():
+        t = r['kind']
+        level = 'open_space' if t=='hall' else 'room'
+        if core and t=='vertical_core':
+            level='core_block'
+        s = dict(type=t,level=level,known='confirmed' if t!='unknown' else 'unknown',
+                 scope=r.get('scope','unknown'),functional_zone=r.get('zone','unknown'))
+        nodes.append(dict(id=k,semantics=s))
+    if extra:
+        for k in ('X01','X02'):
+            s = dict(type='corridor',level='open_space',known='confirmed',
+                     scope='outpatient',functional_zone='Z14')
+            nodes.append(dict(id=k,semantics=s))
+    return dict(taxonomy_version='0.4.0',instances=nodes)
+
+views = [project(a,b) for a,b in [(0,0),(0,1),(1,0),(1,1)]]
+assert fingerprint(views[0]).startswith('0564c3760529c210')
+for model in ['GCN','Frequency','MLP']:
+    results = score_batch([(v,52) for v in views],model=model,frozen_run=FROZEN_RUN)
+    for i,r in enumerate(results):
+        pairs = [(e['from_id'],e['to_id']) for e in r['candidates']]
+        ids = set().union(*pairs)
+        consult = sum(rooms.get(j,{}).get('kind')=='consultation' for j in ids)
+        if not i:
+            initial = set(pairs)
+        print(model,i,consult,len(ids),len(initial & set(pairs)),
+              r['cutoff_slots'],r['cutoff_tied_pairs'])
+```
+
+</details>
