@@ -17,7 +17,8 @@ from core.budget import TaskBudget
 from core.store import Store
 from core.workspace import ACCEPTANCE, ROOT
 from experiments.performance_coordination import artifacts
-from mediplan import continue_graph, graph_config, mediplan
+from mediplan import continue_graph, graph_config
+from experiments.archived_app import mediplan
 from test_ground_design import action, assign, request
 from test_runtime import finish
 from tools.ground_handoff import handoff_snapshot

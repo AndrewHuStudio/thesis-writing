@@ -188,6 +188,11 @@ class DesignRuntime(Runtime):
 
     def scoped_tools(self, state, tools):
         tools = super().scoped_tools(state, tools)
+        if not getattr(self, "research_replay", False):
+            # The general graph may inspect archived products, but cannot invoke historical generators.
+            disabled = {ORGANIZE.name, PROGRAM.name, "adopt_layout_option"}
+            tools = {k: t for k, t in tools.items() if k not in disabled and
+                     not (state["agent"] == "layout" and t.publishes)}
         scope = state.get("completion_scope", {})
         op = scope.get("operation")
         role = state["agent"]

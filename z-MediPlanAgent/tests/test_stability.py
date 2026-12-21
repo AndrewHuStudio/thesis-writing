@@ -8,7 +8,8 @@ from langgraph.checkpoint.memory import InMemorySaver
 
 from core.store import Store
 from experiments.performance_run import INPUT
-from mediplan import graph_config, mediplan
+from mediplan import graph_config
+from experiments.archived_app import mediplan
 from test_ground_design import action, assign
 from test_runtime import ScriptedModel, finish
 

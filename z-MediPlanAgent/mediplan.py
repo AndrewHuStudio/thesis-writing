@@ -66,8 +66,15 @@ def __getattr__(name):
 
 
 def group_project(store):
-    record = store.read(["project"])["project"][1]
-    return isinstance(record, dict) and "layout_site" in record and "trips" in record
+    records = store.read(["project", "design_brief", "floor_layout"])
+    record = records["project"][1]
+    if not isinstance(record, dict) or "layout_site" not in record:
+        return False
+    # Existing publications remain inspectable. New site commissions cannot opt into legacy synthesis.
+    return all(
+        not records[k][0] or records[k][1].get("engine") == "independent"
+        for k in ("design_brief", "floor_layout")
+    )
 
 
 def mediplan(model, store, *, checkpointer=None, knowledge_service=None, local_research=False, **limits):

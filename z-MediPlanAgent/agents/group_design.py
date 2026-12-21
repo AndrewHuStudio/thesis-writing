@@ -122,13 +122,15 @@ def status(store, state):
     view["requirements"] = {
         k: p[k] for k in ("scale", "departments", "pharmacy", "lab", "imaging", "minimum_lobby") if k in p
     }
-    view["usage"] = (
-        "遵循既定行程。诊疗自入口经挂号、候诊、诊室、检查、结算、取药再返回原入口；分流须顾及回程。"
-        if p.get("trips")
-        else "拟定行程与面积必须有依据。"
-    )
+    source = b["problem"] if b else p
+    trips = source.get("trips", [])
+    view["journey_examples"] = {
+        role: next(t["stops"] for t in trips if t["role"] == role)
+        for role in dict.fromkeys(t["role"] for t in trips)
+    }
+    view["usage"] = "遵循委托行程，分流须顾及回程。" if trips else "拟定行程与面积必须有依据。"
     view["anchors"] = anchors(p)
-    view["dimensions"] = list(p["layout_site"]["buildable_areas"][0]["polygon"]["exterior"])
+    view["dimensions"] = [s["polygon"]["exterior"] for s in p["layout_site"].get("buildable_areas", [])]
     view["basis"] = (
         "Project_work is authoritative. Read only missing details; submit one action at a time, finish promptly after verified publication."
     )

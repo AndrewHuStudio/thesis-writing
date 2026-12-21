@@ -257,12 +257,14 @@ MEASURE = "measure_floor_layout"
 
 
 def tools(store):
+    from .commission_input import bind
+
     def inspect(args):
         s = current(store.read, STUDY, args["study_revision"])
         return dict(comparison=comparison(s), group=s["editable"])
 
     return (
-        PROGRAM,
+        bind(store, PROGRAM),
         ORGANIZE,
         EDIT_GROUP,
         GENERATE,

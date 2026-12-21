@@ -130,6 +130,29 @@ def run():
         assert scene["floor"]["change"]["base"] == 1
         assert db.read_revision("floor_review_report", 1)[1] is True
         assert not seq
+        # The old generator must remain unreachable even for a project without any room schedule.
+        from tools.commission_input import complete
+        from core.tools import ToolError
+        from mediplan import group_project
+
+        request = project()
+        schedule = {k: request.pop(k) for k in ("rooms", "trips")}
+        fresh = Store(Path(folder) / "fresh.sqlite3")
+        fresh.seed({"project": request})
+        assert group_project(fresh)
+        mediplan(Script(), fresh, checkpointer=InMemorySaver())
+        try:
+            complete(request, {})
+        except ToolError as err:
+            assert "room" in str(err)
+        else:
+            raise AssertionError("must not generate from missing obligations")
+        complete(request, schedule)
+        from layout_engine.study import study
+
+        broken = sample() | dict(direct=[["R002", "R029"]])
+        assert "same hub" in study(request, broken, [{}])[0]["errors"][0]
+        assert not any(re.search(r"(^|\.)layout(?:0[1-9]|1[0-8])", k, re.I) for k in sys.modules)
 
 
 class IndependentGraph(unittest.TestCase):

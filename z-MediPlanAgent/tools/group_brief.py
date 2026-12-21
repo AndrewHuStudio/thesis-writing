@@ -70,8 +70,9 @@ def forecast(rooms):
 
 def program(args, read):
     p = current(read, PROJECT, args["project_revision"])
-    if not p.get("rooms") or not p.get("trips"):
-        raise ToolError("missing_obligations", "Need explicit room uses, dimensions and journey demands.")
+    from .commission_input import complete
+
+    complete(p, args)
     try:
         domain(p)
     except Conflict as exc:

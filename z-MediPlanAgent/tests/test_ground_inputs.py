@@ -4,7 +4,8 @@ from uuid import uuid4
 
 from langgraph.checkpoint.memory import InMemorySaver
 from core.store import Store
-from mediplan import graph_config, mediplan
+from mediplan import graph_config
+from experiments.archived_app import mediplan
 from test_ground_design import action, assign, request
 from test_runtime import ScriptedModel, finish
 
