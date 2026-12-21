@@ -12,7 +12,9 @@ def run():
 
     class DenyLegacy(MetaPathFinder):
         def find_spec(self, fullname, path, target=None):
-            if fullname.startswith(("experiments.", "tools.reviewer", "agents.reviewer")) or re.search(r"(^|\.)layout(?:0[1-9]|1[0-8])", fullname, re.I):
+            if fullname.startswith(("experiments.", "tools.reviewer", "agents.reviewer")) or re.search(
+                r"(^|\.)layout(?:0[1-9]|1[0-8])", fullname, re.I
+            ):
                 raise AssertionError(fullname)
 
     sys.meta_path.insert(0, DenyLegacy())
@@ -21,6 +23,7 @@ def run():
     from tempfile import TemporaryDirectory
     from test_four_roles import test_design_and_explicit_edit
     from ground_fixture import project, sample
+
     test_design_and_explicit_edit()
     with TemporaryDirectory() as folder:
         # The old generator must remain unreachable even for a project without any room schedule.

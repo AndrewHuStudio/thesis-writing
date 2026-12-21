@@ -1,6 +1,7 @@
 """Construction constraints and reachability, independent of trip scoring."""
 
 from hashlib import sha256
+from math import isfinite
 import json
 from shapely import box, union_all, LineString, Point
 from .accessibility import connectivity
@@ -64,9 +65,18 @@ def geometry(project, org, plan):
     for i, d in enumerate(plan["doors"]):
         a, b = d["a"], d["b"]
         p = d["point"]
+        if (
+            not isfinite(d["width"])
+            or d["width"] <= 0
+            or a not in shapes
+            or (d["kind"] != "entry" and b not in shapes)
+        ):
+            errors.append("invalid opening " + str(i))
+            continue
         if d["kind"] == "entry":
             if (
-                area.boundary.distance(Point(p)) > 0.001
+                shapes[a].boundary.distance(Point(p)) > 0.001
+                or area.boundary.distance(Point(p)) > 0.001
                 or d["path"][0] != anchors(project)[d["anchor"]]
                 or d["path"][-1] != p
                 or LineString(d["path"]).relate_pattern(area, "T********")
@@ -76,6 +86,7 @@ def geometry(project, org, plan):
         wall = common(rects[a], rects[b])
         if (
             not wall
+            or d["axis"] != wall[0]
             or p[wall[0]] != wall[1]
             or not wall[2] + d["width"] / 2 <= p[1 - wall[0]] <= wall[3] - d["width"] / 2
         ):
@@ -134,8 +145,16 @@ def geometry(project, org, plan):
         traffic_ratio=round(traffic / area.area, 5),
     )
 
+
 def measure(project, org, plan):
     result = geometry(project, org, plan)
+    if plan.get("assembly"):
+        from .structure import network
+        import networkx as nx
+
+        graph = network(plan)
+        if not graph or not nx.is_connected(graph):
+            result["errors"].append("disconnected circulation")
     failures = connectivity(project, org, plan)
     result["errors"].extend(failures)
     result["reachable"] = len(project["trips"]) - len(failures)

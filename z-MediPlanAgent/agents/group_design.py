@@ -258,10 +258,16 @@ class GroundRuntime(Runtime):
         if scene["floor_revision"] != revision:
             raise ToolError("stale_source", "Selected floor has changed")
         check = scene["check"]
-        return result | dict(handoff_details=dict(
-            floor_revision=revision, plan_id=check["plan_id"], change=scene["floor"]["change"],
-            net=check["net"], footprint=check["footprint"], reachable=check["reachable"],
-        ))
+        return result | dict(
+            handoff_details=dict(
+                floor_revision=revision,
+                plan_id=check["plan_id"],
+                change=scene["floor"]["change"],
+                net=check["net"],
+                footprint=check["footprint"],
+                reachable=check["reachable"],
+            )
+        )
 
     def scoped_tools(self, state, available):
         registered = super().scoped_tools(state, available)
@@ -282,8 +288,9 @@ class GroundRuntime(Runtime):
             omit = ORGANIZE.name if op == "edit" else EDIT_GROUP.name
             registered.pop(omit, None)
         if state["agent"] == "layout":
-            own_study = any(r["tool"] == GENERATE.name and r["receipt"]["ok"]
-                            for r in state.get("evidence", []))
+            own_study = any(
+                r["tool"] == GENERATE.name and r["receipt"]["ok"] for r in state.get("evidence", [])
+            )
             if not own_study:
                 registered.pop(SELECT.name, None)
         writers = [t for t in registered.values() if t.publishes]
@@ -291,9 +298,14 @@ class GroundRuntime(Runtime):
             versions = self.store.describe(ALL)
             for tool in writers:
                 props = dict(tool.parameters["properties"])
-                for field, key in (("expected_revision", tool.publishes), ("project_revision", PROJECT),
-                                   ("study_revision", STUDY), ("brief_revision", BRIEF),
-                                   ("organization_revision", ORG), ("floor_revision", FLOOR)):
+                for field, key in (
+                    ("expected_revision", tool.publishes),
+                    ("project_revision", PROJECT),
+                    ("study_revision", STUDY),
+                    ("brief_revision", BRIEF),
+                    ("organization_revision", ORG),
+                    ("floor_revision", FLOOR),
+                ):
                     if field in props:
                         props[field] = {**props[field], "const": versions[key][0]}
                 registered[tool.name] = replace(tool, parameters={**tool.parameters, "properties": props})
@@ -304,7 +316,9 @@ class GroundRuntime(Runtime):
         if state and state["completion_scope"].get("operation") == "design":
             # Protect a published first design from implicit rework.
             if any(row["tool"] == SELECT.name and row["receipt"]["ok"] for row in state.get("evidence", [])):
-                raise ToolError("published", "Finish the published design. Changes need a separate commission.")
+                raise ToolError(
+                    "published", "Finish the published design. Changes need a separate commission."
+                )
             if scope.get("operation") == "edit":
                 raise ToolError(
                     "separate_revision",
@@ -332,7 +346,6 @@ class GroundRuntime(Runtime):
 
 
 def build(model, store, load_prompt, checkpointer, **limits):
-    entry = limits.pop("entry", "lead")
     limits.setdefault("history_bytes", 5100)
     return GroundRuntime(
         model,
@@ -344,7 +357,7 @@ def build(model, store, load_prompt, checkpointer, **limits):
         completion_standards=STANDARDS,
         task_context=partial(status, store),
         **limits,
-    ).graph(entry, checkpointer=checkpointer)
+    ).graph("lead", checkpointer=checkpointer)
 
 
 def delivery_state(store, state):

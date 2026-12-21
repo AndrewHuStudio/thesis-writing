@@ -12,8 +12,9 @@ def connections(plan, staff):
         if kind == "window":
             if staff:
                 continue
-        elif not staff and (kind in ("direct", "staff") or "staff" in
-                            (plan["kinds"].get(a), plan["kinds"].get(b))):
+        elif not staff and (
+            kind in ("direct", "staff") or "staff" in (plan["kinds"].get(a), plan["kinds"].get(b))
+        ):
             continue
         graph.add_edge(a, b)
     return graph

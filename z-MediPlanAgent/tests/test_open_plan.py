@@ -43,5 +43,35 @@ class OpenPlan(unittest.TestCase):
         self.assertFalse(c["errors"], c["errors"])
         self.assertEqual(c["reachable"], 69)
         self.assertTrue({"routes", "issues", "indoor"}.isdisjoint(c))
+        d = next(d for d in f["doors"] if d["kind"] == "public")
+        original = d["width"]
+        d["width"] = 0
+        self.assertTrue(any("opening" in e for e in measure(p, o, f)["errors"]))
+        d["width"] = original
         f["doors"] = [d for d in f["doors"] if "R002" not in (d["a"], d["b"])]
         self.assertTrue(measure(p, o, f)["errors"])
+
+
+def test_boolean_access_does_not_route_through_windows_or_staff_rooms():
+    from layout_engine.accessibility import connectivity
+
+    p = dict(
+        rooms={"counter": {"kind": "registration"}},
+        trips=[dict(id="t", role="patient", stops=["@", "clinic"])],
+    )
+    o = dict(main="B1", entries={})
+    f = dict(
+        kinds={"hall": "public", "far": "cross", "counter": "room", "clinic": "room"},
+        doors=[
+            dict(a="hall", b="@main", kind="entry"),
+            dict(a="counter", b="hall", kind="window"),
+            dict(a="counter", b="far", kind="staff"),
+            dict(a="clinic", b="far", kind="public"),
+        ],
+    )
+    assert connectivity(p, o, f) == ["unreachable t @main clinic"]
+    p["trips"][0]["stops"] = ["@", "counter"]
+    assert not connectivity(p, o, f)
+    p["trips"][0]["stops"] = ["@", "clinic"]
+    f["doors"].append(dict(a="hall", b="far", kind="open"))
+    assert not connectivity(p, o, f)

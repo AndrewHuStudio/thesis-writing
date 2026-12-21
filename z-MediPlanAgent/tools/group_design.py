@@ -121,7 +121,11 @@ def select(args, read):
 def verified(read, revision):
     floor = current(read, FLOOR, revision)
     check = measure(current(read, BRIEF)["problem"], floor["intent"], floor["plan"])
-    if check["errors"] or fingerprint(check) != floor["delivery"]["assessment_sha256"]:
+    if (
+        check["errors"]
+        or check["plan_id"] != floor["delivery"]["geometry_sha256"]
+        or fingerprint(check) != floor["delivery"]["assessment_sha256"]
+    ):
         raise ToolError("not_verified", "Geometry or measurement no longer matches. Recheck inputs.")
     return floor, check
 
@@ -130,7 +134,9 @@ def handoff(store):
     n = store.read([FLOOR])[FLOOR][0]
     floor, check = verified(store.read, n)
     archive = store.read_revision(STUDY, floor["delivery"]["study_revision"])
-    if not archive or archive[0]["trials"][floor["delivery"]["candidate"] - 1].get("plan") != floor["plan"]:
+    index = floor["delivery"]["candidate"] - 1
+    trials = archive[0]["trials"] if archive else []
+    if not 0 <= index < len(trials) or trials[index]["errors"] or trials[index].get("plan") != floor["plan"]:
         raise ToolError("missing_source", "Selected trial not found or differs from plan")
     return dict(floor_revision=n, floor=floor, check=check)
 

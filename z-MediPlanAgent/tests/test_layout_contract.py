@@ -2,16 +2,13 @@
 
 from copy import deepcopy
 from functools import partial
-from unittest.mock import patch
 
 import pytest
 
-from agents.layout import LAYOUT
 from core.artifacts import read_artifact, validate_value
 from core.runtime import Runtime
 from core.store import StaleState, Store
 from core.tools import ToolError
-from mediplan import mediplan
 from test_requirements import confirmed, example_brief
 from test_spatial_topology import example_topology
 from tools.design_brief import BRIEF_KEY, DESIGN_BRIEF

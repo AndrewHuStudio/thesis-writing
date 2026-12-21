@@ -51,7 +51,9 @@ def write(file, value):
 
 class BlockOld:
     def find_spec(self, fullname, path, target=None):
-        if fullname.startswith(("tools.reviewer", "agents.reviewer", "experiments.circulation")) or re.search(r"(^|\.)layout(?:0[1-9]|1[0-8])", fullname, re.I):
+        if fullname.startswith(("tools.reviewer", "agents.reviewer", "experiments.circulation")) or re.search(
+            r"(^|\.)layout(?:0[1-9]|1[0-8])", fullname, re.I
+        ):
             raise RuntimeError(f"Unexpected historical layout dependency {fullname}")
 
 
@@ -134,8 +136,11 @@ def execute(name):
         return 2
     result = read(stage / "result.json")
     print(result["status"], result.get("delivery"), flush=True)
-    log = [json.loads(a) for a in (stage / "events.jsonl").read_bytes().splitlines()
-           if a.startswith(b"{") and a.endswith(b"}")]
+    log = [
+        json.loads(a)
+        for a in (stage / "events.jsonl").read_bytes().splitlines()
+        if a.startswith(b"{") and a.endswith(b"}")
+    ]
     roles = {"lead", "analyst", "topology", "layout"}
     agents = {e["agent"] for e in log if e["kind"] == "tool_result" and e["receipt"]["ok"]}
     assert not any(e.get("agent") and e["agent"] not in roles for e in log)
