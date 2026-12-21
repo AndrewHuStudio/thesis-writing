@@ -239,7 +239,10 @@ def main(argv=None):
         config = graph_config(task_id)
         with SqliteSaver.from_conn_string(str(args.db)) as saver:
             saver.serde = PackedCheckpoints(saver.serde)
-            graph = mediplan(model, store, checkpointer=saver, local_research=args.local_research)
+            extra={}
+            if group_project(store) and getattr(args,"task_type",None)=="floor_review":
+                extra["entry"]="reviewer"
+            graph = mediplan(model, store, checkpointer=saver, local_research=args.local_research,**extra)
             snapshot = graph.get_state(config)
             if args.command == "inspect":
                 if not snapshot.values:
@@ -255,6 +258,8 @@ def main(argv=None):
                 print(encode(dict(snapshot.values) | summary))
                 return 0
             task_options = {}
+            if args.command=="start" and args.task_type is None and group_project(store):
+                task_options.update(task_type="ground_delivery",task_scope=dict(operation="design",review=False))
             if args.task_type is not None:
                 task_options["task_type"] = args.task_type
             if args.task_scope is not None:

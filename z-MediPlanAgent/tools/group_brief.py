@@ -3,7 +3,6 @@
 import json
 from core.tools import Tool, ToolError, REVISION, SHORT_TEXT, object_schema
 from layout_engine import Conflict, pack
-from layout_engine.floor import site_search
 from layout_engine.site import domain, validate
 from layout_engine.review import fingerprint
 from layout_engine.study import replace_group
@@ -106,11 +105,13 @@ def program(args, read):
 
 def organize(args, read):
     b = current(read, BRIEF, args["brief_revision"])
-    intent = args["intent"]
+    intent = {"secondary": [], **args["intent"]}
     try:
         problem = b["problem"]
         validate(problem, intent)
-        parts, _ = site_search(problem, intent, 3.6, 2.1, 4.8, 6, precheck=True)
+        from layout_engine.assembly import modules
+
+        parts = modules(problem, intent, 4.8, 2).values()
         projections = {p["group"]: [p["width"], p["height"]] for p in parts}
     except Conflict as exc:
         raise ToolError("invalid_intent", str(exc)) from exc
@@ -124,6 +125,8 @@ def organize(args, read):
 
 def base_review(read, floor, report):
     f = current(read, FLOOR, floor)
+    if report == 0:
+        return f, dict(target=f["intent"]["first"])
     r = current(read, REPORT, report)
     if r["sources"][FLOOR] != floor or f["delivery"]["geometry_sha256"] != r["check"]["plan_id"]:
         raise ToolError("mismatched_review", "Need independent review of the current floor")
@@ -133,7 +136,9 @@ def base_review(read, floor, report):
 def edit(args, read):
     f, r = base_review(read, args["floor_revision"], args["report_revision"])
     group = args["replacement"]["name"]
-    if group != f["intent"]["first"] or r["target"] != group:
+    if group not in {g["name"] for g in f["intent"]["groups"]} or (
+        not f["plan"].get("assembly") and group != r["target"]
+    ):
         raise ToolError("protected_group", "Only the reviewed arrival group may change")
     try:
         org = replace_group(f["intent"], args["replacement"], args["direct"])
@@ -171,6 +176,9 @@ INTENT = object_schema(
     waste=NAME,
     entries=dict(type="object", additionalProperties=NAME),
 )
+INTENT["properties"]["secondary"] = seq(NAME) | dict(
+    description="Room IDs requiring another staff door facing adjacent circulation. Empty for single access."
+)
 PROGRAM = Tool(
     "program_ground_floor",
     "Set seats by clinical service, area increases by room ID (empty allowed), "
@@ -196,9 +204,9 @@ ORGANIZE = Tool(
 )
 EDIT_GROUP = Tool(
     "redesign_arrival",
-    "Replace one reviewed arrival group with the same members, specifying all new "
+    "Redesign one selected group (report_revision=0 when no review) with the same members, specifying all new "
     "internal direct pairs. Other groups and anchor roles stay locked.",
-    object_schema(**BASE, floor_revision=POS, report_revision=POS, replacement=GROUP, direct=PAIRS),
+    object_schema(**BASE, floor_revision=POS, report_revision=REVISION, replacement=GROUP, direct=PAIRS),
     edit,
     publishes=EDIT,
 )

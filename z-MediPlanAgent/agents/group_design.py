@@ -1,6 +1,7 @@
 """Use the shared LangGraph runtime and immutable evidence for professional delivery."""
 
 from functools import partial
+from core.delegation import delegation_tools
 from core.runtime import Agent, Runtime
 from core.completion import CompletionCheck, CompletionStandard, CompletionContext
 from core.tools import object_schema, ToolError
@@ -141,8 +142,9 @@ def status(store, state):
     view["dimensions"] = [s["polygon"]["exterior"] for s in p["layout_site"].get("buildable_areas", [])]
     if role == "lead":
         view["delegation_scope"] = (
-            "analyst {operation:program} / topology {operation:organize,brief_revision:n} 或局改 {operation:edit,floor_revision:n} / layout {operation:compose,organization_revision:n} / reviewer 仅 {floor_revision:n}。"
+            "analyst {operation:program} / topology {operation:organize,brief_revision:n} 或局改 {operation:edit,floor_revision:n} / layout {operation:compose,organization_revision:n}。"
         )
+        view["review_requested"] = state.get("completion_scope", {}).get("review", False)
     view["basis"] = (
         "Project_work is authoritative. Read only missing details; submit one action at a time, finish promptly after verified publication."
     )
@@ -226,8 +228,7 @@ STANDARDS = {
         lambda c: publication(c, "reviewer", REVIEW),
     ),
     "ground_delivery": CompletionStandard(
-        "Coordinate programme, organization, measured layout, Lead measurement and "
-        "independent review. Revise only by an edit proposal on an already reviewed floor.",
+        "Coordinate programme, organization and measured layout. Review only on explicit request.",
         object_schema(operation={"enum": ["design", "revise"]}, review={"type": "boolean"}),
         lambda c: completion(c, True),
     ),
@@ -280,6 +281,11 @@ def roles():
 
 
 class GroundRuntime(Runtime):
+    def completion_scope(self, task_type, scope):
+        if task_type == "ground_delivery":
+            scope = {"operation": "design", "review": False, **(scope or {})}
+        return super().completion_scope(task_type, scope)
+
     def finish_result(self, state, args):
         result = super().finish_result(state, args)
         if (
@@ -291,7 +297,14 @@ class GroundRuntime(Runtime):
         binding = result["completion"]
         revision = binding["artifact"]["revision"]
         if not state["completion_scope"]["review"]:
-            return result
+            from tools.group_design import verified
+
+            _, check = verified(self.store.read, revision)
+            return result | dict(
+                handoff_details=dict(
+                    floor_revision=revision, plan_id=check["plan_id"], review=None, indoor=check["indoor"]
+                )
+            )
         report = binding["review"]["artifact"]["revision"]
         scene = handoff(self.store, report)
         if scene["floor_revision"] != revision:
@@ -326,6 +339,11 @@ class GroundRuntime(Runtime):
 
     def scoped_tools(self, state, available):
         registered = super().scoped_tools(state, available)
+        if state["agent"] == "lead" and not state.get("completion_scope", {}).get("review"):
+            subset = delegation_tools(
+                [self.agents[n] for n in ("analyst", "topology", "layout")], self.completion_standards
+            )
+            registered = {k: subset.get(k, v) for k, v in registered.items()}
         if state.get("completion_type") not in STANDARDS:
             return registered
         # Complete role views are regenerated from Store. Keep paged records available for targeted checks.
@@ -345,6 +363,8 @@ class GroundRuntime(Runtime):
         return registered
 
     def assignment_scope(self, args, state=None):
+        if args["agent"] == "reviewer" and not (state or {}).get("completion_scope", {}).get("review"):
+            raise ToolError("permission_denied", "Reviewer requires an explicit audit request")
         scope = super().assignment_scope(args, state)
         if state and state["completion_scope"].get("operation") == "design":
             # A reviewed decision precedes any new commission on an already published floor.
@@ -361,7 +381,7 @@ class GroundRuntime(Runtime):
                     "Local redesign is a separate revise commission. Report the current review and open issues.",
                 )
         if state and state["completion_scope"].get("operation") == "revise":
-            if args["agent"] == "topology":
+            if args["agent"] == "topology" and state["completion_scope"].get("review"):
                 version = self.store.read([FLOOR])[FLOOR][0]
                 _, review, stale = self.store.describe([REPORT])[REPORT]
                 if not review or stale or review["sources"][FLOOR] != version:
@@ -392,6 +412,7 @@ class GroundRuntime(Runtime):
 
 
 def build(model, store, load_prompt, checkpointer, **limits):
+    entry = limits.pop("entry", "lead")
     limits.setdefault("history_bytes", 5100)
     return GroundRuntime(
         model,
@@ -403,7 +424,7 @@ def build(model, store, load_prompt, checkpointer, **limits):
         completion_standards=STANDARDS,
         task_context=partial(status, store),
         **limits,
-    ).graph("lead", checkpointer=checkpointer)
+    ).graph(entry, checkpointer=checkpointer)
 
 
 def delivery_state(store, state):
@@ -411,6 +432,9 @@ def delivery_state(store, state):
     if not ref or state.get("status") != "completed":
         return dict(current=False)
     try:
+        if state.get("completion_type") == "floor_review":
+            n = handoff(store, ref["revision"])["floor_revision"]
+            return dict(current=ref["key"] == REPORT, revision=n)
         if state.get("completion_scope", {}).get("review") is False:
             from tools.group_design import verified
 

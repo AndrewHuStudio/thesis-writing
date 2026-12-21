@@ -3,6 +3,7 @@
 from core.artifacts import Artifact
 from core.tools import Tool, ToolError, REVISION, SHORT_TEXT, object_schema
 from layout_engine import measure, Conflict
+from layout_engine.quality import profile
 from layout_engine.review import fingerprint, geometry_id, protected
 from layout_engine.study import study, summary, internal_edges, redesign_check
 from .group_brief import (
@@ -41,7 +42,18 @@ def generate(args, read):
         previous, group = f["plan"], ref["group"]
     elif floor_rev and read([FLOOR])[FLOOR][1].get("sources") == sources:
         raise ToolError("protect_current", "Use a reviewed edit to revise this plan")
-    trials = study(problem, intent, args["controls"], previous, group)
+    controls = []
+    for control in args["controls"]:
+        if "secondary" in intent and "order" not in control:
+            order = sorted([g["name"] for g in intent["groups"]], key=lambda g: g != intent["first"])
+            control = dict(
+                order=order,
+                breadth=45,
+                link=control["street"],
+                **{k: control[k] for k in ("depth", "weight", "pitch")},
+            )
+        controls.append(control)
+    trials = study(problem, intent, controls, previous, group)
     return make(
         sources,
         intent=intent,
@@ -64,6 +76,8 @@ def comparison(value):
             row.update({k: metrics[k] for k in ["net", "footprint", "traffic_ratio", "issues"]})
             row["mean_m"] = {k: v["mean"] for k, v in metrics["indoor"].items()}
             row["stacks"] = t["plan"]["frame"]["stacks"]
+            if t["plan"].get("assembly"):
+                row["architecture"] = profile(t["plan"])
         rows.append(row)
     return rows
 
@@ -133,7 +147,7 @@ def review(args, read):
     f, check = verified(read, rev)
     target = f["intent"]["first"]
     prev = {}
-    if f["change"]:
+    if f["change"] and f["change"]["report"]:
         r = read([REPORT])[REPORT]
         if r[0] != f["change"]["report"] or r[1]["check"]["plan_id"] != f["change"]["previous"]:
             raise ToolError("wrong_baseline", "Compare against the reviewed previous floor")
@@ -164,6 +178,7 @@ def preview(store, args):
         revision=args["revision"],
         assessment_sha256=fingerprint(check),
         group=group,
+        architecture=profile(plan),
         arrival_cells=wing["boxes"],
         access=internal_edges(plan, group),
         entries=plan["entries"],
@@ -175,6 +190,10 @@ def preview(store, args):
 
 
 def handoff(store, revision=None):
+    if revision is None and not store.read([REPORT])[REPORT][0]:
+        n = store.read([FLOOR])[FLOOR][0]
+        f, check = verified(store.read, n)
+        return dict(floor_revision=n, floor=f, check=check, review=None)
     report = current(store.read, REPORT, revision)
     n = report["sources"][FLOOR]
     floor, check = verified(store.read, n)
@@ -223,12 +242,25 @@ def number(lo, hi):
 CONTROL = object_schema(
     street=number(3.6, 7.2), pitch=number(6, 9), depth=number(3.2, 6.3), weight=number(0, 8)
 )
+FREE_CONTROL = object_schema(
+    order=seq({"type": "string"}, 1, 8),
+    breadth=number(20, 70),
+    link=number(2.4, 5),
+    pitch=number(6, 9),
+    depth=number(3.2, 6.3),
+    weight=number(0, 8),
+)
 GENERATE = Tool(
     "study_ground_floor",
     "Generate one to three measured alternatives from current intent. "
-    "Each control selects public street width, structural pitch, room depth preference (m), "
-    "and penalty on long frontages. edit_revision=0 only for new design.",
-    object_schema(**BASE, organization_revision=POS, edit_revision=REVISION, controls=seq(CONTROL, 1, 3)),
+    "Control order lists every group name once starting at first. breadth targets building width, link sizes optional connections, pitch column spacing, depth room depth (m), weight "
+    "penalizes long frontages. edit_revision=0 only for new design.",
+    object_schema(
+        **BASE,
+        organization_revision=POS,
+        edit_revision=REVISION,
+        controls=seq({"oneOf": [FREE_CONTROL, CONTROL]}, 1, 3),
+    ),
     generate,
     publishes=STUDY,
 )
@@ -242,7 +274,7 @@ SELECT = Tool(
 REVIEW = Tool(
     "review_floor_layout",
     "Issue independent audit after reading actual measurements. "
-    "Locate an unresolved arrival-group concern, indicate impact, accountable role and proposed retest.",
+    "Locate problems in the whole design, indicate impact, accountable role and proposed retest.",
     object_schema(
         **BASE,
         floor_revision=POS,
