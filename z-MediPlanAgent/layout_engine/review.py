@@ -10,6 +10,33 @@ from .site import domain, anchors
 from .openings import common, BACK
 
 
+def exterior_waste(plan):
+    """Report conflicting routes separately from a shared drop-off point."""
+    gates = {d["b"]: LineString(d["path"]) for d in plan["doors"] if d["kind"] == "entry"}
+    issues = []
+    for key, waste in gates.items():
+        if not key.startswith("@waste"):
+            continue
+        for role, approach in gates.items():
+            if role.startswith("@waste") or waste.disjoint(approach):
+                continue
+            shared = waste.intersection(approach)
+            same = waste.coords[0] == approach.coords[0]
+            if same and shared.equals(Point(waste.coords[0])):
+                kind = "shared_anchor"
+            else:
+                kind = "overlap" if shared.length > 1e-6 else "crossing"
+            issues.append(
+                {
+                    "door": key,
+                    "with": role,
+                    "type": kind,
+                    "point": [round(n, 4) for n in shared.representative_point().coords[0]],
+                }
+            )
+    return issues
+
+
 def fingerprint(value):
     return sha256(
         json.dumps(value, sort_keys=True, ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode()
@@ -138,6 +165,8 @@ def measure(project, org, plan):
         waste_public=crossed("waste", public),
         waste_clean=crossed("waste", clean),
     )
+    if plan.get("exterior") == "wall_and_column_clearance":
+        issues["exterior_waste"] = exterior_waste(plan)
     issues["direct_risk"] = []
     for a, b in org["direct"]:
         uses = {project["rooms"][k]["kind"] for k in (a, b)}

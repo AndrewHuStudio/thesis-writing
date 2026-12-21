@@ -52,6 +52,9 @@ def render(data, path):
     pharmacy(c, cases)
     for roles in [["patient"], ["staff"], ["waste", "logistics"]]:
         flow_page(c, cases, roles)
+    from .conclusions import approaches
+
+    approaches(c, cases)
     if len(items) > 3:
         from .conclusions import revision
 

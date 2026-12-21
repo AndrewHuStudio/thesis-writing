@@ -26,6 +26,80 @@ from .drawing import (
 from .plates import detail, front, scale_for
 
 
+def approaches(c, cases):
+    from statistics import mean
+    from .drawing import dot, ROLES
+    from .replay import refined
+
+    page(
+        c,
+        "05   /   行程复核",
+        "室内洁污分开，室外仍可能绕行",
+        "接驳中心线   /   北向上   /   1 : 500   /   原始在线值与避柱复算分列",
+    )
+    for i, v in enumerate(cases):
+        x = 35 + 379 * i
+        fresh = refined(v)
+        d = Drawing(c, fresh, (x, 242, 342, 454), 500, site=True)
+        rect(c, *d.pt(0, 0), 60 * d.s, 80 * d.s, MIST, PALE)
+        rect(c, *d.pt(5, 5), 50 * d.s, 70 * d.s, WHITE, PALE)
+        d.render("routes")
+        colors = {"@main": ROLES["patient"], "@staff": ROLES["staff"], "@waste": ROLES["waste"]}
+        for e in d.p["doors"]:
+            if e["kind"] != "entry":
+                continue
+            color = colors[e["b"].split(":")[0]]
+            pts = [d.pt(*p) for p in e["path"]]
+            path(c, pts, WHITE, 3.6)
+            path(c, pts, color, 1.9)
+            dot(c, *pts[-1], 3, color, WHITE)
+        for conflict in fresh["check"]["issues"]["exterior_waste"]:
+            if conflict["type"] == "crossing":
+                c.setStrokeColorRGB(0.07, 0.19, 0.22)
+                c.setLineWidth(1.1)
+                c.circle(*d.pt(*conflict["point"]), 6)
+        for label, a, b, dx, dy in [("B1", 30, 5, 0, -18), ("B2", 55, 35, 15, -3), ("B3", 30, 75, 0, 12)]:
+            px, py = d.pt(a, b)
+            dot(c, px, py, 3.2, INK, WHITE)
+            text(c, px + dx, py + dy, label, 8, INK, True, "c")
+        text(c, x, 707, v["letter"] + "    " + v["title"], 13, INK, True)
+        for j, (label, role) in enumerate(
+            [("主入口", "patient"), ("医护与供给", "staff"), ("污物外运", "waste")]
+        ):
+            u = x + j * 118
+
+            def value(z):
+                return mean(t["outdoor"] for t in z["check"]["routes"] if t["role"] == role)
+
+            text(c, u, 218, label, 9.4, ROLES[role], True)
+            text(c, u, 199, f"{value(v):.2f} → {value(fresh):.2f}", 11, INK, True)
+        para(
+            c,
+            x,
+            164,
+            [
+                "医护与供给从东侧、污物从北侧接入。原污物路线有一条擦过转角柱，修正后较长的一条为 28.26 m。",
+                "医护与污物共用北侧接驳点，虽在不同门洞进出，仍需另行核查场地交叉及装卸等候。",
+                "污物最长外运 86.27 m，穿过南侧主入口（圈）。改接北侧会增加一条室内洁污共用，改接南侧则与患者共用接驳点。",
+            ][i],
+            342,
+            10.8,
+            17,
+        )
+    line(c, 35, 95, W - 35, 95, INK)
+    para(
+        c,
+        35,
+        72,
+        "数值为各类行程室外段均长，单位 m。原始路径可沿墙轴线行走。上图按同一方案复算，避开墙柱后垂直接门，未改变室内行程或门位。未模拟车辆、推车宽度及回转。",
+        1115,
+        10.4,
+        16,
+        INK,
+    )
+    c.showPage()
+
+
 def revision(c, v, edits):
     versions = [v, *edits]
     assert len(versions) == 3
@@ -287,7 +361,7 @@ def results(c, cases):
         c,
         36,
         139,
-        "三案均减少医护穿越候诊的次数，从旧版 5 条降至 0 条，但医护均程与公共交通面积占比都上升。03 的污物任务没有经过洁物使用的室内空间，仍有平均 46.82 m 室外接驳。",
+        "三案均减少医护穿越候诊的次数，从旧版 5 条降至 0 条，但医护均程与公共交通面积占比都上升。03 的污物任务没有经过洁物使用的室内空间，室外段均长由在线的 46.82 m 修正为 48.50 m。",
         1090,
         12.1,
         21,

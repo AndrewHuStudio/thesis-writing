@@ -142,6 +142,18 @@ def factor(v):
     return dict(plan=f, check=check, problem=p, intent=new, record=x)
 
 
+def waste_factor(v, anchor):
+    from layout_engine import solve
+
+    p = v["problem"]
+    o = v["intent"] | {"waste": anchor}
+    f = solve(p, o, **v["record"]["control"])
+    assert f["boxes"] == v["plan"]["boxes"]
+    check = measure(p, o, f)
+    assert not check["errors"]
+    return dict(plan=f, check=check, problem=p, intent=o, record=v["record"])
+
+
 def verify(rows):
     cases = {}
     for x in rows:
@@ -167,5 +179,9 @@ def inputs():
 if __name__ == "__main__":
     data = verify(inputs())
     for label, v in data.items():
-        if v["record"].get("single_factor"):
+        if label == "B10":
+            for key in ("B1", "B2", "B3"):
+                alt = waste_factor(v, key)
+                print(label, key, describe(v["problem"], alt))
+        if label == "B07":
             print(label, "changed entry", describe(v["problem"], factor(v)))

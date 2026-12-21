@@ -298,7 +298,7 @@ def flow_page(c, cases, roles):
                 c,
                 x,
                 125,
-                f"污物经过公共区 {len(issues['waste_public'])} 条，与洁物任务共用空间 {len(issues['waste_clean'])} 条。污物室外段均长 {mean(z['outdoor'] for z in trips):.1f} m。共享空间需进一步核查时序和隔离。",
+                f"污物经过公共区 {len(issues['waste_public'])} 条，与洁物任务共用空间 {len(issues['waste_clean'])} 条。在线室外段均长 {mean(z['outdoor'] for z in trips):.1f} m。室外绕柱复算见第 16 页。",
                 345,
                 10.6,
                 17,
