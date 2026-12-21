@@ -5,7 +5,7 @@ from math import dist
 from collections import Counter
 from itertools import pairwise
 from shapely.geometry import Polygon, box
-from .packing import Conflict
+from .packing import Conflict, chains
 
 
 def anchors(project):
@@ -54,10 +54,13 @@ def validate(project, org):
     if any(x.startswith("$") for x in names + hubs + keys):
         raise Conflict("reserved name")
     if org["first"] not in names or any(k not in names for pair in org["near"] for k in pair):
-        raise Conflict("unknown group")
+        raise Conflict("first and near must use group.name, not hub.name or room IDs. Allowed", *names)
     for a, b in org["direct"]:
         if a not in keys or b not in keys or a == b:
             raise Conflict("direct needs distinct room IDs", a, b)
+    for group in groups:
+        for hub in group["hubs"]:
+            chains(hub["rooms"], org["direct"])
     available = anchors(project)
     for k in [org["main"], org["staff"], org["waste"], *org["entries"].values()]:
         if k not in available:

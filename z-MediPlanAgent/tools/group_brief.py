@@ -2,8 +2,8 @@
 
 import json
 from core.tools import Tool, ToolError, REVISION, SHORT_TEXT, object_schema
-from layout_engine import Conflict
-from layout_engine.site import domain, validate
+from layout_engine import Conflict, pack
+from layout_engine.site import domain, validate, site_frame
 from layout_engine.review import fingerprint
 from layout_engine.study import replace_group
 from .medigraph import FROZEN_RUN, TAXONOMY_PATH, score_instances
@@ -89,7 +89,7 @@ def program(args, read):
         room["area"] = max(room["area"], seats * 1.7)
         if room["area"] > room["cap"]:
             raise ToolError("capacity_bound", service)
-    if not args["waiting"]:
+    if set(args["waiting"]) != {v["service"] for v in rooms.values() if v["kind"] == "hall"}:
         raise ToolError("waiting", "State the planned seats for each waiting service")
     prediction = forecast(rooms) if args["predict"] else None
     return make(
@@ -106,10 +106,38 @@ def organize(args, read):
     b = current(read, BRIEF, args["brief_revision"])
     intent = args["intent"]
     try:
-        validate(b["problem"], intent)
+        problem = b["problem"]
+        validate(problem, intent)
+        sizes, _ = site_frame(problem, intent)
+        frontage = sizes[0] - 3.6 - 4.2 - 0.32
+        issues = []
+        projections = {}
+        for g in intent["groups"]:
+            try:
+                item = pack(problem["rooms"], g, intent["direct"], frontage, compact=9)
+                projections[g["name"]] = [item["width"], item["height"]]
+            except Conflict:
+                issues.append(g["name"] + " 无法分配两侧开间。合并过短 hub，避免只含一串直通房的独立 hub")
+        if issues:
+            raise Conflict("每段尽量让房间分布于通道两侧，减少不必要的直通门", *issues)
+        if len(projections) > 1:
+            largest = max(projections, key=lambda k: projections[k][0])
+            peak = projections[largest][0]
+            if peak + min(v[0] for v in projections.values()) > frontage:
+                raise Conflict(
+                    "面宽超限。将较大组拆开，小房间并入相邻服务段，候诊可作 hub.name；建议单组面宽约",
+                    round(frontage / 2, 1),
+                    projections,
+                )
+
     except Conflict as exc:
         raise ToolError("invalid_intent", str(exc)) from exc
-    return make({**b["sources"], BRIEF: args["brief_revision"]}, intent=intent, decision=args["decision"])
+    return make(
+        {**b["sources"], BRIEF: args["brief_revision"]},
+        intent=intent,
+        projections=projections,
+        decision=args["decision"],
+    )
 
 
 def base_review(read, floor, report):
@@ -146,9 +174,12 @@ GROUP = object_schema(name=NAME, hubs=seq(HUB, 1, 6))
 PAIRS = seq(seq(NAME, 2, 2))
 INTENT = object_schema(
     groups=seq(GROUP, 1, 8),
-    direct=PAIRS,
-    near=PAIRS,
-    first=NAME,
+    direct=PAIRS
+    | dict(
+        description="Only indispensable internal doors. Disjoint short chains of room ID pairs within same hub. No clinic-to-clinic shortcut."
+    ),
+    near=PAIRS | dict(description="Pairs of group.name only."),
+    first=NAME | dict(description="Use an exact group.name for the public arrival group."),
     main=NAME,
     staff=NAME,
     waste=NAME,

@@ -109,6 +109,9 @@ def status(store, state):
     view["commission"] = p.get("commission")
     view["anchors"] = anchors(p)
     view["dimensions"] = list(p["layout_site"]["buildable_areas"][0]["polygon"]["exterior"])
+    view["basis"] = (
+        "Project_work is authoritative. Read only missing details; submit one action at a time, finish promptly after verified publication."
+    )
     if role in ("analyst", "topology"):
         rooms = b["problem"]["rooms"] if b else p.get("rooms", {})
         view["room_min_targets_m2"] = " ".join(
@@ -120,12 +123,17 @@ def status(store, state):
             view["advisory_logits"] = [
                 (c["from_id"], c["to_id"], round(c["logit"], 2)) for c in b["prediction"]["candidates"][:10]
             ]
+    if get(STUDY) and role in ("topology", "layout", "lead"):
+        study = get(STUDY)
+        if study["sources"].get(ORG) == data[ORG][0]:
+            view["trials"] = [(i + 1, t["errors"][:1]) for i, t in enumerate(study["trials"])]
     if o:
         view["reason"] = o["decision"][:350]
         intent = f["intent"] if f else o["intent"]
         view["arrival_group"] = intent["first"]
         if role in ("topology", "layout", "reviewer"):
             view["intent"] = intent
+            view["estimated_width_depth"] = o.get("projections")
     if e and f and e["base"] == data[FLOOR][0]:
         view["pending_edit"] = [data[EDIT][0], e["decision"], e["group"]]
     if f:
@@ -220,6 +228,10 @@ def roles():
 class GroundRuntime(Runtime):
     def scoped_tools(self, state, available):
         registered = super().scoped_tools(state, available)
+        # Expose detailed paging after an explicit state request. Summary and version receipts are always live.
+        evidence = state.get("evidence", [])
+        if not any(r["tool"] == "read_state" and r["agent"] == state["agent"] for r in evidence):
+            registered = {k: v for k, v in registered.items() if k != "read_artifact"}
         if state["agent"] == "topology":
             op = state["completion_scope"]["operation"]
             omit = ORGANIZE.name if op == "edit" else EDIT_GROUP.name
@@ -246,6 +258,7 @@ class GroundRuntime(Runtime):
 
 
 def build(model, store, load_prompt, checkpointer, **limits):
+    limits.setdefault("history_bytes", 7000)
     return GroundRuntime(
         model,
         store,

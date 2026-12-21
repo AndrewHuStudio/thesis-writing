@@ -29,7 +29,10 @@ def chains(members, direct):
         if len(component) == 1:
             groups.append(ends)
         elif len(ends) != 2 or len(sub.edges) != len(component) - 1:
-            raise Conflict("branching direct chain needs a separate access space", *sorted(component))
+            raise Conflict(
+                "direct must be a path, not a cycle or branch. Remove excess doors; shared hub already provides access",
+                *sorted(component),
+            )
         else:
             groups.append(nx.shortest_path(sub, *ends))
     return groups

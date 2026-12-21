@@ -99,19 +99,28 @@ def solve(project, org, *, street=4.5, pitch=7.8, depth=4.8, weight=1, previous=
         try:
             frame = assign(project, org, parts, street, lane, weight)
         except Conflict:
-            # Repartition locally on frontage pressure, never relax the room brief.
-            parts = [
-                pack(
-                    project["rooms"],
-                    g,
-                    org["direct"],
-                    (sizes[0] - street - 0.34) / 2 - lane,
-                    depth_hint=depth,
-                    compact=weight,
-                )
+            # Repartition the room faces before searching asymmetric left/right allocations.
+            compact = [
+                pack(project["rooms"], g, org["direct"], limit, depth_hint=depth, compact=12)
                 for g in org["groups"]
             ]
-            frame = assign(project, org, parts, street, lane, weight)
+            try:
+                parts = compact
+                frame = assign(project, org, parts, street, lane, weight)
+            except Conflict:
+                usable = sizes[0] - street - 0.34 - 2 * lane
+                half = usable / 2
+                reduced = {}
+                for g, item in zip(org["groups"], compact):
+                    if item["width"] > half:
+                        try:
+                            reduced[g["name"]] = pack(
+                                project["rooms"], g, org["direct"], half, depth_hint=depth, compact=8
+                            )
+                        except Conflict:
+                            continue
+                parts = [reduced.get(p["group"], p) for p in compact]
+                frame = assign(project, org, parts, street, lane, weight)
     plan = geometry(project, org, parts, frame)
     detail(project, org, plan, pitch, previous)
     return plan
