@@ -9,11 +9,30 @@ from .site import validate, site_frame
 def modules(p, o, depth, weight):
     validate(p, o)
     if set(o["secondary"]) - p["rooms"].keys():
-        raise Conflict("unknown secondary door")
+        raise Conflict(
+            "secondary only accepts exact room IDs for extra staff doors. Remove group names or unsupported IDs",
+            *sorted(set(o["secondary"]) - p["rooms"].keys()),
+        )
     limit = max(site_frame(p, o)[0]) - 1.5
+    from .openings import common
+
     out = {}
     for g in o["groups"]:
         part = pack(p["rooms"], g, o["direct"], limit, depth_hint=depth, compact=weight)
+        for k, h in part["owners"].items():
+            if p["rooms"][k]["kind"] not in ("registration", "pharmacy_counter"):
+                continue
+            _, _, lo, hi = common(part["boxes"][k], part["boxes"][h])
+            if hi - lo < 3.12:
+                part = pack(
+                    p["rooms"],
+                    g | dict(counter_front=32),
+                    o["direct"],
+                    limit,
+                    depth_hint=depth,
+                    compact=weight,
+                )
+                break
         out[g["name"]] = part
     return out
 

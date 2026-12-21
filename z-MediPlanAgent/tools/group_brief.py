@@ -79,7 +79,10 @@ def program(args, read):
     rooms = p["rooms"]
     for k, area in args["areas"].items():
         if k not in rooms or not rooms[k]["area"] <= area <= rooms[k]["cap"]:
-            raise ToolError("area_range", f"{k} target cannot drop below commission or exceed cap")
+            raise ToolError(
+                "area_range",
+                f"{k} area needs {rooms.get(k, {}).get('area')} to {rooms.get(k, {}).get('cap')}. Omit the area key to keep its target.",
+            )
         rooms[k]["area"] = area
     for service, seats in args["waiting"].items():
         items = [r for r in rooms.values() if r["service"] == service and r["kind"] == "hall"]

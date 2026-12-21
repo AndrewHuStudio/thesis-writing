@@ -4,6 +4,25 @@ from layout_engine import solve, measure
 
 
 class OpenPlan(unittest.TestCase):
+    def test_counter_and_work_door_share_frontage(self):
+        from layout_engine.assembly import modules
+        from layout_engine.openings import common
+
+        o = sample() | dict(secondary=[])
+        ids = ["R029", "R030", "H048 H049 H050", "H043 H044 H045 H046 H047", "R027 R028 H052 H051"]
+        taken = set(" ".join(ids).split())
+        groups = [
+            dict(name="counter", hubs=[dict(name="s" + str(i), rooms=x.split()) for i, x in enumerate(ids)])
+        ]
+        for g in o["groups"]:
+            hubs = [h | dict(rooms=[k for k in h["rooms"] if k not in taken]) for h in g["hubs"]]
+            if any(h["rooms"] for h in hubs):
+                groups.append(g | dict(hubs=[h for h in hubs if h["rooms"]]))
+        o.update(groups=groups, first="counter", near=[])
+        b = modules(project(), o, 6, 2)["counter"]["boxes"]
+        _, _, l, h = common(b["R029"], b["s0"])
+        self.assertGreaterEqual(h - l, 3.12)
+
     def test_shared_access_is_possible(self):
         p = project()
         o = sample() | dict(entries={}, secondary=[])
