@@ -13,8 +13,6 @@ test('uses the registered label and semantic icon for a tool key', () => {
     generate_layout: 'LayoutGrid',
     analyze_site: 'Pentagon',
     measure: 'Ruler',
-    analyze_circulation: 'Route',
-    review_design: 'ShieldCheck',
     read_shared_state: 'Database',
     derive_geometry: 'Box',
   }

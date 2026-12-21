@@ -24,7 +24,7 @@ export const decisionStudyRequests = [
       { id: 'pharmacy', label: '门诊药房', description: '临近回程路径。' },
       { id: 'treatment', label: '治疗与处置', description: '邻接诊室组团。' },
     ] },
-  { id: 'circulation', taskId: 'review', agentId: 'invoke-reviewer-1', kind: 'choice', allowCustom: false,
+  { id: 'circulation', taskId: 'organization', agentId: 'invoke-topology-1', kind: 'choice', allowCustom: false,
     question: '是否将后勤流线分设列为设计条件？',
     options: [
       { id: 'retain', label: '保留原设计条件' },

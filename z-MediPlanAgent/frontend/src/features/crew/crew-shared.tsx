@@ -43,7 +43,6 @@ const marks: Record<string, string> = {
   Analyst: "101010111",
   Topology: "111111010",
   Layout: "101111010",
-  Reviewer: "101101101",
 };
 export const pattern = (id: string) => [...(marks[id] ?? "101010101")].map(cell => cell === "1");
 

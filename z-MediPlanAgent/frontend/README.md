@@ -38,23 +38,3 @@ python tests/verify-decision-dock.py 320 --height 620 --reduced --legacy-url --s
 浏览器验收使用 Playwright 和本机 Chrome。截图和记录写入 `workspace/acceptance/topology-semantics/`。图谱顶部支持多选功能分区和缩放。把鼠标移到图谱上，可用滚轮围绕指针位置缩放。双击图谱或在图谱聚焦时按 Home 可重置视图。 [空间语义适配验收](topology-acceptance.md)
 
 目录职责与后续模式接入见[前端架构](../docs/frontend-architecture.md)。
-
-## 首层审查对比
-
-在 V2 现有页面使用 [六案生成与复验](http://127.0.0.1:4186/?review=process)。界面与[离线 HTML](../../docs/reviewer/Reviewer.html)使用同一 React 组件和[六案数据](../contracts/examples/review-process.json)。在“复验”中点选问题可同步定位两版几何，在“调整”中查看每次试排及取舍。点击“播放全过程”按原案组团依次展开，再展示审查、修改和复验。回放读取已经核验的结果，不会发起新的推理。
-
-此处路径均使用建筑外门以内的长度。历史案例保留原始全程字段用于核对。更新样例后在前端目录运行 `npm run build` 和 `node scripts/reviewer.mjs`，执行 `python tests/verify-process.py` 检查预览服务和断网文件。
-
-在现有 Vite 地址后加 `?review=compare`，按需载入[五科首层同题数据](../contracts/examples/review.json)。页面默认并排查看初案 01 和改选 07。用图层按钮切换分区和路径热力，点路径名称多选或隐藏。点空间反查问题，点问题查看高亮与局部放大。“全图”恢复当前图层的完整范围。几何和设计指标均来自封存方案的独立复核，实时宿主连接待开发。
-
-```powershell
-npm run build
-npm run preview -- --host 127.0.0.1 --port 4186 --strictPort
-```
-
-打开[本机审查对比](http://127.0.0.1:4186/?review=compare)。在前端目录另一个终端执行下列检查。
-
-```powershell
-node --experimental-strip-types --test tests/decision-events.test.mjs tests/review-bridge.test.mjs
-python tests/verify-review.py
-```

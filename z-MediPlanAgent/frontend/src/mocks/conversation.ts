@@ -11,7 +11,7 @@ const roles = {
   Lead: ['#3676cc', '协调设计委派与成果交接'],
   Analyst: ['#9259ca', '梳理门诊功能需求与面积'],
   Topology: ['#1689a2', '推导空间邻接关系与流线'],
-  Reviewer: ['#32835c', '复核面积、流线及设计约束'],
+  Layout: ['#32835c', '研究建筑形态、房间尺度与平面组合'],
 }
 type Role = keyof typeof roles
 const invocationId = (role: Role) => `invoke-${role.toLowerCase()}-1`
@@ -66,13 +66,13 @@ export function mockConversation(turnId: string): MockStep[] {
   thinking('正在核对本地规范和公开案例')
   standards(1650)
   cases(1050)
-  say('案例与规范的初步梳理已完成。有几项设计条件需要你确认，审查可以先核对案例中的公共流线。')
+  say('案例与规范的初步梳理已完成。有几项设计条件需要你确认，Layout 可以先整理场地条件。')
   agent('Topology', 'active', '整理用地边界与空间组织条件', .15)
-  agent('Reviewer', 'active', '并行核对公共流线', .08)
-  handoff('Lead', 'Reviewer', '委派公共流线复核')
-  const review = tool('Reviewer', 'analyze_circulation', '演示复核候诊、取药与公共通道的交叉位置。')
+  agent('Layout', 'active', '整理场地边界与可用空间', .08)
+  handoff('Lead', 'Layout', '整理场地条件')
+  const site = tool('Layout', 'analyze_site', '演示整理场地边界和退线。')
   decisionStudyRequests.slice(0, -1).forEach(ask)
-  review(2450)
+  site(2450)
   ask(decisionStudyRequests[4])
   agent('Lead', 'waiting', '等待设计条件确认后汇总', .16)
   waitFor(decisionStudyRequests)
@@ -83,11 +83,11 @@ export function mockConversation(turnId: string): MockStep[] {
   const topology = tool('Topology', 'design_topology', '依据确认的功能和用地条件，整理本轮概念组织及待复核关系。')
   topology(1350)
   agent('Topology', 'done', '交接概念组织意见', .39)
-  handoff('Topology', 'Reviewer', '移交概念组织意见供复核')
-  const verify = tool('Reviewer', 'review_constraints', '已整理需在后续平面中实测的面积和流线条件。')
-  verify(950)
-  agent('Reviewer', 'done', '提交复核范围与待核对条件', .31)
-  agent('Lead', 'done', '汇总门诊组织与复核要点', .43)
+  handoff('Topology', 'Layout', '移交分组和入口联系')
+  const geometry = tool('Layout', 'derive_geometry', '已整理门诊组团的尺度与几何条件。')
+  geometry(950)
+  agent('Layout', 'done', '提交平面生成所需的空间条件', .31)
+  agent('Lead', 'done', '汇总门诊组织与空间条件', .43)
   const replyId = 'decision-study'
   push({ type: 'answer-sources', replyId, sources: outpatientStudy.sources })
   steps.push({ delay: 280, event: turn => ({ type: 'answer-delta', replyId, delta: decisionStudyReport(turn) }) })
