@@ -15,7 +15,7 @@ from experiments.performance_coordination import audit, coordination, supplement
 from experiments.performance_metrics import aggregate, disk, group_data, historical, quality
 from experiments.performance_run import INPUT, OUT, dump, load, save
 
-DOC = ROOT/"docs/phase1-performance"
+DOC = ROOT/"../docs/phase1.5"
 CASES = "ABCDEFGI"
 FOCUS = "BEFI"
 PRIMARY = {k: ("release" if k in FOCUS else "verify") for k in CASES}

@@ -8,7 +8,7 @@ from core.workspace import ROOT as SOURCE
 from experiments.layout07_review import ROOT, records, get, check
 from tools.layout_design import polygon
 
-OUT = SOURCE / "docs/layout07A"
+OUT = SOURCE / "../docs/layout/layout07A"
 INK = "1F3341"
 MUTE = "566D78"
 FAINT = "CBD4D6"

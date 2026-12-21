@@ -79,7 +79,7 @@ def history(root):
             info['preview']=str(img.relative_to(base))
         records[base.name]=info
     records['docs']={p.name:[l for l in p.read_text(encoding='utf8').splitlines()
-                              if l.startswith(('#','**','|'))] for p in (ROOT/'docs').glob('Layout*.md')
+                              if l.startswith(('#','**','|'))] for p in (ROOT/'../docs/layout').glob('Layout*.md')
                      if '02G' not in p.name}
     save(root/'history.json',records)
     page = Image.new('RGB',(1080,720),'white')

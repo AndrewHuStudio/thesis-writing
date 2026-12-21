@@ -149,7 +149,7 @@ def collect(root):
 
 def seal(root):
     files = [*Path('experiments').glob('layout02hg*.py'),*Path('tests').glob('test_layout02hg*.py'),
-             *Path('docs').glob('Layout02H-G*.md')]
+             *Path('../docs/layout/layout01-02').glob('Layout02H-G*.md')]
     for n in [19,20]:
         folder, = ARCHIVE.glob(f'{n}_*')
         orig = read(ACCEPTANCE/'layout02h-f-20261214/audit/provenance.json')['cases'][str(n)]

@@ -115,7 +115,7 @@ def comparison(root):
 
 def seal(root):
     files = [*Path('experiments').glob('layout02he_*.py'),*Path('tests').glob('test_layout02he*.py'),
-             *Path('docs').glob('Layout02H-E*.md')]
+             *Path('../docs/layout/layout01-02').glob('Layout02H-E*.md')]
     save(root/'delivery.json',dict(sources={p.as_posix():sha256(p.read_bytes()).hexdigest() for p in files},
          final='aligned/selection.json',sensitivity='shell/selection.json',
          large='large/decision.json',evidence='readback.json',history='regression/evaluation.json'))

@@ -15,7 +15,7 @@ from tools.layout_design import polygon
 from tools.layout_geometry.audit import fingerprint
 from tools.layout07.units import PRIOR
 
-OUT = SOURCE / "docs/layout07A"
+OUT = SOURCE / "../docs/layout/layout07A"
 
 
 def run_record(folder, tag):

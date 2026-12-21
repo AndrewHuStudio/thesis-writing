@@ -18,7 +18,7 @@ from .batch import BASE, ROOT, TEMP, ARCHIVE, digest, read
 from .handoff import build
 from .holdout import FREEZE, manifest
 
-OUT = ROOT / "docs/layout18"
+OUT = ROOT / "../docs/layout/layout18"
 BATCHES = ("baseline", "pilot", "revision", "ablation", "showcase", "holdout", "refine")
 SUPPORT = (
     "layout12/survey/plans.json",

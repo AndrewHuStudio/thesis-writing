@@ -16,7 +16,7 @@ from .plate_views import comparison, real, zoom
 
 HOME = ACCEPTANCE / "layout12"
 OUT = HOME / "plates"
-DOC = ROOT / "docs/layout12"
+DOC = ROOT / "../docs/layout/layout12"
 TITLES = {"Layout12": "医院首层平面设计", "Comparison": "同题对照",
           "RealCases": "真实医院图纸对读", "Circulation": "多入口与室内流线"}
 

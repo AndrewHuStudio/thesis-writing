@@ -14,7 +14,7 @@ from tools.reviewer.floor import build_report
 from tools.reviewer.recheck import comparison
 
 SOURCE = ACCEPTANCE / "phase1"
-OUT = ROOT / "docs/phase1/evidence/phase1.zip"
+OUT = ROOT / "../docs/phase1/evidence/phase1.zip"
 RUNS = {
     "A": ["A", "A-resumed"],
     "B": ["B-2", "B-2-continued"],

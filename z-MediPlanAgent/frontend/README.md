@@ -41,7 +41,7 @@ python tests/verify-decision-dock.py 320 --height 620 --reduced --legacy-url --s
 
 ## 首层审查对比
 
-在 V2 现有页面使用 [六案生成与复验](http://127.0.0.1:4186/?review=process)。界面与[离线 HTML](../docs/reviewer/Reviewer.html)使用同一 React 组件和[六案数据](../contracts/examples/review-process.json)。在“复验”中点选问题可同步定位两版几何，在“调整”中查看每次试排及取舍。点击“播放全过程”按原案组团依次展开，再展示审查、修改和复验。回放读取已经核验的结果，不会发起新的推理。
+在 V2 现有页面使用 [六案生成与复验](http://127.0.0.1:4186/?review=process)。界面与[离线 HTML](../../docs/reviewer/Reviewer.html)使用同一 React 组件和[六案数据](../contracts/examples/review-process.json)。在“复验”中点选问题可同步定位两版几何，在“调整”中查看每次试排及取舍。点击“播放全过程”按原案组团依次展开，再展示审查、修改和复验。回放读取已经核验的结果，不会发起新的推理。
 
 此处路径均使用建筑外门以内的长度。历史案例保留原始全程字段用于核对。更新样例后在前端目录运行 `npm run build` 和 `node scripts/reviewer.mjs`，执行 `python tests/verify-process.py` 检查预览服务和断网文件。
 

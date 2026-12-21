@@ -197,7 +197,7 @@ def main(folder):
     records = read(folder / "manifest.json")["records"]
     if len(records) != 25 or (a["candidate"], b["candidate"]) != (1, 7):
         raise ValueError("Expected complete Layout18 handoff plus Medium 01")
-    target = ROOT / "docs/reviewer/Reviewer.pdf"
+    target = ROOT / "../docs/reviewer/Reviewer.pdf"
     target.parent.mkdir(exist_ok=True)
     book = Atlas(target)
     overview(book, a, b)

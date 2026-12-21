@@ -35,7 +35,7 @@ def write(file, value):
 
 def historic(key):
     location = Path("fresh" if key.startswith("Y") else "known") / key / "09"
-    with zipfile.ZipFile(ROOT / "docs/layout09/evidence.zip") as z:
+    with zipfile.ZipFile(ROOT / "../docs/layout/layout09/evidence.zip") as z:
         for name in ("r01.json", "input.json", "audit.json"):
             if z.read((location / name).as_posix()) != (OLD / location / name).read_bytes():
                 raise ValueError("Archive differs " + key)

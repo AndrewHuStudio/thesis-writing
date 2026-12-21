@@ -21,7 +21,7 @@ def _snapshot():
     if path.exists():
         raw = path.read_bytes()
     else:
-        with ZipFile(ROOT / "docs/layout18/evidence.zip") as z:
+        with ZipFile(ROOT / "../docs/layout/layout18/evidence.zip") as z:
             name = "layout18/research/clinic.json"
             raw = z.read(name if name in z.namelist() else "research/clinic.json")
     if sha256(raw).hexdigest() != SNAPSHOT:

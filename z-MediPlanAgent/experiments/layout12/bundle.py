@@ -8,7 +8,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-DOC = ROOT / "docs/layout12"
+DOC = ROOT / "../docs/layout/layout12"
 HOME = ROOT / "workspace/acceptance/layout12"
 BATCHES = ("open", "off", "historic", "heldout", "model", "blind")
 DANGER = re.compile(

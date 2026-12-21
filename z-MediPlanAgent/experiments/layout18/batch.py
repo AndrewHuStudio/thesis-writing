@@ -14,7 +14,7 @@ from experiments.layout17.cases import inputs
 from tools.layout17.topology import program, intent
 
 BASE = ACCEPTANCE / "layout18"
-ARCHIVE = ROOT / "docs/layout17/evidence.zip"
+ARCHIVE = ROOT / "../docs/layout/layout17/evidence.zip"
 MATRIX = ("Base", "Medium", "Campus", "Slender", "Elbow", "Regional")
 CONTROL = {"budget": 8, "limit": 5, "seed": 0}
 

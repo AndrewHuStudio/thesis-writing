@@ -11,7 +11,7 @@ from core.workspace import ACCEPTANCE, ROOT
 from tools.layout17.agents import reassess
 from tools.reviewer import compare_scenes, scene
 
-ARCHIVE = ROOT / "docs/layout18/evidence.zip"
+ARCHIVE = ROOT / "../docs/layout/layout18/evidence.zip"
 EXAMPLE = ROOT / "contracts/examples/review.json"
 ORIGINAL = "study-Medium-1"
 SELECTED = "study-Medium"
@@ -79,7 +79,7 @@ def main():
             print(key, records[key]["routes"], flush=True)
     pair = compare_scenes(*(read(folder / (k + ".json")) for k in (ORIGINAL, SELECTED)))
     save(folder / "comparison.json", pair)
-    save(folder / "manifest.json", dict(archive="docs/layout18/evidence.zip",
+    save(folder / "manifest.json", dict(archive="../docs/layout/layout18/evidence.zip",
          archiveSha256=sha256(ARCHIVE.read_bytes()).hexdigest(), records=dict(sorted(records.items()))))
     if "--publish" in sys.argv:
         save(EXAMPLE, pair)

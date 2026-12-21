@@ -7,8 +7,8 @@ from urllib.parse import quote
 from run import HERE, MODELS, WORK
 from score import read
 
-OUT = HERE.parent / "VLM模型选型测试报告.md"
-ARTIFACTS = "../../workspace/acceptance/vlm-model-selection"
+OUT = HERE.parents[3] / "docs/knowledge/VLM模型选型测试报告.md"
+ARTIFACTS = "../../z-MediPlanAgent/workspace/acceptance/vlm-model-selection"
 LABELS = dict(zip(MODELS, ("Gemini 3.8 Flash", "Gemini 4 Carbon", "Qwen4-Max")))
 METRICS = {"n": "数值", "s": "空间语义", "t": "表格", "u": "证据边界", "structure": "结构"}
 
@@ -159,9 +159,9 @@ def main():
         "- 速度分取最快模型的尝试累计耗时除以该模型同值，再乘 5。"
         "成本分使用三款均成功且有完整用量的配对样本，以最低估算费用除以各模型同一组样本费用再乘 5。"
         "配对样本的费用用于评分，全批次的实际扣费未知。",
-        "- " + link("参考答案", "reference.md", "vlm_benchmark") + " · "
-        + link("核查点", "checks.json", "vlm_benchmark") + " · "
-        + link("人工复核记录", "review.json", "vlm_benchmark") + " · "
+        "- " + link("参考答案", "reference.md", "../../z-MediPlanAgent/knowledge/evaluation/vlm_benchmark") + " · "
+        + link("核查点", "checks.json", "../../z-MediPlanAgent/knowledge/evaluation/vlm_benchmark") + " · "
+        + link("人工复核记录", "review.json", "../../z-MediPlanAgent/knowledge/evaluation/vlm_benchmark") + " · "
         + link("逐样本计分", "evaluation.json") + " · " + link("原 PDF 核对", "pdf-audit.json"),
         "",
     ]

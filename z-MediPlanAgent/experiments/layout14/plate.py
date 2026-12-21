@@ -19,7 +19,7 @@ from .plate_views import detail, pair
 
 HOME = ACCEPTANCE / "layout14"
 OUT = HOME / "plates"
-DOC = ROOT / "docs/layout14"
+DOC = ROOT / "../docs/layout/layout14"
 
 
 def read(path):

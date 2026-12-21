@@ -155,7 +155,7 @@ def inspect_plan(result):
 
 def archive():
     old = {}
-    with ZipFile(ROOT / "docs/layout17/evidence.zip") as z:
+    with ZipFile(ROOT / "../docs/layout/layout17/evidence.zip") as z:
         hashes = json.loads(z.read("sha256.json"))
         for path in z.namelist():
             if path.startswith("layout17/confirmed/issued/") and path.endswith(".json"):

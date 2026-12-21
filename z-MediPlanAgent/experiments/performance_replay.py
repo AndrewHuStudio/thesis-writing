@@ -16,7 +16,7 @@ from tools.layout_geometry.audit import fingerprint
 from tools.reviewer.floor import build_report
 from tools.reviewer.publication import validate
 
-ARCHIVE = Path(__file__).resolve().parents[1]/"docs/phase1/evidence/phase1.zip"
+ARCHIVE = Path(__file__).resolve().parents[1]/"../docs/phase1/evidence/phase1.zip"
 
 
 def source(root, key, revision=1):

@@ -91,14 +91,15 @@ def bundle(root):
     sizes = {p.name:len(p.read_text(encoding="utf-8").splitlines()) for p in sources}
     assert max(sizes.values())<600
     print(sizes)
-    report = BASE/"docs"/REPORT
+    report = BASE/"../docs/layout"/REPORT
     for url in re.findall(r'\]\(([^)]+)\)',report.read_text(encoding="utf-8")):
         if not url.startswith("https://") and not url.endswith(("/manifest.json","/Layout02F-evidence.zip")):
             assert (report.parent/url.split("#")[0]).exists(),url
     target = root/"Layout02F-evidence.zip"
     files = [p for p in root.rglob("*") if p.is_file() and p!=target and p.name!="manifest.json"]
     assert all(p.suffix in {".log",".csv",".json",".html",".svg",".md",".pdf",".png"} for p in files)
-    entries = {p.relative_to(BASE).as_posix():p for p in files+sources+[report]}
+    entries = {p.relative_to(BASE).as_posix():p for p in files+sources}
+    entries["docs/"+REPORT] = report
     digest = {k:sha256(v.read_bytes()).hexdigest() for k,v in sorted(entries.items())}
     path = root/"manifest.json"
     path.write_text(json.dumps(dict(baseline="1b65815d",lines=sizes,sha256=digest),

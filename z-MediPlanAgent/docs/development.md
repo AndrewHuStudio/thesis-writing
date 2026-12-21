@@ -297,7 +297,7 @@ Topology 使用 `compare_design_brief` 查看历史版本至当前有效版的�
 
 已知规范名称和条款编号时可在 `search_professional_knowledge` 设置 `lexical_only: true`，直接走本地关键词索引。默认仍在配置可用时使用混合检索。
 
-同一委派续办时，`prior_knowledge_reads` 最多提示六处此前可读的位置。它用于找回尚未整理的资料，正式采用以成果条目的 `knowledge_evidence` 为依据。发布程序检验来源可定位性和支持类型，规范适用性与专业充分性仍由相应角色判断。 [研究证据修复及验收记录](archive/system/fix-log.md)
+同一委派续办时，`prior_knowledge_reads` 最多提示六处此前可读的位置。它用于找回尚未整理的资料，正式采用以成果条目的 `knowledge_evidence` 为依据。发布程序检验来源可定位性和支持类型，规范适用性与专业充分性仍由相应角色判断。 [研究证据修复及验收记录](../../docs/core/fix-log.md)
 
 草稿面积回执、正式任务书的 `read_design_brief_areas` 和交付的 `completion.area_statistics` 使用同一程序统计。正式面积读取绑定当前有效版本，返回总计、分组明细和缺项。净面积有缺项时保留已知小计及未定的全量值。自由文本只说明面积口径，正式净面积以版本化统计为准。
 
@@ -341,21 +341,21 @@ GCN 主要用于空间关系预测及拓扑设计辅助，不直接承担完整�
 
 ### 5.3 Layout — 平面生成智能体
 
-Layout 07-A 允许 Layout 在正式拓扑之前受委派执行 `operation=explore`。来源为 `project_revision` 和 `brief_revision`。项目须有单入口、二至三个 `waiting_units` 及 `joint_program`。其中 `room_types` 按任务书房间 ID 指定类别，`public_rooms` 给出允许前移的房间 ID，`mandatory_halls` 按实例 ID 指定不可绕行的候诊厅。存在额外文本要求、关系或未决事项时，交 Topology 澄清。见[构造条件单](../experiments/layout07_cases.py)和[实测边界](layout07A/README.md)。
+Layout 07-A 允许 Layout 在正式拓扑之前受委派执行 `operation=explore`。来源为 `project_revision` 和 `brief_revision`。项目须有单入口、二至三个 `waiting_units` 及 `joint_program`。其中 `room_types` 按任务书房间 ID 指定类别，`public_rooms` 给出允许前移的房间 ID，`mandatory_halls` 按实例 ID 指定不可绕行的候诊厅。存在额外文本要求、关系或未决事项时，交 Topology 澄清。见[构造条件单](../experiments/layout07_cases.py)和[实测边界](../../docs/layout/layout07A/README.md)。
 
-Layout 07 B–F 保留上述缺省入口。显式设定 `joint_program.engine = "district"` 后，可以给既有 `waiting_units`，或给 `joint_program.hall_minima` 由程序分配诊室清单行，二者不能同时给。多入口时以 `joint_program.entrance_roles` 映射锚点实例与患者、医护、后勤角色。先审查权限与服务范围，再比较实门路径和员工穿厅。新增诊室时，若出现 `local` 候选，应与全局重排一起比较。详见[委托样例](../experiments/layout07bf/cases.py)、[实现与限制](layout07BF/methods.md)及[验收](layout07BF/README.md)。医护口和环院双支廊是独立脚本原型。
+Layout 07 B–F 保留上述缺省入口。显式设定 `joint_program.engine = "district"` 后，可以给既有 `waiting_units`，或给 `joint_program.hall_minima` 由程序分配诊室清单行，二者不能同时给。多入口时以 `joint_program.entrance_roles` 映射锚点实例与患者、医护、后勤角色。先审查权限与服务范围，再比较实门路径和员工穿厅。新增诊室时，若出现 `local` 候选，应与全局重排一起比较。详见[委托样例](../experiments/layout07bf/cases.py)、[实现与限制](../../docs/layout/layout07BF/methods.md)及[验收](../../docs/layout/layout07BF/README.md)。医护口和环院双支廊是独立脚本原型。
 
-Layout08 在 `joint_program.engine = "district"` 下显式设置 `joint_program.generator = "layout08"` 启用。沿用上述候诊输入与角色合同，由[二维剖分与搜索](../tools/layout08/search.py)生成整案，复用正式选案、实门重建、校验与发布工具。08 支持多墙摆座，暂不提供局部增建。省略生成器字段仍走原路径。参阅[方法、对照与限制](layout08/README.md)和[配对验收脚本](../experiments/layout08/bench.py)。
+Layout08 在 `joint_program.engine = "district"` 下显式设置 `joint_program.generator = "layout08"` 启用。沿用上述候诊输入与角色合同，由[二维剖分与搜索](../tools/layout08/search.py)生成整案，复用正式选案、实门重建、校验与发布工具。08 支持多墙摆座，暂不提供局部增建。省略生成器字段仍走原路径。参阅[方法、对照与限制](../../docs/layout/layout08/README.md)和[配对验收脚本](../experiments/layout08/bench.py)。
 
-Layout09 使用相同的 district 输入，显式设置 `joint_program.generator = "layout09"`。由[整体搜索](../tools/layout09/search.py)协调公共前沿、诊区分配、后场切分和场地，沿用 08 的多墙摆座和 V2 正式选案流程。单个候选的 `design.outline` 分别记录内孔、外凹和对向槽。旧 `metrics.void` 仍只度量内孔。读取 `journal.feedback` 可追溯部分任务的行程反馈。参阅[生成方法与验收边界](layout09/README.md)及[独立复核](../experiments/layout09/check.py)。
+Layout09 使用相同的 district 输入，显式设置 `joint_program.generator = "layout09"`。由[整体搜索](../tools/layout09/search.py)协调公共前沿、诊区分配、后场切分和场地，沿用 08 的多墙摆座和 V2 正式选案流程。单个候选的 `design.outline` 分别记录内孔、外凹和对向槽。旧 `metrics.void` 仍只度量内孔。读取 `journal.feedback` 可追溯部分任务的行程反馈。参阅[生成方法与验收边界](../../docs/layout/layout09/README.md)及[独立复核](../experiments/layout09/check.py)。
 
 Layout 用 `explore_layout_options` 写入独立的 `layout_options`，按 `comparison` 的 candidate 数字讨论。Topology 可采纳、拒绝或提出修订。仅 `adopt_layout_option` 允许从候选生成正式 v4 拓扑。Layout 在 design/revise 委派下以候选集版本、原候选号和三项来源版本调用 `realize_layout_option`，几何重新绑定当前实例。再按实际 `layout_study` 版本和其中的编号检查、发布、复测。Lead 必须独立测量，explore 完成只表示产生了可比方案。已有人为补充的专业条件时使用完整拓扑修订，避免覆盖判断。
 
-Layout 06 有分厅服务的项目可用 `generate_layout(strategy="organize")` 比选场地分区。一次生成可写入多个候选，`study_revision` 与 `candidate` 分开传。发布复核服务路径，独立测量返回旅程及摘要指纹。见[候选选择与合同](layout06/能力清单.md)。
+Layout 06 有分厅服务的项目可用 `generate_layout(strategy="organize")` 比选场地分区。一次生成可写入多个候选，`study_revision` 与 `candidate` 分开传。发布复核服务路径，独立测量返回旅程及摘要指纹。见[候选选择与合同](../../docs/layout/layout06/能力清单.md)。
 
-Layout 05 沿用同一成果与完成接口。测量方法更新为 `metric-schematic-2`，硬文本映射绑定完整来源、结构化规则及适用清单。只有独立清单句可直接核验。多候诊最低容量须同时提供 `project.waiting_units` 及每厅服务对象。`balanced` 优先试单主廊双侧分配，`auto` 还可回退到接触嵌入。见[输入示例和验收边界](layout05/能力清单.md)。
+Layout 05 沿用同一成果与完成接口。测量方法更新为 `metric-schematic-2`，硬文本映射绑定完整来源、结构化规则及适用清单。只有独立清单句可直接核验。多候诊最低容量须同时提供 `project.waiting_units` 及每厅服务对象。`balanced` 优先试单主廊双侧分配，`auto` 还可回退到接触嵌入。见[输入示例和验收边界](../../docs/layout/layout05/能力清单.md)。
 
-当前专业任务为 `layout`，按项目、任务书和 ready 拓扑三个修订号委派。总体任务为 `plan_delivery`，由 Layout 与 Lead 各自复测。未选择标准时沿用 Core 的未分类处理。几何生成调用 `generate_layout`，摘要与比选用 `inspect_layout`，局部移门用 `revise_layout`，选定后用 `publish_floor_layout` 与 `measure_floor_layout`。问题登记和复核复用 `report_layout_issue` 与 `verify_layout_issue`。测绘输入只进入 `study_measured_layout`。见[支持范围、版本和工具](archive/layout03-07/Layout03-04后端闭环验收.md)及[迁移清单](archive/layout03-07/Layout03-04迁移清单.md)。
+当前专业任务为 `layout`，按项目、任务书和 ready 拓扑三个修订号委派。总体任务为 `plan_delivery`，由 Layout 与 Lead 各自复测。未选择标准时沿用 Core 的未分类处理。几何生成调用 `generate_layout`，摘要与比选用 `inspect_layout`，局部移门用 `revise_layout`，选定后用 `publish_floor_layout` 与 `measure_floor_layout`。问题登记和复核复用 `report_layout_issue` 与 `verify_layout_issue`。测绘输入只进入 `study_measured_layout`。见[支持范围、版本和工具](../../docs/layout/layout03-07/Layout03-04后端闭环验收.md)及[迁移清单](../../docs/layout/layout03-07/Layout03-04迁移清单.md)。
 
 核心目标：将空间需求及拓扑关系落实为满足相应设计条件的可编辑几何平面。
 
@@ -501,11 +501,11 @@ Lead 的优化以真实调度表现为依据，不通过增加固定业务分支
 
 正式研究实验应保留足够的可复现信息，并与日常调试记录区分。
 
-新增验收结果记录于 [acceptance.md](acceptance.md)。
+新增验收结果记录于 [acceptance.md](../../docs/acceptance.md)。
 
 涉及真实设计资料时，遵循项目的数据安全及追踪配置要求。
 
-专业智能体开发中的真实模型测试、联合调度和研究实验统一使用 LangSmith 的 `MediPlan-V2` 项目。通过现有 Core 和 LangGraph 追踪保留根任务、子任务、模型和工具之间的父子关系。发生委派、反馈、续办、成果发布和完成验证时，保留对应事件及实际回执。研究实验在根追踪设置实验、案例、方法、模型和重复编号，并将 Token、耗时、工具调用、异常、状态以及对应成果版本的独立评价关联到同一次运行。在现有验收条目或重大阶段 README 中注明可公开的证据位置，按隐私配置保留追踪标识。真实项目正文保持云端隐藏，专业能力验收使用真实模型、工具和成果。 [03-B 运行和核对范例](archive/system/Topology03B阶段验收报告.md)
+专业智能体开发中的真实模型测试、联合调度和研究实验统一使用 LangSmith 的 `MediPlan-V2` 项目。通过现有 Core 和 LangGraph 追踪保留根任务、子任务、模型和工具之间的父子关系。发生委派、反馈、续办、成果发布和完成验证时，保留对应事件及实际回执。研究实验在根追踪设置实验、案例、方法、模型和重复编号，并将 Token、耗时、工具调用、异常、状态以及对应成果版本的独立评价关联到同一次运行。在现有验收条目或重大阶段 README 中注明可公开的证据位置，按隐私配置保留追踪标识。真实项目正文保持云端隐藏，专业能力验收使用真实模型、工具和成果。 [03-B 运行和核对范例](../../docs/topology/Topology03B阶段验收报告.md)
 
 ## 9. 开发推进原则
 
@@ -549,4 +549,4 @@ Lead 的优化以真实调度表现为依据，不通过增加固定业务分支
 
 [研究配置](../tools/layout11/agents_runtime.py)复用 V2 运行与权限机制。Topology 发布一至两项含方位、软邻近、公共空间偏好和生成方法的组织意图。Layout 选择试算参数并按构思与候选编号发布选案。Reviewer 复查当前选案，上游修订会使依赖回执失效。无解时由 Layout 再试或交回 Topology。研究配置只在[实模实验](../experiments/layout11/live.py)中显式装配，正式入口、Core 和 Rhino 注册均保持原状。
 
-[方法与接口](layout11/methods.md) · [复现实验](layout11/progress.md) · [验收](acceptance.md)
+[方法与接口](../../docs/layout/layout11/methods.md) · [复现实验](../../docs/layout/layout11/progress.md) · [验收](../../docs/acceptance.md)

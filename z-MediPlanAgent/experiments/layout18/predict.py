@@ -29,7 +29,7 @@ def commissions():
     if path.exists():
         marked = json.loads(path.read_bytes())
     else:
-        with ZipFile(ROOT / "docs/layout17/evidence.zip") as archive:
+        with ZipFile(ROOT / "../docs/layout/layout17/evidence.zip") as archive:
             marked = json.loads(archive.read("layout17/marked.json"))
     requests["Marked"] = marked["request"]
     return requests

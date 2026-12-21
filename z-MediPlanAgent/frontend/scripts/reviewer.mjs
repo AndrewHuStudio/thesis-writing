@@ -23,4 +23,4 @@ const html = `<!doctype html>
 <style>${css}</style></head><body><div id="root"></div>
 <script id="review-data" type="application/json">${data.replaceAll('<','\\u003c')}</script>
 <script>${js.replaceAll(/<\/script/gi, '<\\/script')}</script></body></html>`
-await writeFile('../docs/reviewer/Reviewer.html', html)
+await writeFile('../../docs/reviewer/Reviewer.html', html)

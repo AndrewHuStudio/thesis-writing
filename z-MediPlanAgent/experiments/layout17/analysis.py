@@ -32,7 +32,7 @@ def issued(label):
         path = BASE.parent / "layout16/issued" / key
         if path.exists():
             return read(path)
-        with ZipFile(ROOT / "docs/layout16/evidence.zip") as z:
+        with ZipFile(ROOT / "../docs/layout/layout16/evidence.zip") as z:
             return json.loads(z.read("layout16/issued/" + key))
     for folder in ("confirmed", "holdout", "cross"):
         p = BASE / folder / "issued" / (label + ".json")

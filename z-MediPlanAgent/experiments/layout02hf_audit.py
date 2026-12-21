@@ -56,7 +56,7 @@ def history(root):
     search = [name for items in inputs.values() for name in items if '哈尔滨' in name]
     search += [v for items in inputs.values() for v in items.values()]
     search += ['哈尔滨医科','哈医大','19_哈尔滨','20_哈尔滨']
-    for base,pattern in [('experiments','layout02h*.py'),('tests','test_layout02h*.py'),('docs','Layout02H*.md')]:
+    for base,pattern in [('experiments','layout02h*.py'),('tests','test_layout02h*.py'),('../docs/layout/layout01-02','Layout02H*.md')]:
         for p in Path(base).glob(pattern):
             if '02hf' in p.name.lower() or '02h-f' in p.name.lower():
                 continue

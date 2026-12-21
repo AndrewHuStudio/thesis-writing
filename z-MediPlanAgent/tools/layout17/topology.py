@@ -40,7 +40,7 @@ def prior():
     if path.is_file():
         d = json.loads(path.read_text("utf8"))
     else:
-        with ZipFile(ROOT / "docs/layout17/evidence.zip") as bundle:
+        with ZipFile(ROOT / "../docs/layout/layout17/evidence.zip") as bundle:
             d = json.loads(bundle.read("layout17/prior.json"))
     if any(r["split"] != "train" for r in d["plans"]):
         raise ValueError("Invalid sample partition")

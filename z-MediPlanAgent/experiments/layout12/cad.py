@@ -15,7 +15,7 @@ from experiments.layout10.cad import library, write_dxf
 from .draw_symbols import portals
 
 OUT = ACCEPTANCE / "layout12/plates/cad"
-DOC = ROOT / "docs/layout12"
+DOC = ROOT / "../docs/layout/layout12"
 
 
 def text(ez, model, label, point, height, layer, color=None):

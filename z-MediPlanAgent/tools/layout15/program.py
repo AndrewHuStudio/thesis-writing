@@ -13,7 +13,7 @@ from tools.layout12.program import arrivals, domain
 @lru_cache(maxsize=2)
 def profiles():
     path = ACCEPTANCE / "layout15/observations.json"
-    archive = ROOT / "docs/layout15/evidence.zip"
+    archive = ROOT / "../docs/layout/layout15/evidence.zip"
     if path.exists():
         data = json.loads(path.read_text(encoding="utf8"))
     elif archive.exists():

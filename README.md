@@ -6,7 +6,7 @@
 
 [MediPlan V2](z-MediPlanAgent/README.md) 负责需求理解、专业知识检索、功能策划、拓扑设计、平面生成和医疗流线审查。五个智能体根据任务选择工具和协作方式。Topology 在设计约束下评估候选关系，Layout 复核几何可行性，Reviewer 独立审查。
 
-两个目录位于同一检出根目录。使用 Git LFS 获取验收包后，按[安装与迁移说明](m-MediGraph/docs/Migration.md)配置推理环境。参见 [V2 架构](z-MediPlanAgent/docs/architecture.md)和[验收记录](z-MediPlanAgent/docs/acceptance.md)。
+两个目录位于同一检出根目录。使用 Git LFS 获取验收包后，按[安装与迁移说明](m-MediGraph/docs/Migration.md)配置推理环境。参见 [V2 架构](z-MediPlanAgent/docs/architecture.md)、[研究成果总索引](docs/README.md)和[验收记录](docs/acceptance.md)。
 
 ## 历史项目说明
 

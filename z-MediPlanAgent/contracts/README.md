@@ -8,7 +8,7 @@
 
 ## Reviewer 首层审查 v1
 
-[JSON Schema](schemas/review.json) 的根对象接收单案或同题双案。[五科改选样例](examples/review.json)与[图册](../docs/reviewer/Reviewer.pdf)使用同一批复核数据。React 入口见[前端说明](../frontend/README.md#首层审查对比)。
+[JSON Schema](schemas/review.json) 的根对象接收单案或同题双案。[五科改选样例](examples/review.json)与[图册](../../docs/reviewer/Reviewer.pdf)使用同一批复核数据。React 入口见[前端说明](../frontend/README.md#首层审查对比)。
 
 Layout18 研究装配在 Reviewer 的 `assess_plan` 中重新检查选案。沿用 `review` 成果、读写权限和上游版本依赖。独立检查取得有效几何与路径后生成 `review.metrics.scene`。核验失败时保留退回问题，不得沿用旧场景。场景生成失败会使工具报错。审查结论以当前版本的 `verdict`、`issues` 和 `return_to` 为准，场景内的设计提示不自动转成硬约束。
 
@@ -40,7 +40,7 @@ Layout18 研究装配在 Reviewer 的 `assess_plan` 中重新检查选案。沿�
 
 ### 定向改案与复验
 
-[六案回放](examples/review-process.json) 使用 `mediplan.review-process/1`。每个案例内的 `pair` 沿用双案契约。几何复核先锁定委托、同一场地坐标和原案指纹。页面与[本轮图册](../docs/reviewer/Reviewer-process.pdf)统一绘制 `routes[].points`，使用 `indoorM` 求均长和最大值。建筑外门连接点取 `entries[].points` 最后一项。污物从室内出发，在外运门结束。原始 `fullPoints`、场地入口提示和室外指标仅保留供历史研究复算。
+[六案回放](examples/review-process.json) 使用 `mediplan.review-process/1`。每个案例内的 `pair` 沿用双案契约。几何复核先锁定委托、同一场地坐标和原案指纹。页面与[本轮图册](../../docs/reviewer/Reviewer-process.pdf)统一绘制 `routes[].points`，使用 `indoorM` 求均长和最大值。建筑外门连接点取 `entries[].points` 最后一项。污物从室内出发，在外运门结束。原始 `fullPoints`、场地入口提示和室外指标仅保留供历史研究复算。
 
 | 字段 | 核对方式 |
 | --- | --- |

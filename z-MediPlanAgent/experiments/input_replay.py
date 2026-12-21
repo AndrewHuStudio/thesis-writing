@@ -203,7 +203,7 @@ def replay(case):
     profile = [p for p in load(folder / "profile.json") if p["kind"] == "ApiyiModel.complete"]
     events = [decode(line) for line in (folder / "events.jsonl").read_text("utf8").splitlines()]
     attempts = [e for e in events if e["kind"] in ("model_finished", "model_failed")]
-    with ZipFile(ROOT / "docs/phase1-stability/evidence.zip") as archive:
+    with ZipFile(ROOT / "../docs/phase1.6/evidence.zip") as archive:
         frozen = [decode(line) for line in archive.read(f"cases/{case}/events.jsonl").decode().splitlines()]
         def signature(rows):
             return [(e["turn_id"], e["kind"], e.get("usage")) for e in rows

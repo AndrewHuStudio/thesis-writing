@@ -17,7 +17,7 @@ from tools.layout15.measure import extents, schedule
 
 FOLDER = ACCEPTANCE / "layout18"
 ART = FOLDER / "artwork"
-PDF = ROOT / "docs/layout18/Layout18.pdf"
+PDF = ROOT / "../docs/layout/layout18/Layout18.pdf"
 CORAL = "B2472D"
 LINE = "CEDBDA"
 BLUE = "365E95"

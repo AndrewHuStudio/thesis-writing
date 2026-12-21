@@ -57,6 +57,12 @@ def test_no_case_keys_in_generator():
 
 # Undo only the known path edits for the 2026-12-14 snapshot. Check every other byte.
 PATH_EDITS = {
+    'experiments/layout02f_archive.py': [('BASE/"../docs/layout"/REPORT', 'BASE/"docs"/REPORT'), ('for p in files+sources}\n    entries["docs/"+REPORT] = report', 'for p in files+sources+[report]}')],
+    'experiments/layout02g_cases.py': [("ROOT/'../docs/layout'", "ROOT/'docs'")],
+    'experiments/layout02he_verify.py': [('../docs/layout/layout01-02', 'docs')],
+    'experiments/layout02hf_audit.py': [('../docs/layout/layout01-02', 'docs')],
+    'experiments/layout02hf_score.py': [('../docs/layout/layout01-02', 'docs')],
+
     'experiments/layout_evidence.py': [
         ('from tools.medigraph import DATASETS\n', ''),
         ('DATA = DATASETS', 'DATA = ROOT.parent / "m-GCN模型/datasets"'),
@@ -82,8 +88,10 @@ def test_first_failure_is_preserved(root,p):
         path = Path(k)
         if path.parent == Path('docs') and path.match('Layout02H-F*.md'):
             # Reverse only the two directory levels added to links in the archived reports.
-            archived = Path('docs/archive/layout01-02') / path.name
-            original = archived.read_bytes().replace(b'](../../../', b'](../')
+            archived = Path('../docs/layout/layout01-02') / path.name
+            original = archived.read_bytes().replace(b'](../../../z-MediPlanAgent/', b'](../')
+            original = original.replace(b'](../../../', b'](../../')
+            original = original.replace(b'](Layout02H-F.pdf)', b'](../workspace/acceptance/layout02h-f-20261214/Layout02H-F.pdf)')
             assert sha256(original).hexdigest() == expected, k
         elif k in PATH_EDITS:
             original = path.read_bytes()

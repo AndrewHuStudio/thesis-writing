@@ -18,7 +18,7 @@ from core.model_turn import request_sizes
 from core.workspace import ACCEPTANCE, ROOT
 
 OUT = ACCEPTANCE / "performance"
-INPUT = ROOT / "docs/phase1/evidence/phase1.zip"
+INPUT = ROOT / "../docs/phase1/evidence/phase1.zip"
 MODEL = "deepseek-v4.1-flash-1214/bd3"
 
 

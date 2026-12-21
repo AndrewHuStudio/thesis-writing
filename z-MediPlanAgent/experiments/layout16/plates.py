@@ -12,7 +12,7 @@ from experiments.layout14.draw_dims import measurements
 from .draw import Board, base, issued, sheet
 from .survey import BASE as FOLDER
 
-TARGET = ROOT / "docs/layout16"
+TARGET = ROOT / "../docs/layout/layout16"
 CASES = [
     (
         "Campus-cross",

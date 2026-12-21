@@ -247,7 +247,7 @@ def verify(dest):
         if floor["delivery"]["method"] == "metric-schematic-1":
             # Read-only archive replay. Project review is external to the original evidence.
             from tools.layout_quality import assess
-            reviews = load(Path(__file__).resolve().parents[1] / "docs/layout05/reviews.json")
+            reviews = load(Path(__file__).resolve().parents[1] / "../docs/layout/layout05/reviews.json")
             snapshot.rows["project"] = (row["sources"]["project"], project | {
                 "reviewed_layout_mappings": [reviews[row["phase"]]]
             })

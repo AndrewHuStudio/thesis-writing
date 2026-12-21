@@ -125,7 +125,7 @@ def seal(root):
     src,=ARCHIVE.glob('13_*')
     assert {t.name:digest(t) for t in src.iterdir() if t.is_file()}==read(root/'audit/audit.json')['sources']
     files=[*Path('experiments').glob('layout02hh*.py'),*Path('tests').glob('test_layout02hh*.py'),
-           *Path('docs').glob('Layout02H-H*.md')]
+           *Path('../docs/layout/layout01-02').glob('Layout02H-H*.md')]
     save(root/'delivery.json',dict(source_sha256={f.as_posix():digest(f) for f in files},
            original_hashes_checked=True,commit=f['commit'],python=platform.python_version(),
            networkx=nx.__version__,shapely=shapely.__version__,ortools=ortools.__version__,

@@ -2,11 +2,11 @@
 
 V2 从同级 [MediGraph](../m-MediGraph/README.md) 读取共享空间词典，并通过 `predict_topology_access` 调用本地冻结模型。默认使用 Frequency，可选 MLP 或 GCN。候选分数供专业角色判断。环境配置、独立工作树与验证方法见[迁移说明](../m-MediGraph/docs/Migration.md)。
 
-[第一阶段后端与正式运行方法](docs/phase1/README.md) · [联合验收图册](docs/phase1/MediPlan-Phase1.pdf) · [真实委托与失败记录](docs/phase1/Acceptance.md) · [Rhino 数据交接](docs/phase1/Rhino-Handoff.md)
+[第一阶段后端与正式运行方法](../docs/phase1/README.md) · [联合验收图册](../docs/phase1/MediPlan-Phase1.pdf) · [真实委托与失败记录](../docs/phase1/Acceptance.md) · [Rhino 数据交接](../docs/phase1/Rhino-Handoff.md)
 
 Lead 按委托调用 Analyst 编制任务书、Topology 设计空间组织、Layout 生成和修订平面、Reviewer 独立复核面积或流线。现有逐房间方案与 Layout18 组团方案共用正式运行图和项目库。组团方案支持历史重选、独立复测及场地坐标导出。
 
-[Layout 06 场地与整体组织](docs/archive/layout03-07/Layout06场地与整体组织验收.md) · [Layout 05 规模验收](docs/archive/layout03-07/Layout05规模验证验收.md) · [Layout 后端验收与运行示例](docs/archive/layout03-07/Layout03-04后端闭环验收.md) · [空间拓扑成果契约](docs/topology.md) · [知识服务和本地索引](knowledge/README.md#knowledge-service)
+[Layout 06 场地与整体组织](../docs/layout/layout03-07/Layout06场地与整体组织验收.md) · [Layout 05 规模验收](../docs/layout/layout03-07/Layout05规模验证验收.md) · [Layout 后端验收与运行示例](../docs/layout/layout03-07/Layout03-04后端闭环验收.md) · [空间拓扑成果契约](docs/topology.md) · [知识服务和本地索引](knowledge/README.md#knowledge-service)
 
 ## 项目结构
 
@@ -77,7 +77,7 @@ Token 余量不足时，暂停结果会给出所需预留。用 `resume <task_id
 
 任务书沿用相同的 `requirements` 入口。Analyst 创建并按需读取和更新私有草稿，通过校验后发布正式 `design_brief`。简单任务可在创建时一并填入内容。继续未发布任务时，使用原项目库、任务 ID，并在消息中说明继续已有草稿。
 
-需求起点的平面任务在同一项目库中先用 `seed` 载入[米制场地示例](docs/layout03-04/site.json)，指定 `--task-type plan_delivery` 和 `--task-scope '{"operation":"design"}'`。变更时在原线程用 `resume` 发起 `revise`。需要核实的房间可列入 `confirmed_rooms`。用 `python -m experiments.layout_acceptance docs/layout03-04` 可离线复测已归档的三版平面。`python -m experiments.layout05_report` 可离线核对规模试验。分区候诊、场地适应及真实旅程用 `python -m experiments.layout06_report` 复算，详见[当前输入条件与能力清单](docs/layout06/能力清单.md)。
+需求起点的平面任务在同一项目库中先用 `seed` 载入[米制场地示例](../docs/layout/layout03-04/site.json)，指定 `--task-type plan_delivery` 和 `--task-scope '{"operation":"design"}'`。变更时在原线程用 `resume` 发起 `revise`。需要核实的房间可列入 `confirmed_rooms`。用 `python -m experiments.layout_acceptance ../docs/layout/layout03-04` 可离线复测已归档的三版平面。`python -m experiments.layout05_report` 可离线核对规模试验。分区候诊、场地适应及真实旅程用 `python -m experiments.layout06_report` 复算，详见[当前输入条件与能力清单](../docs/layout/layout06/能力清单.md)。
 
 有正式任务书后，可用 `--task-type topology --task-scope '{"operation":"design"}'` 在同一项目库中发起拓扑设计。局部修订用 `revise`。Lead 收到 `spatial_topology` 的版本引用，可以按路径读取概念节点、独立实例、流线、约束和依据。正式任务书变化后，原拓扑保留供历史对照，修订发布后再用于下游。正式任务书的净面积和分组小计可用 `read_design_brief_areas` 按版本查询。
 
@@ -99,7 +99,7 @@ $taskId = '<task_id>'
 & $mp -X utf8 mediplan.py --db $db --trace resume $taskId --task-type read_state --task-scope '{\"keys\":[\"design_brief\"]}' --message '现在普通诊室有几间？单间净面积是多少？'
 ```
 
-外部案例检索使用腾讯云官方 WSA SDK 的 `SearchPro`。沿用根目录或本目录 `.env` 中的 `TENCENTCLOUD_SECRET_ID` 与 `TENCENTCLOUD_SECRET_KEY`，环境变量可以覆盖。只有 Analyst 发起外部案例检索时才读取凭据并调用接口。回执包含原页 URL、可用摘要、正文片段、原图链接和请求 ID。 [SearchPro 接口](https://cloud.tencent.com/document/product/1806/121811) · [Analyst 元宝搜索验收](docs/archive/system/Analyst元宝搜索验收报告.md)
+外部案例检索使用腾讯云官方 WSA SDK 的 `SearchPro`。沿用根目录或本目录 `.env` 中的 `TENCENTCLOUD_SECRET_ID` 与 `TENCENTCLOUD_SECRET_KEY`，环境变量可以覆盖。只有 Analyst 发起外部案例检索时才读取凭据并调用接口。回执包含原页 URL、可用摘要、正文片段、原图链接和请求 ID。 [SearchPro 接口](https://cloud.tencent.com/document/product/1806/121811) · [Analyst 元宝搜索验收](../docs/analyst/Analyst元宝搜索验收报告.md)
 
 ## Studio
 
@@ -113,4 +113,4 @@ $taskId = '<task_id>'
 
 停止 Studio 和相关数据库写入进程，先备份再迁移。将 `.studio.sqlite3` 改名为 `workspace/state/studio.sqlite3`，将 `.langgraph_api/` 整体移入 `workspace/state/`。将 `.acceptance-*.sqlite3` 移入 `workspace/acceptance/` 并去掉文件名的 `.acceptance-` 前缀。保留 SQLite 的伴随文件并使用相同的新文件名前缀。旧启动日志移到 `workspace/logs/`。如有显式数据库路径，在重启前更新配置。迁移后核对 SQLite 完整性、Studio 健康检查和已有线程。
 
-参见 [系统架构](docs/architecture.md)、[专业智能体开发规范](docs/development.md) 和 [历史验收](docs/acceptance.md)。
+参见 [系统架构](docs/architecture.md)、[专业智能体开发规范](docs/development.md) 和 [历史验收](../docs/acceptance.md)。

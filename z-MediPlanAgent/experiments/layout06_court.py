@@ -41,7 +41,7 @@ def inputs():
 
 def frozen_version():
     root = Path(__file__).resolve().parents[1]
-    with ZipFile(root / "docs/layout06/evidence.zip") as archive:
+    with ZipFile(root / "../docs/layout/layout06/evidence.zip") as archive:
         manifest = json.loads(archive.read("site06.json"))
     modified = [
         name

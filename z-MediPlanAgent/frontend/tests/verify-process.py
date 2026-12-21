@@ -75,7 +75,7 @@ def verify(page):
 
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True, channel="chrome")
-    for url in ("http://127.0.0.1:4186/?review=process", (root / "docs/reviewer/Reviewer.html").as_uri()):
+    for url in ("http://127.0.0.1:4186/?review=process", (root / "../docs/reviewer/Reviewer.html").as_uri()):
         local = url.startswith("file:")
         page = browser.new_page(offline=local, viewport={"width": 1440, "height": 900})
         errors, requests = [], []

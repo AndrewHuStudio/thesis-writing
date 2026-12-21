@@ -119,7 +119,7 @@ def training_rows(parts, sources):
     if SURVEY.is_file():
         raw = SURVEY.read_bytes()
     else:
-        with ZipFile(ROOT / "docs/layout12/evidence.zip") as z:
+        with ZipFile(ROOT / "../docs/layout/layout12/evidence.zip") as z:
             raw = z.read(SURVEY.relative_to(ROOT).as_posix())
     if digest(raw) != SURVEY_HASH:
         raise ValueError("Verify the Layout12 plan survey before computing the prior")

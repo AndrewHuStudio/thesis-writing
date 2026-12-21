@@ -53,7 +53,7 @@ def load_cohort():
     path = ACCEPTANCE / "layout16/cohort.json"
     if path.exists():
         return json.loads(path.read_text("utf8"))
-    with ZipFile(ROOT / "docs/layout16/evidence.zip") as archive:
+    with ZipFile(ROOT / "../docs/layout/layout16/evidence.zip") as archive:
         return json.loads(archive.read("layout16/cohort.json"))
 
 

@@ -11,7 +11,7 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 from .batch import BASE, read
 
-DOC = Path("docs/layout14")
+DOC = Path("../docs/layout/layout14")
 
 
 def accepted_trial():

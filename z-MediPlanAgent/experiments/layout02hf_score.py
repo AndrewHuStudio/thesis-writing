@@ -86,7 +86,7 @@ def seal(root):
         folder, = ARCHIVE.glob(code+'_*')
         assert {p.name:digest(p) for p in folder.iterdir() if p.is_file()}==checks
     files = [*Path('experiments').glob('layout02hf*.py'),*Path('tests').glob('test_layout02hf*.py'),
-             *Path('docs').glob('Layout02H-F*.md')]
+             *Path('../docs/layout/layout01-02').glob('Layout02H-F*.md')]
     save(root/'delivery.json',dict(source_sha256={p.as_posix():digest(p) for p in files},seed=2029,
          python=platform.python_version(),ortools=ortools.__version__,shapely=shapely.__version__,
          networkx=nx.__version__,model_tokens=0,originals_unchanged=True))

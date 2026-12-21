@@ -25,7 +25,7 @@ from tools.layout_quality import measure, assess
 from tools.layout_journeys import service, recommend
 
 
-DOC = Path(__file__).resolve().parents[1] / "docs/layout06"
+DOC = Path(__file__).resolve().parents[1] / "../docs/layout/layout06"
 TITLES = {
     "T0": ("规则用地 · 共享主廊", "共用走廊缩短两厅距离。诊室可从主廊直达，先候诊的顺序由旅程指定。"),
     "T0b": ("同一委托 · 双区独立支廊", "两个候诊厅分别作为各区入口，分区更清晰，增加了交通占据面积。"),

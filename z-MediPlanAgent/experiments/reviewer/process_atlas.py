@@ -140,7 +140,7 @@ def main():
         result = verify(pair["before"], pair["after"], run["requests"])
         if result != run["recheck"] or result["open"]:
             raise ValueError("Recheck the acceptance conclusion")
-    target = ROOT / "docs/reviewer/Reviewer-process.pdf"
+    target = ROOT / "../docs/reviewer/Reviewer-process.pdf"
     book = Atlas(target)
     book.c.setTitle("门诊首层审查 | 医护穿候诊与洁污交叉 · 六案复验")
     overview(book, runs)

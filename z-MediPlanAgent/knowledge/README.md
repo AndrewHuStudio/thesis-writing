@@ -60,7 +60,7 @@ python -m pytest -q tests/test_knowledge_ingestion.py tests/test_knowledge_visio
 - **增量。** 签名基于源版本、证据、上下文、提示词、模型和请求参数。同一签名的完成项可以续用，失败项可在下次运行重试。更新提示词、模型或输入后另存新签名；筛选和提取使用各自的提示词版本。
 - **统计。** 用量来自 API 回执。若本机留有选型实验的 APIYI 定价快照，按其公布费率估算成本，逐笔扣费及超时后发生的费用按未知处理。
 
-真实运行与证据核对见 [VLM 图文增强验收报告](evaluation/VLM图文增强验收报告.md)。
+真实运行与证据核对见 [VLM 图文增强验收报告](../../docs/knowledge/VLM图文增强验收报告.md)。
 
 ## 统一语料与检索
 
@@ -79,7 +79,7 @@ python -m knowledge.retrieval search "GB 51039-2014 第 5.7.3A 条" --normative 
 - **检索。** 默认融合 FTS5 BM25 与向量余弦召回，再用 APIYI Rerank 对候选评分。最终结果融合候选原排名和重排排名。可用 `--mode bm25` 离线查找，用 `--mode dense` 单独检查语义召回，或用 `--no-rerank` 检查召回排序。支持按 `--kind` 与清单相对路径 `--source` 筛选。条文号、表号和房间编码可用原格式查询，匹配时统一全角字符和编号中的空格。
 - **证据。** 结果带来源 SHA-256、原件快照、原知识单元 ID、PDF 物理页码、区域与证据图路径。路径相对于 `knowledge/processed/`。图表命中保留对应的原图或续页区域。房间编码冲突在房间结果中保留两类来源和页码。`--normative` 只返回已锁定本地版本的有效正文条文。引用图纸尺寸或表中关键值时用原图核对。
 
-[统一索引验收报告](evaluation/RAG统一索引验收报告.md)
+[统一索引验收报告](../../docs/knowledge/RAG统一索引验收报告.md)
 
 ## Knowledge Service
 
@@ -89,4 +89,4 @@ python -m knowledge.retrieval search "GB 51039-2014 第 5.7.3A 条" --normative 
 
 Analyst 通过现有工具注册使用 `search_professional_knowledge` 和 `read_knowledge_evidence`。前者接受自然语言及可选类别，明确核对字面编号时可开启 `strict_reference`。后者用检索记录 ID 和可选 PDF 物理页读取证据。任务书仍由既有草稿和发布工具交付。
 
-[Knowledge Service 与 Analyst 接入验收](evaluation/KnowledgeService与Analyst接入验收报告.md)
+[Knowledge Service 与 Analyst 接入验收](../../docs/knowledge/KnowledgeService与Analyst接入验收报告.md)

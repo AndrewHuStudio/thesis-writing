@@ -27,7 +27,7 @@ from .draw import (
 from .draw import BASE as WHITE
 from .survey import BASE
 
-TARGET = ROOT / "docs/layout15"
+TARGET = ROOT / "../docs/layout/layout15"
 NAMES = {
     "Base": "两科",
     "Mixed": "三科",

@@ -14,7 +14,7 @@ from experiments.layout14.batch import read, write
 from experiments.layout14.precedent import CHAINS, SURVEY, SURVEY_HASH
 
 BASE = ACCEPTANCE / "layout17"
-DOC = ROOT / "docs/layout17"
+DOC = ROOT / "../docs/layout/layout17"
 
 
 def record(row, ann, zones):

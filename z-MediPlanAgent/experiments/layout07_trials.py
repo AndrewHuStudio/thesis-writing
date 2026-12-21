@@ -24,7 +24,7 @@ def get(path):
 
 def check_frozen(require_lock=True):
     base = Path(__file__).resolve().parents[1]
-    with ZipFile(base / "docs/layout06/evidence.zip") as archive:
+    with ZipFile(base / "../docs/layout/layout06/evidence.zip") as archive:
         manifest = json.loads(archive.read("site06.json"))
     # Layout06 batch uses only unchanged tools, experiment helpers and Core.
     checks = {}

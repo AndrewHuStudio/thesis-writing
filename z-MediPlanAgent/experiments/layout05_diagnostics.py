@@ -8,7 +8,7 @@ from tools.layout_design import Snapshot
 from tools.layout_geometry.audit import fingerprint
 from tools.layout_quality import METHOD, assess
 
-ARCHIVE = Path(__file__).resolve().parents[1] / "docs/layout03-04"
+ARCHIVE = Path(__file__).resolve().parents[1] / "../docs/layout/layout03-04"
 CASES = ("initial", "change", "feedback")
 COMPOUND = "所有普通诊室必须各设至少两扇独立通行门洞。"
 
