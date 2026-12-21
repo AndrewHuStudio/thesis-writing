@@ -84,7 +84,13 @@ def geometry(project, org, parts, frame):
     )
 
 
-def solve(project, org, *, street=4.5, pitch=7.8, depth=4.8, weight=1, previous=None, editable=None):
+def solve(project, org, **controls):
+    from .openings import resolve_exterior
+
+    return resolve_exterior(project, axis_plan(project, org, **controls))
+
+
+def axis_plan(project, org, *, street=4.5, pitch=7.8, depth=4.8, weight=1, previous=None, editable=None):
     from .openings import detail
 
     validate(project, org)

@@ -5,6 +5,7 @@ Neither the engine nor any design agent imports, retrieves or selects from them.
 """
 
 from collections import Counter
+from copy import deepcopy
 from itertools import combinations
 import json
 from pathlib import Path
@@ -13,7 +14,8 @@ from statistics import mean
 import networkx as nx
 from shapely import box
 
-from layout_engine import measure, solve
+from layout_engine import measure
+from layout_engine.floor import axis_plan
 from layout_engine.study import redesign_check
 from layout_engine.review import fingerprint
 from .commission import project
@@ -106,12 +108,24 @@ def build(x, previous=None):
         p["rooms"][k]["area"] = area
     o = x["organization"]
     group = o["first"] if previous else None
-    f = solve(p, o, previous=previous, editable=group, **x["control"])
+    f = axis_plan(p, o, previous=previous, editable=group, **x["control"])
     if previous:
         assert redesign_check(p, previous, f, group) == x["moved"]
     check = measure(p, o, f)
     assert fingerprint(check) == x["assessment"], (x["label"], "measurement mismatch", check["plan_id"])
     return dict(plan=f, check=check, problem=p, intent=o, record=x)
+
+
+def refined(v):
+    """Apply the final approach rule to a frozen drawing without changing its evidence."""
+    from layout_engine.openings import resolve_exterior
+
+    p = v["problem"]
+    plan = resolve_exterior(p, deepcopy(v["plan"]))
+    check = measure(p, v["intent"], plan)
+    assert not check["errors"], check["errors"]
+    assert check["indoor"] == v["check"]["indoor"]
+    return v | dict(plan=plan, check=check)
 
 
 def factor(v):
@@ -123,7 +137,7 @@ def factor(v):
     else:
         entries["儿科"] = "B2" if o["main"] != "B2" else "B1"
     new = o | dict(entries=entries)
-    f = solve(p, new, **x["control"])
+    f = axis_plan(p, new, **x["control"])
     check = measure(p, new, f)
     return dict(plan=f, check=check, problem=p, intent=new, record=x)
 
@@ -134,9 +148,13 @@ def verify(rows):
         parent = cases[x["base"]]["plan"] if "base" in x else None
         v = cases[x["label"]] = build(x, parent)
         print(x["label"], describe(v["problem"], v))
+        current = describe(v["problem"], refined(v))
+        print("exterior after correction", {k: row[2] for k, row in current["flows"].items()})
     base = [k for k, v in cases.items() if "base" not in v["record"]]
     for a, b in combinations(base, 2):
-        print(a, b, different(cases[a]["plan"], cases[b]["plan"], cases[a]["problem"]["rooms"]))
+        diff = different(cases[a]["plan"], cases[b]["plan"], cases[a]["problem"]["rooms"])
+        assert set(diff) == set(SEGMENTS), (a, b, diff)
+        print(a, b, diff)
     return cases
 
 

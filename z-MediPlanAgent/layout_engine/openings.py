@@ -52,7 +52,7 @@ def point(dim, c, u):
     return [c, u] if dim == 0 else [u, c]
 
 
-def outside(footprint, anchor, door):
+def visibility(footprint, anchor, door):
     # Visibility graph on the shell. No segment may cross a building interior.
     if footprint.contains(Point(anchor)):
         raise Conflict("approach covered by building", anchor)
@@ -66,6 +66,73 @@ def outside(footprint, anchor, door):
         return [list(p) for p in nx.shortest_path(graph, *nodes[:2], weight="length")]
     except (nx.NetworkXNoPath, nx.NodeNotFound) as exc:
         raise Conflict("outdoor route blocked", anchor, door) from exc
+
+
+def outside(footprint, anchor, door):
+    """Clear the actual outer wall and corner columns. Approach each sill along its normal."""
+    gap = footprint.distance(Point(anchor))
+    if gap < 0.22:
+        raise Conflict("approach too close to shell", anchor)
+    # .60 m is a centreline allowance, not a certification of wheelchair clearance.
+    stand = min(0.60, gap - 0.01)
+    inflated = footprint.buffer(stand, join_style="mitre")
+    if inflated.contains(Point(anchor)):
+        raise Conflict("anchor behind extended corner", anchor)
+    candidates = []
+    for dx, dy in [(0, 1), (0, -1), (-1, 0), (1, 0)]:
+        staging = [door[0] + dx * stand, door[1] + dy * stand]
+        if abs(footprint.distance(Point(staging)) - stand) > 1e-6:
+            continue
+        # Snap to the buffered envelope to avoid a machine-precision incursion.
+        from shapely.ops import nearest_points
+
+        staging = list(nearest_points(inflated.boundary, Point(staging))[0].coords[0])
+        try:
+            route = visibility(inflated, anchor, staging) + [door]
+        except Conflict:
+            continue
+        if LineString(route).relate_pattern(footprint, "T********"):
+            continue
+        candidates.append((LineString(route).length, route))
+    if not candidates:
+        raise Conflict("no clear entrance landing", anchor, door)
+    return min(candidates)[1]
+
+
+def exterior_errors(project, plan):
+    boxes = plan["boxes"]
+    solid = union_all([box(*r) for r in boxes.values()]).buffer(0.16, join_style="mitre")
+    posts = union_all([box(x - 0.18, y - 0.18, x + 0.18, y + 0.18) for x, y in plan["columns"]])
+    from shapely import Polygon
+
+    region = project["layout_site"]["boundary"]["polygon"]
+    parcel = Polygon(region["exterior"], region.get("holes", []))
+    issues = []
+    for d in plan["doors"]:
+        if d["kind"] != "entry":
+            continue
+        points = d["path"]
+        if (
+            len(points) < 3
+            or not LineString(points).disjoint(posts)
+            or not LineString(points[:-1]).disjoint(solid)
+            or not parcel.buffer(1e-7).covers(LineString(points))
+            or abs(points[-1][1 - d["axis"]] - points[-2][1 - d["axis"]]) > 1e-6
+        ):
+            issues.append("exterior clearance " + d["b"])
+    return issues
+
+
+def resolve_exterior(project, plan):
+    footprint = union_all([box(*r) for r in plan["boxes"].values()])
+    for door in plan["doors"]:
+        if door["kind"] == "entry":
+            door["path"] = outside(footprint, anchors(project)[door["anchor"]], door["point"])
+    plan["exterior"] = "wall_and_column_clearance"
+    issues = exterior_errors(project, plan)
+    if issues:
+        raise Conflict("invalid approach", *issues)
+    return plan
 
 
 def detail(project, org, plan, pitch, previous):
@@ -214,7 +281,7 @@ def detail(project, org, plan, pitch, previous):
                 d = fit(a, "@" + role, wall, "entry", width)
             except Conflict:
                 continue
-            d.update(anchor=key, path=outside(footprint, anchor, d["point"]))
+            d.update(anchor=key, path=visibility(footprint, anchor, d["point"]))
             plan["entries"][role] = dict(anchor=key, space=a)
             return
         raise Conflict("no exterior interface", key, role)

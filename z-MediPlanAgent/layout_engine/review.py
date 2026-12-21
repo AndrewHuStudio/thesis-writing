@@ -93,6 +93,10 @@ def measure(project, org, plan):
                 errors.append("missing service interface " + k)
         elif any(d["kind"] != "staff" or plan["kinds"][h] != "staff" for d in ports):
             errors.append("unexpected public access " + k)
+    if plan.get("exterior") == "wall_and_column_clearance":
+        from .openings import exterior_errors
+
+        errors.extend(exterior_errors(project, plan))
     for role in ["main", "staff", "waste"]:
         if not any(d["b"] == "@" + role and d.get("anchor") == org[role] for d in plan["doors"]):
             errors.append("missing gate " + role)

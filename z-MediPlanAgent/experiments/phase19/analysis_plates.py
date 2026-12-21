@@ -25,7 +25,8 @@ from .drawing import (
 )
 from .plates import front, detail, scale_for, wing, title
 from .replay import different, SEGMENTS, factor
-from layout_engine import measure, solve
+from layout_engine import measure
+from layout_engine.floor import axis_plan
 
 
 def cover(c, cases):
@@ -357,7 +358,7 @@ def drug_factor(c, v):
     before = v["plan"]
     p = v["problem"]
     o = v["intent"] | dict(direct=v["intent"]["direct"] + [["R030", "R031"]])
-    after = solve(p, o, **v["record"]["control"])
+    after = axis_plan(p, o, **v["record"]["control"])
     q = measure(p, o, after)
     assert not q["errors"] and not q["issues"]["dispensing_link"]
     page(

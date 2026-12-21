@@ -34,6 +34,16 @@ class TestPacking(unittest.TestCase):
             a, b = result["boxes"][k], result["boxes"][h]
             self.assertGreaterEqual(min(a[2], b[2]) - max(a[0], b[0]), 2.19)
 
+    def test_outside_route_clears_corner_post_and_finishes_normal_to_wall(self):
+        from shapely import box, LineString
+        from layout_engine.openings import outside
+
+        shell = box(5, 5, 20, 26)
+        route = outside(shell, [24, 32], [5, 15])
+        self.assertTrue(LineString(route).disjoint(box(4.82, 25.82, 5.18, 26.18)))
+        self.assertEqual(route[-2][1], 15)
+        self.assertLess(route[-2][0], 5)
+
     def test_small_parcel_does_not_reduce_minimum_room_area(self):
         with self.assertRaises(Conflict):
             pack(self.rooms, self.design, [], 4)
