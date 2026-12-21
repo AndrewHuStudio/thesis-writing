@@ -1,5 +1,5 @@
 import unittest
-from test_design_study import sample, project
+from ground_fixture import sample, project
 from layout_engine import solve, measure
 
 
@@ -41,7 +41,7 @@ class OpenPlan(unittest.TestCase):
                 self.assertEqual(sum(k in (d["a"], d["b"]) for d in f["doors"]), 1)
         c = measure(p, o, f)
         self.assertFalse(c["errors"], c["errors"])
-        self.assertEqual(len(c["routes"]), 69)
-        self.assertEqual(len(c["routes"][0]["points"]) > 1, True)
+        self.assertEqual(c["reachable"], 69)
+        self.assertTrue({"routes", "issues", "indoor"}.isdisjoint(c))
         f["doors"] = [d for d in f["doors"] if "R002" not in (d["a"], d["b"])]
         self.assertTrue(measure(p, o, f)["errors"])

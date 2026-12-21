@@ -2,7 +2,7 @@
 
 from zipfile import ZipFile
 import json
-from layout_engine.review import protected
+from layout_engine.validation import protected
 from .drawing import (
     text,
     para,

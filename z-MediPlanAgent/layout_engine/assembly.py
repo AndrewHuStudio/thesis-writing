@@ -246,7 +246,7 @@ def materialize(p, o, parts, blocks):
 
 def assemble(p, o, *, order, breadth, link, pitch=7.5, depth=4.8, weight=2, previous=None, editable=None):
     from .openings import detail, resolve_exterior
-    from .review import measure
+    from .validation import measure
 
     validate(p, o)
     if not (

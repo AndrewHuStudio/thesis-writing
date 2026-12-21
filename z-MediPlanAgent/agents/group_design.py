@@ -1,7 +1,6 @@
 """Use the shared LangGraph runtime and immutable evidence for professional delivery."""
 
 from functools import partial
-from core.delegation import delegation_tools
 from core.runtime import Agent, Runtime
 from core.completion import CompletionCheck, CompletionStandard, CompletionContext
 from core.tools import object_schema, ToolError
@@ -12,14 +11,13 @@ from tools.group_brief import (
     EDIT,
     STUDY,
     FLOOR,
-    REPORT,
     ALL,
     POS,
     PROGRAM,
     ORGANIZE,
     EDIT_GROUP,
 )
-from tools.group_design import GENERATE, SELECT, REVIEW, INSPECT, MEASURE, ARTIFACTS, tools, handoff
+from tools.group_design import GENERATE, SELECT, comparison, ARTIFACTS, tools, handoff
 from layout_engine.site import anchors
 
 
@@ -41,11 +39,6 @@ def publication(ctx, role, tool):
         return CompletionCheck("Need current publication via " + tool.name)
     if any(v["sources"][k] != rev for k, (rev, _) in ctx.read(list(v["sources"])).items()):
         return CompletionCheck("Check current sources")
-    if key == REPORT:
-        if v["sources"][FLOOR] != ctx.scope["floor_revision"]:
-            return CompletionCheck("Wrong floor version")
-        if not any(r["arguments"]["revision"] == v["sources"][FLOOR] for r in matches(ctx, role, MEASURE)):
-            return CompletionCheck("Measure the floor independently")
     if key == ORG and v["sources"][BRIEF] != ctx.scope["brief_revision"]:
         return CompletionCheck("Wrong brief")
     if key == EDIT and v["base"] != ctx.scope["floor_revision"]:
@@ -62,28 +55,15 @@ def completion(ctx, lead):
     if ctx.scope.get("organization_revision", f["sources"][ORG]) != f["sources"][ORG]:
         return CompletionCheck("Wrong organization")
     s = d["study_revision"]
-    if not matches(ctx, "layout", GENERATE.name, STUDY, s) or not any(
-        r["arguments"]["study_revision"] == s
-        and any(
-            row["valid"] and row["candidate"] == d["candidate"] for row in r["receipt"]["data"]["comparison"]
-        )
-        for r in matches(ctx, "layout", INSPECT)
-    ):
-        return CompletionCheck("Need generation, inspection and verified selection in this task")
-    for role in ["layout", "lead"] if lead else ["layout"]:
-        if not any(
-            r["arguments"]["revision"] == n
-            and r["receipt"]["data"]["assessment_sha256"] == d["assessment_sha256"]
-            for r in matches(ctx, role, MEASURE)
-        ):
-            return CompletionCheck(role + " must measure_floor_layout on this revision")
+    if not matches(ctx, "layout", GENERATE.name, STUDY, s):
+        return CompletionCheck("Need a current generated candidate in this task")
     if lead:
         if ctx.scope["operation"] == "revise":
             edit_rev, edit = ctx.read([EDIT])[EDIT]
             if edit and edit["base"] == n and matches(ctx, "topology", EDIT_GROUP.name, EDIT, edit_rev):
-                return CompletionCheck("Pending edit has no selected and re-reviewed floor yet")
+                return CompletionCheck("Pending edit has no selected floor yet")
             if not f["change"] or not matches(ctx, "topology", EDIT_GROUP.name, EDIT, f["change"]["edit"]):
-                return CompletionCheck("Require a reviewed local revision and proposal in this task")
+                return CompletionCheck("Require a local revision and proposal in this task")
         elif f["change"]:
             return CompletionCheck("A local revision is not a new commission")
         elif not (
@@ -91,13 +71,6 @@ def completion(ctx, lead):
             and matches(ctx, "topology", ORGANIZE.name, ORG, f["sources"][ORG])
         ):
             return CompletionCheck("New design needs current Analyst and Topology publications in this task")
-        if ctx.scope["review"]:
-            from dataclasses import replace
-
-            audit = publication(replace(ctx, scope={"floor_revision": n}), "reviewer", REVIEW)
-            if audit.reason:
-                return audit
-            check.result["review"] = audit.result
     check.result.update(d)
     return check
 
@@ -119,7 +92,7 @@ def status(store, state):
     def get(k):
         return data[k][1] if not data[k][2] else None
 
-    p, b, o, e, f, r = map(get, (PROJECT, BRIEF, ORG, EDIT, FLOOR, REPORT))
+    p, b, o, e, f = map(get, (PROJECT, BRIEF, ORG, EDIT, FLOOR))
     role = state["agent"]
     view = dict(
         revisions={k: n for k, (n, v, s) in data.items()}, stale=[k for k, (_, _, s) in data.items() if s]
@@ -152,11 +125,10 @@ def status(store, state):
         view["delegation_scope"] = (
             "analyst {operation:program} / topology {operation:organize,brief_revision:n} 或局改 {operation:edit,floor_revision:n} / layout {operation:compose,organization_revision:n}。"
         )
-        view["review_requested"] = state.get("completion_scope", {}).get("review", False)
     view["basis"] = (
         "Project_work is authoritative. Read only missing details; submit one action at a time, finish promptly after verified publication."
     )
-    if role in ("analyst", "topology", "reviewer", "layout"):
+    if role in ("analyst", "topology", "layout"):
         rooms = b["problem"]["rooms"] if b else p.get("rooms", {})
         view["room_min_targets_m2"] = " ".join(
             f"{k}:{v['name']}({v['area']}–{v['cap']:.2f})" for k, v in rooms.items()
@@ -170,7 +142,10 @@ def status(store, state):
     if get(STUDY) and role in ("topology", "layout", "lead"):
         study = get(STUDY)
         if study["sources"].get(ORG) == data[ORG][0]:
-            view["trials"] = [(i + 1, t["errors"][:1]) for i, t in enumerate(study["trials"])]
+            if role == "layout" and not view["completion_check"].get("ready"):
+                view["candidates"] = comparison(study)
+            else:
+                view["trials"] = [(i + 1, t["errors"][:1]) for i, t in enumerate(study["trials"])]
     if o:
         view["reason"] = o["decision"][:350]
         intent = f["intent"] if f else o["intent"]
@@ -185,7 +160,7 @@ def status(store, state):
                 },
                 direct=[d for d in intent["direct"] if f["plan"]["groups"].get(d[0]) == first],
             )
-        elif role in ("topology", "layout", "reviewer"):
+        elif role in ("topology", "layout"):
             view["intent"] = intent
             view["estimated_width_depth"] = o.get("projections")
     if e and f and e["base"] == data[FLOOR][0]:
@@ -199,13 +174,6 @@ def status(store, state):
             view["selection_basis"] = "只有选中有效候选才会改变现行 floor。此时测旧版无法判断新提案。"
     if f:
         view["floor"] = {"revision": data[FLOOR][0], "choice": f["decision"], "change": f["change"]}
-    if r:
-        view["review"] = dict(
-            decision=r["decision"][:310],
-            feedback=r["feedback"][:760],
-            target=r["target"],
-            outcome=r["outcome"],
-        )
     return view
 
 
@@ -226,18 +194,13 @@ STANDARDS = {
         lambda c: publication(c, "topology", EDIT_GROUP if c.scope["operation"] == "edit" else ORGANIZE),
     ),
     "layout": CompletionStandard(
-        "Generate, inspect, select, measure. If infeasible return concrete feedback.",
+        "Generate and select a valid floor. If infeasible return concrete feedback.",
         object_schema(operation={"const": "compose"}, organization_revision=POS),
         lambda c: completion(c, False),
     ),
-    "floor_review": CompletionStandard(
-        "Independently measure and issue review on the assigned floor.",
-        object_schema(floor_revision=POS),
-        lambda c: publication(c, "reviewer", REVIEW),
-    ),
     "ground_delivery": CompletionStandard(
-        "Coordinate programme, organization and measured layout. Review only on explicit request.",
-        object_schema(operation={"enum": ["design", "revise"]}, review={"type": "boolean"}),
+        "Coordinate programme, organization and geometrically valid layout.",
+        object_schema(operation={"enum": ["design", "revise"]}),
         lambda c: completion(c, True),
     ),
 }
@@ -249,9 +212,9 @@ def roles():
             "lead",
             "Coordinate current versions.",
             "group/lead",
-            (MEASURE,),
+            (),
             ALL,
-            delegates=("analyst", "topology", "layout", "reviewer"),
+            delegates=("analyst", "topology", "layout"),
         ),
         Agent(
             "analyst",
@@ -273,17 +236,9 @@ def roles():
             "layout",
             "compose via organization_revision",
             "group/layout",
-            (GENERATE.name, INSPECT, SELECT.name, MEASURE),
+            (GENERATE.name, SELECT.name),
             ALL,
             delegated_task_type="layout",
-        ),
-        Agent(
-            "reviewer",
-            "Audit floor_revision",
-            "group/reviewer",
-            (MEASURE, REVIEW.name),
-            ALL,
-            delegated_task_type="floor_review",
         ),
     )
 
@@ -291,7 +246,7 @@ def roles():
 class GroundRuntime(Runtime):
     def completion_scope(self, task_type, scope):
         if task_type == "ground_delivery":
-            scope = {"operation": "design", "review": False, **(scope or {})}
+            scope = {"operation": "design", **(scope or {})}
         return super().completion_scope(task_type, scope)
 
     def finish_result(self, state, args):
@@ -304,54 +259,17 @@ class GroundRuntime(Runtime):
             return result
         binding = result["completion"]
         revision = binding["artifact"]["revision"]
-        if not state["completion_scope"]["review"]:
-            from tools.group_design import verified
-
-            _, check = verified(self.store.read, revision)
-            return result | dict(
-                handoff_details=dict(
-                    floor_revision=revision, plan_id=check["plan_id"], review=None, indoor=check["indoor"]
-                )
-            )
-        report = binding["review"]["artifact"]["revision"]
-        scene = handoff(self.store, report)
+        scene = handoff(self.store)
         if scene["floor_revision"] != revision:
-            raise ToolError("stale_source", "Recheck the current floor and review before delivery")
-        f = scene["floor"]
-        check = scene["review"]["check"]
-        g = f["intent"]["first"]
-        gaps = [
-            d["width"]
-            for d in f["plan"]["doors"]
-            if d["kind"] == "open" and all(f["plan"]["groups"].get(k) == g for k in (d["a"], d["b"]))
-        ]
-        details = dict(
-            floor_revision=revision,
-            report_revision=report,
-            plan_id=check["plan_id"],
-            change=f["change"],
-            indoor=check["indoor"],
-            issues=check["issues"],
-            internal_openings_m=gaps,
-            unverified=scene["review"]["unverified"],
-            unverified_comment=result["message"],
-        )
-        counts = {k: len(v) for k, v in check["issues"].items() if v}
-        text = (
-            f"已复核首层第 {revision} 版，审查报告第 {report} 版。几何标识 {check['plan_id'][:12]}。"
-            f"已测 {len(check['routes'])} 条行程，公共及交通面积占比 {check['traffic_ratio']:.2%}。"
-            f"入口组团内开口宽度（米）{gaps}。待复核项 {counts}。未作专项合规判定。"
-            "设计意见及实测数据分列于交接记录。"
-        )
-        return result | dict(message=text, handoff_details=details)
+            raise ToolError("stale_source", "Selected floor has changed")
+        check = scene["check"]
+        return result | dict(handoff_details=dict(
+            floor_revision=revision, plan_id=check["plan_id"], change=scene["floor"]["change"],
+            net=check["net"], footprint=check["footprint"], reachable=check["reachable"],
+        ))
 
     def scoped_tools(self, state, available):
         registered = super().scoped_tools(state, available)
-        if state["agent"] == "lead" and not state.get("completion_scope", {}).get("review"):
-            subset = delegation_tools(
-                [self.agents[n] for n in ("analyst", "topology", "layout")], self.completion_standards
-            )
-            registered = {k: subset.get(k, v) for k, v in registered.items()}
         if state.get("completion_type") not in STANDARDS:
             return registered
         # Complete role views are regenerated from Store. Keep paged records available for targeted checks.
@@ -361,9 +279,7 @@ class GroundRuntime(Runtime):
             omit.add("read_artifact")
         if own.count("read_state") >= 1:
             omit.add("read_state")
-        if progress(self.store, state).get("ready") and (
-            state["agent"] != "lead" or not state["completion_scope"].get("review")
-        ):
+        if progress(self.store, state).get("ready"):
             return {"finish": registered["finish"]}
         registered = {k: v for k, v in registered.items() if k not in omit}
         if state["agent"] == "topology":
@@ -373,42 +289,22 @@ class GroundRuntime(Runtime):
         return registered
 
     def assignment_scope(self, args, state=None):
-        if args["agent"] == "reviewer" and not (state or {}).get("completion_scope", {}).get("review"):
-            raise ToolError("permission_denied", "Reviewer requires an explicit audit request")
         scope = super().assignment_scope(args, state)
         if state and state["completion_scope"].get("operation") == "design":
             # Protect a published first design from implicit rework.
-            if args["agent"] != "reviewer" and any(
-                row["tool"] == SELECT.name and row["receipt"]["ok"] for row in state.get("evidence", [])
-            ):
-                if not state["completion_scope"].get("review"):
-                    raise ToolError(
-                        "published",
-                        "First plan selected. Measure it and finish with unresolved issues. Any edits require a separate commission.",
-                    )
-                raise ToolError(
-                    "review_due",
-                    "Verify the selected floor. Delegate reviewer with only {floor_revision:n}, and measure_floor_layout yourself.",
-                )
+            if any(row["tool"] == SELECT.name and row["receipt"]["ok"] for row in state.get("evidence", [])):
+                raise ToolError("published", "Finish the published design. Changes need a separate commission.")
             if scope.get("operation") == "edit":
                 raise ToolError(
                     "separate_revision",
                     "Local redesign is a separate revise commission. Report the current floor and open issues.",
                 )
         if state and state["completion_scope"].get("operation") == "revise":
-            if args["agent"] == "topology" and state["completion_scope"].get("review"):
-                version = self.store.read([FLOOR])[FLOOR][0]
-                _, review, stale = self.store.describe([REPORT])[REPORT]
-                if not review or stale or review["sources"][FLOOR] != version:
-                    raise ToolError(
-                        "review_due",
-                        f"First delegate reviewer with task_scope={{floor_revision:{version}}} on the already published floor. An old review cannot authorize another edit.",
-                    )
             if args["agent"] == "layout" and not any(
                 row["tool"] == EDIT_GROUP.name and row["receipt"]["ok"] for row in state.get("evidence", [])
             ):
                 raise ToolError(
-                    "new_edit_required", "Use a new reviewed Topology edit in this commission before layout."
+                    "new_edit_required", "Use a new Topology edit in this commission before layout."
                 )
             if args["agent"] == "analyst" or scope.get("operation") == "organize":
                 raise ToolError("locked", "Only edit the requested group. Do not replace upstream sources.")
@@ -445,16 +341,7 @@ def delivery_state(store, state):
     if not ref or state.get("status") != "completed":
         return dict(current=False)
     try:
-        if state.get("completion_type") == "floor_review":
-            n = handoff(store, ref["revision"])["floor_revision"]
-            return dict(current=ref["key"] == REPORT, revision=n)
-        if state.get("completion_scope", {}).get("review") is False:
-            from tools.group_design import verified
-
-            n = ref["revision"]
-            verified(store.read, n)
-        else:
-            n = handoff(store)["floor_revision"]
+        n = handoff(store)["floor_revision"]
     except ToolError:
         return dict(current=False)
     return dict(current=ref == dict(key=FLOOR, revision=n), revision=n)

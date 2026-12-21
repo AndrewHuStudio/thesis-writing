@@ -18,7 +18,7 @@ from experiments.phase19.drawing import (
     WHITE,
     ROLES,
 )
-from layout_engine.itinerary import journeys
+from experiments.circulation.itinerary import journeys
 
 
 def pharmacy(c, vs):

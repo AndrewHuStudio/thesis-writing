@@ -25,8 +25,8 @@ from .drawing import (
 )
 from .plates import front, detail, scale_for, wing, title
 from .replay import different, SEGMENTS, factor
-from layout_engine import measure
-from layout_engine.floor import axis_plan
+from experiments.circulation.analysis import measure
+from experiments.phase19.axis import axis_plan
 
 
 def cover(c, cases):

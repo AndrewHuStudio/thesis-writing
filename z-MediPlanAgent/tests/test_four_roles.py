@@ -6,17 +6,16 @@ from core.model import encode
 from core.store import Store
 from mediplan import mediplan, graph_config
 from tools.group_design import handoff
-from test_design_study import sample, project
+from ground_fixture import sample, project
 
 
-def test_design_and_audit_are_separate():
+def test_design_and_explicit_edit():
     done = ("finish", dict(status="completed", message="test"))
 
     def job(agent, **scope):
         return ("delegate", dict(agent=agent, task_scope=scope, assignment="test"))
 
     fields = dict(expected_revision=0, decision="test")
-    measure = ("measure_floor_layout", dict(revision=1))
     org = sample() | dict(entries={}, secondary=[])
     plan = [
         job("analyst", operation="program"),
@@ -54,19 +53,10 @@ def test_design_and_audit_are_separate():
                 ],
             ),
         ),
-        ("inspect_ground_study", dict(study_revision=1)),
         ("select_ground_floor", dict(**fields, study_revision=1, candidate=1)),
-        measure,
         done,
-        measure,
         done,
     ]
-    audit = [
-        measure,
-        ("review_floor_layout", dict(**fields, floor_revision=1, feedback="unverified", owner="layout")),
-        done,
-    ]
-
     class Script:
         def __init__(self, actions):
             self.actions = actions
@@ -77,13 +67,8 @@ def test_design_and_audit_are_separate():
             if "delegate" in available:
                 assert "reviewer" not in available["delegate"]["parameters"]["properties"]["agent"]["enum"]
             assert name in available
-            if self.actions is audit:
-                assert not set(available) & {
-                    "delegate",
-                    "study_ground_floor",
-                    "select_ground_floor",
-                    "organize_ground_floor",
-                }
+            assert "measure_floor_layout" not in available
+            assert "floor_review_report" not in encode(messages)
             return dict(
                 role="assistant",
                 content="",
@@ -105,14 +90,8 @@ def test_design_and_audit_are_separate():
         assert design["status"] == "completed" and not plan
         assert not any(e["agent"] == "reviewer" for e in design["evidence"])
         first = handoff(store)
-        assert first["review"] is None and first["floor_revision"] == 1
-        review = mediplan(Script(audit), store, entry="reviewer").invoke(
-            dict(goal="test", task_type="floor_review", task_scope=dict(floor_revision=1)),
-            graph_config("audit"),
-        )
-        assert review["status"] == "completed" and not audit
-        report = handoff(store)
-        assert report["floor"] == first["floor"] and report["review"]["check"] == first["check"]
+        assert first["floor_revision"] == 1 and "review" not in first
+        assert first["check"]["reachable"] == 69
         edit = [
             job("topology", operation="edit", floor_revision=1),
             (
@@ -120,7 +99,6 @@ def test_design_and_audit_are_separate():
                 dict(
                     **fields,
                     floor_revision=1,
-                    report_revision=1,
                     replacement=org["groups"][0],
                     direct=[["R029", "H049"]],
                 ),
@@ -146,14 +124,11 @@ def test_design_and_audit_are_separate():
                     ],
                 ),
             ),
-            ("inspect_ground_study", dict(study_revision=2)),
             (
                 "select_ground_floor",
                 dict(decision="change", expected_revision=1, study_revision=2, candidate=1),
             ),
-            ("measure_floor_layout", dict(revision=2)),
             done,
-            ("measure_floor_layout", dict(revision=2)),
             done,
         ]
         revised = mediplan(Script(edit), store).invoke(
@@ -162,10 +137,30 @@ def test_design_and_audit_are_separate():
         )
         assert revised["status"] == "completed" and not edit
         second = handoff(store)
-        assert second["floor_revision"] == 2 and second["review"] is None
+        assert second["floor_revision"] == 2 and "review" not in second
         assert second["floor"]["change"]["base"] == 1
-        import pytest
-        from core.tools import ToolError
+        assert "report" not in second["floor"]["change"]
+        # An unselected proposal must not inherit a previously completed Lead acceptance.
+        from core.completion import CompletionContext
+        from agents.group_design import completion
 
-        with pytest.raises(ToolError):
-            handoff(store, 1)
+        def pending(keys):
+            records = store.read(keys)
+            if "group_edit" in keys:
+                records["group_edit"] = (2, dict(base=2))
+            return records
+
+        evidence = revised["evidence"] + [
+            dict(
+                agent="topology",
+                tool="redesign_arrival",
+                receipt={"ok": True},
+                artifact=dict(key="group_edit", revision=2),
+            )
+        ]
+        assert (
+            "Pending edit"
+            in completion(
+                CompletionContext(dict(operation="revise"), tuple(evidence), pending), True
+            ).reason
+        )

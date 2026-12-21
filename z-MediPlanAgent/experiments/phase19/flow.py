@@ -2,7 +2,7 @@
 
 from collections import Counter
 from itertools import pairwise
-from .packing import chains
+from layout_engine.packing import chains
 
 
 def demand(project, part):

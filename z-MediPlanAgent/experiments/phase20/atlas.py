@@ -26,8 +26,8 @@ from experiments.phase19.drawing import (
     CN,
 )
 from experiments.phase19.plates import detail, front, wing, scale_for
-from layout_engine.quality import network
-from layout_engine.routes import centre
+from layout_engine.structure import network
+from experiments.circulation.routes import centre
 
 DEST = Path(__file__).resolve().parents[3] / "docs/phase2.0"
 

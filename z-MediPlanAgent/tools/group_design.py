@@ -1,11 +1,11 @@
-"""Transactional handoff from the spatial decisions to verified plans and review reports."""
+"""Transactional handoff from the spatial decisions to verified plans."""
 
 from core.artifacts import Artifact
-from core.tools import Tool, ToolError, REVISION, SHORT_TEXT, object_schema
+from core.tools import Tool, ToolError, REVISION, object_schema
 from layout_engine import measure, Conflict
-from layout_engine.quality import profile, usage
-from layout_engine.review import fingerprint, geometry_id, protected
-from layout_engine.study import study, summary, internal_edges, redesign_check
+from layout_engine.structure import profile
+from layout_engine.validation import fingerprint, geometry_id, protected
+from layout_engine.study import study, summary, redesign_check
 from .group_brief import (
     BASE,
     POS,
@@ -14,13 +14,11 @@ from .group_brief import (
     EDIT,
     STUDY,
     FLOOR,
-    REPORT,
     PROGRAM,
     ORGANIZE,
     EDIT_GROUP,
     current,
     make,
-    base_review,
     seq,
 )
 
@@ -34,26 +32,14 @@ def generate(args, read):
     floor_rev = read([FLOOR])[FLOOR][0]
     if args["edit_revision"]:
         ref = current(read, EDIT, args["edit_revision"])
-        base_review(read, ref["base"], ref["report"])
-        f = current(read, FLOOR)
+        f = current(read, FLOOR, ref["base"])
         if ref["sources"] != sources or geometry_id(f["plan"]) != ref["before"]:
-            raise ToolError("stale_edit", "Recheck source, report and edit revisions")
+            raise ToolError("stale_edit", "Recheck source and edit revisions")
         intent = ref["intent"]
         previous, group = f["plan"], ref["group"]
     elif floor_rev and read([FLOOR])[FLOOR][1].get("sources") == sources:
-        raise ToolError("protect_current", "Use a reviewed edit to revise this plan")
-    controls = []
-    for control in args["controls"]:
-        if "secondary" in intent and "order" not in control:
-            order = sorted([g["name"] for g in intent["groups"]], key=lambda g: g != intent["first"])
-            control = dict(
-                order=order,
-                breadth=45,
-                link=control["street"],
-                **{k: control[k] for k in ("depth", "weight", "pitch")},
-            )
-        controls.append(control)
-    trials = study(problem, intent, controls, previous, group)
+        raise ToolError("protect_current", "Use a scoped edit to revise this plan")
+    trials = study(problem, intent, args["controls"], previous, group)
     return make(
         sources,
         intent=intent,
@@ -73,11 +59,10 @@ def comparison(value):
             row["conflicts"] = t["errors"][:6]
         if "metrics" in t:
             metrics = t["metrics"]
-            row.update({k: metrics[k] for k in ["net", "footprint", "traffic_ratio", "issues"]})
-            row["mean_m"] = {k: v["mean"] for k, v in metrics["indoor"].items()}
-            row["stacks"] = t["plan"]["frame"]["stacks"]
-            if t["plan"].get("assembly"):
-                row["architecture"] = profile(t["plan"])
+            row.update({k: metrics[k] for k in ["net", "footprint", "traffic_ratio", "reachable"]})
+            plan = t["plan"]
+            row["entries"] = plan["entries"]
+            row["architecture"] = profile(plan)
         rows.append(row)
     return rows
 
@@ -88,12 +73,12 @@ def select(args, read):
         raise ToolError("floor_changed", "Study predates the latest publication")
     if s["edit"]:
         e = current(read, EDIT, s["edit"])
-        f, _ = base_review(read, e["base"], e["report"])
+        f = current(read, FLOOR, e["base"])
         if e["intent"] != s["intent"]:
             raise ToolError("stale_edit", "Changed proposal")
     idx = args["candidate"]
     if idx > len(s["trials"]) or s["trials"][idx - 1]["errors"]:
-        raise ToolError("invalid_candidate", "Choose a measured feasible candidate or revise intent")
+        raise ToolError("invalid_candidate", "Choose a feasible candidate or revise intent")
     trial = s["trials"][idx - 1]
     plan = trial["plan"]
     problem = current(read, BRIEF)["problem"]
@@ -110,7 +95,6 @@ def select(args, read):
             raise ToolError("scope_violation", str(exc)) from exc
         delta = dict(
             base=s["base"],
-            report=e["report"],
             edit=s["edit"],
             group=g,
             frozen=protected(old, g),
@@ -142,71 +126,13 @@ def verified(read, revision):
     return floor, check
 
 
-def review(args, read):
-    rev = args["floor_revision"]
-    f, check = verified(read, rev)
-    target = f["intent"]["first"]
-    prev = {}
-    if f["change"] and f["change"]["report"]:
-        r = read([REPORT])[REPORT]
-        if r[0] != f["change"]["report"] or r[1]["check"]["plan_id"] != f["change"]["previous"]:
-            raise ToolError("wrong_baseline", "Compare against the reviewed previous floor")
-        old = r[1]["check"]
-        if [(x["id"], x["stops"]) for x in old["routes"]] != [(x["id"], x["stops"]) for x in check["routes"]]:
-            raise ToolError("not_comparable", "Changed route obligations")
-        prev = summary(old)
-    return make(
-        {**f["sources"], FLOOR: rev},
-        check=check,
-        target=target,
-        previous=prev,
-        decision=args["decision"],
-        feedback=args["feedback"],
-        owner=args["owner"],
-        outcome="open" if any(check["issues"].values()) else "measured_only",
-        unverified=["消防", "无障碍", "医疗工艺", "感染控制", "结构承载", "设备与门扇净空"],
-    )
-
-
-def preview(store, args):
-    floor, check = verified(store.read, args["revision"])
-    group = floor["intent"]["first"]
-    plan = floor["plan"]
-    wing = next(p for p in plan["parts"] if p["group"] == group)
-    return dict(
-        **summary(check),
-        revision=args["revision"],
-        assessment_sha256=fingerprint(check),
-        group=group,
-        architecture=profile(plan),
-        usage=usage(current(store.read, BRIEF)["problem"], plan, check),
-        arrival_cells=wing["boxes"],
-        access=internal_edges(plan, group),
-        entries=plan["entries"],
-        worst=[
-            dict(id=k["id"], m=k["indoor"], stops=k["stops"])
-            for k in sorted(check["routes"], key=lambda x: -x["indoor"])[:2]
-        ],
-    )
-
-
-def handoff(store, revision=None):
-    number, _, stale = store.describe([REPORT])[REPORT]
-    if revision is None and (not number or stale):
-        report = None
-        n = store.read([FLOOR])[FLOOR][0]
-    else:
-        report = current(store.read, REPORT, revision)
-        n = report["sources"][FLOOR]
+def handoff(store):
+    n = store.read([FLOOR])[FLOOR][0]
     floor, check = verified(store.read, n)
     archive = store.read_revision(STUDY, floor["delivery"]["study_revision"])
     if not archive or archive[0]["trials"][floor["delivery"]["candidate"] - 1].get("plan") != floor["plan"]:
         raise ToolError("missing_source", "Selected trial not found or differs from plan")
-    if report is None:
-        return dict(floor_revision=n, floor=floor, check=check, review=None)
-    if check != report["check"]:
-        raise ToolError("mismatch", "Report does not match current plan")
-    return dict(floor_revision=n, floor=floor, review=report)
+    return dict(floor_revision=n, floor=floor, check=check)
 
 
 def artifact(keys):
@@ -234,8 +160,7 @@ ARTIFACTS = {
     ORG: artifact(["intent"]),
     STUDY: artifact(["intent", "trials"]),
     FLOOR: artifact(["intent", "plan", "delivery"]),
-    EDIT: artifact(["intent", "group", "report", "base"]),
-    REPORT: artifact(["check", "feedback", "target"]),
+    EDIT: artifact(["intent", "group", "base"]),
 }
 
 
@@ -243,9 +168,6 @@ def number(lo, hi):
     return dict(type="number", minimum=lo, maximum=hi)
 
 
-CONTROL = object_schema(
-    street=number(3.6, 7.2), pitch=number(6, 9), depth=number(3.2, 6.3), weight=number(0, 8)
-)
 FREE_CONTROL = object_schema(
     order=seq({"type": "string"}, 1, 8),
     breadth=number(20, 70),
@@ -256,14 +178,14 @@ FREE_CONTROL = object_schema(
 )
 GENERATE = Tool(
     "study_ground_floor",
-    "Generate one to three measured alternatives from current intent. "
+    "Generate one to three geometric alternatives from current intent. "
     "Control order lists every group name once starting at first. breadth targets building width, link sizes optional connections, pitch column spacing, depth room depth (m), weight "
     "penalizes long frontages. edit_revision=0 only for new design.",
     object_schema(
         **BASE,
         organization_revision=POS,
         edit_revision=REVISION,
-        controls=seq({"oneOf": [FREE_CONTROL, CONTROL]}, 1, 3),
+        controls=seq(FREE_CONTROL, 1, 3),
     ),
     generate,
     publishes=STUDY,
@@ -275,47 +197,9 @@ SELECT = Tool(
     select,
     publishes=FLOOR,
 )
-REVIEW = Tool(
-    "review_floor_layout",
-    "Issue independent audit after reading actual measurements. "
-    "Locate problems in the whole design, indicate impact, accountable role and proposed retest.",
-    object_schema(
-        **BASE,
-        floor_revision=POS,
-        feedback=SHORT_TEXT,
-        owner={"enum": ["layout", "topology", "analyst", "lead"]},
-    ),
-    review,
-    publishes=REPORT,
-)
-INSPECT = "inspect_ground_study"
-MEASURE = "measure_floor_layout"
 
 
 def tools(store):
     from .commission_input import bind
 
-    def inspect(args):
-        s = current(store.read, STUDY, args["study_revision"])
-        return dict(comparison=comparison(s), group=s["editable"])
-
-    return (
-        bind(store, PROGRAM),
-        ORGANIZE,
-        EDIT_GROUP,
-        GENERATE,
-        SELECT,
-        REVIEW,
-        Tool(
-            INSPECT,
-            "Read all candidates and rejected trials before selection.",
-            object_schema(study_revision=POS),
-            inspect,
-        ),
-        Tool(
-            MEASURE,
-            "Recompute current geometry, route coverage and entrance details independently.",
-            object_schema(revision=POS),
-            lambda args: preview(store, args),
-        ),
-    )
+    return bind(store, PROGRAM), ORGANIZE, EDIT_GROUP, GENERATE, SELECT

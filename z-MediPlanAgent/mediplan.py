@@ -30,7 +30,7 @@ from core.token_budget import (
 )
 from core.workspace import STATE, prepare_workspace
 
-ROLE_STEP_BUDGETS = {"lead": 40, "analyst": 60, "topology": 80, "layout": 100, "reviewer": 40}
+ROLE_STEP_BUDGETS = {"lead": 40, "analyst": 60, "topology": 80, "layout": 100}
 DEFAULT_RECURSION_LIMIT = 1000
 
 
@@ -45,15 +45,11 @@ def load_prompt(name):
 
 
 TASKS = (
-    "area_review",
     "area_delivery",
     "requirements",
     "topology",
     "ground_delivery",
-    "review",
-    "floor_review",
     "layout",
-    "plan_delivery",
 )
 
 
@@ -101,10 +97,7 @@ def mediplan(model, store, *, checkpointer=None, knowledge_service=None, local_r
 
 
 def delivery_state(store, state):
-    if group_project(store):
-        from agents.group_design import delivery_state as delivery
-    else:
-        from agents.commission import delivery_state as delivery
+    from agents.group_design import delivery_state as delivery
     return delivery(store, state)
 
 
@@ -208,12 +201,7 @@ def main(argv=None):
         task.add_argument("--task-steps", type=int, help="Cumulative model step budget for a new task")
         task.add_argument("--task-tokens", type=int, help="Hard cumulative chat token limit for a new task")
     commands.add_parser("inspect").add_argument("task_id", type=UUID)
-    handoff = commands.add_parser(
-        "handoff", help="Export the current verified floor scene or a historical review"
-    )
-    handoff.add_argument(
-        "--report-revision", type=int, help="Explicitly request a historical review snapshot"
-    )
+    commands.add_parser("handoff", help="Export the current floor with geometry checks")
     args = parser.parse_args(argv)
     try:
         prepare_workspace()
@@ -221,11 +209,10 @@ def main(argv=None):
             if not args.db.is_file():
                 raise ValueError("Project database not found")
             store = Store(args.db)
-            if group_project(store):
-                from tools.group_design import handoff as handoff_snapshot
-            else:
-                from tools.ground_handoff import handoff_snapshot
-            print(encode(handoff_snapshot(store, args.report_revision)))
+            from tools.group_design import handoff
+            if not group_project(store):
+                raise ValueError("Open an independent ground-floor project")
+            print(encode(handoff(store)))
             return 0
         store = Store(args.db)
         if args.command == "seed":
@@ -239,10 +226,7 @@ def main(argv=None):
         config = graph_config(task_id)
         with SqliteSaver.from_conn_string(str(args.db)) as saver:
             saver.serde = PackedCheckpoints(saver.serde)
-            extra={}
-            if group_project(store) and getattr(args,"task_type",None)=="floor_review":
-                extra["entry"]="reviewer"
-            graph = mediplan(model, store, checkpointer=saver, local_research=args.local_research,**extra)
+            graph = mediplan(model, store, checkpointer=saver, local_research=args.local_research)
             snapshot = graph.get_state(config)
             if args.command == "inspect":
                 if not snapshot.values:
@@ -253,13 +237,13 @@ def main(argv=None):
                 }
                 if snapshot.values.get("task_token_limit"):
                     summary["token_budget"] = TokenBudget(store).inspect(snapshot.values)
-                if snapshot.values.get("completion_type") in ("ground_delivery", "floor_review"):
+                if snapshot.values.get("completion_type") == "ground_delivery":
                     summary["delivery"] = delivery_state(store, snapshot.values)
                 print(encode(dict(snapshot.values) | summary))
                 return 0
             task_options = {}
             if args.command=="start" and args.task_type is None and group_project(store):
-                task_options.update(task_type="ground_delivery",task_scope=dict(operation="design",review=False))
+                task_options.update(task_type="ground_delivery",task_scope=dict(operation="design"))
             if args.task_type is not None:
                 task_options["task_type"] = args.task_type
             if args.task_scope is not None:
@@ -308,7 +292,7 @@ def main(argv=None):
                 "budget": TaskBudget(store).inspect(snapshot.values),
             }
             result["work_id"] = snapshot.values.get("work_id")
-            if snapshot.values.get("completion_type") in ("ground_delivery", "floor_review"):
+            if snapshot.values.get("completion_type") == "ground_delivery":
                 result["delivery"] = delivery_state(store, snapshot.values)
             if snapshot.values.get("handoff_details"):
                 result["handoff_details"] = snapshot.values["handoff_details"]

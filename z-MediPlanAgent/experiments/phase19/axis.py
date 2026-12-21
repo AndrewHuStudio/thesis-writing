@@ -1,9 +1,10 @@
 """Place circulation and service galleries, then build doors at geometric interfaces."""
 
-from .site import validate, site_frame, assign
-from .packing import pack, Conflict
+from layout_engine.site import validate, site_frame
+from .axis_site import assign
+from layout_engine.packing import pack, Conflict
 from .flow import orient
-from .openings import BACK
+from layout_engine.openings import BACK
 
 
 def geometry(project, org, parts, frame):
@@ -85,17 +86,13 @@ def geometry(project, org, parts, frame):
 
 
 def solve(project, org, **controls):
-    from .openings import resolve_exterior
+    from layout_engine.openings import resolve_exterior
 
-    if "secondary" in org:
-        from .assembly import assemble
-
-        return assemble(project, org, **controls)
     return resolve_exterior(project, axis_plan(project, org, **controls))
 
 
 def axis_plan(project, org, *, street=4.5, pitch=7.8, depth=4.8, weight=1, previous=None, editable=None):
-    from .openings import detail
+    from .axis_doors import detail
 
     validate(project, org)
     lane = 2.1

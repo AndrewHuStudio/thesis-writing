@@ -14,10 +14,11 @@ from statistics import mean
 import networkx as nx
 from shapely import box
 
-from layout_engine import measure, Conflict
-from layout_engine.floor import axis_plan
+from layout_engine import Conflict
+from experiments.circulation.analysis import measure
+from experiments.phase19.axis import axis_plan
 from layout_engine.study import redesign_check
-from layout_engine.review import fingerprint
+from layout_engine.validation import fingerprint
 from .commission import project
 
 REPORT = Path(__file__).resolve().parents[3] / "docs" / "phase1.9" / "README.md"
@@ -143,7 +144,7 @@ def factor(v):
 
 
 def waste_factor(v, anchor):
-    from layout_engine import solve
+    from experiments.phase19.axis import solve
 
     p = v["problem"]
     o = v["intent"] | {"waste": anchor}
@@ -164,7 +165,7 @@ def interface_test(v, pair):
 
 def handover(v):
     """A diagnostic outside the 69 commissioned trips. No re-optimisation."""
-    from layout_engine.routes import walks
+    from experiments.circulation.routes import walks
 
     trip = dict(id="extra", role="staff", stops=["R031", "R030"])
     routes, errors = walks(v["problem"] | dict(trips=[trip]), v["intent"], v["plan"])

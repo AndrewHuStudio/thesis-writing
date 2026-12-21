@@ -4,10 +4,12 @@ from itertools import combinations
 from statistics import mean
 import networkx as nx
 from shapely import LineString, box, union_all
-from layout_engine.quality import profile, network, usage
-from layout_engine.itinerary import journeys
+from layout_engine.structure import profile, network
+from experiments.circulation.quality import usage
+from experiments.circulation.itinerary import journeys
 from layout_engine.openings import resolve_exterior
-from layout_engine.review import fingerprint, exterior_waste, measure
+from layout_engine.validation import fingerprint
+from experiments.circulation.analysis import exterior_waste, measure
 from layout_engine import solve
 from experiments.phase19.replay import inputs, build, project
 from experiments.phase19.records import read

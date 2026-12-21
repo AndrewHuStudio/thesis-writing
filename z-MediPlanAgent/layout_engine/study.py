@@ -2,8 +2,8 @@
 
 from copy import deepcopy
 import networkx as nx
-from .floor import solve
-from .review import measure, protected
+from .assembly import assemble as solve
+from .validation import measure, protected
 from .packing import Conflict
 
 
@@ -77,7 +77,7 @@ def redesign_check(project, previous, plan, group):
 
 
 def summary(result):
-    return {k: result[k] for k in ("net", "traffic_ratio", "footprint", "indoor", "issues", "plan_id")}
+    return {k: result[k] for k in ("net", "traffic_ratio", "footprint", "reachable", "plan_id")}
 
 
 def study(project, org, controls, previous=None, editable=None):

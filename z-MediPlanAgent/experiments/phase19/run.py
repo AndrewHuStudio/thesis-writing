@@ -99,7 +99,7 @@ def execute(name, action):
                     raise ValueError("Need reviewed prior design")
                 if not prior:
                     from .records import snapshot
-                    from layout_engine.review import protected
+                    from layout_engine.validation import protected
 
                     state, _ = snapshot(old.parent)
                     floor = baseline["floor"]

@@ -2,7 +2,7 @@
 
 from experiments.phase20.analysis import all_cases, compare
 from experiments.phase20.atlas import inputs
-from layout_engine.quality import usage
+from experiments.circulation.quality import usage
 
 
 def test_design_receipts_reconstruct_and_keep_the_mistakes():

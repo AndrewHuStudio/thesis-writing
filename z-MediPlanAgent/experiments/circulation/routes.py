@@ -4,7 +4,7 @@ from itertools import pairwise
 from math import dist
 import networkx as nx
 from shapely import LineString, box, union_all
-from .site import clinical_group
+from layout_engine.site import clinical_group
 
 STAFF = {"staff", "waste", "logistics"}
 

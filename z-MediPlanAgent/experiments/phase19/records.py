@@ -7,7 +7,7 @@ from pathlib import Path
 import sqlite3
 from hashlib import sha256
 from core.workspace import ACCEPTANCE
-from layout_engine.review import fingerprint
+from layout_engine.validation import fingerprint
 from .commission import project
 
 
