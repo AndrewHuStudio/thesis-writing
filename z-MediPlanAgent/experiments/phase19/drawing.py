@@ -122,7 +122,7 @@ def page(c, part, title, caption):
     rect(c, 34, H - 49, 21, 19, TEAL)
     rect(c, 43, H - 47, 3, 15, WHITE)
     rect(c, 37, H - 41, 15, 3, WHITE)
-    text(c, 67, H - 44, "MediPlan    /    1.9", 11, INK, True)
+    text(c, 67, H - 44, "MediPlan    /    " + getattr(c,"phase","1.9"), 11, INK, True)
     text(c, 196, H - 44, part, 10, TEAL, True)
     text(c, W - 35, H - 44, "医院首层平面生成研究     /     中型综合门诊   B", 10, MUTE, False, "r")
     line(c, 35, H - 60, W - 35, H - 60, INK, 1)
