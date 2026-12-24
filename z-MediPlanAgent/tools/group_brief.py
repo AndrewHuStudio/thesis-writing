@@ -43,7 +43,7 @@ def make(sources, **fields):
     return dict(engine="independent", sources=sources, **fields)
 
 
-def forecast(rooms):
+def forecast(rooms, *, model):
     taxonomy = json.loads(TAXONOMY_PATH.read_text("utf-8-sig"))
     kindset = taxonomy[taxonomy["semantic_fields"]["type"]["vocabulary"]]
     nodes = []
@@ -58,11 +58,11 @@ def forecast(rooms):
             known="confirmed" if kind != "unknown" else "unknown",
             scope=scope,
             functional_zone=zone,
-            level="open_space" if kind == "hall" else "room",
+            level="open_space" if kind in {"hall", "corridor"} else "room",
         )
         nodes.append(dict(id=k, semantics=semantic))
     payload = dict(taxonomy_version=taxonomy["version"], instances=nodes)
-    raw = score_instances(payload, model="GCN", frozen_run=FROZEN_RUN)
+    raw = score_instances(payload, model=model, frozen_run=FROZEN_RUN)
     return raw | dict(input_sha256=fingerprint(payload))
 
 
@@ -75,6 +75,8 @@ def program(args, read):
         domain(p)
     except Conflict as exc:
         raise ToolError("site", str(exc)) from exc
+    if p.get("seats") and (p["seats"] != args["waiting"] or args["areas"]):
+        raise ToolError("fixed_program", "Use the frozen seats and empty areas")
     rooms = p["rooms"]
     for k, area in args["areas"].items():
         if k not in rooms or not rooms[k]["area"] <= area <= rooms[k]["cap"]:
@@ -94,7 +96,12 @@ def program(args, read):
             raise ToolError("capacity_bound", service)
     if set(args["waiting"]) != {v["service"] for v in rooms.values() if v["kind"] == "hall"}:
         raise ToolError("waiting", "State the planned seats for each waiting service")
-    prediction = forecast(rooms) if args["predict"] else None
+    if p.get("spatial") and args["predict"]:
+        from .spatial_advice import predict
+
+        prediction = predict(rooms)
+    else:
+        prediction = forecast(rooms, model="GCN") if args["predict"] else None
     return make(
         {PROJECT: args["project_revision"]},
         problem=p,
@@ -148,7 +155,10 @@ def edit(args, read):
 
 
 HUB = object_schema(
-    name=NAME | dict(description="Unique new hub name or exact waiting hall ID only. Never a counter or other room ID."),
+    name=NAME
+    | dict(
+        description="Unique new hub name or exact waiting hall ID only. Never a counter or other room ID."
+    ),
     rooms=seq(NAME, 1, 16) | dict(description="1–16 distinct rooms excluding the hub itself."),
 )
 GROUP = object_schema(name=NAME, hubs=seq(HUB, 1, 6))

@@ -1,0 +1,1 @@
+仅调用 review_ground_candidate 复核被委派版本和候选。逐项说明必须关系、未实现偏好与未核实事项，关键转运无相应任务时不适用。不得创作或选案。成功发布复核回执后 finish completed。

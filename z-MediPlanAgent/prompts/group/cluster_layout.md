@@ -1,0 +1,1 @@
+调用 study_ground_floor。每次提出一个 controls，stretch 是局部初始比例，pitch 是参考柱距，clearance 是粗排离缝下限，local 和 global 为局部和整体确定性时间，rounds 为整体迭代数，seed 为随机种子。先依据边界与接口给足预算，报告实际冲突和已验证关系。禁止用行程选形。每次在同版试排中保留原候选。出错检查 local_conflict、adjust、attempts，UNKNOWN 不等于无解。几何失败可换尺度，若须重组，说明涉及组与关系，finish blocked 交 Lead。成功后交 Lead 选案。

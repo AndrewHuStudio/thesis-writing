@@ -1,0 +1,2 @@
+按已发布组织设计轴网、街宽、支廊宽和进深。controls 为 1 至 3 组尺寸。depth 单侧房间进深、branch 双侧房间间横向走廊宽、street 主街宽、pitch 柱网间距，米。每排总深约 2×depth+branch，横向单翼约为该排总净面积×1.13/(2×depth)，中间还要插入主街或主厅。进深偏小会导致横向越界，过大会造成总长越界。sizing 给出参考进深。请综合实测，不改变房间。study 中 errors 为空即可交接工作图。无可行图可试改尺度，若需换组织请 finish blocked 告知 Lead 各翼超限原因，避免重复。已有可行图用 finish completed，把实测和未解决问题告知 Lead。
+首轮备选请包含 sizing 的 depth、estimated_branch 和 estimated_street 附近组合。场地紧张时可压缩支廊。入口和组团冲突请反馈给 Lead。出现可行试排后尽快 finish completed，告知 Lead 可以选择的编号与代价。

@@ -81,6 +81,28 @@ def mediplan(model, store, *, checkpointer=None, knowledge_service=None, local_r
 
         if "max_steps" not in limits:
             limits.setdefault("agent_step_budgets", ROLE_STEP_BUDGETS)
+        from os import environ
+        if environ.get("MEDIPLAN_BUILDING_EXPERIMENT") == "brief09":
+            from agents.brief_design import runtime
+
+            handoff = environ.get("MEDIPLAN_HANDOFF_EXPERIMENT")
+            if handoff in ("contacts11b", "decisions13"):
+                if environ.get("MEDIPLAN_ROOM_TARGETS") != "programme-area/1":
+                    raise ValueError("Structured handoff requires programme-area/1")
+                limits.update(structure11=True, contacts11b="rank")
+                if handoff == "decisions13":
+                    limits["decisions13"] = True
+            return runtime(model, store, load_prompt, **limits).graph("lead", checkpointer=checkpointer)
+        if environ.get("MEDIPLAN_BUILDING_EXPERIMENT") == "joint08":
+            from agents.coop_design import runtime
+
+            return runtime(model, store, load_prompt, **limits).graph("lead", checkpointer=checkpointer)
+        if environ.get("MEDIPLAN_BUILDING_EXPERIMENT") == "layers06":
+            from agents.layer_design import runtime
+            return runtime(model,store,load_prompt,**limits).graph("lead",checkpointer=checkpointer)
+        if environ.get("MEDIPLAN_BUILDING_EXPERIMENT") == "scale05":
+            from agents.scale_design import runtime
+            return runtime(model, store, load_prompt, **limits).graph("lead", checkpointer=checkpointer)
         return build(model, store, load_prompt, checkpointer, **limits)
     from agents.general import assemble
 

@@ -189,3 +189,20 @@ def pack(rooms, group, direct, max_length, *, target=None, depth_hint=4.8, compa
     result["hubs"] = [h["name"] for h in hubs]
     result["group"] = group["name"]
     return result
+
+
+def widths(room, depth):
+    area = room["area"]
+    net = (depth - 2) / 10
+    # Net after wall faces and an allowance for posts. Verify exact intersections separately.
+    low = max(room["short"], (area * 1.007 + 0.33) / net)
+    lo = ceil(low * 10) + 2
+    hi = floor(room["cap"] * 10 / net) + 2
+    if net < room["short"] or hi < lo:
+        return None
+    return lo, hi
+
+
+def rotate(r, turn):
+    x, y, u, v = r
+    return [(x, y, u, v), (-v, x, -y, u), (-u, -v, -x, -y), (y, -u, v, -x)][turn]

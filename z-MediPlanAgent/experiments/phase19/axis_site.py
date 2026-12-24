@@ -12,6 +12,7 @@ from layout_engine.site import anchors, clinical_group, site_frame
 def assign(project, org, parts, street, lane, weight, precheck=False):
     """Enumerate side assignments, then optimise longitudinal order and approach distance."""
     (width, height), world = site_frame(project, org)
+    edge = 0.18  # Grid posts extend farther than the 0.16 m shell.
     pts = anchors(project)
     groups = {p["group"]: p for p in parts}
     entries = {clinical_group(project, parts, k): v for k, v in org["entries"].items() if v != org["main"]}
@@ -43,16 +44,16 @@ def assign(project, org, parts, street, lane, weight, precheck=False):
             right = tuple(k for k in groups if k not in left)
             halves = [left, right]
             spans = [max((groups[g]["width"] + lane for g in side), default=0) for side in halves]
-            if sum(spans) + street > width - 0.32 + 1e-6:
+            if sum(spans) + street > width - 2 * edge + 1e-6:
                 continue
             depths = [sum(groups[g]["height"] + lane for g in side) + lane for side in halves]
             deep = max(depths)
-            if deep > height - 0.32 + 1e-6:
+            if deep > height - 2 * edge + 1e-6:
                 continue
             if precheck:
                 return {}
-            start = max(0.18, min((height - deep) * 0.26, height - deep - 0.16))
-            centre = max(spans[0] + street / 2 + 0.16, min(width - spans[1] - street / 2 - 0.16, width / 2))
+            start = max(edge, min((height - deep) * 0.26, height - deep - edge))
+            centre = max(spans[0] + street / 2 + edge, min(width - spans[1] - street / 2 - edge, width / 2))
 
             def pos(x, y):
                 return world(centre + x, start + y)

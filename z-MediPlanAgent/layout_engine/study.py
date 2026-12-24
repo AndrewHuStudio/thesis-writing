@@ -77,16 +77,30 @@ def redesign_check(project, previous, plan, group):
 
 
 def summary(result):
-    return {k: result[k] for k in ("net", "traffic_ratio", "footprint", "reachable", "plan_id")}
+    evidence = "transfer" if "transfer" in result else "reachable"
+    return {k: result[k] for k in ("net", "traffic_ratio", "footprint", evidence, "plan_id")}
 
 
-def study(project, org, controls, previous=None, editable=None):
+def study(project, org, controls, previous=None, editable=None, *, reveal=False):
     trials = []
+    alternatives = []
     for control in controls:
         trial = dict(control=control)
         trials.append(trial)
         try:
-            plan = solve(project, org, **control, previous=previous, editable=editable)
+            if "centres" in org:
+                from .coordination import readback
+                from .skeleton import solve as joint
+
+                trial["trace"] = []
+                other = []
+                plan = joint(project, org, control, trial["trace"], other)
+                if reveal:
+                    alternatives.extend((len(trials), control, q) for q in other)
+                trial["plan"] = plan
+                readback(project, org, trial)
+            else:
+                plan = solve(project, org, **control, previous=previous, editable=editable)
             if previous:
                 trial["moved"] = redesign_check(project, previous, plan, editable)
             check = measure(project, org, plan)
@@ -97,4 +111,11 @@ def study(project, org, controls, previous=None, editable=None):
                 trial["errors"].append("duplicate geometry")
         except Conflict as exc:
             trial["errors"] = [str(exc)]
+    for src, control, plan in alternatives:
+        if len(trials) >= 6:
+            break
+        row = {"control": control, "plan": plan, "from_trial": src, "trace": []}
+        readback(project, org, row)
+        if all(row["metrics"]["plan_id"] != x.get("metrics", {}).get("plan_id") for x in trials):
+            trials.append(row)
     return trials

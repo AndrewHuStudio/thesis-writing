@@ -1,6 +1,7 @@
 """Use the shared LangGraph runtime and immutable evidence for professional delivery."""
 
 from dataclasses import replace
+from os import environ
 from functools import partial
 from core.runtime import Agent, Runtime
 from core.completion import CompletionCheck, CompletionStandard, CompletionContext
@@ -49,7 +50,18 @@ def publication(ctx, role, tool):
 
 
 def completion(ctx, lead):
-    check = publication(ctx, "layout", SELECT)
+    whole = (ctx.read([PROJECT]).get(PROJECT, (0, None))[1] or {}).get("whole_design")
+    if whole and not lead:
+        check = publication(ctx, "layout", GENERATE)
+        if check.reason:
+            return check
+        study = ctx.read([STUDY])[STUDY][1]
+        if study["sources"][ORG] != ctx.scope["organization_revision"]:
+            return CompletionCheck("Wrong organization")
+        if not any(not t["errors"] for t in study["trials"]):
+            return CompletionCheck("No viable draft. Report conflicts or revise.")
+        return check
+    check = publication(ctx, "lead" if whole else "layout", SELECT)
     if check.reason:
         return check
     n, f = ctx.read([FLOOR])[FLOOR]
@@ -77,6 +89,19 @@ def completion(ctx, lead):
     return check
 
 
+def reviewed(ctx):
+    from tools.cluster import REVIEW
+
+    n, study = ctx.read([STUDY])[STUDY]
+    if not study or n != ctx.scope["study_revision"]:
+        return CompletionCheck("Need current study")
+    rev, report = ctx.read([REVIEW.publishes])[REVIEW.publishes]
+    if report and matches(ctx, "reviewer", REVIEW.name, REVIEW.publishes, rev):
+        if report["study_revision"] == n and report["candidate"] == ctx.scope["candidate"]:
+            return CompletionCheck(result=dict(artifact=dict(key=REVIEW.publishes, revision=rev)))
+    return CompletionCheck("Review the requested candidate first")
+
+
 def progress(store, state):
     rule = STANDARDS.get(state.get("completion_type"))
     if not rule:
@@ -100,8 +125,55 @@ def status(store, state):
         revisions={k: n for k, (n, v, s) in data.items()}, stale=[k for k, (_, _, s) in data.items() if s]
     )
     view["completion_check"] = progress(store, state)
+    if environ.get("MEDIPLAN_BUILDING_EXPERIMENT") == "cluster":
+        from tools.traffic_sections import PARTS
+        view["revisions"][PARTS] = store.read([PARTS])[PARTS][0]
+        n, r, stale = store.describe(["cluster_review"])["cluster_review"]
+        view["revisions"]["cluster_review"] = n
+        if r and not stale:
+            view["review_result"] = r
+        if role == "reviewer":
+            view["completion_check"] = {
+                "ready": not reviewed(
+                    CompletionContext(
+                        state["completion_scope"],
+                        tuple(state.get("evidence", ())),
+                        store.read,
+                        store.published_history,
+                    )
+                ).reason
+            }
+    draft = data[STUDY][1] or {}
+    if draft.get("paired") and not f:
+        ref = (o or {}).get("reference", {})
+        view["paired_experiment"] = {
+            "round": ref.get("round", 0),
+            "guidance": "当前底图已在 Store 中。优先从 staff_face_options 选择能绕开候诊的第二工作门，不能把工作用房当作通道。"
+            "首轮 Layout 试算一次后 finish blocked，说明效果和下一步，请 Lead 再委派 Topology。"
+            "第二轮 Layout 核验后 select，允许回退。无需 read_artifact。",
+        }
+        if role == "lead" and draft.get("round") == 1:
+            view["paired_experiment"]["feedback"] = (
+                "未发布，首轮实测完成。请新委派 topology，使用 organize 和当前 brief_revision，不能用 edit 或 resume_from。然后新委派 layout 选案。"
+            )
     if not p:
         return view
+    if p.get("campus"):
+        from tools.campus import view as campus_view
+
+        obs = campus_view(data, role)
+        if environ.get("MEDIPLAN_BUILDING_EXPERIMENT") in ("weave","cluster") and "brief" in p:
+            from tools.clinical_program import context
+
+            obs = context(obs, data, role, cluster=environ.get("MEDIPLAN_BUILDING_EXPERIMENT")=="cluster")
+            if environ.get("MEDIPLAN_BUILDING_EXPERIMENT") == "cluster":
+                from tools.traffic_design import context as traffic_context
+
+                obs = traffic_context(obs, data, role, store, evidence=state.get("evidence", ()))
+            if environ.get("MEDIPLAN_BUILDING_EXPERIMENT") == "weave":
+                from tools.weave import band_context
+                obs = band_context(obs, data)
+        return view | obs
     view["commission"] = p.get("commission")
     view["requirements"] = {
         k: p[k] for k in ("scale", "departments", "pharmacy", "lab", "imaging", "minimum_lobby") if k in p
@@ -143,16 +215,36 @@ def status(store, state):
             ]
     if get(STUDY) and role in ("topology", "layout", "lead"):
         study = get(STUDY)
+        if study.get("paired") and o and o.get("reference") and not f:
+            from tools.draft import comparison_table
+
+            view["paired_measures"] = comparison_table(study, o["reference"])
+        if p.get("spatial") and not f and role in ("topology", "lead"):
+            from tools.draft import report
+
+            view["current_draft"] = {"from_study": data[STUDY][0], "results": report(study, p)}
+            if role == "topology":
+                view["draft_intent"] = study["intent"]
         if study["sources"].get(ORG) == data[ORG][0]:
             if role == "layout" and not view["completion_check"].get("ready"):
                 view["candidates"] = comparison(study)
             else:
                 view["trials"] = [(i + 1, t["errors"][:1]) for i, t in enumerate(study["trials"])]
     if o:
+        if role == "layout" and o.get("reference") and not f:
+            from tools.draft import feedback
+
+            ref = o["reference"]
+            view["approved_draft"] = {
+                "from_study": ref["study"],
+                "candidate": ref["candidate"],
+                "before": feedback(ref["trial"]),
+                "permit_restore": ref["restore"],
+            }
         view["reason"] = o["decision"][:350]
         intent = f["intent"] if f else o["intent"]
         view["arrival_group"] = intent["first"]
-        if state.get("completion_scope", {}).get("operation") == "edit" and f:
+        if state.get("completion_scope", {}).get("operation") == "edit" and f and not p.get("spatial"):
             first = intent["first"]
             view["lock"] = dict(
                 replacement=next(g for g in intent["groups"] if g["name"] == first),
@@ -176,6 +268,14 @@ def status(store, state):
             view["selection_basis"] = "只有选中有效候选才会改变现行 floor。此时测旧版无法判断新提案。"
     if f:
         view["floor"] = {"revision": data[FLOOR][0], "choice": f["decision"], "change": f["change"]}
+    if p.get("spatial"):
+        from tools.spatial_design import context
+
+        context(view, p, b, role)
+    if p.get("whole_design"):
+        from tools.architect import overview
+
+        overview(view, p, b, role, get(STUDY), o or data[ORG][1])
     return view
 
 
@@ -265,13 +365,13 @@ class GroundRuntime(Runtime):
                 change=scene["floor"]["change"],
                 net=check["net"],
                 footprint=check["footprint"],
-                reachable=check["reachable"],
+                **({"transfer": check["transfer"]} if "transfer" in check else {"reachable": check["reachable"]}),
             )
         )
 
     def scoped_tools(self, state, available):
         registered = super().scoped_tools(state, available)
-        if state.get("completion_type") not in STANDARDS:
+        if state.get("completion_type") not in STANDARDS and state.get("completion_type") != "cluster_review":
             return registered
         # Complete role views are regenerated from Store. Keep paged records available for targeted checks.
         own = [r["tool"] for r in state.get("evidence", []) if r["agent"] == state["agent"]]
@@ -280,7 +380,8 @@ class GroundRuntime(Runtime):
             omit.add("read_artifact")
         if own.count("read_state") >= 1:
             omit.add("read_state")
-        if progress(self.store, state).get("ready"):
+        whole = self.store.read([PROJECT])[PROJECT][1].get("whole_design")
+        if progress(self.store, state).get("ready") and not (whole and state["agent"] == "layout"):
             return {"finish": registered["finish"]}
         registered = {k: v for k, v in registered.items() if k not in omit}
         if state["agent"] == "topology":
@@ -293,9 +394,23 @@ class GroundRuntime(Runtime):
             )
             if not own_study:
                 registered.pop(SELECT.name, None)
+        if whole and state["agent"] == "lead":
+            n, study, stale = self.store.describe(ALL)[STUDY]
+            if stale or not study or not any(not t["errors"] for t in study["trials"]):
+                registered.pop(SELECT.name, None)
         writers = [t for t in registered.values() if t.publishes]
         if writers:
-            versions = self.store.describe(ALL)
+            versions = self.store.describe(tuple(dict.fromkeys([*ALL, *(t.publishes for t in writers)])))
+            from tools.draft import paired_tools
+
+            paired_tools(registered, versions)
+            if whole and not versions[PROJECT][1].get("campus"):
+                from tools.architect import scope_organization, scope_trials
+
+                scope_trials(registered, versions)
+                if ORGANIZE.name in registered:
+                    scope_organization(registered, versions)
+            writers = [t for t in registered.values() if t.publishes]
             for tool in writers:
                 props = dict(tool.parameters["properties"])
                 for field, key in (
@@ -342,22 +457,130 @@ class GroundRuntime(Runtime):
                 n, _, stale = self.store.describe([key])[key]
                 if stale or scope[name] != n:
                     raise ToolError("stale_source", f"Check {key} r{n} and upstream sources.")
+        if scope.get("operation") == "edit" and self.store.read([PROJECT])[PROJECT][1].get("spatial"):
+            raise ToolError(
+                "joint_design", "Joint geometry requires a new organization, not a locked local edit"
+            )
         return scope
 
 
 def build(model, store, load_prompt, checkpointer, **limits):
-    limits.setdefault("history_bytes", 5100)
+    limits.setdefault("history_bytes", 32000 if environ.get("MEDIPLAN_BUILDING_EXPERIMENT")=="cluster" else 5100)
+    active = roles()
+    if store.read([PROJECT])[PROJECT][1].get("spatial"):
+        active = tuple(
+            replace(a, prompt="group/spatial_" + a.name) if a.name in ("topology", "layout") else a
+            for a in active
+        )
+    artifacts = ARTIFACTS
+    standards = dict(STANDARDS)
+    if store.read([PROJECT])[PROJECT][1].get("whole_design"):
+        if not store.read([PROJECT])[PROJECT][1].get("spatial"):
+            raise ToolError("whole_design", "Whole-building planning needs a spatial commission")
+        active = tuple(
+            replace(
+                a,
+                prompt="group/whole_" + a.name,
+                tools={"lead": (SELECT.name,), "layout": (GENERATE.name,)}.get(a.name, a.tools),
+                read_keys=ALL if a.name == "analyst" else a.read_keys,
+            )
+            for a in active
+        )
+        standards = {
+            **STANDARDS,
+            "layout": CompletionStandard(
+                "Publish a measured draft and explain unresolved design issues to Lead.",
+                object_schema(operation={"const": "compose"}, organization_revision=POS),
+                lambda c: completion(c, False),
+            ),
+        }
+    campus = store.read([PROJECT])[PROJECT][1].get("campus")
+    entry = "lead"
+    if campus:
+        from tools.campus import analyst_tool
+
+        project = store.read([PROJECT])[PROJECT][1]
+        active = tuple(replace(a, prompt="group/campus_" + a.name) for a in active)
+        if "brief" not in project:
+            entry = "analyst"
+            active = tuple(a for a in active if a.name == "analyst")
+            if "agent_step_budgets" in limits:
+                limits["agent_step_budgets"] = {"analyst": limits["agent_step_budgets"]["analyst"]}
+            registered = (analyst_tool(project),)
+        else:
+            from tools.campus import design_tools
+
+            active = tuple(replace(a, tools=(ORGANIZE.name,)) if a.name == "topology" else a for a in active)
+            if environ.get("MEDIPLAN_BUILDING_EXPERIMENT") == "weave":
+                from tools.weave import design_tools
+
+                active = tuple(replace(a, prompt="group/weave_" + a.name) for a in active)
+            elif environ.get("MEDIPLAN_BUILDING_EXPERIMENT") == "cluster":
+                from tools.cluster import REVIEW
+                from tools.traffic_design import TOPOLOGY, design_tools as intent_tools
+                from tools.traffic_sections import PARTS
+
+                design_tools = partial(intent_tools, store=store)
+
+                from tools.group_design import artifact
+
+                standards["topology"] = CompletionStandard(
+                    "Organize or rework the current brief before selection.",
+                    object_schema(operation={"const": "organize"}, brief_revision=POS),
+                    lambda c: publication(c, "topology", ORGANIZE),
+                )
+                active = tuple(
+                    (
+                        replace(a, description="Design on the current brief via organize", tools=TOPOLOGY)
+                        if a.name == "topology"
+                        else a
+                    )
+                    for a in active
+                )
+                artifacts = ARTIFACTS | {
+                    REVIEW.publishes: artifact(["candidate", "study_revision", "errors"]),
+                    PARTS: artifact(["groups", "links", "missing"])
+                }
+                active = tuple(
+                    replace(
+                        a,
+                        prompt="group/intent_" + a.name,
+                        read_keys=ALL + (REVIEW.publishes,PARTS),
+                        delegates=a.delegates + ("reviewer",) if a.name == "lead" else a.delegates,
+                    )
+                    for a in active
+                )
+                active += (
+                    Agent(
+                        "reviewer",
+                        "Independent relation review",
+                        "group/cluster_reviewer",
+                        (REVIEW.name,),
+                        ALL + (REVIEW.publishes,PARTS),
+                        delegated_task_type="cluster_review",
+                    ),
+                )
+                standards = standards | dict(
+                    cluster_review=CompletionStandard(
+                        "Review one current candidate",
+                        object_schema(study_revision=POS, candidate=POS),
+                        reviewed,
+                    )
+                )
+            registered = design_tools(project)
+    else:
+        registered = tools(store)
     return GroundRuntime(
         model,
         store,
-        roles(),
-        tools(store),
-        artifacts=ARTIFACTS,
+        active,
+        registered,
+        artifacts=artifacts,
         load_prompt=load_prompt,
-        completion_standards=STANDARDS,
+        completion_standards=standards,
         task_context=partial(status, store),
         **limits,
-    ).graph("lead", checkpointer=checkpointer)
+    ).graph(entry, checkpointer=checkpointer)
 
 
 def delivery_state(store, state):

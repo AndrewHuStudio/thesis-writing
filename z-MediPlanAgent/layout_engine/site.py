@@ -1,6 +1,7 @@
 """Site and programme constraints."""
 
-from shapely.geometry import Polygon, box
+from itertools import pairwise
+from shapely.geometry import LineString, Point, Polygon, box
 from .packing import Conflict, chains
 
 
@@ -9,22 +10,49 @@ def anchors(project):
     return {a["id"]: a["point"] for a in s["entrance_anchors"] + s.get("optional_anchors", [])}
 
 
+def redline(project):
+    boundary = project["layout_site"]["boundary"]["polygon"]
+    return Polygon(boundary["exterior"], boundary.get("holes", []))
+
+
+def normal(project, key):
+    ring = redline(project).exterior
+    at = Point(anchors(project)[key])
+    edge = min((LineString(s) for s in pairwise(ring.coords) if s[0] != s[1]), key=at.distance)
+    (x, y), (u, v) = edge.coords
+    scale = (1 if ring.is_ccw else -1) / edge.length
+    return (v - y) * scale, (x - u) * scale
+
+
+def approach_face(project, key):
+    """Arrival side (west, south, east, north) from the local redline outward normal."""
+    x, y = normal(project, key)
+    return max(range(4), key=lambda i: (-x, -y, x, y)[i])
+
+
 def domain(project):
     site = project["layout_site"]
     if site["units"] != "m" or len(site["buildable_areas"]) != 1 or project.get("fixed_objects"):
         raise Conflict("requires one unobstructed metric parcel")
     p = site["buildable_areas"][0]["polygon"]
-    region = Polygon(p["exterior"], p.get("holes", []))
-    if not region.equals(box(*region.bounds)):
-        raise Conflict("nonrectangular buildable region")
+    try:
+        region = Polygon(p["exterior"], p.get("holes", []))
+        parcel = redline(project)
+    except (ValueError, KeyError, TypeError) as exc:
+        raise Conflict("invalid metric rings") from exc
+    if not all(r.is_valid and r.area > 0 for r in (region, parcel)) or not parcel.covers(region):
+        raise Conflict("invalid redline or buildable region")
     return region
 
 
 def validate(project, org):
     rooms = project["rooms"]
     groups = org["groups"]
-    if not 1 <= len(groups) <= 8:
-        raise Conflict("search budget supports 1 to 8 groups")
+    # In joint solving the group name is an ownership label. Only the legacy
+    # assembly enumerates group order and needs a cap of eight.
+    limit = 30 if org.get("programme") and org.get("centres") else 8
+    if not 1 <= len(groups) <= limit:
+        raise Conflict(f"search budget supports 1 to {limit} groups")
     names = [g["name"] for g in groups]
     ids, keys, hubs = [], [], []
     for g in groups:
@@ -67,9 +95,11 @@ def validate(project, org):
 
 
 def site_frame(project, org):
-    x0, y0, x1, y1 = domain(project).bounds
-    x, y = anchors(project)[org["main"]]
-    face = min(range(4), key=lambda i: abs([y - y0, x - x1, y - y1, x - x0][i]))
+    allowed = domain(project)
+    if not allowed.equals(box(*allowed.bounds)):
+        raise Conflict("legacy assembly needs rectangular site; use joint solver")
+    x0, y0, x1, y1 = allowed.bounds
+    face = (approach_face(project, org["main"]) - 1) % 4
     w, h = x1 - x0, y1 - y0
 
     def world(u, v):

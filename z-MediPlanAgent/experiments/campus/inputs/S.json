@@ -1,0 +1,621 @@
+{
+  "project": {
+    "campus": true,
+    "whole_design": true,
+    "spatial": true,
+    "commission": "社区医疗中心",
+    "gross": [
+      600,
+      900
+    ],
+    "layout_site": {
+      "units": "m",
+      "boundary": {
+        "polygon": {
+          "exterior": [
+            [
+              0,
+              0
+            ],
+            [
+              48,
+              0
+            ],
+            [
+              48,
+              27
+            ],
+            [
+              39,
+              36
+            ],
+            [
+              6,
+              36
+            ],
+            [
+              0,
+              22
+            ],
+            [
+              0,
+              0
+            ]
+          ],
+          "holes": []
+        }
+      },
+      "buildable_areas": [
+        {
+          "polygon": {
+            "exterior": [
+              [
+                3.0,
+                3.0
+              ],
+              [
+                44.0,
+                3.0
+              ],
+              [
+                44.0,
+                25.343145750507617
+              ],
+              [
+                38.34314575050762,
+                31.0
+              ],
+              [
+                7.121045616798819,
+                31.0
+              ],
+              [
+                3.0,
+                21.38422689413609
+              ],
+              [
+                3.0,
+                3.0
+              ]
+            ],
+            "holes": []
+          }
+        }
+      ],
+      "setbacks": [
+        3,
+        4,
+        4,
+        5,
+        3,
+        3
+      ],
+      "roads": [
+        {
+          "edge": 3,
+          "name": "社区步行街",
+          "width": 10
+        },
+        {
+          "edge": 1,
+          "name": "街坊支路",
+          "width": 8
+        },
+        {
+          "edge": 5,
+          "name": "服务巷",
+          "width": 6
+        }
+      ],
+      "entrance_anchors": [
+        {
+          "id": "main",
+          "point": [
+            22.5,
+            36.0
+          ],
+          "road_point": [
+            22.5,
+            41.0
+          ],
+          "edge": 3,
+          "label": "社区公众"
+        },
+        {
+          "id": "staff",
+          "point": [
+            48.0,
+            21.87
+          ],
+          "road_point": [
+            52.0,
+            21.87
+          ],
+          "edge": 1,
+          "label": "医护"
+        },
+        {
+          "id": "logistics",
+          "point": [
+            48.0,
+            5.94
+          ],
+          "road_point": [
+            52.0,
+            5.94
+          ],
+          "edge": 1,
+          "label": "物资"
+        },
+        {
+          "id": "waste",
+          "point": [
+            0.0,
+            9.899999999999999
+          ],
+          "road_point": [
+            -3.0,
+            9.899999999999999
+          ],
+          "edge": 5,
+          "label": "污物转运"
+        }
+      ],
+      "reservations": [
+        "北侧社区步行前场",
+        "东北街角退让",
+        "东西分设补给与回收"
+      ]
+    },
+    "demand": "单层全科、慢病随访、公共卫生、基础检查和处置、药事与保障。可复合使用。",
+    "services": {
+      "A": {
+        "zone": "Z01",
+        "name": "综合服务"
+      },
+      "B": {
+        "zone": "Z02",
+        "name": "全科"
+      },
+      "G": {
+        "zone": "Z03",
+        "name": "基础检查"
+      },
+      "K": {
+        "zone": "Z04",
+        "name": "治疗处置"
+      },
+      "J": {
+        "zone": "Z05",
+        "name": "药事"
+      },
+      "E": {
+        "zone": "Z08",
+        "name": "公卫"
+      },
+      "U": {
+        "zone": "Z11",
+        "name": "医护"
+      },
+      "W": {
+        "zone": "Z12",
+        "name": "后勤"
+      },
+      "Y": {
+        "zone": "Z13",
+        "name": "设备"
+      }
+    },
+    "rooms": {
+      "A01": {
+        "name": "分诊",
+        "area": 17,
+        "places": 1,
+        "service": "A",
+        "zone": "Z01",
+        "short": 3.009867106700892,
+        "cap": 26.35,
+        "kind": "clinical"
+      },
+      "A02": {
+        "name": "挂号收费",
+        "area": 14,
+        "places": 1,
+        "service": "A",
+        "zone": "Z01",
+        "short": 2.731409892344977,
+        "cap": 21.7,
+        "kind": "clinical"
+      },
+      "A03": {
+        "name": "公共卫生间",
+        "area": 15,
+        "places": 1,
+        "service": "A",
+        "zone": "Z01",
+        "short": 2.8272778427314145,
+        "cap": 23.25,
+        "kind": "clinical"
+      },
+      "A04": {
+        "name": "无障碍卫生间",
+        "area": 9,
+        "places": 1,
+        "service": "A",
+        "zone": "Z01",
+        "short": 2.19,
+        "cap": 13.95,
+        "kind": "clinical"
+      },
+      "B01": {
+        "name": "综合候诊",
+        "area": 34,
+        "places": 12,
+        "service": "B",
+        "zone": "Z02",
+        "short": 3.3,
+        "cap": 52.7,
+        "kind": "clinical"
+      },
+      "B02": {
+        "name": "全科诊室1",
+        "area": 16,
+        "places": 1,
+        "service": "B",
+        "zone": "Z02",
+        "short": 2.92,
+        "cap": 24.8,
+        "kind": "clinical"
+      },
+      "B03": {
+        "name": "全科诊室2",
+        "area": 16,
+        "places": 1,
+        "service": "B",
+        "zone": "Z02",
+        "short": 2.92,
+        "cap": 24.8,
+        "kind": "clinical"
+      },
+      "B04": {
+        "name": "全科诊室3",
+        "area": 16,
+        "places": 1,
+        "service": "B",
+        "zone": "Z02",
+        "short": 2.92,
+        "cap": 24.8,
+        "kind": "clinical"
+      },
+      "B05": {
+        "name": "慢病随访",
+        "area": 17,
+        "places": 1,
+        "service": "B",
+        "zone": "Z02",
+        "short": 3.009867106700892,
+        "cap": 26.35,
+        "kind": "clinical"
+      },
+      "G01": {
+        "name": "采血",
+        "area": 15,
+        "places": 1,
+        "service": "G",
+        "zone": "Z03",
+        "short": 2.8272778427314145,
+        "cap": 23.25,
+        "kind": "clinical"
+      },
+      "G02": {
+        "name": "快检",
+        "area": 19,
+        "places": 1,
+        "service": "G",
+        "zone": "Z03",
+        "short": 3.181996228784692,
+        "cap": 29.45,
+        "kind": "clinical"
+      },
+      "G03": {
+        "name": "心电",
+        "area": 15,
+        "places": 1,
+        "service": "G",
+        "zone": "Z03",
+        "short": 2.8272778427314145,
+        "cap": 23.25,
+        "kind": "clinical"
+      },
+      "G04": {
+        "name": "超声",
+        "area": 19,
+        "places": 1,
+        "service": "G",
+        "zone": "Z03",
+        "short": 3.181996228784692,
+        "cap": 29.45,
+        "kind": "clinical"
+      },
+      "K01": {
+        "name": "治疗",
+        "area": 19,
+        "places": 1,
+        "service": "K",
+        "zone": "Z04",
+        "short": 3.181996228784692,
+        "cap": 29.45,
+        "kind": "clinical"
+      },
+      "K02": {
+        "name": "换药",
+        "area": 15,
+        "places": 1,
+        "service": "K",
+        "zone": "Z04",
+        "short": 2.8272778427314145,
+        "cap": 23.25,
+        "kind": "clinical"
+      },
+      "K03": {
+        "name": "输液",
+        "area": 32,
+        "places": 5,
+        "service": "K",
+        "zone": "Z04",
+        "short": 3.3,
+        "cap": 49.6,
+        "kind": "clinical"
+      },
+      "J01": {
+        "name": "取药",
+        "area": 15,
+        "places": 2,
+        "service": "J",
+        "zone": "Z05",
+        "short": 2.8272778427314145,
+        "cap": 23.25,
+        "kind": "clinical"
+      },
+      "J02": {
+        "name": "调剂药库",
+        "area": 24,
+        "places": 1,
+        "service": "J",
+        "zone": "Z05",
+        "short": 3.3,
+        "cap": 37.2,
+        "kind": "clinical"
+      },
+      "E01": {
+        "name": "公卫咨询",
+        "area": 16,
+        "places": 1,
+        "service": "E",
+        "zone": "Z08",
+        "short": 2.92,
+        "cap": 24.8,
+        "kind": "clinical"
+      },
+      "E02": {
+        "name": "预防保健",
+        "area": 20,
+        "places": 1,
+        "service": "E",
+        "zone": "Z08",
+        "short": 3.264659247149693,
+        "cap": 31.0,
+        "kind": "clinical"
+      },
+      "E03": {
+        "name": "健康宣教",
+        "area": 25,
+        "places": 1,
+        "service": "E",
+        "zone": "Z08",
+        "short": 3.3,
+        "cap": 38.75,
+        "kind": "clinical"
+      },
+      "U01": {
+        "name": "医护更衣",
+        "area": 14,
+        "places": 1,
+        "service": "U",
+        "zone": "Z11",
+        "short": 2.731409892344977,
+        "cap": 21.7,
+        "kind": "clinical"
+      },
+      "U02": {
+        "name": "全科工作",
+        "area": 18,
+        "places": 1,
+        "service": "U",
+        "zone": "Z11",
+        "short": 3.0971277015970777,
+        "cap": 27.9,
+        "kind": "clinical"
+      },
+      "W01": {
+        "name": "清洁接收",
+        "area": 12,
+        "places": 1,
+        "service": "W",
+        "zone": "Z12",
+        "short": 2.5287941790505606,
+        "cap": 18.6,
+        "kind": "clinical"
+      },
+      "W02": {
+        "name": "医材库",
+        "area": 12,
+        "places": 1,
+        "service": "W",
+        "zone": "Z12",
+        "short": 2.5287941790505606,
+        "cap": 18.6,
+        "kind": "clinical"
+      },
+      "W03": {
+        "name": "污物暂存",
+        "area": 10,
+        "places": 1,
+        "service": "W",
+        "zone": "Z12",
+        "short": 2.308462691922917,
+        "cap": 15.5,
+        "kind": "clinical"
+      },
+      "W04": {
+        "name": "保洁",
+        "area": 9,
+        "places": 1,
+        "service": "W",
+        "zone": "Z12",
+        "short": 2.19,
+        "cap": 13.95,
+        "kind": "clinical"
+      },
+      "Y01": {
+        "name": "设备间",
+        "area": 13,
+        "places": 1,
+        "service": "Y",
+        "zone": "Z13",
+        "short": 2.632052431088712,
+        "cap": 20.15,
+        "kind": "clinical"
+      }
+    },
+    "trips": [
+      {
+        "role": "全科初诊",
+        "gate": "main",
+        "stops": [
+          "@",
+          "A01",
+          "A02",
+          "B01",
+          "B02",
+          "G01",
+          "B02",
+          "J01",
+          "@"
+        ],
+        "id": "T01"
+      },
+      {
+        "role": "全科预约",
+        "gate": "main",
+        "stops": [
+          "@",
+          "B01",
+          "B02",
+          "J01",
+          "@"
+        ],
+        "id": "T02"
+      },
+      {
+        "role": "治疗",
+        "gate": "main",
+        "stops": [
+          "@",
+          "A01",
+          "B02",
+          "K01",
+          "K03",
+          "J01",
+          "@"
+        ],
+        "id": "T03"
+      },
+      {
+        "role": "staff",
+        "gate": "staff",
+        "stops": [
+          "@",
+          "U01",
+          "U02",
+          "B02",
+          "K01",
+          "@"
+        ],
+        "id": "T04"
+      },
+      {
+        "role": "logistics",
+        "gate": "logistics",
+        "stops": [
+          "@",
+          "W01",
+          "W02",
+          "J02",
+          "@"
+        ],
+        "id": "T05"
+      },
+      {
+        "role": "waste",
+        "gate": "waste",
+        "stops": [
+          "@",
+          "K01",
+          "G01",
+          "W03",
+          "@"
+        ],
+        "id": "T06"
+      },
+      {
+        "role": "社区老人",
+        "gate": "main",
+        "stops": [
+          "@",
+          "A01",
+          "B05",
+          "G03",
+          "J01",
+          "@"
+        ],
+        "id": "T07"
+      },
+      {
+        "role": "公卫",
+        "gate": "main",
+        "stops": [
+          "@",
+          "E01",
+          "E02",
+          "E03",
+          "@"
+        ],
+        "id": "T08"
+      }
+    ],
+    "brief": {
+      "adjust": [
+        {
+          "unit": "B",
+          "name": "综合候诊",
+          "area": 34,
+          "count": 1,
+          "places": 12
+        }
+      ],
+      "decision": "调度表统计净面积476 m²：综合服务55、全科(34+48+17)99、基础检查68、治疗处置66、药事39、公卫61、医护32、后勤43、设备13。按房间净面积×间数核对；综合候诊34 m²标注17个座位，人均2 m²少于一般成人候诊单座活动净面积2.5 m²，下调为12座，其余座位及工位按原表（全科诊室3间各1床座，输液5座，取药2工位，均为功能位不合算为人数）。原476 m²为基础房间净面积，未含主厅、交通与墙柱；净面积取整为476 m²并报为固定假设，未取得楼面工艺成果不宣称合规。间距、门前厅、卫生间、药事、公卫等按标注的区域功能和真实案例节点语义分配，不据节点数推算面积。主厅设定主门高峰每小时24名患者到达、平均陪同0.7人、入口厅停留15分钟、人均活动净面积1.8 m²（自助机、导医分流、排队登记暂留复合，不挤占急诊与检查等候）。高峰同时人数为24×(1+0.7)×15/60=10.2人，向上取整11人；主厅净面积下限=11×1.8=19.8 m²，取20 m²。共用主厅与综合候诊，但综合候诊专供二级候诊，不替代入口厅；综合候诊座位作为大厅溢出缓冲。目标首层净面积约476 m²（小于建筑增量600–900 m²红线），其六成约286 m²系全部净房间与共享主厅合计；主厅约占总净面积20/476=4.2%，位于3%–10%区间；净面积外另留约20–25%交通、墙体及结构设备余量，建议首层建筑面积约600–650 m²，在600–900 m²内。",
+      "dwell_minutes": 15,
+      "escorts": 0.7,
+      "expected_revision": 0,
+      "peak_hour": 24,
+      "per_person": 1.8,
+      "project_revision": 1,
+      "sharing": "共用入口主厅：主门高峰到达后分诊排队、自助挂号/收费、导医与等候暂留在厅内复合；挂号收费与分诊分设但共享排队区，不设独立收费前室，减少重复候诊。主厅兼作全科预约和老人就诊的到达缓冲，二级候诊仍由综合候诊承担。全科诊室由初诊、预约和复诊共用，采血后回诊不新增诊室；慢病随访、心电和公卫流线共用公共卫生候诊及主厅暂留。医护更衣、全科工作区与治疗区共用医护通道。后勤清洁接收和医材库共用一个到货缓冲，非开放时段上锁；调剂药库与取药窗口共享药事柜台后台，但药品收发与污物暂存分门设置。各房间门位与走道净宽待楼面布局确定，当前只做功能容量策划。",
+      "occupants": 11,
+      "lobby": 20,
+      "room_net": 476
+    }
+  },
+  "sha256": "ae2dc6461490cc761c2d0eaf5c6efceea16759f3567edd149d0bb3815cf07936"
+}

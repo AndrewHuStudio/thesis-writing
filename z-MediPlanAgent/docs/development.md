@@ -215,6 +215,14 @@ Lead 根据用户目标、已具备的成果、专业能力及执行反馈决定
 
 反馈由专业检查及完成校验根据真实证据形成，并通过现有任务交接机制返回 Lead。
 
+#### 匿名整层实验的容量与公共图
+
+`brief09` 下以 `MEDIPLAN_HANDOFF_EXPERIMENT=decisions13` 显式启用，沿用 `programme-area/1` 与 contacts11b 的 Frequency 权重。原实验开关可继续复核旧协议。
+
+- Analyst 提交 `capacity`，按本层高峰一小时逐用途核对独立到诊、仅检查、同窗回诊次数、服务率与利用率。工具据房表计算各科供需，失败不写入任务书。未核算的旧任务书不能直接在新协议下发布组织。
+- Topology 先读取当前候选，按 P 编号选择和说明。公共父子边需明确选择 `parent_links` 才推导，独立图用 `explicit` 与 `links`。回路段指定 `between`，受控工作联系只由 `back` 编译。可选 `geometry` 表达轴线、进深、分区带和室外保留。
+- 初版省略 `feedback`。真实试排后修订必须携带同版 study 和 receipt，组织号由 expected_revision 指定。校验退回不产生试排编号。工具按原有依赖与授权写入。容量算术通过不证明客流真实，组织出版也不保证几何有解。
+
 #### Analyst 与 Topology 的反馈闭环
 
 Topology 可以在概念设计或修订过程中用 `report_design_issue` 发布 `design_issues`。报告记录规则或要求 ID、受影响对象、原成果版本、观察、专业依据和建议。即使拓扑任务因问题阻塞，Lead 也能从委派回执获得问题登记版本。Lead 读取报告后自行选择补证、需求修订、拓扑自修或用户决策。没有反馈的拓扑任务可以直接完成原委派。
@@ -326,17 +334,45 @@ Analyst 在现有项目 Store 中维护一个当前工作草稿 `design_brief_dr
 重点能力：
 
 - 理解空间需求、功能分区及场地条件。
-- 接入 GCN 模型，获得空间关系预测及相关置信信息。
+- 接入 MediGraph，获得直接通行候选和分数。新科室组团实验默认使用 Frequency。
 - 结合专业知识、医疗服务流程及设计约束进行拓扑组织。
 - 区分空间相邻、直接连通、经交通空间可达及隔离关系。
 - 检查空间关系完整性、连通性及设计冲突。
 - 根据用户修改委托和几何校验结果调整拓扑关系。
 
-GCN 主要用于空间关系预测及拓扑设计辅助，不直接承担完整几何平面生成。
-
-保留模型版本、预测结果及其分数含义，使 GCN 的实际贡献能够在后续研究实验中得到验证。
+保留模型版本、预测结果、分数含义、拓扑取舍和成图复核。第三章的召回率与平面上的实际贡献需分别验证。GCN 与 MLP 用作对照，早期明确请求 GCN 的委托保留原口径。
 
 ### 5.3 Layout — 平面生成智能体
+
+科室交通图实验从子项目根目录执行 `.venv/Scripts/python.exe -X utf8 -m experiments.campus.run cluster 全新批次名 M`，始终显式传 M。创建空白数据库，默认 Frequency，原始结果在 `workspace/acceptance/sites-1223/批次名/`。先核对冻结摘要和授权范围。角色不提供坐标、固定形状或街道数量。`cluster` 入口使用 `corrections` 提交必要分类纠错，保留冻结柜台和内部权限。Topology 先通过 `consult_access` 查看本版预测。`edit_traffic` 按任务书与草稿修订号原子写入一批命令，每行可展开多个显式目标。`set R编号` 和 `del R编号` 只修改指定关系，`prefer` 指优先，`serves` 不开门。用 `organize_ground_floor` 发布并说明预测取舍。旧片段接口只作历史复核。合并后每个候诊分配节点必须有实际服务目标和两个不同的可通行分支。更换任务书后不得套用旧片段。
+
+`study_ground_floor` 的 `pursue` 指定本次试排争取的优先开口 ID，空数组允许放宽。原图等级保留，回执列明兑现与放宽项。工具记录单元各轮求解、几何与接入面、失败证据及试排报告。局部有限候选耗尽、几何未通过、求解不确定要分别反馈。只有当前版独立复核通过后，Lead 才能选择。以 `tools.group_design.handoff` 核对原候选、几何和复验摘要。不要用旧版图册脚本推测新格式的门表。
+
+03B 三次空库均未发布整楼组织。`experiments.campus.intent_handoff` 只验证局部真实专业交接，不能替代整楼调度。见[03B 实测与限制](../../docs/平面生成/2026-12-23/03B-真实智能体全链路/README.md)。
+
+04 的 `experiments.campus.concept_run` 只做研究者意图的离线对照。使用全新目录，保留逐轮结果，`matrix` 模式仅供原始对照复现。由 `concept_audit` 重新检查同版输入、实际门窗、角色行程、组团与院落。核对案例子图与 Frequency 的只读回执用 `concept_consult`。隔离的 `concept_handoff` 是会向外部模型发送局部任务的独立入口，离线复核不调用它的运行函数。复现步骤、测试范围与限制见[04 图册说明](../../docs/平面生成/2026-12-23/04-建筑整体构思与分层协同生成/README.md)。
+
+05 离线复核用 `.venv\Scripts\python.exe -B -m experiments.campus.scale_audit`，原库按只读方式打开。真实调用要求本题授权、空库与本地预检。补测仅限已复现的接口故障，使用同线程副本和剩余预算。见[05 交接证据](../../docs/平面生成/2026-12-23/05-三尺度真实任务/README.md)。
+
+06 离线核验用 `.venv\Scripts\python.exe -B -m experiments.campus.layer_audit small repair`。批次保存独立原库、真实交接和只读 Layout 回放。`MEDIPLAN_ROOM_TARGETS=programme-area/1` 仅改变分层实验的策划面积解释，保留原任务。离线复算不生成选案或正式回执。见[06 交付与停点](../../docs/平面生成/2026-12-23/06-分层并行求解与真实任务/README.md)。
+
+07 在本机有同批封存库及已核对标注摘要时，可用 `.venv\Scripts\python.exe -B -m experiments.campus.form_replay check07` 从只读库复算。批次名须未使用，再以 `form_audit` 验图。供旧方案续改，禁止把本地复算写成选案。见[07 图册与限制](../../docs/平面生成/2026-12-23/07-建筑形体与组团空间协同/README.md)。
+
+08 在封存库上可用 `.venv\Scripts\python.exe -B -X utf8 -m experiments.campus.coop_audit large medium small` 重核同版试排和交付，再用 `experiments.campus.coop_review` 重放发布参数。保留真实调用、历史中断和离线诊断的区别。见[08 图册与限制](../../docs/平面生成/2026-12-23/08-多智能体自主构思与拓扑—几何双向协同/README.md)。
+
+09 用 `experiments.campus.campaign09` 分离项目、检查点与每次冷启动。新委托仅测试本轮已冻结指纹的三份匿名 Markdown。每间诊室按一个问诊单元，入口停留和全程分开表达。重核可运行 `.venv\Scripts\python.exe -B -X utf8 -m experiments.campus.audit09 medium/1 large/1 small/1`。仅对已有组织和试排版本使用 `experiments.campus.replay09`，从前序策划及关系图重新生成，禁止载入成图或冒充 Lead 选案。见[09 图册与限制](../../docs/平面生成/2026-12-24/09-自主需求策划与建筑整体组织/README.md)。
+
+分开验证。先用 `-m pytest -q tests/test_traffic_draft.py tests/test_cold_floor.py tests/test_traffic.py tests/test_traffic_geometry.py tests/test_traffic_publication.py tests/test_traffic_tools.py tests/test_orthogonal.py tests/test_building_graph.py tests/test_expression.py` 检查交通图，再用 `-m experiments.campus.offline_m embedding-1223-01 replay` 重算已记录的边界冲突与整楼。替换 replay 为全新目录名才会从头试两种人工公共图。`-m experiments.campus.traffic_recheck embedding-1223-01 新库名` 离线验证发布和失效。研究者固定边界、反馈与局部重算须明确标注，不能视为模型自主构思。实验依据和输出详见本轮图册。
+
+冻结任务的条带对照实验使用 `python -X utf8 -m experiments.campus.run weave 新批次名 LMS "本次设计侧重点"`，每案使用空白数据库，保留原 `design` 的基准入口。实验子进程按 `MEDIPLAN_BUILDING_EXPERIMENT=weave` 加载四角色协议，继续使用原 Core 权限、成果版本与交付校验。旧版有行程的批次可使用 `python -X utf8 -m experiments.campus.review L=批次名` 复核。条件版本 5 使用 `tools.group_design.handoff` 复核原数据库。
+
+[设计工具](../tools/weave.py)让 Analyst 在冻结内容外写入设计依据。Topology 逐带指定服务单元、单侧或双侧布房、主厅与其他公共节点、跨接位置、内院、端部翼及入口目标。跨接位置按本带净面积比例投到单元之间，跨带移科须重新发布组织。[布局求解](../layout_engine/weave.py)按 Layout 提交的进深、廊宽、次厅宽、柱距和间隔系数求解，正间隔需容纳折廊，实际间距至少为跨接宽加 5 m。Lead 从同版可行候选中选案。早期实验的单元顺序与自动分带已保存在组织成果中，离线复算使用各自实际发布的组织。
+
+冻结实验增加 [医疗条件](../tools/clinical.py) 和 [单元排布](../layout_engine/units.py)。保持 `experiments/campus/inputs` 三份 JSON 的摘要。新试排按组织内的 `care.version` 重放，旧组织没有 `care` 时继续使用原分带算法。条件版本 2 起为窗口预留面宽并支持按行程频次调序，版本 3 起限挂号收费与取药类型使用窗口，版本 4 将每 0.1 m 额外面宽的代价从 4 调为 10。版本 5 关闭行程排序和普通行程评价，仅对急救转运执行专项检查。调整派生条件后须重新组织并试排。不可把旧几何配给新意图。
+
+在项目虚拟环境下运行 `python -m experiments.campus.ablation 新批次名`，按冻结 M 项目做固定意图、两档进深、六种设置的离线对比。在命令末尾加 `prototype` 可单独验证内科与影像双房侧廊。两者均不写正式委托。累计步数耗尽时，可用 `python -m experiments.campus.run extend 批次名 S 28` 给同一中断任务追加步骤，保留首次回执。成功后先运行 `experiments.campus.review` 校验交付与几何重放。仅在明确对照旧批次时运行 `python -m experiments.campus.unit_review L=批次名` 复算既有对照和补充行程。图册脚本 `experiments.campus.unit_atlas` 专供 2026-12-22 第四批研究，输出路径由调用方给定。运行记录与中间结果留在 `workspace/acceptance/sites-1222`。
+
+[厅庭复核](../layout_engine/gardens.py)按桥廊边界核对每一处内院，另查开放连通、公共节点、功能归属和非设计性空隙。临外墙及中心至外墙距离仅用于比较界面条件。共享中庭表示有顶公共厅的首层空间，未建模屋盖、上部挑空和日照。
 
 米制首层通过 [Layout](../agents/layout.py) 注册。工具按当前组织版本试排，从有效候选中选择，生成错误必须指向受影响对象。候选比较通过上下文提供，不要求另行读取。平面交付保留来源、选中候选、几何校验及变化范围。用户可单独委托指定组团调整。
 

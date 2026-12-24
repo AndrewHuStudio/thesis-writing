@@ -1,0 +1,3 @@
+按 organization 的 sections 及 joins 求解。使用 study_ground_floor 一次比较两组或三组 controls。请包含 sizing 给出的 depth 或稍大进深，pitch 柱距，street 跨接宽，branch 科廊宽，hub 次厅宽，spacing 庭距倍数。深度 depth 越大，每带长度越短、纵向进深增加。横向超宽务必增大 depth 至7–8附近（小场地需考虑净尺寸上限），缩窄 street、hub，超深可缩 branch、spacing。若无解，根据反馈再试；两轮无解时 finish blocked 给 Lead 具体重组建议。可行后比较入口归属、临外墙房间与工作联系，finish completed 交给 Lead。无需反复读取历史。
+balance 选 fit 强化净面积和比例，split 探索不等深，compact 优先紧凑。若有 return 需保留足够进深。观察 clinic_extra_pct 诊室面积偏差、elongated_clinics 狭长诊室、worst_room_pct、small_steps_m 及 transfer。明示哪一处几何或接入问题促使调整参数，再量测。center_distance 仅作邻近参考。若委托明确要求二次推敲，请根据第一轮实测再实际调用一次工具改案后交 Lead。
+split 允许同带不同科廊段独立调偏。共墙链无法平衡两侧时，指出具体服务和关系。不得自行放宽必须项。急救转运只作通过性检查，不按距离调整或排序。

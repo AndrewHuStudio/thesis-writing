@@ -1,12 +1,16 @@
 """Construction constraints and reachability, independent of trip scoring."""
 
+import json
 from hashlib import sha256
 from math import isfinite
-import json
-from shapely import box, union_all, LineString, Point
+
+from shapely import LineString, Point, box, union_all
+
 from .accessibility import connectivity
-from .site import domain, anchors
-from .openings import common, BACK
+from .boundaries import EXTERIOR, INTERIOR, column_audit
+from .openings import BACK, common
+from .public_space import primary, realized_programme
+from .site import anchors, domain
 
 
 def fingerprint(value):
@@ -37,16 +41,32 @@ def geometry(project, org, plan):
     rects = plan["boxes"]
     shapes = {k: box(*r) for k, r in rects.items()}
     area = union_all(list(shapes.values()))
-    shell = area.buffer(0.16, join_style="mitre")
+    shell = area.buffer(EXTERIOR, join_style="mitre")
     if not domain(project).buffer(1e-6).covers(shell):
         errors.append("setback")
     if sum(p.area for p in shapes.values()) - area.area > 0.001:
         errors.append("overlap")
-    if area.geom_type != "Polygon" or len(area.interiors):
+    if "sections" in org and area.geom_type == "Polygon":
+        from .gardens import check
+
+        errors.extend(check(org, plan, area))
+    elif area.geom_type != "Polygon" or (len(area.interiors) and not plan.get("court")):
         errors.append("disconnected or enclosed gap")
+    if plan.get("court"):
+        from shapely import Polygon
+
+        court = box(*plan["court"])
+        if area.intersection(court).area or not domain(project).covers(court):
+            errors.append("intrusion on reserved court")
+        if area.geom_type == "Polygon" and any(
+            not Polygon(r).covers(court) or Polygon(r).area > 2 * court.area for r in area.interiors
+        ):
+            errors.append("unassigned enclosed void")
     posts = union_all([box(x - 0.18, y - 0.18, x + 0.18, y + 0.18) for x, y in plan["columns"]])
+    if not posts.is_empty and not domain(project).buffer(1e-6).covers(posts):
+        errors.append("columns outside setback")
     clear = {
-        k: round(s.buffer(-0.1, join_style="mitre").difference(posts).area, 4) for k, s in shapes.items()
+        k: round(s.buffer(-INTERIOR, join_style="mitre").difference(posts).area, 4) for k, s in shapes.items()
     }
     if clear.get("$hall", 0) < project.get("minimum_lobby", 0):
         errors.append("lobby")
@@ -109,6 +129,12 @@ def geometry(project, org, plan):
                 d["a"] == k and d["b"] != h and d["kind"] == "staff" for d in plan["doors"]
             ):
                 errors.append("missing secondary " + k)
+        elif "care" in org:
+            continue  # Per-role interfaces are checked together below.
+        elif project.get("campus"):
+            desired = "staff" if room["zone"] in ("Z11", "Z12", "Z13") else "public"
+            if not any(d["kind"] == desired for d in ports):
+                errors.append("missing department access " + k)
         elif room["kind"] not in BACK:
             wanted = "window" if room["kind"] in {"pharmacy_counter", "registration"} else "public"
             if not any(d["kind"] == wanted for d in ports):
@@ -119,16 +145,20 @@ def geometry(project, org, plan):
         from .openings import exterior_errors
 
         errors.extend(exterior_errors(project, plan))
-    for role in ["main", "staff", "waste"]:
+    for role in anchors(project) if project.get("campus") else ["main", "staff", "waste"]:
         if not any(d["b"] == "@" + role and d.get("anchor") == org[role] for d in plan["doors"]):
             errors.append("missing gate " + role)
+    if "care" in org:
+        from .clinical_access import verify
+
+        errors.extend(verify(project, org["care"], plan))
     for pair in org["direct"]:
         if frozenset(pair) not in realized:
             errors.append("missing direct " + str(pair))
     for g in org["groups"]:
         for h in g["hubs"]:
             for k in h["rooms"]:
-                if plan["access"].get(k) != h["name"] or plan["groups"].get(k) != g["name"]:
+                if plan["access"].get(k) != primary(org, h["name"]) or plan["groups"].get(k) != g["name"]:
                     errors.append("wrong hub " + k)
     for k in project["rooms"]:
         if not any(k in (d["a"], d["b"]) and d["kind"] != "window" for d in plan["doors"]):
@@ -147,7 +177,49 @@ def geometry(project, org, plan):
 
 
 def measure(project, org, plan):
+    if plan.get("version")=="orthogonal/1" or org.get("version")=="traffic/1":
+        from .building_review import measured
+        return measured(project,org,plan)
     result = geometry(project, org, plan)
+    if project.get("campus"):
+        from .journeys import journeys
+
+        if set(plan["access"]) != set(project["rooms"]) or any(
+            plan["groups"].get(k) != r["service"] for k, r in project["rooms"].items()
+        ):
+            result["errors"].append("room or department drift")
+        if not project["gross"][0] <= result["footprint"] <= project["gross"][1]:
+            result["errors"].append(f"gross area {result['footprint']}")
+        if result["clear"].get("$hall", 0) < project["brief"]["lobby"]:
+            result["errors"].append("hall capacity")
+        if column_audit(plan)["door_hits"]:
+            result["errors"].append("column at opening")
+        if plan.get("exterior") != "wall_and_column_clearance":
+            result["errors"].append("missing outdoor verification")
+        for key, entry in plan["entries"].items():
+            gates = [d for d in plan["doors"] if d["kind"] == "entry" and d["b"] == "@" + key]
+            if len(gates) != 1 or gates[0]["a"] != entry["space"] or gates[0]["anchor"] != entry["anchor"]:
+                result["errors"].append("entry drift " + key)
+        if set(plan["entries"]) != set(anchors(project)):
+            result["errors"].append("missing entry metadata")
+        if org.get("care", {}).get("version", 0) >= 5:
+            from .transfer import inspect_access
+
+            result.update(inspect_access(project, plan, result["errors"]))
+            if "units" in org:
+                from .cluster_review import review
+
+                result["relations"] = review(project, org, plan, result["errors"])
+            elif org["care"].get("requirements"):
+                from .cluster_review import check_requirements
+
+                result["relations"] = dict(relaxed=check_requirements(project,org,plan,result["errors"]))
+            return result
+        walks, errors = journeys(project, org, plan)
+        result["errors"].extend(errors)
+        result["lengths"] = {t["id"]: t["indoor"] for t in walks}
+        result["reachable"] = len(walks)
+        return result
     if plan.get("assembly"):
         from .structure import network
         import networkx as nx
@@ -155,6 +227,26 @@ def measure(project, org, plan):
         graph = network(plan)
         if not graph or not nx.is_connected(graph):
             result["errors"].append("disconnected circulation")
+    if org.get("centres"):
+        from .portals import actual, realized
+
+        for centre in org["centres"]:
+            key = actual(centre["id"])
+            if result["clear"].get(key, 0) + 0.001 < centre["area"]:
+                result["errors"].append("public area below intent " + key)
+
+        result["errors"].extend(realized(project, org, plan))
+        if org.get("programme"):
+            result["errors"].extend(realized_programme(project, org, plan, result))
+        if "allow" in org or org.get("work_doors"):
+            from .relations import link_report
+
+            links = link_report(org, plan)
+            for label in ("missing", "forbidden", "unapproved"):
+                for a, b in links[label]:
+                    result["errors"].append(f"{label} link {a} {b}")
+            if column_audit(plan)["door_hits"]:
+                result["errors"].append("opening at column")
     failures = connectivity(project, org, plan)
     result["errors"].extend(failures)
     result["reachable"] = len(project["trips"]) - len(failures)

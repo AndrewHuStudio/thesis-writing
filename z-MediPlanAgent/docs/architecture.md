@@ -78,7 +78,7 @@ flowchart TB
 | -------- | ---------------------- | -------------------------------------------------------------- |
 | Lead     | 项目设计负责人         | 理解用户目标、制定任务计划、动态委派、协调冲突、综合交付       |
 | Analyst  | 建筑策划与需求分析师   | 案例研究、规范检索、需求推导、功能配置、空间清单及设计条件建立 |
-| Topology | 医疗建筑空间组织设计师 | 功能分区、空间关系设计、流线组织、GCN 辅助预测及拓扑调整       |
+| Topology | 医疗建筑空间组织设计师 | 功能分区、空间关系设计、流线组织、MediGraph 候选审查及拓扑调整       |
 | Layout   | 建筑平面设计师         | 几何布局生成、空间形态与位置调整、参数化建模及布局修复         |
 
 Lead 负责整体任务协调，各专业智能体在授权范围内自主选择专业工具及执行方法。
@@ -284,7 +284,43 @@ Core 负责识别数据依赖与版本变化，Lead 负责判断设计影响及�
 
 ### 5.4 首层设计与局部调整
 
+后续 L、M、S 对照统一从 [campus 冻结输入](../experiments/campus/inputs/) 读取。用 `python -m experiments.campus.run design 新批次名` 启动三个空白项目，`python -m experiments.campus.audit L=批次名 M=批次名 S=批次名` 独立复验。新一轮不得重跑策划代替现有基准。历史实验脚本保留其原始输入。面积、容量、行程取结构化字段，模型原始判断仅供追溯。首次策划的 size 入口只运行 Analyst，冻结后 design 使用现有四角色、版本依赖、工具权限、选案及交付核验。
+
+`campus` 在整体设计模式下按服务单元压缩上下文。Analyst 以摘要校验并发布完整任务书，Topology 指明相对主入口的单元位置偏好及接入对象，[单元分配](../layout_engine/allocation.py)按可建截面和行程协调实际排位。Layout 调整进深、公共联系宽度及参考柱距，[分段求解](../layout_engine/wings.py)复用房间分排、门洞、柱网和路径工具。Lead 对实测工作图进行取舍。候选表保留同版有效图，上游更新使旧图失效。该分支限定主街两侧分支组织，尚未开放任意骨架及局部门墙工具。每个版本可从 Store 回查。多边形约束也接入原联合模式及其局调工具，两条路径独立验证。
+
 Analyst 发布带来源的任务书，Topology 发布组团组织，Layout 试排并选择通过基础校验的候选。Lead 核对同一任务的回执及成果版本后交付。局改使用明确委托，按当前楼层、组团和几何标识锁定范围。选案和交接均核验来源与几何，离线评价不能触发新版本。
+
+米制新委托可在 `project` 设置 `spatial: true` 进行建筑空间组织实验。沿用同一四角色、工具名、成果键、Store 版本与完成检查。在此模式中，Topology 通过 [空间设计工具](../tools/spatial_design.py) 指定入口、公共节点及连接、服务单元接入、留院和预测取舍。FOY 是主入口厅标识，其余节点按设计提出。Layout 指定展开方向、临边偏好和尺度，由[联合求解器](../layout_engine/skeleton.py)同时布置服务面、公共空间与留院，按门位复核行程。无解时返回冲突，可由 Lead 在选案前再委派 Topology。新试排会保留同来源的可行旧案，过期成果不得跨版本选用。联合模式不支持锁定单个组团的局改，原委托路径仍可使用原有局改。联合初排与局调接受一个米制多边形可建域。外包框只限制变量取值，[地块约束](../layout_engine/parcel.py)用凸包支撑线约束带墙柱余量的矩形，逐三角形排除凹口和内孔。旧顺序拼装仍限矩形。场地接驳点只用于来向和可达性检查。新方案行程自建筑实际门位起算，室外距离和绕行比不参与生成、选案和出图。室内长度按平面几何测算，不含动态排队、垂直行程或设备占用。
+
+首次发布前，Layout 可引用当前未过期的试排版本与候选编号，仅开放选中房间和相邻共墙空间，依原参考轴网联合调整墙线。工作门和禁止联系等组织变更由 Topology 在 `organize` 中引用未发布工作图提出。新意图保留来源、范围和是否允许回退。Layout 在新组织下重新落实门位、校验几何、复算各类行程，再按候选编号选取。获得回退授权时同时恢复相应意图和几何，禁止跨来源任意选案。配对实验以单独的 Store 隔离本批初排，首次试算只能反馈，第二轮方可选择。日常委托不强制轮数。上述机制不改变已发布楼层的保护范围。
+
+新建空间委托还可设置 `whole_design: true`。Analyst 将大厅同时使用人数假设、净面积目标与上限、净短边、比例和必要服务面写入 `design_brief.programme`，并请求冻结 GCN 候选。Topology 通过 `architecture` 提出展开方向和长宽比，用与公共节点同名且接入该节点的单元指定直面服务，保留首版入口分工。初排和局调共用[公共尺度约束](../layout_engine/public_space.py)。Layout 只提交 `ground_study`，其 `evaluations` 记录实际开口、室内行程、余隙和预测取舍。Lead 可按当前量测重新委派任一专业角色，或通过 `select_ground_floor` 选取未过期且通过复核的试排。策划上限在该版委托中执行，必要时由 Analyst 修订，既有试排即过期。使用人数不代表实测客流或排队验证。在首达符合分工的当次试排中，若余隙最少的方案仍有疑似余隙，求解器可附带一张共墙协调后的实测图供比较。同源旧图按首达偏差和各单项最小值保留。入口首达不符时可继续修改，不能直接选案。
+
+在冻结 M 上，`cluster` 在 `agents.group_design.build` 注册[交通图工具](../tools/traffic_design.py)，四个设计角色加载 `group/intent_*`，独立复核加载 `group/cluster_reviewer`。Analyst 通过 [临床任务书](../tools/clinical_program.py) 保留冻结房号、服务能力、来向与要求来源。Analyst 发布时计算 Frequency 候选。Topology 用 `consult_access` 查本版结果，在[无预设组织的房表](../tools/traffic_draft.py)上按稳定 ID 分批写入 `traffic_sections`。同一任务书的关系通过权限、行程和接触平面性预检后，才发布 `ground_organization.intent`（`traffic/1`）。每条关系保存 ID、端点、角色、类型、来源、依据和等级。预测接受记录必须指向已提交开口。声明需要实际证据，未覆盖的自由文字保持未核实。
+
+Layout 的 [冷启动](../tools/cold_cluster.py) 经 `floor_input.checked_graph` 重新核对意图。[整楼求解](../layout_engine/cold_floor.py) 通过 `front_options.inventory` 调用[正交嵌入](../layout_engine/orthogonal.py)，由 `coordination_graph` 协调轮廓与接入面，`edge_refit` 处理局部再嵌入，`floor_check` 组装复核。Layout 可指定仅在一次试排中争取的优先开口，测量仍用原始关系等级。门表、退线和柱位落在 `orthogonal/1`。`traffic_review` 反算共墙、实际门窗、服务和权限，`building_review` 独立核对整楼及分角色通行。窗口仅为服务终点。两段通行之间不得借道普通功能房。所有失败和同版候选保存在 `ground_study`，换版后恢复意图须重算。
+
+04 研究入口在[概念工具](../tools/concept_design.py)和[局部交接](../experiments/campus/concept_handoff.py)，默认 `cluster` 保持原注册。Topology 随同版 `traffic/1` 提交 `building/1` 所需的公共层级、入口覆盖、空间范围、邻近、柱距、围院和允许延后的科内接入，发布时保存绑定散列。Layout 从[整楼试排](../layout_engine/floor_concept.py)得到科室边界与接入面，再在授权范围内选直门或诊廊，经[分层求解](../layout_engine/concept_solver.py)和实际门表复核后写入 `ground_study`。试排保留已解析的关系与失败轮次，不自动发布方案。M 患者检查房间与窗口的可达性覆盖草稿、正式预检和整楼几何复查。案例子图与 Frequency 分开返回，见[04 验证边界](../../docs/平面生成/2026-12-23/04-建筑整体构思与分层协同生成/README.md)。
+
+05 的 [scale05 运行时](../agents/scale_design.py) 通过环境变量 `MEDIPLAN_BUILDING_EXPERIMENT=scale05` 注册，沿用原调度与状态库。分角色限制读取范围，Topology 先读取同版 Frequency 和脱敏案例关系，组织发布后 Layout 才能试排。草稿有缺口时保留发布入口并返回接入错误。见[05 交接证据](../../docs/平面生成/2026-12-23/05-三尺度真实任务/README.md)。
+
+06 以 `MEDIPLAN_BUILDING_EXPERIMENT=layers06` 注册[分层运行时](../agents/layer_design.py)。`ground_organization.intent` 绑定整楼组织、功能组接入、先验与可选的 `programme-area/1` 口径。Layout 批量编译房间约束、预留界面、并行试排和修复冲突，原验收与版本依赖继续生效。见[06 交付与停点](../../docs/平面生成/2026-12-23/06-分层并行求解与真实任务/README.md)。
+
+07 将整层公共骨架、墙线和组团边界放在同一组坐标变量中，以参考跨协调。仅本地 [Layout 复算](../experiments/campus/form_replay.py) 显式传入 [分组细化求解器](../layout_engine/form_refit.py)。沿用原任务、组织图与角色行程，复核通过后只保存研究记录。运行时工具参数、选案与默认入口不变。见[07 图册与限制](../../docs/平面生成/2026-12-23/07-建筑形体与组团空间协同/README.md)。
+
+08 通过 `MEDIPLAN_BUILDING_EXPERIMENT=joint08` 和 `MEDIPLAN_ROOM_TARGETS=programme-area/1` 显式启用[自主构思](../agents/coop_design.py)。Analyst 的来向与临床摘要、Topology 取舍的六类特征与直接联系候选、Layout 的分层试排分别按版本绑定。功能单元与服务必要条件在图谱发布前编译，失败的首轮试排可交回上游改版。仅从本次输入求解，选案后复核真实门表及行程。见[08 图册与限制](../../docs/平面生成/2026-12-23/08-多智能体自主构思与拓扑—几何双向协同/README.md)。
+
+09 通过 `MEDIPLAN_BUILDING_EXPERIMENT=brief09` 和同一策划面积开关启用[无预设房表的模拟委托](../agents/brief_design.py)。项目只含任务书功能、规模、模拟场地。Analyst 按本层分工提出数量、净面积区间、工位和行程，模拟自动采用的版本进入 design_brief。Topology 从该版本获得组织类型和候选端点。Layout 先预留公共接入和工作界面，再并行试排、核对实际门位、沿墙柱网、行程和整体围合。版本绑定同时覆盖房表与原始委托。见[09 图册与限制](../../docs/平面生成/2026-12-24/09-自主需求策划与建筑整体组织/README.md)。
+
+Reviewer 独立复算当前修订的指定候选。Lead 只能选通过同版复核的候选，通用发布器复验测量摘要并写入 `floor_layout`（schema_version 4）。工具不为旧格式调度历史生成器。旧 `department` 与旧 `tools.cluster` 的片段工具保留给历史实验与反例，旧成果由 `handoff` 按原版本只读复算。[12 月 23 日早期指南](../../docs/开发指南/2026-12-23-MediPlan-空间组团与协同修复.md) 记录旧版口径。
+
+本轮完整 M 只有人工指定关系、分轮离线协调的证据。自动冷启动和模型自主交付须单独验收，不能用离线存档证明成功。
+
+冻结场地的 `weave` 对照实验使用同一四角色交付链。Analyst 的 `design_brief.problem` 保持冻结内容，`clinical` 保存逐房分类、来源及训练样本比例偏好，`prediction` 记录预测版本、输入摘要、候选和原始分数。Topology 在 `ground_organization.intent.care` 指定共墙、邻近、避免共墙、角色直连、窗口、主厅第二门、短侧廊和端墙偏好。工作链仅在同一服务单元内强制共墙。预测候选与最终关系按房间对记录对应关系，未选中不代表模型给出禁止联系。
+
+Layout 调用 [联合求解](../layout_engine/weave.py)，先为每段形成可行的双侧面宽与进深组合，再协调组团位置、公共节点、庭院、贴建端墙和柱距。门表、几何复核与实际行程共用[接入权限](../layout_engine/clinical_access.py)。窗口是患者停靠点，医护使用独立门。诊疗房间不能作为两站之间的过路空间。历史派生条件版本 3、4 保留原行程复算。版本 5 只在有关键转运任务时检查专项通行，普通行程不进入评分。
+
+[跨版比较](../tools/unit_study.py)仅在同一项目与任务书版本内保留已验证的试排来源、意图、控制量、验证摘要与几何摘要。Lead 可比较不同组织，只有当前组织的有效候选可直接选择。恢复时 Topology 必须重新确认意图，Layout 重新试排，Lead 按新候选交付。组织不变时保留同源可行候选。跨版机制不改变 Core 的过期保护。
 
 ## 6. 上下文管理
 
@@ -437,7 +473,7 @@ LangSmith 记录模型调用、工具执行、智能体委派、完成校验、�
 
 ### 9.3 当前系统边界
 
-首层生成支持单块矩形可建区。医疗活动的行程、净空和运营风险仍需独立研究。正式设计与离线对照的职责见[架构与验收](../../docs/phase1.10/README.md)。
+联合首层生成支持单块多边形可建区，不支持地上固定障碍物。医疗活动的行程、净空和运营风险仍需独立研究。正式设计与离线对照的职责见[架构与验收](../../docs/phase1.10/README.md)。
 
 ## 10. 架构扩展
 

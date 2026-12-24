@@ -1,9 +1,13 @@
 """Door and hatch placement on an assembled floor."""
 
 from itertools import combinations
+
 import networkx as nx
-from .openings import gate_factory, common, BACK
+
+from .openings import BACK, common, gate_factory
 from .packing import Conflict
+from .portals import actual
+from .relations import permitted
 from .site import clinical_group
 
 
@@ -29,7 +33,9 @@ def connect(project, org, plan, footprint, fit, join):
                 raise Conflict("counter needs more frontage", k)
         else:
             join(k, h, "staff" if kind in BACK else "public")
-        if k in org["secondary"]:
+        if k in org.get("work_doors", {}):
+            join(k, actual(org["work_doors"][k]), "staff")
+        elif k in org["secondary"]:
             for n in sorted(corridors, key=lambda k: not k.startswith("$bay:")):
                 if n == h or not common(boxes[k], boxes[n]):
                     continue
@@ -44,6 +50,8 @@ def connect(project, org, plan, footprint, fit, join):
     graph = nx.Graph()
     graph.add_nodes_from(corridors)
     for a, b in combinations(corridors, 2):
+        if not permitted(org, a, b):
+            continue
         wall = common(boxes[a], boxes[b])
         if wall:
             for width in (2.4, 1.8, 1.35, 1.1):
@@ -57,6 +65,10 @@ def connect(project, org, plan, footprint, fit, join):
         raise Conflict(
             "unconnected interfaces", *sorted(set(graph) - nx.node_connected_component(graph, "$hall"))
         )
+    if plan.get("skeleton"):
+        from .portals import arrivals
+
+        return arrivals(project, org, plan, footprint, fit, graph)
     gate = gate_factory(project, plan, footprint, fit)
     gate("main", org["main"], ["$hall"], 2.2)
     for service, key in org["entries"].items():

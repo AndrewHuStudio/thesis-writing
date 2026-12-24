@@ -1,0 +1,155 @@
+"""Single-run coordination. A failed global trial cannot publish its partial geometry."""
+
+from time import perf_counter
+from .coordination_graph import coordinate
+from .front_options import inventory, shortlist
+from .unit_fit import split
+from .traffic import validate_graph
+from .edge_refit import revise
+from .floor_check import assemble
+
+
+def linked_units(g, gaps):
+    def owner(k):
+        u = g["nodes"][k]["group"]
+        return k if u in ("public", "back") else u
+
+    hit = {owner(k) for gap in gaps for k in gap["spaces"]}
+    expanded = set(hit)
+    for e in g["relations"]:
+        if e["type"] in {"door", "open", "window"} and e["level"] == "must":
+            pair = {owner(e["a"]), owner(e["b"])}
+            if hit & pair:
+                expanded.update(pair)
+    return expanded
+
+
+def refit(p, g, s, position, first, control, seed, *, constrain=None, evaluate=assemble):
+    # Try the conflict footprint first, then its interface neighbours.
+    # A broader metric solve preserves all existing edge orientations and incidences.
+    base, best = position, first
+    records = []
+    touched = set()
+    for step in range(6):
+        gaps = best.get("gaps", [])
+        if not gaps:
+            break
+        scope = step % 3
+        if scope == 0:
+            extra = ()
+        elif scope == 1:
+            extra = linked_units(g, gaps)
+        else:
+            extra = position["state"].keys()
+        radius = (
+            round(10 * (control["clearance"] or control["pitch"] / 2))
+            if step < 3
+            else round(10 * control["pitch"])
+        )
+        key = (tuple(tuple(x["bounds"]) for x in gaps), tuple(sorted(extra)), radius)
+        if key in touched:
+            continue
+        touched.add(key)
+        trial = revise(
+            p,
+            g,
+            s,
+            base,
+            gaps,
+            control["local"],
+            seed + step,
+            radius,
+            extra,
+            control["pitch"],
+            constrain=constrain,
+        )
+        rec = dict(position=trial, scope=scope, source_gaps=gaps)
+        records.append(rec)
+        if "boxes" not in trial or trial["boxes"] == base["boxes"]:
+            continue
+        row = evaluate(p, g, s, trial, control["pitch"], seed + step)
+        rec.update(review=row)
+        if not row["errors"]:
+            rec["accepted"] = True
+            return row, records
+        if (
+            row.get("gaps")
+            and row["enclosure"]["unassigned_m2"] < best["enclosure"]["unassigned_m2"]
+        ):
+            best, base = row, trial
+            rec["accepted"] = True
+    return best, records
+
+
+def solve(p, g, s, control, *, trace=None):
+    validate_graph(g)
+    start = perf_counter()
+    offers = {}
+    events = []
+
+    def finish(row):
+        return row | dict(
+            offers=offers,
+            events=events,
+            seconds=perf_counter() - start,
+            control=control,
+        )
+
+    for k in sorted(split(g).keys() - {"public", "back"}):
+        offers[k] = inventory(g, s, k, control)
+        if trace:
+            trace("local", k, offers[k])
+        if not shortlist(offers[k], 0):
+            return finish(
+                dict(errors=["missing_embedding", k, offers[k][-1]["result"]["status"]])
+            )
+    seen = set()
+    previous = {}
+    for turn in range(control["rounds"]):
+        seed = control["seed"] + turn
+        variant = turn // 2
+        selected = {u: shortlist(opts, variant) for u, opts in offers.items()}
+        pool = {k: [offers[k][i] for i in indices] for k, indices in selected.items()}
+        sig = tuple(tuple(indices) for indices in selected.values())
+        excluded = previous.setdefault(sig, [])
+        q = coordinate(
+            p,
+            g,
+            s,
+            pool,
+            budget=control["global"],
+            workers=1,
+            seed=seed,
+            excluded=excluded,
+            clearance=control["clearance"] if turn % 2 == 0 else 0,
+        )
+        event = dict(position=q, inventory=selected)
+        events.append(event)
+        row = None
+        if "boxes" in q:
+            excluded.append(q["state"])
+            token = tuple((k, tuple(v)) for k, v in sorted(q["boxes"].items())) + tuple(
+                tuple(x) for x in q["gates"].values()
+            )
+            if token in seen:
+                event["errors"] = ["repeat"]
+            else:
+                seen.add(token)
+                row = assemble(p, g, s, q, control["pitch"], seed)
+                event.update(review=row, gaps=row.get("gaps", []), errors=row["errors"])
+                if event["gaps"]:
+                    row, repairs = refit(p, g, s, q, row, control, seed)
+                    event["repairs"] = repairs
+                    event["recomputed"] = sorted(
+                        {k for r in repairs for k in r["position"]["affected"]}
+                    )
+        if trace:
+            trace("global", turn, event)
+        if row is not None and not row["errors"]:
+            return finish(row)
+    return finish(
+        dict(
+            errors=["budget exhausted"]
+            + (events[-1].get("errors") or [events[-1]["position"]["status"]])
+        )
+    )

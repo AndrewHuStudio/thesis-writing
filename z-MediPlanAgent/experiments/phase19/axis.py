@@ -143,7 +143,7 @@ def axis_plan(project, org, *, street=4.5, pitch=7.8, depth=4.8, weight=1, previ
 
 def site_search(project, org, street, lane, depth, weight, precheck=False):
     sizes, _ = site_frame(project, org)
-    usable = sizes[0] - street - 0.34 - 2 * lane
+    usable = sizes[0] - street - 0.36 - 2 * lane
     limit = usable if len(org["groups"]) > 1 else usable + lane
     if limit < 3:
         raise Conflict("no usable width")
