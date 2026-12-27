@@ -1,0 +1,861 @@
+{
+  "version": "commission/1",
+  "mode": "detailed",
+  "source": {
+    "scope": "仅离线研究模拟。35项标注按名称、类型和层级核对。编号非原图对应。五项用途沿用既有推断，类型层级取模拟清单。",
+    "hashes": {
+      "p-平面标注与数据处理/annotation-qa-v1-20261225/integrated/110/integrated.json": "852ea01032681d69ff30626afbfa197b0dfcfe9666c4cfc29e84c7d32acc57f0",
+      "z-MediPlanAgent/workspace/acceptance/analyst-external-110-1227/input.json": "f63151774cff9e35cbf008a0b94acf555e791b12b37beffd4e26e987fed11f2f",
+      "z-MediPlanAgent/workspace/acceptance/analyst-external-110-1227/analyst.json": "6836ef74e9a79df11c362dd3fbc000bc57a938d1945e2b22baaacdb1fb8138cf",
+      "z-MediPlanAgent/workspace/acceptance/topology-110-local-1227/scope.json": "29c9f60bcd78cc4ab41949c3d15302e7408fbff19cc9c4618209403568692d8d"
+    },
+    "analyst": "deepseek-v4.1-flash-1214/bd3",
+    "inferred": {
+      "R11": {
+        "conclusion": "R11｜口腔器械消毒供应室",
+        "basis": "牙科手机、器械需“回收—清洗消毒—灭菌—发放”闭环。服务对象：全院牙科诊室（15间）器械；首选衔接：诊疗通道后段/库房、收发室物流；权限：医废与洁污分流，污区仅涉后勤人员进入，洁区经传递窗/窗口交接，禁止患者及普通候诊借道。",
+        "measurements": [],
+        "status": "inferred"
+      },
+      "R12": {
+        "conclusion": "R12｜口腔影像室",
+        "basis": "首层需集中口腔X线/全景设备以支撑门诊诊断。服务对象：初诊、复诊患者；首选衔接：门诊大厅与诊疗通道之间，靠近挂号收费；权限：设独立操作与防护区，患者由通道按序进入，不得作为通往诊室的借道通道。",
+        "measurements": [],
+        "status": "inferred"
+      },
+      "R13": {
+        "conclusion": "R13｜口腔种植/外科手术室",
+        "basis": "种植、埋伏牙、阻生齿拔除等侵入性操作需要独立洁净手术空间。服务对象：外科与种植患者；首选衔接：牙科诊室区、消毒供应室（器械转运最短路径）；权限：限制区仅医护及受控患者进入，设缓冲、洁污双交接，严禁借道。",
+        "measurements": [],
+        "status": "inferred"
+      },
+      "R14": {
+        "conclusion": "R14｜候诊与健康宣教区",
+        "basis": "15间诊室需匹配集中候诊及口腔健康宣教，兼作接种/随访宣教。服务对象：门诊患者及陪同家属；首选衔接：门诊大厅、挂号收费、诊疗通道入口，靠近咖啡吧；权限：公共开放区，可通行经过，但不得穿越诊室或医护区。",
+        "measurements": [],
+        "status": "inferred"
+      },
+      "R15": {
+        "conclusion": "R15｜口腔综合治疗与儿童诊疗区",
+        "basis": "儿科与特殊人群需低刺激、分时段诊疗与家长陪同。服务对象：儿童及行为管理患者；首选衔接：候诊区、牙科诊室群末端；权限：家长陪同区与治疗位分区，可设独立出入口，控制穿行，不与其他患者流程交叉借道。",
+        "measurements": [],
+        "status": "inferred"
+      }
+    },
+    "assumptions": "一项一室。虚拟76×58m地块四周退7m，西侧公共道路、北侧职工道路、东侧洁送与污运分口。点为红线接驳，非门位。分组、权限、行程、净面积带及短边为模拟，其余尺寸用正式策划原型。均未专业核准。",
+    "blocking_conditions": [
+      "办公组和医护办公仅职工，患者不得进入。前室、展示通廊、咖啡吧、诊疗通道对公众开放。",
+      "药房向患者发药仅经窗口，人员与补给从受限侧进入。",
+      "全部诊室及手术与供消分洁送污回。洁品仅传递窗交接，污区仅限后勤，污物流向独立出口。禁止人员门替代。",
+      "手术患者经受控缓冲进入，洁污双交接，禁止借道。影像独立防护操作，儿童陪同与治疗分区、分时，均禁借道。",
+      "未验证全部专项条件前，任何编译或局部求解均不得视作满足委托。"
+    ]
+  },
+  "project": {
+    "layout_site": {
+      "units": "m",
+      "boundary": {
+        "polygon": {
+          "exterior": [
+            [
+              0,
+              0
+            ],
+            [
+              76,
+              0
+            ],
+            [
+              76,
+              58
+            ],
+            [
+              0,
+              58
+            ]
+          ]
+        }
+      },
+      "buildable_areas": [
+        {
+          "polygon": {
+            "exterior": [
+              [
+                7,
+                7
+              ],
+              [
+                69,
+                7
+              ],
+              [
+                69,
+                51
+              ],
+              [
+                7,
+                51
+              ]
+            ]
+          }
+        }
+      ],
+      "entrance_anchors": [
+        {
+          "id": "arrival",
+          "role": "patient",
+          "primary": true,
+          "point": [
+            0,
+            26
+          ]
+        },
+        {
+          "id": "personnel",
+          "role": "staff",
+          "point": [
+            46,
+            58
+          ]
+        },
+        {
+          "id": "goods",
+          "role": "logistics",
+          "point": [
+            76,
+            39
+          ]
+        },
+        {
+          "id": "return",
+          "role": "waste",
+          "point": [
+            76,
+            10
+          ]
+        }
+      ]
+    }
+  },
+  "schedule": [
+    {
+      "key": "R01",
+      "name": "交通核",
+      "kind": "vertical_core",
+      "level": "core_block",
+      "count": 1,
+      "group": "public"
+    },
+    {
+      "key": "R02",
+      "name": "公共楼梯及电梯",
+      "kind": "vertical_core",
+      "level": "core_block",
+      "count": 1,
+      "group": "public"
+    },
+    {
+      "key": "R03",
+      "name": "前室",
+      "kind": "vestibule",
+      "level": "room",
+      "count": 1,
+      "group": "public",
+      "min_area": 9,
+      "area": 15,
+      "max_area": 24,
+      "mindim": 2.7
+    },
+    {
+      "key": "R04",
+      "name": "办公楼梯",
+      "kind": "vertical_core",
+      "level": "core_block",
+      "count": 1,
+      "group": "staff"
+    },
+    {
+      "key": "R05",
+      "name": "办公电梯组",
+      "kind": "vertical_core",
+      "level": "core_block",
+      "count": 1,
+      "group": "staff"
+    },
+    {
+      "key": "R06",
+      "name": "办公门厅",
+      "kind": "hall",
+      "level": "open_space",
+      "count": 1,
+      "group": "staff"
+    },
+    {
+      "key": "R07",
+      "name": "医护办公",
+      "kind": "office",
+      "level": "room",
+      "count": 1,
+      "group": "dental"
+    },
+    {
+      "key": "R08",
+      "name": "医护更衣",
+      "kind": "staff_support",
+      "level": "room",
+      "count": 1,
+      "group": "staff"
+    },
+    {
+      "key": "R09",
+      "name": "医护电梯厅",
+      "kind": "vertical_core",
+      "level": "core_block",
+      "count": 1,
+      "group": "staff"
+    },
+    {
+      "key": "R10",
+      "name": "卫生间",
+      "kind": "toilet",
+      "level": "room",
+      "count": 1,
+      "group": "public",
+      "patient_access": true
+    },
+    {
+      "key": "R11",
+      "name": "口腔器械消毒供应室",
+      "kind": "sterile_supply",
+      "level": "room",
+      "count": 1,
+      "group": "instrument",
+      "min_area": 42,
+      "area": 60,
+      "max_area": 90,
+      "mindim": 5
+    },
+    {
+      "key": "R12",
+      "name": "口腔影像室",
+      "kind": "imaging",
+      "level": "room",
+      "count": 1,
+      "group": "diagnostic",
+      "min_area": 22,
+      "area": 34,
+      "max_area": 50,
+      "mindim": 4
+    },
+    {
+      "key": "R13",
+      "name": "口腔种植/外科手术室",
+      "kind": "operating_room",
+      "level": "room",
+      "count": 1,
+      "group": "surgery",
+      "min_area": 36,
+      "area": 48,
+      "max_area": 68,
+      "mindim": 5
+    },
+    {
+      "key": "R14",
+      "name": "候诊与健康宣教区",
+      "kind": "hall",
+      "level": "open_space",
+      "count": 1,
+      "group": "dental",
+      "min_area": 45,
+      "area": 75,
+      "max_area": 110,
+      "mindim": 5
+    },
+    {
+      "key": "R15",
+      "name": "口腔综合治疗与儿童诊疗区",
+      "kind": "treatment",
+      "level": "functional_block",
+      "count": 1,
+      "group": "dental",
+      "min_area": 42,
+      "area": 62,
+      "max_area": 98,
+      "mindim": 5
+    },
+    {
+      "key": "R16",
+      "name": "咖啡吧",
+      "kind": "retail_service",
+      "level": "semi_open_space",
+      "count": 1,
+      "group": "public",
+      "min_area": 12,
+      "area": 22,
+      "max_area": 36,
+      "mindim": 3
+    },
+    {
+      "key": "R17",
+      "name": "宣传展示通廊",
+      "kind": "corridor",
+      "level": "open_space",
+      "count": 1,
+      "group": "public",
+      "min_area": 24,
+      "area": 42,
+      "max_area": 84,
+      "mindim": 3
+    },
+    {
+      "key": "R18",
+      "name": "库房",
+      "kind": "storage",
+      "level": "room",
+      "count": 1,
+      "group": "instrument"
+    },
+    {
+      "key": "R19",
+      "name": "弱电监控室",
+      "kind": "building_services",
+      "level": "room",
+      "count": 1,
+      "group": "support",
+      "min_area": 10,
+      "area": 16,
+      "max_area": 24,
+      "mindim": 2.8
+    },
+    {
+      "key": "R20",
+      "name": "挂号、收费",
+      "kind": "registration",
+      "level": "semi_open_space",
+      "count": 1,
+      "group": "public"
+    },
+    {
+      "key": "R21",
+      "name": "收发室",
+      "kind": "office",
+      "level": "room",
+      "count": 1,
+      "group": "support"
+    },
+    {
+      "key": "R22",
+      "name": "消控中心",
+      "kind": "building_services",
+      "level": "room",
+      "count": 1,
+      "group": "support",
+      "min_area": 20,
+      "area": 30,
+      "max_area": 45,
+      "mindim": 4
+    },
+    {
+      "key": "R23",
+      "name": "牙科诊室",
+      "kind": "consultation",
+      "level": "room",
+      "count": 1,
+      "group": "dental"
+    },
+    {
+      "key": "R24",
+      "name": "牙科诊室",
+      "kind": "consultation",
+      "level": "room",
+      "count": 1,
+      "group": "dental"
+    },
+    {
+      "key": "R25",
+      "name": "牙科诊室",
+      "kind": "consultation",
+      "level": "room",
+      "count": 1,
+      "group": "dental"
+    },
+    {
+      "key": "R26",
+      "name": "牙科诊室",
+      "kind": "consultation",
+      "level": "room",
+      "count": 1,
+      "group": "dental"
+    },
+    {
+      "key": "R27",
+      "name": "牙科诊室",
+      "kind": "consultation",
+      "level": "room",
+      "count": 1,
+      "group": "dental"
+    },
+    {
+      "key": "R28",
+      "name": "牙科诊室",
+      "kind": "consultation",
+      "level": "room",
+      "count": 1,
+      "group": "dental"
+    },
+    {
+      "key": "R29",
+      "name": "牙科诊室",
+      "kind": "consultation",
+      "level": "room",
+      "count": 1,
+      "group": "dental"
+    },
+    {
+      "key": "R30",
+      "name": "牙科诊室",
+      "kind": "consultation",
+      "level": "room",
+      "count": 1,
+      "group": "dental"
+    },
+    {
+      "key": "R31",
+      "name": "牙科诊室",
+      "kind": "consultation",
+      "level": "room",
+      "count": 1,
+      "group": "dental"
+    },
+    {
+      "key": "R32",
+      "name": "牙科诊室",
+      "kind": "consultation",
+      "level": "room",
+      "count": 1,
+      "group": "dental"
+    },
+    {
+      "key": "R33",
+      "name": "牙科诊室",
+      "kind": "consultation",
+      "level": "room",
+      "count": 1,
+      "group": "dental"
+    },
+    {
+      "key": "R34",
+      "name": "牙科诊室",
+      "kind": "consultation",
+      "level": "room",
+      "count": 1,
+      "group": "dental"
+    },
+    {
+      "key": "R35",
+      "name": "牙科诊室",
+      "kind": "consultation",
+      "level": "room",
+      "count": 1,
+      "group": "dental"
+    },
+    {
+      "key": "R36",
+      "name": "牙科诊室",
+      "kind": "consultation",
+      "level": "room",
+      "count": 1,
+      "group": "dental"
+    },
+    {
+      "key": "R37",
+      "name": "牙科诊室",
+      "kind": "consultation",
+      "level": "room",
+      "count": 1,
+      "group": "dental"
+    },
+    {
+      "key": "R38",
+      "name": "牙科诊疗通道",
+      "kind": "corridor",
+      "level": "open_space",
+      "count": 1,
+      "group": "dental",
+      "min_area": 42,
+      "area": 72,
+      "max_area": 125,
+      "mindim": 3
+    },
+    {
+      "key": "R39",
+      "name": "药房",
+      "kind": "pharmacy",
+      "level": "room",
+      "count": 1,
+      "group": "dispensing"
+    },
+    {
+      "key": "R40",
+      "name": "门诊大厅",
+      "kind": "hall",
+      "level": "open_space",
+      "count": 1,
+      "group": "public",
+      "min_area": 65,
+      "area": 95,
+      "max_area": 155,
+      "mindim": 6
+    }
+  ],
+  "journeys": [
+    {
+      "id": "visit-R23:01",
+      "gate": "arrival",
+      "role": "patient",
+      "stops": [
+        "@",
+        "R40:01",
+        "R20:01",
+        "R14:01",
+        "R38:01",
+        "R23:01"
+      ]
+    },
+    {
+      "id": "visit-R24:01",
+      "gate": "arrival",
+      "role": "patient",
+      "stops": [
+        "@",
+        "R40:01",
+        "R20:01",
+        "R14:01",
+        "R38:01",
+        "R24:01"
+      ]
+    },
+    {
+      "id": "visit-R25:01",
+      "gate": "arrival",
+      "role": "patient",
+      "stops": [
+        "@",
+        "R40:01",
+        "R20:01",
+        "R14:01",
+        "R38:01",
+        "R25:01"
+      ]
+    },
+    {
+      "id": "visit-R26:01",
+      "gate": "arrival",
+      "role": "patient",
+      "stops": [
+        "@",
+        "R40:01",
+        "R20:01",
+        "R14:01",
+        "R38:01",
+        "R26:01"
+      ]
+    },
+    {
+      "id": "visit-R27:01",
+      "gate": "arrival",
+      "role": "patient",
+      "stops": [
+        "@",
+        "R40:01",
+        "R20:01",
+        "R14:01",
+        "R38:01",
+        "R27:01"
+      ]
+    },
+    {
+      "id": "visit-R28:01",
+      "gate": "arrival",
+      "role": "patient",
+      "stops": [
+        "@",
+        "R40:01",
+        "R20:01",
+        "R14:01",
+        "R38:01",
+        "R28:01"
+      ]
+    },
+    {
+      "id": "visit-R29:01",
+      "gate": "arrival",
+      "role": "patient",
+      "stops": [
+        "@",
+        "R40:01",
+        "R20:01",
+        "R14:01",
+        "R38:01",
+        "R29:01"
+      ]
+    },
+    {
+      "id": "visit-R30:01",
+      "gate": "arrival",
+      "role": "patient",
+      "stops": [
+        "@",
+        "R40:01",
+        "R20:01",
+        "R14:01",
+        "R38:01",
+        "R30:01"
+      ]
+    },
+    {
+      "id": "visit-R31:01",
+      "gate": "arrival",
+      "role": "patient",
+      "stops": [
+        "@",
+        "R40:01",
+        "R20:01",
+        "R14:01",
+        "R38:01",
+        "R31:01"
+      ]
+    },
+    {
+      "id": "visit-R32:01",
+      "gate": "arrival",
+      "role": "patient",
+      "stops": [
+        "@",
+        "R40:01",
+        "R20:01",
+        "R14:01",
+        "R38:01",
+        "R32:01"
+      ]
+    },
+    {
+      "id": "visit-R33:01",
+      "gate": "arrival",
+      "role": "patient",
+      "stops": [
+        "@",
+        "R40:01",
+        "R20:01",
+        "R14:01",
+        "R38:01",
+        "R33:01"
+      ]
+    },
+    {
+      "id": "visit-R34:01",
+      "gate": "arrival",
+      "role": "patient",
+      "stops": [
+        "@",
+        "R40:01",
+        "R20:01",
+        "R14:01",
+        "R38:01",
+        "R34:01"
+      ]
+    },
+    {
+      "id": "visit-R35:01",
+      "gate": "arrival",
+      "role": "patient",
+      "stops": [
+        "@",
+        "R40:01",
+        "R20:01",
+        "R14:01",
+        "R38:01",
+        "R35:01"
+      ]
+    },
+    {
+      "id": "visit-R36:01",
+      "gate": "arrival",
+      "role": "patient",
+      "stops": [
+        "@",
+        "R40:01",
+        "R20:01",
+        "R14:01",
+        "R38:01",
+        "R36:01"
+      ]
+    },
+    {
+      "id": "visit-R37:01",
+      "gate": "arrival",
+      "role": "patient",
+      "stops": [
+        "@",
+        "R40:01",
+        "R20:01",
+        "R14:01",
+        "R38:01",
+        "R37:01"
+      ]
+    }
+  ],
+  "circulation": {
+    "basis": "离线模拟。另须满足source.blocking_conditions与五项推断全文。",
+    "requirements": [
+      {
+        "role": "staff",
+        "origin": "R07:01",
+        "destination": "R23:01",
+        "controlled": true,
+        "basis": "研究假设，办公至各诊室需受控路径"
+      },
+      {
+        "role": "staff",
+        "origin": "R07:01",
+        "destination": "R24:01",
+        "controlled": true,
+        "basis": "研究假设，办公至各诊室需受控路径"
+      },
+      {
+        "role": "staff",
+        "origin": "R07:01",
+        "destination": "R25:01",
+        "controlled": true,
+        "basis": "研究假设，办公至各诊室需受控路径"
+      },
+      {
+        "role": "staff",
+        "origin": "R07:01",
+        "destination": "R26:01",
+        "controlled": true,
+        "basis": "研究假设，办公至各诊室需受控路径"
+      },
+      {
+        "role": "staff",
+        "origin": "R07:01",
+        "destination": "R27:01",
+        "controlled": true,
+        "basis": "研究假设，办公至各诊室需受控路径"
+      },
+      {
+        "role": "staff",
+        "origin": "R07:01",
+        "destination": "R28:01",
+        "controlled": true,
+        "basis": "研究假设，办公至各诊室需受控路径"
+      },
+      {
+        "role": "staff",
+        "origin": "R07:01",
+        "destination": "R29:01",
+        "controlled": true,
+        "basis": "研究假设，办公至各诊室需受控路径"
+      },
+      {
+        "role": "staff",
+        "origin": "R07:01",
+        "destination": "R30:01",
+        "controlled": true,
+        "basis": "研究假设，办公至各诊室需受控路径"
+      },
+      {
+        "role": "staff",
+        "origin": "R07:01",
+        "destination": "R31:01",
+        "controlled": true,
+        "basis": "研究假设，办公至各诊室需受控路径"
+      },
+      {
+        "role": "staff",
+        "origin": "R07:01",
+        "destination": "R32:01",
+        "controlled": true,
+        "basis": "研究假设，办公至各诊室需受控路径"
+      },
+      {
+        "role": "staff",
+        "origin": "R07:01",
+        "destination": "R33:01",
+        "controlled": true,
+        "basis": "研究假设，办公至各诊室需受控路径"
+      },
+      {
+        "role": "staff",
+        "origin": "R07:01",
+        "destination": "R34:01",
+        "controlled": true,
+        "basis": "研究假设，办公至各诊室需受控路径"
+      },
+      {
+        "role": "staff",
+        "origin": "R07:01",
+        "destination": "R35:01",
+        "controlled": true,
+        "basis": "研究假设，办公至各诊室需受控路径"
+      },
+      {
+        "role": "staff",
+        "origin": "R07:01",
+        "destination": "R36:01",
+        "controlled": true,
+        "basis": "研究假设，办公至各诊室需受控路径"
+      },
+      {
+        "role": "staff",
+        "origin": "R07:01",
+        "destination": "R37:01",
+        "controlled": true,
+        "basis": "研究假设，办公至各诊室需受控路径"
+      },
+      {
+        "role": "logistics",
+        "origin": "@goods",
+        "destination": "R18:01",
+        "controlled": true,
+        "basis": "研究假设，独立补给到受限接收端，不代表洁品传递窗"
+      },
+      {
+        "role": "logistics",
+        "origin": "@goods",
+        "destination": "R11:01",
+        "controlled": true,
+        "basis": "研究假设，独立补给到受限接收端，不代表洁品传递窗"
+      },
+      {
+        "role": "logistics",
+        "origin": "@goods",
+        "destination": "R39:01",
+        "controlled": true,
+        "basis": "研究假设，独立补给到受限接收端，不代表洁品传递窗"
+      }
+    ],
+    "limits": {
+      "primary": {
+        "clear": 4,
+        "minimum": 38
+      },
+      "patient": {
+        "clear": 3,
+        "minimum": 0
+      },
+      "staff": {
+        "clear": 2.1,
+        "minimum": 0
+      },
+      "logistics": {
+        "clear": 2.4,
+        "minimum": 0
+      },
+      "waste": {
+        "clear": 2.4,
+        "minimum": 0
+      }
+    }
+  }
+}

@@ -91,6 +91,20 @@ def test_aggregate_topology_does_not_turn_a_service_into_a_wall():
     planar_contacts(g)
 
 
+def test_explicit_wall_completes_nonplanar_contact_graph_only_when_required():
+    from tools.floor_input import planar_contacts
+
+    edges = [dict(a=a, b=b, type="door", level="must") for a in "ABC" for b in "XYZ"]
+    graph = dict(relations=edges)
+    edges[-1].update(type="wall", level="prefer")
+    planar_contacts(graph)
+    edges[-1]["level"] = "must"
+    with pytest.raises(ToolError) as error:
+        planar_contacts(graph)
+    assert error.value.code == "nonplanar_contacts"
+    assert set(error.value.affected_entities) == set("ABCXYZ")
+
+
 def test_public_tool_binding_both_directions():
     from test_traffic_publication import sections
     from tools.cold_cluster import design_tools, organize, draft

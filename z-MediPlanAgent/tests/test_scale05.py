@@ -127,7 +127,7 @@ def test_incomplete_draft_produces_access_feedback_not_permission_denied(tmp_pat
         sources={PROJECT: 1},
         criteria={},
         clinical=conditions(p, [], "capacity") | dict(requirements=[]),
-        prediction=dict(model="Frequency", status="synthetic unit test", budget=0, candidates=[]),
+        prediction=dict(model="none", status="disabled", budget=0, candidates=[]),
     )
     d = blank(b, 1)
     store = Store(tmp_path / "fresh.sqlite3")
@@ -141,8 +141,10 @@ def test_incomplete_draft_produces_access_feedback_not_permission_denied(tmp_pat
         evidence=[],
     )
     assert set(r.scoped_tools(state, tools)) == {"consult_access", "finish"}
+    query = dict(brief_revision=1)
+    data = tools["consult_access"].run(query)
     state["evidence"] = [
-        dict(agent="topology", tool="consult_access", arguments={"brief_revision": 1}, receipt={"ok": True})
+        dict(agent="topology", tool="consult_access", arguments=query, receipt=dict(ok=True, data=data))
     ]
     after = r.scoped_tools(state, tools)
     assert "organize_ground_floor" in after

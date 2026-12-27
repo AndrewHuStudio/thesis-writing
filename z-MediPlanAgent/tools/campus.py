@@ -37,6 +37,7 @@ def expand(project, a):
     units = p.pop("units")
     index = {row["name"]: row for unit in units.values() for row in unit["rows"]}
     seen = set()
+    conflicts = {}
     for change in a["adjust"]:
         name = change["name"]
         unit = change["unit"]
@@ -49,7 +50,18 @@ def expand(project, a):
             rows.append(index[name])
         if index[name] not in rows:
             raise ToolError("unit", "Check ownership of " + name)
+        minimum = index[name].get("area")
+        if minimum is not None and change["area"] < minimum:
+            conflicts[name] = f"{unit} {name} 单间净面积原下限 {minimum} ㎡，请求 {change['area']} ㎡"
+            continue
         index[name].update({k: change[k] for k in ("area", "count", "places")})
+    if conflicts:
+        raise ToolError(
+            "area_minimum",
+            "请将单间净面积调整至原下限或以上。" + "。".join(conflicts.values()),
+            affected_entities=tuple(conflicts),
+            retry_unchanged=False,
+        )
     p["services"] = {}
     p["rooms"] = {}
     first = {}
@@ -145,7 +157,7 @@ def analyst_tool(p):
         )
     return replace(
         PROGRAM,
-        description="编制容量任务书或按校验值完整沿用冻结输入。",
+        description="编制容量任务书或按校验值完整沿用冻结输入。已有房间的 adjust.area 不得低于任务书单间净面积下限（㎡）。",
         parameters=object_schema(**fields),
         run=publish,
     )

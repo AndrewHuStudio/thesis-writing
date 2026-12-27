@@ -6,7 +6,7 @@ import networkx as nx
 
 from core.tools import ToolError
 from layout_engine.site import anchors, approach_face
-from layout_engine.traffic import validate_graph
+from layout_engine.traffic import OPENINGS, validate_graph
 from .traffic_intent import bind_brief, preflight
 
 
@@ -17,19 +17,15 @@ def planar_contacts(graph):
     Corner-only incidences, preferences, service and reachability are not edges.
     """
     net = nx.Graph()
+    contacts = OPENINGS | {"wall"}
     for e in graph["relations"]:
-        if e["level"] == "must" and e["type"] in {
-            "door",
-            "window",
-            "open",
-            "interface",
-        }:
+        if e["level"] == "must" and e["type"] in contacts:
             net.add_edge(e["a"], "@outside" if e["type"] == "interface" else e["b"])
     if not nx.check_planarity(net)[0]:
         _, witness = nx.check_planarity(net, counterexample=True)
         raise ToolError(
             "nonplanar_contacts",
-            "单层必须开口不能同时实现 " + str(sorted(witness.edges())),
+            "单层必须开口与共墙不能同时实现，请复核下列接面 " + str(sorted(witness.edges())),
             affected_entities=tuple(sorted(witness.nodes())),
             retry_unchanged=False,
         )

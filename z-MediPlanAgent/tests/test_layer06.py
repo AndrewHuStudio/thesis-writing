@@ -39,6 +39,79 @@ def sample():
     return a, b
 
 
+@pytest.mark.parametrize("empty", [False, True])
+def test_paged_review_requires_returned_pair_for_current_assignment(tmp_path, monkeypatch, empty):
+    import json
+    from tools.group_brief import ORG
+
+    monkeypatch.setattr("core.runtime.get_stream_writer", lambda: lambda event: None)
+    args, b = sample()
+    b.update(engine="independent", sources={PROJECT: 1}, criteria={})
+    pred = b["prediction"]
+    pred.update(model="Frequency", status="scored", feature_protocol="query-path-153-47-12/1",
+                selection_counts={}, isolated_node_ids=[])
+    pred["candidates"].append(dict(from_id="A01", to_id="B01", logit=1.0))
+    for rank, row in enumerate(pred["candidates"], 1):
+        row.update(candidate_rank=rank, global_score_rank=rank, relation_category="test",
+                   selection_reason="test", status="candidate")
+    if empty:
+        pred["candidates"] = []
+    store = Store(tmp_path / "pages.sqlite3")
+    store.seed({PROJECT: b["problem"], BRIEF: b})
+    r = runtime(None, store, load_prompt)
+    tools = r.registry(r.agents["topology"], False)
+    state = dict(agent="topology", task_id="now", completion_type="topology", evidence=[],
+                 completion_scope=dict(operation="organize", brief_revision=1))
+
+    def scope():
+        return r.scoped_tools(state, tools)
+
+    def execute(name, params):
+        step = state.get("steps", 0) + 1
+        call = dict(id=f"call-{step}", type="function", function=dict(name=name, arguments=json.dumps(params)))
+        state.update(steps=step, turn_id="test", messages=[dict(role="assistant", tool_calls=[call])])
+        result = r.execute(state, scope())
+        state["evidence"] = result["evidence"]
+        return json.loads(result["messages"][0]["content"])
+
+    query = dict(brief_revision=1, offset=0, limit=1)
+    assert execute("consult_access", query)["ok"]
+    first, = state["evidence"]
+    state["evidence"] = [first | dict(task_id="other")]
+    assert set(scope()) == {"consult_access", "finish"}
+    args.update(brief_revision=1, expected_revision=0, decision="test")
+    args["typology_review"].update(reason="test", whole="test", groups="test", inside="test")
+    stale = deepcopy(first)
+    stale["receipt"]["data"]["brief_revision"] = 2
+    state["evidence"].append(stale)
+    stale_result = execute("organize_ground_floor", args | dict(review=[]))
+    assert not stale_result["ok"], stale_result
+    assert not r.task_context(state)["consulted"]
+    assert "consult_access" in stale_result["error"]["message"]
+    assert store.read([ORG])[ORG][0] == 0
+    if empty:
+        assert execute("consult_access", query)["ok"]
+        assert r.task_context(state)["review_ids_only"] == {}
+        assert execute("organize_ground_floor", args | dict(review=[]))["ok"]
+        assert r.task_context(state)["completion_check"]["ready"]
+        return
+    wrong = deepcopy(first)
+    wrong["receipt"]["data"]["candidates"]["P1"][0] = "A01"
+    state["evidence"].append(wrong)
+    assert execute("consult_access", query | dict(offset=1))["ok"]
+    assert set(r.task_context(state)["review_ids_only"]) == {"P2"}
+
+    error = execute("organize_ground_floor", args)["error"]
+    assert error["code"] == "prediction_page" and error["affected_entities"] == ["P1"]
+    assert "consult_access" in error["message"] and store.read([ORG])[ORG][0] == 0
+    assert execute("consult_access", query)["ok"]
+    assert execute("organize_ground_floor", args)["ok"]
+    assert r.task_context(state)["completion_check"]["ready"]
+    _, result = store.read([ORG])[ORG]
+    review, = result["intent"]["review"]
+    assert (review["a"], review["b"], review["action"]) == ("A02", "B01", "prefer")
+
+
 def test_hierarchy_publishes_without_opening_table():
     a, b = sample()
     original = deepcopy(b)

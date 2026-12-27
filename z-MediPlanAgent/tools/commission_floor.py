@@ -197,8 +197,10 @@ def compile_floor(problem, organization, *, layout=None, connections_only=False)
     apply_routes(organization, graph, sizes, access, internal)
     validate_graph(graph)
     if explicit:
+        from .floor_input import planar_contacts
         from layout_engine.role_access_audit import preflight_errors
         from .commission_flows import fail
+        planar_contacts(graph)
         errors=preflight_errors(p,graph)
         if errors:
             fail(" / ".join(errors),*sorted(set(" ".join(errors).split()) & graph["nodes"].keys()))

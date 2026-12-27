@@ -15,7 +15,8 @@ from tools.layered_program import classify, programme, expand
 from .group_design import GroundRuntime, progress, roles, STANDARDS
 from .scale_design import (
     RestrictedTransport,
-    consulted,
+    scope_reviews,
+    task_evidence,
     instruments,
     access_basis,
     typology,
@@ -230,8 +231,10 @@ def status(store, state):
         obs["conditions"] = b["clinical"]["requirements"]
     if role == "topology":
         from layout_engine.site import anchors, approach_face
+        from tools.traffic_design import returned_candidates
 
         groups, internal, windows, duties = classify(b)
+        visible = returned_candidates(b, n, task_evidence(state))
         obs["planning_note"] = (
             "厅与房间策划面积按组团与柱网协调，不自行给定硬门。仅借鉴候选，不外推整楼形状。"
             if __import__("os").getenv("MEDIPLAN_ROOM_TARGETS") == "programme-area/1"
@@ -249,12 +252,10 @@ def status(store, state):
             lobby=p["brief"]["lobby"],
             requirements=b["clinical"]["requirements"],
             trips=[t["stops"] for t in p["trips"]],
-            consulted=consulted(state, n),
+            consulted=visible is not None,
         )
-        if consulted(state, n):
-            from tools.traffic_design import candidates
-
-            obs["review_ids_only"] = candidates(b)
+        if visible is not None:
+            obs["review_ids_only"] = visible
             obs["rule"] = "review.id 只能逐字使用本表 P 编号。唯一主厅 parent 为 main，其他段填实际父节点 ID。"
     _, o, expired = data[ORG]
     if o and not expired:
@@ -277,11 +278,8 @@ class Runtime(GroundRuntime):
         tools = super().scoped_tools(state, available)
         scope = {k: t for k, t in tools.items() if k not in {"read_state", "read_artifact", "record_context"}}
         if state["agent"] == "topology":
-            if not consulted(state, self.store.read([BRIEF])[BRIEF][0]):
-                return {k: t for k, t in scope.items() if k in {"consult_access", "finish"}}
-            brief=self.store.read([BRIEF])[BRIEF][1]
-            if brief.get("prediction",{}).get("feature_protocol")!="query-path-153-47-12/1":
-                scope.pop("consult_access", None)
+            n, brief = self.store.read([BRIEF])[BRIEF]
+            scope = scope_reviews(scope, state, n, brief)
         if state["agent"] == "layout" and any(
             e["tool"] == "study_ground_floor" and e["receipt"]["ok"] for e in state.get("evidence", ())
         ):

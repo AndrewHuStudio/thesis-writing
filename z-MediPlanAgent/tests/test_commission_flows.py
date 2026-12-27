@@ -1,5 +1,7 @@
 """Detailed commission flows. No geometry or predicted permission is a source of authority."""
 from copy import deepcopy
+from itertools import combinations
+import json
 
 import pytest
 from core.tools import ToolError
@@ -49,6 +51,100 @@ def publish(p, a, extra=()):
 def offline(monkeypatch):
     monkeypatch.setenv("MEDIPLAN_ACCESS_MODEL","none")
     monkeypatch.delenv("MEDIPLAN_LAYOUT_SOLVER",raising=False)
+
+
+@pytest.fixture
+def handoff(tmp_path, monkeypatch):
+    from agents.commission_design import runtime
+    from core.store import Store
+    from mediplan import load_prompt
+
+    monkeypatch.setattr("core.runtime.get_stream_writer", lambda: lambda event: None)
+
+    def submit(p, a, *, stale=False):
+        store = Store(tmp_path / "commission.sqlite3")
+        store.seed({PROJECT: p})
+        brief = program(dict(project_revision=1, decision="verified schedule",
+                             contract_sha256=compile_project(p)["source_contract_sha256"]), store.read)
+        store.seed({BRIEF: brief})
+        r = runtime(None, store, load_prompt)
+        tools = r.registry(r.agents["topology"], False)
+        state = dict(agent="topology", task_id="current", turn_id="test", steps=0,
+                     completion_type="topology", completion_scope=dict(operation="organize", brief_revision=1),
+                     evidence=[])
+
+        def execute(name, args):
+            state["steps"] += 1
+            call = dict(id=name, type="function", function=dict(name=name, arguments=json.dumps(args)))
+            state["messages"] = [dict(role="assistant", tool_calls=[call])]
+            result = r.execute(state, r.scoped_tools(state, tools))
+            state["evidence"] = result["evidence"]
+            return json.loads(result["messages"][0]["content"])
+
+        assert execute("consult_access", dict(brief_revision=1))["ok"]
+        if stale:
+            state["evidence"][0]["receipt"]["data"]["brief_revision"] = 2
+        receipt = execute("organize_ground_floor", a | dict(expected_revision=0))
+        assert store.read([ORG])[ORG][0] == int(receipt["ok"])
+        return receipt, store
+
+    return submit
+
+
+@pytest.mark.parametrize("complete", [True, False])
+def test_required_contacts_before_commit(handoff, complete):
+    p, a = example()
+    source = p["commission_contract"]
+    source["schedule"][-1]["count"] = 5
+    ids = [f"office:{i:02}" for i in range(1, 6)]
+    a["passages"].extend(passage("branch", k, "work") for k in ids[1:])
+    pairs = combinations(ids, 2) if complete else zip(ids, ids[1:] + ids[:1])
+    source["required"] = [list(pair) for pair in pairs]
+    receipt, store = handoff(p, a)
+    if complete:
+        assert not receipt["ok"], receipt
+        assert receipt["error"]["code"] == "nonplanar_contacts"
+        assert set(receipt["error"]["affected_entities"]) & set(ids)
+        assert store.read([ORG])[ORG] == (0, None)
+    else:
+        assert receipt["ok"], receipt
+        assert len(store.read([ORG])[ORG][1]["intent"]["required"]) == 5
+        compiled = study(dict(organization_revision=1, decision="check", pitch=7.4), store.read)["compiled"]
+        walls = [e for e in compiled["graph"]["relations"] if e["type"] == "wall"]
+        assert len(walls) == 5 and all(e["width"] == 1.2 for e in walls)
+
+
+@pytest.mark.parametrize("case", ["ordinary", "both", "reverse", "duplicate", "two_windows", "window_only"])
+def test_service_frontage_permissions(handoff, case):
+    p, a = example()
+    if case == "ordinary":
+        a["passages"].append(passage("hall", "room:01", "window"))
+    else:
+        p["commission_contract"]["schedule"].append(
+            dict(key="desk", group="GP", name="service", kind="pharmacy_counter", count=1,
+                 area=15, min_area=12, max_area=21, mindim=3))
+        window = passage("hall", "desk:01", "window")
+        work = passage("desk:01", "hall", "work")
+        a["passages"].extend(dict(both=[window, work], reverse=[work, window],
+                                  duplicate=[work, passage("hall", "desk:01", "work"), window],
+                                  two_windows=[window, work, window], window_only=[window])[case])
+    receipt, store = handoff(p, a)
+    if case in {"both", "reverse"}:
+        assert receipt["ok"], receipt
+        compiled = study(dict(organization_revision=1, decision="check", pitch=7.4), store.read)["compiled"]
+        cuts = [e for e in compiled["graph"]["relations"] if "desk:01" in (e["a"], e["b"])]
+        assert len({e["id"] for e in cuts}) == 2
+        assert {(e["type"], tuple(e["roles"])) for e in cuts} == {("window", ("patient",)), ("door", ("staff",))}
+    else:
+        assert not receipt["ok"], receipt
+        assert receipt["error"]["code"] == "circulation"
+        assert ("room:01" if case == "ordinary" else "desk:01") in receipt["error"]["affected_entities"]
+
+
+def test_stale_disabled_receipt_does_not_authorize_empty_review(handoff):
+    receipt, _ = handoff(*example(), stale=True)
+    assert not receipt["ok"], receipt
+    assert "consult_access" in receipt["error"]["message"]
 
 
 def test_shared_arrival_and_controlled_door_with_no_automatic_corridor():

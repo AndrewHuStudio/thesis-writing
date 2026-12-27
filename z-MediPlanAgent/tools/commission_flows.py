@@ -110,14 +110,17 @@ def bind_passages(g, args, c):
                 if row["mode"]=="shared" and row["level"]=="must" and any(
                         pair=={row["office"],k} for k in row["clinics"]):
                     fail("Clinical sharing contradicts isolation",*sorted(pair))
-    seen={frozenset(pair) for pair in g["public_links"]}
+    seen={frozenset(pair): {"open"} for pair in g["public_links"]}
     nodes=g["nodes"]
     for edge in g["passages"]:
         a,b,mode=edge["a"],edge["b"],edge["mode"]
         pair=frozenset((a,b))
-        if len(pair)!=2 or pair in seen or mode not in PASSAGE["properties"]["mode"]["enum"] or not edge["basis"].strip():
+        if len(pair)!=2 or mode not in PASSAGE["properties"]["mode"]["enum"] or not edge["basis"].strip():
             fail("Conflicting or untyped opening",a,b)
-        seen.add(pair)
+        modes=seen.setdefault(pair,set())
+        if mode in modes or (modes and modes | {mode} != {"window","work"}):
+            fail("Repeated or conflicting opening " + mode,a,b)
+        modes.add(mode)
         for k in (a,b):
             if k in nodes:
                 role=nodes[k]["role"]
@@ -131,7 +134,9 @@ def bind_passages(g, args, c):
                 ob=c["destination_obligations"].get(k)
                 if not ob:
                     fail("Unknown endpoint",k)
-                if mode=="window" and k==b and ob["patient_service_window"]:
+                if mode=="window" and k==b:
+                    if not ob["patient_service_window"]:
+                        fail("No commissioned patient service window",a,b)
                     continue
                 if not set(MODES[mode])<=set(ob["roles"]):
                     fail("Unauthorized room access",k)

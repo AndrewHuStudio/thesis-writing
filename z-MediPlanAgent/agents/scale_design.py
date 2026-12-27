@@ -14,7 +14,7 @@ from layout_engine.validation import fingerprint
 from tools.group_brief import PROJECT, BRIEF, ORG, STUDY, ALL, POS, current, ORGANIZE
 from tools.group_design import ARTIFACTS, SELECT, artifact
 from tools.traffic_sections import PARTS
-from tools.traffic_design import context, design_tools
+from tools.traffic_design import context, design_tools, returned_candidates
 from tools.traffic_intent import internal_rooms
 from tools.clinical import classify
 from tools.organization_examples import extract
@@ -193,14 +193,44 @@ WAITING = {
 }
 
 
+def task_evidence(state):
+    return [x for x in state.get("evidence", ()) if x.get("task_id") == state.get("task_id")]
+
+
 def consulted(state, n):
     return any(
         x["agent"] == "topology"
         and x["tool"] == "consult_access"
         and x["receipt"]["ok"]
         and x["arguments"]["brief_revision"] == n
-        for x in state.get("evidence", ())
+        for x in task_evidence(state)
     )
+
+
+def scope_reviews(scope, state, n, brief):
+    if not consulted(state, n):
+        return {k: v for k, v in scope.items() if k in {"consult_access", "finish"}}
+    visible = returned_candidates(brief, n, task_evidence(state))
+    if visible is not None and brief["prediction"].get("feature_protocol") != "query-path-153-47-12/1":
+        scope.pop("consult_access", None)
+        return scope
+    tool = scope.get(ORGANIZE.name)
+    if tool:
+        def publish(args, read):
+            if visible is None:
+                raise ToolError("prediction_receipt", f"未核实任务书 r{n} 的候选回执，请重新调用 "
+                                f"consult_access，brief_revision={n}，核对模型、输入和分页",
+                                affected_entities=(BRIEF,))
+            for row in args["review"]:
+                key = row["id"]
+                if key not in visible:
+                    raise ToolError("prediction_page", f"{key} 未在本任务本版回执中核实，"
+                                    "用 consult_access 分页核对编号和端点，或撤回该评议",
+                                    affected_entities=(key,))
+            return tool.run(args, read)
+
+        scope[tool.name] = replace(tool, run=publish)
+    return scope
 
 
 def status(store, state):
@@ -234,7 +264,7 @@ def status(store, state):
     if not b or stale:
         return obs
     obs["basis"] = b["criteria"]
-    obs = context(obs, data, role, store, evidence=state.get("evidence", ()))
+    obs = context(obs, data, role, store, evidence=task_evidence(state))
     if role == "topology":
         obs["waiting_eligible"] = [k for k, r in p["rooms"].items() if r["name"] in WAITING]
         obs["draft"]["missing"] = (
@@ -282,12 +312,8 @@ class ScaleRuntime(GroundRuntime):
         # No raw artefact paging. All necessary inputs come from the transaction-scoped view.
         scope = {k: t for k, t in scope.items() if k not in {"read_artifact", "read_state", "record_context"}}
         if state["agent"] == "topology":
-            n = self.store.read([BRIEF])[BRIEF][0]
-            if not consulted(state, n):
-                return {k: v for k, v in scope.items() if k in {"consult_access", "finish"}}
-            brief=self.store.read([BRIEF])[BRIEF][1]
-            if brief.get("prediction",{}).get("feature_protocol")!="query-path-153-47-12/1":
-                scope.pop("consult_access", None)
+            n, brief = self.store.read([BRIEF])[BRIEF]
+            scope = scope_reviews(scope, state, n, brief)
             r, d, stale = self.store.describe([PARTS])[PARTS]
             # Keep the formal access validator reachable even on an incomplete draft.
             # Removing the action here caused a misleading permission_denied instead of design feedback.

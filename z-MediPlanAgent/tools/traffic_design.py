@@ -24,6 +24,13 @@ def candidates(brief):
             for i, r in enumerate(pred["candidates"], 1)}
 
 
+def candidate_page(pool, args):
+    offset, limit = args.get("offset", 0), args.get("limit", 80)
+    if type(offset) is not int or type(limit) is not int or not 0 <= offset < max(1, len(pool)) or not 1 <= limit <= 128:
+        raise ToolError("prediction_page", "Use a current candidate offset and 1–128 page size")
+    return offset, dict(list(pool.items())[offset:offset + limit])
+
+
 def consult(args, *, read):
     brief = current(read, BRIEF, args["brief_revision"])
     pred = brief["prediction"]
@@ -36,14 +43,48 @@ def consult(args, *, read):
         inference_provenance={k:pred[k]for k in ("feature_protocol","package_manifest_sha256","freeze_run_sha256","selection","requested_budget","budget","requested_model","architecture","node_features","source_context_features","pair_features","path_features","candidate_node_coverage","training_plan_count","training_source_count","fold","seed","prior_version")if k in pred})
     if not research:
         return payload|dict(candidates=pool)
-    offset=args.get("offset",0);limit=args.get("limit",80)
-    if type(offset)is not int or type(limit)is not int or not 0<=offset<len(pool) or not 1<=limit<=128:
-        raise ToolError("prediction_page","Use a current candidate offset and 1–128 page size")
-    end=min(offset+limit,len(pool));page=dict(list(pool.items())[offset:end]);meta={}
+    offset, page = candidate_page(pool, args)
+    end, meta = offset + len(page), {}
     for i,r in enumerate(pred["candidates"][offset:end],offset+1):
         meta[f"P{i}"]={k:r[k]for k in ("candidate_rank","global_score_rank","relation_category","selection_reason","status")}
     return payload|dict(candidates=page,candidate_metadata=meta,candidate_count=len(pool),offset=offset,next_offset=end if end<len(pool)else None,
                         selection_counts=pred["selection_counts"],isolated_node_ids=pred["isolated_node_ids"])
+
+
+def returned_candidates(brief, revision, evidence):
+    """None means no verified receipt. An empty mapping is a verified zero-candidate result."""
+    pool = candidates(brief)
+    pred = brief["prediction"]
+    paged = pred.get("feature_protocol") == "query-path-153-47-12/1"
+    visible = None
+    for item in evidence:
+        if (item["agent"] != "topology" or item["tool"] != "consult_access"
+                or not item["receipt"]["ok"] or item["arguments"]["brief_revision"] != revision):
+            continue
+        page = item["receipt"].get("data")
+        args = item["arguments"]
+        if (not isinstance(page, dict) or page.get("brief_revision") != revision
+                or page.get("model") != pred["model"] or page.get("status") != pred["status"]
+                or page.get("input_sha256") != pred.get("input_sha256")
+                or page.get("checkpoint", page.get("checkpoint_sha256")) != pred.get("checkpoint_sha256")):
+            continue
+        if not paged:
+            if page.get("candidates") == pool:
+                return pool
+            continue
+        try:
+            offset, expected = candidate_page(pool, args)
+        except ToolError:
+            continue
+        end = offset + len(expected)
+        if (page.get("offset") != offset or page.get("candidate_count") != len(pool)
+                or page.get("next_offset") != (end if end < len(pool) else None)):
+            continue
+        if page.get("candidates") == expected:
+            if visible is None:
+                visible = {}
+            visible.update(expected)
+    return visible
 
 
 def context(obs, data, role, store, *, local=False, evidence=()):
@@ -85,9 +126,7 @@ def context(obs, data, role, store, *, local=False, evidence=()):
         if local:
             obs["scope_note"] = "仅本科室。可穿行候诊的标记为 through 房号。不要将等候空间重复创建为额外的hub。"
         obs["prediction"] = {k: b["prediction"].get(k) for k in ("model", "status", "budget")}
-        if any(x["tool"] == "consult_access" and x["receipt"]["ok"]
-               and x["arguments"]["brief_revision"] == n for x in evidence):
-            pool = candidates(b)
+        if pool := returned_candidates(b, n, evidence):
             obs["consulted_sample"] = dict(list(pool.items())[:12])
             obs["consulted_note"] = "P编号指明的两个端点须有必须门或开敞才算adopt，工作门也算。窗口或间接服务用reject。"
     if role in ("lead", "layout", "reviewer", "topology"):
