@@ -114,6 +114,9 @@ def posts(plan, pitch, seed, extra, record, *, reference=None, budget=1):
     if status == cp.MODEL_INVALID:
         raise ValueError(m.validate())
     if status not in (cp.OPTIMAL, cp.FEASIBLE):
+        if strips and status==cp.INFEASIBLE:
+            from .traffic_refit import post_exposure
+            record["strip_risk"]=post_exposure(boxes,plan["_strip_widths"],choices)
         raise Conflict("support study", solver.status_name(status))
     if strips:
         record["protected_strips"] = {

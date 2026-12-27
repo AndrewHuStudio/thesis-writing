@@ -93,7 +93,8 @@ def assemble(p, g, sizes, position, pitch, seed=0):
         rec = dict(extra=extra, seed=seed + i, budget=1, workers=1)
         row["grids"].append(rec)
         try:
-            plan.update(posts(support_plan(plan, position, g, sizes), pitch, seed + i, extra, rec))
+            reference=position.get("reference_grid") if i==0 and g.get("explicit_passages") else None
+            plan.update(posts(support_plan(plan, position, g, sizes), pitch, seed + i, extra, rec, reference=reference))
         except Conflict as exc:
             rec["errors"] = [str(exc)]
             continue

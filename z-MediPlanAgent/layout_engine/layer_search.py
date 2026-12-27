@@ -133,7 +133,7 @@ def assess(p, g, sizes, c, q, ctl, seed, *, pressure=False):
 
         row, attempts = seam_repair(p, g, sizes, c, q, row, seed)
         trace.extend(attempts)
-    if row.get("gaps"):
+    if row.get("gaps") or (g.get("explicit_passages") and row.get("plan") and row["errors"]):
 
         def limits(m, r):
             structural_limits(m, r, c)
@@ -157,6 +157,8 @@ def assess(p, g, sizes, c, q, ctl, seed, *, pressure=False):
                     collision=sub.get("collision"),
                     deterministic=sub.get("deterministic"),
                     radius_dm=sub.get("radius_dm"),
+                    **{k:sub[k] for k in ("reference_grid","area_cost_m2") if k in sub},
+                    **{k:item[k] for k in ("previous","measurement","strip_risk") if k in item},
                     **{k: item[k] for k in ("source", "measured", "decision", "boundary", "delta") if k in item},
                 )
             )
@@ -537,6 +539,9 @@ def solve(p, d, ctl):
             repair_concept = repair_concept | dict(reflow=True)
         row, trace = assess(p, g, sizes, repair_concept, q, ctl, seed + turn, pressure=reprice)
         event.update(repair=trace, errors=row["errors"], gaps=row.get("gaps", []))
+        if g.get("explicit_passages") and row.get("plan"):
+            from .traffic_refit import observed
+            event["refit"]=dict(measured=observed(row,p,g,sizes),plan=row["plan"])
         if footprint and row.get("plan"):
             from .floor_observation import capture
             event["assessed"] = capture(p, g, c, row)

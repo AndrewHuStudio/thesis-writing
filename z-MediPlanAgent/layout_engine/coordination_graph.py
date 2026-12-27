@@ -216,13 +216,8 @@ def coordinate(
         effective=spec if traffic else spec | dict(area=spec["area"] + 1)
         slack = dimensions(m, k, effective, w, h)
         if optimize_traffic:
-            if traffic:
-                net_costs.append(slack)
-            elif "programme_target" in spec:
-                deviation=m.new_int_var(0,ceil(100*spec["cap"]),"target/"+k)
-                target=round(100*spec["programme_target"])-ceil(100*effective["area"]-1e-7)
-                m.add_abs_equality(deviation,slack-target)
-                net_costs.append(deviation)
+            from .traffic_refit import objective
+            net_costs.append(objective(m,k,effective,slack,traffic))
         if fronts:
             limit = max_span(spec)
             m.add(w <= limit)

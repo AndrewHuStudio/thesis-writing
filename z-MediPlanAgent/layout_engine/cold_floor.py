@@ -29,8 +29,13 @@ def refit(p, g, s, position, first, control, seed, *, constrain=None, evaluate=a
     # A broader metric solve preserves all existing edge orientations and incidences.
     from .floor_observation import compare, delta, measured
     from .refit_bounds import boundary_move
+    from .traffic_refit import active, feedback, improve, observed as traffic_measure
+    from .floor_concept import owner
 
     base, best = position, first
+    joint=active(p,g) and concept is None
+    if joint and not first["errors"]:
+        return first,[]
     if first.get("plan") and first["plan"]["boxes"] != base["boxes"]:
         from .layer_patch import schedule
         base = base | dict(boxes=first["plan"]["boxes"], gates=schedule(first["plan"]))
@@ -38,15 +43,17 @@ def refit(p, g, s, position, first, control, seed, *, constrain=None, evaluate=a
     touched = set()
     for step in range(6):
         gaps = best.get("gaps", [])
-        if not gaps:
+        if not gaps and not (joint and best.get("plan")):
             break
-        scope = step % 3
+        scope = (step-1 if joint else step) % 3
+        if not gaps and scope!=2:
+            continue
         if scope == 0:
             extra = ()
         elif scope == 1:
             extra = linked_units(g, gaps)
         else:
-            extra = position["state"].keys()
+            extra = {owner(g,k) for k in g["nodes"]} if joint else position["state"].keys()
         radius = (
             round(10 * (control["clearance"] or control["pitch"] / 2))
             if step < 3
@@ -64,6 +71,8 @@ def refit(p, g, s, position, first, control, seed, *, constrain=None, evaluate=a
         if key in touched:
             continue
         touched.add(key)
+        if joint:
+            base=base | dict(strip_risk=feedback(best) if scope==2 else {})
         trial = revise(
             p,
             g,
@@ -80,12 +89,14 @@ def refit(p, g, s, position, first, control, seed, *, constrain=None, evaluate=a
             boundary=boundary,
         )
         rec = dict(position=trial, scope=scope, source_gaps=gaps)
+        if joint:
+            rec["strip_risk"]=base["strip_risk"]
         if observed:
             rec.update(source=observed["pose"], boundary=boundary)
             if "boxes" in trial:
                 rec["delta"] = delta(base, trial)
         records.append(rec)
-        if "boxes" not in trial or trial["boxes"] == base["boxes"]:
+        if "boxes" not in trial or (trial["boxes"] == base["boxes"] and not trial.get("reference_grid")):
             continue
         row = evaluate(p, g, s, trial, control["pitch"], seed + step)
         rec.update(review=row)
@@ -103,6 +114,15 @@ def refit(p, g, s, position, first, control, seed, *, constrain=None, evaluate=a
         if not row["errors"]:
             rec["accepted"] = True
             return row, records
+        if joint:
+            if row.get("plan"):
+                old=traffic_measure(best,p,g,s)
+                new=traffic_measure(row,p,g,s)
+                rec.update(previous=old,measurement=new)
+                if improve(old,new):
+                    rec["accepted"]=True
+                    best,base=row,trial
+            continue
         if (
             row.get("gaps")
             and row["enclosure"]["unassigned_m2"] < best["enclosure"]["unassigned_m2"]

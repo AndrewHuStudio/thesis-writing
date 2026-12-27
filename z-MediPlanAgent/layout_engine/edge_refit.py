@@ -101,6 +101,9 @@ def revise(p, g, s, base, gaps, budget, seed, radius=40, extra=(), pitch=9, *, c
     lines = {}
     cost = []
     areas = []
+    from .traffic_refit import active, grid, objective
+    joint = active(p,g) and affected==set(groups.values())
+    metrics=[]
     from .floor_policy import axis_area, shell_debt, allowance
     for group in sorted(affected):
         # Use one variable for each continuous local alignment. Fixed neighbours retain all coordinates.
@@ -127,8 +130,12 @@ def revise(p, g, s, base, gaps, budget, seed, radius=40, extra=(), pitch=9, *, c
         u = bounds[k] = [lines[groups[k], i % 2, x] for i, x in enumerate(r)]
         limits.contain(m, u)
         spec = s[k] | dict(area=min(s[k]["cap"], s[k]["area"] + 0.4))
+        if joint and k in base.get("strip_risk",{}):
+            spec["short"]=max(spec["short"],base["strip_risk"][k])
         w, h = u[2] - u[0], u[3] - u[1]
         slack = dimensions(m, k, spec, w, h)
+        if joint:
+            metrics.append(objective(m,k,spec,slack,g["nodes"][k]["kind"]=="traffic"))
         if target:
             areas.append(axis_area(spec, slack, w, h))
     constraints = []
@@ -159,6 +166,10 @@ def revise(p, g, s, base, gaps, budget, seed, radius=40, extra=(), pitch=9, *, c
                     m.add(bounds[a][j + 2] == bounds[b][j])
     moved_gates = {}
     for e in g["relations"]:
+        if e["level"]=="must" and e["type"]=="wall" and active(p,g):
+            from .coordination_graph import shared_wall
+            shared_wall(m,e,bounds)
+            continue
         if e["type"] not in OPENINGS or e["level"] != "must":
             continue
         a, b = e["a"], e["b"]
@@ -204,6 +215,9 @@ def revise(p, g, s, base, gaps, budget, seed, radius=40, extra=(), pitch=9, *, c
         A, B = bounds[a], bounds[b]
         m.add(A[axis] == B[(axis + 2) % 4])
         length = 2 * ceil(5 * e.get("width", 1.8 if e["type"] == "open" else 1.1) + 2.4)
+        if joint:
+            # Retain the original decimetre contact margins in the coordinated move.
+            length=2*(ceil(5*e.get("width",1.8 if e["type"]=="open" else 1.1))+3)
         for left in (A, B):
             for right in (A, B):
                 m.add(left[3 - j] - right[1 - j] >= length)
@@ -275,7 +289,9 @@ def revise(p, g, s, base, gaps, budget, seed, radius=40, extra=(), pitch=9, *, c
         allowance(m, areas, p)
         cost.append(shell_debt(m, sum(areas), p, target, movement_limit=radius * len(cost)
                                if target.get("protected_gap_m2") else 0))
-    m.minimize(sum(cost))
+    if joint:
+        axes=grid(m,fixed,bounds,g["nodes"],radius,pitch,cost)
+    m.minimize(sum(cost)+sum(metrics))
     solver = cp.CpSolver()
     solver.parameters.num_search_workers = 1
     solver.parameters.linearization_level = 2
@@ -301,6 +317,9 @@ def revise(p, g, s, base, gaps, budget, seed, radius=40, extra=(), pitch=9, *, c
         seconds=perf_counter() - t,
     )
     if status in (cp.OPTIMAL, cp.FEASIBLE):
+        if joint:
+            record["reference_grid"]=[sorted({solver.value(x)/10 for x in ticks}) for ticks in axes]
+            record["area_cost_m2"]=solver.value(sum(metrics))/100
         if tolerance is not None:
             record["gate_anchor_tolerance"] = tolerance
         if target:
