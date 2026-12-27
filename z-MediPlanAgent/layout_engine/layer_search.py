@@ -465,8 +465,7 @@ def solve(p, d, ctl):
         if joint_start:
             q=commission_start.start(p,g,working,sizes,c,ctl,turn,guards,event)
             if turn==0:
-                macro=event["contact_growth"] if "contact_growth" in event and "reopened" not in event else event["initial"]
-                coarse["deterministic"]=macro["deterministic"]
+                coarse["deterministic"]=event["macro_used"]
                 joint_start=bool(q and "state" in q)
         if partitioned:
             from .regional_portfolio import solve_portfolios

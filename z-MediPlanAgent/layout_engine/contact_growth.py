@@ -100,7 +100,8 @@ def suggest(p, g, working, sizes, concept, guards, seed, budget, trace):
     core.update(p["traffic_design"]["nodes"])
     for key in ("clear_span", "retained_spans", "orientation"):
         core.update(concept.get(key, ()))
-    trace.update(receivers=sorted(core), steps=[], deterministic=0, budget=budget, seed=seed)
+    trace.update(receivers=sorted(core), steps=[], deterministic=0, budget=budget, seed=seed,
+                 scope="same-run hint only, never a floor feasibility decision")
     if not core or core == set(g["nodes"]):
         return {}
     pitch = concept["pitch"]
@@ -115,7 +116,10 @@ def suggest(p, g, working, sizes, concept, guards, seed, budget, trace):
         return q
 
     q = project(core, budget, receiver_network=graph)
-    trace["network"] = dict(status=q["status"], deterministic=q["deterministic"])
+    relations = [e["id"] for e in g["relations"] if e["level"] == "must"
+                 and e["type"] in OPENINGS | {"wall"} and e["a"] in core
+                 and (e["b"] in core or e["type"] == "interface")]
+    trace["network"] = dict(status=q["status"], deterministic=q["deterministic"], relations=relations)
     if "state" not in q:
         return {}
     stalled = set()
@@ -167,4 +171,5 @@ def suggest(p, g, working, sizes, concept, guards, seed, budget, trace):
         trace["projection"] = dict(status=fit["status"], deterministic=fit["deterministic"])
         if "boxes" in fit:
             hints = {k:[round(10*x) for x in box] for k,box in fit["boxes"].items()}
+    trace["unplaced"] = sorted(g["nodes"].keys() - hints.keys())
     return hints

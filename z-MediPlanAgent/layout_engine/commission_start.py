@@ -2,6 +2,7 @@
 from collections import Counter
 
 from .cold_floor import REFIT_STEPS
+from .contact_growth import suggest
 from .coordination_graph import coordinate, sparse_pairs
 from .edge_refit import revise
 from .floor_check import assemble
@@ -29,7 +30,6 @@ def start(p, g, working, sizes, concept, ctl, turn, guards, event):
     layered = can_reduce and sparse_pairs(len(g["nodes"]))
     hint = None
     if layered:
-        from .contact_growth import suggest
         hint = suggest(p,g,working,sizes,concept,guards,seed,budget,event.setdefault("contact_growth",{}))
         budget = ctl["global"]
     # On retry propagate gate frontage and the implied size bounds eagerly.
@@ -37,9 +37,10 @@ def start(p, g, working, sizes, concept, ctl, turn, guards, event):
     raw = coordinate(p, working, sizes, {}, exact=True, constrain=guards, seed=seed,
                      budget=budget, initial_pitch=pitch, report_time=True, frontage_probe=bool(turn),hint=hint)
     event["initial"] = raw
+    if not turn:
+        event["macro_used"] = (event["contact_growth"] if layered else raw)["deterministic"]
     left = ctl["global"] - (raw["deterministic"] if turn or layered else 0)
     if can_reduce and not layered and raw["status"] == "UNKNOWN":
-        from .contact_growth import suggest
         # Split the first diagnostic allowance between hints and all-room verification.
         trace = event.setdefault("contact_growth",{})
         hint = suggest(p,g,working,sizes,concept,guards,seed,left/2,trace)
