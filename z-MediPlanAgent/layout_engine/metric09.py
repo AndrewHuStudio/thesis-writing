@@ -231,6 +231,9 @@ def recover(p, g, sizes, c, row, seed, trace):
         candidate = review_with_grid(p, g, sizes, z, c["pitch"], seed)
         repair["changed"] = [k for k in p["rooms"] if plan["boxes"][k] != z["boxes"][k]]
         repair.update(errors=candidate["errors"][:4], shell=candidate.get("enclosure", {}).get("shell_m2"))
+        from .floor_observation import compare
+        if "commission09" in p and not compare(p, g, c, row, candidate, repair):
+            continue
         if not candidate["errors"]:
             repair["accepted"] = True
             return candidate

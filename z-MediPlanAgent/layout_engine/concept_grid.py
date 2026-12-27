@@ -4,8 +4,8 @@ from itertools import product
 from math import ceil, floor
 
 
-def anchored(plan, pitch):
-    main = next(d["a"] for d in plan["doors"] if d["kind"] == "interface" and d["b"] == "@main")
+def anchored(plan, pitch, primary="main"):
+    main = next(d["a"] for d in plan["doors"] if d["kind"] == "interface" and d["b"] == "@"+primary)
     hall = plan["boxes"][main]
     limits = []
     for i in range(2):
@@ -34,7 +34,7 @@ def anchored(plan, pitch):
 
 
 def review_with_grid(p, g, sizes, position, pitch, seed):
-    from .floor_check import assemble
+    from .floor_check import assemble, support_plan
     from .building_review import audit
     from .packing import Conflict
     from .post_grid import posts
@@ -42,11 +42,12 @@ def review_with_grid(p, g, sizes, position, pitch, seed):
     row = assemble(p, g, sizes, position, pitch, seed)
     if not row["errors"] or row["errors"][0] != "post/geometry review":
         return row
-    for i, grid in enumerate(anchored(row["plan"], pitch)[:6]):
+    for i, grid in enumerate(anchored(row["plan"], pitch, p.get("source_contract",{}).get("primary","main"))[:6]):
         rec = dict(anchored=i, seed=seed, workers=1, budget=1)
         row["grids"].append(rec)
         try:
-            plan = row["plan"] | posts(row["plan"], pitch, seed, None, rec, reference=grid)
+            source = support_plan(row["plan"], position, g, sizes)
+            plan = row["plan"] | posts(source, pitch, seed, None, rec, reference=grid)
         except Conflict as exc:
             rec["errors"] = [str(exc)]
             continue

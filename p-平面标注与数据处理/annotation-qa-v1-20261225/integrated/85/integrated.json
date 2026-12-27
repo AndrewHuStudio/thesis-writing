@@ -1,0 +1,5380 @@
+{
+  "schema": "mediplan.integrated_annotations.v1",
+  "sample_id": "85",
+  "project": "四季女性诊所_四季レディースクリニック",
+  "partition": "train",
+  "taxonomy_version": "0.4.0",
+  "floor": {
+    "observed_coverage_bounds_px": [
+      48.0,
+      59.0,
+      626.0,
+      329.0
+    ],
+    "observed_polygon_area_sum_px2": 134273.0,
+    "observed_polygon_union_area_px2": 134273.0,
+    "coverage_not_building_envelope": true,
+    "building_envelope": null,
+    "courtyard_void_classification": null,
+    "column_grid": null,
+    "metric_scale": null,
+    "organization_mode": null,
+    "organization_mode_status": "unlabelled",
+    "mode_vocabulary": [
+      "厅式",
+      "街巷式",
+      "医院街式",
+      "庭廊式",
+      "板块式",
+      "组团式"
+    ],
+    "floor": "未知",
+    "sample_class": "C",
+    "annotation_bounds_px": [
+      48.0,
+      59.0,
+      626.0,
+      329.0
+    ],
+    "image": {
+      "file": "85_四季女性诊所_原图.gif",
+      "width": 700,
+      "height": 389
+    },
+    "coordinate_system": {
+      "origin": "original raster upper-left (0,0)",
+      "x_axis": "right",
+      "y_axis": "down",
+      "units": "px",
+      "relative_image": "divide x by width, y by height",
+      "relative_annotation_bounds": "subtract xmin/ymin and divide by annotated bounds width/height",
+      "metric_dimensions": null,
+      "scale_status": "unverified",
+      "width_normalized": {
+        "origin_px": [
+          48.0,
+          59.0
+        ],
+        "axis_x": "right",
+        "axis_y": "down",
+        "reference_length_px": 578.0,
+        "reference": "annotated coverage width; not surveyed building width",
+        "formula_x": "(x-xmin)/W",
+        "formula_y": "(y-ymin)/W",
+        "formula_length": "Lpx/W",
+        "formula_area": "Apx2/W²",
+        "aspect_ratio_preserved": true,
+        "coverage_height_normalized": 0.4671280276816609
+      }
+    },
+    "original_polygon_coverage_not_building_envelope": true
+  },
+  "boards": {
+    "B01": {
+      "board": "B01",
+      "label": "普通门诊核心功能",
+      "zones": [
+        "Z01",
+        "Z02",
+        "Z03",
+        "Z04",
+        "Z05"
+      ],
+      "member_space_ids": [
+        "S001",
+        "S002",
+        "S003",
+        "S004",
+        "S005",
+        "S006",
+        "S007",
+        "S008",
+        "S009",
+        "S010",
+        "S011",
+        "S012",
+        "S013",
+        "S014"
+      ],
+      "member_geometry": {
+        "polygon_area_sum_px2": 134273.0,
+        "polygon_union_area_px2": 134273.0,
+        "coverage_bounds_px": [
+          48.0,
+          59.0,
+          626.0,
+          329.0
+        ],
+        "coverage_bbox_width_px": 578.0,
+        "coverage_bbox_height_px": 270.0,
+        "coverage_centroid_px": [
+          357.02519866242653,
+          197.76160881189816
+        ],
+        "bbox_width_normalized": 1.0,
+        "bbox_height_normalized": 0.4671280276816609,
+        "centroid_width_normalized": [
+          0.5346456724263435,
+          0.24007198756383763
+        ],
+        "union_area_width2_normalized": 0.4019138899199004,
+        "sum_area_width2_normalized": 0.4019138899199004,
+        "metric_area_m2": null,
+        "coverage_not_surveyed_envelope": true,
+        "valid_polygons": 14,
+        "excluded_invalid_polygons": 0
+      }
+    },
+    "B02": {
+      "board": "B02",
+      "label": "独立医疗业务功能",
+      "zones": [
+        "Z06",
+        "Z07",
+        "Z08",
+        "Z09",
+        "Z10"
+      ],
+      "member_space_ids": [],
+      "member_geometry": null
+    },
+    "B03": {
+      "board": "B03",
+      "label": "建筑共享与运行保障功能",
+      "zones": [
+        "Z11",
+        "Z12",
+        "Z13",
+        "Z14"
+      ],
+      "member_space_ids": [],
+      "member_geometry": null
+    }
+  },
+  "functional_zones": {
+    "Z01": {
+      "zone": "Z01",
+      "label": "公共服务与候诊区",
+      "board": "B01",
+      "member_space_ids": [
+        "S002",
+        "S003",
+        "S004",
+        "S006",
+        "S011"
+      ],
+      "candidate_group_ids": [
+        "cand:85:Z01:G001"
+      ],
+      "member_geometry": {
+        "polygon_area_sum_px2": 55808.0,
+        "polygon_union_area_px2": 55808.0,
+        "coverage_bounds_px": [
+          48.0,
+          59.0,
+          556.0,
+          329.0
+        ],
+        "coverage_bbox_width_px": 508.0,
+        "coverage_bbox_height_px": 270.0,
+        "coverage_centroid_px": [
+          322.34134891055044,
+          154.97023724197248
+        ],
+        "bbox_width_normalized": 0.8788927335640139,
+        "bbox_height_normalized": 0.4671280276816609,
+        "centroid_width_normalized": [
+          0.47463901195596964,
+          0.1660384727369766
+        ],
+        "union_area_width2_normalized": 0.16704780833562816,
+        "sum_area_width2_normalized": 0.16704780833562816,
+        "metric_area_m2": null,
+        "coverage_not_surveyed_envelope": true,
+        "valid_polygons": 5,
+        "excluded_invalid_polygons": 0
+      }
+    },
+    "Z02": {
+      "zone": "Z02",
+      "label": "门诊诊察区",
+      "board": "B01",
+      "member_space_ids": [
+        "S001",
+        "S005",
+        "S007",
+        "S008",
+        "S009",
+        "S010",
+        "S012",
+        "S014"
+      ],
+      "candidate_group_ids": [
+        "cand:85:Z02:G001",
+        "cand:85:Z02:G002",
+        "cand:85:Z02:G003",
+        "cand:85:Z02:G004",
+        "cand:85:Z02:G005",
+        "cand:85:Z02:G006"
+      ],
+      "member_geometry": {
+        "polygon_area_sum_px2": 57813.0,
+        "polygon_union_area_px2": 57813.0,
+        "coverage_bounds_px": [
+          48.0,
+          59.0,
+          626.0,
+          329.0
+        ],
+        "coverage_bbox_width_px": 578.0,
+        "coverage_bbox_height_px": 270.0,
+        "coverage_centroid_px": [
+          372.6506235621746,
+          211.07002750246485
+        ],
+        "bbox_width_normalized": 1.0,
+        "bbox_height_normalized": 0.4671280276816609,
+        "centroid_width_normalized": [
+          0.5616792795193332,
+          0.2630969333952679
+        ],
+        "union_area_width2_normalized": 0.1730492929921816,
+        "sum_area_width2_normalized": 0.1730492929921816,
+        "metric_area_m2": null,
+        "coverage_not_surveyed_envelope": true,
+        "valid_polygons": 8,
+        "excluded_invalid_polygons": 0
+      }
+    },
+    "Z03": {
+      "zone": "Z03",
+      "label": "检查检验与医技区",
+      "board": "B01",
+      "member_space_ids": [],
+      "candidate_group_ids": [],
+      "member_geometry": null
+    },
+    "Z04": {
+      "zone": "Z04",
+      "label": "治疗处置与康复区",
+      "board": "B01",
+      "member_space_ids": [
+        "S013"
+      ],
+      "candidate_group_ids": [
+        "cand:85:Z04:G001"
+      ],
+      "member_geometry": {
+        "polygon_area_sum_px2": 20652.0,
+        "polygon_union_area_px2": 20652.0,
+        "coverage_bounds_px": [
+          270.0,
+          195.0,
+          498.0,
+          329.0
+        ],
+        "coverage_bbox_width_px": 228.0,
+        "coverage_bbox_height_px": 134.0,
+        "coverage_centroid_px": [
+          407.0098779779198,
+          276.1414875072632
+        ],
+        "bbox_width_normalized": 0.3944636678200692,
+        "bbox_height_normalized": 0.23183391003460208,
+        "centroid_width_normalized": [
+          0.6211243563631831,
+          0.3756773140264069
+        ],
+        "union_area_width2_normalized": 0.06181678859209061,
+        "sum_area_width2_normalized": 0.06181678859209061,
+        "metric_area_m2": null,
+        "coverage_not_surveyed_envelope": true,
+        "valid_polygons": 1,
+        "excluded_invalid_polygons": 0
+      }
+    },
+    "Z05": {
+      "zone": "Z05",
+      "label": "药事服务区",
+      "board": "B01",
+      "member_space_ids": [],
+      "candidate_group_ids": [],
+      "member_geometry": null
+    },
+    "Z06": {
+      "zone": "Z06",
+      "label": "急诊急救区",
+      "board": "B02",
+      "member_space_ids": [],
+      "candidate_group_ids": [],
+      "member_geometry": null
+    },
+    "Z07": {
+      "zone": "Z07",
+      "label": "感染疾病门诊区",
+      "board": "B02",
+      "member_space_ids": [],
+      "candidate_group_ids": [],
+      "member_geometry": null
+    },
+    "Z08": {
+      "zone": "Z08",
+      "label": "健康管理与预防保健区",
+      "board": "B02",
+      "member_space_ids": [],
+      "candidate_group_ids": [],
+      "member_geometry": null
+    },
+    "Z09": {
+      "zone": "Z09",
+      "label": "住院服务与病区",
+      "board": "B02",
+      "member_space_ids": [],
+      "candidate_group_ids": [],
+      "member_geometry": null
+    },
+    "Z10": {
+      "zone": "Z10",
+      "label": "手术与介入诊疗区",
+      "board": "B02",
+      "member_space_ids": [],
+      "candidate_group_ids": [],
+      "member_geometry": null
+    },
+    "Z11": {
+      "zone": "Z11",
+      "label": "医护办公与行政教学区",
+      "board": "B03",
+      "member_space_ids": [],
+      "candidate_group_ids": [],
+      "member_geometry": null
+    },
+    "Z12": {
+      "zone": "Z12",
+      "label": "医疗辅助与后勤保障区",
+      "board": "B03",
+      "member_space_ids": [],
+      "candidate_group_ids": [],
+      "member_geometry": null
+    },
+    "Z13": {
+      "zone": "Z13",
+      "label": "建筑设备与运行管理区",
+      "board": "B03",
+      "member_space_ids": [],
+      "candidate_group_ids": [],
+      "member_geometry": null
+    },
+    "Z14": {
+      "zone": "Z14",
+      "label": "交通与出入接口区",
+      "board": "B03",
+      "member_space_ids": [],
+      "candidate_group_ids": [],
+      "member_geometry": null
+    }
+  },
+  "observed_regions": [],
+  "candidate_groups": [
+    {
+      "zone": "Z02",
+      "board": "B01",
+      "member_space_ids": [
+        "S001"
+      ],
+      "observed_region_ids": [],
+      "evidence_types": [],
+      "confidence": "low_provisional",
+      "suggested_zone_member_count": 1,
+      "group_kind": "candidate_spatial_component_not_verified_department",
+      "annotated_union_outline_px": [
+        {
+          "exterior": [
+            [
+              142.0,
+              59.0
+            ],
+            [
+              222.0,
+              59.0
+            ],
+            [
+              222.0,
+              152.0
+            ],
+            [
+              142.0,
+              152.0
+            ],
+            [
+              142.0,
+              59.0
+            ]
+          ],
+          "interiors": []
+        }
+      ],
+      "union_not_true_group_boundary": true,
+      "group_id": "cand:85:Z02:G001",
+      "member_geometry": {
+        "polygon_area_sum_px2": 7440.0,
+        "polygon_union_area_px2": 7440.0,
+        "coverage_bounds_px": [
+          142.0,
+          59.0,
+          222.0,
+          152.0
+        ],
+        "coverage_bbox_width_px": 80.0,
+        "coverage_bbox_height_px": 93.0,
+        "coverage_centroid_px": [
+          182.0,
+          105.5
+        ],
+        "bbox_width_normalized": 0.1384083044982699,
+        "bbox_height_normalized": 0.16089965397923875,
+        "centroid_width_normalized": [
+          0.23183391003460208,
+          0.08044982698961937
+        ],
+        "union_area_width2_normalized": 0.02226984830162474,
+        "sum_area_width2_normalized": 0.02226984830162474,
+        "metric_area_m2": null,
+        "coverage_not_surveyed_envelope": true,
+        "valid_polygons": 1,
+        "excluded_invalid_polygons": 0
+      },
+      "suggested_group_name": "门诊诊察区 · 候选组团 G001",
+      "name_status": "provisional_component_not_verified_department"
+    },
+    {
+      "zone": "Z01",
+      "board": "B01",
+      "member_space_ids": [
+        "S002",
+        "S003",
+        "S004",
+        "S006",
+        "S011"
+      ],
+      "observed_region_ids": [],
+      "evidence_types": [
+        "geometry_neighbour_same_zone_not_access",
+        "observed_shared_wall_same_zone",
+        "reviewed_direct_access_same_zone"
+      ],
+      "confidence": "low_provisional",
+      "suggested_zone_member_count": 3,
+      "group_kind": "candidate_spatial_component_not_verified_department",
+      "annotated_union_outline_px": [
+        {
+          "exterior": [
+            [
+              411.0,
+              158.0
+            ],
+            [
+              508.0,
+              158.0
+            ],
+            [
+              508.0,
+              59.0
+            ],
+            [
+              411.0,
+              59.0
+            ],
+            [
+              335.0,
+              59.0
+            ],
+            [
+              223.0,
+              59.0
+            ],
+            [
+              223.0,
+              152.0
+            ],
+            [
+              142.0,
+              152.0
+            ],
+            [
+              142.0,
+              192.0
+            ],
+            [
+              48.0,
+              192.0
+            ],
+            [
+              48.0,
+              225.0
+            ],
+            [
+              223.0,
+              225.0
+            ],
+            [
+              223.0,
+              297.0
+            ],
+            [
+              223.0,
+              329.0
+            ],
+            [
+              270.0,
+              329.0
+            ],
+            [
+              270.0,
+              297.0
+            ],
+            [
+              270.0,
+              213.0
+            ],
+            [
+              290.0,
+              195.0
+            ],
+            [
+              556.0,
+              195.0
+            ],
+            [
+              556.0,
+              159.0
+            ],
+            [
+              335.0,
+              159.0
+            ],
+            [
+              335.0,
+              158.0
+            ],
+            [
+              411.0,
+              158.0
+            ]
+          ],
+          "interiors": []
+        }
+      ],
+      "union_not_true_group_boundary": true,
+      "group_id": "cand:85:Z01:G001",
+      "member_geometry": {
+        "polygon_area_sum_px2": 55808.0,
+        "polygon_union_area_px2": 55808.0,
+        "coverage_bounds_px": [
+          48.0,
+          59.0,
+          556.0,
+          329.0
+        ],
+        "coverage_bbox_width_px": 508.0,
+        "coverage_bbox_height_px": 270.0,
+        "coverage_centroid_px": [
+          322.34134891055044,
+          154.97023724197248
+        ],
+        "bbox_width_normalized": 0.8788927335640139,
+        "bbox_height_normalized": 0.4671280276816609,
+        "centroid_width_normalized": [
+          0.47463901195596964,
+          0.1660384727369766
+        ],
+        "union_area_width2_normalized": 0.16704780833562816,
+        "sum_area_width2_normalized": 0.16704780833562816,
+        "metric_area_m2": null,
+        "coverage_not_surveyed_envelope": true,
+        "valid_polygons": 5,
+        "excluded_invalid_polygons": 0
+      },
+      "suggested_group_name": "公共服务与候诊区 · 候选组团 G001",
+      "name_status": "provisional_component_not_verified_department"
+    },
+    {
+      "zone": "Z02",
+      "board": "B01",
+      "member_space_ids": [
+        "S005"
+      ],
+      "observed_region_ids": [],
+      "evidence_types": [],
+      "confidence": "low_provisional",
+      "suggested_zone_member_count": 0,
+      "group_kind": "candidate_spatial_component_not_verified_department",
+      "annotated_union_outline_px": [
+        {
+          "exterior": [
+            [
+              508.0,
+              59.0
+            ],
+            [
+              626.0,
+              59.0
+            ],
+            [
+              626.0,
+              158.0
+            ],
+            [
+              508.0,
+              158.0
+            ],
+            [
+              508.0,
+              59.0
+            ]
+          ],
+          "interiors": []
+        }
+      ],
+      "union_not_true_group_boundary": true,
+      "group_id": "cand:85:Z02:G002",
+      "member_geometry": {
+        "polygon_area_sum_px2": 11682.0,
+        "polygon_union_area_px2": 11682.0,
+        "coverage_bounds_px": [
+          508.0,
+          59.0,
+          626.0,
+          158.0
+        ],
+        "coverage_bbox_width_px": 118.0,
+        "coverage_bbox_height_px": 99.0,
+        "coverage_centroid_px": [
+          567.0,
+          108.5
+        ],
+        "bbox_width_normalized": 0.2041522491349481,
+        "bbox_height_normalized": 0.17128027681660898,
+        "centroid_width_normalized": [
+          0.8979238754325259,
+          0.08564013840830449
+        ],
+        "union_area_width2_normalized": 0.03496725374456724,
+        "sum_area_width2_normalized": 0.03496725374456724,
+        "metric_area_m2": null,
+        "coverage_not_surveyed_envelope": true,
+        "valid_polygons": 1,
+        "excluded_invalid_polygons": 0
+      },
+      "suggested_group_name": "门诊诊察区 · 候选组团 G002",
+      "name_status": "provisional_component_not_verified_department"
+    },
+    {
+      "zone": "Z02",
+      "board": "B01",
+      "member_space_ids": [
+        "S007"
+      ],
+      "observed_region_ids": [],
+      "evidence_types": [],
+      "confidence": "low_provisional",
+      "suggested_zone_member_count": 1,
+      "group_kind": "candidate_spatial_component_not_verified_department",
+      "annotated_union_outline_px": [
+        {
+          "exterior": [
+            [
+              48.0,
+              225.0
+            ],
+            [
+              83.0,
+              225.0
+            ],
+            [
+              83.0,
+              290.0
+            ],
+            [
+              48.0,
+              290.0
+            ],
+            [
+              48.0,
+              225.0
+            ]
+          ],
+          "interiors": []
+        }
+      ],
+      "union_not_true_group_boundary": true,
+      "group_id": "cand:85:Z02:G003",
+      "member_geometry": {
+        "polygon_area_sum_px2": 2275.0,
+        "polygon_union_area_px2": 2275.0,
+        "coverage_bounds_px": [
+          48.0,
+          225.0,
+          83.0,
+          290.0
+        ],
+        "coverage_bbox_width_px": 35.0,
+        "coverage_bbox_height_px": 65.0,
+        "coverage_centroid_px": [
+          65.5,
+          257.5
+        ],
+        "bbox_width_normalized": 0.06055363321799308,
+        "bbox_height_normalized": 0.11245674740484429,
+        "centroid_width_normalized": [
+          0.03027681660899654,
+          0.34342560553633217
+        ],
+        "union_area_width2_normalized": 0.006809664635241437,
+        "sum_area_width2_normalized": 0.006809664635241437,
+        "metric_area_m2": null,
+        "coverage_not_surveyed_envelope": true,
+        "valid_polygons": 1,
+        "excluded_invalid_polygons": 0
+      },
+      "suggested_group_name": "门诊诊察区 · 候选组团 G003",
+      "name_status": "provisional_component_not_verified_department"
+    },
+    {
+      "zone": "Z02",
+      "board": "B01",
+      "member_space_ids": [
+        "S008",
+        "S009",
+        "S010"
+      ],
+      "observed_region_ids": [],
+      "evidence_types": [
+        "geometry_neighbour_same_zone_not_access"
+      ],
+      "confidence": "low_provisional",
+      "suggested_zone_member_count": 3,
+      "group_kind": "candidate_spatial_component_not_verified_department",
+      "annotated_union_outline_px": [
+        {
+          "exterior": [
+            [
+              223.0,
+              225.0
+            ],
+            [
+              156.0,
+              225.0
+            ],
+            [
+              107.0,
+              225.0
+            ],
+            [
+              107.0,
+              329.0
+            ],
+            [
+              156.0,
+              329.0
+            ],
+            [
+              223.0,
+              329.0
+            ],
+            [
+              223.0,
+              265.0
+            ],
+            [
+              223.0,
+              225.0
+            ]
+          ],
+          "interiors": []
+        }
+      ],
+      "union_not_true_group_boundary": true,
+      "group_id": "cand:85:Z02:G004",
+      "member_geometry": {
+        "polygon_area_sum_px2": 12064.0,
+        "polygon_union_area_px2": 12064.0,
+        "coverage_bounds_px": [
+          107.0,
+          225.0,
+          223.0,
+          329.0
+        ],
+        "coverage_bbox_width_px": 116.0,
+        "coverage_bbox_height_px": 104.0,
+        "coverage_centroid_px": [
+          165.0,
+          277.0
+        ],
+        "bbox_width_normalized": 0.20069204152249134,
+        "bbox_height_normalized": 0.17993079584775087,
+        "centroid_width_normalized": [
+          0.20242214532871972,
+          0.3771626297577855
+        ],
+        "union_area_width2_normalized": 0.03611067875145173,
+        "sum_area_width2_normalized": 0.03611067875145173,
+        "metric_area_m2": null,
+        "coverage_not_surveyed_envelope": true,
+        "valid_polygons": 3,
+        "excluded_invalid_polygons": 0
+      },
+      "suggested_group_name": "门诊诊察区 · 候选组团 G004",
+      "name_status": "provisional_component_not_verified_department"
+    },
+    {
+      "zone": "Z02",
+      "board": "B01",
+      "member_space_ids": [
+        "S012"
+      ],
+      "observed_region_ids": [],
+      "evidence_types": [],
+      "confidence": "low_provisional",
+      "suggested_zone_member_count": 0,
+      "group_kind": "candidate_spatial_component_not_verified_department",
+      "annotated_union_outline_px": [
+        {
+          "exterior": [
+            [
+              290.0,
+              195.0
+            ],
+            [
+              402.0,
+              195.0
+            ],
+            [
+              402.0,
+              270.0
+            ],
+            [
+              270.0,
+              270.0
+            ],
+            [
+              270.0,
+              213.0
+            ],
+            [
+              290.0,
+              195.0
+            ]
+          ],
+          "interiors": []
+        }
+      ],
+      "union_not_true_group_boundary": true,
+      "group_id": "cand:85:Z02:G005",
+      "member_geometry": {
+        "polygon_area_sum_px2": 9720.0,
+        "polygon_union_area_px2": 9720.0,
+        "coverage_bounds_px": [
+          270.0,
+          195.0,
+          402.0,
+          270.0
+        ],
+        "coverage_bbox_width_px": 132.0,
+        "coverage_bbox_height_px": 75.0,
+        "coverage_centroid_px": [
+          337.0987654320988,
+          233.08333333333334
+        ],
+        "bbox_width_normalized": 0.22837370242214533,
+        "bbox_height_normalized": 0.12975778546712802,
+        "centroid_width_normalized": [
+          0.5001708744499979,
+          0.3011822376009227
+        ],
+        "union_area_width2_normalized": 0.029094479232767808,
+        "sum_area_width2_normalized": 0.029094479232767808,
+        "metric_area_m2": null,
+        "coverage_not_surveyed_envelope": true,
+        "valid_polygons": 1,
+        "excluded_invalid_polygons": 0
+      },
+      "suggested_group_name": "门诊诊察区 · 候选组团 G005",
+      "name_status": "provisional_component_not_verified_department"
+    },
+    {
+      "zone": "Z04",
+      "board": "B01",
+      "member_space_ids": [
+        "S013"
+      ],
+      "observed_region_ids": [],
+      "evidence_types": [],
+      "confidence": "low_provisional",
+      "suggested_zone_member_count": 0,
+      "group_kind": "candidate_spatial_component_not_verified_department",
+      "annotated_union_outline_px": [
+        {
+          "exterior": [
+            [
+              402.0,
+              195.0
+            ],
+            [
+              498.0,
+              195.0
+            ],
+            [
+              498.0,
+              329.0
+            ],
+            [
+              270.0,
+              329.0
+            ],
+            [
+              270.0,
+              270.0
+            ],
+            [
+              402.0,
+              270.0
+            ],
+            [
+              402.0,
+              195.0
+            ]
+          ],
+          "interiors": []
+        }
+      ],
+      "union_not_true_group_boundary": true,
+      "group_id": "cand:85:Z04:G001",
+      "member_geometry": {
+        "polygon_area_sum_px2": 20652.0,
+        "polygon_union_area_px2": 20652.0,
+        "coverage_bounds_px": [
+          270.0,
+          195.0,
+          498.0,
+          329.0
+        ],
+        "coverage_bbox_width_px": 228.0,
+        "coverage_bbox_height_px": 134.0,
+        "coverage_centroid_px": [
+          407.0098779779198,
+          276.1414875072632
+        ],
+        "bbox_width_normalized": 0.3944636678200692,
+        "bbox_height_normalized": 0.23183391003460208,
+        "centroid_width_normalized": [
+          0.6211243563631831,
+          0.3756773140264069
+        ],
+        "union_area_width2_normalized": 0.06181678859209061,
+        "sum_area_width2_normalized": 0.06181678859209061,
+        "metric_area_m2": null,
+        "coverage_not_surveyed_envelope": true,
+        "valid_polygons": 1,
+        "excluded_invalid_polygons": 0
+      },
+      "suggested_group_name": "治疗处置与康复区 · 候选组团 G001",
+      "name_status": "provisional_component_not_verified_department"
+    },
+    {
+      "zone": "Z02",
+      "board": "B01",
+      "member_space_ids": [
+        "S014"
+      ],
+      "observed_region_ids": [],
+      "evidence_types": [],
+      "confidence": "low_provisional",
+      "suggested_zone_member_count": 1,
+      "group_kind": "candidate_spatial_component_not_verified_department",
+      "annotated_union_outline_px": [
+        {
+          "exterior": [
+            [
+              498.0,
+              195.0
+            ],
+            [
+              556.0,
+              195.0
+            ],
+            [
+              556.0,
+              231.0
+            ],
+            [
+              626.0,
+              231.0
+            ],
+            [
+              626.0,
+              329.0
+            ],
+            [
+              498.0,
+              329.0
+            ],
+            [
+              498.0,
+              195.0
+            ]
+          ],
+          "interiors": []
+        }
+      ],
+      "union_not_true_group_boundary": true,
+      "group_id": "cand:85:Z02:G006",
+      "member_geometry": {
+        "polygon_area_sum_px2": 14632.0,
+        "polygon_union_area_px2": 14632.0,
+        "coverage_bounds_px": [
+          498.0,
+          195.0,
+          626.0,
+          329.0
+        ],
+        "coverage_bbox_width_px": 128.0,
+        "coverage_bbox_height_px": 134.0,
+        "coverage_centroid_px": [
+          557.0054674685621,
+          270.43903772553307
+        ],
+        "bbox_width_normalized": 0.22145328719723184,
+        "bbox_height_normalized": 0.23183391003460208,
+        "centroid_width_normalized": [
+          0.8806322966584119,
+          0.3658114839542095
+        ],
+        "union_area_width2_normalized": 0.043797368326528655,
+        "sum_area_width2_normalized": 0.043797368326528655,
+        "metric_area_m2": null,
+        "coverage_not_surveyed_envelope": true,
+        "valid_polygons": 1,
+        "excluded_invalid_polygons": 0
+      },
+      "suggested_group_name": "门诊诊察区 · 候选组团 G006",
+      "name_status": "provisional_component_not_verified_department"
+    }
+  ],
+  "rooms": [
+    {
+      "space_id": "S001",
+      "baseline_semantics": {
+        "sample_id": "85",
+        "space_id": "S001",
+        "raw": {
+          "name": "EV",
+          "type": "vertical_core",
+          "level": "core_block",
+          "scope": "ordinary_outpatient"
+        },
+        "type": "vertical_core",
+        "level": "core_block",
+        "known": "confirmed",
+        "scope": "outpatient",
+        "functional_zone": "unknown",
+        "evidence": {
+          "type": "annotation.type",
+          "level": "annotation.level",
+          "scope": "annotation.scope",
+          "known": "annotation.name+type"
+        },
+        "context_conflicts": []
+      },
+      "geometry": {
+        "id": "S001",
+        "name": "EV",
+        "type": "vertical_core",
+        "level": "core_block",
+        "scope": "ordinary_outpatient",
+        "polygon_px": [
+          [
+            142.0,
+            59.0
+          ],
+          [
+            222.0,
+            59.0
+          ],
+          [
+            222.0,
+            152.0
+          ],
+          [
+            142.0,
+            152.0
+          ]
+        ],
+        "area_ratio": 0.0554095,
+        "centroid_px": [
+          182.0,
+          105.5
+        ],
+        "interior_point_px": [
+          182.0,
+          105.5
+        ],
+        "centroid_relative_annotation_bounds": [
+          0.23183391003460208,
+          0.17222222222222222
+        ],
+        "centroid_relative_image": [
+          0.26,
+          0.2712082262210797
+        ],
+        "bbox_px": [
+          142.0,
+          59.0,
+          222.0,
+          152.0
+        ],
+        "bbox_width_px": 80.0,
+        "bbox_height_px": 93.0,
+        "minimum_rotated_rectangle_px": [
+          [
+            142.0,
+            59.0
+          ],
+          [
+            142.0,
+            152.0
+          ],
+          [
+            222.0,
+            152.0
+          ],
+          [
+            222.0,
+            59.0
+          ],
+          [
+            142.0,
+            59.0
+          ]
+        ],
+        "oriented_long_px": 93.0,
+        "oriented_short_px": 80.0,
+        "oriented_aspect_ratio": 1.1625,
+        "polygon_area_px2": 7440.0,
+        "polygon_area_share_of_sum": 0.05540950153791157,
+        "compactness_4pi_area_perimeter2": 270.2132871989371,
+        "rectangularity": 1.0,
+        "metric_dimensions": null,
+        "metric_valid": false
+      },
+      "observed_region_ids": [],
+      "suggested": {
+        "name": "EV",
+        "type": "vertical_core",
+        "zone": "Z02",
+        "zone_label": "门诊诊察区",
+        "board": "B01",
+        "board_label": "普通门诊核心功能",
+        "zone_status": "provisional_retroactive_annotation_not_ground_truth",
+        "type_status": "existing_source_type",
+        "confidence": "low_provisional",
+        "zone_alternatives": [
+          {
+            "zone": "Z02",
+            "score": 4.687716389938628,
+            "evidence": [
+              {
+                "basis": "nearest_observed_annotation_context",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.72
+              },
+              {
+                "basis": "same_sample_known_scope_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.8800000000000001
+              },
+              {
+                "basis": "same_sample_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.27999999999999997
+              },
+              {
+                "basis": "train_known_type_level_scope_distribution",
+                "frequency": 22,
+                "support": 28,
+                "weight": 2.042857142857143
+              },
+              {
+                "basis": "train_known_type_zone_distribution",
+                "frequency": 22,
+                "support": 460,
+                "weight": 0.06217391304347827
+              },
+              {
+                "basis": "train_known_scope_zone_distribution",
+                "frequency": 1070,
+                "support": 1563,
+                "weight": 0.6845809341010877
+              },
+              {
+                "basis": "train_global_zone_fallback",
+                "frequency": 1148,
+                "support": 6341,
+                "weight": 0.01810439993691847
+              }
+            ]
+          },
+          {
+            "zone": "Z01",
+            "score": 1.966958790785325,
+            "evidence": [
+              {
+                "basis": "nearest_observed_annotation_context",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.72
+              },
+              {
+                "basis": "same_sample_known_scope_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.8800000000000001
+              },
+              {
+                "basis": "same_sample_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.27999999999999997
+              },
+              {
+                "basis": "train_known_type_zone_distribution",
+                "frequency": 13,
+                "support": 460,
+                "weight": 0.036739130434782614
+              },
+              {
+                "basis": "train_known_scope_zone_distribution",
+                "frequency": 71,
+                "support": 1563,
+                "weight": 0.045425463851567496
+              },
+              {
+                "basis": "train_global_zone_fallback",
+                "frequency": 304,
+                "support": 6341,
+                "weight": 0.004794196498974925
+              }
+            ]
+          },
+          {
+            "zone": "Z04",
+            "score": 1.1570956668171826,
+            "evidence": [
+              {
+                "basis": "nearest_observed_annotation_context",
+                "frequency": 1,
+                "support": 5,
+                "weight": 0.36
+              },
+              {
+                "basis": "same_sample_known_scope_zone_distribution",
+                "frequency": 1,
+                "support": 5,
+                "weight": 0.44000000000000006
+              },
+              {
+                "basis": "same_sample_zone_distribution",
+                "frequency": 1,
+                "support": 5,
+                "weight": 0.13999999999999999
+              },
+              {
+                "basis": "train_known_type_level_scope_distribution",
+                "frequency": 1,
+                "support": 28,
+                "weight": 0.09285714285714286
+              },
+              {
+                "basis": "train_known_type_zone_distribution",
+                "frequency": 5,
+                "support": 460,
+                "weight": 0.014130434782608696
+              },
+              {
+                "basis": "train_known_scope_zone_distribution",
+                "frequency": 165,
+                "support": 1563,
+                "weight": 0.10556621880998081
+              },
+              {
+                "basis": "train_global_zone_fallback",
+                "frequency": 288,
+                "support": 6341,
+                "weight": 0.004541870367449929
+              }
+            ]
+          }
+        ],
+        "type_alternatives": [
+          {
+            "type": "vertical_core",
+            "score": null,
+            "evidence": [
+              {
+                "basis": "frozen_existing_semantic_annotation"
+              }
+            ]
+          }
+        ]
+      },
+      "candidate_group_id": "cand:85:Z02:G001",
+      "width_normalized_geometry": {
+        "coordinate_unit": "one annotated coverage width W",
+        "polygon_width_normalized": [
+          [
+            0.16262975778546712,
+            0.0
+          ],
+          [
+            0.30103806228373703,
+            0.0
+          ],
+          [
+            0.30103806228373703,
+            0.16089965397923875
+          ],
+          [
+            0.16262975778546712,
+            0.16089965397923875
+          ]
+        ],
+        "centroid_width_normalized": [
+          0.23183391003460208,
+          0.08044982698961937
+        ],
+        "interior_point_width_normalized": [
+          0.23183391003460208,
+          0.08044982698961937
+        ],
+        "bbox_width_normalized": [
+          0.16262975778546712,
+          0.0,
+          0.30103806228373703,
+          0.16089965397923875
+        ],
+        "oriented_long_width_normalized": 0.16089965397923875,
+        "oriented_short_width_normalized": 0.1384083044982699,
+        "bbox_width_width_normalized": 0.1384083044982699,
+        "bbox_height_width_normalized": 0.16089965397923875,
+        "polygon_area_width2_normalized": 0.02226984830162474,
+        "area_share_of_sum": 0.05540950153791157,
+        "metric_dimensions": null
+      },
+      "training_screen": {
+        "status": "uncertain",
+        "reason": "original_semantics_unresolved_provisional_suggestion_not_truth",
+        "source_name": "EV",
+        "source_type": "vertical_core",
+        "source_zone": "unknown",
+        "reviewed_access_degree": 1,
+        "raw_access_or_entrance_count": 1,
+        "area_threshold_used": false,
+        "retain_node_in_safe_graph": true,
+        "generated_room_candidate": true,
+        "confidence": "uncertain_retained",
+        "do_not_modify_source": true
+      }
+    },
+    {
+      "space_id": "S002",
+      "baseline_semantics": {
+        "sample_id": "85",
+        "space_id": "S002",
+        "raw": {
+          "name": "待合",
+          "type": "hall",
+          "level": "open_space",
+          "scope": "ordinary_outpatient"
+        },
+        "type": "hall",
+        "level": "open_space",
+        "known": "confirmed",
+        "scope": "outpatient",
+        "functional_zone": "Z01",
+        "evidence": {
+          "type": "annotation.type",
+          "level": "annotation.level",
+          "scope": "local_context:clinic",
+          "functional_zone": "name_review:2",
+          "known": "annotation.name+type"
+        },
+        "context_conflicts": []
+      },
+      "geometry": {
+        "id": "S002",
+        "name": "待合",
+        "type": "hall",
+        "level": "open_space",
+        "scope": "ordinary_outpatient",
+        "polygon_px": [
+          [
+            223.0,
+            59.0
+          ],
+          [
+            335.0,
+            59.0
+          ],
+          [
+            335.0,
+            159.0
+          ],
+          [
+            556.0,
+            159.0
+          ],
+          [
+            556.0,
+            195.0
+          ],
+          [
+            290.0,
+            195.0
+          ],
+          [
+            270.0,
+            213.0
+          ],
+          [
+            270.0,
+            297.0
+          ],
+          [
+            223.0,
+            297.0
+          ],
+          [
+            223.0,
+            225.0
+          ],
+          [
+            223.0,
+            178.0
+          ]
+        ],
+        "area_ratio": 0.20973688,
+        "centroid_px": [
+          320.4902705773738,
+          161.85569206732475
+        ],
+        "interior_point_px": [
+          389.5,
+          186.5
+        ],
+        "centroid_relative_annotation_bounds": [
+          0.4714364542861138,
+          0.3809470076567583
+        ],
+        "centroid_relative_image": [
+          0.45784324368196255,
+          0.4160814706100893
+        ],
+        "bbox_px": [
+          223.0,
+          59.0,
+          556.0,
+          297.0
+        ],
+        "bbox_width_px": 333.0,
+        "bbox_height_px": 238.0,
+        "minimum_rotated_rectangle_px": [
+          [
+            223.0,
+            59.0
+          ],
+          [
+            223.0,
+            297.0
+          ],
+          [
+            556.0,
+            297.0
+          ],
+          [
+            556.0,
+            59.0
+          ],
+          [
+            223.0,
+            59.0
+          ]
+        ],
+        "oriented_long_px": 333.0,
+        "oriented_short_px": 238.0,
+        "oriented_aspect_ratio": 1.3991596638655461,
+        "polygon_area_px2": 28162.0,
+        "polygon_area_share_of_sum": 0.2097368793428314,
+        "compactness_4pi_area_perimeter2": 312.9294023342589,
+        "rectangularity": 0.35533853180912006,
+        "metric_dimensions": null,
+        "metric_valid": false
+      },
+      "observed_region_ids": [],
+      "suggested": {
+        "name": "待合",
+        "type": "hall",
+        "zone": "Z01",
+        "zone_label": "公共服务与候诊区",
+        "board": "B01",
+        "board_label": "普通门诊核心功能",
+        "zone_status": "existing_source_label",
+        "type_status": "existing_source_type",
+        "confidence": "existing_source_not_new_visual_verification",
+        "zone_alternatives": [
+          {
+            "zone": "Z01",
+            "score": null,
+            "evidence": [
+              {
+                "basis": "frozen_existing_semantic_annotation"
+              }
+            ]
+          }
+        ],
+        "type_alternatives": [
+          {
+            "type": "hall",
+            "score": null,
+            "evidence": [
+              {
+                "basis": "frozen_existing_semantic_annotation"
+              }
+            ]
+          }
+        ]
+      },
+      "candidate_group_id": "cand:85:Z01:G001",
+      "width_normalized_geometry": {
+        "coordinate_unit": "one annotated coverage width W",
+        "polygon_width_normalized": [
+          [
+            0.3027681660899654,
+            0.0
+          ],
+          [
+            0.49653979238754326,
+            0.0
+          ],
+          [
+            0.49653979238754326,
+            0.17301038062283736
+          ],
+          [
+            0.8788927335640139,
+            0.17301038062283736
+          ],
+          [
+            0.8788927335640139,
+            0.23529411764705882
+          ],
+          [
+            0.4186851211072664,
+            0.23529411764705882
+          ],
+          [
+            0.38408304498269896,
+            0.2664359861591695
+          ],
+          [
+            0.38408304498269896,
+            0.4117647058823529
+          ],
+          [
+            0.3027681660899654,
+            0.4117647058823529
+          ],
+          [
+            0.3027681660899654,
+            0.28719723183391005
+          ],
+          [
+            0.3027681660899654,
+            0.20588235294117646
+          ]
+        ],
+        "centroid_width_normalized": [
+          0.4714364542861138,
+          0.1779510243379321
+        ],
+        "interior_point_width_normalized": [
+          0.5908304498269896,
+          0.22058823529411764
+        ],
+        "bbox_width_normalized": [
+          0.3027681660899654,
+          0.0,
+          0.8788927335640139,
+          0.4117647058823529
+        ],
+        "oriented_long_width_normalized": 0.5761245674740484,
+        "oriented_short_width_normalized": 0.4117647058823529,
+        "bbox_width_width_normalized": 0.5761245674740484,
+        "bbox_height_width_normalized": 0.4117647058823529,
+        "polygon_area_width2_normalized": 0.08429616503633816,
+        "area_share_of_sum": 0.2097368793428314,
+        "metric_dimensions": null
+      },
+      "training_screen": {
+        "status": "include",
+        "reason": "recognized_research_space_including_necessary_support_and_circulation",
+        "source_name": "待合",
+        "source_type": "hall",
+        "source_zone": "Z01",
+        "reviewed_access_degree": 6,
+        "raw_access_or_entrance_count": 6,
+        "area_threshold_used": false,
+        "retain_node_in_safe_graph": true,
+        "generated_room_candidate": true,
+        "confidence": "source_evidence_based_safe_screen",
+        "do_not_modify_source": true
+      }
+    },
+    {
+      "space_id": "S003",
+      "baseline_semantics": {
+        "sample_id": "85",
+        "space_id": "S003",
+        "raw": {
+          "name": "受付",
+          "type": "registration",
+          "level": "semi_open_space",
+          "scope": "ordinary_outpatient"
+        },
+        "type": "registration",
+        "level": "semi_open_space",
+        "known": "confirmed",
+        "scope": "outpatient",
+        "functional_zone": "Z01",
+        "evidence": {
+          "type": "annotation.type",
+          "level": "annotation.level",
+          "scope": "local_context:clinic",
+          "functional_zone": "standalone_purpose",
+          "known": "annotation.name+type"
+        },
+        "context_conflicts": []
+      },
+      "geometry": {
+        "id": "S003",
+        "name": "受付",
+        "type": "registration",
+        "level": "semi_open_space",
+        "scope": "ordinary_outpatient",
+        "polygon_px": [
+          [
+            335.0,
+            59.0
+          ],
+          [
+            411.0,
+            59.0
+          ],
+          [
+            411.0,
+            158.0
+          ],
+          [
+            335.0,
+            158.0
+          ]
+        ],
+        "area_ratio": 0.05603509,
+        "centroid_px": [
+          373.0,
+          108.5
+        ],
+        "interior_point_px": [
+          373.0,
+          108.5
+        ],
+        "centroid_relative_annotation_bounds": [
+          0.5622837370242214,
+          0.18333333333333332
+        ],
+        "centroid_relative_image": [
+          0.5328571428571428,
+          0.27892030848329047
+        ],
+        "bbox_px": [
+          335.0,
+          59.0,
+          411.0,
+          158.0
+        ],
+        "bbox_width_px": 76.0,
+        "bbox_height_px": 99.0,
+        "minimum_rotated_rectangle_px": [
+          [
+            335.0,
+            59.0
+          ],
+          [
+            335.0,
+            158.0
+          ],
+          [
+            411.0,
+            158.0
+          ],
+          [
+            411.0,
+            59.0
+          ],
+          [
+            335.0,
+            59.0
+          ]
+        ],
+        "oriented_long_px": 99.0,
+        "oriented_short_px": 76.0,
+        "oriented_aspect_ratio": 1.3026315789473684,
+        "polygon_area_px2": 7524.0,
+        "polygon_area_share_of_sum": 0.05603509268430734,
+        "compactness_4pi_area_perimeter2": 270.1410642926812,
+        "rectangularity": 1.0,
+        "metric_dimensions": null,
+        "metric_valid": false
+      },
+      "observed_region_ids": [],
+      "suggested": {
+        "name": "受付",
+        "type": "registration",
+        "zone": "Z01",
+        "zone_label": "公共服务与候诊区",
+        "board": "B01",
+        "board_label": "普通门诊核心功能",
+        "zone_status": "existing_source_label",
+        "type_status": "existing_source_type",
+        "confidence": "existing_source_not_new_visual_verification",
+        "zone_alternatives": [
+          {
+            "zone": "Z01",
+            "score": null,
+            "evidence": [
+              {
+                "basis": "frozen_existing_semantic_annotation"
+              }
+            ]
+          }
+        ],
+        "type_alternatives": [
+          {
+            "type": "registration",
+            "score": null,
+            "evidence": [
+              {
+                "basis": "frozen_existing_semantic_annotation"
+              }
+            ]
+          }
+        ]
+      },
+      "candidate_group_id": "cand:85:Z01:G001",
+      "width_normalized_geometry": {
+        "coordinate_unit": "one annotated coverage width W",
+        "polygon_width_normalized": [
+          [
+            0.49653979238754326,
+            0.0
+          ],
+          [
+            0.6280276816608996,
+            0.0
+          ],
+          [
+            0.6280276816608996,
+            0.17128027681660898
+          ],
+          [
+            0.49653979238754326,
+            0.17128027681660898
+          ]
+        ],
+        "centroid_width_normalized": [
+          0.5622837370242214,
+          0.08564013840830449
+        ],
+        "interior_point_width_normalized": [
+          0.5622837370242214,
+          0.08564013840830449
+        ],
+        "bbox_width_normalized": [
+          0.49653979238754326,
+          0.0,
+          0.6280276816608996,
+          0.17128027681660898
+        ],
+        "oriented_long_width_normalized": 0.17128027681660898,
+        "oriented_short_width_normalized": 0.1314878892733564,
+        "bbox_width_width_normalized": 0.1314878892733564,
+        "bbox_height_width_normalized": 0.17128027681660898,
+        "polygon_area_width2_normalized": 0.02252128207277212,
+        "area_share_of_sum": 0.05603509268430734,
+        "metric_dimensions": null
+      },
+      "training_screen": {
+        "status": "include",
+        "reason": "recognized_research_space_including_necessary_support_and_circulation",
+        "source_name": "受付",
+        "source_type": "registration",
+        "source_zone": "Z01",
+        "reviewed_access_degree": 0,
+        "raw_access_or_entrance_count": 0,
+        "area_threshold_used": false,
+        "retain_node_in_safe_graph": true,
+        "generated_room_candidate": true,
+        "confidence": "source_evidence_based_safe_screen",
+        "do_not_modify_source": true
+      }
+    },
+    {
+      "space_id": "S004",
+      "baseline_semantics": {
+        "sample_id": "85",
+        "space_id": "S004",
+        "raw": {
+          "name": "スタッフルーム収納",
+          "type": "staff_support",
+          "level": "room",
+          "scope": "ordinary_outpatient"
+        },
+        "type": "staff_support",
+        "level": "room",
+        "known": "confirmed",
+        "scope": "outpatient",
+        "functional_zone": "unknown",
+        "evidence": {
+          "type": "annotation.type",
+          "level": "annotation.level",
+          "scope": "local_context:clinic",
+          "known": "annotation.name+type"
+        },
+        "context_conflicts": []
+      },
+      "geometry": {
+        "id": "S004",
+        "name": "スタッフルーム収納",
+        "type": "staff_support",
+        "level": "room",
+        "scope": "ordinary_outpatient",
+        "polygon_px": [
+          [
+            411.0,
+            59.0
+          ],
+          [
+            508.0,
+            59.0
+          ],
+          [
+            508.0,
+            158.0
+          ],
+          [
+            411.0,
+            158.0
+          ]
+        ],
+        "area_ratio": 0.07151847,
+        "centroid_px": [
+          459.5,
+          108.5
+        ],
+        "interior_point_px": [
+          459.5,
+          108.5
+        ],
+        "centroid_relative_annotation_bounds": [
+          0.7119377162629758,
+          0.18333333333333332
+        ],
+        "centroid_relative_image": [
+          0.6564285714285715,
+          0.27892030848329047
+        ],
+        "bbox_px": [
+          411.0,
+          59.0,
+          508.0,
+          158.0
+        ],
+        "bbox_width_px": 97.0,
+        "bbox_height_px": 99.0,
+        "minimum_rotated_rectangle_px": [
+          [
+            411.0,
+            59.0
+          ],
+          [
+            411.0,
+            158.0
+          ],
+          [
+            508.0,
+            158.0
+          ],
+          [
+            508.0,
+            59.0
+          ],
+          [
+            411.0,
+            59.0
+          ]
+        ],
+        "oriented_long_px": 99.0,
+        "oriented_short_px": 97.0,
+        "oriented_aspect_ratio": 1.0206185567010309,
+        "polygon_area_px2": 9603.0,
+        "polygon_area_share_of_sum": 0.0715184735576028,
+        "compactness_4pi_area_perimeter2": 307.8440229839059,
+        "rectangularity": 1.0,
+        "metric_dimensions": null,
+        "metric_valid": false
+      },
+      "observed_region_ids": [],
+      "suggested": {
+        "name": "スタッフルーム収納",
+        "type": "staff_support",
+        "zone": "Z01",
+        "zone_label": "公共服务与候诊区",
+        "board": "B01",
+        "board_label": "普通门诊核心功能",
+        "zone_status": "provisional_retroactive_annotation_not_ground_truth",
+        "type_status": "existing_source_type",
+        "confidence": "low_provisional",
+        "zone_alternatives": [
+          {
+            "zone": "Z01",
+            "score": 4.930219660350542,
+            "evidence": [
+              {
+                "basis": "reviewed_direct_access_neighbour_zone_frequency",
+                "frequency": 1,
+                "support": 1,
+                "weight": 3.0
+              },
+              {
+                "basis": "nearest_observed_annotation_context",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.72
+              },
+              {
+                "basis": "same_sample_known_scope_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.8800000000000001
+              },
+              {
+                "basis": "same_sample_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.27999999999999997
+              },
+              {
+                "basis": "train_known_scope_zone_distribution",
+                "frequency": 71,
+                "support": 1563,
+                "weight": 0.045425463851567496
+              },
+              {
+                "basis": "train_global_zone_fallback",
+                "frequency": 304,
+                "support": 6341,
+                "weight": 0.004794196498974925
+              }
+            ]
+          },
+          {
+            "zone": "Z02",
+            "score": 4.664718310410605,
+            "evidence": [
+              {
+                "basis": "nearest_observed_annotation_context",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.72
+              },
+              {
+                "basis": "same_sample_known_scope_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.8800000000000001
+              },
+              {
+                "basis": "same_sample_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.27999999999999997
+              },
+              {
+                "basis": "train_known_type_level_scope_distribution",
+                "frequency": 28,
+                "support": 37,
+                "weight": 1.9675675675675675
+              },
+              {
+                "basis": "train_known_type_zone_distribution",
+                "frequency": 28,
+                "support": 318,
+                "weight": 0.11446540880503145
+              },
+              {
+                "basis": "train_known_scope_zone_distribution",
+                "frequency": 1070,
+                "support": 1563,
+                "weight": 0.6845809341010877
+              },
+              {
+                "basis": "train_global_zone_fallback",
+                "frequency": 1148,
+                "support": 6341,
+                "weight": 0.01810439993691847
+              }
+            ]
+          },
+          {
+            "zone": "Z04",
+            "score": 1.22744108254816,
+            "evidence": [
+              {
+                "basis": "nearest_observed_annotation_context",
+                "frequency": 1,
+                "support": 5,
+                "weight": 0.36
+              },
+              {
+                "basis": "same_sample_known_scope_zone_distribution",
+                "frequency": 1,
+                "support": 5,
+                "weight": 0.44000000000000006
+              },
+              {
+                "basis": "same_sample_zone_distribution",
+                "frequency": 1,
+                "support": 5,
+                "weight": 0.13999999999999999
+              },
+              {
+                "basis": "train_known_type_level_scope_distribution",
+                "frequency": 2,
+                "support": 37,
+                "weight": 0.14054054054054055
+              },
+              {
+                "basis": "train_known_type_zone_distribution",
+                "frequency": 9,
+                "support": 318,
+                "weight": 0.036792452830188685
+              },
+              {
+                "basis": "train_known_scope_zone_distribution",
+                "frequency": 165,
+                "support": 1563,
+                "weight": 0.10556621880998081
+              },
+              {
+                "basis": "train_global_zone_fallback",
+                "frequency": 288,
+                "support": 6341,
+                "weight": 0.004541870367449929
+              }
+            ]
+          }
+        ],
+        "type_alternatives": [
+          {
+            "type": "staff_support",
+            "score": null,
+            "evidence": [
+              {
+                "basis": "frozen_existing_semantic_annotation"
+              }
+            ]
+          }
+        ]
+      },
+      "candidate_group_id": "cand:85:Z01:G001",
+      "width_normalized_geometry": {
+        "coordinate_unit": "one annotated coverage width W",
+        "polygon_width_normalized": [
+          [
+            0.6280276816608996,
+            0.0
+          ],
+          [
+            0.7958477508650519,
+            0.0
+          ],
+          [
+            0.7958477508650519,
+            0.17128027681660898
+          ],
+          [
+            0.6280276816608996,
+            0.17128027681660898
+          ]
+        ],
+        "centroid_width_normalized": [
+          0.7119377162629758,
+          0.08564013840830449
+        ],
+        "interior_point_width_normalized": [
+          0.7119377162629758,
+          0.08564013840830449
+        ],
+        "bbox_width_normalized": [
+          0.6280276816608996,
+          0.0,
+          0.7958477508650519,
+          0.17128027681660898
+        ],
+        "oriented_long_width_normalized": 0.17128027681660898,
+        "oriented_short_width_normalized": 0.16782006920415224,
+        "bbox_width_width_normalized": 0.16782006920415224,
+        "bbox_height_width_normalized": 0.17128027681660898,
+        "polygon_area_width2_normalized": 0.028744267908669675,
+        "area_share_of_sum": 0.0715184735576028,
+        "metric_dimensions": null
+      },
+      "training_screen": {
+        "status": "uncertain",
+        "reason": "original_semantics_unresolved_provisional_suggestion_not_truth",
+        "source_name": "スタッフルーム収納",
+        "source_type": "staff_support",
+        "source_zone": "unknown",
+        "reviewed_access_degree": 1,
+        "raw_access_or_entrance_count": 1,
+        "area_threshold_used": false,
+        "retain_node_in_safe_graph": true,
+        "generated_room_candidate": true,
+        "confidence": "uncertain_retained",
+        "do_not_modify_source": true
+      }
+    },
+    {
+      "space_id": "S005",
+      "baseline_semantics": {
+        "sample_id": "85",
+        "space_id": "S005",
+        "raw": {
+          "name": "診察室1",
+          "type": "consultation",
+          "level": "room",
+          "scope": "ordinary_outpatient"
+        },
+        "type": "consultation",
+        "level": "room",
+        "known": "confirmed",
+        "scope": "outpatient",
+        "functional_zone": "Z02",
+        "evidence": {
+          "type": "annotation.type",
+          "level": "annotation.level",
+          "scope": "local_context:clinic",
+          "functional_zone": "standalone_purpose",
+          "known": "annotation.name+type"
+        },
+        "context_conflicts": []
+      },
+      "geometry": {
+        "id": "S005",
+        "name": "診察室1",
+        "type": "consultation",
+        "level": "room",
+        "scope": "ordinary_outpatient",
+        "polygon_px": [
+          [
+            508.0,
+            59.0
+          ],
+          [
+            626.0,
+            59.0
+          ],
+          [
+            626.0,
+            158.0
+          ],
+          [
+            508.0,
+            158.0
+          ]
+        ],
+        "area_ratio": 0.08700185,
+        "centroid_px": [
+          567.0,
+          108.5
+        ],
+        "interior_point_px": [
+          567.0,
+          108.5
+        ],
+        "centroid_relative_annotation_bounds": [
+          0.8979238754325259,
+          0.18333333333333332
+        ],
+        "centroid_relative_image": [
+          0.81,
+          0.27892030848329047
+        ],
+        "bbox_px": [
+          508.0,
+          59.0,
+          626.0,
+          158.0
+        ],
+        "bbox_width_px": 118.0,
+        "bbox_height_px": 99.0,
+        "minimum_rotated_rectangle_px": [
+          [
+            508.0,
+            158.0
+          ],
+          [
+            626.0,
+            158.0
+          ],
+          [
+            626.0,
+            59.0
+          ],
+          [
+            508.0,
+            59.0
+          ],
+          [
+            508.0,
+            158.0
+          ]
+        ],
+        "oriented_long_px": 118.0,
+        "oriented_short_px": 99.0,
+        "oriented_aspect_ratio": 1.1919191919191918,
+        "polygon_area_px2": 11682.0,
+        "polygon_area_share_of_sum": 0.08700185443089825,
+        "compactness_4pi_area_perimeter2": 338.2496348316679,
+        "rectangularity": 1.0,
+        "metric_dimensions": null,
+        "metric_valid": false
+      },
+      "observed_region_ids": [],
+      "suggested": {
+        "name": "診察室1",
+        "type": "consultation",
+        "zone": "Z02",
+        "zone_label": "门诊诊察区",
+        "board": "B01",
+        "board_label": "普通门诊核心功能",
+        "zone_status": "existing_source_label",
+        "type_status": "existing_source_type",
+        "confidence": "existing_source_not_new_visual_verification",
+        "zone_alternatives": [
+          {
+            "zone": "Z02",
+            "score": null,
+            "evidence": [
+              {
+                "basis": "frozen_existing_semantic_annotation"
+              }
+            ]
+          }
+        ],
+        "type_alternatives": [
+          {
+            "type": "consultation",
+            "score": null,
+            "evidence": [
+              {
+                "basis": "frozen_existing_semantic_annotation"
+              }
+            ]
+          }
+        ]
+      },
+      "candidate_group_id": "cand:85:Z02:G002",
+      "width_normalized_geometry": {
+        "coordinate_unit": "one annotated coverage width W",
+        "polygon_width_normalized": [
+          [
+            0.7958477508650519,
+            0.0
+          ],
+          [
+            1.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.17128027681660898
+          ],
+          [
+            0.7958477508650519,
+            0.17128027681660898
+          ]
+        ],
+        "centroid_width_normalized": [
+          0.8979238754325259,
+          0.08564013840830449
+        ],
+        "interior_point_width_normalized": [
+          0.8979238754325259,
+          0.08564013840830449
+        ],
+        "bbox_width_normalized": [
+          0.7958477508650519,
+          0.0,
+          1.0,
+          0.17128027681660898
+        ],
+        "oriented_long_width_normalized": 0.2041522491349481,
+        "oriented_short_width_normalized": 0.17128027681660898,
+        "bbox_width_width_normalized": 0.2041522491349481,
+        "bbox_height_width_normalized": 0.17128027681660898,
+        "polygon_area_width2_normalized": 0.03496725374456724,
+        "area_share_of_sum": 0.08700185443089825,
+        "metric_dimensions": null
+      },
+      "training_screen": {
+        "status": "include",
+        "reason": "recognized_research_space_including_necessary_support_and_circulation",
+        "source_name": "診察室1",
+        "source_type": "consultation",
+        "source_zone": "Z02",
+        "reviewed_access_degree": 1,
+        "raw_access_or_entrance_count": 1,
+        "area_threshold_used": false,
+        "retain_node_in_safe_graph": true,
+        "generated_room_candidate": true,
+        "confidence": "source_evidence_based_safe_screen",
+        "do_not_modify_source": true
+      }
+    },
+    {
+      "space_id": "S006",
+      "baseline_semantics": {
+        "sample_id": "85",
+        "space_id": "S006",
+        "raw": {
+          "name": "入口",
+          "type": "entrance",
+          "level": "room",
+          "scope": "ordinary_outpatient"
+        },
+        "type": "entrance",
+        "level": "room",
+        "known": "confirmed",
+        "scope": "outpatient",
+        "functional_zone": "unknown",
+        "evidence": {
+          "type": "annotation.type",
+          "level": "annotation.level",
+          "scope": "annotation.scope",
+          "known": "annotation.name+type"
+        },
+        "context_conflicts": []
+      },
+      "geometry": {
+        "id": "S006",
+        "name": "入口",
+        "type": "entrance",
+        "level": "room",
+        "scope": "ordinary_outpatient",
+        "polygon_px": [
+          [
+            48.0,
+            192.0
+          ],
+          [
+            142.0,
+            192.0
+          ],
+          [
+            142.0,
+            152.0
+          ],
+          [
+            223.0,
+            152.0
+          ],
+          [
+            223.0,
+            225.0
+          ],
+          [
+            48.0,
+            225.0
+          ]
+        ],
+        "area_ratio": 0.06713934,
+        "centroid_px": [
+          152.391846921797,
+          195.3818635607321
+        ],
+        "interior_point_px": [
+          182.5,
+          172.0
+        ],
+        "centroid_relative_annotation_bounds": [
+          0.18060873169861072,
+          0.5051180131878967
+        ],
+        "centroid_relative_image": [
+          0.21770263845971,
+          0.5022670014414707
+        ],
+        "bbox_px": [
+          48.0,
+          152.0,
+          223.0,
+          225.0
+        ],
+        "bbox_width_px": 175.0,
+        "bbox_height_px": 73.0,
+        "minimum_rotated_rectangle_px": [
+          [
+            48.0,
+            152.0
+          ],
+          [
+            48.0,
+            225.0
+          ],
+          [
+            223.0,
+            225.0
+          ],
+          [
+            223.0,
+            152.0
+          ],
+          [
+            48.0,
+            152.0
+          ]
+        ],
+        "oriented_long_px": 175.0,
+        "oriented_short_px": 73.0,
+        "oriented_aspect_ratio": 2.3972602739726026,
+        "polygon_area_px2": 9015.0,
+        "polygon_area_share_of_sum": 0.06713933553283237,
+        "compactness_4pi_area_perimeter2": 228.3988530009031,
+        "rectangularity": 0.7056751467710372,
+        "metric_dimensions": null,
+        "metric_valid": false
+      },
+      "observed_region_ids": [],
+      "suggested": {
+        "name": "入口",
+        "type": "entrance",
+        "zone": "Z01",
+        "zone_label": "公共服务与候诊区",
+        "board": "B01",
+        "board_label": "普通门诊核心功能",
+        "zone_status": "provisional_retroactive_annotation_not_ground_truth",
+        "type_status": "existing_source_type",
+        "confidence": "low_provisional",
+        "zone_alternatives": [
+          {
+            "zone": "Z01",
+            "score": 5.0871162120746805,
+            "evidence": [
+              {
+                "basis": "reviewed_direct_access_neighbour_zone_frequency",
+                "frequency": 1,
+                "support": 1,
+                "weight": 3.0
+              },
+              {
+                "basis": "nearest_observed_annotation_context",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.72
+              },
+              {
+                "basis": "same_sample_known_scope_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.8800000000000001
+              },
+              {
+                "basis": "same_sample_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.27999999999999997
+              },
+              {
+                "basis": "train_known_type_zone_distribution",
+                "frequency": 7,
+                "support": 58,
+                "weight": 0.1568965517241379
+              },
+              {
+                "basis": "train_known_scope_zone_distribution",
+                "frequency": 71,
+                "support": 1563,
+                "weight": 0.045425463851567496
+              },
+              {
+                "basis": "train_global_zone_fallback",
+                "frequency": 304,
+                "support": 6341,
+                "weight": 0.004794196498974925
+              }
+            ]
+          },
+          {
+            "zone": "Z02",
+            "score": 2.6050991271414543,
+            "evidence": [
+              {
+                "basis": "nearest_observed_annotation_context",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.72
+              },
+              {
+                "basis": "same_sample_known_scope_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.8800000000000001
+              },
+              {
+                "basis": "same_sample_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.27999999999999997
+              },
+              {
+                "basis": "train_known_type_zone_distribution",
+                "frequency": 1,
+                "support": 58,
+                "weight": 0.022413793103448276
+              },
+              {
+                "basis": "train_known_scope_zone_distribution",
+                "frequency": 1070,
+                "support": 1563,
+                "weight": 0.6845809341010877
+              },
+              {
+                "basis": "train_global_zone_fallback",
+                "frequency": 1148,
+                "support": 6341,
+                "weight": 0.01810439993691847
+              }
+            ]
+          },
+          {
+            "zone": "Z04",
+            "score": 1.0501080891774308,
+            "evidence": [
+              {
+                "basis": "nearest_observed_annotation_context",
+                "frequency": 1,
+                "support": 5,
+                "weight": 0.36
+              },
+              {
+                "basis": "same_sample_known_scope_zone_distribution",
+                "frequency": 1,
+                "support": 5,
+                "weight": 0.44000000000000006
+              },
+              {
+                "basis": "same_sample_zone_distribution",
+                "frequency": 1,
+                "support": 5,
+                "weight": 0.13999999999999999
+              },
+              {
+                "basis": "train_known_scope_zone_distribution",
+                "frequency": 165,
+                "support": 1563,
+                "weight": 0.10556621880998081
+              },
+              {
+                "basis": "train_global_zone_fallback",
+                "frequency": 288,
+                "support": 6341,
+                "weight": 0.004541870367449929
+              }
+            ]
+          }
+        ],
+        "type_alternatives": [
+          {
+            "type": "entrance",
+            "score": null,
+            "evidence": [
+              {
+                "basis": "frozen_existing_semantic_annotation"
+              }
+            ]
+          }
+        ]
+      },
+      "candidate_group_id": "cand:85:Z01:G001",
+      "width_normalized_geometry": {
+        "coordinate_unit": "one annotated coverage width W",
+        "polygon_width_normalized": [
+          [
+            0.0,
+            0.2301038062283737
+          ],
+          [
+            0.16262975778546712,
+            0.2301038062283737
+          ],
+          [
+            0.16262975778546712,
+            0.16089965397923875
+          ],
+          [
+            0.3027681660899654,
+            0.16089965397923875
+          ],
+          [
+            0.3027681660899654,
+            0.28719723183391005
+          ],
+          [
+            0.0,
+            0.28719723183391005
+          ]
+        ],
+        "centroid_width_normalized": [
+          0.18060873169861072,
+          0.2359547812469414
+        ],
+        "interior_point_width_normalized": [
+          0.23269896193771628,
+          0.19550173010380623
+        ],
+        "bbox_width_normalized": [
+          0.0,
+          0.16089965397923875,
+          0.3027681660899654,
+          0.28719723183391005
+        ],
+        "oriented_long_width_normalized": 0.3027681660899654,
+        "oriented_short_width_normalized": 0.12629757785467127,
+        "bbox_width_width_normalized": 0.3027681660899654,
+        "bbox_height_width_normalized": 0.12629757785467127,
+        "polygon_area_width2_normalized": 0.026984231510638043,
+        "area_share_of_sum": 0.06713933553283237,
+        "metric_dimensions": null
+      },
+      "training_screen": {
+        "status": "uncertain",
+        "reason": "original_semantics_unresolved_provisional_suggestion_not_truth",
+        "source_name": "入口",
+        "source_type": "entrance",
+        "source_zone": "unknown",
+        "reviewed_access_degree": 5,
+        "raw_access_or_entrance_count": 6,
+        "area_threshold_used": false,
+        "retain_node_in_safe_graph": true,
+        "generated_room_candidate": true,
+        "confidence": "uncertain_retained",
+        "do_not_modify_source": true
+      }
+    },
+    {
+      "space_id": "S007",
+      "baseline_semantics": {
+        "sample_id": "85",
+        "space_id": "S007",
+        "raw": {
+          "name": "階段",
+          "type": "vertical_core",
+          "level": "core_block",
+          "scope": "ordinary_outpatient"
+        },
+        "type": "vertical_core",
+        "level": "core_block",
+        "known": "confirmed",
+        "scope": "outpatient",
+        "functional_zone": "unknown",
+        "evidence": {
+          "type": "annotation.type",
+          "level": "annotation.level",
+          "scope": "annotation.scope",
+          "known": "annotation.name+type"
+        },
+        "context_conflicts": []
+      },
+      "geometry": {
+        "id": "S007",
+        "name": "階段",
+        "type": "vertical_core",
+        "level": "core_block",
+        "scope": "ordinary_outpatient",
+        "polygon_px": [
+          [
+            48.0,
+            225.0
+          ],
+          [
+            83.0,
+            225.0
+          ],
+          [
+            83.0,
+            290.0
+          ],
+          [
+            48.0,
+            290.0
+          ]
+        ],
+        "area_ratio": 0.01694309,
+        "centroid_px": [
+          65.5,
+          257.5
+        ],
+        "interior_point_px": [
+          65.5,
+          257.5
+        ],
+        "centroid_relative_annotation_bounds": [
+          0.03027681660899654,
+          0.7351851851851852
+        ],
+        "centroid_relative_image": [
+          0.09357142857142857,
+          0.6619537275064268
+        ],
+        "bbox_px": [
+          48.0,
+          225.0,
+          83.0,
+          290.0
+        ],
+        "bbox_width_px": 35.0,
+        "bbox_height_px": 65.0,
+        "minimum_rotated_rectangle_px": [
+          [
+            48.0,
+            225.0
+          ],
+          [
+            48.0,
+            290.0
+          ],
+          [
+            83.0,
+            290.0
+          ],
+          [
+            83.0,
+            225.0
+          ],
+          [
+            48.0,
+            225.0
+          ]
+        ],
+        "oriented_long_px": 65.0,
+        "oriented_short_px": 35.0,
+        "oriented_aspect_ratio": 1.8571428571428572,
+        "polygon_area_px2": 2275.0,
+        "polygon_area_share_of_sum": 0.016943093548218928,
+        "compactness_4pi_area_perimeter2": 142.94246573833559,
+        "rectangularity": 1.0,
+        "metric_dimensions": null,
+        "metric_valid": false
+      },
+      "observed_region_ids": [],
+      "suggested": {
+        "name": "階段",
+        "type": "vertical_core",
+        "zone": "Z02",
+        "zone_label": "门诊诊察区",
+        "board": "B01",
+        "board_label": "普通门诊核心功能",
+        "zone_status": "provisional_retroactive_annotation_not_ground_truth",
+        "type_status": "existing_source_type",
+        "confidence": "low_provisional",
+        "zone_alternatives": [
+          {
+            "zone": "Z02",
+            "score": 4.687716389938628,
+            "evidence": [
+              {
+                "basis": "nearest_observed_annotation_context",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.72
+              },
+              {
+                "basis": "same_sample_known_scope_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.8800000000000001
+              },
+              {
+                "basis": "same_sample_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.27999999999999997
+              },
+              {
+                "basis": "train_known_type_level_scope_distribution",
+                "frequency": 22,
+                "support": 28,
+                "weight": 2.042857142857143
+              },
+              {
+                "basis": "train_known_type_zone_distribution",
+                "frequency": 22,
+                "support": 460,
+                "weight": 0.06217391304347827
+              },
+              {
+                "basis": "train_known_scope_zone_distribution",
+                "frequency": 1070,
+                "support": 1563,
+                "weight": 0.6845809341010877
+              },
+              {
+                "basis": "train_global_zone_fallback",
+                "frequency": 1148,
+                "support": 6341,
+                "weight": 0.01810439993691847
+              }
+            ]
+          },
+          {
+            "zone": "Z01",
+            "score": 1.966958790785325,
+            "evidence": [
+              {
+                "basis": "nearest_observed_annotation_context",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.72
+              },
+              {
+                "basis": "same_sample_known_scope_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.8800000000000001
+              },
+              {
+                "basis": "same_sample_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.27999999999999997
+              },
+              {
+                "basis": "train_known_type_zone_distribution",
+                "frequency": 13,
+                "support": 460,
+                "weight": 0.036739130434782614
+              },
+              {
+                "basis": "train_known_scope_zone_distribution",
+                "frequency": 71,
+                "support": 1563,
+                "weight": 0.045425463851567496
+              },
+              {
+                "basis": "train_global_zone_fallback",
+                "frequency": 304,
+                "support": 6341,
+                "weight": 0.004794196498974925
+              }
+            ]
+          },
+          {
+            "zone": "Z04",
+            "score": 1.1570956668171826,
+            "evidence": [
+              {
+                "basis": "nearest_observed_annotation_context",
+                "frequency": 1,
+                "support": 5,
+                "weight": 0.36
+              },
+              {
+                "basis": "same_sample_known_scope_zone_distribution",
+                "frequency": 1,
+                "support": 5,
+                "weight": 0.44000000000000006
+              },
+              {
+                "basis": "same_sample_zone_distribution",
+                "frequency": 1,
+                "support": 5,
+                "weight": 0.13999999999999999
+              },
+              {
+                "basis": "train_known_type_level_scope_distribution",
+                "frequency": 1,
+                "support": 28,
+                "weight": 0.09285714285714286
+              },
+              {
+                "basis": "train_known_type_zone_distribution",
+                "frequency": 5,
+                "support": 460,
+                "weight": 0.014130434782608696
+              },
+              {
+                "basis": "train_known_scope_zone_distribution",
+                "frequency": 165,
+                "support": 1563,
+                "weight": 0.10556621880998081
+              },
+              {
+                "basis": "train_global_zone_fallback",
+                "frequency": 288,
+                "support": 6341,
+                "weight": 0.004541870367449929
+              }
+            ]
+          }
+        ],
+        "type_alternatives": [
+          {
+            "type": "vertical_core",
+            "score": null,
+            "evidence": [
+              {
+                "basis": "frozen_existing_semantic_annotation"
+              }
+            ]
+          }
+        ]
+      },
+      "candidate_group_id": "cand:85:Z02:G003",
+      "width_normalized_geometry": {
+        "coordinate_unit": "one annotated coverage width W",
+        "polygon_width_normalized": [
+          [
+            0.0,
+            0.28719723183391005
+          ],
+          [
+            0.06055363321799308,
+            0.28719723183391005
+          ],
+          [
+            0.06055363321799308,
+            0.39965397923875434
+          ],
+          [
+            0.0,
+            0.39965397923875434
+          ]
+        ],
+        "centroid_width_normalized": [
+          0.03027681660899654,
+          0.34342560553633217
+        ],
+        "interior_point_width_normalized": [
+          0.03027681660899654,
+          0.34342560553633217
+        ],
+        "bbox_width_normalized": [
+          0.0,
+          0.28719723183391005,
+          0.06055363321799308,
+          0.39965397923875434
+        ],
+        "oriented_long_width_normalized": 0.11245674740484429,
+        "oriented_short_width_normalized": 0.06055363321799308,
+        "bbox_width_width_normalized": 0.06055363321799308,
+        "bbox_height_width_normalized": 0.11245674740484429,
+        "polygon_area_width2_normalized": 0.006809664635241437,
+        "area_share_of_sum": 0.016943093548218928,
+        "metric_dimensions": null
+      },
+      "training_screen": {
+        "status": "uncertain",
+        "reason": "original_semantics_unresolved_provisional_suggestion_not_truth",
+        "source_name": "階段",
+        "source_type": "vertical_core",
+        "source_zone": "unknown",
+        "reviewed_access_degree": 1,
+        "raw_access_or_entrance_count": 1,
+        "area_threshold_used": false,
+        "retain_node_in_safe_graph": true,
+        "generated_room_candidate": true,
+        "confidence": "uncertain_retained",
+        "do_not_modify_source": true
+      }
+    },
+    {
+      "space_id": "S008",
+      "baseline_semantics": {
+        "sample_id": "85",
+        "space_id": "S008",
+        "raw": {
+          "name": "WC",
+          "type": "toilet",
+          "level": "room",
+          "scope": "ordinary_outpatient"
+        },
+        "type": "toilet",
+        "level": "room",
+        "known": "confirmed",
+        "scope": "outpatient",
+        "functional_zone": "unknown",
+        "evidence": {
+          "type": "annotation.type",
+          "level": "annotation.level",
+          "scope": "annotation.scope",
+          "known": "annotation.name+type"
+        },
+        "context_conflicts": []
+      },
+      "geometry": {
+        "id": "S008",
+        "name": "WC",
+        "type": "toilet",
+        "level": "room",
+        "scope": "ordinary_outpatient",
+        "polygon_px": [
+          [
+            107.0,
+            225.0
+          ],
+          [
+            156.0,
+            225.0
+          ],
+          [
+            156.0,
+            329.0
+          ],
+          [
+            107.0,
+            329.0
+          ]
+        ],
+        "area_ratio": 0.03795253,
+        "centroid_px": [
+          131.5,
+          277.0
+        ],
+        "interior_point_px": [
+          131.5,
+          277.0
+        ],
+        "centroid_relative_annotation_bounds": [
+          0.1444636678200692,
+          0.8074074074074075
+        ],
+        "centroid_relative_image": [
+          0.18785714285714286,
+          0.712082262210797
+        ],
+        "bbox_px": [
+          107.0,
+          225.0,
+          156.0,
+          329.0
+        ],
+        "bbox_width_px": 49.0,
+        "bbox_height_px": 104.0,
+        "minimum_rotated_rectangle_px": [
+          [
+            107.0,
+            225.0
+          ],
+          [
+            107.0,
+            329.0
+          ],
+          [
+            156.0,
+            329.0
+          ],
+          [
+            156.0,
+            225.0
+          ],
+          [
+            107.0,
+            225.0
+          ]
+        ],
+        "oriented_long_px": 104.0,
+        "oriented_short_px": 49.0,
+        "oriented_aspect_ratio": 2.122448979591837,
+        "polygon_area_px2": 5096.0,
+        "polygon_area_share_of_sum": 0.0379525295480104,
+        "compactness_4pi_area_perimeter2": 209.2752439567789,
+        "rectangularity": 1.0,
+        "metric_dimensions": null,
+        "metric_valid": false
+      },
+      "observed_region_ids": [],
+      "suggested": {
+        "name": "WC",
+        "type": "toilet",
+        "zone": "Z02",
+        "zone_label": "门诊诊察区",
+        "board": "B01",
+        "board_label": "普通门诊核心功能",
+        "zone_status": "provisional_retroactive_annotation_not_ground_truth",
+        "type_status": "existing_source_type",
+        "confidence": "low_provisional",
+        "zone_alternatives": [
+          {
+            "zone": "Z02",
+            "score": 4.855537756945496,
+            "evidence": [
+              {
+                "basis": "nearest_observed_annotation_context",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.72
+              },
+              {
+                "basis": "same_sample_known_scope_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.8800000000000001
+              },
+              {
+                "basis": "same_sample_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.27999999999999997
+              },
+              {
+                "basis": "train_known_type_level_scope_distribution",
+                "frequency": 26,
+                "support": 32,
+                "weight": 2.1125000000000003
+              },
+              {
+                "basis": "train_known_type_zone_distribution",
+                "frequency": 28,
+                "support": 227,
+                "weight": 0.16035242290748897
+              },
+              {
+                "basis": "train_known_scope_zone_distribution",
+                "frequency": 1070,
+                "support": 1563,
+                "weight": 0.6845809341010877
+              },
+              {
+                "basis": "train_global_zone_fallback",
+                "frequency": 1148,
+                "support": 6341,
+                "weight": 0.01810439993691847
+              }
+            ]
+          },
+          {
+            "zone": "Z01",
+            "score": 1.9760346383241107,
+            "evidence": [
+              {
+                "basis": "nearest_observed_annotation_context",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.72
+              },
+              {
+                "basis": "same_sample_known_scope_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.8800000000000001
+              },
+              {
+                "basis": "same_sample_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.27999999999999997
+              },
+              {
+                "basis": "train_known_type_zone_distribution",
+                "frequency": 8,
+                "support": 227,
+                "weight": 0.04581497797356828
+              },
+              {
+                "basis": "train_known_scope_zone_distribution",
+                "frequency": 71,
+                "support": 1563,
+                "weight": 0.045425463851567496
+              },
+              {
+                "basis": "train_global_zone_fallback",
+                "frequency": 304,
+                "support": 6341,
+                "weight": 0.004794196498974925
+              }
+            ]
+          },
+          {
+            "zone": "Z04",
+            "score": 1.3396730671509993,
+            "evidence": [
+              {
+                "basis": "nearest_observed_annotation_context",
+                "frequency": 1,
+                "support": 5,
+                "weight": 0.36
+              },
+              {
+                "basis": "same_sample_known_scope_zone_distribution",
+                "frequency": 1,
+                "support": 5,
+                "weight": 0.44000000000000006
+              },
+              {
+                "basis": "same_sample_zone_distribution",
+                "frequency": 1,
+                "support": 5,
+                "weight": 0.13999999999999999
+              },
+              {
+                "basis": "train_known_type_level_scope_distribution",
+                "frequency": 3,
+                "support": 32,
+                "weight": 0.24375000000000002
+              },
+              {
+                "basis": "train_known_type_zone_distribution",
+                "frequency": 8,
+                "support": 227,
+                "weight": 0.04581497797356828
+              },
+              {
+                "basis": "train_known_scope_zone_distribution",
+                "frequency": 165,
+                "support": 1563,
+                "weight": 0.10556621880998081
+              },
+              {
+                "basis": "train_global_zone_fallback",
+                "frequency": 288,
+                "support": 6341,
+                "weight": 0.004541870367449929
+              }
+            ]
+          }
+        ],
+        "type_alternatives": [
+          {
+            "type": "toilet",
+            "score": null,
+            "evidence": [
+              {
+                "basis": "frozen_existing_semantic_annotation"
+              }
+            ]
+          }
+        ]
+      },
+      "candidate_group_id": "cand:85:Z02:G004",
+      "width_normalized_geometry": {
+        "coordinate_unit": "one annotated coverage width W",
+        "polygon_width_normalized": [
+          [
+            0.10207612456747404,
+            0.28719723183391005
+          ],
+          [
+            0.18685121107266436,
+            0.28719723183391005
+          ],
+          [
+            0.18685121107266436,
+            0.4671280276816609
+          ],
+          [
+            0.10207612456747404,
+            0.4671280276816609
+          ]
+        ],
+        "centroid_width_normalized": [
+          0.1444636678200692,
+          0.3771626297577855
+        ],
+        "interior_point_width_normalized": [
+          0.1444636678200692,
+          0.3771626297577855
+        ],
+        "bbox_width_normalized": [
+          0.10207612456747404,
+          0.28719723183391005,
+          0.18685121107266436,
+          0.4671280276816609
+        ],
+        "oriented_long_width_normalized": 0.17993079584775087,
+        "oriented_short_width_normalized": 0.0847750865051903,
+        "bbox_width_width_normalized": 0.0847750865051903,
+        "bbox_height_width_normalized": 0.17993079584775087,
+        "polygon_area_width2_normalized": 0.015253648782940818,
+        "area_share_of_sum": 0.0379525295480104,
+        "metric_dimensions": null
+      },
+      "training_screen": {
+        "status": "uncertain",
+        "reason": "original_semantics_unresolved_provisional_suggestion_not_truth",
+        "source_name": "WC",
+        "source_type": "toilet",
+        "source_zone": "unknown",
+        "reviewed_access_degree": 1,
+        "raw_access_or_entrance_count": 1,
+        "area_threshold_used": false,
+        "retain_node_in_safe_graph": true,
+        "generated_room_candidate": true,
+        "confidence": "uncertain_retained",
+        "do_not_modify_source": true
+      }
+    },
+    {
+      "space_id": "S009",
+      "baseline_semantics": {
+        "sample_id": "85",
+        "space_id": "S009",
+        "raw": {
+          "name": "WC",
+          "type": "toilet",
+          "level": "room",
+          "scope": "ordinary_outpatient"
+        },
+        "type": "toilet",
+        "level": "room",
+        "known": "confirmed",
+        "scope": "outpatient",
+        "functional_zone": "unknown",
+        "evidence": {
+          "type": "annotation.type",
+          "level": "annotation.level",
+          "scope": "annotation.scope",
+          "known": "annotation.name+type"
+        },
+        "context_conflicts": []
+      },
+      "geometry": {
+        "id": "S009",
+        "name": "WC",
+        "type": "toilet",
+        "level": "room",
+        "scope": "ordinary_outpatient",
+        "polygon_px": [
+          [
+            156.0,
+            225.0
+          ],
+          [
+            223.0,
+            225.0
+          ],
+          [
+            223.0,
+            265.0
+          ],
+          [
+            156.0,
+            265.0
+          ]
+        ],
+        "area_ratio": 0.01995934,
+        "centroid_px": [
+          189.5,
+          245.0
+        ],
+        "interior_point_px": [
+          189.5,
+          245.0
+        ],
+        "centroid_relative_annotation_bounds": [
+          0.24480968858131488,
+          0.6888888888888889
+        ],
+        "centroid_relative_image": [
+          0.27071428571428574,
+          0.6298200514138818
+        ],
+        "bbox_px": [
+          156.0,
+          225.0,
+          223.0,
+          265.0
+        ],
+        "bbox_width_px": 67.0,
+        "bbox_height_px": 40.0,
+        "minimum_rotated_rectangle_px": [
+          [
+            156.0,
+            225.0
+          ],
+          [
+            156.0,
+            265.0
+          ],
+          [
+            223.0,
+            265.0
+          ],
+          [
+            223.0,
+            225.0
+          ],
+          [
+            156.0,
+            225.0
+          ]
+        ],
+        "oriented_long_px": 67.0,
+        "oriented_short_px": 40.0,
+        "oriented_aspect_ratio": 1.675,
+        "polygon_area_px2": 2680.0,
+        "polygon_area_share_of_sum": 0.019959336575484276,
+        "compactness_4pi_area_perimeter2": 157.37323946954476,
+        "rectangularity": 1.0,
+        "metric_dimensions": null,
+        "metric_valid": false
+      },
+      "observed_region_ids": [],
+      "suggested": {
+        "name": "WC",
+        "type": "toilet",
+        "zone": "Z02",
+        "zone_label": "门诊诊察区",
+        "board": "B01",
+        "board_label": "普通门诊核心功能",
+        "zone_status": "provisional_retroactive_annotation_not_ground_truth",
+        "type_status": "existing_source_type",
+        "confidence": "low_provisional",
+        "zone_alternatives": [
+          {
+            "zone": "Z02",
+            "score": 4.855537756945496,
+            "evidence": [
+              {
+                "basis": "nearest_observed_annotation_context",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.72
+              },
+              {
+                "basis": "same_sample_known_scope_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.8800000000000001
+              },
+              {
+                "basis": "same_sample_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.27999999999999997
+              },
+              {
+                "basis": "train_known_type_level_scope_distribution",
+                "frequency": 26,
+                "support": 32,
+                "weight": 2.1125000000000003
+              },
+              {
+                "basis": "train_known_type_zone_distribution",
+                "frequency": 28,
+                "support": 227,
+                "weight": 0.16035242290748897
+              },
+              {
+                "basis": "train_known_scope_zone_distribution",
+                "frequency": 1070,
+                "support": 1563,
+                "weight": 0.6845809341010877
+              },
+              {
+                "basis": "train_global_zone_fallback",
+                "frequency": 1148,
+                "support": 6341,
+                "weight": 0.01810439993691847
+              }
+            ]
+          },
+          {
+            "zone": "Z01",
+            "score": 1.9760346383241107,
+            "evidence": [
+              {
+                "basis": "nearest_observed_annotation_context",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.72
+              },
+              {
+                "basis": "same_sample_known_scope_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.8800000000000001
+              },
+              {
+                "basis": "same_sample_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.27999999999999997
+              },
+              {
+                "basis": "train_known_type_zone_distribution",
+                "frequency": 8,
+                "support": 227,
+                "weight": 0.04581497797356828
+              },
+              {
+                "basis": "train_known_scope_zone_distribution",
+                "frequency": 71,
+                "support": 1563,
+                "weight": 0.045425463851567496
+              },
+              {
+                "basis": "train_global_zone_fallback",
+                "frequency": 304,
+                "support": 6341,
+                "weight": 0.004794196498974925
+              }
+            ]
+          },
+          {
+            "zone": "Z04",
+            "score": 1.3396730671509993,
+            "evidence": [
+              {
+                "basis": "nearest_observed_annotation_context",
+                "frequency": 1,
+                "support": 5,
+                "weight": 0.36
+              },
+              {
+                "basis": "same_sample_known_scope_zone_distribution",
+                "frequency": 1,
+                "support": 5,
+                "weight": 0.44000000000000006
+              },
+              {
+                "basis": "same_sample_zone_distribution",
+                "frequency": 1,
+                "support": 5,
+                "weight": 0.13999999999999999
+              },
+              {
+                "basis": "train_known_type_level_scope_distribution",
+                "frequency": 3,
+                "support": 32,
+                "weight": 0.24375000000000002
+              },
+              {
+                "basis": "train_known_type_zone_distribution",
+                "frequency": 8,
+                "support": 227,
+                "weight": 0.04581497797356828
+              },
+              {
+                "basis": "train_known_scope_zone_distribution",
+                "frequency": 165,
+                "support": 1563,
+                "weight": 0.10556621880998081
+              },
+              {
+                "basis": "train_global_zone_fallback",
+                "frequency": 288,
+                "support": 6341,
+                "weight": 0.004541870367449929
+              }
+            ]
+          }
+        ],
+        "type_alternatives": [
+          {
+            "type": "toilet",
+            "score": null,
+            "evidence": [
+              {
+                "basis": "frozen_existing_semantic_annotation"
+              }
+            ]
+          }
+        ]
+      },
+      "candidate_group_id": "cand:85:Z02:G004",
+      "width_normalized_geometry": {
+        "coordinate_unit": "one annotated coverage width W",
+        "polygon_width_normalized": [
+          [
+            0.18685121107266436,
+            0.28719723183391005
+          ],
+          [
+            0.3027681660899654,
+            0.28719723183391005
+          ],
+          [
+            0.3027681660899654,
+            0.356401384083045
+          ],
+          [
+            0.18685121107266436,
+            0.356401384083045
+          ]
+        ],
+        "centroid_width_normalized": [
+          0.24480968858131488,
+          0.3217993079584775
+        ],
+        "interior_point_width_normalized": [
+          0.24480968858131488,
+          0.3217993079584775
+        ],
+        "bbox_width_normalized": [
+          0.18685121107266436,
+          0.28719723183391005,
+          0.3027681660899654,
+          0.356401384083045
+        ],
+        "oriented_long_width_normalized": 0.11591695501730104,
+        "oriented_short_width_normalized": 0.06920415224913495,
+        "bbox_width_width_normalized": 0.11591695501730104,
+        "bbox_height_width_normalized": 0.06920415224913495,
+        "polygon_area_width2_normalized": 0.008021934603273427,
+        "area_share_of_sum": 0.019959336575484276,
+        "metric_dimensions": null
+      },
+      "training_screen": {
+        "status": "uncertain",
+        "reason": "original_semantics_unresolved_provisional_suggestion_not_truth",
+        "source_name": "WC",
+        "source_type": "toilet",
+        "source_zone": "unknown",
+        "reviewed_access_degree": 1,
+        "raw_access_or_entrance_count": 1,
+        "area_threshold_used": false,
+        "retain_node_in_safe_graph": true,
+        "generated_room_candidate": true,
+        "confidence": "uncertain_retained",
+        "do_not_modify_source": true
+      }
+    },
+    {
+      "space_id": "S010",
+      "baseline_semantics": {
+        "sample_id": "85",
+        "space_id": "S010",
+        "raw": {
+          "name": "收纳间",
+          "type": "storage",
+          "level": "room",
+          "scope": "ordinary_outpatient"
+        },
+        "type": "storage",
+        "level": "room",
+        "known": "confirmed",
+        "scope": "outpatient",
+        "functional_zone": "unknown",
+        "evidence": {
+          "type": "annotation.type",
+          "level": "annotation.level",
+          "scope": "annotation.scope",
+          "known": "annotation.name+type"
+        },
+        "context_conflicts": []
+      },
+      "geometry": {
+        "id": "S010",
+        "name": "收纳间",
+        "type": "storage",
+        "level": "room",
+        "scope": "ordinary_outpatient",
+        "polygon_px": [
+          [
+            156.0,
+            265.0
+          ],
+          [
+            223.0,
+            265.0
+          ],
+          [
+            223.0,
+            329.0
+          ],
+          [
+            156.0,
+            329.0
+          ]
+        ],
+        "area_ratio": 0.03193494,
+        "centroid_px": [
+          189.5,
+          297.0
+        ],
+        "interior_point_px": [
+          189.5,
+          297.0
+        ],
+        "centroid_relative_annotation_bounds": [
+          0.24480968858131488,
+          0.8814814814814815
+        ],
+        "centroid_relative_image": [
+          0.27071428571428574,
+          0.7634961439588689
+        ],
+        "bbox_px": [
+          156.0,
+          265.0,
+          223.0,
+          329.0
+        ],
+        "bbox_width_px": 67.0,
+        "bbox_height_px": 64.0,
+        "minimum_rotated_rectangle_px": [
+          [
+            156.0,
+            265.0
+          ],
+          [
+            156.0,
+            329.0
+          ],
+          [
+            223.0,
+            329.0
+          ],
+          [
+            223.0,
+            265.0
+          ],
+          [
+            156.0,
+            265.0
+          ]
+        ],
+        "oriented_long_px": 67.0,
+        "oriented_short_px": 64.0,
+        "oriented_aspect_ratio": 1.046875,
+        "polygon_area_px2": 4288.0,
+        "polygon_area_share_of_sum": 0.031934938520774836,
+        "compactness_4pi_area_perimeter2": 205.66640150523713,
+        "rectangularity": 1.0,
+        "metric_dimensions": null,
+        "metric_valid": false
+      },
+      "observed_region_ids": [],
+      "suggested": {
+        "name": "收纳间",
+        "type": "storage",
+        "zone": "Z02",
+        "zone_label": "门诊诊察区",
+        "board": "B01",
+        "board_label": "普通门诊核心功能",
+        "zone_status": "provisional_retroactive_annotation_not_ground_truth",
+        "type_status": "existing_source_type",
+        "confidence": "low_provisional",
+        "zone_alternatives": [
+          {
+            "zone": "Z02",
+            "score": 3.6761099915722526,
+            "evidence": [
+              {
+                "basis": "nearest_observed_annotation_context",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.72
+              },
+              {
+                "basis": "same_sample_known_scope_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.8800000000000001
+              },
+              {
+                "basis": "same_sample_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.27999999999999997
+              },
+              {
+                "basis": "train_known_type_level_scope_distribution",
+                "frequency": 6,
+                "support": 15,
+                "weight": 1.04
+              },
+              {
+                "basis": "train_known_type_zone_distribution",
+                "frequency": 6,
+                "support": 146,
+                "weight": 0.05342465753424658
+              },
+              {
+                "basis": "train_known_scope_zone_distribution",
+                "frequency": 1070,
+                "support": 1563,
+                "weight": 0.6845809341010877
+              },
+              {
+                "basis": "train_global_zone_fallback",
+                "frequency": 1148,
+                "support": 6341,
+                "weight": 0.01810439993691847
+              }
+            ]
+          },
+          {
+            "zone": "Z05",
+            "score": 1.9966504564365546,
+            "evidence": [
+              {
+                "basis": "train_known_type_level_scope_distribution",
+                "frequency": 9,
+                "support": 15,
+                "weight": 1.56
+              },
+              {
+                "basis": "train_known_type_zone_distribution",
+                "frequency": 40,
+                "support": 146,
+                "weight": 0.3561643835616438
+              },
+              {
+                "basis": "train_known_scope_zone_distribution",
+                "frequency": 117,
+                "support": 1563,
+                "weight": 0.07485604606525911
+              },
+              {
+                "basis": "train_global_zone_fallback",
+                "frequency": 357,
+                "support": 6341,
+                "weight": 0.005630026809651475
+              }
+            ]
+          },
+          {
+            "zone": "Z01",
+            "score": 1.9658360987067067,
+            "evidence": [
+              {
+                "basis": "nearest_observed_annotation_context",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.72
+              },
+              {
+                "basis": "same_sample_known_scope_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.8800000000000001
+              },
+              {
+                "basis": "same_sample_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.27999999999999997
+              },
+              {
+                "basis": "train_known_type_zone_distribution",
+                "frequency": 4,
+                "support": 146,
+                "weight": 0.03561643835616438
+              },
+              {
+                "basis": "train_known_scope_zone_distribution",
+                "frequency": 71,
+                "support": 1563,
+                "weight": 0.045425463851567496
+              },
+              {
+                "basis": "train_global_zone_fallback",
+                "frequency": 304,
+                "support": 6341,
+                "weight": 0.004794196498974925
+              }
+            ]
+          }
+        ],
+        "type_alternatives": [
+          {
+            "type": "storage",
+            "score": null,
+            "evidence": [
+              {
+                "basis": "frozen_existing_semantic_annotation"
+              }
+            ]
+          }
+        ]
+      },
+      "candidate_group_id": "cand:85:Z02:G004",
+      "width_normalized_geometry": {
+        "coordinate_unit": "one annotated coverage width W",
+        "polygon_width_normalized": [
+          [
+            0.18685121107266436,
+            0.356401384083045
+          ],
+          [
+            0.3027681660899654,
+            0.356401384083045
+          ],
+          [
+            0.3027681660899654,
+            0.4671280276816609
+          ],
+          [
+            0.18685121107266436,
+            0.4671280276816609
+          ]
+        ],
+        "centroid_width_normalized": [
+          0.24480968858131488,
+          0.4117647058823529
+        ],
+        "interior_point_width_normalized": [
+          0.24480968858131488,
+          0.4117647058823529
+        ],
+        "bbox_width_normalized": [
+          0.18685121107266436,
+          0.356401384083045,
+          0.3027681660899654,
+          0.4671280276816609
+        ],
+        "oriented_long_width_normalized": 0.11591695501730104,
+        "oriented_short_width_normalized": 0.11072664359861592,
+        "bbox_width_width_normalized": 0.11591695501730104,
+        "bbox_height_width_normalized": 0.11072664359861592,
+        "polygon_area_width2_normalized": 0.012835095365237486,
+        "area_share_of_sum": 0.031934938520774836,
+        "metric_dimensions": null
+      },
+      "training_screen": {
+        "status": "uncertain",
+        "reason": "original_semantics_unresolved_provisional_suggestion_not_truth",
+        "source_name": "收纳间",
+        "source_type": "storage",
+        "source_zone": "unknown",
+        "reviewed_access_degree": 1,
+        "raw_access_or_entrance_count": 1,
+        "area_threshold_used": false,
+        "retain_node_in_safe_graph": true,
+        "generated_room_candidate": true,
+        "confidence": "uncertain_retained",
+        "do_not_modify_source": true
+      }
+    },
+    {
+      "space_id": "S011",
+      "baseline_semantics": {
+        "sample_id": "85",
+        "space_id": "S011",
+        "raw": {
+          "name": "収納",
+          "type": "storage",
+          "level": "room",
+          "scope": "ordinary_outpatient"
+        },
+        "type": "storage",
+        "level": "room",
+        "known": "confirmed",
+        "scope": "outpatient",
+        "functional_zone": "unknown",
+        "evidence": {
+          "type": "annotation.type",
+          "level": "annotation.level",
+          "scope": "annotation.scope",
+          "known": "annotation.name+type"
+        },
+        "context_conflicts": []
+      },
+      "geometry": {
+        "id": "S011",
+        "name": "収納",
+        "type": "storage",
+        "level": "room",
+        "scope": "ordinary_outpatient",
+        "polygon_px": [
+          [
+            223.0,
+            297.0
+          ],
+          [
+            270.0,
+            297.0
+          ],
+          [
+            270.0,
+            329.0
+          ],
+          [
+            223.0,
+            329.0
+          ]
+        ],
+        "area_ratio": 0.01120106,
+        "centroid_px": [
+          246.5,
+          313.0
+        ],
+        "interior_point_px": [
+          246.5,
+          313.0
+        ],
+        "centroid_relative_annotation_bounds": [
+          0.34342560553633217,
+          0.9407407407407408
+        ],
+        "centroid_relative_image": [
+          0.35214285714285715,
+          0.8046272493573264
+        ],
+        "bbox_px": [
+          223.0,
+          297.0,
+          270.0,
+          329.0
+        ],
+        "bbox_width_px": 47.0,
+        "bbox_height_px": 32.0,
+        "minimum_rotated_rectangle_px": [
+          [
+            223.0,
+            297.0
+          ],
+          [
+            223.0,
+            329.0
+          ],
+          [
+            270.0,
+            329.0
+          ],
+          [
+            270.0,
+            297.0
+          ],
+          [
+            223.0,
+            297.0
+          ]
+        ],
+        "oriented_long_px": 47.0,
+        "oriented_short_px": 32.0,
+        "oriented_aspect_ratio": 1.46875,
+        "polygon_area_px2": 1504.0,
+        "polygon_area_share_of_sum": 0.011201060525943414,
+        "compactness_4pi_area_perimeter2": 119.61912281010251,
+        "rectangularity": 1.0,
+        "metric_dimensions": null,
+        "metric_valid": false
+      },
+      "observed_region_ids": [],
+      "suggested": {
+        "name": "収納",
+        "type": "storage",
+        "zone": "Z01",
+        "zone_label": "公共服务与候诊区",
+        "board": "B01",
+        "board_label": "普通门诊核心功能",
+        "zone_status": "provisional_retroactive_annotation_not_ground_truth",
+        "type_status": "existing_source_type",
+        "confidence": "low_provisional",
+        "zone_alternatives": [
+          {
+            "zone": "Z01",
+            "score": 4.965836098706707,
+            "evidence": [
+              {
+                "basis": "reviewed_direct_access_neighbour_zone_frequency",
+                "frequency": 1,
+                "support": 1,
+                "weight": 3.0
+              },
+              {
+                "basis": "nearest_observed_annotation_context",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.72
+              },
+              {
+                "basis": "same_sample_known_scope_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.8800000000000001
+              },
+              {
+                "basis": "same_sample_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.27999999999999997
+              },
+              {
+                "basis": "train_known_type_zone_distribution",
+                "frequency": 4,
+                "support": 146,
+                "weight": 0.03561643835616438
+              },
+              {
+                "basis": "train_known_scope_zone_distribution",
+                "frequency": 71,
+                "support": 1563,
+                "weight": 0.045425463851567496
+              },
+              {
+                "basis": "train_global_zone_fallback",
+                "frequency": 304,
+                "support": 6341,
+                "weight": 0.004794196498974925
+              }
+            ]
+          },
+          {
+            "zone": "Z02",
+            "score": 3.6761099915722526,
+            "evidence": [
+              {
+                "basis": "nearest_observed_annotation_context",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.72
+              },
+              {
+                "basis": "same_sample_known_scope_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.8800000000000001
+              },
+              {
+                "basis": "same_sample_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.27999999999999997
+              },
+              {
+                "basis": "train_known_type_level_scope_distribution",
+                "frequency": 6,
+                "support": 15,
+                "weight": 1.04
+              },
+              {
+                "basis": "train_known_type_zone_distribution",
+                "frequency": 6,
+                "support": 146,
+                "weight": 0.05342465753424658
+              },
+              {
+                "basis": "train_known_scope_zone_distribution",
+                "frequency": 1070,
+                "support": 1563,
+                "weight": 0.6845809341010877
+              },
+              {
+                "basis": "train_global_zone_fallback",
+                "frequency": 1148,
+                "support": 6341,
+                "weight": 0.01810439993691847
+              }
+            ]
+          },
+          {
+            "zone": "Z05",
+            "score": 1.9966504564365546,
+            "evidence": [
+              {
+                "basis": "train_known_type_level_scope_distribution",
+                "frequency": 9,
+                "support": 15,
+                "weight": 1.56
+              },
+              {
+                "basis": "train_known_type_zone_distribution",
+                "frequency": 40,
+                "support": 146,
+                "weight": 0.3561643835616438
+              },
+              {
+                "basis": "train_known_scope_zone_distribution",
+                "frequency": 117,
+                "support": 1563,
+                "weight": 0.07485604606525911
+              },
+              {
+                "basis": "train_global_zone_fallback",
+                "frequency": 357,
+                "support": 6341,
+                "weight": 0.005630026809651475
+              }
+            ]
+          }
+        ],
+        "type_alternatives": [
+          {
+            "type": "storage",
+            "score": null,
+            "evidence": [
+              {
+                "basis": "frozen_existing_semantic_annotation"
+              }
+            ]
+          }
+        ]
+      },
+      "candidate_group_id": "cand:85:Z01:G001",
+      "width_normalized_geometry": {
+        "coordinate_unit": "one annotated coverage width W",
+        "polygon_width_normalized": [
+          [
+            0.3027681660899654,
+            0.4117647058823529
+          ],
+          [
+            0.38408304498269896,
+            0.4117647058823529
+          ],
+          [
+            0.38408304498269896,
+            0.4671280276816609
+          ],
+          [
+            0.3027681660899654,
+            0.4671280276816609
+          ]
+        ],
+        "centroid_width_normalized": [
+          0.34342560553633217,
+          0.43944636678200694
+        ],
+        "interior_point_width_normalized": [
+          0.34342560553633217,
+          0.43944636678200694
+        ],
+        "bbox_width_normalized": [
+          0.3027681660899654,
+          0.4117647058823529,
+          0.38408304498269896,
+          0.4671280276816609
+        ],
+        "oriented_long_width_normalized": 0.08131487889273356,
+        "oriented_short_width_normalized": 0.05536332179930796,
+        "bbox_width_width_normalized": 0.08131487889273356,
+        "bbox_height_width_normalized": 0.05536332179930796,
+        "polygon_area_width2_normalized": 0.004501861807210163,
+        "area_share_of_sum": 0.011201060525943414,
+        "metric_dimensions": null
+      },
+      "training_screen": {
+        "status": "uncertain",
+        "reason": "original_semantics_unresolved_provisional_suggestion_not_truth",
+        "source_name": "収納",
+        "source_type": "storage",
+        "source_zone": "unknown",
+        "reviewed_access_degree": 2,
+        "raw_access_or_entrance_count": 2,
+        "area_threshold_used": false,
+        "retain_node_in_safe_graph": true,
+        "generated_room_candidate": true,
+        "confidence": "uncertain_retained",
+        "do_not_modify_source": true
+      }
+    },
+    {
+      "space_id": "S012",
+      "baseline_semantics": {
+        "sample_id": "85",
+        "space_id": "S012",
+        "raw": {
+          "name": "説明室",
+          "type": "consultation",
+          "level": "room",
+          "scope": "ordinary_outpatient"
+        },
+        "type": "consultation",
+        "level": "room",
+        "known": "confirmed",
+        "scope": "outpatient",
+        "functional_zone": "Z02",
+        "evidence": {
+          "type": "annotation.type",
+          "level": "annotation.level",
+          "scope": "local_context:clinic",
+          "functional_zone": "standalone_purpose",
+          "known": "annotation.name+type"
+        },
+        "context_conflicts": []
+      },
+      "geometry": {
+        "id": "S012",
+        "name": "説明室",
+        "type": "consultation",
+        "level": "room",
+        "scope": "ordinary_outpatient",
+        "polygon_px": [
+          [
+            290.0,
+            195.0
+          ],
+          [
+            402.0,
+            195.0
+          ],
+          [
+            402.0,
+            270.0
+          ],
+          [
+            270.0,
+            270.0
+          ],
+          [
+            270.0,
+            213.0
+          ]
+        ],
+        "area_ratio": 0.07238983,
+        "centroid_px": [
+          337.0987654320988,
+          233.08333333333334
+        ],
+        "interior_point_px": [
+          336.0,
+          241.5
+        ],
+        "centroid_relative_annotation_bounds": [
+          0.5001708744499979,
+          0.6447530864197532
+        ],
+        "centroid_relative_image": [
+          0.48156966490299824,
+          0.5991859468723222
+        ],
+        "bbox_px": [
+          270.0,
+          195.0,
+          402.0,
+          270.0
+        ],
+        "bbox_width_px": 132.0,
+        "bbox_height_px": 75.0,
+        "minimum_rotated_rectangle_px": [
+          [
+            270.0,
+            195.0
+          ],
+          [
+            270.0,
+            270.0
+          ],
+          [
+            402.0,
+            270.0
+          ],
+          [
+            402.0,
+            195.0
+          ],
+          [
+            270.0,
+            195.0
+          ]
+        ],
+        "oriented_long_px": 132.0,
+        "oriented_short_px": 75.0,
+        "oriented_aspect_ratio": 1.76,
+        "polygon_area_px2": 9720.0,
+        "polygon_area_share_of_sum": 0.07238983265436834,
+        "compactness_4pi_area_perimeter2": 303.15940690903005,
+        "rectangularity": 0.9818181818181818,
+        "metric_dimensions": null,
+        "metric_valid": false
+      },
+      "observed_region_ids": [],
+      "suggested": {
+        "name": "説明室",
+        "type": "consultation",
+        "zone": "Z02",
+        "zone_label": "门诊诊察区",
+        "board": "B01",
+        "board_label": "普通门诊核心功能",
+        "zone_status": "existing_source_label",
+        "type_status": "existing_source_type",
+        "confidence": "existing_source_not_new_visual_verification",
+        "zone_alternatives": [
+          {
+            "zone": "Z02",
+            "score": null,
+            "evidence": [
+              {
+                "basis": "frozen_existing_semantic_annotation"
+              }
+            ]
+          }
+        ],
+        "type_alternatives": [
+          {
+            "type": "consultation",
+            "score": null,
+            "evidence": [
+              {
+                "basis": "frozen_existing_semantic_annotation"
+              }
+            ]
+          }
+        ]
+      },
+      "candidate_group_id": "cand:85:Z02:G005",
+      "width_normalized_geometry": {
+        "coordinate_unit": "one annotated coverage width W",
+        "polygon_width_normalized": [
+          [
+            0.4186851211072664,
+            0.23529411764705882
+          ],
+          [
+            0.6124567474048442,
+            0.23529411764705882
+          ],
+          [
+            0.6124567474048442,
+            0.36505190311418684
+          ],
+          [
+            0.38408304498269896,
+            0.36505190311418684
+          ],
+          [
+            0.38408304498269896,
+            0.2664359861591695
+          ]
+        ],
+        "centroid_width_normalized": [
+          0.5001708744499979,
+          0.3011822376009227
+        ],
+        "interior_point_width_normalized": [
+          0.4982698961937716,
+          0.3157439446366782
+        ],
+        "bbox_width_normalized": [
+          0.38408304498269896,
+          0.23529411764705882,
+          0.6124567474048442,
+          0.36505190311418684
+        ],
+        "oriented_long_width_normalized": 0.22837370242214533,
+        "oriented_short_width_normalized": 0.12975778546712802,
+        "bbox_width_width_normalized": 0.22837370242214533,
+        "bbox_height_width_normalized": 0.12975778546712802,
+        "polygon_area_width2_normalized": 0.029094479232767808,
+        "area_share_of_sum": 0.07238983265436834,
+        "metric_dimensions": null
+      },
+      "training_screen": {
+        "status": "include",
+        "reason": "recognized_research_space_including_necessary_support_and_circulation",
+        "source_name": "説明室",
+        "source_type": "consultation",
+        "source_zone": "Z02",
+        "reviewed_access_degree": 1,
+        "raw_access_or_entrance_count": 1,
+        "area_threshold_used": false,
+        "retain_node_in_safe_graph": true,
+        "generated_room_candidate": true,
+        "confidence": "source_evidence_based_safe_screen",
+        "do_not_modify_source": true
+      }
+    },
+    {
+      "space_id": "S013",
+      "baseline_semantics": {
+        "sample_id": "85",
+        "space_id": "S013",
+        "raw": {
+          "name": "処置室",
+          "type": "treatment",
+          "level": "room",
+          "scope": "ordinary_outpatient"
+        },
+        "type": "treatment",
+        "level": "room",
+        "known": "confirmed",
+        "scope": "outpatient",
+        "functional_zone": "Z04",
+        "evidence": {
+          "type": "annotation.type",
+          "level": "annotation.level",
+          "scope": "local_context:clinic",
+          "functional_zone": "standalone_purpose",
+          "known": "annotation.name+type"
+        },
+        "context_conflicts": []
+      },
+      "geometry": {
+        "id": "S013",
+        "name": "処置室",
+        "type": "treatment",
+        "level": "room",
+        "scope": "ordinary_outpatient",
+        "polygon_px": [
+          [
+            402.0,
+            195.0
+          ],
+          [
+            498.0,
+            195.0
+          ],
+          [
+            498.0,
+            329.0
+          ],
+          [
+            270.0,
+            329.0
+          ],
+          [
+            270.0,
+            270.0
+          ],
+          [
+            402.0,
+            270.0
+          ]
+        ],
+        "area_ratio": 0.15380605,
+        "centroid_px": [
+          407.0098779779198,
+          276.1414875072632
+        ],
+        "interior_point_px": [
+          450.0,
+          232.5
+        ],
+        "centroid_relative_annotation_bounds": [
+          0.6211243563631831,
+          0.8042277315083822
+        ],
+        "centroid_relative_image": [
+          0.5814426828255997,
+          0.7098752892217564
+        ],
+        "bbox_px": [
+          270.0,
+          195.0,
+          498.0,
+          329.0
+        ],
+        "bbox_width_px": 228.0,
+        "bbox_height_px": 134.0,
+        "minimum_rotated_rectangle_px": [
+          [
+            270.0,
+            195.0
+          ],
+          [
+            270.0,
+            329.0
+          ],
+          [
+            498.0,
+            329.0
+          ],
+          [
+            498.0,
+            195.0
+          ],
+          [
+            270.0,
+            195.0
+          ]
+        ],
+        "oriented_long_px": 228.0,
+        "oriented_short_px": 134.0,
+        "oriented_aspect_ratio": 1.7014925373134329,
+        "polygon_area_px2": 20652.0,
+        "polygon_area_share_of_sum": 0.15380605184959,
+        "compactness_4pi_area_perimeter2": 358.45398608804646,
+        "rectangularity": 0.6759622937941869,
+        "metric_dimensions": null,
+        "metric_valid": false
+      },
+      "observed_region_ids": [],
+      "suggested": {
+        "name": "処置室",
+        "type": "treatment",
+        "zone": "Z04",
+        "zone_label": "治疗处置与康复区",
+        "board": "B01",
+        "board_label": "普通门诊核心功能",
+        "zone_status": "existing_source_label",
+        "type_status": "existing_source_type",
+        "confidence": "existing_source_not_new_visual_verification",
+        "zone_alternatives": [
+          {
+            "zone": "Z04",
+            "score": null,
+            "evidence": [
+              {
+                "basis": "frozen_existing_semantic_annotation"
+              }
+            ]
+          }
+        ],
+        "type_alternatives": [
+          {
+            "type": "treatment",
+            "score": null,
+            "evidence": [
+              {
+                "basis": "frozen_existing_semantic_annotation"
+              }
+            ]
+          }
+        ]
+      },
+      "candidate_group_id": "cand:85:Z04:G001",
+      "width_normalized_geometry": {
+        "coordinate_unit": "one annotated coverage width W",
+        "polygon_width_normalized": [
+          [
+            0.6124567474048442,
+            0.23529411764705882
+          ],
+          [
+            0.7785467128027682,
+            0.23529411764705882
+          ],
+          [
+            0.7785467128027682,
+            0.4671280276816609
+          ],
+          [
+            0.38408304498269896,
+            0.4671280276816609
+          ],
+          [
+            0.38408304498269896,
+            0.36505190311418684
+          ],
+          [
+            0.6124567474048442,
+            0.36505190311418684
+          ]
+        ],
+        "centroid_width_normalized": [
+          0.6211243563631831,
+          0.3756773140264069
+        ],
+        "interior_point_width_normalized": [
+          0.6955017301038062,
+          0.30017301038062283
+        ],
+        "bbox_width_normalized": [
+          0.38408304498269896,
+          0.23529411764705882,
+          0.7785467128027682,
+          0.4671280276816609
+        ],
+        "oriented_long_width_normalized": 0.3944636678200692,
+        "oriented_short_width_normalized": 0.23183391003460208,
+        "bbox_width_width_normalized": 0.3944636678200692,
+        "bbox_height_width_normalized": 0.23183391003460208,
+        "polygon_area_width2_normalized": 0.06181678859209061,
+        "area_share_of_sum": 0.15380605184959,
+        "metric_dimensions": null
+      },
+      "training_screen": {
+        "status": "include",
+        "reason": "recognized_research_space_including_necessary_support_and_circulation",
+        "source_name": "処置室",
+        "source_type": "treatment",
+        "source_zone": "Z04",
+        "reviewed_access_degree": 2,
+        "raw_access_or_entrance_count": 2,
+        "area_threshold_used": false,
+        "retain_node_in_safe_graph": true,
+        "generated_room_candidate": true,
+        "confidence": "source_evidence_based_safe_screen",
+        "do_not_modify_source": true
+      }
+    },
+    {
+      "space_id": "S014",
+      "baseline_semantics": {
+        "sample_id": "85",
+        "space_id": "S014",
+        "raw": {
+          "name": "内診室",
+          "type": "examination",
+          "level": "room",
+          "scope": "ordinary_outpatient"
+        },
+        "type": "examination",
+        "level": "room",
+        "known": "confirmed",
+        "scope": "outpatient",
+        "functional_zone": "unknown",
+        "evidence": {
+          "type": "annotation.type",
+          "level": "annotation.level",
+          "scope": "local_context:clinic",
+          "known": "annotation.name+type"
+        },
+        "context_conflicts": []
+      },
+      "geometry": {
+        "id": "S014",
+        "name": "内診室",
+        "type": "examination",
+        "level": "room",
+        "scope": "ordinary_outpatient",
+        "polygon_px": [
+          [
+            498.0,
+            195.0
+          ],
+          [
+            556.0,
+            195.0
+          ],
+          [
+            556.0,
+            231.0
+          ],
+          [
+            626.0,
+            231.0
+          ],
+          [
+            626.0,
+            329.0
+          ],
+          [
+            498.0,
+            329.0
+          ]
+        ],
+        "area_ratio": 0.10897202,
+        "centroid_px": [
+          557.0054674685621,
+          270.43903772553307
+        ],
+        "interior_point_px": [
+          562.0,
+          280.0
+        ],
+        "centroid_relative_annotation_bounds": [
+          0.8806322966584119,
+          0.7831075471316039
+        ],
+        "centroid_relative_image": [
+          0.7957220963836601,
+          0.6952160352841467
+        ],
+        "bbox_px": [
+          498.0,
+          195.0,
+          626.0,
+          329.0
+        ],
+        "bbox_width_px": 128.0,
+        "bbox_height_px": 134.0,
+        "minimum_rotated_rectangle_px": [
+          [
+            498.0,
+            195.0
+          ],
+          [
+            498.0,
+            329.0
+          ],
+          [
+            626.0,
+            329.0
+          ],
+          [
+            626.0,
+            195.0
+          ],
+          [
+            498.0,
+            195.0
+          ]
+        ],
+        "oriented_long_px": 134.0,
+        "oriented_short_px": 128.0,
+        "oriented_aspect_ratio": 1.046875,
+        "polygon_area_px2": 14632.0,
+        "polygon_area_share_of_sum": 0.10897201969122608,
+        "compactness_4pi_area_perimeter2": 350.899112269663,
+        "rectangularity": 0.8530783582089553,
+        "metric_dimensions": null,
+        "metric_valid": false
+      },
+      "observed_region_ids": [],
+      "suggested": {
+        "name": "内診室",
+        "type": "examination",
+        "zone": "Z02",
+        "zone_label": "门诊诊察区",
+        "board": "B01",
+        "board_label": "普通门诊核心功能",
+        "zone_status": "provisional_retroactive_annotation_not_ground_truth",
+        "type_status": "existing_source_type",
+        "confidence": "low_provisional",
+        "zone_alternatives": [
+          {
+            "zone": "Z02",
+            "score": 5.61601866737134,
+            "evidence": [
+              {
+                "basis": "nearest_observed_annotation_context",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.72
+              },
+              {
+                "basis": "same_sample_known_scope_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.8800000000000001
+              },
+              {
+                "basis": "same_sample_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.27999999999999997
+              },
+              {
+                "basis": "train_known_type_level_scope_distribution",
+                "frequency": 40,
+                "support": 40,
+                "weight": 2.6
+              },
+              {
+                "basis": "train_known_type_zone_distribution",
+                "frequency": 40,
+                "support": 120,
+                "weight": 0.43333333333333335
+              },
+              {
+                "basis": "train_known_scope_zone_distribution",
+                "frequency": 1070,
+                "support": 1563,
+                "weight": 0.6845809341010877
+              },
+              {
+                "basis": "train_global_zone_fallback",
+                "frequency": 1148,
+                "support": 6341,
+                "weight": 0.01810439993691847
+              }
+            ]
+          },
+          {
+            "zone": "Z04",
+            "score": 4.060941422510764,
+            "evidence": [
+              {
+                "basis": "reviewed_direct_access_neighbour_zone_frequency",
+                "frequency": 1,
+                "support": 1,
+                "weight": 3.0
+              },
+              {
+                "basis": "nearest_observed_annotation_context",
+                "frequency": 1,
+                "support": 5,
+                "weight": 0.36
+              },
+              {
+                "basis": "same_sample_known_scope_zone_distribution",
+                "frequency": 1,
+                "support": 5,
+                "weight": 0.44000000000000006
+              },
+              {
+                "basis": "same_sample_zone_distribution",
+                "frequency": 1,
+                "support": 5,
+                "weight": 0.13999999999999999
+              },
+              {
+                "basis": "train_known_type_zone_distribution",
+                "frequency": 1,
+                "support": 120,
+                "weight": 0.010833333333333334
+              },
+              {
+                "basis": "train_known_scope_zone_distribution",
+                "frequency": 165,
+                "support": 1563,
+                "weight": 0.10556621880998081
+              },
+              {
+                "basis": "train_global_zone_fallback",
+                "frequency": 288,
+                "support": 6341,
+                "weight": 0.004541870367449929
+              }
+            ]
+          },
+          {
+            "zone": "Z01",
+            "score": 1.9302196603505424,
+            "evidence": [
+              {
+                "basis": "nearest_observed_annotation_context",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.72
+              },
+              {
+                "basis": "same_sample_known_scope_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.8800000000000001
+              },
+              {
+                "basis": "same_sample_zone_distribution",
+                "frequency": 2,
+                "support": 5,
+                "weight": 0.27999999999999997
+              },
+              {
+                "basis": "train_known_scope_zone_distribution",
+                "frequency": 71,
+                "support": 1563,
+                "weight": 0.045425463851567496
+              },
+              {
+                "basis": "train_global_zone_fallback",
+                "frequency": 304,
+                "support": 6341,
+                "weight": 0.004794196498974925
+              }
+            ]
+          }
+        ],
+        "type_alternatives": [
+          {
+            "type": "examination",
+            "score": null,
+            "evidence": [
+              {
+                "basis": "frozen_existing_semantic_annotation"
+              }
+            ]
+          }
+        ]
+      },
+      "candidate_group_id": "cand:85:Z02:G006",
+      "width_normalized_geometry": {
+        "coordinate_unit": "one annotated coverage width W",
+        "polygon_width_normalized": [
+          [
+            0.7785467128027682,
+            0.23529411764705882
+          ],
+          [
+            0.8788927335640139,
+            0.23529411764705882
+          ],
+          [
+            0.8788927335640139,
+            0.2975778546712803
+          ],
+          [
+            1.0,
+            0.2975778546712803
+          ],
+          [
+            1.0,
+            0.4671280276816609
+          ],
+          [
+            0.7785467128027682,
+            0.4671280276816609
+          ]
+        ],
+        "centroid_width_normalized": [
+          0.8806322966584119,
+          0.3658114839542095
+        ],
+        "interior_point_width_normalized": [
+          0.889273356401384,
+          0.38235294117647056
+        ],
+        "bbox_width_normalized": [
+          0.7785467128027682,
+          0.23529411764705882,
+          1.0,
+          0.4671280276816609
+        ],
+        "oriented_long_width_normalized": 0.23183391003460208,
+        "oriented_short_width_normalized": 0.22145328719723184,
+        "bbox_width_width_normalized": 0.22145328719723184,
+        "bbox_height_width_normalized": 0.23183391003460208,
+        "polygon_area_width2_normalized": 0.043797368326528655,
+        "area_share_of_sum": 0.10897201969122608,
+        "metric_dimensions": null
+      },
+      "training_screen": {
+        "status": "uncertain",
+        "reason": "original_semantics_unresolved_provisional_suggestion_not_truth",
+        "source_name": "内診室",
+        "source_type": "examination",
+        "source_zone": "unknown",
+        "reviewed_access_degree": 1,
+        "raw_access_or_entrance_count": 1,
+        "area_threshold_used": false,
+        "retain_node_in_safe_graph": true,
+        "generated_room_candidate": true,
+        "confidence": "uncertain_retained",
+        "do_not_modify_source": true
+      }
+    }
+  ],
+  "relations": {
+    "raw_typed": [
+      {
+        "id": "R001",
+        "source": "S006",
+        "target": "S002",
+        "type": "access",
+        "openings": [
+          {
+            "id": "P001",
+            "kind": "open_passage",
+            "position_px": [
+              223.0,
+              202.0
+            ]
+          }
+        ]
+      },
+      {
+        "id": "R002",
+        "source": "S006",
+        "target": "S001",
+        "type": "access"
+      },
+      {
+        "id": "R003",
+        "source": "S006",
+        "target": "S007",
+        "type": "access"
+      },
+      {
+        "id": "R004",
+        "source": "S002",
+        "target": "S003",
+        "type": "service"
+      },
+      {
+        "id": "R005",
+        "source": "S002",
+        "target": "S004",
+        "type": "shared_wall"
+      },
+      {
+        "id": "R006",
+        "source": "S002",
+        "target": "S005",
+        "type": "shared_wall"
+      },
+      {
+        "id": "R007",
+        "source": "S002",
+        "target": "S012",
+        "type": "shared_wall"
+      },
+      {
+        "id": "R008",
+        "source": "S002",
+        "target": "S013",
+        "type": "shared_wall"
+      },
+      {
+        "id": "R009",
+        "source": "S013",
+        "target": "S014",
+        "type": "shared_wall"
+      },
+      {
+        "id": "E001",
+        "source": null,
+        "target": "S006",
+        "type": "entrance",
+        "name": "入口",
+        "entrance_type": "main",
+        "position_px": [
+          48.0,
+          209.0
+        ]
+      },
+      {
+        "id": "R010",
+        "source": "S010",
+        "target": "S011",
+        "type": "access"
+      },
+      {
+        "id": "R011",
+        "source": "S002",
+        "target": "S005",
+        "type": "access"
+      },
+      {
+        "id": "R012",
+        "source": "S002",
+        "target": "S012",
+        "type": "access"
+      },
+      {
+        "id": "R013",
+        "source": "S002",
+        "target": "S013",
+        "type": "access"
+      },
+      {
+        "id": "R014",
+        "source": "S013",
+        "target": "S014",
+        "type": "access"
+      },
+      {
+        "id": "R015",
+        "source": "S002",
+        "target": "S004",
+        "type": "access"
+      },
+      {
+        "id": "R016",
+        "source": "S006",
+        "target": "S008",
+        "type": "access"
+      },
+      {
+        "id": "R017",
+        "source": "S006",
+        "target": "S009",
+        "type": "access"
+      },
+      {
+        "id": "R018",
+        "source": "S002",
+        "target": "S011",
+        "type": "access"
+      }
+    ],
+    "reviewed_direct_access": {
+      "sample_id": "85",
+      "space_ids": [
+        "S001",
+        "S002",
+        "S003",
+        "S004",
+        "S005",
+        "S006",
+        "S007",
+        "S008",
+        "S009",
+        "S010",
+        "S011",
+        "S012",
+        "S013",
+        "S014"
+      ],
+      "access": [
+        [
+          "S001",
+          "S006"
+        ],
+        [
+          "S002",
+          "S004"
+        ],
+        [
+          "S002",
+          "S005"
+        ],
+        [
+          "S002",
+          "S006"
+        ],
+        [
+          "S002",
+          "S011"
+        ],
+        [
+          "S002",
+          "S012"
+        ],
+        [
+          "S002",
+          "S013"
+        ],
+        [
+          "S006",
+          "S007"
+        ],
+        [
+          "S006",
+          "S008"
+        ],
+        [
+          "S006",
+          "S009"
+        ],
+        [
+          "S010",
+          "S011"
+        ],
+        [
+          "S013",
+          "S014"
+        ]
+      ]
+    },
+    "supervision_scope": {
+      "sample_id": "85",
+      "areas": [],
+      "scope_note": "原图普遍省略门线；保留说明明确的主要概念连通，未标空间对留空。",
+      "counts": {
+        "nodes": 14,
+        "within_plan_pairs": 91,
+        "raw_relation_rows": 19,
+        "raw_service_rows": 1,
+        "raw_shared_wall_rows": 5,
+        "raw_entrance_rows": 1,
+        "raw_access": 12,
+        "retained_access": 12,
+        "added_access": 0,
+        "removed_access": 0,
+        "withheld_access": 0,
+        "reviewed_access": 12,
+        "negative_pairs": 0,
+        "unknown_pairs": 79,
+        "supervised_nodes": 13,
+        "area_nodes": 0,
+        "negative_nodes": 0,
+        "scope_areas": 0,
+        "plans": 1,
+        "plans_with_negatives": 0,
+        "plans_with_edits": 0
+      }
+    },
+    "new_verified_relations": [],
+    "qa_flags": {
+      "opening_geometry": [],
+      "entrance_geometry": [],
+      "isolated": [
+        "S003"
+      ]
+    },
+    "training_screen_safe_graph": {
+      "retained_space_ids": [
+        "S001",
+        "S002",
+        "S003",
+        "S004",
+        "S005",
+        "S006",
+        "S007",
+        "S008",
+        "S009",
+        "S010",
+        "S011",
+        "S012",
+        "S013",
+        "S014"
+      ],
+      "reviewed_access_pairs": [
+        [
+          "S001",
+          "S006"
+        ],
+        [
+          "S002",
+          "S004"
+        ],
+        [
+          "S002",
+          "S005"
+        ],
+        [
+          "S002",
+          "S006"
+        ],
+        [
+          "S002",
+          "S011"
+        ],
+        [
+          "S002",
+          "S012"
+        ],
+        [
+          "S002",
+          "S013"
+        ],
+        [
+          "S006",
+          "S007"
+        ],
+        [
+          "S006",
+          "S008"
+        ],
+        [
+          "S006",
+          "S009"
+        ],
+        [
+          "S010",
+          "S011"
+        ],
+        [
+          "S013",
+          "S014"
+        ]
+      ],
+      "no_new_edges": true,
+      "status": "screen_only_not_retrained"
+    }
+  },
+  "warning": "Retrospective candidate labels and groups are not verified truth and not design-stage inputs",
+  "training_screen_summary": {
+    "status_counts": {
+      "uncertain": 9,
+      "include": 5
+    },
+    "safe_graph_nodes": 14,
+    "excluded_ids": [],
+    "uncertain_retained": true,
+    "reviewed_edges_before": 12,
+    "reviewed_edges_after": 12,
+    "non_isolated_components_unchanged": true,
+    "components_before": 2,
+    "components_after": 2,
+    "bridge_nodes_removed": 0,
+    "prediction_labels_not_changed": true
+  }
+}

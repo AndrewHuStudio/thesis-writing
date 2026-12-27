@@ -1,37 +1,7 @@
 """Instance-level care relationships for variable room registers."""
 
-from collections import defaultdict
 from core.tools import ToolError
-
-
-def index(p):
-    ids = defaultdict(list)
-    for key, r in p["rooms"].items():
-        ids[r["activity"]].append(key)
-    return ids
-
-
-def interfaces(p):
-    ids = index(p)
-    pairs = []
-    for a, b, kind, basis in [
-        ("CT机房", "CT控制", "operation", "一机一控操作面，防护与净空另验"),
-        ("DR机房", "摄片控制", "operation", "一机一控操作面"),
-        ("护士站", "观察", "observe", "护理观察，视线需另验"),
-        ("护士站", "输液", "observe", "共享照护"),
-        ("护士站", "配液", "near", "工作联系"),
-        ("取药等候", "取药", "window", "患者经窗口"),
-        ("取药", "调剂", "transfer", "药品交接"),
-        ("调剂", "药库", "stock", "药品补给"),
-        ("污洗", "污物暂存", "waste", "受控收运"),
-        ("污物专梯", "污洗", "waste", "专用转运"),
-    ]:
-        if ids[a] and ids[b]:
-            for j in range(max(len(ids[a]), len(ids[b]))):
-                pairs.append(
-                    dict(a=ids[a][j % len(ids[a])], b=ids[b][j % len(ids[b])], kind=kind, basis=basis)
-                )
-    return pairs
+from layout_engine.clinical09 import index, interfaces
 
 
 def assemble(i, b, groups, staff, duties, link, hubs, allocation, waiting, access):

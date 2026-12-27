@@ -1,0 +1,227 @@
+{
+  "task": "existing 46-room 06-1223 medium",
+  "task_sha": "89370211970ecdcb9541db5161d0f8532a75be7896c8e732e2a954609ab5a58a",
+  "concepts": {
+    "module": {
+      "label": "pure module regenerated baseline",
+      "edges": [
+        [
+          "arrive",
+          "west"
+        ],
+        [
+          "arrive",
+          "east"
+        ],
+        [
+          "arrive",
+          "south"
+        ],
+        [
+          "arrive",
+          "ped"
+        ],
+        [
+          "arrive",
+          "treat"
+        ]
+      ],
+      "form": {},
+      "outline": "axial",
+      "rank": {
+        "arrive": 0,
+        "west": 1,
+        "east": 1,
+        "south": 1,
+        "ped": 1,
+        "treat": 1
+      }
+    },
+    "street": {
+      "label": "medical street, arrival followed by continuous shared spine, separated local waiting",
+      "edges": [
+        [
+          "arrive",
+          "west"
+        ],
+        [
+          "west",
+          "south"
+        ],
+        [
+          "south",
+          "east"
+        ],
+        [
+          "east",
+          "ped"
+        ],
+        [
+          "east",
+          "treat"
+        ]
+      ],
+      "outline": "axial",
+      "rank": {
+        "arrive": 0,
+        "west": 0,
+        "south": 0,
+        "east": 0,
+        "ped": 1,
+        "treat": 1
+      },
+      "form": {
+        "axes": {
+          "west": [
+            0,
+            1.0
+          ],
+          "south": [
+            0,
+            1.0
+          ],
+          "east": [
+            0,
+            1.0
+          ]
+        },
+        "before": [
+          [
+            "arrive",
+            "west",
+            0
+          ],
+          [
+            "west",
+            "south",
+            0
+          ],
+          [
+            "south",
+            "east",
+            0
+          ]
+        ]
+      }
+    },
+    "central": {
+      "label": "compact distribution hall, three-way service dispersal and separate local waiting",
+      "edges": [
+        [
+          "arrive",
+          "west"
+        ],
+        [
+          "arrive",
+          "east"
+        ],
+        [
+          "arrive",
+          "south"
+        ],
+        [
+          "arrive",
+          "ped"
+        ],
+        [
+          "arrive",
+          "treat"
+        ]
+      ],
+      "outline": "compact",
+      "rank": {
+        "arrive": 0,
+        "west": 1,
+        "east": 1,
+        "south": 1,
+        "ped": 1,
+        "treat": 1
+      },
+      "form": {
+        "before": [
+          [
+            "arrive",
+            "east",
+            0
+          ],
+          [
+            "south",
+            "arrive",
+            1
+          ],
+          [
+            "arrive",
+            "ped",
+            1
+          ]
+        ]
+      },
+      "central_aspect": 1.65
+    },
+    "court": {
+      "label": "true exterior court surrounded by four public routes and two connected centers",
+      "edges": [
+        [
+          "arrive",
+          "west"
+        ],
+        [
+          "west",
+          "south"
+        ],
+        [
+          "south",
+          "east"
+        ],
+        [
+          "east",
+          "arrive"
+        ],
+        [
+          "arrive",
+          "ped"
+        ],
+        [
+          "east",
+          "treat"
+        ]
+      ],
+      "outline": "perimeter",
+      "rank": {
+        "arrive": 0,
+        "west": 1,
+        "east": 0,
+        "south": 1,
+        "ped": 1,
+        "treat": 1
+      },
+      "form": {
+        "court": {
+          "fronts": [
+            "arrive",
+            "west",
+            "south",
+            "east"
+          ],
+          "min": 7.6,
+          "max": 9.5
+        }
+      }
+    }
+  },
+  "control": {
+    "seed": 11,
+    "local": 0.26,
+    "rounds": 4,
+    "stretch": 1,
+    "clearance": 3.2,
+    "pitch": 7.8,
+    "macro": 3,
+    "wall_repair": true,
+    "estimate_groups": false,
+    "global": 3
+  },
+  "hard": "same nonpublic graph edges, all 46 rooms, area planning policy and four entrance anchors, same public opening width; no coordinate hints from final historical plan",
+  "baseline": "module rerun + original archived legal readback",
+  "scope": "researcher-authored executable concept; not production agent autonomous, no new cost"
+}

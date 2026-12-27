@@ -1,0 +1,944 @@
+{
+  "source_document": "../b-任务书/片区综合医院建筑设计任务书.docx",
+  "source_sha256": "a5a2f1f49145dc21faed1b9bcfb6782005d2f776bf5ffb4594d002f350ce5bd0",
+  "source_kind": "教学研究项目首层设计委托，未使用已完成方案或运营实测数据",
+  "input_file": "brief.json",
+  "input_sha256": "3af868d8bf58a935341987a4371020043abb42750ff805a82ef19ddea2d93d3f",
+  "taxonomy_file": "datasets/taxonomy.json",
+  "taxonomy_sha256": "ce770af76b383657850aa0f8e7cfde0a201f77ceb44fde3d5ed59b4be39095cf",
+  "counts": {
+    "groups": 8,
+    "rows": 85,
+    "spaces": 116,
+    "net_m2": 2758,
+    "all_pairs": 6670,
+    "budget_4N": 464
+  },
+  "provenance": {
+    "schedule": "DOCX 第5至12表。表、行、列均从1起并含表头。表4校核部门总量。空间名称按原文，数量逐项展开。",
+    "id": "room_id 沿用原清单编号。group_id 取原部门字母。实例标识按 space_instances 的 brief:<room_id>:<序号> 格式派生，只作身份回传。名称不附序号。",
+    "semantics": "按任务书名称与部门手工映射至 taxonomy 0.4.0。行级用途映射见 rows。known=confirmed 表示委托已明确用途，细分类为本次解释。名称以区或点结尾按 open_space，其余按 room。按部门推导业务和分区，M06、M07、C06、C07 按 Z04 治疗处置。",
+    "uncertainty": "开放程度、支持用房分类与业务归属需复核。L02 采血映射 examination，I03 控制映射 service_work_area，S01/S02 清洁物资收发映射 hospital_logistics。共享药房按 shared_clinical。"
+  },
+  "limitations": [
+    "仅 brief.json 作为库存输入。各房间面积及下列任务意图单独留档，不是观测门或通行监督。",
+    "全层共享交通与构造仅给出1220㎡额度。无明确分段实例，不增设走廊、医疗街、入口或核心筒。",
+    "同名重复实例不按序号推断配对。未做几何、硬约束、专业合规或真实通行验证。"
+  ],
+  "design_intent": [
+    {
+      "source": "首层功能分区与面积分配、表4",
+      "groups": [
+        "M",
+        "E",
+        "I",
+        "L",
+        "D"
+      ],
+      "relation": "shared_service",
+      "text": "普通门诊与急诊共享影像、检验和药房，各保留接诊入口。"
+    },
+    {
+      "source": "公共服务与门诊清单、表4、表13",
+      "rows": [
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M05"
+      ],
+      "relation": "waiting_service_scope",
+      "text": "两处分诊与候诊面向内、外、全科。候诊宜靠近相应诊室，各诊室须能从公共交通空间独立进入。未指定每处候诊对应的诊室实例。"
+    },
+    {
+      "source": "首层空间清单、儿童与陪同者就诊",
+      "rows": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05"
+      ],
+      "relation": "pediatric_triage",
+      "text": "儿科独立预检、候诊与诊察，区分常规候诊与独立候诊两条支线。"
+    },
+    {
+      "source": "表4、急诊与影像清单",
+      "rows": [
+        "E01",
+        "E02",
+        "I06",
+        "I12"
+      ],
+      "relation": "service_interfaces",
+      "text": "急诊步入与救护交接分开，影像区分别服务步行候检与推床等候。"
+    },
+    {
+      "source": "表13",
+      "rows": [
+        "M08",
+        "M06"
+      ],
+      "relation": "required_shared_wall_and_staff_door",
+      "text": "至少一组共墙并设医护工作门，处置室另有患者入口。委托未指定配对实例。"
+    },
+    {
+      "source": "表13",
+      "rows": [
+        "L02",
+        "L03"
+      ],
+      "relation": "specimen_window",
+      "text": "共墙交接窗，人员走工作通道。交接窗不提供步行通行证据。"
+    },
+    {
+      "source": "表13",
+      "rows": [
+        "E04",
+        "I02",
+        "I06"
+      ],
+      "relation": "stretcher_route",
+      "text": "抢救至CT须有连续推床路线，不穿过门诊候检区。未要求直接开门。"
+    },
+    {
+      "source": "表4、表13",
+      "rows": [
+        "D01",
+        "D02",
+        "D03",
+        "D04"
+      ],
+      "relation": "dispensing_service",
+      "text": "门诊发药面向候药区，急诊发药服务夜间急诊，两处共用调剂后台。"
+    },
+    {
+      "source": "表3、补给与回收",
+      "rows": [
+        "S01",
+        "S02",
+        "S03",
+        "S04"
+      ],
+      "relation": "clean_used_interfaces",
+      "text": "分设清洁物资接收与使用后物品交接，分别检验补给与回收路线。"
+    }
+  ],
+  "departments": {
+    "P": {
+      "name": "公共服务",
+      "net_m2": 420,
+      "derived_scope": "shared_public_service",
+      "default_zone": "Z01"
+    },
+    "M": {
+      "name": "普通门诊",
+      "net_m2": 478,
+      "derived_scope": "outpatient",
+      "default_zone": "Z02"
+    },
+    "C": {
+      "name": "儿科门诊",
+      "net_m2": 267,
+      "derived_scope": "outpatient",
+      "default_zone": "Z02"
+    },
+    "E": {
+      "name": "急诊急救",
+      "net_m2": 538,
+      "derived_scope": "emergency",
+      "default_zone": "Z06"
+    },
+    "I": {
+      "name": "影像诊断",
+      "net_m2": 415,
+      "derived_scope": "shared_medical_technical",
+      "default_zone": "Z03"
+    },
+    "L": {
+      "name": "采血与检验",
+      "net_m2": 228,
+      "derived_scope": "shared_medical_technical",
+      "default_zone": "Z03"
+    },
+    "D": {
+      "name": "门急诊药房",
+      "net_m2": 188,
+      "derived_scope": "shared_clinical",
+      "default_zone": "Z05"
+    },
+    "S": {
+      "name": "医护与后勤支持",
+      "net_m2": 224,
+      "derived_scope": "institutional_operations",
+      "default_zone": "Z12"
+    }
+  },
+  "rows": {
+    "P01": {
+      "name": "门厅及导医区",
+      "quantity": 1,
+      "net_m2_each": 180,
+      "docx_table": 5,
+      "docx_row": 2,
+      "docx_column": 1,
+      "derived_type": "hall"
+    },
+    "P02": {
+      "name": "挂号收费及自助区",
+      "quantity": 1,
+      "net_m2_each": 74,
+      "docx_table": 5,
+      "docx_row": 2,
+      "docx_column": 4,
+      "derived_type": "registration"
+    },
+    "P03": {
+      "name": "入出院服务区",
+      "quantity": 1,
+      "net_m2_each": 32,
+      "docx_table": 5,
+      "docx_row": 3,
+      "docx_column": 1,
+      "derived_type": "service"
+    },
+    "P04": {
+      "name": "患者服务室",
+      "quantity": 1,
+      "net_m2_each": 20,
+      "docx_table": 5,
+      "docx_row": 3,
+      "docx_column": 4,
+      "derived_type": "service"
+    },
+    "P05": {
+      "name": "公共母婴室",
+      "quantity": 1,
+      "net_m2_each": 14,
+      "docx_table": 5,
+      "docx_row": 4,
+      "docx_column": 1,
+      "derived_type": "auxiliary_room"
+    },
+    "P06": {
+      "name": "公共卫生间组",
+      "quantity": 2,
+      "net_m2_each": 42,
+      "docx_table": 5,
+      "docx_row": 4,
+      "docx_column": 4,
+      "derived_type": "toilet"
+    },
+    "P07": {
+      "name": "独立无障碍卫生间",
+      "quantity": 2,
+      "net_m2_each": 8,
+      "docx_table": 5,
+      "docx_row": 5,
+      "docx_column": 1,
+      "derived_type": "toilet"
+    },
+    "M01": {
+      "name": "内科诊室",
+      "quantity": 6,
+      "net_m2_each": 16,
+      "docx_table": 6,
+      "docx_row": 2,
+      "docx_column": 1,
+      "derived_type": "consultation"
+    },
+    "M02": {
+      "name": "外科诊室",
+      "quantity": 4,
+      "net_m2_each": 18,
+      "docx_table": 6,
+      "docx_row": 2,
+      "docx_column": 4,
+      "derived_type": "consultation"
+    },
+    "M03": {
+      "name": "全科诊室",
+      "quantity": 2,
+      "net_m2_each": 16,
+      "docx_table": 6,
+      "docx_row": 3,
+      "docx_column": 1,
+      "derived_type": "consultation"
+    },
+    "M04": {
+      "name": "分诊服务点",
+      "quantity": 2,
+      "net_m2_each": 12,
+      "docx_table": 6,
+      "docx_row": 3,
+      "docx_column": 4,
+      "derived_type": "triage"
+    },
+    "M05": {
+      "name": "诊区候诊区",
+      "quantity": 2,
+      "net_m2_each": 60,
+      "docx_table": 6,
+      "docx_row": 4,
+      "docx_column": 1,
+      "derived_type": "hall"
+    },
+    "M06": {
+      "name": "治疗处置室",
+      "quantity": 2,
+      "net_m2_each": 20,
+      "docx_table": 6,
+      "docx_row": 4,
+      "docx_column": 4,
+      "derived_type": "treatment"
+    },
+    "M07": {
+      "name": "换药室",
+      "quantity": 1,
+      "net_m2_each": 18,
+      "docx_table": 6,
+      "docx_row": 5,
+      "docx_column": 1,
+      "derived_type": "treatment"
+    },
+    "M08": {
+      "name": "医护工作室",
+      "quantity": 2,
+      "net_m2_each": 18,
+      "docx_table": 6,
+      "docx_row": 5,
+      "docx_column": 4,
+      "derived_type": "staff_support"
+    },
+    "M09": {
+      "name": "清洁物品间",
+      "quantity": 2,
+      "net_m2_each": 10,
+      "docx_table": 6,
+      "docx_row": 6,
+      "docx_column": 1,
+      "derived_type": "storage"
+    },
+    "M10": {
+      "name": "污物间",
+      "quantity": 2,
+      "net_m2_each": 10,
+      "docx_table": 6,
+      "docx_row": 6,
+      "docx_column": 4,
+      "derived_type": "waste_handling"
+    },
+    "C01": {
+      "name": "儿科诊室",
+      "quantity": 3,
+      "net_m2_each": 16,
+      "docx_table": 7,
+      "docx_row": 2,
+      "docx_column": 1,
+      "derived_type": "consultation"
+    },
+    "C02": {
+      "name": "儿科预检分诊点",
+      "quantity": 1,
+      "net_m2_each": 12,
+      "docx_table": 7,
+      "docx_row": 2,
+      "docx_column": 4,
+      "derived_type": "triage"
+    },
+    "C03": {
+      "name": "普通候诊区",
+      "quantity": 1,
+      "net_m2_each": 55,
+      "docx_table": 7,
+      "docx_row": 3,
+      "docx_column": 1,
+      "derived_type": "hall"
+    },
+    "C04": {
+      "name": "隔离诊室",
+      "quantity": 1,
+      "net_m2_each": 20,
+      "docx_table": 7,
+      "docx_row": 3,
+      "docx_column": 4,
+      "derived_type": "isolation"
+    },
+    "C05": {
+      "name": "独立候诊区",
+      "quantity": 1,
+      "net_m2_each": 14,
+      "docx_table": 7,
+      "docx_row": 4,
+      "docx_column": 1,
+      "derived_type": "hall"
+    },
+    "C06": {
+      "name": "治疗室",
+      "quantity": 1,
+      "net_m2_each": 20,
+      "docx_table": 7,
+      "docx_row": 4,
+      "docx_column": 4,
+      "derived_type": "treatment"
+    },
+    "C07": {
+      "name": "雾化室",
+      "quantity": 1,
+      "net_m2_each": 20,
+      "docx_table": 7,
+      "docx_row": 5,
+      "docx_column": 1,
+      "derived_type": "treatment"
+    },
+    "C08": {
+      "name": "医护工作室",
+      "quantity": 1,
+      "net_m2_each": 20,
+      "docx_table": 7,
+      "docx_row": 5,
+      "docx_column": 4,
+      "derived_type": "staff_support"
+    },
+    "C09": {
+      "name": "清洁物品间",
+      "quantity": 1,
+      "net_m2_each": 10,
+      "docx_table": 7,
+      "docx_row": 6,
+      "docx_column": 1,
+      "derived_type": "storage"
+    },
+    "C10": {
+      "name": "污物间",
+      "quantity": 1,
+      "net_m2_each": 10,
+      "docx_table": 7,
+      "docx_row": 6,
+      "docx_column": 4,
+      "derived_type": "waste_handling"
+    },
+    "C11": {
+      "name": "儿科母婴室",
+      "quantity": 1,
+      "net_m2_each": 12,
+      "docx_table": 7,
+      "docx_row": 7,
+      "docx_column": 1,
+      "derived_type": "auxiliary_room"
+    },
+    "C12": {
+      "name": "儿童卫生间",
+      "quantity": 1,
+      "net_m2_each": 20,
+      "docx_table": 7,
+      "docx_row": 7,
+      "docx_column": 4,
+      "derived_type": "toilet"
+    },
+    "C13": {
+      "name": "隔离诊室卫生间",
+      "quantity": 1,
+      "net_m2_each": 6,
+      "docx_table": 7,
+      "docx_row": 8,
+      "docx_column": 1,
+      "derived_type": "toilet"
+    },
+    "E01": {
+      "name": "步入预检分诊点",
+      "quantity": 1,
+      "net_m2_each": 16,
+      "docx_table": 8,
+      "docx_row": 2,
+      "docx_column": 1,
+      "derived_type": "triage"
+    },
+    "E02": {
+      "name": "救护交接及推床区",
+      "quantity": 1,
+      "net_m2_each": 30,
+      "docx_table": 8,
+      "docx_row": 2,
+      "docx_column": 4,
+      "derived_type": "patient_preparation"
+    },
+    "E03": {
+      "name": "急诊诊室",
+      "quantity": 3,
+      "net_m2_each": 16,
+      "docx_table": 8,
+      "docx_row": 3,
+      "docx_column": 1,
+      "derived_type": "consultation"
+    },
+    "E04": {
+      "name": "抢救室（2 床）",
+      "quantity": 1,
+      "net_m2_each": 60,
+      "docx_table": 8,
+      "docx_row": 3,
+      "docx_column": 4,
+      "derived_type": "resuscitation"
+    },
+    "E05": {
+      "name": "急诊处置室",
+      "quantity": 1,
+      "net_m2_each": 24,
+      "docx_table": 8,
+      "docx_row": 4,
+      "docx_column": 1,
+      "derived_type": "treatment"
+    },
+    "E06": {
+      "name": "留观室（4 位/室）",
+      "quantity": 2,
+      "net_m2_each": 48,
+      "docx_table": 8,
+      "docx_row": 4,
+      "docx_column": 4,
+      "derived_type": "observation"
+    },
+    "E07": {
+      "name": "护士站",
+      "quantity": 1,
+      "net_m2_each": 24,
+      "docx_table": 8,
+      "docx_row": 5,
+      "docx_column": 1,
+      "derived_type": "nurse_station"
+    },
+    "E08": {
+      "name": "急诊候诊区",
+      "quantity": 1,
+      "net_m2_each": 55,
+      "docx_table": 8,
+      "docx_row": 5,
+      "docx_column": 4,
+      "derived_type": "hall"
+    },
+    "E09": {
+      "name": "治疗室",
+      "quantity": 1,
+      "net_m2_each": 25,
+      "docx_table": 8,
+      "docx_row": 6,
+      "docx_column": 1,
+      "derived_type": "treatment"
+    },
+    "E10": {
+      "name": "清洁物品间",
+      "quantity": 1,
+      "net_m2_each": 12,
+      "docx_table": 8,
+      "docx_row": 6,
+      "docx_column": 4,
+      "derived_type": "storage"
+    },
+    "E11": {
+      "name": "污物间",
+      "quantity": 1,
+      "net_m2_each": 14,
+      "docx_table": 8,
+      "docx_row": 7,
+      "docx_column": 1,
+      "derived_type": "waste_handling"
+    },
+    "E12": {
+      "name": "医护工作室",
+      "quantity": 1,
+      "net_m2_each": 30,
+      "docx_table": 8,
+      "docx_row": 7,
+      "docx_column": 4,
+      "derived_type": "staff_support"
+    },
+    "E13": {
+      "name": "值班室",
+      "quantity": 2,
+      "net_m2_each": 12,
+      "docx_table": 8,
+      "docx_row": 8,
+      "docx_column": 1,
+      "derived_type": "staff_support"
+    },
+    "E14": {
+      "name": "患者卫生间组",
+      "quantity": 1,
+      "net_m2_each": 24,
+      "docx_table": 8,
+      "docx_row": 8,
+      "docx_column": 4,
+      "derived_type": "toilet"
+    },
+    "E15": {
+      "name": "设备物品库",
+      "quantity": 1,
+      "net_m2_each": 20,
+      "docx_table": 8,
+      "docx_row": 9,
+      "docx_column": 1,
+      "derived_type": "storage"
+    },
+    "E16": {
+      "name": "家属沟通室",
+      "quantity": 1,
+      "net_m2_each": 16,
+      "docx_table": 8,
+      "docx_row": 9,
+      "docx_column": 4,
+      "derived_type": "service"
+    },
+    "E17": {
+      "name": "隔离诊室",
+      "quantity": 1,
+      "net_m2_each": 20,
+      "docx_table": 8,
+      "docx_row": 10,
+      "docx_column": 1,
+      "derived_type": "isolation"
+    },
+    "I01": {
+      "name": "DR 检查室",
+      "quantity": 2,
+      "net_m2_each": 40,
+      "docx_table": 9,
+      "docx_row": 2,
+      "docx_column": 1,
+      "derived_type": "imaging"
+    },
+    "I02": {
+      "name": "CT 检查室",
+      "quantity": 1,
+      "net_m2_each": 52,
+      "docx_table": 9,
+      "docx_row": 2,
+      "docx_column": 4,
+      "derived_type": "imaging"
+    },
+    "I03": {
+      "name": "控制室",
+      "quantity": 3,
+      "net_m2_each": 12,
+      "docx_table": 9,
+      "docx_row": 3,
+      "docx_column": 1,
+      "derived_type": "service_work_area"
+    },
+    "I04": {
+      "name": "设备间",
+      "quantity": 1,
+      "net_m2_each": 26,
+      "docx_table": 9,
+      "docx_row": 3,
+      "docx_column": 4,
+      "derived_type": "equipment_room"
+    },
+    "I05": {
+      "name": "CT 准备及观察区",
+      "quantity": 1,
+      "net_m2_each": 34,
+      "docx_table": 9,
+      "docx_row": 4,
+      "docx_column": 1,
+      "derived_type": "patient_preparation"
+    },
+    "I06": {
+      "name": "门诊候检区",
+      "quantity": 1,
+      "net_m2_each": 64,
+      "docx_table": 9,
+      "docx_row": 4,
+      "docx_column": 4,
+      "derived_type": "hall"
+    },
+    "I07": {
+      "name": "更衣室",
+      "quantity": 3,
+      "net_m2_each": 6,
+      "docx_table": 9,
+      "docx_row": 5,
+      "docx_column": 1,
+      "derived_type": "patient_preparation"
+    },
+    "I08": {
+      "name": "阅片及会诊室",
+      "quantity": 1,
+      "net_m2_each": 35,
+      "docx_table": 9,
+      "docx_row": 5,
+      "docx_column": 4,
+      "derived_type": "office"
+    },
+    "I09": {
+      "name": "影像登记区",
+      "quantity": 1,
+      "net_m2_each": 12,
+      "docx_table": 9,
+      "docx_row": 6,
+      "docx_column": 1,
+      "derived_type": "registration"
+    },
+    "I10": {
+      "name": "医护工作室",
+      "quantity": 1,
+      "net_m2_each": 20,
+      "docx_table": 9,
+      "docx_row": 6,
+      "docx_column": 4,
+      "derived_type": "staff_support"
+    },
+    "I11": {
+      "name": "患者卫生间",
+      "quantity": 1,
+      "net_m2_each": 16,
+      "docx_table": 9,
+      "docx_row": 7,
+      "docx_column": 1,
+      "derived_type": "toilet"
+    },
+    "I12": {
+      "name": "推床等候区",
+      "quantity": 1,
+      "net_m2_each": 22,
+      "docx_table": 9,
+      "docx_row": 7,
+      "docx_column": 4,
+      "derived_type": "hall"
+    },
+    "L01": {
+      "name": "采血候检区",
+      "quantity": 1,
+      "net_m2_each": 35,
+      "docx_table": 10,
+      "docx_row": 2,
+      "docx_column": 1,
+      "derived_type": "hall"
+    },
+    "L02": {
+      "name": "采血室",
+      "quantity": 1,
+      "net_m2_each": 36,
+      "docx_table": 10,
+      "docx_row": 2,
+      "docx_column": 4,
+      "derived_type": "examination"
+    },
+    "L03": {
+      "name": "标本接收间",
+      "quantity": 1,
+      "net_m2_each": 14,
+      "docx_table": 10,
+      "docx_row": 3,
+      "docx_column": 1,
+      "derived_type": "laboratory"
+    },
+    "L04": {
+      "name": "常规检验室",
+      "quantity": 1,
+      "net_m2_each": 70,
+      "docx_table": 10,
+      "docx_row": 3,
+      "docx_column": 4,
+      "derived_type": "laboratory"
+    },
+    "L05": {
+      "name": "标本暂存间",
+      "quantity": 1,
+      "net_m2_each": 12,
+      "docx_table": 10,
+      "docx_row": 4,
+      "docx_column": 1,
+      "derived_type": "laboratory"
+    },
+    "L06": {
+      "name": "清洗间",
+      "quantity": 1,
+      "net_m2_each": 12,
+      "docx_table": 10,
+      "docx_row": 4,
+      "docx_column": 4,
+      "derived_type": "auxiliary_room"
+    },
+    "L07": {
+      "name": "试剂耗材库",
+      "quantity": 1,
+      "net_m2_each": 12,
+      "docx_table": 10,
+      "docx_row": 5,
+      "docx_column": 1,
+      "derived_type": "storage"
+    },
+    "L08": {
+      "name": "医护工作室",
+      "quantity": 1,
+      "net_m2_each": 16,
+      "docx_table": 10,
+      "docx_row": 5,
+      "docx_column": 4,
+      "derived_type": "staff_support"
+    },
+    "L09": {
+      "name": "留样卫生间",
+      "quantity": 1,
+      "net_m2_each": 12,
+      "docx_table": 10,
+      "docx_row": 6,
+      "docx_column": 1,
+      "derived_type": "toilet"
+    },
+    "L10": {
+      "name": "污物间",
+      "quantity": 1,
+      "net_m2_each": 9,
+      "docx_table": 10,
+      "docx_row": 6,
+      "docx_column": 4,
+      "derived_type": "waste_handling"
+    },
+    "D01": {
+      "name": "门诊候药区",
+      "quantity": 1,
+      "net_m2_each": 40,
+      "docx_table": 11,
+      "docx_row": 2,
+      "docx_column": 1,
+      "derived_type": "hall"
+    },
+    "D02": {
+      "name": "调剂室",
+      "quantity": 1,
+      "net_m2_each": 70,
+      "docx_table": 11,
+      "docx_row": 2,
+      "docx_column": 4,
+      "derived_type": "medication_preparation"
+    },
+    "D03": {
+      "name": "门诊发药窗口区",
+      "quantity": 1,
+      "net_m2_each": 14,
+      "docx_table": 11,
+      "docx_row": 3,
+      "docx_column": 1,
+      "derived_type": "pharmacy_counter"
+    },
+    "D04": {
+      "name": "急诊发药窗口区",
+      "quantity": 1,
+      "net_m2_each": 10,
+      "docx_table": 11,
+      "docx_row": 3,
+      "docx_column": 4,
+      "derived_type": "pharmacy_counter"
+    },
+    "D05": {
+      "name": "药品周转库",
+      "quantity": 1,
+      "net_m2_each": 32,
+      "docx_table": 11,
+      "docx_row": 4,
+      "docx_column": 1,
+      "derived_type": "storage"
+    },
+    "D06": {
+      "name": "冷藏间",
+      "quantity": 1,
+      "net_m2_each": 8,
+      "docx_table": 11,
+      "docx_row": 4,
+      "docx_column": 4,
+      "derived_type": "storage"
+    },
+    "D07": {
+      "name": "药师工作室",
+      "quantity": 1,
+      "net_m2_each": 14,
+      "docx_table": 11,
+      "docx_row": 5,
+      "docx_column": 1,
+      "derived_type": "office"
+    },
+    "S01": {
+      "name": "清洁物资收货间",
+      "quantity": 1,
+      "net_m2_each": 30,
+      "docx_table": 12,
+      "docx_row": 2,
+      "docx_column": 1,
+      "derived_type": "hospital_logistics"
+    },
+    "S02": {
+      "name": "清洁物资发放间",
+      "quantity": 1,
+      "net_m2_each": 28,
+      "docx_table": 12,
+      "docx_row": 2,
+      "docx_column": 4,
+      "derived_type": "hospital_logistics"
+    },
+    "S03": {
+      "name": "使用后物品回收间",
+      "quantity": 1,
+      "net_m2_each": 20,
+      "docx_table": 12,
+      "docx_row": 3,
+      "docx_column": 1,
+      "derived_type": "waste_handling"
+    },
+    "S04": {
+      "name": "医疗废物暂存间",
+      "quantity": 1,
+      "net_m2_each": 16,
+      "docx_table": 12,
+      "docx_row": 3,
+      "docx_column": 4,
+      "derived_type": "waste_handling"
+    },
+    "S05": {
+      "name": "保洁间",
+      "quantity": 2,
+      "net_m2_each": 8,
+      "docx_table": 12,
+      "docx_row": 4,
+      "docx_column": 1,
+      "derived_type": "auxiliary_room"
+    },
+    "S06": {
+      "name": "医护更衣室",
+      "quantity": 2,
+      "net_m2_each": 28,
+      "docx_table": 12,
+      "docx_row": 4,
+      "docx_column": 4,
+      "derived_type": "staff_support"
+    },
+    "S07": {
+      "name": "员工卫生间",
+      "quantity": 2,
+      "net_m2_each": 12,
+      "docx_table": 12,
+      "docx_row": 5,
+      "docx_column": 1,
+      "derived_type": "toilet"
+    },
+    "S08": {
+      "name": "后勤值班室",
+      "quantity": 1,
+      "net_m2_each": 16,
+      "docx_table": 12,
+      "docx_row": 5,
+      "docx_column": 4,
+      "derived_type": "staff_support"
+    },
+    "S09": {
+      "name": "周转库房",
+      "quantity": 1,
+      "net_m2_each": 18,
+      "docx_table": 12,
+      "docx_row": 6,
+      "docx_column": 1,
+      "derived_type": "storage"
+    }
+  }
+}

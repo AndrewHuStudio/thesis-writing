@@ -1,0 +1,3721 @@
+{
+  "schema": "research.topology.design-relations.v1",
+  "source": {
+    "file": "b-任务书/片区综合医院建筑设计任务书.docx",
+    "sha256": "a5a2f1f49145dc21faed1b9bcfb6782005d2f776bf5ffb4594d002f350ce5bd0",
+    "kind": "teaching_commission",
+    "schedule_rows": 85,
+    "refs": {
+      "P0": "建筑方案设计委托　 /　 教学研究项目",
+      "P7": "本项目为教学研究情境。用地、业务量、床位与面积均为方案委托参数。运营数据、地块规划条件及设备选型由建设方在深化前确认。",
+      "P20": "首层集中安排当天到诊、检查、处置和取药所需的主要服务。普通门诊与急诊共享影像、检验及药房，各自保留接诊入口。住院探视者从公共大厅前往住院电梯厅，避免穿过诊区。",
+      "P28": "下表按房间或可明确划界的开放功能区列项。“数量”为配置处数，“㎡/处”为单处目标净面积。普通门诊的两个候诊区分别服务相邻诊室组，儿科独立组织预检、候诊和诊察。",
+      "P38": "急诊应能在普通门诊闭诊后独立运行。影像科同时服务步行患者和推床患者，方案应画出各自的候检位置、进入检查室的实际路线及转身空间。",
+      "P47": "采血与发药均同时涉及患者服务面和工作人员操作面。设计图应区分可步行通过的门、仅供交接的窗口，以及受控的工作通道。",
+      "P60": "普通患者需检验后复诊　由南侧入院，完成报到、候诊和诊察，前往采血，再回原诊室复诊，最后缴费取药离院。记录往返距离与重复经过的路段。",
+      "P61": "儿童与陪同者就诊　从南侧前场到儿科预检，分别推演常规候诊、独立候诊两条支线，检查推车停留、母婴室及儿童卫生间的可达性。",
+      "P62": "夜间急诊转运　由东侧救护入口交接，依次检验抢救、CT 检查以及转至三层手术部或重症监护的路线。标出与步入患者路线的交汇点。",
+      "P63": "补给与回收　从北侧后勤院分别绘出清洁物资到药房或诊区、使用后物品由诊区回收到交接点的路线，注明各自门位及共用路段的管理方式。",
+      "T3R5": "急诊入口 | 场地东界 (200, 60) 附近 | 救护车辆到达东侧急诊雨棚，患者交接处与步入急诊入口分别组织。",
+      "T3R6": "后勤入口 | 场地北界 (45, 120) 附近 | 由北侧偏西进入后勤院，分设洁物接收与使用后物品交接位置。",
+      "T4R2": "P　公共服务 | 600 | 420 | 含大厅、挂号缴费、入出院及卫生设施。",
+      "T4R3": "M　普通门诊 | 720 | 478 | 内科 6 间、外科 4 间、全科 2 间诊室，共用两处分诊与候诊。",
+      "T4R4": "C　儿科门诊 | 430 | 267 | 3 间普通儿科诊室，另设预检、独立候诊与隔离诊室。",
+      "T4R5": "E　急诊急救 | 850 | 538 | 3 间急诊诊室、2 床抢救、8 位留观，步入与救护交接分别组织。",
+      "T4R6": "I　影像诊断 | 660 | 415 | 2 间 DR、1 间 CT，门诊候检与急诊推床各有到达位置。",
+      "T4R7": "L　采血与检验 | 360 | 228 | 采血、标本交接及常规检验集中设置。",
+      "T4R8": "D　门急诊药房 | 260 | 188 | 共享调剂后台，分别设置门诊与急诊发药服务面。",
+      "T4R9": "S　医护与后勤支持 | 300 | 224 | 包括更衣、保洁、物资周转与分类交接。",
+      "T6R5": "M07　换药室 | 1 | 18 | M08　医护工作室 | 2 | 18",
+      "T13R2": "医护工作室 M08 与治疗处置室 M06 | 至少一组共墙，并在共墙上设置医护工作门。处置室另设患者入口。 | 定位两个门洞，分别从医护侧和患者侧推演。",
+      "T13R3": "候诊区 M05 与内外全科诊室 | 两处候诊区宜靠近所服务的诊室，各诊室须能从公共交通空间独立进入。 | 量取候诊区出口至所服务诊室门的实际步行距离，记录最远一间。",
+      "T13R4": "采血室 L02 与标本接收间 L03 | 共墙设置标本交接窗口。送检人员使用工作通道。 | 在平面和关系表中分别标注窗口与人行门。",
+      "T13R5": "急诊抢救 E04 与 CT 检查 I02 | 设连续推床路线，途中不得穿过门诊候检区。住院、手术转运应接入可运送病床的电梯。 | 用推床轮廓复核门口与转角，量取交接点至抢救室、抢救室至 CT 的路径。",
+      "T13R6": "药房 D 与门急诊服务面 | 门诊发药面朝候药区，急诊发药面服务夜间急诊，两处均由调剂室供药。 | 在普通门诊闭诊条件下复核取药路线。"
+    },
+    "source_coordinates": "P 按 body 直属元素从 0 起。表行列从 1 起，含表头。",
+    "verified_against": [
+      {
+        "file": "m-MediGraph/experiments/codex-gcn-organization-1226/brief-evidence.json",
+        "sha256": "e39a06327e6feb259461592953daef58caa1caf99d892709c7b66306095b6b29"
+      },
+      {
+        "file": "m-MediGraph/experiments/codex-gcn-organization-1226/brief.json",
+        "sha256": "3af868d8bf58a935341987a4371020043abb42750ff805a82ef19ddea2d93d3f"
+      },
+      {
+        "file": "m-MediGraph/datasets/taxonomy.json",
+        "sha256": "ce770af76b383657850aa0f8e7cfde0a201f77ceb44fde3d5ed59b4be39095cf"
+      }
+    ],
+    "semantics": "0.4.0 沿用先前任务书解释。用途、层级、分区不代表实测或院方核准。",
+    "limitations": "教学委托。未指定两候诊各自负责哪些诊室，也未指定工作门配对。"
+  },
+  "rooms": [
+    {
+      "id": "brief:P01:1",
+      "room_id": "P01",
+      "group_id": "P",
+      "name": "门厅及导医区",
+      "semantics": {
+        "type": "hall",
+        "level": "open_space",
+        "scope": "shared_public_service",
+        "known": "confirmed",
+        "functional_zone": "Z01"
+      },
+      "department": "公共服务",
+      "source": "T5R2C1",
+      "role": "reception",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:P02:1",
+      "room_id": "P02",
+      "group_id": "P",
+      "name": "挂号收费及自助区",
+      "semantics": {
+        "type": "registration",
+        "level": "open_space",
+        "scope": "shared_public_service",
+        "known": "confirmed",
+        "functional_zone": "Z01"
+      },
+      "department": "公共服务",
+      "source": "T5R2C4",
+      "role": "reception",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:P03:1",
+      "room_id": "P03",
+      "group_id": "P",
+      "name": "入出院服务区",
+      "semantics": {
+        "type": "service",
+        "level": "open_space",
+        "scope": "shared_public_service",
+        "known": "confirmed",
+        "functional_zone": "Z01"
+      },
+      "department": "公共服务",
+      "source": "T5R3C1",
+      "role": "reception",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:P04:1",
+      "room_id": "P04",
+      "group_id": "P",
+      "name": "患者服务室",
+      "semantics": {
+        "type": "service",
+        "level": "room",
+        "scope": "shared_public_service",
+        "known": "confirmed",
+        "functional_zone": "Z01"
+      },
+      "department": "公共服务",
+      "source": "T5R3C4",
+      "role": null,
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "unknown",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:P05:1",
+      "room_id": "P05",
+      "group_id": "P",
+      "name": "公共母婴室",
+      "semantics": {
+        "type": "auxiliary_room",
+        "level": "room",
+        "scope": "shared_public_service",
+        "known": "confirmed",
+        "functional_zone": "Z01"
+      },
+      "department": "公共服务",
+      "source": "T5R4C1",
+      "role": "support",
+      "service_users": [
+        "child",
+        "escort"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:P06:1",
+      "room_id": "P06",
+      "group_id": "P",
+      "name": "公共卫生间组",
+      "semantics": {
+        "type": "toilet",
+        "level": "room",
+        "scope": "shared_public_service",
+        "known": "confirmed",
+        "functional_zone": "Z01"
+      },
+      "department": "公共服务",
+      "source": "T5R4C4",
+      "role": "toilet",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:P06:2",
+      "room_id": "P06",
+      "group_id": "P",
+      "name": "公共卫生间组",
+      "semantics": {
+        "type": "toilet",
+        "level": "room",
+        "scope": "shared_public_service",
+        "known": "confirmed",
+        "functional_zone": "Z01"
+      },
+      "department": "公共服务",
+      "source": "T5R4C4",
+      "role": "toilet",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:P07:1",
+      "room_id": "P07",
+      "group_id": "P",
+      "name": "独立无障碍卫生间",
+      "semantics": {
+        "type": "toilet",
+        "level": "room",
+        "scope": "shared_public_service",
+        "known": "confirmed",
+        "functional_zone": "Z01"
+      },
+      "department": "公共服务",
+      "source": "T5R5C1",
+      "role": "toilet",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:P07:2",
+      "room_id": "P07",
+      "group_id": "P",
+      "name": "独立无障碍卫生间",
+      "semantics": {
+        "type": "toilet",
+        "level": "room",
+        "scope": "shared_public_service",
+        "known": "confirmed",
+        "functional_zone": "Z01"
+      },
+      "department": "公共服务",
+      "source": "T5R5C1",
+      "role": "toilet",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:M01:1",
+      "room_id": "M01",
+      "group_id": "M",
+      "name": "内科诊室",
+      "semantics": {
+        "type": "consultation",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "普通门诊",
+      "source": "T6R2C1",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:M01:2",
+      "room_id": "M01",
+      "group_id": "M",
+      "name": "内科诊室",
+      "semantics": {
+        "type": "consultation",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "普通门诊",
+      "source": "T6R2C1",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:M01:3",
+      "room_id": "M01",
+      "group_id": "M",
+      "name": "内科诊室",
+      "semantics": {
+        "type": "consultation",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "普通门诊",
+      "source": "T6R2C1",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:M01:4",
+      "room_id": "M01",
+      "group_id": "M",
+      "name": "内科诊室",
+      "semantics": {
+        "type": "consultation",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "普通门诊",
+      "source": "T6R2C1",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:M01:5",
+      "room_id": "M01",
+      "group_id": "M",
+      "name": "内科诊室",
+      "semantics": {
+        "type": "consultation",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "普通门诊",
+      "source": "T6R2C1",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:M01:6",
+      "room_id": "M01",
+      "group_id": "M",
+      "name": "内科诊室",
+      "semantics": {
+        "type": "consultation",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "普通门诊",
+      "source": "T6R2C1",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:M02:1",
+      "room_id": "M02",
+      "group_id": "M",
+      "name": "外科诊室",
+      "semantics": {
+        "type": "consultation",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "普通门诊",
+      "source": "T6R2C4",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:M02:2",
+      "room_id": "M02",
+      "group_id": "M",
+      "name": "外科诊室",
+      "semantics": {
+        "type": "consultation",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "普通门诊",
+      "source": "T6R2C4",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:M02:3",
+      "room_id": "M02",
+      "group_id": "M",
+      "name": "外科诊室",
+      "semantics": {
+        "type": "consultation",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "普通门诊",
+      "source": "T6R2C4",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:M02:4",
+      "room_id": "M02",
+      "group_id": "M",
+      "name": "外科诊室",
+      "semantics": {
+        "type": "consultation",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "普通门诊",
+      "source": "T6R2C4",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:M03:1",
+      "room_id": "M03",
+      "group_id": "M",
+      "name": "全科诊室",
+      "semantics": {
+        "type": "consultation",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "普通门诊",
+      "source": "T6R3C1",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:M03:2",
+      "room_id": "M03",
+      "group_id": "M",
+      "name": "全科诊室",
+      "semantics": {
+        "type": "consultation",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "普通门诊",
+      "source": "T6R3C1",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:M04:1",
+      "room_id": "M04",
+      "group_id": "M",
+      "name": "分诊服务点",
+      "semantics": {
+        "type": "triage",
+        "level": "open_space",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "普通门诊",
+      "source": "T6R3C4",
+      "role": "triage",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:M04:2",
+      "room_id": "M04",
+      "group_id": "M",
+      "name": "分诊服务点",
+      "semantics": {
+        "type": "triage",
+        "level": "open_space",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "普通门诊",
+      "source": "T6R3C4",
+      "role": "triage",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:M05:1",
+      "room_id": "M05",
+      "group_id": "M",
+      "name": "诊区候诊区",
+      "semantics": {
+        "type": "hall",
+        "level": "open_space",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "普通门诊",
+      "source": "T6R4C1",
+      "role": "waiting",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:M05:2",
+      "room_id": "M05",
+      "group_id": "M",
+      "name": "诊区候诊区",
+      "semantics": {
+        "type": "hall",
+        "level": "open_space",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "普通门诊",
+      "source": "T6R4C1",
+      "role": "waiting",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:M06:1",
+      "room_id": "M06",
+      "group_id": "M",
+      "name": "治疗处置室",
+      "semantics": {
+        "type": "treatment",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z04"
+      },
+      "department": "普通门诊",
+      "source": "T6R4C4",
+      "role": "treatment",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:M06:2",
+      "room_id": "M06",
+      "group_id": "M",
+      "name": "治疗处置室",
+      "semantics": {
+        "type": "treatment",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z04"
+      },
+      "department": "普通门诊",
+      "source": "T6R4C4",
+      "role": "treatment",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:M07:1",
+      "room_id": "M07",
+      "group_id": "M",
+      "name": "换药室",
+      "semantics": {
+        "type": "treatment",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z04"
+      },
+      "department": "普通门诊",
+      "source": "T6R5C1",
+      "role": "treatment",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:M08:1",
+      "room_id": "M08",
+      "group_id": "M",
+      "name": "医护工作室",
+      "semantics": {
+        "type": "staff_support",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "普通门诊",
+      "source": "T6R5C4",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:M08:2",
+      "room_id": "M08",
+      "group_id": "M",
+      "name": "医护工作室",
+      "semantics": {
+        "type": "staff_support",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "普通门诊",
+      "source": "T6R5C4",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:M09:1",
+      "room_id": "M09",
+      "group_id": "M",
+      "name": "清洁物品间",
+      "semantics": {
+        "type": "storage",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "普通门诊",
+      "source": "T6R6C1",
+      "role": "clean",
+      "service_users": [
+        "logistics"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:M09:2",
+      "room_id": "M09",
+      "group_id": "M",
+      "name": "清洁物品间",
+      "semantics": {
+        "type": "storage",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "普通门诊",
+      "source": "T6R6C1",
+      "role": "clean",
+      "service_users": [
+        "logistics"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:M10:1",
+      "room_id": "M10",
+      "group_id": "M",
+      "name": "污物间",
+      "semantics": {
+        "type": "waste_handling",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "普通门诊",
+      "source": "T6R6C4",
+      "role": "waste",
+      "service_users": [
+        "logistics"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:M10:2",
+      "room_id": "M10",
+      "group_id": "M",
+      "name": "污物间",
+      "semantics": {
+        "type": "waste_handling",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "普通门诊",
+      "source": "T6R6C4",
+      "role": "waste",
+      "service_users": [
+        "logistics"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:C01:1",
+      "room_id": "C01",
+      "group_id": "C",
+      "name": "儿科诊室",
+      "semantics": {
+        "type": "consultation",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "儿科门诊",
+      "source": "T7R2C1",
+      "role": "consultation",
+      "service_users": [
+        "patient",
+        "child",
+        "escort"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:C01:2",
+      "room_id": "C01",
+      "group_id": "C",
+      "name": "儿科诊室",
+      "semantics": {
+        "type": "consultation",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "儿科门诊",
+      "source": "T7R2C1",
+      "role": "consultation",
+      "service_users": [
+        "patient",
+        "child",
+        "escort"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:C01:3",
+      "room_id": "C01",
+      "group_id": "C",
+      "name": "儿科诊室",
+      "semantics": {
+        "type": "consultation",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "儿科门诊",
+      "source": "T7R2C1",
+      "role": "consultation",
+      "service_users": [
+        "patient",
+        "child",
+        "escort"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:C02:1",
+      "room_id": "C02",
+      "group_id": "C",
+      "name": "儿科预检分诊点",
+      "semantics": {
+        "type": "triage",
+        "level": "open_space",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "儿科门诊",
+      "source": "T7R2C4",
+      "role": "triage",
+      "service_users": [
+        "patient",
+        "child",
+        "escort"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:C03:1",
+      "room_id": "C03",
+      "group_id": "C",
+      "name": "普通候诊区",
+      "semantics": {
+        "type": "hall",
+        "level": "open_space",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "儿科门诊",
+      "source": "T7R3C1",
+      "role": "waiting",
+      "service_users": [
+        "patient",
+        "child",
+        "escort"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:C04:1",
+      "room_id": "C04",
+      "group_id": "C",
+      "name": "隔离诊室",
+      "semantics": {
+        "type": "isolation",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "儿科门诊",
+      "source": "T7R3C4",
+      "role": "consultation",
+      "service_users": [
+        "patient",
+        "child",
+        "escort"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:C05:1",
+      "room_id": "C05",
+      "group_id": "C",
+      "name": "独立候诊区",
+      "semantics": {
+        "type": "hall",
+        "level": "open_space",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "儿科门诊",
+      "source": "T7R4C1",
+      "role": "waiting",
+      "service_users": [
+        "patient",
+        "child",
+        "escort"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:C06:1",
+      "room_id": "C06",
+      "group_id": "C",
+      "name": "治疗室",
+      "semantics": {
+        "type": "treatment",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z04"
+      },
+      "department": "儿科门诊",
+      "source": "T7R4C4",
+      "role": "treatment",
+      "service_users": [
+        "patient",
+        "child",
+        "escort"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:C07:1",
+      "room_id": "C07",
+      "group_id": "C",
+      "name": "雾化室",
+      "semantics": {
+        "type": "treatment",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z04"
+      },
+      "department": "儿科门诊",
+      "source": "T7R5C1",
+      "role": "treatment",
+      "service_users": [
+        "patient",
+        "child",
+        "escort"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:C08:1",
+      "room_id": "C08",
+      "group_id": "C",
+      "name": "医护工作室",
+      "semantics": {
+        "type": "staff_support",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "儿科门诊",
+      "source": "T7R5C4",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:C09:1",
+      "room_id": "C09",
+      "group_id": "C",
+      "name": "清洁物品间",
+      "semantics": {
+        "type": "storage",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "儿科门诊",
+      "source": "T7R6C1",
+      "role": "clean",
+      "service_users": [
+        "logistics"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:C10:1",
+      "room_id": "C10",
+      "group_id": "C",
+      "name": "污物间",
+      "semantics": {
+        "type": "waste_handling",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "儿科门诊",
+      "source": "T7R6C4",
+      "role": "waste",
+      "service_users": [
+        "logistics"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:C11:1",
+      "room_id": "C11",
+      "group_id": "C",
+      "name": "儿科母婴室",
+      "semantics": {
+        "type": "auxiliary_room",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "儿科门诊",
+      "source": "T7R7C1",
+      "role": "support",
+      "service_users": [
+        "child",
+        "escort"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:C12:1",
+      "room_id": "C12",
+      "group_id": "C",
+      "name": "儿童卫生间",
+      "semantics": {
+        "type": "toilet",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "儿科门诊",
+      "source": "T7R7C4",
+      "role": "toilet",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:C13:1",
+      "room_id": "C13",
+      "group_id": "C",
+      "name": "隔离诊室卫生间",
+      "semantics": {
+        "type": "toilet",
+        "level": "room",
+        "scope": "outpatient",
+        "known": "confirmed",
+        "functional_zone": "Z02"
+      },
+      "department": "儿科门诊",
+      "source": "T7R8C1",
+      "role": "toilet",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:E01:1",
+      "room_id": "E01",
+      "group_id": "E",
+      "name": "步入预检分诊点",
+      "semantics": {
+        "type": "triage",
+        "level": "open_space",
+        "scope": "emergency",
+        "known": "confirmed",
+        "functional_zone": "Z06"
+      },
+      "department": "急诊急救",
+      "source": "T8R2C1",
+      "role": "triage",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:E02:1",
+      "room_id": "E02",
+      "group_id": "E",
+      "name": "救护交接及推床区",
+      "semantics": {
+        "type": "patient_preparation",
+        "level": "open_space",
+        "scope": "emergency",
+        "known": "confirmed",
+        "functional_zone": "Z06"
+      },
+      "department": "急诊急救",
+      "source": "T8R2C4",
+      "role": "transfer",
+      "service_users": [
+        "patient",
+        "stretcher"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:E03:1",
+      "room_id": "E03",
+      "group_id": "E",
+      "name": "急诊诊室",
+      "semantics": {
+        "type": "consultation",
+        "level": "room",
+        "scope": "emergency",
+        "known": "confirmed",
+        "functional_zone": "Z06"
+      },
+      "department": "急诊急救",
+      "source": "T8R3C1",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:E03:2",
+      "room_id": "E03",
+      "group_id": "E",
+      "name": "急诊诊室",
+      "semantics": {
+        "type": "consultation",
+        "level": "room",
+        "scope": "emergency",
+        "known": "confirmed",
+        "functional_zone": "Z06"
+      },
+      "department": "急诊急救",
+      "source": "T8R3C1",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:E03:3",
+      "room_id": "E03",
+      "group_id": "E",
+      "name": "急诊诊室",
+      "semantics": {
+        "type": "consultation",
+        "level": "room",
+        "scope": "emergency",
+        "known": "confirmed",
+        "functional_zone": "Z06"
+      },
+      "department": "急诊急救",
+      "source": "T8R3C1",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:E04:1",
+      "room_id": "E04",
+      "group_id": "E",
+      "name": "抢救室（2 床）",
+      "semantics": {
+        "type": "resuscitation",
+        "level": "room",
+        "scope": "emergency",
+        "known": "confirmed",
+        "functional_zone": "Z06"
+      },
+      "department": "急诊急救",
+      "source": "T8R3C4",
+      "role": "resuscitation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:E05:1",
+      "room_id": "E05",
+      "group_id": "E",
+      "name": "急诊处置室",
+      "semantics": {
+        "type": "treatment",
+        "level": "room",
+        "scope": "emergency",
+        "known": "confirmed",
+        "functional_zone": "Z06"
+      },
+      "department": "急诊急救",
+      "source": "T8R4C1",
+      "role": "treatment",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:E06:1",
+      "room_id": "E06",
+      "group_id": "E",
+      "name": "留观室（4 位/室）",
+      "semantics": {
+        "type": "observation",
+        "level": "room",
+        "scope": "emergency",
+        "known": "confirmed",
+        "functional_zone": "Z06"
+      },
+      "department": "急诊急救",
+      "source": "T8R4C4",
+      "role": "observation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:E06:2",
+      "room_id": "E06",
+      "group_id": "E",
+      "name": "留观室（4 位/室）",
+      "semantics": {
+        "type": "observation",
+        "level": "room",
+        "scope": "emergency",
+        "known": "confirmed",
+        "functional_zone": "Z06"
+      },
+      "department": "急诊急救",
+      "source": "T8R4C4",
+      "role": "observation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:E07:1",
+      "room_id": "E07",
+      "group_id": "E",
+      "name": "护士站",
+      "semantics": {
+        "type": "nurse_station",
+        "level": "room",
+        "scope": "emergency",
+        "known": "confirmed",
+        "functional_zone": "Z06"
+      },
+      "department": "急诊急救",
+      "source": "T8R5C1",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:E08:1",
+      "room_id": "E08",
+      "group_id": "E",
+      "name": "急诊候诊区",
+      "semantics": {
+        "type": "hall",
+        "level": "open_space",
+        "scope": "emergency",
+        "known": "confirmed",
+        "functional_zone": "Z06"
+      },
+      "department": "急诊急救",
+      "source": "T8R5C4",
+      "role": "waiting",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:E09:1",
+      "room_id": "E09",
+      "group_id": "E",
+      "name": "治疗室",
+      "semantics": {
+        "type": "treatment",
+        "level": "room",
+        "scope": "emergency",
+        "known": "confirmed",
+        "functional_zone": "Z06"
+      },
+      "department": "急诊急救",
+      "source": "T8R6C1",
+      "role": "treatment",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:E10:1",
+      "room_id": "E10",
+      "group_id": "E",
+      "name": "清洁物品间",
+      "semantics": {
+        "type": "storage",
+        "level": "room",
+        "scope": "emergency",
+        "known": "confirmed",
+        "functional_zone": "Z06"
+      },
+      "department": "急诊急救",
+      "source": "T8R6C4",
+      "role": "clean",
+      "service_users": [
+        "logistics"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:E11:1",
+      "room_id": "E11",
+      "group_id": "E",
+      "name": "污物间",
+      "semantics": {
+        "type": "waste_handling",
+        "level": "room",
+        "scope": "emergency",
+        "known": "confirmed",
+        "functional_zone": "Z06"
+      },
+      "department": "急诊急救",
+      "source": "T8R7C1",
+      "role": "waste",
+      "service_users": [
+        "logistics"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:E12:1",
+      "room_id": "E12",
+      "group_id": "E",
+      "name": "医护工作室",
+      "semantics": {
+        "type": "staff_support",
+        "level": "room",
+        "scope": "emergency",
+        "known": "confirmed",
+        "functional_zone": "Z06"
+      },
+      "department": "急诊急救",
+      "source": "T8R7C4",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:E13:1",
+      "room_id": "E13",
+      "group_id": "E",
+      "name": "值班室",
+      "semantics": {
+        "type": "staff_support",
+        "level": "room",
+        "scope": "emergency",
+        "known": "confirmed",
+        "functional_zone": "Z06"
+      },
+      "department": "急诊急救",
+      "source": "T8R8C1",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:E13:2",
+      "room_id": "E13",
+      "group_id": "E",
+      "name": "值班室",
+      "semantics": {
+        "type": "staff_support",
+        "level": "room",
+        "scope": "emergency",
+        "known": "confirmed",
+        "functional_zone": "Z06"
+      },
+      "department": "急诊急救",
+      "source": "T8R8C1",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:E14:1",
+      "room_id": "E14",
+      "group_id": "E",
+      "name": "患者卫生间组",
+      "semantics": {
+        "type": "toilet",
+        "level": "room",
+        "scope": "emergency",
+        "known": "confirmed",
+        "functional_zone": "Z06"
+      },
+      "department": "急诊急救",
+      "source": "T8R8C4",
+      "role": "toilet",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:E15:1",
+      "room_id": "E15",
+      "group_id": "E",
+      "name": "设备物品库",
+      "semantics": {
+        "type": "storage",
+        "level": "room",
+        "scope": "emergency",
+        "known": "confirmed",
+        "functional_zone": "Z06"
+      },
+      "department": "急诊急救",
+      "source": "T8R9C1",
+      "role": "storage",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:E16:1",
+      "room_id": "E16",
+      "group_id": "E",
+      "name": "家属沟通室",
+      "semantics": {
+        "type": "service",
+        "level": "room",
+        "scope": "emergency",
+        "known": "confirmed",
+        "functional_zone": "Z06"
+      },
+      "department": "急诊急救",
+      "source": "T8R9C4",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:E17:1",
+      "room_id": "E17",
+      "group_id": "E",
+      "name": "隔离诊室",
+      "semantics": {
+        "type": "isolation",
+        "level": "room",
+        "scope": "emergency",
+        "known": "confirmed",
+        "functional_zone": "Z06"
+      },
+      "department": "急诊急救",
+      "source": "T8R10C1",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:I01:1",
+      "room_id": "I01",
+      "group_id": "I",
+      "name": "DR 检查室",
+      "semantics": {
+        "type": "imaging",
+        "level": "room",
+        "scope": "shared_medical_technical",
+        "known": "confirmed",
+        "functional_zone": "Z03"
+      },
+      "department": "影像诊断",
+      "source": "T9R2C1",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:I01:2",
+      "room_id": "I01",
+      "group_id": "I",
+      "name": "DR 检查室",
+      "semantics": {
+        "type": "imaging",
+        "level": "room",
+        "scope": "shared_medical_technical",
+        "known": "confirmed",
+        "functional_zone": "Z03"
+      },
+      "department": "影像诊断",
+      "source": "T9R2C1",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:I02:1",
+      "room_id": "I02",
+      "group_id": "I",
+      "name": "CT 检查室",
+      "semantics": {
+        "type": "imaging",
+        "level": "room",
+        "scope": "shared_medical_technical",
+        "known": "confirmed",
+        "functional_zone": "Z03"
+      },
+      "department": "影像诊断",
+      "source": "T9R2C4",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:I03:1",
+      "room_id": "I03",
+      "group_id": "I",
+      "name": "控制室",
+      "semantics": {
+        "type": "service_work_area",
+        "level": "room",
+        "scope": "shared_medical_technical",
+        "known": "confirmed",
+        "functional_zone": "Z03"
+      },
+      "department": "影像诊断",
+      "source": "T9R3C1",
+      "role": "controlled_work",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:I03:2",
+      "room_id": "I03",
+      "group_id": "I",
+      "name": "控制室",
+      "semantics": {
+        "type": "service_work_area",
+        "level": "room",
+        "scope": "shared_medical_technical",
+        "known": "confirmed",
+        "functional_zone": "Z03"
+      },
+      "department": "影像诊断",
+      "source": "T9R3C1",
+      "role": "controlled_work",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:I03:3",
+      "room_id": "I03",
+      "group_id": "I",
+      "name": "控制室",
+      "semantics": {
+        "type": "service_work_area",
+        "level": "room",
+        "scope": "shared_medical_technical",
+        "known": "confirmed",
+        "functional_zone": "Z03"
+      },
+      "department": "影像诊断",
+      "source": "T9R3C1",
+      "role": "controlled_work",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:I04:1",
+      "room_id": "I04",
+      "group_id": "I",
+      "name": "设备间",
+      "semantics": {
+        "type": "equipment_room",
+        "level": "room",
+        "scope": "shared_medical_technical",
+        "known": "confirmed",
+        "functional_zone": "Z03"
+      },
+      "department": "影像诊断",
+      "source": "T9R3C4",
+      "role": "equipment",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:I05:1",
+      "room_id": "I05",
+      "group_id": "I",
+      "name": "CT 准备及观察区",
+      "semantics": {
+        "type": "patient_preparation",
+        "level": "open_space",
+        "scope": "shared_medical_technical",
+        "known": "confirmed",
+        "functional_zone": "Z03"
+      },
+      "department": "影像诊断",
+      "source": "T9R4C1",
+      "role": "observation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:I06:1",
+      "room_id": "I06",
+      "group_id": "I",
+      "name": "门诊候检区",
+      "semantics": {
+        "type": "hall",
+        "level": "open_space",
+        "scope": "shared_medical_technical",
+        "known": "confirmed",
+        "functional_zone": "Z03"
+      },
+      "department": "影像诊断",
+      "source": "T9R4C4",
+      "role": "waiting",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:I07:1",
+      "room_id": "I07",
+      "group_id": "I",
+      "name": "更衣室",
+      "semantics": {
+        "type": "patient_preparation",
+        "level": "room",
+        "scope": "shared_medical_technical",
+        "known": "confirmed",
+        "functional_zone": "Z03"
+      },
+      "department": "影像诊断",
+      "source": "T9R5C1",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:I07:2",
+      "room_id": "I07",
+      "group_id": "I",
+      "name": "更衣室",
+      "semantics": {
+        "type": "patient_preparation",
+        "level": "room",
+        "scope": "shared_medical_technical",
+        "known": "confirmed",
+        "functional_zone": "Z03"
+      },
+      "department": "影像诊断",
+      "source": "T9R5C1",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:I07:3",
+      "room_id": "I07",
+      "group_id": "I",
+      "name": "更衣室",
+      "semantics": {
+        "type": "patient_preparation",
+        "level": "room",
+        "scope": "shared_medical_technical",
+        "known": "confirmed",
+        "functional_zone": "Z03"
+      },
+      "department": "影像诊断",
+      "source": "T9R5C1",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:I08:1",
+      "room_id": "I08",
+      "group_id": "I",
+      "name": "阅片及会诊室",
+      "semantics": {
+        "type": "office",
+        "level": "room",
+        "scope": "shared_medical_technical",
+        "known": "confirmed",
+        "functional_zone": "Z03"
+      },
+      "department": "影像诊断",
+      "source": "T9R5C4",
+      "role": "controlled_work",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:I09:1",
+      "room_id": "I09",
+      "group_id": "I",
+      "name": "影像登记区",
+      "semantics": {
+        "type": "registration",
+        "level": "open_space",
+        "scope": "shared_medical_technical",
+        "known": "confirmed",
+        "functional_zone": "Z03"
+      },
+      "department": "影像诊断",
+      "source": "T9R6C1",
+      "role": "reception",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:I10:1",
+      "room_id": "I10",
+      "group_id": "I",
+      "name": "医护工作室",
+      "semantics": {
+        "type": "staff_support",
+        "level": "room",
+        "scope": "shared_medical_technical",
+        "known": "confirmed",
+        "functional_zone": "Z03"
+      },
+      "department": "影像诊断",
+      "source": "T9R6C4",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:I11:1",
+      "room_id": "I11",
+      "group_id": "I",
+      "name": "患者卫生间",
+      "semantics": {
+        "type": "toilet",
+        "level": "room",
+        "scope": "shared_medical_technical",
+        "known": "confirmed",
+        "functional_zone": "Z03"
+      },
+      "department": "影像诊断",
+      "source": "T9R7C1",
+      "role": "toilet",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:I12:1",
+      "room_id": "I12",
+      "group_id": "I",
+      "name": "推床等候区",
+      "semantics": {
+        "type": "hall",
+        "level": "open_space",
+        "scope": "shared_medical_technical",
+        "known": "confirmed",
+        "functional_zone": "Z03"
+      },
+      "department": "影像诊断",
+      "source": "T9R7C4",
+      "role": "waiting",
+      "service_users": [
+        "patient",
+        "stretcher"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:L01:1",
+      "room_id": "L01",
+      "group_id": "L",
+      "name": "采血候检区",
+      "semantics": {
+        "type": "hall",
+        "level": "open_space",
+        "scope": "shared_medical_technical",
+        "known": "confirmed",
+        "functional_zone": "Z03"
+      },
+      "department": "采血与检验",
+      "source": "T10R2C1",
+      "role": "waiting",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:L02:1",
+      "room_id": "L02",
+      "group_id": "L",
+      "name": "采血室",
+      "semantics": {
+        "type": "examination",
+        "level": "room",
+        "scope": "shared_medical_technical",
+        "known": "confirmed",
+        "functional_zone": "Z03"
+      },
+      "department": "采血与检验",
+      "source": "T10R2C4",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:L03:1",
+      "room_id": "L03",
+      "group_id": "L",
+      "name": "标本接收间",
+      "semantics": {
+        "type": "laboratory",
+        "level": "room",
+        "scope": "shared_medical_technical",
+        "known": "confirmed",
+        "functional_zone": "Z03"
+      },
+      "department": "采血与检验",
+      "source": "T10R3C1",
+      "role": "specimen",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:L04:1",
+      "room_id": "L04",
+      "group_id": "L",
+      "name": "常规检验室",
+      "semantics": {
+        "type": "laboratory",
+        "level": "room",
+        "scope": "shared_medical_technical",
+        "known": "confirmed",
+        "functional_zone": "Z03"
+      },
+      "department": "采血与检验",
+      "source": "T10R3C4",
+      "role": "specimen",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:L05:1",
+      "room_id": "L05",
+      "group_id": "L",
+      "name": "标本暂存间",
+      "semantics": {
+        "type": "laboratory",
+        "level": "room",
+        "scope": "shared_medical_technical",
+        "known": "confirmed",
+        "functional_zone": "Z03"
+      },
+      "department": "采血与检验",
+      "source": "T10R4C1",
+      "role": "specimen",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:L06:1",
+      "room_id": "L06",
+      "group_id": "L",
+      "name": "清洗间",
+      "semantics": {
+        "type": "auxiliary_room",
+        "level": "room",
+        "scope": "shared_medical_technical",
+        "known": "confirmed",
+        "functional_zone": "Z03"
+      },
+      "department": "采血与检验",
+      "source": "T10R4C4",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:L07:1",
+      "room_id": "L07",
+      "group_id": "L",
+      "name": "试剂耗材库",
+      "semantics": {
+        "type": "storage",
+        "level": "room",
+        "scope": "shared_medical_technical",
+        "known": "confirmed",
+        "functional_zone": "Z03"
+      },
+      "department": "采血与检验",
+      "source": "T10R5C1",
+      "role": "storage",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:L08:1",
+      "room_id": "L08",
+      "group_id": "L",
+      "name": "医护工作室",
+      "semantics": {
+        "type": "staff_support",
+        "level": "room",
+        "scope": "shared_medical_technical",
+        "known": "confirmed",
+        "functional_zone": "Z03"
+      },
+      "department": "采血与检验",
+      "source": "T10R5C4",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:L09:1",
+      "room_id": "L09",
+      "group_id": "L",
+      "name": "留样卫生间",
+      "semantics": {
+        "type": "toilet",
+        "level": "room",
+        "scope": "shared_medical_technical",
+        "known": "confirmed",
+        "functional_zone": "Z03"
+      },
+      "department": "采血与检验",
+      "source": "T10R6C1",
+      "role": "toilet",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:L10:1",
+      "room_id": "L10",
+      "group_id": "L",
+      "name": "污物间",
+      "semantics": {
+        "type": "waste_handling",
+        "level": "room",
+        "scope": "shared_medical_technical",
+        "known": "confirmed",
+        "functional_zone": "Z03"
+      },
+      "department": "采血与检验",
+      "source": "T10R6C4",
+      "role": "waste",
+      "service_users": [
+        "logistics"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:D01:1",
+      "room_id": "D01",
+      "group_id": "D",
+      "name": "门诊候药区",
+      "semantics": {
+        "type": "hall",
+        "level": "open_space",
+        "scope": "shared_clinical",
+        "known": "confirmed",
+        "functional_zone": "Z05"
+      },
+      "department": "门急诊药房",
+      "source": "T11R2C1",
+      "role": "waiting",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:D02:1",
+      "room_id": "D02",
+      "group_id": "D",
+      "name": "调剂室",
+      "semantics": {
+        "type": "medication_preparation",
+        "level": "room",
+        "scope": "shared_clinical",
+        "known": "confirmed",
+        "functional_zone": "Z05"
+      },
+      "department": "门急诊药房",
+      "source": "T11R2C4",
+      "role": "preparation",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:D03:1",
+      "room_id": "D03",
+      "group_id": "D",
+      "name": "门诊发药窗口区",
+      "semantics": {
+        "type": "pharmacy_counter",
+        "level": "open_space",
+        "scope": "shared_clinical",
+        "known": "confirmed",
+        "functional_zone": "Z05"
+      },
+      "department": "门急诊药房",
+      "source": "T11R3C1",
+      "role": "counter",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:D04:1",
+      "room_id": "D04",
+      "group_id": "D",
+      "name": "急诊发药窗口区",
+      "semantics": {
+        "type": "pharmacy_counter",
+        "level": "open_space",
+        "scope": "shared_clinical",
+        "known": "confirmed",
+        "functional_zone": "Z05"
+      },
+      "department": "门急诊药房",
+      "source": "T11R3C4",
+      "role": "counter",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:D05:1",
+      "room_id": "D05",
+      "group_id": "D",
+      "name": "药品周转库",
+      "semantics": {
+        "type": "storage",
+        "level": "room",
+        "scope": "shared_clinical",
+        "known": "confirmed",
+        "functional_zone": "Z05"
+      },
+      "department": "门急诊药房",
+      "source": "T11R4C1",
+      "role": "storage",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:D06:1",
+      "room_id": "D06",
+      "group_id": "D",
+      "name": "冷藏间",
+      "semantics": {
+        "type": "storage",
+        "level": "room",
+        "scope": "shared_clinical",
+        "known": "confirmed",
+        "functional_zone": "Z05"
+      },
+      "department": "门急诊药房",
+      "source": "T11R4C4",
+      "role": "storage",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:D07:1",
+      "room_id": "D07",
+      "group_id": "D",
+      "name": "药师工作室",
+      "semantics": {
+        "type": "office",
+        "level": "room",
+        "scope": "shared_clinical",
+        "known": "confirmed",
+        "functional_zone": "Z05"
+      },
+      "department": "门急诊药房",
+      "source": "T11R5C1",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:S01:1",
+      "room_id": "S01",
+      "group_id": "S",
+      "name": "清洁物资收货间",
+      "semantics": {
+        "type": "hospital_logistics",
+        "level": "room",
+        "scope": "institutional_operations",
+        "known": "confirmed",
+        "functional_zone": "Z12"
+      },
+      "department": "医护与后勤支持",
+      "source": "T12R2C1",
+      "role": "clean",
+      "service_users": [
+        "logistics"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:S02:1",
+      "room_id": "S02",
+      "group_id": "S",
+      "name": "清洁物资发放间",
+      "semantics": {
+        "type": "hospital_logistics",
+        "level": "room",
+        "scope": "institutional_operations",
+        "known": "confirmed",
+        "functional_zone": "Z12"
+      },
+      "department": "医护与后勤支持",
+      "source": "T12R2C4",
+      "role": "clean",
+      "service_users": [
+        "logistics"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:S03:1",
+      "room_id": "S03",
+      "group_id": "S",
+      "name": "使用后物品回收间",
+      "semantics": {
+        "type": "waste_handling",
+        "level": "room",
+        "scope": "institutional_operations",
+        "known": "confirmed",
+        "functional_zone": "Z12"
+      },
+      "department": "医护与后勤支持",
+      "source": "T12R3C1",
+      "role": "waste",
+      "service_users": [
+        "logistics"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:S04:1",
+      "room_id": "S04",
+      "group_id": "S",
+      "name": "医疗废物暂存间",
+      "semantics": {
+        "type": "waste_handling",
+        "level": "room",
+        "scope": "institutional_operations",
+        "known": "confirmed",
+        "functional_zone": "Z12"
+      },
+      "department": "医护与后勤支持",
+      "source": "T12R3C4",
+      "role": "waste",
+      "service_users": [
+        "logistics"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:S05:1",
+      "room_id": "S05",
+      "group_id": "S",
+      "name": "保洁间",
+      "semantics": {
+        "type": "auxiliary_room",
+        "level": "room",
+        "scope": "institutional_operations",
+        "known": "confirmed",
+        "functional_zone": "Z12"
+      },
+      "department": "医护与后勤支持",
+      "source": "T12R4C1",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:S05:2",
+      "room_id": "S05",
+      "group_id": "S",
+      "name": "保洁间",
+      "semantics": {
+        "type": "auxiliary_room",
+        "level": "room",
+        "scope": "institutional_operations",
+        "known": "confirmed",
+        "functional_zone": "Z12"
+      },
+      "department": "医护与后勤支持",
+      "source": "T12R4C1",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:S06:1",
+      "room_id": "S06",
+      "group_id": "S",
+      "name": "医护更衣室",
+      "semantics": {
+        "type": "staff_support",
+        "level": "room",
+        "scope": "institutional_operations",
+        "known": "confirmed",
+        "functional_zone": "Z12"
+      },
+      "department": "医护与后勤支持",
+      "source": "T12R4C4",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:S06:2",
+      "room_id": "S06",
+      "group_id": "S",
+      "name": "医护更衣室",
+      "semantics": {
+        "type": "staff_support",
+        "level": "room",
+        "scope": "institutional_operations",
+        "known": "confirmed",
+        "functional_zone": "Z12"
+      },
+      "department": "医护与后勤支持",
+      "source": "T12R4C4",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:S07:1",
+      "room_id": "S07",
+      "group_id": "S",
+      "name": "员工卫生间",
+      "semantics": {
+        "type": "toilet",
+        "level": "room",
+        "scope": "institutional_operations",
+        "known": "confirmed",
+        "functional_zone": "Z12"
+      },
+      "department": "医护与后勤支持",
+      "source": "T12R5C1",
+      "role": "toilet",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:S07:2",
+      "room_id": "S07",
+      "group_id": "S",
+      "name": "员工卫生间",
+      "semantics": {
+        "type": "toilet",
+        "level": "room",
+        "scope": "institutional_operations",
+        "known": "confirmed",
+        "functional_zone": "Z12"
+      },
+      "department": "医护与后勤支持",
+      "source": "T12R5C1",
+      "role": "toilet",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:S08:1",
+      "room_id": "S08",
+      "group_id": "S",
+      "name": "后勤值班室",
+      "semantics": {
+        "type": "staff_support",
+        "level": "room",
+        "scope": "institutional_operations",
+        "known": "confirmed",
+        "functional_zone": "Z12"
+      },
+      "department": "医护与后勤支持",
+      "source": "T12R5C4",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "brief:S09:1",
+      "room_id": "S09",
+      "group_id": "S",
+      "name": "周转库房",
+      "semantics": {
+        "type": "storage",
+        "level": "room",
+        "scope": "institutional_operations",
+        "known": "confirmed",
+        "functional_zone": "Z12"
+      },
+      "department": "医护与后勤支持",
+      "source": "T12R6C1",
+      "role": "storage",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    }
+  ],
+  "departments": {
+    "P": "公共服务",
+    "M": "普通门诊",
+    "C": "儿科门诊",
+    "E": "急诊急救",
+    "I": "影像诊断",
+    "L": "采血与检验",
+    "D": "门急诊药房",
+    "S": "医护与后勤支持"
+  },
+  "relations": [
+    {
+      "id": "R001",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "brief:P01:1",
+        "brief:P02:1",
+        "brief:P03:1",
+        "brief:P04:1",
+        "brief:P05:1",
+        "brief:P06:1",
+        "brief:P06:2",
+        "brief:P07:1",
+        "brief:P07:2"
+      ],
+      "to_ids": [],
+      "source": [
+        "T4R2"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 9,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "P",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R002",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "brief:M01:1",
+        "brief:M01:2",
+        "brief:M01:3",
+        "brief:M01:4",
+        "brief:M01:5",
+        "brief:M01:6",
+        "brief:M02:1",
+        "brief:M02:2",
+        "brief:M02:3",
+        "brief:M02:4",
+        "brief:M03:1",
+        "brief:M03:2",
+        "brief:M04:1",
+        "brief:M04:2",
+        "brief:M05:1",
+        "brief:M05:2",
+        "brief:M06:1",
+        "brief:M06:2",
+        "brief:M07:1",
+        "brief:M08:1",
+        "brief:M08:2",
+        "brief:M09:1",
+        "brief:M09:2",
+        "brief:M10:1",
+        "brief:M10:2"
+      ],
+      "to_ids": [],
+      "source": [
+        "T4R3"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 25,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "M",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R003",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "brief:C01:1",
+        "brief:C01:2",
+        "brief:C01:3",
+        "brief:C02:1",
+        "brief:C03:1",
+        "brief:C04:1",
+        "brief:C05:1",
+        "brief:C06:1",
+        "brief:C07:1",
+        "brief:C08:1",
+        "brief:C09:1",
+        "brief:C10:1",
+        "brief:C11:1",
+        "brief:C12:1",
+        "brief:C13:1"
+      ],
+      "to_ids": [],
+      "source": [
+        "T4R4"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 15,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "C",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R004",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "brief:E01:1",
+        "brief:E02:1",
+        "brief:E03:1",
+        "brief:E03:2",
+        "brief:E03:3",
+        "brief:E04:1",
+        "brief:E05:1",
+        "brief:E06:1",
+        "brief:E06:2",
+        "brief:E07:1",
+        "brief:E08:1",
+        "brief:E09:1",
+        "brief:E10:1",
+        "brief:E11:1",
+        "brief:E12:1",
+        "brief:E13:1",
+        "brief:E13:2",
+        "brief:E14:1",
+        "brief:E15:1",
+        "brief:E16:1",
+        "brief:E17:1"
+      ],
+      "to_ids": [],
+      "source": [
+        "T4R5"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 21,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "E",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R005",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "brief:I01:1",
+        "brief:I01:2",
+        "brief:I02:1",
+        "brief:I03:1",
+        "brief:I03:2",
+        "brief:I03:3",
+        "brief:I04:1",
+        "brief:I05:1",
+        "brief:I06:1",
+        "brief:I07:1",
+        "brief:I07:2",
+        "brief:I07:3",
+        "brief:I08:1",
+        "brief:I09:1",
+        "brief:I10:1",
+        "brief:I11:1",
+        "brief:I12:1"
+      ],
+      "to_ids": [],
+      "source": [
+        "T4R6"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 17,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "I",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R006",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "brief:L01:1",
+        "brief:L02:1",
+        "brief:L03:1",
+        "brief:L04:1",
+        "brief:L05:1",
+        "brief:L06:1",
+        "brief:L07:1",
+        "brief:L08:1",
+        "brief:L09:1",
+        "brief:L10:1"
+      ],
+      "to_ids": [],
+      "source": [
+        "T4R7"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 10,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "L",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R007",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "brief:D01:1",
+        "brief:D02:1",
+        "brief:D03:1",
+        "brief:D04:1",
+        "brief:D05:1",
+        "brief:D06:1",
+        "brief:D07:1"
+      ],
+      "to_ids": [],
+      "source": [
+        "T4R8"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 7,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "D",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R008",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "brief:S01:1",
+        "brief:S02:1",
+        "brief:S03:1",
+        "brief:S04:1",
+        "brief:S05:1",
+        "brief:S05:2",
+        "brief:S06:1",
+        "brief:S06:2",
+        "brief:S07:1",
+        "brief:S07:2",
+        "brief:S08:1",
+        "brief:S09:1"
+      ],
+      "to_ids": [],
+      "source": [
+        "T4R9"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 12,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "S",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R009",
+      "relation": "同业务",
+      "priority": "必需",
+      "action": "triage_scope",
+      "from_ids": [
+        "brief:M04:1",
+        "brief:M04:2"
+      ],
+      "to_ids": [
+        "brief:M01:1",
+        "brief:M01:2",
+        "brief:M01:3",
+        "brief:M01:4",
+        "brief:M01:5",
+        "brief:M01:6",
+        "brief:M02:1",
+        "brief:M02:2",
+        "brief:M02:3",
+        "brief:M02:4",
+        "brief:M03:1",
+        "brief:M03:2"
+      ],
+      "source": [
+        "T4R3"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 2,
+        "unit": "triage_points"
+      },
+      "note": "两处分诊服务内外全科。按业务范围核查。",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R010",
+      "relation": "同业务",
+      "priority": "必需",
+      "action": "waiting_scope",
+      "from_ids": [
+        "brief:M05:1",
+        "brief:M05:2"
+      ],
+      "to_ids": [
+        "brief:M01:1",
+        "brief:M01:2",
+        "brief:M01:3",
+        "brief:M01:4",
+        "brief:M01:5",
+        "brief:M01:6",
+        "brief:M02:1",
+        "brief:M02:2",
+        "brief:M02:3",
+        "brief:M02:4",
+        "brief:M03:1",
+        "brief:M03:2"
+      ],
+      "source": [
+        "P28",
+        "T4R3",
+        "T13R3"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 2,
+        "unit": "waiting_scopes"
+      },
+      "note": "两处各服务相邻诊室组，覆盖全部十二间。每组成员待分配。",
+      "cover_all_targets": true,
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R011",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "prefer_near",
+      "from_ids": [
+        "brief:M05:1",
+        "brief:M05:2"
+      ],
+      "to_ids": [
+        "brief:M01:1",
+        "brief:M01:2",
+        "brief:M01:3",
+        "brief:M01:4",
+        "brief:M01:5",
+        "brief:M01:6",
+        "brief:M02:1",
+        "brief:M02:2",
+        "brief:M02:3",
+        "brief:M02:4",
+        "brief:M03:1",
+        "brief:M03:2"
+      ],
+      "source": [
+        "T13R3"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": null,
+        "unit": "assigned_distance"
+      },
+      "note": "仅比较已分配服务范围内的步行距离。",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R012",
+      "relation": "需要联系",
+      "priority": "必需",
+      "action": "independent_entry",
+      "from_ids": [
+        "brief:M01:1",
+        "brief:M01:2",
+        "brief:M01:3",
+        "brief:M01:4",
+        "brief:M01:5",
+        "brief:M01:6",
+        "brief:M02:1",
+        "brief:M02:2",
+        "brief:M02:3",
+        "brief:M02:4",
+        "brief:M03:1",
+        "brief:M03:2"
+      ],
+      "to_ids": [],
+      "source": [
+        "T13R3"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 12,
+        "unit": "clinic_entries"
+      },
+      "note": "各诊室从公共交通空间独立进入。未给走廊实例。",
+      "to_external": "public_circulation",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R013",
+      "relation": "需要联系",
+      "priority": "必需",
+      "action": "staff_door_on_common_wall",
+      "from_ids": [
+        "brief:M08:1",
+        "brief:M08:2"
+      ],
+      "to_ids": [
+        "brief:M06:1",
+        "brief:M06:2"
+      ],
+      "source": [
+        "T13R2"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 1,
+        "unit": "minimum_pairs"
+      },
+      "note": "至少一组共墙且明确要求医护工作门，另设患者入口。四种配对均保留。",
+      "separate_patient_entry": true,
+      "controlled_for": "staff",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R014",
+      "relation": "同业务",
+      "priority": "建议",
+      "action": "staff_team",
+      "from_ids": [
+        "brief:M08:1",
+        "brief:M08:2"
+      ],
+      "to_ids": [
+        "brief:M01:1",
+        "brief:M01:2",
+        "brief:M01:3",
+        "brief:M01:4",
+        "brief:M01:5",
+        "brief:M01:6",
+        "brief:M02:1",
+        "brief:M02:2",
+        "brief:M02:3",
+        "brief:M02:4",
+        "brief:M03:1",
+        "brief:M03:2"
+      ],
+      "source": [
+        "T6R5",
+        "T4R3"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "staff_scope"
+      },
+      "note": "两处工作室的团队编制与具体诊室归属待确认。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R015",
+      "relation": "同业务",
+      "priority": "必需",
+      "action": "pediatric_branches",
+      "from_ids": [
+        "brief:C02:1"
+      ],
+      "to_ids": [
+        "brief:C03:1",
+        "brief:C05:1"
+      ],
+      "source": [
+        "P28",
+        "P61"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 2,
+        "unit": "branches"
+      },
+      "note": "儿科预检后区分常规和独立候诊。",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R016",
+      "relation": "同业务",
+      "priority": "建议",
+      "action": "pediatric_consult",
+      "from_ids": [
+        "brief:C03:1"
+      ],
+      "to_ids": [
+        "brief:C01:1",
+        "brief:C01:2",
+        "brief:C01:3"
+      ],
+      "source": [
+        "P61",
+        "T4R4"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "waiting_scope"
+      },
+      "note": "依据支线和房间名称提议，隔离流程待院方确认。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R017",
+      "relation": "同业务",
+      "priority": "建议",
+      "action": "pediatric_consult",
+      "from_ids": [
+        "brief:C05:1"
+      ],
+      "to_ids": [
+        "brief:C04:1"
+      ],
+      "source": [
+        "P61",
+        "T4R4"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "waiting_scope"
+      },
+      "note": "依据支线和房间名称提议，隔离流程待院方确认。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R018",
+      "relation": "限制",
+      "priority": "互斥",
+      "action": "separate_intake",
+      "from_ids": [
+        "brief:E01:1"
+      ],
+      "to_ids": [
+        "brief:E02:1"
+      ],
+      "source": [
+        "T3R5",
+        "T4R5"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 0,
+        "unit": "merged_intakes"
+      },
+      "note": "步入与救护交接分设。",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R019",
+      "relation": "限制",
+      "priority": "互斥",
+      "action": "separate_wait",
+      "from_ids": [
+        "brief:I06:1"
+      ],
+      "to_ids": [
+        "brief:I12:1"
+      ],
+      "source": [
+        "T4R6",
+        "P38"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 0,
+        "unit": "merged_waits"
+      },
+      "note": "门诊候检与推床等候各设到达位置。",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R020",
+      "relation": "需要联系",
+      "priority": "必需",
+      "action": "stretcher_route",
+      "from_ids": [
+        "brief:E04:1"
+      ],
+      "to_ids": [
+        "brief:I02:1"
+      ],
+      "source": [
+        "T13R5",
+        "P62"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 1,
+        "unit": "continuous_routes"
+      },
+      "note": "抢救至 CT 连续推床，未指定直达门。",
+      "service_user": "stretcher",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R021",
+      "relation": "限制",
+      "priority": "互斥",
+      "action": "route_exclusion",
+      "from_ids": [
+        "brief:E04:1"
+      ],
+      "to_ids": [
+        "brief:I02:1"
+      ],
+      "source": [
+        "T13R5"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 0,
+        "unit": "crossings"
+      },
+      "note": "推床沿途不得穿越门诊候检。",
+      "avoid_ids": [
+        "brief:I06:1"
+      ],
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R022",
+      "relation": "需要联系",
+      "priority": "必需",
+      "action": "specimen_window",
+      "from_ids": [
+        "brief:L02:1"
+      ],
+      "to_ids": [
+        "brief:L03:1"
+      ],
+      "source": [
+        "T13R4",
+        "P47"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 1,
+        "unit": "common_wall_windows"
+      },
+      "note": "共墙交接窗只供标本，送检人员另走工作通道。",
+      "pedestrian": false,
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R023",
+      "relation": "需要联系",
+      "priority": "必需",
+      "action": "staff_route",
+      "from_ids": [
+        "brief:L03:1"
+      ],
+      "to_ids": [],
+      "source": [
+        "T13R4",
+        "P47"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": null,
+        "unit": "work_route"
+      },
+      "note": "送检人员使用工作通道。",
+      "to_external": "controlled_work_route",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R024",
+      "relation": "需要联系",
+      "priority": "必需",
+      "action": "dispensing_face",
+      "from_ids": [
+        "brief:D03:1"
+      ],
+      "to_ids": [
+        "brief:D01:1"
+      ],
+      "source": [
+        "T13R6",
+        "P47"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 1,
+        "unit": "service_faces"
+      },
+      "note": "门诊发药面朝候药区，窗口不通行。",
+      "pedestrian": false,
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R025",
+      "relation": "需要联系",
+      "priority": "必需",
+      "action": "night_service",
+      "from_ids": [
+        "brief:D04:1"
+      ],
+      "to_ids": [],
+      "source": [
+        "T13R6",
+        "P38"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 1,
+        "unit": "service_faces"
+      },
+      "note": "夜间服务急诊，普通门诊可闭诊。",
+      "to_group": "E",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R026",
+      "relation": "可共享",
+      "priority": "必需",
+      "action": "dispensing_supply",
+      "from_ids": [
+        "brief:D02:1"
+      ],
+      "to_ids": [
+        "brief:D03:1",
+        "brief:D04:1"
+      ],
+      "source": [
+        "T4R8",
+        "T13R6"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 2,
+        "unit": "faces_supplied"
+      },
+      "note": "两个服务面共用调剂室。",
+      "cover_all_targets": true,
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R027",
+      "relation": "可共享",
+      "priority": "必需",
+      "action": "shared_service",
+      "from_ids": [
+        "brief:M01:1",
+        "brief:M01:2",
+        "brief:M01:3",
+        "brief:M01:4",
+        "brief:M01:5",
+        "brief:M01:6",
+        "brief:M02:1",
+        "brief:M02:2",
+        "brief:M02:3",
+        "brief:M02:4",
+        "brief:M03:1",
+        "brief:M03:2",
+        "brief:E03:1",
+        "brief:E03:2",
+        "brief:E03:3"
+      ],
+      "to_ids": [],
+      "source": [
+        "P20"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 2,
+        "unit": "client_groups"
+      },
+      "note": "普通门诊和急诊共享该部门，科室层级核查。诊室仅作归组索引。",
+      "to_group": "I",
+      "client_groups": [
+        "M",
+        "E"
+      ],
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R028",
+      "relation": "可共享",
+      "priority": "必需",
+      "action": "shared_service",
+      "from_ids": [
+        "brief:M01:1",
+        "brief:M01:2",
+        "brief:M01:3",
+        "brief:M01:4",
+        "brief:M01:5",
+        "brief:M01:6",
+        "brief:M02:1",
+        "brief:M02:2",
+        "brief:M02:3",
+        "brief:M02:4",
+        "brief:M03:1",
+        "brief:M03:2",
+        "brief:E03:1",
+        "brief:E03:2",
+        "brief:E03:3"
+      ],
+      "to_ids": [],
+      "source": [
+        "P20"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 2,
+        "unit": "client_groups"
+      },
+      "note": "普通门诊和急诊共享该部门，科室层级核查。诊室仅作归组索引。",
+      "to_group": "L",
+      "client_groups": [
+        "M",
+        "E"
+      ],
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R029",
+      "relation": "可共享",
+      "priority": "必需",
+      "action": "shared_service",
+      "from_ids": [
+        "brief:M01:1",
+        "brief:M01:2",
+        "brief:M01:3",
+        "brief:M01:4",
+        "brief:M01:5",
+        "brief:M01:6",
+        "brief:M02:1",
+        "brief:M02:2",
+        "brief:M02:3",
+        "brief:M02:4",
+        "brief:M03:1",
+        "brief:M03:2",
+        "brief:E03:1",
+        "brief:E03:2",
+        "brief:E03:3"
+      ],
+      "to_ids": [],
+      "source": [
+        "P20"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 2,
+        "unit": "client_groups"
+      },
+      "note": "普通门诊和急诊共享该部门，科室层级核查。诊室仅作归组索引。",
+      "to_group": "D",
+      "client_groups": [
+        "M",
+        "E"
+      ],
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R030",
+      "relation": "限制",
+      "priority": "互斥",
+      "action": "separate_handoffs",
+      "from_ids": [
+        "brief:S01:1"
+      ],
+      "to_ids": [
+        "brief:S03:1"
+      ],
+      "source": [
+        "T3R6",
+        "P63"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 0,
+        "unit": "merged_handoffs"
+      },
+      "note": "清洁接收与使用后物品交接分设，共用路段另审。",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R031",
+      "relation": "需要联系",
+      "priority": "必需",
+      "action": "same_clinic_return",
+      "from_ids": [
+        "brief:M01:1",
+        "brief:M01:2",
+        "brief:M01:3",
+        "brief:M01:4",
+        "brief:M01:5",
+        "brief:M01:6",
+        "brief:M02:1",
+        "brief:M02:2",
+        "brief:M02:3",
+        "brief:M02:4",
+        "brief:M03:1",
+        "brief:M03:2"
+      ],
+      "to_ids": [
+        "brief:L02:1"
+      ],
+      "source": [
+        "P60"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 1,
+        "unit": "round_trip_scenario"
+      },
+      "note": "普通门诊首诊后采血，再回同一诊室复诊。记录往返距离和重复路段。",
+      "ordered_stops": [
+        "from",
+        "to",
+        "from"
+      ],
+      "same_instance": [
+        [
+          0,
+          2
+        ]
+      ],
+      "service_user": "patient",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R032",
+      "relation": "需要联系",
+      "priority": "必需",
+      "action": "payment_then_dispensing",
+      "from_ids": [
+        "brief:P02:1"
+      ],
+      "to_ids": [
+        "brief:D03:1"
+      ],
+      "source": [
+        "P60",
+        "T13R6"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 1,
+        "unit": "continuation"
+      },
+      "note": "复诊后缴费再取药。端点为办理服务索引，无窗口通行含义。",
+      "ordered_stops": [
+        "from",
+        "to"
+      ],
+      "after": "R031",
+      "service_user": "patient",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R033",
+      "relation": "需要联系",
+      "priority": "必需",
+      "action": "visitor_route",
+      "from_ids": [
+        "brief:P01:1"
+      ],
+      "to_ids": [],
+      "source": [
+        "P20"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 1,
+        "unit": "visitor_scenario"
+      },
+      "note": "探视者由公共大厅到住院电梯厅，避免穿过诊区。诊区范围和电梯厅实例待定。",
+      "service_user": "visitor",
+      "to_external": "inpatient_lift_lobby",
+      "avoid_scope": "consultation_area",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R034",
+      "relation": "需要联系",
+      "priority": "必需",
+      "action": "bed_lift_transfer",
+      "from_ids": [
+        "brief:I02:1"
+      ],
+      "to_ids": [],
+      "source": [
+        "T13R5",
+        "P62"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 1,
+        "unit": "transfer_scenario"
+      },
+      "note": "住院、手术转运须接入病床梯。夜间场景由 CT 转手术或重症监护，不要求所有转运均经 CT。",
+      "to_external": "bed_capable_lift",
+      "service_user": "stretcher",
+      "transfer_scope": [
+        "inpatient",
+        "surgery"
+      ],
+      "night_destinations": [
+        "surgery",
+        "intensive_care"
+      ],
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R035",
+      "relation": "需要联系",
+      "priority": "必需",
+      "action": "clean_supply",
+      "from_ids": [
+        "brief:S01:1"
+      ],
+      "to_ids": [],
+      "source": [
+        "P63",
+        "T3R6"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 1,
+        "unit": "supply_scenario"
+      },
+      "note": "从后勤院核查洁物至药房或诊区的路线。注明门位及共用路段管理方式。",
+      "origin_external": "logistics_yard",
+      "to_external": "pharmacy_or_consultation_area",
+      "ordered_stops": [
+        "from",
+        "to"
+      ],
+      "document_shared_segments": true,
+      "service_user": "clean_logistics",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R036",
+      "relation": "需要联系",
+      "priority": "必需",
+      "action": "used_goods_return",
+      "from_ids": [
+        "brief:S03:1"
+      ],
+      "to_ids": [],
+      "source": [
+        "P63",
+        "T3R6"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 1,
+        "unit": "recovery_scenario"
+      },
+      "note": "由诊区回收至使用后物品交接点。注明门位及共用路段管理方式。",
+      "to_external": "consultation_area",
+      "ordered_stops": [
+        "to",
+        "from"
+      ],
+      "document_shared_segments": true,
+      "service_user": "used_goods_logistics",
+      "endpoint_status": "proposal"
+    }
+  ],
+  "paired_as_built": false,
+  "instructions": [
+    "候选集合按 demand 整组消费，禁止按笛卡尔积逐对强制。空 to_ids 见 to_group 或 to_external。",
+    "必需/互斥限定 action 描述的服务、路线或接口，不等于正负直连标签。建议须人工审查。",
+    "brief 表示文书或冻结任务明示，proposal 为解释。置信指来源明确度，非通行概率。",
+    "endpoint_status 为 proposal 时，端点仅用于索引服务或提供备选。不得逐室强制。",
+    "两份输入均未核验实建配对。未列关系未知。不得按编号、数组先后强配。"
+  ]
+}

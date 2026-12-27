@@ -1,0 +1,69 @@
+{
+  "variants": [
+    {
+      "id": "chain_seed43",
+      "shape": "chain",
+      "style": "complex_adaptive",
+      "seed": 43,
+      "ref": "v4",
+      "cold": false
+    },
+    {
+      "id": "chain_seed44_new_start",
+      "shape": "chain",
+      "style": "complex_adaptive",
+      "seed": 44,
+      "ref": "v5",
+      "cold": false
+    },
+    {
+      "id": "chain_cold42",
+      "shape": "chain",
+      "style": "complex_adaptive",
+      "seed": 42,
+      "ref": "v4",
+      "cold": true
+    },
+    {
+      "id": "ring_seed43",
+      "shape": "ring",
+      "style": "complex_shared",
+      "seed": 43,
+      "ref": "v4",
+      "cold": false
+    },
+    {
+      "id": "ring_cold44",
+      "shape": "ring",
+      "style": "complex_adaptive",
+      "seed": 44,
+      "ref": "v4",
+      "cold": true
+    },
+    {
+      "id": "chain_area_perturb",
+      "shape": "chain",
+      "style": "complex_adaptive",
+      "seed": 42,
+      "ref": "v4",
+      "cold": false,
+      "perturb": {
+        "room": "F1",
+        "target_delta_m2": 2
+      }
+    },
+    {
+      "id": "new24_ring",
+      "shape": "ring",
+      "style": "complex_adaptive",
+      "seed": 42,
+      "ref": "caseA",
+      "cold": false
+    }
+  ],
+  "cp_limit_seconds": 30,
+  "hint_check_limit_seconds": 2,
+  "selection": "same existing geometry-first acceptance, no retries or outcome-dependent tuning",
+  "failure": "all results retained; CP UNKNOWN is not infeasible; CP feasible but readback fail retained",
+  "perturbation": "one explicit task room target increases by 2m2 within original cap; unchanged all other task fields and hard relations"
+}

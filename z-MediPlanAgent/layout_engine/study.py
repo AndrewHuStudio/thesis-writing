@@ -41,13 +41,6 @@ def replace_group(org, replacement, direct):
     return changed
 
 
-def internal_edges(plan, group):
-    ids = {k for k, v in plan["groups"].items() if v == group}
-    return sorted(
-        sorted([d["a"], d["b"]]) for d in plan["doors"] if d["kind"] != "window" and {d["a"], d["b"]} <= ids
-    )
-
-
 def redesign_check(project, previous, plan, group):
     if protected(previous, group) != protected(plan, group):
         raise Conflict("protected object modified", group)

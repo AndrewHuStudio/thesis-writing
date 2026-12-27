@@ -10,7 +10,6 @@ from .clinical import counters
 from .traffic_design import candidates
 from .traffic_intent import decode_graph, internal_rooms, MODES
 from .floor_input import checked_graph
-from .group_brief import make, BRIEF, current
 
 
 def classify(b):
@@ -285,6 +284,8 @@ def expand(intent, b, variant=0):
     g, sizes = decode_graph(
         dict(groups=pods, hubs=hubs, links=links, entrances=[dict(gate=k, node=v) for k, v in gates.items()]), p
     )
+    from .clinical_routes import apply_routes
+    apply_routes(intent, g, sizes, access, staff)
     for h in given["back"]:
         k = h["id"]
         sizes[k]["cap"] = max(sizes[k]["cap"], sum(10 for e in g["relations"] if k in (e["a"], e["b"])))
@@ -323,13 +324,13 @@ def expand(intent, b, variant=0):
             continue
         soft.append(
             dict(
-                id="freq/" + label,
+                id="prior/" + label,
                 a=a,
                 b=z,
                 type="door",
                 roles=MODES["patient"],
                 level="prefer",
-                source="Frequency",
+                source=b["prediction"].get("model", "Frequency"),
                 basis=f"候选 {score}",
             )
         )

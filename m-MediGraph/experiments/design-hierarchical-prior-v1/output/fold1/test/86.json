@@ -1,0 +1,417 @@
+{
+  "room_ids": [
+    "S001",
+    "S002",
+    "S003",
+    "S004",
+    "S005",
+    "S006",
+    "S007",
+    "S008",
+    "S009",
+    "S011",
+    "S012"
+  ],
+  "rooms": {
+    "S001": {
+      "space_id": "S001",
+      "name": "楼梯与 EV",
+      "type": "vertical_core",
+      "level": "core_block",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S002": {
+      "space_id": "S002",
+      "name": "HALL",
+      "type": "hall",
+      "level": "open_space",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S003": {
+      "space_id": "S003",
+      "name": "LIBRARY / WORK STUDIO",
+      "type": "office",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S004": {
+      "space_id": "S004",
+      "name": "WAITING AREA",
+      "type": "hall",
+      "level": "open_space",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "Z01",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S005": {
+      "space_id": "S005",
+      "name": "卫生间",
+      "type": "toilet",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S006": {
+      "space_id": "S006",
+      "name": "卫生间",
+      "type": "toilet",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S007": {
+      "space_id": "S007",
+      "name": "TREATMENT ROOM",
+      "type": "treatment",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "Z04",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S008": {
+      "space_id": "S008",
+      "name": "RECEPTION",
+      "type": "registration",
+      "level": "semi_open_space",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "Z01",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S009": {
+      "space_id": "S009",
+      "name": "STAFF",
+      "type": "staff_support",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S011": {
+      "space_id": "S011",
+      "name": "COUNSELING ROOM A",
+      "type": "consultation",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "Z02",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S012": {
+      "space_id": "S012",
+      "name": "COUNSELING ROOM B",
+      "type": "consultation",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "Z02",
+      "department_literal": null,
+      "department_alternatives": []
+    }
+  },
+  "room_edges": [
+    {
+      "source": "S001",
+      "target": "S007",
+      "relations": [
+        {
+          "type": "circulation",
+          "reason": "小规模库存仅一明确角色锚点；规划关系待设计确认",
+          "confidence": "low",
+          "source": "design_name_type_rule",
+          "training_observed_region_source_support": 4
+        }
+      ]
+    },
+    {
+      "source": "S001",
+      "target": "S011",
+      "relations": [
+        {
+          "type": "circulation",
+          "reason": "小规模库存仅一明确角色锚点；规划关系待设计确认",
+          "confidence": "low",
+          "source": "design_name_type_rule",
+          "training_observed_region_source_support": 3
+        }
+      ]
+    },
+    {
+      "source": "S001",
+      "target": "S012",
+      "relations": [
+        {
+          "type": "circulation",
+          "reason": "小规模库存仅一明确角色锚点；规划关系待设计确认",
+          "confidence": "low",
+          "source": "design_name_type_rule",
+          "training_observed_region_source_support": 3
+        }
+      ]
+    },
+    {
+      "source": "S004",
+      "target": "S008",
+      "relations": [
+        {
+          "type": "legacy_local",
+          "reason": "reception_waiting",
+          "confidence": "existing_rule",
+          "source": "prior_rules_p1",
+          "training_observed_region_source_support": 12
+        }
+      ]
+    }
+  ],
+  "virtual_nodes": [
+    {
+      "id": "virtual:board:B01",
+      "kind": "board",
+      "label": "普通门诊核心功能",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:intent:circ",
+      "kind": "role_intent",
+      "label": "公共交通意图",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:intent:intake",
+      "kind": "role_intent",
+      "label": "导诊与登记意图",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:zone:Z01",
+      "kind": "zone",
+      "label": "Z01",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:zone:Z02",
+      "kind": "zone",
+      "label": "Z02",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:zone:Z04",
+      "kind": "zone",
+      "label": "Z04",
+      "is_real_room": false
+    }
+  ],
+  "hierarchy_edges": [
+    {
+      "source": "virtual:zone:Z01",
+      "target": "virtual:board:B01",
+      "type": "belongs_to",
+      "reason": "既有14区到三板块映射",
+      "confidence": "high",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "virtual:zone:Z02",
+      "target": "virtual:board:B01",
+      "type": "belongs_to",
+      "reason": "既有14区到三板块映射",
+      "confidence": "high",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "virtual:zone:Z04",
+      "target": "virtual:board:B01",
+      "type": "belongs_to",
+      "reason": "既有14区到三板块映射",
+      "confidence": "high",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S001",
+      "target": "virtual:intent:circ",
+      "type": "role_intent",
+      "reason": "库存名称/用途角色；无空间通行保证",
+      "confidence": "low",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S008",
+      "target": "virtual:intent:intake",
+      "type": "role_intent",
+      "reason": "库存名称/用途角色；无空间通行保证",
+      "confidence": "low",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S004",
+      "target": "virtual:zone:Z01",
+      "type": "belongs_to",
+      "reason": "原名称/用途推导的功能分区",
+      "confidence": "medium",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S007",
+      "target": "virtual:zone:Z04",
+      "type": "belongs_to",
+      "reason": "原名称/用途推导的功能分区",
+      "confidence": "medium",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S008",
+      "target": "virtual:zone:Z01",
+      "type": "belongs_to",
+      "reason": "原名称/用途推导的功能分区",
+      "confidence": "medium",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S011",
+      "target": "virtual:zone:Z02",
+      "type": "belongs_to",
+      "reason": "原名称/用途推导的功能分区",
+      "confidence": "medium",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S012",
+      "target": "virtual:zone:Z02",
+      "type": "belongs_to",
+      "reason": "原名称/用途推导的功能分区",
+      "confidence": "medium",
+      "source_kind": "explicit_semantics_not_access"
+    }
+  ],
+  "unknown_department": [
+    {
+      "id": "S001",
+      "name": "楼梯与 EV",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S002",
+      "name": "HALL",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S003",
+      "name": "LIBRARY / WORK STUDIO",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S004",
+      "name": "WAITING AREA",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S005",
+      "name": "卫生间",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S006",
+      "name": "卫生间",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S007",
+      "name": "TREATMENT ROOM",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S008",
+      "name": "RECEPTION",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S009",
+      "name": "STAFF",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S011",
+      "name": "COUNSELING ROOM A",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S012",
+      "name": "COUNSELING ROOM B",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    }
+  ],
+  "legacy_edge_count": 1,
+  "legacy_truncated_edge_candidates": {
+    "local": 0,
+    "business": 0,
+    "circulation": 0
+  },
+  "sample_id": "86",
+  "sample_class": "C",
+  "mode": "fold_train_only_history",
+  "fold": 1,
+  "split": "test",
+  "excluded_training_source": null,
+  "history_source_groups": [
+    "G040",
+    "G041",
+    "G042",
+    "G051",
+    "G052",
+    "G055",
+    "G058",
+    "G059",
+    "G060",
+    "G061",
+    "G064",
+    "G065",
+    "G071",
+    "G076",
+    "G088",
+    "G091",
+    "G093",
+    "G095",
+    "G102",
+    "G103",
+    "G106",
+    "G109",
+    "G110"
+  ]
+}

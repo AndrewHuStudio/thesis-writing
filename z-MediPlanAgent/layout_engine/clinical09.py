@@ -1,8 +1,61 @@
 """Flag clinical conflicts without substituting guessed clinical standards for evidence."""
 
+from collections import defaultdict
 from itertools import product
 import networkx as nx
 from .openings import common
+
+
+def index(p):
+    ids = defaultdict(list)
+    for key, r in p["rooms"].items():
+        ids[r["activity"]].append(key)
+    return ids
+
+
+def interfaces(p):
+    ids = index(p)
+    pairs = []
+    for a, b, kind, basis in [
+        ("CT机房", "CT控制", "operation", "一机一控操作面，防护与净空另验"),
+        ("DR机房", "摄片控制", "operation", "一机一控操作面"),
+        ("护士站", "观察", "observe", "护理观察，视线需另验"),
+        ("护士站", "输液", "observe", "共享照护"),
+        ("护士站", "配液", "near", "工作联系"),
+        ("取药等候", "取药", "window", "患者经窗口"),
+        ("取药", "调剂", "transfer", "药品交接"),
+        ("调剂", "药库", "stock", "药品补给"),
+        ("污洗", "污物暂存", "waste", "受控收运"),
+        ("污物专梯", "污洗", "waste", "专用转运"),
+    ]:
+        if ids[a] and ids[b]:
+            for j in range(max(len(ids[a]), len(ids[b]))):
+                pairs.append(
+                    dict(a=ids[a][j % len(ids[a])], b=ids[b][j % len(ids[b])], kind=kind, basis=basis)
+                )
+    return pairs
+
+
+def cases(p):
+    if "commission09" in p:
+        return interfaces(p)
+    by_name = {r["name"]: k for k, r in p["rooms"].items()}
+    out = []
+    for a, b, kind, basis in [
+        ("CT机房", "CT控制", "operation", "房间用途，观察及防护待核"),
+        ("DR机房", "摄片控制", "operation", "房间用途，观察及防护待核"),
+        ("护士站", "输液", "observe", "治疗平台与护理观察假设"),
+        ("护士站", "观察", "observe", "近距离照护假设"),
+        ("护士站", "配液", "near", "工作配合"),
+        ("取药等候", "取药", "window", "患者只能在窗口接受服务"),
+        ("取药", "调剂", "transfer", "药品交接，不赋予患者通行"),
+        ("调剂", "药库", "stock", "同一药事流程"),
+        ("污物与污洗专用梯", "污洗", "waste", "任务书污物专用梯"),
+        ("污洗", "污物暂存", "waste", "污洗与暂存的受控联系"),
+    ]:
+        if a in by_name and b in by_name:
+            out.append(dict(a=by_name[a], b=by_name[b], kind=kind, basis=basis))
+    return out
 
 
 def concerns(p, i, t):

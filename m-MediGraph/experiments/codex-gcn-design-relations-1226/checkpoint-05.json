@@ -1,0 +1,155 @@
+{
+  "step": "strict pilot",
+  "decision": {
+    "margins": {
+      "MatchedMLP": {
+        "seed": [
+          -0.007177297469199984,
+          -0.010047228233312222
+        ],
+        "fold": [
+          -0.004558645649405946,
+          -0.012250412362057927
+        ],
+        "pooled": -0.008612262851256103
+      },
+      "Off": {
+        "seed": [
+          -0.01027077552701089,
+          -0.006056026769123313
+        ],
+        "fold": [
+          -0.0029534245948784066,
+          -0.012839391184723992
+        ],
+        "pooled": -0.008163401148067073
+      },
+      "Permuted": {
+        "seed": [
+          6.951685783801453e-05,
+          0.0016138791195693947
+        ],
+        "fold": [
+          0.0017060296248534446,
+          6.595435958323126e-05
+        ],
+        "pooled": 0.0008416979887037046
+      }
+    },
+    "expand": false
+  },
+  "counts": {
+    "all": {
+      "plans": 44,
+      "sources": 40,
+      "n": 4023,
+      "pos": 4110,
+      "endpoints": 3721,
+      "pairs": 306638
+    },
+    "large": {
+      "plans": 16,
+      "sources": 16,
+      "n": 2847,
+      "pos": 2982,
+      "endpoints": 2662,
+      "pairs": 272301
+    }
+  },
+  "models": {
+    "Frequency": {
+      "recall": 0.23719913093901712,
+      "node_coverage": 0.551232284966337,
+      "known_precision": 0.7631754444626164,
+      "unknown_share": 0.9205837343032909,
+      "hits": 974.8884281593604,
+      "budget": 16085.0,
+      "correct_coverage": 0.29312274505394775
+    },
+    "GroupDemand": {
+      "recall": 0.3262725048060185,
+      "node_coverage": 0.5503173518442988,
+      "known_precision": 0.7874425627079918,
+      "unknown_share": 0.8941276999329383,
+      "hits": 1340.979994752736,
+      "budget": 16085.0,
+      "correct_coverage": 0.3595358443809977
+    },
+    "InventoryMLP": {
+      "recall": 0.3114711522411988,
+      "node_coverage": 0.4744577883933403,
+      "known_precision": 0.8087289183066889,
+      "unknown_share": 0.9015850908914194,
+      "hits": 1280.1464357113273,
+      "budget": 16085.0,
+      "correct_coverage": 0.33002222660140834
+    },
+    "MatchedMLP": {
+      "recall": 0.31700324344101194,
+      "node_coverage": 0.4673441241022155,
+      "known_precision": 0.8156514159760346,
+      "unknown_share": 0.9006695383789752,
+      "hits": 1302.8833305425592,
+      "budget": 16085.0,
+      "correct_coverage": 0.33211324818658927
+    },
+    "OriginalGCN": {
+      "recall": 0.31229030801837054,
+      "node_coverage": 0.45051360269877383,
+      "known_precision": 0.8161877031133494,
+      "unknown_share": 0.9022340777232543,
+      "hits": 1283.5131659555032,
+      "budget": 16085.0,
+      "correct_coverage": 0.33465938163575054
+    },
+    "TypedGCN": {
+      "recall": 0.30839098058975584,
+      "node_coverage": 0.47286266286977036,
+      "known_precision": 0.8110614957673165,
+      "unknown_share": 0.902835453249602,
+      "hits": 1267.4869302238965,
+      "budget": 16085.0,
+      "correct_coverage": 0.33078461127516723
+    },
+    "Off": {
+      "recall": 0.3165543817378229,
+      "node_coverage": 0.47121109660633764,
+      "known_precision": 0.8089878024731387,
+      "unknown_share": 0.8999898435694318,
+      "hits": 1301.0385089424522,
+      "budget": 16085.0,
+      "correct_coverage": 0.3346300380459428
+    },
+    "Permuted": {
+      "recall": 0.30754928260105213,
+      "node_coverage": 0.47172813367170724,
+      "known_precision": 0.8107135185461496,
+      "unknown_share": 0.9030577585557864,
+      "hits": 1264.0275514903242,
+      "budget": 16085.0,
+      "correct_coverage": 0.3298168959238018
+    }
+  },
+  "paired": {
+    "n_sources": 40,
+    "recall": {
+      "delta": -0.008612262851256111,
+      "ci95": [
+        -0.01568600434716729,
+        -0.001445783724101823
+      ],
+      "groups_up": 7,
+      "groups_down": 22
+    },
+    "node_coverage": {
+      "delta": 0.0055185387675548495,
+      "ci95": [
+        -0.011453882071174768,
+        0.021753069290117326
+      ],
+      "groups_up": 13,
+      "groups_down": 6
+    }
+  },
+  "remaining": "conditional execution and independent replay"
+}

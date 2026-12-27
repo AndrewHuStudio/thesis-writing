@@ -399,10 +399,14 @@ def program(a, read, *, capacity=False):
     pp = p | dict(
         rooms=rooms, services=sorted({r["service"] for r in rooms.values()}), brief=brief, trips=trips
     )
+    if capacity:
+        from .planning_balance import ledger
+
+        brief["balance"] = ledger(pp)
     clinical = conditions(pp, [], "capacity") | dict(requirements=[])
     prediction = predict(rooms)
-    if prediction.get("model") != "Frequency" or not prediction.get("candidates"):
-        raise ToolError("prediction", "Frequency 未就绪 " + prediction.get("status", ""))
+    from .access_policy import require_ready
+    require_ready(prediction)
     b = make(
         {PROJECT: a["project_revision"]},
         problem=pp,

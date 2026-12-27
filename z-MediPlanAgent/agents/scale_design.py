@@ -11,7 +11,7 @@ from core.tools import SHORT_TEXT, ToolError, object_schema
 from core.model import ApiyiModel, encode
 from layout_engine.site import approach_face, anchors
 from layout_engine.validation import fingerprint
-from tools.group_brief import PROJECT, BRIEF, ORG, STUDY, FLOOR, ALL, POS, current, ORGANIZE
+from tools.group_brief import PROJECT, BRIEF, ORG, STUDY, ALL, POS, current, ORGANIZE
 from tools.group_design import ARTIFACTS, SELECT, artifact
 from tools.traffic_sections import PARTS
 from tools.traffic_design import context, design_tools
@@ -52,23 +52,34 @@ def access_basis(a, read, patterns):
     from tools.traffic_design import candidates
 
     pred = b["prediction"]
-    if pred["model"] != "Frequency" or pred["status"] != "scored" or not pred["candidates"]:
-        raise ToolError("prior", "本版无有效 Frequency，不得假定已读取")
+    from tools.access_policy import require_ready
+    require_ready(pred)
     return dict(
         brief_revision=a["brief_revision"],
-        model="Frequency",
+        model=pred["model"], status=pred["status"],
+        input_sha256=pred.get("input_sha256"), checkpoint_sha256=pred.get("checkpoint_sha256"),
         candidates=candidates(b),
+        inference_provenance={k:pred[k] for k in ("feature_protocol","package_manifest_sha256","freeze_run_sha256","selection","requested_budget","budget","requested_model","architecture","node_features","pair_features","path_features","candidate_node_coverage","fold","seed") if k in pred},
         typology=patterns,
         meaning="P 为无向直接连通排序。FOY 是入口厅代理，SPINE 是其他公共交通代理。"
         "类型统计仅限所选公共子图。可不借用。两者均不表示通行权、实体门、法规或指定的形体。",
     )
 
 
+def consult_basis(a,read,patterns):
+    """User-facing research consultation pages, distinct from the full internal
+    access_basis used to fingerprint an organization. Old models stay unchanged."""
+    b=current(read,BRIEF,a['brief_revision']);pred=b['prediction']
+    if pred.get('feature_protocol')=='query-path-153-47-12/1':
+        from tools.traffic_design import consult
+        return consult(a,read=read)|dict(typology=patterns)
+    return access_basis(a,read,patterns)
+
 def programme_for(p, base):
     def run(a, read):
         b = base.run(a, read)
-        if b["prediction"].get("model") != "Frequency" or not b["prediction"].get("candidates"):
-            raise ToolError("prior", "要求本地 Frequency 评分成功")
+        from tools.access_policy import require_ready
+        require_ready(b["prediction"])
         # Explicit functional scope of these three commissions, separate from predicted contacts.
         back = {"生化检验", "血液检验", "标本接收", "洗消", "护士站", "医护梯", "污物与污洗专用梯"}
         b["staff_only"] = sorted(k for k, r in p["rooms"].items() if r["name"] in back)
@@ -149,8 +160,8 @@ def instruments(p, store):
         programme_for(p, analyst),
         replace(
             consult,
-            run=partial(access_basis, read=store.read, patterns=patterns),
-            description="读取同版 Frequency 直连候选和三种脱敏 Typology 关系。",
+            run=partial(consult_basis, read=store.read, patterns=patterns),
+            description="读取同版已选模型的直连候选或显式关闭回执，以及三种脱敏 Typology 关系。",
         ),
         replace(edit, run=change),
         replace(
@@ -274,7 +285,9 @@ class ScaleRuntime(GroundRuntime):
             n = self.store.read([BRIEF])[BRIEF][0]
             if not consulted(state, n):
                 return {k: v for k, v in scope.items() if k in {"consult_access", "finish"}}
-            scope.pop("consult_access", None)
+            brief=self.store.read([BRIEF])[BRIEF][1]
+            if brief.get("prediction",{}).get("feature_protocol")!="query-path-153-47-12/1":
+                scope.pop("consult_access", None)
             r, d, stale = self.store.describe([PARTS])[PARTS]
             # Keep the formal access validator reachable even on an incomplete draft.
             # Removing the action here caused a misleading permission_denied instead of design feedback.

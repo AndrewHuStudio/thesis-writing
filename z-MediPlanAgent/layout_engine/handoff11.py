@@ -107,18 +107,27 @@ def reserve(m, r, c):
                 separate(m, [term for j in (0, 1) for term in (v[j + 2] <= space[j], space[j + 2] <= v[j])])
 
 
-def protected(c, plan):
-    from shapely import box, Polygon
+def outdoor_observations(c, plan, voids=()):
+    """Classify intersections in the same pose. Never credit a void as usable space."""
+    from shapely import box, Polygon, union_all
 
+    gaps = union_all([Polygon(v["outline"], v.get("holes", [])) for v in voids])
     for e in c.get("exterior_uses", []):
         if e["use"] == "unprogrammed":
             continue
         q = strip([round(x * 10) for x in plan["boxes"][e["node"]]], e)
         site = c["reserve_domain"]
         region = box(*(x / 10 for x in q))
-        if (
-            not Polygon(site["exterior"], site.get("holes", [])).covers(region)
-            or any(region.intersection(box(*v)).area > 1e-6 for v in plan["boxes"].values())
-            or any(region.intersection(Polygon(v["outline"])).area > 1e-6 for v in plan.get("courts", ()))
-        ):
-            yield "outdoor use " + e["node"] + " " + e["use"]
+        inside = Polygon(site["exterior"], site.get("holes", [])).covers(region)
+        busy = [k for k, b in plan["boxes"].items() if region.intersection(box(*b)).area > 1e-6]
+        court = any(region.intersection(Polygon(v["outline"])).area > 1e-6 for v in plan.get("courts", ()))
+        yield dict(node=e["node"], use=e["use"], side=e["side"], depth_m=e["depth"],
+                   extent_m=list(region.bounds), inside=bool(inside), occupied=busy, court=court,
+                   clear=bool(inside and not busy and not court),
+                   coincident_void_m2=round(region.intersection(gaps).area, 4))
+
+
+def protected(c, plan):
+    for row in outdoor_observations(c, plan):
+        if not row["clear"]:
+            yield "outdoor use " + row["node"] + " " + row["use"]

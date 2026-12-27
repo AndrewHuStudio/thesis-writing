@@ -30,10 +30,9 @@ def inputs(d, binding, mode):
 
 
 def overlap(a, b):
-    for j in (0, 1):
-        if a[j] == b[j + 2] or a[j + 2] == b[j]:
-            return max(0, min(a[3 - j], b[3 - j]) - max(a[1 - j], b[1 - j]))
-    return 0
+    from .openings import common
+    wall = common(a, b)
+    return wall[3] - wall[2] if wall else 0
 
 
 def score(cfg, plan):

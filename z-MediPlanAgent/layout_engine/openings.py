@@ -2,7 +2,8 @@
 
 from math import dist, ceil
 import networkx as nx
-from shapely import box, Point, LineString, union_all
+from shapely import Point, LineString, union_all
+from .metric_precision import coordinate, box
 from .packing import Conflict
 from .site import anchors, approach_face, redline
 
@@ -47,6 +48,7 @@ def axis(coords, pitch, avoid=()):
 
 def common(a, b):
     """Return fixed axis, coordinate and shared interval."""
+    a, b = tuple(map(coordinate, a)), tuple(map(coordinate, b))
     for dim in (0, 1):
         if a[dim] == b[dim + 2] or a[dim + 2] == b[dim]:
             low = max(a[1 - dim], b[1 - dim])

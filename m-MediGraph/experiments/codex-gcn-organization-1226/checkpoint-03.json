@@ -1,0 +1,43 @@
+{
+  "stage": "protocol",
+  "mode": "Exploratory repeated group folds. inventory-only, known use and sanitized purpose words. No annotated level. No target answers, regions, coordinates or geometry.",
+  "data": "courtyard-corrected-v1/run01",
+  "sources": 105,
+  "plans": 110,
+  "n": 10356,
+  "positive": 10475,
+  "negative": 10843,
+  "pairs": 914943,
+  "primary": "OrgMLP minus BaseMLP 4N micro recall, tie expectation. OrgGCN minus OrgMLP for propagation.",
+  "references": [
+    "Frequency",
+    "SoftMLP",
+    "SoftGCN"
+  ],
+  "arms": [
+    "OrgFrequency",
+    "BaseMLP",
+    "TextMLP",
+    "OrgMLP",
+    "BaseGCN",
+    "OrgGCN",
+    "Off"
+  ],
+  "method": "SoftNet 153+55. Replace 42 union slots by 22 roles, 2 quantities, 18 donor features. Direct rule messages only and recurrent contact allocation with fractional 2N cutoff. No new virtual nodes.",
+  "controls": "Base removes replacement slots except z. Text retains roles/counts/service compatibility. Off reuses OrgGCN weights without propagation.",
+  "split": "5x66/22/22, same three source-group inner holds for logits and historical statistics",
+  "seeds": [
+    20261207,
+    20261208,
+    20261209
+  ],
+  "epochs": 15,
+  "budgets": [
+    1,
+    4,
+    8
+  ],
+  "selection": "earliest highest val 1N",
+  "bootstrap": "paired sources, 2000 draws, seed 20261207",
+  "example": "brief.json; fold 0; 3 seeds mean OrgMLP; global 4N fractional ties; no hard edge"
+}

@@ -9,7 +9,6 @@ from tools.group_brief import (
     BRIEF,
     ORG,
     STUDY,
-    FLOOR,
     ALL,
     BASE,
     POS,
@@ -28,7 +27,7 @@ from layout_engine.joint_search import solve
 from . import program_revision as revision
 from .coop_design import Joint, DESIGN, METHOD, publish
 from .group_design import STANDARDS, roles, progress
-from .scale_design import RestrictedTransport, access_basis, consulted, usage
+from .scale_design import RestrictedTransport, access_basis, consult_basis, consulted, usage
 from .layer_design import CONCEPT, REVIEW, status as view, study as trial
 
 MODE = "brief09"
@@ -192,6 +191,13 @@ def status(store, state):
             obs["organization_options"] = patterns()
     if who == "analyst":
         obs["planning"] = facts(p)
+        attempts = [e["arguments"].get("peak_hour") for e in state.get("evidence", ())
+                    if e.get("tool") == PROGRAM.name and isinstance(e.get("arguments"), dict)]
+        if attempts:
+            obs["planning"]["prior_peak_assumptions"] = attempts[-3:]
+            obs["planning"]["revision_note"] = (
+                "这是草案假设。若改客流请交代原假设为何不适用。优先按接触次数、占室分钟及利用率推导房数。"
+            )
     m, o, stale = data[ORG]
     if m and not stale:
         obs["interfaces"] = o["intent"]["coordination"]
@@ -307,8 +313,8 @@ def runtime(model, store, load_prompt, *, structure11=False, contacts11b=None,
     )
     consult = replace(
         topology_tools(store)[0],
-        run=partial(access_basis, read=store.read, patterns=prior),
-        description="读取本版房表的真实 Frequency 候选与训练标注六类组织特征。",
+        run=partial(consult_basis, read=store.read, patterns=prior),
+        description="读取本版房表已选模型的候选或显式关闭回执，与训练标注六类组织特征。",
     )
     issue = replace(
         ORGANIZE,
@@ -317,11 +323,11 @@ def runtime(model, store, load_prompt, *, structure11=False, contacts11b=None,
             **BASE,
             brief_revision=POS,
             concept=CONCEPT,
-            review=seq(RECORD, 1, 8),
+            review=seq(RECORD, 0, 8),
             typology_review=METHOD,
             coordination=DESIGN,
         ),
-        description="提交公共骨架、角色分配、操作关系与备选比较。review 仅取 1 至 8 条，建议重点 3 至 5 条，每项含 id,a,b,action,reason。",
+        description="提交公共骨架、角色分配、操作关系与备选比较。review 取 0 至 8 条。关闭预测或没有可用候选时必须为空；有候选时选有意义的少数，每项含 id,a,b,action,reason。",
     )
     if structure11:
         from tools.organization11 import STRUCTURE
@@ -340,8 +346,11 @@ def runtime(model, store, load_prompt, *, structure11=False, contacts11b=None,
     select = replace(SELECT, run=choose)
     if decisions13:
         if not structure11 or contacts11b != "rank":
-            raise ValueError("decisions13 requires structured Frequency")
+            raise ValueError("decisions13 requires structured contact ranking")
         analyst, consult, issue, plan, select = decision_tools(analyst, consult, issue, plan, select, store.read)
+    from tools.clinical_routes import with_routes
+
+    issue = with_routes(issue)
     grants = dict(lead=[select], analyst=[analyst], topology=[consult, issue], layout=[plan])
     active = [
         replace(a, tools=tuple(t.name for t in grants[a.name]), read_keys=ALL, prompt="group/brief_" + a.name)

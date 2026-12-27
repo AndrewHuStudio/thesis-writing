@@ -5,7 +5,7 @@ from time import perf_counter
 from core.artifacts import Artifact
 from core.tools import REVISION, SHORT_TEXT, Tool, ToolError, object_schema
 from tools.design_brief import IDENTIFIER, entries
-from tools.design_issues import feedback_tools, issue_records
+from tools.design_issues import issue_records
 from tools.layout_contract import (
     CURRENT_KEYS,
     FLOOR_LAYOUT,
@@ -301,15 +301,6 @@ def verify_issue(args, current, read):
         measure(Snapshot(read), current[LAYOUT_KEY][1])
 
 
-REPORT, VERIFY = feedback_tools(
-    agent="layout",
-    suggested_agents=("analyst", "topology"),
-    source_keys=(*CURRENT_KEYS, STUDY_KEY, LAYOUT_KEY),
-    verify=verify_issue,
-    report_name="report_layout_issue",
-    verify_name="verify_layout_issue",
-)
-
 GENERATE = Tool(
     "generate_layout",
     "Create a measured study from project.layout_site and pinned ready sources. "
@@ -339,24 +330,3 @@ PUBLISH = Tool(
     publish,
     publishes=LAYOUT_KEY,
 )
-INSPECT = "inspect_layout"
-MEASURE = "measure_floor_layout"
-LAYOUT_TOOLS = (GENERATE, REPAIR, PUBLISH, REPORT, VERIFY)
-
-
-def layout_tools(store):
-    return (
-        *LAYOUT_TOOLS,
-        Tool(
-            INSPECT,
-            "Compare measured alternatives, 1-based. Inspect after every generation or local repair. For waiting_units, recommended minimizes longest and median qualified patient returns, then cross-hall distance, traffic share and approach.",
-            object_schema(study_revision=POSITIVE_REVISION),
-            lambda args: inspect(store, args),
-        ),
-        Tool(
-            MEASURE,
-            "Independently remeasure the delivered floor_layout revision, binding, sources and assigned waiting journeys.",
-            object_schema(revision=POSITIVE_REVISION),
-            lambda args: verify_current(store, args), observation=True,
-        ),
-    )

@@ -1,31 +1,12 @@
 """Frozen access evidence for design judgement, never a membership rule."""
 
 import json
-from .medigraph import TAXONOMY_PATH, FROZEN_RUN, score_instances
-from layout_engine.validation import fingerprint
 
 
-def predict(rooms, model="GCN", public=True):
-    taxonomy = json.loads(TAXONOMY_PATH.read_bytes())
-    inputs = []
+def predict(rooms, model=None, public=True):
+    from .group_brief import forecast
+    return forecast(rooms, model=model, public=public)
 
-    def node(k, kind, level, zone, scope):
-        inputs.append(
-            dict(
-                id=k,
-                semantics=dict(type=kind, level=level, functional_zone=zone, known="confirmed", scope=scope),
-            )
-        )
-
-    for k, r in rooms.items():
-        level = {"hall": "open_space", "vertical_core": "core_block"}.get(r["kind"], "room")
-        node(k, r["kind"], level, r.get("zone", "unknown"), r.get("scope", "unknown"))
-    if public:
-        node("FOY", "hall", "open_space", "Z01", "shared_public_service")
-        node("SPINE", "corridor", "open_space", "Z14", "outpatient")
-    payload = dict(taxonomy_version=taxonomy["version"], instances=inputs)
-    raw = score_instances(payload, model=model, frozen_run=FROZEN_RUN)
-    return raw | dict(input_sha256=fingerprint(payload), instances=inputs)
 
 
 def pairs(prediction):

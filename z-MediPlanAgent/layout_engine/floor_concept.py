@@ -61,7 +61,8 @@ def compile_mass(g, sizes, concept):
         seen.add(frozenset((a, b)))
         links.append(edge | dict(a=a, b=b))
     for gate, scope in concept["catchments"].items():
-        role = "patient" if gate == "main" else gate
+        role = next((e.get("entrance_role") for e in g["relations"] if e["type"]=="interface" and e["b"]=="@"+gate and e.get("entrance_role")), None)
+        role = role or ("patient" if gate == "main" else gate)
         net = nx.Graph()
         for edge in g["relations"]:
             if (
@@ -107,12 +108,10 @@ def reserve_court(m, r, spec):
 
 
 def structural_limits(m, r, c):
-    from .orthogonal import separate
+    from .floor_policy import public_spans, span_limits
 
-    for k in c.get("clear_span", []):
-        # Bound at least one axis by the maximum real bay before laying out the rooms.
-        # Both orientations remain free. The actual column check still has to pass.
-        separate(m, [r[k][i + 2] - r[k][i] <= round(10 * c["pitch"]) + 4 for i in range(2)])
+    span_limits(m, r, public_spans(c))
+    span_limits(m, r, c.get("retained_spans", {}).items())
     for k, axis in c["orientation"].items():
         m.add(r[k][axis + 2] - r[k][axis] >= round(10 * c["min_length"][k]))
         m.add(r[k][axis + 2] - r[k][axis] >= r[k][3 - axis] - r[k][1 - axis])
@@ -252,10 +251,10 @@ def failures(c, plan, g):
         length = r[axis + 2] - r[axis]
         if length + 1e-6 < max(c["min_length"][k], r[3 - axis] - r[1 - axis]):
             yield "axis " + k
-    for k in c.get("clear_span", []):
-        r = plan["boxes"][k]
-        if min(r[2] - r[0], r[3] - r[1]) > c["pitch"] + 0.400001:
-            yield "span " + k
+    from .floor_policy import public_spans, span_excess
+    dm = {k: [v * 10 for v in plan["boxes"][k]] for k, _ in public_spans(c)}
+    for k, _, _ in span_excess(dm, public_spans(c)):
+        yield "span " + k
     spec = c.get("court")
     if len(plan["courts"]) != int(bool(spec)):
         yield "unplanned or missing court"

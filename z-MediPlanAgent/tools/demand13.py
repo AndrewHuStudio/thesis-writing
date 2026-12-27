@@ -26,7 +26,14 @@ CAPACITY = object_schema(
 )
 
 
+# Optional data are explicitly simulations. Do not invent a day total to fill a form.
+CAPACITY["properties"]["day"] = object_schema(
+    floor_unique=POSITIVE, hour_share=POSITIVE | {"maximum": 1}
+)
+CAPACITY["properties"]["demand"]["items"]["properties"]["minutes"] = POSITIVE
 CAPACITY["description"] = (
+    "可提供 day.floor_unique 本层日独立到诊及 hour_share 峰小时份额，相乘向上取整为 peak_hour。"
+    "无可信日量时省略 day，说明峰时依据。不要为通过校验下调到诊。minutes 可省，含周转，不等于全程停留。"
     "高峰独立到诊 peak_hour 不含陪同。capacity.basis 说明本层模拟量来源、时窗与分科依据。without_consult 为该小时仅检查等不问诊人数。demand 对每种问诊用途各列一次，activity 照录用途，first 为本小时新到且需问诊的人，returns 是同一小时所有额外回诊接触次数，包括早先来访者回科。不要把后续时段的回诊也算在本小时。per_room_hour 是每间每小时服务率，utilization 为利用率(0,1]。按分科核对供需，不能用其他科室闲置能力抵消不足。"
 )
 
@@ -71,7 +78,10 @@ def assess(peak_hour, rooms, plan):
         initial += first
         by_use[key] = dict(rooms=len(ids), contacts=float(need), capacity=float(available))
         if need > available:
-            errors.append(f"{key} 需{float(need):g}次，{len(ids)}间供{float(available):g}次")
+            from math import ceil
+            n = ceil(need / (rate * util))
+            errors.append(f"{key} 需{float(need):g}次，{len(ids)}间供{float(available):g}次。"
+                          f"按每接触{float(60 / rate):.2f}分钟与利用率{float(util):.3g}，当前假设下至少{n}间")
             affected.extend(ids)
     if initial + only != arrivals:
         errors.insert(
@@ -106,4 +116,7 @@ def verified(brief):
     saved = p["brief"].get("consultation")
     if not saved or assess(p["brief"]["peak_hour"], p["rooms"], saved["assumptions"]) != saved:
         raise ToolError("capacity_source", "须由 Analyst 提交本版已核算的分科供需。")
+    from .planning_balance import verify_ledger
+
+    verify_ledger(p)
     return brief

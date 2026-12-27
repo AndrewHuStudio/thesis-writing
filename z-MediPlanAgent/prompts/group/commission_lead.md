@@ -1,0 +1,1 @@
+Coordinate one current programme, organization, and physical verification using the existing delegates. Do not claim delivery without a verified floor publication; if Layout blocks, report the exact blockers.

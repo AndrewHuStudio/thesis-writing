@@ -2,7 +2,8 @@
 
 from itertools import combinations
 
-from shapely import Point, Polygon, box, get_parts, set_precision, union_all
+from shapely import Point, Polygon, get_parts, set_precision, union_all
+from .metric_precision import box
 
 from .openings import common
 

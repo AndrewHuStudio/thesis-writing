@@ -1,0 +1,44 @@
+{
+  "scenarios": [
+    {
+      "id": "ring_profile42",
+      "shape": "ring",
+      "ref": "v6ring",
+      "seed": 42,
+      "radius": 35,
+      "ir": 1,
+      "coverage_min_pct": 78,
+      "gap_weight": 22,
+      "route_weight": 3,
+      "interface_reward": 40
+    },
+    {
+      "id": "chain_profile42",
+      "shape": "chain",
+      "ref": "v6chain",
+      "seed": 42,
+      "radius": 35,
+      "ir": 1,
+      "coverage_min_pct": 70,
+      "gap_weight": 22,
+      "route_weight": 3,
+      "interface_reward": 40
+    },
+    {
+      "id": "new24_profile43",
+      "shape": "ring",
+      "ref": "new24",
+      "seed": 43,
+      "radius": 35,
+      "ir": 1,
+      "coverage_min_pct": 70,
+      "gap_weight": 22,
+      "route_weight": 3,
+      "interface_reward": 40
+    }
+  ],
+  "seconds_each": 65,
+  "history": "training fold0 normalized medians, penalty absolute ratio deviation; role not observed omit penalty",
+  "soft_area": "penalty 28 per excess m2 over 105% task target; does not narrow old hard room caps",
+  "scope": "same fixed geometry task and topology; distinct new24 task separately"
+}

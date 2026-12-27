@@ -1,0 +1,1172 @@
+{
+  "scope": "existing programmatic research pressure task, no final layout read",
+  "request": {
+    "id": "Campus",
+    "project": {
+      "layout_site": {
+        "units": "m",
+        "frame": "XY east / north",
+        "boundary": {
+          "polygon": {
+            "exterior": [
+              [
+                0,
+                0
+              ],
+              [
+                155,
+                0
+              ],
+              [
+                155,
+                146
+              ],
+              [
+                0,
+                146
+              ]
+            ],
+            "holes": []
+          }
+        },
+        "buildable_areas": [
+          {
+            "polygon": {
+              "exterior": [
+                [
+                  5,
+                  5
+                ],
+                [
+                  150,
+                  5
+                ],
+                [
+                  150,
+                  141
+                ],
+                [
+                  5,
+                  141
+                ]
+              ],
+              "holes": []
+            }
+          }
+        ],
+        "entrance_anchors": [
+          {
+            "id": "main",
+            "role": "patient",
+            "point": [
+              77.5,
+              0
+            ],
+            "primary": true
+          },
+          {
+            "id": "staff",
+            "role": "staff",
+            "point": [
+              0,
+              100.74
+            ]
+          },
+          {
+            "id": "in",
+            "role": "logistics",
+            "point": [
+              65.1,
+              146
+            ]
+          },
+          {
+            "id": "out",
+            "role": "waste",
+            "point": [
+              155,
+              91.98
+            ]
+          },
+          {
+            "id": "side",
+            "role": "patient",
+            "point": [
+              155,
+              48.18
+            ],
+            "groups": [
+              "耳鼻喉科"
+            ]
+          }
+        ],
+        "optional_anchors": []
+      },
+      "fixed_objects": []
+    },
+    "departments": {
+      "内科": 8,
+      "眼科": 8,
+      "儿科": 8,
+      "外科": 8,
+      "骨科": 8,
+      "全科": 8,
+      "皮肤科": 8,
+      "神经内科": 8,
+      "口腔科": 8,
+      "耳鼻喉科": 8
+    },
+    "floors": 3,
+    "pharmacy": true,
+    "imaging": true,
+    "lab": true,
+    "specialties": {
+      "眼科": "眼底检查",
+      "儿科": "儿保检查",
+      "骨科": "骨科检查"
+    }
+  },
+  "schedule": [
+    {
+      "key": "s1",
+      "group": "综合服务",
+      "kind": "registration",
+      "name": "挂号收费",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s2",
+      "group": "综合服务",
+      "kind": "pharmacy_counter",
+      "name": "取药窗口",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s3",
+      "group": "综合服务",
+      "kind": "pharmacy",
+      "name": "门诊药房",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s4",
+      "group": "综合服务",
+      "kind": "vertical_core",
+      "name": "公共电梯厅",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s5",
+      "group": "综合服务",
+      "kind": "vertical_core",
+      "name": "公共楼梯",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s6",
+      "group": "内科",
+      "kind": "hall",
+      "name": "内科候诊",
+      "count": 1,
+      "minimum_seats": 12
+    },
+    {
+      "key": "s7",
+      "group": "内科",
+      "kind": "consultation",
+      "name": "内科诊室",
+      "count": 8,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s8",
+      "group": "内科",
+      "kind": "triage",
+      "name": "内科分诊台",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s9",
+      "group": "内科",
+      "kind": "treatment",
+      "name": "内科处置",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s10",
+      "group": "内科",
+      "kind": "toilet",
+      "name": "内科卫生间",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s11",
+      "group": "内科",
+      "kind": "examination",
+      "name": "内科检查",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s12",
+      "group": "共享医技",
+      "kind": "imaging",
+      "name": "影像检查",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s13",
+      "group": "内科",
+      "kind": "waste_handling",
+      "name": "内科污物暂存",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s14",
+      "group": "内科",
+      "kind": "staff_support",
+      "name": "内科医护休息",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s15",
+      "group": "内科",
+      "kind": "sterile_supply",
+      "name": "内科洁物间",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s16",
+      "group": "内科",
+      "kind": "office",
+      "name": "内科医办",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s17",
+      "group": "内科",
+      "kind": "storage",
+      "name": "内科库房",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s18",
+      "group": "眼科",
+      "kind": "hall",
+      "name": "眼科候诊",
+      "count": 1,
+      "minimum_seats": 12
+    },
+    {
+      "key": "s19",
+      "group": "眼科",
+      "kind": "consultation",
+      "name": "眼科诊室",
+      "count": 8,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s20",
+      "group": "眼科",
+      "kind": "triage",
+      "name": "眼科分诊台",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s21",
+      "group": "眼科",
+      "kind": "treatment",
+      "name": "眼科处置",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s22",
+      "group": "眼科",
+      "kind": "toilet",
+      "name": "眼科卫生间",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s23",
+      "group": "眼科",
+      "kind": "examination",
+      "name": "眼底检查",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s24",
+      "group": "眼科",
+      "kind": "waste_handling",
+      "name": "眼科污物暂存",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s25",
+      "group": "眼科",
+      "kind": "staff_support",
+      "name": "眼科医护休息",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s26",
+      "group": "眼科",
+      "kind": "sterile_supply",
+      "name": "眼科洁物间",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s27",
+      "group": "眼科",
+      "kind": "office",
+      "name": "眼科医办",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s28",
+      "group": "眼科",
+      "kind": "storage",
+      "name": "眼科库房",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s29",
+      "group": "儿科",
+      "kind": "hall",
+      "name": "儿科候诊",
+      "count": 1,
+      "minimum_seats": 12
+    },
+    {
+      "key": "s30",
+      "group": "儿科",
+      "kind": "consultation",
+      "name": "儿科诊室",
+      "count": 8,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s31",
+      "group": "儿科",
+      "kind": "triage",
+      "name": "儿科分诊台",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s32",
+      "group": "儿科",
+      "kind": "treatment",
+      "name": "儿科处置",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s33",
+      "group": "儿科",
+      "kind": "toilet",
+      "name": "儿科卫生间",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s34",
+      "group": "儿科",
+      "kind": "examination",
+      "name": "儿保检查",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s35",
+      "group": "儿科",
+      "kind": "waste_handling",
+      "name": "儿科污物暂存",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s36",
+      "group": "儿科",
+      "kind": "staff_support",
+      "name": "儿科医护休息",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s37",
+      "group": "儿科",
+      "kind": "sterile_supply",
+      "name": "儿科洁物间",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s38",
+      "group": "儿科",
+      "kind": "office",
+      "name": "儿科医办",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s39",
+      "group": "儿科",
+      "kind": "storage",
+      "name": "儿科库房",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s40",
+      "group": "外科",
+      "kind": "hall",
+      "name": "外科候诊",
+      "count": 1,
+      "minimum_seats": 12
+    },
+    {
+      "key": "s41",
+      "group": "外科",
+      "kind": "consultation",
+      "name": "外科诊室",
+      "count": 8,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s42",
+      "group": "外科",
+      "kind": "triage",
+      "name": "外科分诊台",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s43",
+      "group": "外科",
+      "kind": "treatment",
+      "name": "外科处置",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s44",
+      "group": "外科",
+      "kind": "toilet",
+      "name": "外科卫生间",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s45",
+      "group": "外科",
+      "kind": "examination",
+      "name": "外科检查",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s46",
+      "group": "外科",
+      "kind": "waste_handling",
+      "name": "外科污物暂存",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s47",
+      "group": "外科",
+      "kind": "staff_support",
+      "name": "外科医护休息",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s48",
+      "group": "外科",
+      "kind": "sterile_supply",
+      "name": "外科洁物间",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s49",
+      "group": "外科",
+      "kind": "office",
+      "name": "外科医办",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s50",
+      "group": "外科",
+      "kind": "storage",
+      "name": "外科库房",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s51",
+      "group": "骨科",
+      "kind": "hall",
+      "name": "骨科候诊",
+      "count": 1,
+      "minimum_seats": 12
+    },
+    {
+      "key": "s52",
+      "group": "骨科",
+      "kind": "consultation",
+      "name": "骨科诊室",
+      "count": 8,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s53",
+      "group": "骨科",
+      "kind": "triage",
+      "name": "骨科分诊台",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s54",
+      "group": "骨科",
+      "kind": "treatment",
+      "name": "骨科处置",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s55",
+      "group": "骨科",
+      "kind": "toilet",
+      "name": "骨科卫生间",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s56",
+      "group": "骨科",
+      "kind": "examination",
+      "name": "骨科检查",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s57",
+      "group": "骨科",
+      "kind": "waste_handling",
+      "name": "骨科污物暂存",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s58",
+      "group": "骨科",
+      "kind": "staff_support",
+      "name": "骨科医护休息",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s59",
+      "group": "骨科",
+      "kind": "sterile_supply",
+      "name": "骨科洁物间",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s60",
+      "group": "骨科",
+      "kind": "office",
+      "name": "骨科医办",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s61",
+      "group": "骨科",
+      "kind": "storage",
+      "name": "骨科库房",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s62",
+      "group": "全科",
+      "kind": "hall",
+      "name": "全科候诊",
+      "count": 1,
+      "minimum_seats": 12
+    },
+    {
+      "key": "s63",
+      "group": "全科",
+      "kind": "consultation",
+      "name": "全科诊室",
+      "count": 8,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s64",
+      "group": "全科",
+      "kind": "triage",
+      "name": "全科分诊台",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s65",
+      "group": "全科",
+      "kind": "treatment",
+      "name": "全科处置",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s66",
+      "group": "全科",
+      "kind": "toilet",
+      "name": "全科卫生间",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s67",
+      "group": "全科",
+      "kind": "examination",
+      "name": "全科检查",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s68",
+      "group": "全科",
+      "kind": "waste_handling",
+      "name": "全科污物暂存",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s69",
+      "group": "全科",
+      "kind": "staff_support",
+      "name": "全科医护休息",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s70",
+      "group": "全科",
+      "kind": "sterile_supply",
+      "name": "全科洁物间",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s71",
+      "group": "全科",
+      "kind": "office",
+      "name": "全科医办",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s72",
+      "group": "全科",
+      "kind": "storage",
+      "name": "全科库房",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s73",
+      "group": "皮肤科",
+      "kind": "hall",
+      "name": "皮肤科候诊",
+      "count": 1,
+      "minimum_seats": 12
+    },
+    {
+      "key": "s74",
+      "group": "皮肤科",
+      "kind": "consultation",
+      "name": "皮肤科诊室",
+      "count": 8,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s75",
+      "group": "皮肤科",
+      "kind": "triage",
+      "name": "皮肤科分诊台",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s76",
+      "group": "皮肤科",
+      "kind": "treatment",
+      "name": "皮肤科处置",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s77",
+      "group": "皮肤科",
+      "kind": "toilet",
+      "name": "皮肤科卫生间",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s78",
+      "group": "皮肤科",
+      "kind": "examination",
+      "name": "皮肤科检查",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s79",
+      "group": "皮肤科",
+      "kind": "waste_handling",
+      "name": "皮肤科污物暂存",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s80",
+      "group": "皮肤科",
+      "kind": "staff_support",
+      "name": "皮肤科医护休息",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s81",
+      "group": "皮肤科",
+      "kind": "sterile_supply",
+      "name": "皮肤科洁物间",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s82",
+      "group": "皮肤科",
+      "kind": "office",
+      "name": "皮肤科医办",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s83",
+      "group": "皮肤科",
+      "kind": "storage",
+      "name": "皮肤科库房",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s84",
+      "group": "神经内科",
+      "kind": "hall",
+      "name": "神经内科候诊",
+      "count": 1,
+      "minimum_seats": 12
+    },
+    {
+      "key": "s85",
+      "group": "神经内科",
+      "kind": "consultation",
+      "name": "神经内科诊室",
+      "count": 8,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s86",
+      "group": "神经内科",
+      "kind": "triage",
+      "name": "神经内科分诊台",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s87",
+      "group": "神经内科",
+      "kind": "treatment",
+      "name": "神经内科处置",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s88",
+      "group": "神经内科",
+      "kind": "toilet",
+      "name": "神经内科卫生间",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s89",
+      "group": "神经内科",
+      "kind": "examination",
+      "name": "神经内科检查",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s90",
+      "group": "神经内科",
+      "kind": "waste_handling",
+      "name": "神经内科污物暂存",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s91",
+      "group": "神经内科",
+      "kind": "staff_support",
+      "name": "神经内科医护休息",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s92",
+      "group": "神经内科",
+      "kind": "sterile_supply",
+      "name": "神经内科洁物间",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s93",
+      "group": "神经内科",
+      "kind": "office",
+      "name": "神经内科医办",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s94",
+      "group": "神经内科",
+      "kind": "storage",
+      "name": "神经内科库房",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s95",
+      "group": "口腔科",
+      "kind": "hall",
+      "name": "口腔科候诊",
+      "count": 1,
+      "minimum_seats": 12
+    },
+    {
+      "key": "s96",
+      "group": "口腔科",
+      "kind": "consultation",
+      "name": "口腔科诊室",
+      "count": 8,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s97",
+      "group": "口腔科",
+      "kind": "triage",
+      "name": "口腔科分诊台",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s98",
+      "group": "口腔科",
+      "kind": "treatment",
+      "name": "口腔科处置",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s99",
+      "group": "口腔科",
+      "kind": "toilet",
+      "name": "口腔科卫生间",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s100",
+      "group": "口腔科",
+      "kind": "examination",
+      "name": "口腔科检查",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s101",
+      "group": "口腔科",
+      "kind": "waste_handling",
+      "name": "口腔科污物暂存",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s102",
+      "group": "口腔科",
+      "kind": "staff_support",
+      "name": "口腔科医护休息",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s103",
+      "group": "口腔科",
+      "kind": "sterile_supply",
+      "name": "口腔科洁物间",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s104",
+      "group": "口腔科",
+      "kind": "office",
+      "name": "口腔科医办",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s105",
+      "group": "口腔科",
+      "kind": "storage",
+      "name": "口腔科库房",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s106",
+      "group": "耳鼻喉科",
+      "kind": "hall",
+      "name": "耳鼻喉科候诊",
+      "count": 1,
+      "minimum_seats": 12
+    },
+    {
+      "key": "s107",
+      "group": "耳鼻喉科",
+      "kind": "consultation",
+      "name": "耳鼻喉科诊室",
+      "count": 8,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s108",
+      "group": "耳鼻喉科",
+      "kind": "triage",
+      "name": "耳鼻喉科分诊台",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s109",
+      "group": "耳鼻喉科",
+      "kind": "treatment",
+      "name": "耳鼻喉科处置",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s110",
+      "group": "耳鼻喉科",
+      "kind": "toilet",
+      "name": "耳鼻喉科卫生间",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s111",
+      "group": "耳鼻喉科",
+      "kind": "examination",
+      "name": "耳鼻喉科检查",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s112",
+      "group": "共享医技",
+      "kind": "laboratory",
+      "name": "检验室",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s113",
+      "group": "耳鼻喉科",
+      "kind": "waste_handling",
+      "name": "耳鼻喉科污物暂存",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s114",
+      "group": "耳鼻喉科",
+      "kind": "staff_support",
+      "name": "耳鼻喉科医护休息",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s115",
+      "group": "耳鼻喉科",
+      "kind": "sterile_supply",
+      "name": "耳鼻喉科洁物间",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s116",
+      "group": "耳鼻喉科",
+      "kind": "office",
+      "name": "耳鼻喉科医办",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "s117",
+      "group": "耳鼻喉科",
+      "kind": "storage",
+      "name": "耳鼻喉科库房",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "zone1_registration",
+      "group": "区域1",
+      "kind": "registration",
+      "name": "区域1报到收费",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "zone1_pharmacy_counter",
+      "group": "区域1",
+      "kind": "pharmacy_counter",
+      "name": "区域1取药窗口",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "zone1_vertical_core",
+      "group": "区域1",
+      "kind": "vertical_core",
+      "name": "区域1电梯厅",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "zone2_registration",
+      "group": "区域2",
+      "kind": "registration",
+      "name": "区域2报到收费",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "zone2_pharmacy_counter",
+      "group": "区域2",
+      "kind": "pharmacy_counter",
+      "name": "区域2取药窗口",
+      "count": 1,
+      "minimum_seats": 0
+    },
+    {
+      "key": "zone2_vertical_core",
+      "group": "区域2",
+      "kind": "vertical_core",
+      "name": "区域2电梯厅",
+      "count": 1,
+      "minimum_seats": 0
+    }
+  ],
+  "brief": {
+    "detailed": false,
+    "use_priors": true,
+    "clinics": 80,
+    "rooms": 183,
+    "net": 3751.5,
+    "target_gross": 6267.97,
+    "buildable": 19720.0
+  },
+  "centres": [
+    {
+      "id": "lobby",
+      "groups": [
+        "内科",
+        "儿科",
+        "全科",
+        "口腔科"
+      ],
+      "load": 32
+    },
+    {
+      "id": "hub1",
+      "groups": [
+        "耳鼻喉科",
+        "外科",
+        "皮肤科"
+      ],
+      "load": 24
+    },
+    {
+      "id": "hub2",
+      "groups": [
+        "眼科",
+        "骨科",
+        "神经内科"
+      ],
+      "load": 24
+    }
+  ],
+  "required": [
+    [
+      "门诊药房",
+      "取药窗口"
+    ]
+  ],
+  "departments": {
+    "内科": 8,
+    "眼科": 8,
+    "儿科": 8,
+    "外科": 8,
+    "骨科": 8,
+    "全科": 8,
+    "皮肤科": 8,
+    "神经内科": 8,
+    "口腔科": 8,
+    "耳鼻喉科": 8
+  }
+}

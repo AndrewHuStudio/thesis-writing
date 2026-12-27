@@ -4,7 +4,8 @@ import json
 from hashlib import sha256
 from math import isfinite
 
-from shapely import LineString, Point, box, union_all
+from shapely import LineString, Point, union_all
+from .metric_precision import same_axis, box
 
 from .accessibility import connectivity
 from .boundaries import EXTERIOR, INTERIOR, column_audit
@@ -107,7 +108,7 @@ def geometry(project, org, plan):
         if (
             not wall
             or d["axis"] != wall[0]
-            or p[wall[0]] != wall[1]
+            or not same_axis(p[wall[0]], wall[1])
             or not wall[2] + d["width"] / 2 <= p[1 - wall[0]] <= wall[3] - d["width"] / 2
         ):
             errors.append("invalid opening " + str(i))

@@ -1,0 +1,132 @@
+{
+  "schema": "mediplan.hierarchy.design_proxy.v1",
+  "sample_id": "66",
+  "source_status": "retrospective_room_inventory_proxy_not_real_pre_design_brief",
+  "taxonomy_version": "0.4.0",
+  "prior_rules_version": "05-B.1",
+  "allowed_fields": [
+    "space_id (join key only)",
+    "name",
+    "type",
+    "level"
+  ],
+  "explicit_scope_or_department_from_real_brief": false,
+  "nodes": [
+    {
+      "space_id": "S001",
+      "name": "检查室",
+      "type": "examination",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_instance_id": null,
+      "group_key": null,
+      "derivation_evidence": {
+        "type": "annotation.type",
+        "level": "annotation.level",
+        "known": "annotation.name+type"
+      }
+    },
+    {
+      "space_id": "S002",
+      "name": "卫生间",
+      "type": "toilet",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_instance_id": null,
+      "group_key": null,
+      "derivation_evidence": {
+        "type": "annotation.type",
+        "level": "annotation.level",
+        "known": "annotation.name+type"
+      }
+    },
+    {
+      "space_id": "S003",
+      "name": "楼梯及电梯",
+      "type": "vertical_core",
+      "level": "core_block",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_instance_id": null,
+      "group_key": null,
+      "derivation_evidence": {
+        "type": "annotation.type",
+        "level": "annotation.level",
+        "known": "annotation.name+type"
+      }
+    },
+    {
+      "space_id": "S004",
+      "name": "更衣与储物柜室",
+      "type": "staff_support",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_instance_id": null,
+      "group_key": null,
+      "derivation_evidence": {
+        "type": "annotation.type",
+        "level": "annotation.level",
+        "known": "annotation.name+type"
+      }
+    },
+    {
+      "space_id": "S005",
+      "name": "碳酸氢盐存放间",
+      "type": "storage",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_instance_id": null,
+      "group_key": null,
+      "derivation_evidence": {
+        "type": "annotation.type",
+        "level": "annotation.level",
+        "known": "annotation.name+type"
+      }
+    },
+    {
+      "space_id": "S006",
+      "name": "透析室",
+      "type": "treatment",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "Z04",
+      "department_instance_id": null,
+      "group_key": [
+        "unknown",
+        "Z04"
+      ],
+      "derivation_evidence": {
+        "type": "annotation.type",
+        "level": "annotation.level",
+        "functional_zone": "standalone_purpose",
+        "known": "annotation.name+type"
+      }
+    }
+  ],
+  "group_buckets": [
+    {
+      "scope": "unknown",
+      "functional_zone": "Z04",
+      "member_space_ids": [
+        "S006"
+      ],
+      "status": "semantic_category_bucket_not_department_instance"
+    }
+  ],
+  "edges": [],
+  "truncated_by_degree_caps": {
+    "local": 0,
+    "business": 0,
+    "circulation": 0
+  }
+}

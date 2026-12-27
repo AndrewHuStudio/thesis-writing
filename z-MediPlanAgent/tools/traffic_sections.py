@@ -200,29 +200,6 @@ def issues(sections, brief):
     return result
 
 
-def snapshot(store):
-    rev, record, stale = store.describe([PARTS])[PARTS]
-    if not record or stale:
-        return dict(revision=rev)
-    return dict(
-        revision=rev,
-        issues=issues(record["sections"], store.read([BRIEF])[BRIEF][1]),
-        missing=record["missing"],
-        saved={
-            k: dict(
-                groups=v["groups"],
-                entrances=v["entrances"],
-                hubs=[h["id"] for h in v["hubs"]],
-                waiting=v["waiting"],
-                links=v["links"],
-                through=v["through"],
-                distribution=v["distribution"],
-            )
-            for k, v in record["sections"].items()
-        },
-    )
-
-
 SAVE = Tool(
     "save_traffic_section",
     "一批提交若干组。section 同名整段替换，允许尚未提交的跨段目标。每个 groups 字符串为 组名 房号1 房号2；每个 links 字符串为 起点 mode 目标1 目标2。",

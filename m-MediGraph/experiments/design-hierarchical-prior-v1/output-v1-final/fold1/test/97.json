@@ -1,0 +1,545 @@
+{
+  "room_ids": [
+    "S001",
+    "S002",
+    "S003",
+    "S004",
+    "S005",
+    "S006",
+    "S007",
+    "S008",
+    "S009",
+    "S010",
+    "S011",
+    "S012",
+    "S013",
+    "S014",
+    "S015",
+    "S016"
+  ],
+  "rooms": {
+    "S001": {
+      "space_id": "S001",
+      "name": "电梯及落脚区",
+      "type": "vertical_core",
+      "level": "core_block",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S002": {
+      "space_id": "S002",
+      "name": "公共楼梯及层厅",
+      "type": "vertical_core",
+      "level": "core_block",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "Z14",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S003": {
+      "space_id": "S003",
+      "name": "名称未确认",
+      "type": "unknown",
+      "level": "room",
+      "known": "unknown",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S004": {
+      "space_id": "S004",
+      "name": "职员通道",
+      "type": "corridor",
+      "level": "open_space",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S005": {
+      "space_id": "S005",
+      "name": "职员卫生间",
+      "type": "toilet",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S006": {
+      "space_id": "S006",
+      "name": "职员盥洗区",
+      "type": "patient_preparation",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S007": {
+      "space_id": "S007",
+      "name": "名称未确认",
+      "type": "unknown",
+      "level": "room",
+      "known": "unknown",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S008": {
+      "space_id": "S008",
+      "name": "名称未确认",
+      "type": "unknown",
+      "level": "room",
+      "known": "unknown",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S009": {
+      "space_id": "S009",
+      "name": "患者盥洗区",
+      "type": "patient_preparation",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S010": {
+      "space_id": "S010",
+      "name": "患者卫生间",
+      "type": "toilet",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S011": {
+      "space_id": "S011",
+      "name": "患者候诊",
+      "type": "hall",
+      "level": "open_space",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S012": {
+      "space_id": "S012",
+      "name": "独立诊室",
+      "type": "consultation",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "Z02",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S013": {
+      "space_id": "S013",
+      "name": "X 光与技术用房",
+      "type": "imaging",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "Z03",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S014": {
+      "space_id": "S014",
+      "name": "名称未确认",
+      "type": "unknown",
+      "level": "room",
+      "known": "unknown",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S015": {
+      "space_id": "S015",
+      "name": "开放式正畸诊疗室",
+      "type": "treatment",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "Z04",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S016": {
+      "space_id": "S016",
+      "name": "名称未确认",
+      "type": "unknown",
+      "level": "room",
+      "known": "unknown",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    }
+  },
+  "room_edges": [
+    {
+      "source": "S011",
+      "target": "S012",
+      "relations": [
+        {
+          "type": "clinical_workflow",
+          "reason": "小规模库存仅一明确角色锚点；规划关系待设计确认",
+          "confidence": "low",
+          "source": "design_name_type_rule",
+          "training_observed_region_source_support": 7
+        }
+      ]
+    },
+    {
+      "source": "S011",
+      "target": "S013",
+      "relations": [
+        {
+          "type": "clinical_workflow",
+          "reason": "小规模库存仅一明确角色锚点；规划关系待设计确认",
+          "confidence": "low",
+          "source": "design_name_type_rule"
+        }
+      ]
+    },
+    {
+      "source": "S011",
+      "target": "S015",
+      "relations": [
+        {
+          "type": "clinical_workflow",
+          "reason": "小规模库存仅一明确角色锚点；规划关系待设计确认",
+          "confidence": "low",
+          "source": "design_name_type_rule",
+          "training_observed_region_source_support": 6
+        }
+      ]
+    }
+  ],
+  "virtual_nodes": [
+    {
+      "id": "virtual:board:B01",
+      "kind": "board",
+      "label": "普通门诊核心功能",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:board:B03",
+      "kind": "board",
+      "label": "建筑共享与运行保障功能",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:intent:circ",
+      "kind": "role_intent",
+      "label": "公共交通意图",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:intent:wait",
+      "kind": "role_intent",
+      "label": "候诊服务意图",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:zone:Z02",
+      "kind": "zone",
+      "label": "Z02",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:zone:Z03",
+      "kind": "zone",
+      "label": "Z03",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:zone:Z04",
+      "kind": "zone",
+      "label": "Z04",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:zone:Z14",
+      "kind": "zone",
+      "label": "Z14",
+      "is_real_room": false
+    }
+  ],
+  "hierarchy_edges": [
+    {
+      "source": "virtual:zone:Z02",
+      "target": "virtual:board:B01",
+      "type": "belongs_to",
+      "reason": "既有14区到三板块映射",
+      "confidence": "high",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "virtual:zone:Z03",
+      "target": "virtual:board:B01",
+      "type": "belongs_to",
+      "reason": "既有14区到三板块映射",
+      "confidence": "high",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "virtual:zone:Z04",
+      "target": "virtual:board:B01",
+      "type": "belongs_to",
+      "reason": "既有14区到三板块映射",
+      "confidence": "high",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "virtual:zone:Z14",
+      "target": "virtual:board:B03",
+      "type": "belongs_to",
+      "reason": "既有14区到三板块映射",
+      "confidence": "high",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "virtual:intent:wait",
+      "target": "virtual:intent:circ",
+      "type": "circulation",
+      "reason": "候诊与交通的组织意图",
+      "confidence": "low",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S001",
+      "target": "virtual:intent:circ",
+      "type": "role_intent",
+      "reason": "库存名称/用途角色；无空间通行保证",
+      "confidence": "low",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S002",
+      "target": "virtual:intent:circ",
+      "type": "role_intent",
+      "reason": "库存名称/用途角色；无空间通行保证",
+      "confidence": "low",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S004",
+      "target": "virtual:intent:circ",
+      "type": "role_intent",
+      "reason": "库存名称/用途角色；无空间通行保证",
+      "confidence": "low",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S011",
+      "target": "virtual:intent:wait",
+      "type": "role_intent",
+      "reason": "库存名称/用途角色；无空间通行保证",
+      "confidence": "low",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "virtual:zone:Z02",
+      "target": "virtual:zone:Z03",
+      "type": "clinical_workflow",
+      "reason": "诊察与检查检验医技的转诊协作意图；非实际门/路线",
+      "confidence": "low",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "virtual:zone:Z02",
+      "target": "virtual:zone:Z04",
+      "type": "clinical_workflow",
+      "reason": "诊察与治疗处置康复的业务协作意图；非实际门/路线",
+      "confidence": "low",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S002",
+      "target": "virtual:zone:Z14",
+      "type": "belongs_to",
+      "reason": "原名称/用途推导的功能分区",
+      "confidence": "medium",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S012",
+      "target": "virtual:zone:Z02",
+      "type": "belongs_to",
+      "reason": "原名称/用途推导的功能分区",
+      "confidence": "medium",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S013",
+      "target": "virtual:zone:Z03",
+      "type": "belongs_to",
+      "reason": "原名称/用途推导的功能分区",
+      "confidence": "medium",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S015",
+      "target": "virtual:zone:Z04",
+      "type": "belongs_to",
+      "reason": "原名称/用途推导的功能分区",
+      "confidence": "medium",
+      "source_kind": "explicit_semantics_not_access"
+    }
+  ],
+  "unknown_department": [
+    {
+      "id": "S001",
+      "name": "电梯及落脚区",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S002",
+      "name": "公共楼梯及层厅",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S003",
+      "name": "名称未确认",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S004",
+      "name": "职员通道",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S005",
+      "name": "职员卫生间",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S006",
+      "name": "职员盥洗区",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S007",
+      "name": "名称未确认",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S008",
+      "name": "名称未确认",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S009",
+      "name": "患者盥洗区",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S010",
+      "name": "患者卫生间",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S011",
+      "name": "患者候诊",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S012",
+      "name": "独立诊室",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S013",
+      "name": "X 光与技术用房",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S014",
+      "name": "名称未确认",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S015",
+      "name": "开放式正畸诊疗室",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S016",
+      "name": "名称未确认",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    }
+  ],
+  "legacy_edge_count": 0,
+  "legacy_truncated_edge_candidates": {
+    "local": 0,
+    "business": 0,
+    "circulation": 0
+  },
+  "sample_id": "97",
+  "sample_class": "C",
+  "mode": "fold_train_only_history",
+  "fold": 1,
+  "split": "test",
+  "excluded_training_source": null,
+  "history_source_groups": [
+    "G040",
+    "G041",
+    "G042",
+    "G051",
+    "G052",
+    "G055",
+    "G058",
+    "G059",
+    "G060",
+    "G061",
+    "G064",
+    "G065",
+    "G071",
+    "G076",
+    "G088",
+    "G091",
+    "G093",
+    "G095",
+    "G102",
+    "G103",
+    "G106",
+    "G109",
+    "G110"
+  ]
+}

@@ -12,13 +12,12 @@ from tools.topology_prediction_inputs import ROOM_SEMANTICS, brief_prediction_in
 
 
 TOOL_NAME = "predict_topology_access"
-MODELS = ("Frequency", "MLP", "GCN")
-DEFAULT_MODEL = "Frequency"
+from tools.access_policy import CHOICES, MODELS, DEFAULT_MODEL
 PAGE_SIZE = 30
 MAX_SPACES = 1024
 PREDICTION_SCHEMA = object_schema(
     revision=REVISION | {"minimum": 1}, brief_revision=REVISION | {"minimum": 1}, room_semantics=ROOM_SEMANTICS,
-    model={"enum": list(MODELS)}, budget={"type": "integer", "minimum": 1, "maximum": MAX_SPACES}, offset=REVISION,
+    model={"enum": list(CHOICES)}, budget={"type": "integer", "minimum": 1, "maximum": MAX_SPACES}, offset=REVISION,
 ) | {"required": [], "oneOf": [
     {"required": ["revision"], "not": {"anyOf": [{"required": [key]} for key in ("brief_revision", "room_semantics")]}},
     {"required": ["brief_revision"], "not": {"required": ["revision"]}},
@@ -115,7 +114,7 @@ def predict_access(args, store):
 def predict_access_tool(store):
     return Tool(
         TOOL_NAME,
-        "Optional direct-access candidates from frozen Frequency (default), MLP (optional) or GCN (research comparison). Pin the current "
+        "Optional direct-access candidates using the configured model (Frequency by default; none/MLP/GCN can be selected). Pin the current "
         "published topology revision, or set brief_revision before publishing. In brief mode provide room_semantics "
         "using read_topology_taxonomy; unresolved fields remain unknown and unknown quantities are not instantiated. "
         "Endpoints are stable individual instance IDs. Explicit separation conflicts are withheld without backfilling. "

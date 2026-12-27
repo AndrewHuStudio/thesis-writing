@@ -79,7 +79,8 @@ def launch():
     parser.add_argument("--port", type=int, default=2024)
     parser.add_argument("--trace", action="store_true", help="Enable redacted Studio traces in MediPlan-V2")
     args = parser.parse_args()
-    values = dict(os.environ) | settings()
+    from tools.application_configuration import application_settings
+    values = dict(os.environ) | settings() | application_settings()
     if args.trace and not values.get("LANGSMITH_API_KEY"):
         parser.error("set LANGSMITH_API_KEY before enabling Studio traces")
     if (ROOT / ".langgraph_api").exists():
@@ -108,6 +109,8 @@ if __name__ == "__main__":
     sys.exit(launch())
 else:
     prepare_workspace()
+    from tools.application_configuration import apply_settings
+    apply_settings()
     configuration = settings()
     graph = mediplan(ApiyiModel.from_agent_config(configuration), Store(studio_db(configuration))).with_config(
         recursion_limit=DEFAULT_RECURSION_LIMIT,

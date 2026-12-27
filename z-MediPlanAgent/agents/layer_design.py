@@ -44,7 +44,10 @@ REVIEW = object_schema(id=NAME, action={"enum": ["prefer", "reject"]}, reason=SH
 def organize(a, read, patterns):
     b = current(read, BRIEF, a["brief_revision"])
     prior = access_basis(a, read, patterns)
+    from tools.clinical_routes import bind_routes
+
     i = programme(a, b, prior)
+    bind_routes(i, a, b)
     from os import getenv
 
     if getenv("MEDIPLAN_ROOM_TARGETS") == "programme-area/1":
@@ -112,6 +115,13 @@ def study(a, read, *, solver=None):
         seed=a["seed"], local=0.32, rounds=5, stretch=1, clearance=3.2, pitch=i["building"]["pitch"], macro=4
     )
     ctl["global"] = 4
+    from os import getenv
+    solver_mode = getenv("MEDIPLAN_LAYOUT_SOLVER", "envelope/1")
+    if solver_mode not in ("envelope/1", "occupied-cells/1", "partitioned-cells/1", "site-capacity/1"):
+        raise ToolError("layout_solver", f"Unsupported layout solver {solver_mode}")
+    ctl["solver_mode"] = solver_mode
+    if solver_mode in ("occupied-cells/1", "partitioned-cells/1", "site-capacity/1"):
+        ctl.update(diagnose_contacts=True,conflict_neighborhood=True,core_minimize_budget=.4)
     if "area_policy" in i:
         # Never take another turn on a failed design. A newly published organization
         # may start with the coarser group guide if every previous macro solve timed out.
@@ -249,6 +259,8 @@ def status(store, state):
     _, o, expired = data[ORG]
     if o and not expired:
         obs.update(organization=o["intent"]["building"], basis=o["intent"]["typology_review"])
+        if "clinical_routes" in o["intent"]:
+            obs["clinical_routes"] = o["intent"]["clinical_routes"]
     m, s, expired = data[STUDY]
     if s:
         obs["feedback"] = dict(
@@ -267,7 +279,9 @@ class Runtime(GroundRuntime):
         if state["agent"] == "topology":
             if not consulted(state, self.store.read([BRIEF])[BRIEF][0]):
                 return {k: t for k, t in scope.items() if k in {"consult_access", "finish"}}
-            scope.pop("consult_access", None)
+            brief=self.store.read([BRIEF])[BRIEF][1]
+            if brief.get("prediction",{}).get("feature_protocol")!="query-path-153-47-12/1":
+                scope.pop("consult_access", None)
         if state["agent"] == "layout" and any(
             e["tool"] == "study_ground_floor" and e["receipt"]["ok"] for e in state.get("evidence", ())
         ):
@@ -286,7 +300,7 @@ def runtime(model, store, load_prompt, **limits):
         **BASE,
         brief_revision=POS,
         concept=CONCEPT,
-        review=seq(REVIEW, 1, 10),
+        review=seq(REVIEW, 0, 10),
         typology_review=publish.parameters["properties"]["typology_review"],
     )
     publish = replace(
@@ -301,6 +315,9 @@ def runtime(model, store, load_prompt, **limits):
         parameters=object_schema(**BASE, organization_revision=POS, seed=REVISION),
         description="试排同版整楼构思。给随机种子。批量编译、并行局部求解、界面冲突重排与正式门表复核。",
     )
+    from tools.clinical_routes import with_routes
+
+    publish = with_routes(publish)
     grants = dict(lead=[select], topology=[consult, publish], layout=[layout], analyst=[analyst])
     active = [
         replace(

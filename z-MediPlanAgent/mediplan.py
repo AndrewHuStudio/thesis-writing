@@ -82,6 +82,9 @@ def mediplan(model, store, *, checkpointer=None, knowledge_service=None, local_r
         if "max_steps" not in limits:
             limits.setdefault("agent_step_budgets", ROLE_STEP_BUDGETS)
         from os import environ
+        if store.read(["project"])["project"][1].get("commission_contract"):
+            from agents.commission_design import runtime
+            return runtime(model,store,load_prompt,**limits).graph("lead",checkpointer=checkpointer)
         if environ.get("MEDIPLAN_BUILDING_EXPERIMENT") == "brief09":
             from agents.brief_design import runtime
 
@@ -240,9 +243,12 @@ def main(argv=None):
         store = Store(args.db)
         if args.command == "seed":
             context = decode(args.context.read_text(encoding="utf-8-sig"))
-            store.seed(context)
+            from tools.commission_contract import normalize_context
+            store.seed(normalize_context(context))
             print(encode({"keys": list(context)}))
             return 0
+        from tools.application_configuration import apply_settings
+        apply_settings(args.env_file)
         values = settings(args.env_file)
         model = None if args.command == "inspect" else ApiyiModel.from_agent_config(values)
         task_id = str(getattr(args, "task_id", None) or uuid4())

@@ -98,7 +98,7 @@ def expand(project, a):
     return p
 
 
-def publish(a, read):
+def publish(a, read, *, inference=True):
     project = current(read, PROJECT, a["project_revision"])
     if "brief" in project:
         p = project
@@ -106,13 +106,18 @@ def publish(a, read):
             raise ToolError("locked", "Frozen schedule changed")
     else:
         p = expand(project, a)
-    return make(
+    result = make(
         {PROJECT: a["project_revision"]},
         problem=p,
         decision=a["decision"],
         sharing=p["brief"]["sharing"],
         waiting={k: r["places"] for k, r in p["rooms"].items() if r["places"] > 1},
     )
+    if inference:
+        from .clinical_program import predict
+        from .clinical import classify
+        result["prediction"] = predict({k: r | dict(kind=classify(r)[0]) for k, r in p["rooms"].items()})
+    return result
 
 
 def analyst_tool(p):

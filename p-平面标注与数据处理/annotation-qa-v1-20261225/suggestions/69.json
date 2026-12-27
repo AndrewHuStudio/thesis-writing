@@ -1,0 +1,2350 @@
+{
+  "schema": "mediplan.annotation_suggestions.v1",
+  "sample_id": "69",
+  "partition": "train",
+  "source_qa_sha256": "137891fba004749a6b79108cb2ec29416126e2e1206c607078e863e7a44388d6",
+  "source_observed_sha256": "eff50fed0b073462abe69a14c1422cdcadd37e79cb95cd4b7dc8c7cd93b2242f",
+  "rooms": [
+    {
+      "space_id": "S001",
+      "source_name": "小儿科",
+      "source_type": "consultation",
+      "source_zone": "Z02",
+      "source_scope": "outpatient",
+      "source_level": "functional_block",
+      "suggested_name": "小儿科",
+      "suggested_type": "consultation",
+      "suggested_zone": "Z02",
+      "zone_suggestion_status": "existing_source_label",
+      "type_suggestion_status": "existing_source_type",
+      "zone_confidence": "existing_source_not_new_visual_verification",
+      "zone_alternatives": [
+        {
+          "zone": "Z02",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "type_alternatives": [
+        {
+          "type": "consultation",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "use_for_ground_truth": null,
+      "design_input_permitted": false,
+      "warning": "Retrospective inference; not physical verification; no ground truth replacement"
+    },
+    {
+      "space_id": "S002",
+      "source_name": "名称未确认",
+      "source_type": "unknown",
+      "source_zone": "unknown",
+      "source_scope": "outpatient",
+      "source_level": "room",
+      "suggested_name": "疑似诊室 · S002",
+      "suggested_type": "consultation",
+      "suggested_zone": "Z02",
+      "zone_suggestion_status": "provisional_retroactive_annotation_not_ground_truth",
+      "type_suggestion_status": "low_provisional_generic_type_not_identified",
+      "zone_confidence": "low_provisional",
+      "zone_alternatives": [
+        {
+          "zone": "Z02",
+          "score": 9.899958061310734,
+          "evidence": [
+            {
+              "basis": "same_observed_region_known_zone_frequency",
+              "frequency": 9,
+              "support": 11,
+              "weight": 5.7272727272727275
+            },
+            {
+              "basis": "nearest_observed_annotation_context",
+              "frequency": 5,
+              "support": 5,
+              "weight": 1.8
+            },
+            {
+              "basis": "same_sample_known_scope_zone_distribution",
+              "frequency": 9,
+              "support": 15,
+              "weight": 1.32
+            },
+            {
+              "basis": "same_sample_zone_distribution",
+              "frequency": 9,
+              "support": 18,
+              "weight": 0.35
+            },
+            {
+              "basis": "train_known_scope_zone_distribution",
+              "frequency": 1070,
+              "support": 1563,
+              "weight": 0.6845809341010877
+            },
+            {
+              "basis": "train_global_zone_fallback",
+              "frequency": 1148,
+              "support": 6341,
+              "weight": 0.01810439993691847
+            }
+          ]
+        },
+        {
+          "zone": "Z03",
+          "score": 1.4658827694977226,
+          "evidence": [
+            {
+              "basis": "same_observed_region_known_zone_frequency",
+              "frequency": 1,
+              "support": 11,
+              "weight": 0.6363636363636364
+            },
+            {
+              "basis": "same_sample_known_scope_zone_distribution",
+              "frequency": 4,
+              "support": 15,
+              "weight": 0.5866666666666667
+            },
+            {
+              "basis": "same_sample_zone_distribution",
+              "frequency": 4,
+              "support": 18,
+              "weight": 0.15555555555555556
+            },
+            {
+              "basis": "train_known_scope_zone_distribution",
+              "frequency": 108,
+              "support": 1563,
+              "weight": 0.0690978886756238
+            },
+            {
+              "basis": "train_global_zone_fallback",
+              "frequency": 1154,
+              "support": 6341,
+              "weight": 0.018199022236240342
+            }
+          ]
+        },
+        {
+          "zone": "Z04",
+          "score": 1.1175828366521783,
+          "evidence": [
+            {
+              "basis": "same_observed_region_known_zone_frequency",
+              "frequency": 1,
+              "support": 11,
+              "weight": 0.6363636363636364
+            },
+            {
+              "basis": "same_sample_known_scope_zone_distribution",
+              "frequency": 2,
+              "support": 15,
+              "weight": 0.29333333333333333
+            },
+            {
+              "basis": "same_sample_zone_distribution",
+              "frequency": 2,
+              "support": 18,
+              "weight": 0.07777777777777778
+            },
+            {
+              "basis": "train_known_scope_zone_distribution",
+              "frequency": 165,
+              "support": 1563,
+              "weight": 0.10556621880998081
+            },
+            {
+              "basis": "train_global_zone_fallback",
+              "frequency": 288,
+              "support": 6341,
+              "weight": 0.004541870367449929
+            }
+          ]
+        }
+      ],
+      "type_alternatives": [
+        {
+          "type": "consultation",
+          "score": 4.02149117112814,
+          "evidence": [
+            {
+              "basis": "train_zone_level_type_distribution",
+              "frequency": 537,
+              "support": 777,
+              "weight": 2.0733590733590734
+            },
+            {
+              "basis": "train_zone_type_distribution",
+              "frequency": 547,
+              "support": 952,
+              "weight": 0.9767857142857143
+            },
+            {
+              "basis": "train_level_type_distribution",
+              "frequency": 748,
+              "support": 4648,
+              "weight": 0.16092943201376936
+            },
+            {
+              "basis": "train_global_type_fallback",
+              "frequency": 762,
+              "support": 7315,
+              "weight": 0.010416951469583048
+            },
+            {
+              "basis": "nearest_existing_same_zone_same_level_type_hint",
+              "frequency": 3,
+              "support": 3,
+              "weight": 0.8000000000000002
+            }
+          ]
+        },
+        {
+          "type": "treatment",
+          "score": 0.34457959695277385,
+          "evidence": [
+            {
+              "basis": "train_zone_level_type_distribution",
+              "frequency": 47,
+              "support": 777,
+              "weight": 0.18146718146718147
+            },
+            {
+              "basis": "train_zone_type_distribution",
+              "frequency": 49,
+              "support": 952,
+              "weight": 0.0875
+            },
+            {
+              "basis": "train_level_type_distribution",
+              "frequency": 328,
+              "support": 4648,
+              "weight": 0.07056798623063683
+            },
+            {
+              "basis": "train_global_type_fallback",
+              "frequency": 369,
+              "support": 7315,
+              "weight": 0.00504442925495557
+            }
+          ]
+        },
+        {
+          "type": "office",
+          "score": 0.2908385158004689,
+          "evidence": [
+            {
+              "basis": "train_zone_level_type_distribution",
+              "frequency": 30,
+              "support": 777,
+              "weight": 0.11583011583011583
+            },
+            {
+              "basis": "train_zone_type_distribution",
+              "frequency": 30,
+              "support": 952,
+              "weight": 0.05357142857142857
+            },
+            {
+              "basis": "train_level_type_distribution",
+              "frequency": 530,
+              "support": 4648,
+              "weight": 0.11402753872633391
+            },
+            {
+              "basis": "train_global_type_fallback",
+              "frequency": 542,
+              "support": 7315,
+              "weight": 0.007409432672590568
+            }
+          ]
+        }
+      ],
+      "use_for_ground_truth": false,
+      "design_input_permitted": false,
+      "warning": "Retrospective inference; not physical verification; no ground truth replacement"
+    },
+    {
+      "space_id": "S003",
+      "source_name": "名称未确认",
+      "source_type": "unknown",
+      "source_zone": "unknown",
+      "source_scope": "outpatient",
+      "source_level": "room",
+      "suggested_name": "疑似诊室 · S003",
+      "suggested_type": "consultation",
+      "suggested_zone": "Z02",
+      "zone_suggestion_status": "provisional_retroactive_annotation_not_ground_truth",
+      "type_suggestion_status": "low_provisional_generic_type_not_identified",
+      "zone_confidence": "low_provisional",
+      "zone_alternatives": [
+        {
+          "zone": "Z02",
+          "score": 9.899958061310734,
+          "evidence": [
+            {
+              "basis": "same_observed_region_known_zone_frequency",
+              "frequency": 9,
+              "support": 11,
+              "weight": 5.7272727272727275
+            },
+            {
+              "basis": "nearest_observed_annotation_context",
+              "frequency": 5,
+              "support": 5,
+              "weight": 1.8
+            },
+            {
+              "basis": "same_sample_known_scope_zone_distribution",
+              "frequency": 9,
+              "support": 15,
+              "weight": 1.32
+            },
+            {
+              "basis": "same_sample_zone_distribution",
+              "frequency": 9,
+              "support": 18,
+              "weight": 0.35
+            },
+            {
+              "basis": "train_known_scope_zone_distribution",
+              "frequency": 1070,
+              "support": 1563,
+              "weight": 0.6845809341010877
+            },
+            {
+              "basis": "train_global_zone_fallback",
+              "frequency": 1148,
+              "support": 6341,
+              "weight": 0.01810439993691847
+            }
+          ]
+        },
+        {
+          "zone": "Z03",
+          "score": 1.4658827694977226,
+          "evidence": [
+            {
+              "basis": "same_observed_region_known_zone_frequency",
+              "frequency": 1,
+              "support": 11,
+              "weight": 0.6363636363636364
+            },
+            {
+              "basis": "same_sample_known_scope_zone_distribution",
+              "frequency": 4,
+              "support": 15,
+              "weight": 0.5866666666666667
+            },
+            {
+              "basis": "same_sample_zone_distribution",
+              "frequency": 4,
+              "support": 18,
+              "weight": 0.15555555555555556
+            },
+            {
+              "basis": "train_known_scope_zone_distribution",
+              "frequency": 108,
+              "support": 1563,
+              "weight": 0.0690978886756238
+            },
+            {
+              "basis": "train_global_zone_fallback",
+              "frequency": 1154,
+              "support": 6341,
+              "weight": 0.018199022236240342
+            }
+          ]
+        },
+        {
+          "zone": "Z04",
+          "score": 1.1175828366521783,
+          "evidence": [
+            {
+              "basis": "same_observed_region_known_zone_frequency",
+              "frequency": 1,
+              "support": 11,
+              "weight": 0.6363636363636364
+            },
+            {
+              "basis": "same_sample_known_scope_zone_distribution",
+              "frequency": 2,
+              "support": 15,
+              "weight": 0.29333333333333333
+            },
+            {
+              "basis": "same_sample_zone_distribution",
+              "frequency": 2,
+              "support": 18,
+              "weight": 0.07777777777777778
+            },
+            {
+              "basis": "train_known_scope_zone_distribution",
+              "frequency": 165,
+              "support": 1563,
+              "weight": 0.10556621880998081
+            },
+            {
+              "basis": "train_global_zone_fallback",
+              "frequency": 288,
+              "support": 6341,
+              "weight": 0.004541870367449929
+            }
+          ]
+        }
+      ],
+      "type_alternatives": [
+        {
+          "type": "consultation",
+          "score": 4.02149117112814,
+          "evidence": [
+            {
+              "basis": "train_zone_level_type_distribution",
+              "frequency": 537,
+              "support": 777,
+              "weight": 2.0733590733590734
+            },
+            {
+              "basis": "train_zone_type_distribution",
+              "frequency": 547,
+              "support": 952,
+              "weight": 0.9767857142857143
+            },
+            {
+              "basis": "train_level_type_distribution",
+              "frequency": 748,
+              "support": 4648,
+              "weight": 0.16092943201376936
+            },
+            {
+              "basis": "train_global_type_fallback",
+              "frequency": 762,
+              "support": 7315,
+              "weight": 0.010416951469583048
+            },
+            {
+              "basis": "nearest_existing_same_zone_same_level_type_hint",
+              "frequency": 3,
+              "support": 3,
+              "weight": 0.8000000000000002
+            }
+          ]
+        },
+        {
+          "type": "treatment",
+          "score": 0.34457959695277385,
+          "evidence": [
+            {
+              "basis": "train_zone_level_type_distribution",
+              "frequency": 47,
+              "support": 777,
+              "weight": 0.18146718146718147
+            },
+            {
+              "basis": "train_zone_type_distribution",
+              "frequency": 49,
+              "support": 952,
+              "weight": 0.0875
+            },
+            {
+              "basis": "train_level_type_distribution",
+              "frequency": 328,
+              "support": 4648,
+              "weight": 0.07056798623063683
+            },
+            {
+              "basis": "train_global_type_fallback",
+              "frequency": 369,
+              "support": 7315,
+              "weight": 0.00504442925495557
+            }
+          ]
+        },
+        {
+          "type": "office",
+          "score": 0.2908385158004689,
+          "evidence": [
+            {
+              "basis": "train_zone_level_type_distribution",
+              "frequency": 30,
+              "support": 777,
+              "weight": 0.11583011583011583
+            },
+            {
+              "basis": "train_zone_type_distribution",
+              "frequency": 30,
+              "support": 952,
+              "weight": 0.05357142857142857
+            },
+            {
+              "basis": "train_level_type_distribution",
+              "frequency": 530,
+              "support": 4648,
+              "weight": 0.11402753872633391
+            },
+            {
+              "basis": "train_global_type_fallback",
+              "frequency": 542,
+              "support": 7315,
+              "weight": 0.007409432672590568
+            }
+          ]
+        }
+      ],
+      "use_for_ground_truth": false,
+      "design_input_permitted": false,
+      "warning": "Retrospective inference; not physical verification; no ground truth replacement"
+    },
+    {
+      "space_id": "S004",
+      "source_name": "眼科",
+      "source_type": "consultation",
+      "source_zone": "Z02",
+      "source_scope": "outpatient",
+      "source_level": "functional_block",
+      "suggested_name": "眼科",
+      "suggested_type": "consultation",
+      "suggested_zone": "Z02",
+      "zone_suggestion_status": "existing_source_label",
+      "type_suggestion_status": "existing_source_type",
+      "zone_confidence": "existing_source_not_new_visual_verification",
+      "zone_alternatives": [
+        {
+          "zone": "Z02",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "type_alternatives": [
+        {
+          "type": "consultation",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "use_for_ground_truth": null,
+      "design_input_permitted": false,
+      "warning": "Retrospective inference; not physical verification; no ground truth replacement"
+    },
+    {
+      "space_id": "S005",
+      "source_name": "更衣室",
+      "source_type": "staff_support",
+      "source_zone": "unknown",
+      "source_scope": "outpatient",
+      "source_level": "room",
+      "suggested_name": "更衣室",
+      "suggested_type": "staff_support",
+      "suggested_zone": "Z02",
+      "zone_suggestion_status": "provisional_retroactive_annotation_not_ground_truth",
+      "type_suggestion_status": "existing_source_type",
+      "zone_confidence": "low_provisional",
+      "zone_alternatives": [
+        {
+          "zone": "Z02",
+          "score": 5.5347183104106055,
+          "evidence": [
+            {
+              "basis": "nearest_observed_annotation_context",
+              "frequency": 3,
+              "support": 5,
+              "weight": 1.08
+            },
+            {
+              "basis": "same_sample_known_scope_zone_distribution",
+              "frequency": 9,
+              "support": 15,
+              "weight": 1.32
+            },
+            {
+              "basis": "same_sample_zone_distribution",
+              "frequency": 9,
+              "support": 18,
+              "weight": 0.35
+            },
+            {
+              "basis": "train_known_type_level_scope_distribution",
+              "frequency": 28,
+              "support": 37,
+              "weight": 1.9675675675675675
+            },
+            {
+              "basis": "train_known_type_zone_distribution",
+              "frequency": 28,
+              "support": 318,
+              "weight": 0.11446540880503145
+            },
+            {
+              "basis": "train_known_scope_zone_distribution",
+              "frequency": 1070,
+              "support": 1563,
+              "weight": 0.6845809341010877
+            },
+            {
+              "basis": "train_global_zone_fallback",
+              "frequency": 1148,
+              "support": 6341,
+              "weight": 0.01810439993691847
+            }
+          ]
+        },
+        {
+          "zone": "Z03",
+          "score": 1.9312546422280856,
+          "evidence": [
+            {
+              "basis": "nearest_observed_annotation_context",
+              "frequency": 2,
+              "support": 5,
+              "weight": 0.72
+            },
+            {
+              "basis": "same_sample_known_scope_zone_distribution",
+              "frequency": 4,
+              "support": 15,
+              "weight": 0.5866666666666667
+            },
+            {
+              "basis": "same_sample_zone_distribution",
+              "frequency": 4,
+              "support": 18,
+              "weight": 0.15555555555555556
+            },
+            {
+              "basis": "train_known_type_level_scope_distribution",
+              "frequency": 2,
+              "support": 37,
+              "weight": 0.14054054054054055
+            },
+            {
+              "basis": "train_known_type_zone_distribution",
+              "frequency": 59,
+              "support": 318,
+              "weight": 0.24119496855345912
+            },
+            {
+              "basis": "train_known_scope_zone_distribution",
+              "frequency": 108,
+              "support": 1563,
+              "weight": 0.0690978886756238
+            },
+            {
+              "basis": "train_global_zone_fallback",
+              "frequency": 1154,
+              "support": 6341,
+              "weight": 0.018199022236240342
+            }
+          ]
+        },
+        {
+          "zone": "Z04",
+          "score": 0.6585521936592711,
+          "evidence": [
+            {
+              "basis": "same_sample_known_scope_zone_distribution",
+              "frequency": 2,
+              "support": 15,
+              "weight": 0.29333333333333333
+            },
+            {
+              "basis": "same_sample_zone_distribution",
+              "frequency": 2,
+              "support": 18,
+              "weight": 0.07777777777777778
+            },
+            {
+              "basis": "train_known_type_level_scope_distribution",
+              "frequency": 2,
+              "support": 37,
+              "weight": 0.14054054054054055
+            },
+            {
+              "basis": "train_known_type_zone_distribution",
+              "frequency": 9,
+              "support": 318,
+              "weight": 0.036792452830188685
+            },
+            {
+              "basis": "train_known_scope_zone_distribution",
+              "frequency": 165,
+              "support": 1563,
+              "weight": 0.10556621880998081
+            },
+            {
+              "basis": "train_global_zone_fallback",
+              "frequency": 288,
+              "support": 6341,
+              "weight": 0.004541870367449929
+            }
+          ]
+        }
+      ],
+      "type_alternatives": [
+        {
+          "type": "staff_support",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "use_for_ground_truth": false,
+      "design_input_permitted": false,
+      "warning": "Retrospective inference; not physical verification; no ground truth replacement"
+    },
+    {
+      "space_id": "S006",
+      "source_name": "内镜室",
+      "source_type": "examination",
+      "source_zone": "unknown",
+      "source_scope": "outpatient",
+      "source_level": "room",
+      "suggested_name": "内镜室",
+      "suggested_type": "examination",
+      "suggested_zone": "Z03",
+      "zone_suggestion_status": "provisional_retroactive_annotation_not_ground_truth",
+      "type_suggestion_status": "existing_source_type",
+      "zone_confidence": "medium_provisional",
+      "zone_alternatives": [
+        {
+          "zone": "Z03",
+          "score": 16.408685799800754,
+          "evidence": [
+            {
+              "basis": "name_type_lexical_candidate",
+              "weight": 9,
+              "details": {
+                "zone": "Z03",
+                "basis": "name_type_lexical_candidate",
+                "source_name": "内镜室",
+                "confidence": "provisional",
+                "source": "taxonomy_definition"
+              }
+            },
+            {
+              "basis": "same_observed_region_known_zone_frequency",
+              "frequency": 3,
+              "support": 4,
+              "weight": 5.25
+            },
+            {
+              "basis": "nearest_observed_annotation_context",
+              "frequency": 3,
+              "support": 5,
+              "weight": 1.08
+            },
+            {
+              "basis": "same_sample_known_scope_zone_distribution",
+              "frequency": 4,
+              "support": 15,
+              "weight": 0.5866666666666667
+            },
+            {
+              "basis": "same_sample_zone_distribution",
+              "frequency": 4,
+              "support": 18,
+              "weight": 0.15555555555555556
+            },
+            {
+              "basis": "train_known_type_zone_distribution",
+              "frequency": 23,
+              "support": 120,
+              "weight": 0.24916666666666668
+            },
+            {
+              "basis": "train_known_scope_zone_distribution",
+              "frequency": 108,
+              "support": 1563,
+              "weight": 0.0690978886756238
+            },
+            {
+              "basis": "train_global_zone_fallback",
+              "frequency": 1154,
+              "support": 6341,
+              "weight": 0.018199022236240342
+            }
+          ]
+        },
+        {
+          "zone": "Z02",
+          "score": 6.12601866737134,
+          "evidence": [
+            {
+              "basis": "nearest_observed_annotation_context",
+              "frequency": 2,
+              "support": 5,
+              "weight": 0.72
+            },
+            {
+              "basis": "same_sample_known_scope_zone_distribution",
+              "frequency": 9,
+              "support": 15,
+              "weight": 1.32
+            },
+            {
+              "basis": "same_sample_zone_distribution",
+              "frequency": 9,
+              "support": 18,
+              "weight": 0.35
+            },
+            {
+              "basis": "train_known_type_level_scope_distribution",
+              "frequency": 40,
+              "support": 40,
+              "weight": 2.6
+            },
+            {
+              "basis": "train_known_type_zone_distribution",
+              "frequency": 40,
+              "support": 120,
+              "weight": 0.43333333333333335
+            },
+            {
+              "basis": "train_known_scope_zone_distribution",
+              "frequency": 1070,
+              "support": 1563,
+              "weight": 0.6845809341010877
+            },
+            {
+              "basis": "train_global_zone_fallback",
+              "frequency": 1148,
+              "support": 6341,
+              "weight": 0.01810439993691847
+            }
+          ]
+        },
+        {
+          "zone": "Z04",
+          "score": 2.2420525336218753,
+          "evidence": [
+            {
+              "basis": "same_observed_region_known_zone_frequency",
+              "frequency": 1,
+              "support": 4,
+              "weight": 1.75
+            },
+            {
+              "basis": "same_sample_known_scope_zone_distribution",
+              "frequency": 2,
+              "support": 15,
+              "weight": 0.29333333333333333
+            },
+            {
+              "basis": "same_sample_zone_distribution",
+              "frequency": 2,
+              "support": 18,
+              "weight": 0.07777777777777778
+            },
+            {
+              "basis": "train_known_type_zone_distribution",
+              "frequency": 1,
+              "support": 120,
+              "weight": 0.010833333333333334
+            },
+            {
+              "basis": "train_known_scope_zone_distribution",
+              "frequency": 165,
+              "support": 1563,
+              "weight": 0.10556621880998081
+            },
+            {
+              "basis": "train_global_zone_fallback",
+              "frequency": 288,
+              "support": 6341,
+              "weight": 0.004541870367449929
+            }
+          ]
+        }
+      ],
+      "type_alternatives": [
+        {
+          "type": "examination",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "use_for_ground_truth": false,
+      "design_input_permitted": false,
+      "warning": "Retrospective inference; not physical verification; no ground truth replacement"
+    },
+    {
+      "space_id": "S007",
+      "source_name": "计算机断层扫描室",
+      "source_type": "imaging",
+      "source_zone": "Z03",
+      "source_scope": "outpatient",
+      "source_level": "room",
+      "suggested_name": "计算机断层扫描室",
+      "suggested_type": "imaging",
+      "suggested_zone": "Z03",
+      "zone_suggestion_status": "existing_source_label",
+      "type_suggestion_status": "existing_source_type",
+      "zone_confidence": "existing_source_not_new_visual_verification",
+      "zone_alternatives": [
+        {
+          "zone": "Z03",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "type_alternatives": [
+        {
+          "type": "imaging",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "use_for_ground_truth": null,
+      "design_input_permitted": false,
+      "warning": "Retrospective inference; not physical verification; no ground truth replacement"
+    },
+    {
+      "space_id": "S008",
+      "source_name": "影像操作室",
+      "source_type": "imaging",
+      "source_zone": "Z03",
+      "source_scope": "outpatient",
+      "source_level": "room",
+      "suggested_name": "影像操作室",
+      "suggested_type": "imaging",
+      "suggested_zone": "Z03",
+      "zone_suggestion_status": "existing_source_label",
+      "type_suggestion_status": "existing_source_type",
+      "zone_confidence": "existing_source_not_new_visual_verification",
+      "zone_alternatives": [
+        {
+          "zone": "Z03",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "type_alternatives": [
+        {
+          "type": "imaging",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "use_for_ground_truth": null,
+      "design_input_permitted": false,
+      "warning": "Retrospective inference; not physical verification; no ground truth replacement"
+    },
+    {
+      "space_id": "S009",
+      "source_name": "放射线检查室",
+      "source_type": "imaging",
+      "source_zone": "Z03",
+      "source_scope": "outpatient",
+      "source_level": "room",
+      "suggested_name": "放射线检查室",
+      "suggested_type": "imaging",
+      "suggested_zone": "Z03",
+      "zone_suggestion_status": "existing_source_label",
+      "type_suggestion_status": "existing_source_type",
+      "zone_confidence": "existing_source_not_new_visual_verification",
+      "zone_alternatives": [
+        {
+          "zone": "Z03",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "type_alternatives": [
+        {
+          "type": "imaging",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "use_for_ground_truth": null,
+      "design_input_permitted": false,
+      "warning": "Retrospective inference; not physical verification; no ground truth replacement"
+    },
+    {
+      "space_id": "S010",
+      "source_name": "康复治疗区",
+      "source_type": "rehabilitation",
+      "source_zone": "Z04",
+      "source_scope": "outpatient",
+      "source_level": "room",
+      "suggested_name": "康复治疗区",
+      "suggested_type": "rehabilitation",
+      "suggested_zone": "Z04",
+      "zone_suggestion_status": "existing_source_label",
+      "type_suggestion_status": "existing_source_type",
+      "zone_confidence": "existing_source_not_new_visual_verification",
+      "zone_alternatives": [
+        {
+          "zone": "Z04",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "type_alternatives": [
+        {
+          "type": "rehabilitation",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "use_for_ground_truth": null,
+      "design_input_permitted": false,
+      "warning": "Retrospective inference; not physical verification; no ground truth replacement"
+    },
+    {
+      "space_id": "S011",
+      "source_name": "东侧员工区",
+      "source_type": "staff_support",
+      "source_zone": "unknown",
+      "source_scope": "outpatient",
+      "source_level": "functional_block",
+      "suggested_name": "东侧员工区",
+      "suggested_type": "staff_support",
+      "suggested_zone": "Z02",
+      "zone_suggestion_status": "provisional_retroactive_annotation_not_ground_truth",
+      "type_suggestion_status": "existing_source_type",
+      "zone_confidence": "low_provisional",
+      "zone_alternatives": [
+        {
+          "zone": "Z02",
+          "score": 3.2071507428430377,
+          "evidence": [
+            {
+              "basis": "nearest_observed_annotation_context",
+              "frequency": 2,
+              "support": 5,
+              "weight": 0.72
+            },
+            {
+              "basis": "same_sample_known_scope_zone_distribution",
+              "frequency": 9,
+              "support": 15,
+              "weight": 1.32
+            },
+            {
+              "basis": "same_sample_zone_distribution",
+              "frequency": 9,
+              "support": 18,
+              "weight": 0.35
+            },
+            {
+              "basis": "train_known_type_zone_distribution",
+              "frequency": 28,
+              "support": 318,
+              "weight": 0.11446540880503145
+            },
+            {
+              "basis": "train_known_scope_zone_distribution",
+              "frequency": 1070,
+              "support": 1563,
+              "weight": 0.6845809341010877
+            },
+            {
+              "basis": "train_global_zone_fallback",
+              "frequency": 1148,
+              "support": 6341,
+              "weight": 0.01810439993691847
+            }
+          ]
+        },
+        {
+          "zone": "Z03",
+          "score": 2.150714101687546,
+          "evidence": [
+            {
+              "basis": "nearest_observed_annotation_context",
+              "frequency": 3,
+              "support": 5,
+              "weight": 1.08
+            },
+            {
+              "basis": "same_sample_known_scope_zone_distribution",
+              "frequency": 4,
+              "support": 15,
+              "weight": 0.5866666666666667
+            },
+            {
+              "basis": "same_sample_zone_distribution",
+              "frequency": 4,
+              "support": 18,
+              "weight": 0.15555555555555556
+            },
+            {
+              "basis": "train_known_type_zone_distribution",
+              "frequency": 59,
+              "support": 318,
+              "weight": 0.24119496855345912
+            },
+            {
+              "basis": "train_known_scope_zone_distribution",
+              "frequency": 108,
+              "support": 1563,
+              "weight": 0.0690978886756238
+            },
+            {
+              "basis": "train_global_zone_fallback",
+              "frequency": 1154,
+              "support": 6341,
+              "weight": 0.018199022236240342
+            }
+          ]
+        },
+        {
+          "zone": "Z04",
+          "score": 0.5180116531187305,
+          "evidence": [
+            {
+              "basis": "same_sample_known_scope_zone_distribution",
+              "frequency": 2,
+              "support": 15,
+              "weight": 0.29333333333333333
+            },
+            {
+              "basis": "same_sample_zone_distribution",
+              "frequency": 2,
+              "support": 18,
+              "weight": 0.07777777777777778
+            },
+            {
+              "basis": "train_known_type_zone_distribution",
+              "frequency": 9,
+              "support": 318,
+              "weight": 0.036792452830188685
+            },
+            {
+              "basis": "train_known_scope_zone_distribution",
+              "frequency": 165,
+              "support": 1563,
+              "weight": 0.10556621880998081
+            },
+            {
+              "basis": "train_global_zone_fallback",
+              "frequency": 288,
+              "support": 6341,
+              "weight": 0.004541870367449929
+            }
+          ]
+        }
+      ],
+      "type_alternatives": [
+        {
+          "type": "staff_support",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "use_for_ground_truth": false,
+      "design_input_permitted": false,
+      "warning": "Retrospective inference; not physical verification; no ground truth replacement"
+    },
+    {
+      "space_id": "S012",
+      "source_name": "处置室",
+      "source_type": "treatment",
+      "source_zone": "Z04",
+      "source_scope": "outpatient",
+      "source_level": "room",
+      "suggested_name": "处置室",
+      "suggested_type": "treatment",
+      "suggested_zone": "Z04",
+      "zone_suggestion_status": "existing_source_label",
+      "type_suggestion_status": "existing_source_type",
+      "zone_confidence": "existing_source_not_new_visual_verification",
+      "zone_alternatives": [
+        {
+          "zone": "Z04",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "type_alternatives": [
+        {
+          "type": "treatment",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "use_for_ground_truth": null,
+      "design_input_permitted": false,
+      "warning": "Retrospective inference; not physical verification; no ground truth replacement"
+    },
+    {
+      "space_id": "S013",
+      "source_name": "检验室",
+      "source_type": "laboratory",
+      "source_zone": "Z03",
+      "source_scope": "outpatient",
+      "source_level": "room",
+      "suggested_name": "检验室",
+      "suggested_type": "laboratory",
+      "suggested_zone": "Z03",
+      "zone_suggestion_status": "existing_source_label",
+      "type_suggestion_status": "existing_source_type",
+      "zone_confidence": "existing_source_not_new_visual_verification",
+      "zone_alternatives": [
+        {
+          "zone": "Z03",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "type_alternatives": [
+        {
+          "type": "laboratory",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "use_for_ground_truth": null,
+      "design_input_permitted": false,
+      "warning": "Retrospective inference; not physical verification; no ground truth replacement"
+    },
+    {
+      "space_id": "S014",
+      "source_name": "咨询室",
+      "source_type": "consultation",
+      "source_zone": "Z02",
+      "source_scope": "outpatient",
+      "source_level": "room",
+      "suggested_name": "咨询室",
+      "suggested_type": "consultation",
+      "suggested_zone": "Z02",
+      "zone_suggestion_status": "existing_source_label",
+      "type_suggestion_status": "existing_source_type",
+      "zone_confidence": "existing_source_not_new_visual_verification",
+      "zone_alternatives": [
+        {
+          "zone": "Z02",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "type_alternatives": [
+        {
+          "type": "consultation",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "use_for_ground_truth": null,
+      "design_input_permitted": false,
+      "warning": "Retrospective inference; not physical verification; no ground truth replacement"
+    },
+    {
+      "space_id": "S015",
+      "source_name": "女卫生间",
+      "source_type": "toilet",
+      "source_zone": "unknown",
+      "source_scope": "outpatient",
+      "source_level": "room",
+      "suggested_name": "女卫生间",
+      "suggested_type": "toilet",
+      "suggested_zone": "Z02",
+      "zone_suggestion_status": "provisional_retroactive_annotation_not_ground_truth",
+      "type_suggestion_status": "existing_source_type",
+      "zone_confidence": "low_provisional",
+      "zone_alternatives": [
+        {
+          "zone": "Z02",
+          "score": 5.725537756945496,
+          "evidence": [
+            {
+              "basis": "nearest_observed_annotation_context",
+              "frequency": 3,
+              "support": 5,
+              "weight": 1.08
+            },
+            {
+              "basis": "same_sample_known_scope_zone_distribution",
+              "frequency": 9,
+              "support": 15,
+              "weight": 1.32
+            },
+            {
+              "basis": "same_sample_zone_distribution",
+              "frequency": 9,
+              "support": 18,
+              "weight": 0.35
+            },
+            {
+              "basis": "train_known_type_level_scope_distribution",
+              "frequency": 26,
+              "support": 32,
+              "weight": 2.1125000000000003
+            },
+            {
+              "basis": "train_known_type_zone_distribution",
+              "frequency": 28,
+              "support": 227,
+              "weight": 0.16035242290748897
+            },
+            {
+              "basis": "train_known_scope_zone_distribution",
+              "frequency": 1070,
+              "support": 1563,
+              "weight": 0.6845809341010877
+            },
+            {
+              "basis": "train_global_zone_fallback",
+              "frequency": 1148,
+              "support": 6341,
+              "weight": 0.01810439993691847
+            }
+          ]
+        },
+        {
+          "zone": "Z03",
+          "score": 1.5868208952486238,
+          "evidence": [
+            {
+              "basis": "nearest_observed_annotation_context",
+              "frequency": 1,
+              "support": 5,
+              "weight": 0.36
+            },
+            {
+              "basis": "same_sample_known_scope_zone_distribution",
+              "frequency": 4,
+              "support": 15,
+              "weight": 0.5866666666666667
+            },
+            {
+              "basis": "same_sample_zone_distribution",
+              "frequency": 4,
+              "support": 18,
+              "weight": 0.15555555555555556
+            },
+            {
+              "basis": "train_known_type_level_scope_distribution",
+              "frequency": 2,
+              "support": 32,
+              "weight": 0.1625
+            },
+            {
+              "basis": "train_known_type_zone_distribution",
+              "frequency": 41,
+              "support": 227,
+              "weight": 0.23480176211453746
+            },
+            {
+              "basis": "train_known_scope_zone_distribution",
+              "frequency": 108,
+              "support": 1563,
+              "weight": 0.0690978886756238
+            },
+            {
+              "basis": "train_global_zone_fallback",
+              "frequency": 1154,
+              "support": 6341,
+              "weight": 0.018199022236240342
+            }
+          ]
+        },
+        {
+          "zone": "Z04",
+          "score": 1.1307841782621102,
+          "evidence": [
+            {
+              "basis": "nearest_observed_annotation_context",
+              "frequency": 1,
+              "support": 5,
+              "weight": 0.36
+            },
+            {
+              "basis": "same_sample_known_scope_zone_distribution",
+              "frequency": 2,
+              "support": 15,
+              "weight": 0.29333333333333333
+            },
+            {
+              "basis": "same_sample_zone_distribution",
+              "frequency": 2,
+              "support": 18,
+              "weight": 0.07777777777777778
+            },
+            {
+              "basis": "train_known_type_level_scope_distribution",
+              "frequency": 3,
+              "support": 32,
+              "weight": 0.24375000000000002
+            },
+            {
+              "basis": "train_known_type_zone_distribution",
+              "frequency": 8,
+              "support": 227,
+              "weight": 0.04581497797356828
+            },
+            {
+              "basis": "train_known_scope_zone_distribution",
+              "frequency": 165,
+              "support": 1563,
+              "weight": 0.10556621880998081
+            },
+            {
+              "basis": "train_global_zone_fallback",
+              "frequency": 288,
+              "support": 6341,
+              "weight": 0.004541870367449929
+            }
+          ]
+        }
+      ],
+      "type_alternatives": [
+        {
+          "type": "toilet",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "use_for_ground_truth": false,
+      "design_input_permitted": false,
+      "warning": "Retrospective inference; not physical verification; no ground truth replacement"
+    },
+    {
+      "space_id": "S016",
+      "source_name": "男卫生间",
+      "source_type": "toilet",
+      "source_zone": "unknown",
+      "source_scope": "outpatient",
+      "source_level": "room",
+      "suggested_name": "男卫生间",
+      "suggested_type": "toilet",
+      "suggested_zone": "Z02",
+      "zone_suggestion_status": "provisional_retroactive_annotation_not_ground_truth",
+      "type_suggestion_status": "existing_source_type",
+      "zone_confidence": "low_provisional",
+      "zone_alternatives": [
+        {
+          "zone": "Z02",
+          "score": 5.365537756945495,
+          "evidence": [
+            {
+              "basis": "nearest_observed_annotation_context",
+              "frequency": 2,
+              "support": 5,
+              "weight": 0.72
+            },
+            {
+              "basis": "same_sample_known_scope_zone_distribution",
+              "frequency": 9,
+              "support": 15,
+              "weight": 1.32
+            },
+            {
+              "basis": "same_sample_zone_distribution",
+              "frequency": 9,
+              "support": 18,
+              "weight": 0.35
+            },
+            {
+              "basis": "train_known_type_level_scope_distribution",
+              "frequency": 26,
+              "support": 32,
+              "weight": 2.1125000000000003
+            },
+            {
+              "basis": "train_known_type_zone_distribution",
+              "frequency": 28,
+              "support": 227,
+              "weight": 0.16035242290748897
+            },
+            {
+              "basis": "train_known_scope_zone_distribution",
+              "frequency": 1070,
+              "support": 1563,
+              "weight": 0.6845809341010877
+            },
+            {
+              "basis": "train_global_zone_fallback",
+              "frequency": 1148,
+              "support": 6341,
+              "weight": 0.01810439993691847
+            }
+          ]
+        },
+        {
+          "zone": "Z03",
+          "score": 1.5868208952486238,
+          "evidence": [
+            {
+              "basis": "nearest_observed_annotation_context",
+              "frequency": 1,
+              "support": 5,
+              "weight": 0.36
+            },
+            {
+              "basis": "same_sample_known_scope_zone_distribution",
+              "frequency": 4,
+              "support": 15,
+              "weight": 0.5866666666666667
+            },
+            {
+              "basis": "same_sample_zone_distribution",
+              "frequency": 4,
+              "support": 18,
+              "weight": 0.15555555555555556
+            },
+            {
+              "basis": "train_known_type_level_scope_distribution",
+              "frequency": 2,
+              "support": 32,
+              "weight": 0.1625
+            },
+            {
+              "basis": "train_known_type_zone_distribution",
+              "frequency": 41,
+              "support": 227,
+              "weight": 0.23480176211453746
+            },
+            {
+              "basis": "train_known_scope_zone_distribution",
+              "frequency": 108,
+              "support": 1563,
+              "weight": 0.0690978886756238
+            },
+            {
+              "basis": "train_global_zone_fallback",
+              "frequency": 1154,
+              "support": 6341,
+              "weight": 0.018199022236240342
+            }
+          ]
+        },
+        {
+          "zone": "Z04",
+          "score": 1.4907841782621103,
+          "evidence": [
+            {
+              "basis": "nearest_observed_annotation_context",
+              "frequency": 2,
+              "support": 5,
+              "weight": 0.72
+            },
+            {
+              "basis": "same_sample_known_scope_zone_distribution",
+              "frequency": 2,
+              "support": 15,
+              "weight": 0.29333333333333333
+            },
+            {
+              "basis": "same_sample_zone_distribution",
+              "frequency": 2,
+              "support": 18,
+              "weight": 0.07777777777777778
+            },
+            {
+              "basis": "train_known_type_level_scope_distribution",
+              "frequency": 3,
+              "support": 32,
+              "weight": 0.24375000000000002
+            },
+            {
+              "basis": "train_known_type_zone_distribution",
+              "frequency": 8,
+              "support": 227,
+              "weight": 0.04581497797356828
+            },
+            {
+              "basis": "train_known_scope_zone_distribution",
+              "frequency": 165,
+              "support": 1563,
+              "weight": 0.10556621880998081
+            },
+            {
+              "basis": "train_global_zone_fallback",
+              "frequency": 288,
+              "support": 6341,
+              "weight": 0.004541870367449929
+            }
+          ]
+        }
+      ],
+      "type_alternatives": [
+        {
+          "type": "toilet",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "use_for_ground_truth": false,
+      "design_input_permitted": false,
+      "warning": "Retrospective inference; not physical verification; no ground truth replacement"
+    },
+    {
+      "space_id": "S017",
+      "source_name": "多功能卫生间",
+      "source_type": "toilet",
+      "source_zone": "unknown",
+      "source_scope": "outpatient",
+      "source_level": "room",
+      "suggested_name": "多功能卫生间",
+      "suggested_type": "toilet",
+      "suggested_zone": "Z02",
+      "zone_suggestion_status": "provisional_retroactive_annotation_not_ground_truth",
+      "type_suggestion_status": "existing_source_type",
+      "zone_confidence": "low_provisional",
+      "zone_alternatives": [
+        {
+          "zone": "Z02",
+          "score": 5.365537756945495,
+          "evidence": [
+            {
+              "basis": "nearest_observed_annotation_context",
+              "frequency": 2,
+              "support": 5,
+              "weight": 0.72
+            },
+            {
+              "basis": "same_sample_known_scope_zone_distribution",
+              "frequency": 9,
+              "support": 15,
+              "weight": 1.32
+            },
+            {
+              "basis": "same_sample_zone_distribution",
+              "frequency": 9,
+              "support": 18,
+              "weight": 0.35
+            },
+            {
+              "basis": "train_known_type_level_scope_distribution",
+              "frequency": 26,
+              "support": 32,
+              "weight": 2.1125000000000003
+            },
+            {
+              "basis": "train_known_type_zone_distribution",
+              "frequency": 28,
+              "support": 227,
+              "weight": 0.16035242290748897
+            },
+            {
+              "basis": "train_known_scope_zone_distribution",
+              "frequency": 1070,
+              "support": 1563,
+              "weight": 0.6845809341010877
+            },
+            {
+              "basis": "train_global_zone_fallback",
+              "frequency": 1148,
+              "support": 6341,
+              "weight": 0.01810439993691847
+            }
+          ]
+        },
+        {
+          "zone": "Z03",
+          "score": 1.9468208952486237,
+          "evidence": [
+            {
+              "basis": "nearest_observed_annotation_context",
+              "frequency": 2,
+              "support": 5,
+              "weight": 0.72
+            },
+            {
+              "basis": "same_sample_known_scope_zone_distribution",
+              "frequency": 4,
+              "support": 15,
+              "weight": 0.5866666666666667
+            },
+            {
+              "basis": "same_sample_zone_distribution",
+              "frequency": 4,
+              "support": 18,
+              "weight": 0.15555555555555556
+            },
+            {
+              "basis": "train_known_type_level_scope_distribution",
+              "frequency": 2,
+              "support": 32,
+              "weight": 0.1625
+            },
+            {
+              "basis": "train_known_type_zone_distribution",
+              "frequency": 41,
+              "support": 227,
+              "weight": 0.23480176211453746
+            },
+            {
+              "basis": "train_known_scope_zone_distribution",
+              "frequency": 108,
+              "support": 1563,
+              "weight": 0.0690978886756238
+            },
+            {
+              "basis": "train_global_zone_fallback",
+              "frequency": 1154,
+              "support": 6341,
+              "weight": 0.018199022236240342
+            }
+          ]
+        },
+        {
+          "zone": "Z04",
+          "score": 1.1307841782621102,
+          "evidence": [
+            {
+              "basis": "nearest_observed_annotation_context",
+              "frequency": 1,
+              "support": 5,
+              "weight": 0.36
+            },
+            {
+              "basis": "same_sample_known_scope_zone_distribution",
+              "frequency": 2,
+              "support": 15,
+              "weight": 0.29333333333333333
+            },
+            {
+              "basis": "same_sample_zone_distribution",
+              "frequency": 2,
+              "support": 18,
+              "weight": 0.07777777777777778
+            },
+            {
+              "basis": "train_known_type_level_scope_distribution",
+              "frequency": 3,
+              "support": 32,
+              "weight": 0.24375000000000002
+            },
+            {
+              "basis": "train_known_type_zone_distribution",
+              "frequency": 8,
+              "support": 227,
+              "weight": 0.04581497797356828
+            },
+            {
+              "basis": "train_known_scope_zone_distribution",
+              "frequency": 165,
+              "support": 1563,
+              "weight": 0.10556621880998081
+            },
+            {
+              "basis": "train_global_zone_fallback",
+              "frequency": 288,
+              "support": 6341,
+              "weight": 0.004541870367449929
+            }
+          ]
+        }
+      ],
+      "type_alternatives": [
+        {
+          "type": "toilet",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "use_for_ground_truth": false,
+      "design_input_permitted": false,
+      "warning": "Retrospective inference; not physical verification; no ground truth replacement"
+    },
+    {
+      "space_id": "S018",
+      "source_name": "员工区",
+      "source_type": "staff_support",
+      "source_zone": "unknown",
+      "source_scope": "outpatient",
+      "source_level": "functional_block",
+      "suggested_name": "员工区",
+      "suggested_type": "staff_support",
+      "suggested_zone": "Z02",
+      "zone_suggestion_status": "provisional_retroactive_annotation_not_ground_truth",
+      "type_suggestion_status": "existing_source_type",
+      "zone_confidence": "low_provisional",
+      "zone_alternatives": [
+        {
+          "zone": "Z02",
+          "score": 3.567150742843038,
+          "evidence": [
+            {
+              "basis": "nearest_observed_annotation_context",
+              "frequency": 3,
+              "support": 5,
+              "weight": 1.08
+            },
+            {
+              "basis": "same_sample_known_scope_zone_distribution",
+              "frequency": 9,
+              "support": 15,
+              "weight": 1.32
+            },
+            {
+              "basis": "same_sample_zone_distribution",
+              "frequency": 9,
+              "support": 18,
+              "weight": 0.35
+            },
+            {
+              "basis": "train_known_type_zone_distribution",
+              "frequency": 28,
+              "support": 318,
+              "weight": 0.11446540880503145
+            },
+            {
+              "basis": "train_known_scope_zone_distribution",
+              "frequency": 1070,
+              "support": 1563,
+              "weight": 0.6845809341010877
+            },
+            {
+              "basis": "train_global_zone_fallback",
+              "frequency": 1148,
+              "support": 6341,
+              "weight": 0.01810439993691847
+            }
+          ]
+        },
+        {
+          "zone": "Z03",
+          "score": 1.4307141016875453,
+          "evidence": [
+            {
+              "basis": "nearest_observed_annotation_context",
+              "frequency": 1,
+              "support": 5,
+              "weight": 0.36
+            },
+            {
+              "basis": "same_sample_known_scope_zone_distribution",
+              "frequency": 4,
+              "support": 15,
+              "weight": 0.5866666666666667
+            },
+            {
+              "basis": "same_sample_zone_distribution",
+              "frequency": 4,
+              "support": 18,
+              "weight": 0.15555555555555556
+            },
+            {
+              "basis": "train_known_type_zone_distribution",
+              "frequency": 59,
+              "support": 318,
+              "weight": 0.24119496855345912
+            },
+            {
+              "basis": "train_known_scope_zone_distribution",
+              "frequency": 108,
+              "support": 1563,
+              "weight": 0.0690978886756238
+            },
+            {
+              "basis": "train_global_zone_fallback",
+              "frequency": 1154,
+              "support": 6341,
+              "weight": 0.018199022236240342
+            }
+          ]
+        },
+        {
+          "zone": "Z04",
+          "score": 0.8780116531187305,
+          "evidence": [
+            {
+              "basis": "nearest_observed_annotation_context",
+              "frequency": 1,
+              "support": 5,
+              "weight": 0.36
+            },
+            {
+              "basis": "same_sample_known_scope_zone_distribution",
+              "frequency": 2,
+              "support": 15,
+              "weight": 0.29333333333333333
+            },
+            {
+              "basis": "same_sample_zone_distribution",
+              "frequency": 2,
+              "support": 18,
+              "weight": 0.07777777777777778
+            },
+            {
+              "basis": "train_known_type_zone_distribution",
+              "frequency": 9,
+              "support": 318,
+              "weight": 0.036792452830188685
+            },
+            {
+              "basis": "train_known_scope_zone_distribution",
+              "frequency": 165,
+              "support": 1563,
+              "weight": 0.10556621880998081
+            },
+            {
+              "basis": "train_global_zone_fallback",
+              "frequency": 288,
+              "support": 6341,
+              "weight": 0.004541870367449929
+            }
+          ]
+        }
+      ],
+      "type_alternatives": [
+        {
+          "type": "staff_support",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "use_for_ground_truth": false,
+      "design_input_permitted": false,
+      "warning": "Retrospective inference; not physical verification; no ground truth replacement"
+    },
+    {
+      "space_id": "S019",
+      "source_name": "综合接待台",
+      "source_type": "registration",
+      "source_zone": "Z01",
+      "source_scope": "shared_public_service",
+      "source_level": "semi_open_space",
+      "suggested_name": "综合接待台",
+      "suggested_type": "registration",
+      "suggested_zone": "Z01",
+      "zone_suggestion_status": "existing_source_label",
+      "type_suggestion_status": "existing_source_type",
+      "zone_confidence": "existing_source_not_new_visual_verification",
+      "zone_alternatives": [
+        {
+          "zone": "Z01",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "type_alternatives": [
+        {
+          "type": "registration",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "use_for_ground_truth": null,
+      "design_input_permitted": false,
+      "warning": "Retrospective inference; not physical verification; no ground truth replacement"
+    },
+    {
+      "space_id": "S020",
+      "source_name": "候诊大厅",
+      "source_type": "hall",
+      "source_zone": "Z01",
+      "source_scope": "shared_public_service",
+      "source_level": "open_space",
+      "suggested_name": "候诊大厅",
+      "suggested_type": "hall",
+      "suggested_zone": "Z01",
+      "zone_suggestion_status": "existing_source_label",
+      "type_suggestion_status": "existing_source_type",
+      "zone_confidence": "existing_source_not_new_visual_verification",
+      "zone_alternatives": [
+        {
+          "zone": "Z01",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "type_alternatives": [
+        {
+          "type": "hall",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "use_for_ground_truth": null,
+      "design_input_permitted": false,
+      "warning": "Retrospective inference; not physical verification; no ground truth replacement"
+    },
+    {
+      "space_id": "S021",
+      "source_name": "卫生间及咨询室侧通道",
+      "source_type": "corridor",
+      "source_zone": "Z01",
+      "source_scope": "shared_public_service",
+      "source_level": "open_space",
+      "suggested_name": "卫生间及咨询室侧通道",
+      "suggested_type": "corridor",
+      "suggested_zone": "Z01",
+      "zone_suggestion_status": "existing_source_label",
+      "type_suggestion_status": "existing_source_type",
+      "zone_confidence": "existing_source_not_new_visual_verification",
+      "zone_alternatives": [
+        {
+          "zone": "Z01",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "type_alternatives": [
+        {
+          "type": "corridor",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "use_for_ground_truth": null,
+      "design_input_permitted": false,
+      "warning": "Retrospective inference; not physical verification; no ground truth replacement"
+    },
+    {
+      "space_id": "S022",
+      "source_name": "1号诊室（内科）",
+      "source_type": "consultation",
+      "source_zone": "Z02",
+      "source_scope": "outpatient",
+      "source_level": "room",
+      "suggested_name": "1号诊室（内科）",
+      "suggested_type": "consultation",
+      "suggested_zone": "Z02",
+      "zone_suggestion_status": "existing_source_label",
+      "type_suggestion_status": "existing_source_type",
+      "zone_confidence": "existing_source_not_new_visual_verification",
+      "zone_alternatives": [
+        {
+          "zone": "Z02",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "type_alternatives": [
+        {
+          "type": "consultation",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "use_for_ground_truth": null,
+      "design_input_permitted": false,
+      "warning": "Retrospective inference; not physical verification; no ground truth replacement"
+    },
+    {
+      "space_id": "S023",
+      "source_name": "2号诊室（内科）",
+      "source_type": "consultation",
+      "source_zone": "Z02",
+      "source_scope": "outpatient",
+      "source_level": "room",
+      "suggested_name": "2号诊室（内科）",
+      "suggested_type": "consultation",
+      "suggested_zone": "Z02",
+      "zone_suggestion_status": "existing_source_label",
+      "type_suggestion_status": "existing_source_type",
+      "zone_confidence": "existing_source_not_new_visual_verification",
+      "zone_alternatives": [
+        {
+          "zone": "Z02",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "type_alternatives": [
+        {
+          "type": "consultation",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "use_for_ground_truth": null,
+      "design_input_permitted": false,
+      "warning": "Retrospective inference; not physical verification; no ground truth replacement"
+    },
+    {
+      "space_id": "S024",
+      "source_name": "3号诊室（内科）",
+      "source_type": "consultation",
+      "source_zone": "Z02",
+      "source_scope": "outpatient",
+      "source_level": "room",
+      "suggested_name": "3号诊室（内科）",
+      "suggested_type": "consultation",
+      "suggested_zone": "Z02",
+      "zone_suggestion_status": "existing_source_label",
+      "type_suggestion_status": "existing_source_type",
+      "zone_confidence": "existing_source_not_new_visual_verification",
+      "zone_alternatives": [
+        {
+          "zone": "Z02",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "type_alternatives": [
+        {
+          "type": "consultation",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "use_for_ground_truth": null,
+      "design_input_permitted": false,
+      "warning": "Retrospective inference; not physical verification; no ground truth replacement"
+    },
+    {
+      "space_id": "S025",
+      "source_name": "4号诊室（骨科）",
+      "source_type": "consultation",
+      "source_zone": "Z02",
+      "source_scope": "outpatient",
+      "source_level": "room",
+      "suggested_name": "4号诊室（骨科）",
+      "suggested_type": "consultation",
+      "suggested_zone": "Z02",
+      "zone_suggestion_status": "existing_source_label",
+      "type_suggestion_status": "existing_source_type",
+      "zone_confidence": "existing_source_not_new_visual_verification",
+      "zone_alternatives": [
+        {
+          "zone": "Z02",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "type_alternatives": [
+        {
+          "type": "consultation",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "use_for_ground_truth": null,
+      "design_input_permitted": false,
+      "warning": "Retrospective inference; not physical verification; no ground truth replacement"
+    },
+    {
+      "space_id": "S026",
+      "source_name": "5号诊室（皮肤科）",
+      "source_type": "consultation",
+      "source_zone": "Z02",
+      "source_scope": "outpatient",
+      "source_level": "room",
+      "suggested_name": "5号诊室（皮肤科）",
+      "suggested_type": "consultation",
+      "suggested_zone": "Z02",
+      "zone_suggestion_status": "existing_source_label",
+      "type_suggestion_status": "existing_source_type",
+      "zone_confidence": "existing_source_not_new_visual_verification",
+      "zone_alternatives": [
+        {
+          "zone": "Z02",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "type_alternatives": [
+        {
+          "type": "consultation",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "use_for_ground_truth": null,
+      "design_input_permitted": false,
+      "warning": "Retrospective inference; not physical verification; no ground truth replacement"
+    },
+    {
+      "space_id": "S027",
+      "source_name": "6号诊室（耳鼻喉科）",
+      "source_type": "consultation",
+      "source_zone": "Z02",
+      "source_scope": "outpatient",
+      "source_level": "room",
+      "suggested_name": "6号诊室（耳鼻喉科）",
+      "suggested_type": "consultation",
+      "suggested_zone": "Z02",
+      "zone_suggestion_status": "existing_source_label",
+      "type_suggestion_status": "existing_source_type",
+      "zone_confidence": "existing_source_not_new_visual_verification",
+      "zone_alternatives": [
+        {
+          "zone": "Z02",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "type_alternatives": [
+        {
+          "type": "consultation",
+          "score": null,
+          "evidence": [
+            {
+              "basis": "frozen_existing_semantic_annotation"
+            }
+          ]
+        }
+      ],
+      "use_for_ground_truth": null,
+      "design_input_permitted": false,
+      "warning": "Retrospective inference; not physical verification; no ground truth replacement"
+    }
+  ],
+  "original_labels_unchanged": true,
+  "training_eligibility": "provisional suggestions may be separate weak supervision only after new validation protocol; held-out suggestions cannot be ground truth"
+}

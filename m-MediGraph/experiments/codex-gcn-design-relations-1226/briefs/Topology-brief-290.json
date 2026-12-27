@@ -1,0 +1,7825 @@
+{
+  "schema": "research.topology.design-relations.v1",
+  "source": {
+    "file": "z-MediPlanAgent/experiments/campus/inputs/L.json",
+    "sha256": "7fa9f6ee0f6e8f085ea77a48140b42c07d8aab017af609698292f6804d50f61d",
+    "kind": "synthetic_frozen_sizing",
+    "project_sha256": "aed974e0c6c6ca02eb3999b5b6cffdf49f95696cffec95d3a7a514a655309b2b",
+    "refs": {
+      "sharing": "共享与分流：影像、超声、心电、检验由门诊各专科及急诊共用；CT机房、急诊超声与抢救区急诊医技保留急救优先级, 门诊普通影像独立布置；分诊设置两处并共用挂号收费与自助服务, 预约患者可直接进入候诊；取药和药事咨询集中设于门诊大厅一侧；门诊输液与急诊留观、急诊输液分开候诊及配液。住院病床电梯同时服务急救、入出院与病区交接，住院污梯专用于床品污物；医护更衣由门诊和急诊工作人员共用并按班次错峰。清洁接收入口与污物暂存及外运在北侧后勤区独立，洁污电梯分管。",
+      "demand": "综合门诊及多专科、急诊抢救、留观输液、共享医技、住院首层和竖向联系、独立后勤。病房在楼上。",
+      "services": "project.rooms[*].service → project.services[*].name",
+      "T01": "project.trips[id=T01] 内科初诊",
+      "T02": "project.trips[id=T02] 内科预约",
+      "T03": "project.trips[id=T03] 外科初诊",
+      "T04": "project.trips[id=T04] 外科预约",
+      "T05": "project.trips[id=T05] 儿科初诊",
+      "T06": "project.trips[id=T06] 儿科预约",
+      "T07": "project.trips[id=T07] 妇科初诊",
+      "T08": "project.trips[id=T08] 妇科预约",
+      "T09": "project.trips[id=T09] 五官初诊",
+      "T10": "project.trips[id=T10] 五官预约",
+      "T11": "project.trips[id=T11] 治疗",
+      "T12": "project.trips[id=T12] staff",
+      "T13": "project.trips[id=T13] logistics",
+      "T14": "project.trips[id=T14] waste",
+      "T15": "project.trips[id=T15] 儿童陪诊",
+      "T16": "project.trips[id=T16] 跨层就诊",
+      "T17": "project.trips[id=T17] staff",
+      "T18": "project.trips[id=T18] 急救",
+      "T19": "project.trips[id=T19] 急诊",
+      "T20": "project.trips[id=T20] 入院",
+      "T21": "project.trips[id=T21] 探访",
+      "T22": "project.trips[id=T22] 出院",
+      "T23": "project.trips[id=T23] staff",
+      "T24": "project.trips[id=T24] logistics",
+      "T25": "project.trips[id=T25] waste"
+    },
+    "source": "campus/sites.py commissions L 人工场景，campus/run.py freeze 策划输入。",
+    "limitations": "独立任务，非独立实建来源。brief.decision 提及 88 份案例且面积叙述与清单不一致。不以面积、代表编号或任务频次区分实例。不读历史生成平面或任务库。"
+  },
+  "rooms": [
+    {
+      "id": "A01",
+      "room_id": "A01",
+      "group_id": "A",
+      "name": "分诊",
+      "semantics": null,
+      "department": "门诊服务",
+      "source": "project.rooms.A01",
+      "role": "triage",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "A02",
+      "room_id": "A02",
+      "group_id": "A",
+      "name": "分诊",
+      "semantics": null,
+      "department": "门诊服务",
+      "source": "project.rooms.A02",
+      "role": "triage",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "A03",
+      "room_id": "A03",
+      "group_id": "A",
+      "name": "挂号收费",
+      "semantics": null,
+      "department": "门诊服务",
+      "source": "project.rooms.A03",
+      "role": "reception",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "A04",
+      "room_id": "A04",
+      "group_id": "A",
+      "name": "自助服务",
+      "semantics": null,
+      "department": "门诊服务",
+      "source": "project.rooms.A04",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "A05",
+      "room_id": "A05",
+      "group_id": "A",
+      "name": "便民服务",
+      "semantics": null,
+      "department": "门诊服务",
+      "source": "project.rooms.A05",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "A06",
+      "room_id": "A06",
+      "group_id": "A",
+      "name": "母婴室",
+      "semantics": null,
+      "department": "门诊服务",
+      "source": "project.rooms.A06",
+      "role": "support",
+      "service_users": [
+        "child",
+        "escort"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "A07",
+      "room_id": "A07",
+      "group_id": "A",
+      "name": "无障碍卫生间",
+      "semantics": null,
+      "department": "门诊服务",
+      "source": "project.rooms.A07",
+      "role": "toilet",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "A08",
+      "room_id": "A08",
+      "group_id": "A",
+      "name": "公共卫生间",
+      "semantics": null,
+      "department": "门诊服务",
+      "source": "project.rooms.A08",
+      "role": "toilet",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "A09",
+      "room_id": "A09",
+      "group_id": "A",
+      "name": "公共卫生间",
+      "semantics": null,
+      "department": "门诊服务",
+      "source": "project.rooms.A09",
+      "role": "toilet",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "A10",
+      "room_id": "A10",
+      "group_id": "A",
+      "name": "公共卫生间",
+      "semantics": null,
+      "department": "门诊服务",
+      "source": "project.rooms.A10",
+      "role": "toilet",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "B01",
+      "room_id": "B01",
+      "group_id": "B",
+      "name": "内科候诊",
+      "semantics": null,
+      "department": "内科",
+      "source": "project.rooms.B01",
+      "role": "waiting",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "B02",
+      "room_id": "B02",
+      "group_id": "B",
+      "name": "内科诊室",
+      "semantics": null,
+      "department": "内科",
+      "source": "project.rooms.B02",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "B03",
+      "room_id": "B03",
+      "group_id": "B",
+      "name": "内科诊室",
+      "semantics": null,
+      "department": "内科",
+      "source": "project.rooms.B03",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "B04",
+      "room_id": "B04",
+      "group_id": "B",
+      "name": "内科诊室",
+      "semantics": null,
+      "department": "内科",
+      "source": "project.rooms.B04",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "B05",
+      "room_id": "B05",
+      "group_id": "B",
+      "name": "内科诊室",
+      "semantics": null,
+      "department": "内科",
+      "source": "project.rooms.B05",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "B06",
+      "room_id": "B06",
+      "group_id": "B",
+      "name": "内科诊室",
+      "semantics": null,
+      "department": "内科",
+      "source": "project.rooms.B06",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "B07",
+      "room_id": "B07",
+      "group_id": "B",
+      "name": "内科诊室",
+      "semantics": null,
+      "department": "内科",
+      "source": "project.rooms.B07",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "B08",
+      "room_id": "B08",
+      "group_id": "B",
+      "name": "内科诊室",
+      "semantics": null,
+      "department": "内科",
+      "source": "project.rooms.B08",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "B09",
+      "room_id": "B09",
+      "group_id": "B",
+      "name": "内科诊室",
+      "semantics": null,
+      "department": "内科",
+      "source": "project.rooms.B09",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "B10",
+      "room_id": "B10",
+      "group_id": "B",
+      "name": "内科诊室",
+      "semantics": null,
+      "department": "内科",
+      "source": "project.rooms.B10",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "B11",
+      "room_id": "B11",
+      "group_id": "B",
+      "name": "内科诊室",
+      "semantics": null,
+      "department": "内科",
+      "source": "project.rooms.B11",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "B12",
+      "room_id": "B12",
+      "group_id": "B",
+      "name": "内科处置",
+      "semantics": null,
+      "department": "内科",
+      "source": "project.rooms.B12",
+      "role": "treatment",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "B13",
+      "room_id": "B13",
+      "group_id": "B",
+      "name": "内科处置",
+      "semantics": null,
+      "department": "内科",
+      "source": "project.rooms.B13",
+      "role": "treatment",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "B14",
+      "room_id": "B14",
+      "group_id": "B",
+      "name": "内科护士站",
+      "semantics": null,
+      "department": "内科",
+      "source": "project.rooms.B14",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "B15",
+      "room_id": "B15",
+      "group_id": "B",
+      "name": "内科工作",
+      "semantics": null,
+      "department": "内科",
+      "source": "project.rooms.B15",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "C01",
+      "room_id": "C01",
+      "group_id": "C",
+      "name": "外科候诊",
+      "semantics": null,
+      "department": "外科",
+      "source": "project.rooms.C01",
+      "role": "waiting",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "C02",
+      "room_id": "C02",
+      "group_id": "C",
+      "name": "外科诊室",
+      "semantics": null,
+      "department": "外科",
+      "source": "project.rooms.C02",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "C03",
+      "room_id": "C03",
+      "group_id": "C",
+      "name": "外科诊室",
+      "semantics": null,
+      "department": "外科",
+      "source": "project.rooms.C03",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "C04",
+      "room_id": "C04",
+      "group_id": "C",
+      "name": "外科诊室",
+      "semantics": null,
+      "department": "外科",
+      "source": "project.rooms.C04",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "C05",
+      "room_id": "C05",
+      "group_id": "C",
+      "name": "外科诊室",
+      "semantics": null,
+      "department": "外科",
+      "source": "project.rooms.C05",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "C06",
+      "room_id": "C06",
+      "group_id": "C",
+      "name": "外科诊室",
+      "semantics": null,
+      "department": "外科",
+      "source": "project.rooms.C06",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "C07",
+      "room_id": "C07",
+      "group_id": "C",
+      "name": "外科诊室",
+      "semantics": null,
+      "department": "外科",
+      "source": "project.rooms.C07",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "C08",
+      "room_id": "C08",
+      "group_id": "C",
+      "name": "外科诊室",
+      "semantics": null,
+      "department": "外科",
+      "source": "project.rooms.C08",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "C09",
+      "room_id": "C09",
+      "group_id": "C",
+      "name": "外科诊室",
+      "semantics": null,
+      "department": "外科",
+      "source": "project.rooms.C09",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "C10",
+      "room_id": "C10",
+      "group_id": "C",
+      "name": "换药",
+      "semantics": null,
+      "department": "外科",
+      "source": "project.rooms.C10",
+      "role": "treatment",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "C11",
+      "room_id": "C11",
+      "group_id": "C",
+      "name": "换药",
+      "semantics": null,
+      "department": "外科",
+      "source": "project.rooms.C11",
+      "role": "treatment",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "C12",
+      "room_id": "C12",
+      "group_id": "C",
+      "name": "清创",
+      "semantics": null,
+      "department": "外科",
+      "source": "project.rooms.C12",
+      "role": "treatment",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "C13",
+      "room_id": "C13",
+      "group_id": "C",
+      "name": "外科工作",
+      "semantics": null,
+      "department": "外科",
+      "source": "project.rooms.C13",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "D01",
+      "room_id": "D01",
+      "group_id": "D",
+      "name": "儿科候诊",
+      "semantics": null,
+      "department": "儿科",
+      "source": "project.rooms.D01",
+      "role": "waiting",
+      "service_users": [
+        "patient",
+        "child",
+        "escort"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "D02",
+      "room_id": "D02",
+      "group_id": "D",
+      "name": "儿科诊室",
+      "semantics": null,
+      "department": "儿科",
+      "source": "project.rooms.D02",
+      "role": "consultation",
+      "service_users": [
+        "patient",
+        "child",
+        "escort"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "D03",
+      "room_id": "D03",
+      "group_id": "D",
+      "name": "儿科诊室",
+      "semantics": null,
+      "department": "儿科",
+      "source": "project.rooms.D03",
+      "role": "consultation",
+      "service_users": [
+        "patient",
+        "child",
+        "escort"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "D04",
+      "room_id": "D04",
+      "group_id": "D",
+      "name": "儿科诊室",
+      "semantics": null,
+      "department": "儿科",
+      "source": "project.rooms.D04",
+      "role": "consultation",
+      "service_users": [
+        "patient",
+        "child",
+        "escort"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "D05",
+      "room_id": "D05",
+      "group_id": "D",
+      "name": "儿科诊室",
+      "semantics": null,
+      "department": "儿科",
+      "source": "project.rooms.D05",
+      "role": "consultation",
+      "service_users": [
+        "patient",
+        "child",
+        "escort"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "D06",
+      "room_id": "D06",
+      "group_id": "D",
+      "name": "儿科诊室",
+      "semantics": null,
+      "department": "儿科",
+      "source": "project.rooms.D06",
+      "role": "consultation",
+      "service_users": [
+        "patient",
+        "child",
+        "escort"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "D07",
+      "room_id": "D07",
+      "group_id": "D",
+      "name": "儿科诊室",
+      "semantics": null,
+      "department": "儿科",
+      "source": "project.rooms.D07",
+      "role": "consultation",
+      "service_users": [
+        "patient",
+        "child",
+        "escort"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "D08",
+      "room_id": "D08",
+      "group_id": "D",
+      "name": "儿科诊室",
+      "semantics": null,
+      "department": "儿科",
+      "source": "project.rooms.D08",
+      "role": "consultation",
+      "service_users": [
+        "patient",
+        "child",
+        "escort"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "D09",
+      "room_id": "D09",
+      "group_id": "D",
+      "name": "儿科诊室",
+      "semantics": null,
+      "department": "儿科",
+      "source": "project.rooms.D09",
+      "role": "consultation",
+      "service_users": [
+        "patient",
+        "child",
+        "escort"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "D10",
+      "room_id": "D10",
+      "group_id": "D",
+      "name": "儿科处置",
+      "semantics": null,
+      "department": "儿科",
+      "source": "project.rooms.D10",
+      "role": "treatment",
+      "service_users": [
+        "patient",
+        "child",
+        "escort"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "D11",
+      "room_id": "D11",
+      "group_id": "D",
+      "name": "儿科处置",
+      "semantics": null,
+      "department": "儿科",
+      "source": "project.rooms.D11",
+      "role": "treatment",
+      "service_users": [
+        "patient",
+        "child",
+        "escort"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "D12",
+      "room_id": "D12",
+      "group_id": "D",
+      "name": "儿童观察",
+      "semantics": null,
+      "department": "儿科",
+      "source": "project.rooms.D12",
+      "role": "observation",
+      "service_users": [
+        "patient",
+        "child",
+        "escort"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "D13",
+      "room_id": "D13",
+      "group_id": "D",
+      "name": "哺乳",
+      "semantics": null,
+      "department": "儿科",
+      "source": "project.rooms.D13",
+      "role": "support",
+      "service_users": [
+        "child",
+        "escort"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "D14",
+      "room_id": "D14",
+      "group_id": "D",
+      "name": "儿科工作",
+      "semantics": null,
+      "department": "儿科",
+      "source": "project.rooms.D14",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "E01",
+      "room_id": "E01",
+      "group_id": "E",
+      "name": "妇科候诊",
+      "semantics": null,
+      "department": "妇科",
+      "source": "project.rooms.E01",
+      "role": "waiting",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "E02",
+      "room_id": "E02",
+      "group_id": "E",
+      "name": "妇科诊室",
+      "semantics": null,
+      "department": "妇科",
+      "source": "project.rooms.E02",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "E03",
+      "room_id": "E03",
+      "group_id": "E",
+      "name": "妇科诊室",
+      "semantics": null,
+      "department": "妇科",
+      "source": "project.rooms.E03",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "E04",
+      "room_id": "E04",
+      "group_id": "E",
+      "name": "妇科诊室",
+      "semantics": null,
+      "department": "妇科",
+      "source": "project.rooms.E04",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "E05",
+      "room_id": "E05",
+      "group_id": "E",
+      "name": "妇科诊室",
+      "semantics": null,
+      "department": "妇科",
+      "source": "project.rooms.E05",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "E06",
+      "room_id": "E06",
+      "group_id": "E",
+      "name": "妇科诊室",
+      "semantics": null,
+      "department": "妇科",
+      "source": "project.rooms.E06",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "E07",
+      "room_id": "E07",
+      "group_id": "E",
+      "name": "妇科诊室",
+      "semantics": null,
+      "department": "妇科",
+      "source": "project.rooms.E07",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "E08",
+      "room_id": "E08",
+      "group_id": "E",
+      "name": "妇科检查",
+      "semantics": null,
+      "department": "妇科",
+      "source": "project.rooms.E08",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "E09",
+      "room_id": "E09",
+      "group_id": "E",
+      "name": "妇科检查",
+      "semantics": null,
+      "department": "妇科",
+      "source": "project.rooms.E09",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "E10",
+      "room_id": "E10",
+      "group_id": "E",
+      "name": "妇科检查",
+      "semantics": null,
+      "department": "妇科",
+      "source": "project.rooms.E10",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "E11",
+      "room_id": "E11",
+      "group_id": "E",
+      "name": "妇科工作",
+      "semantics": null,
+      "department": "妇科",
+      "source": "project.rooms.E11",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "F01",
+      "room_id": "F01",
+      "group_id": "F",
+      "name": "五官候诊",
+      "semantics": null,
+      "department": "五官科",
+      "source": "project.rooms.F01",
+      "role": "waiting",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "F02",
+      "room_id": "F02",
+      "group_id": "F",
+      "name": "耳鼻喉诊室",
+      "semantics": null,
+      "department": "五官科",
+      "source": "project.rooms.F02",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "F03",
+      "room_id": "F03",
+      "group_id": "F",
+      "name": "耳鼻喉诊室",
+      "semantics": null,
+      "department": "五官科",
+      "source": "project.rooms.F03",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "F04",
+      "room_id": "F04",
+      "group_id": "F",
+      "name": "耳鼻喉诊室",
+      "semantics": null,
+      "department": "五官科",
+      "source": "project.rooms.F04",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "F05",
+      "room_id": "F05",
+      "group_id": "F",
+      "name": "耳鼻喉诊室",
+      "semantics": null,
+      "department": "五官科",
+      "source": "project.rooms.F05",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "F06",
+      "room_id": "F06",
+      "group_id": "F",
+      "name": "眼科诊室",
+      "semantics": null,
+      "department": "五官科",
+      "source": "project.rooms.F06",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "F07",
+      "room_id": "F07",
+      "group_id": "F",
+      "name": "眼科诊室",
+      "semantics": null,
+      "department": "五官科",
+      "source": "project.rooms.F07",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "F08",
+      "room_id": "F08",
+      "group_id": "F",
+      "name": "眼科诊室",
+      "semantics": null,
+      "department": "五官科",
+      "source": "project.rooms.F08",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "F09",
+      "room_id": "F09",
+      "group_id": "F",
+      "name": "眼科诊室",
+      "semantics": null,
+      "department": "五官科",
+      "source": "project.rooms.F09",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "F10",
+      "room_id": "F10",
+      "group_id": "F",
+      "name": "听力检查",
+      "semantics": null,
+      "department": "五官科",
+      "source": "project.rooms.F10",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "F11",
+      "room_id": "F11",
+      "group_id": "F",
+      "name": "视力检查",
+      "semantics": null,
+      "department": "五官科",
+      "source": "project.rooms.F11",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "F12",
+      "room_id": "F12",
+      "group_id": "F",
+      "name": "治疗室",
+      "semantics": null,
+      "department": "五官科",
+      "source": "project.rooms.F12",
+      "role": "treatment",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "F13",
+      "room_id": "F13",
+      "group_id": "F",
+      "name": "专科工作",
+      "semantics": null,
+      "department": "五官科",
+      "source": "project.rooms.F13",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "G01",
+      "room_id": "G01",
+      "group_id": "G",
+      "name": "影像候诊",
+      "semantics": null,
+      "department": "影像",
+      "source": "project.rooms.G01",
+      "role": "waiting",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "G02",
+      "room_id": "G02",
+      "group_id": "G",
+      "name": "CT机房",
+      "semantics": null,
+      "department": "影像",
+      "source": "project.rooms.G02",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "G03",
+      "room_id": "G03",
+      "group_id": "G",
+      "name": "CT机房",
+      "semantics": null,
+      "department": "影像",
+      "source": "project.rooms.G03",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "G04",
+      "room_id": "G04",
+      "group_id": "G",
+      "name": "CT机房",
+      "semantics": null,
+      "department": "影像",
+      "source": "project.rooms.G04",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "G05",
+      "room_id": "G05",
+      "group_id": "G",
+      "name": "CT控制",
+      "semantics": null,
+      "department": "影像",
+      "source": "project.rooms.G05",
+      "role": "controlled_work",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "G06",
+      "room_id": "G06",
+      "group_id": "G",
+      "name": "CT控制",
+      "semantics": null,
+      "department": "影像",
+      "source": "project.rooms.G06",
+      "role": "controlled_work",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "G07",
+      "room_id": "G07",
+      "group_id": "G",
+      "name": "CT控制",
+      "semantics": null,
+      "department": "影像",
+      "source": "project.rooms.G07",
+      "role": "controlled_work",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "G08",
+      "room_id": "G08",
+      "group_id": "G",
+      "name": "磁共振",
+      "semantics": null,
+      "department": "影像",
+      "source": "project.rooms.G08",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "G09",
+      "room_id": "G09",
+      "group_id": "G",
+      "name": "磁共振",
+      "semantics": null,
+      "department": "影像",
+      "source": "project.rooms.G09",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "G10",
+      "room_id": "G10",
+      "group_id": "G",
+      "name": "磁共振控制",
+      "semantics": null,
+      "department": "影像",
+      "source": "project.rooms.G10",
+      "role": "controlled_work",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "G11",
+      "room_id": "G11",
+      "group_id": "G",
+      "name": "磁共振控制",
+      "semantics": null,
+      "department": "影像",
+      "source": "project.rooms.G11",
+      "role": "controlled_work",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "G12",
+      "room_id": "G12",
+      "group_id": "G",
+      "name": "DR机房",
+      "semantics": null,
+      "department": "影像",
+      "source": "project.rooms.G12",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "G13",
+      "room_id": "G13",
+      "group_id": "G",
+      "name": "DR机房",
+      "semantics": null,
+      "department": "影像",
+      "source": "project.rooms.G13",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "G14",
+      "room_id": "G14",
+      "group_id": "G",
+      "name": "DR机房",
+      "semantics": null,
+      "department": "影像",
+      "source": "project.rooms.G14",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "G15",
+      "room_id": "G15",
+      "group_id": "G",
+      "name": "摄片控制",
+      "semantics": null,
+      "department": "影像",
+      "source": "project.rooms.G15",
+      "role": "controlled_work",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "G16",
+      "room_id": "G16",
+      "group_id": "G",
+      "name": "摄片控制",
+      "semantics": null,
+      "department": "影像",
+      "source": "project.rooms.G16",
+      "role": "controlled_work",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "G17",
+      "room_id": "G17",
+      "group_id": "G",
+      "name": "摄片控制",
+      "semantics": null,
+      "department": "影像",
+      "source": "project.rooms.G17",
+      "role": "controlled_work",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "G18",
+      "room_id": "G18",
+      "group_id": "G",
+      "name": "影像准备",
+      "semantics": null,
+      "department": "影像",
+      "source": "project.rooms.G18",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "G19",
+      "room_id": "G19",
+      "group_id": "G",
+      "name": "影像准备",
+      "semantics": null,
+      "department": "影像",
+      "source": "project.rooms.G19",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "G20",
+      "room_id": "G20",
+      "group_id": "G",
+      "name": "阅片",
+      "semantics": null,
+      "department": "影像",
+      "source": "project.rooms.G20",
+      "role": "controlled_work",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "G21",
+      "room_id": "G21",
+      "group_id": "G",
+      "name": "影像设备",
+      "semantics": null,
+      "department": "影像",
+      "source": "project.rooms.G21",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "H01",
+      "room_id": "H01",
+      "group_id": "H",
+      "name": "采血候诊",
+      "semantics": null,
+      "department": "检验",
+      "source": "project.rooms.H01",
+      "role": "waiting",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "H02",
+      "room_id": "H02",
+      "group_id": "H",
+      "name": "采血",
+      "semantics": null,
+      "department": "检验",
+      "source": "project.rooms.H02",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "H03",
+      "room_id": "H03",
+      "group_id": "H",
+      "name": "取样",
+      "semantics": null,
+      "department": "检验",
+      "source": "project.rooms.H03",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "H04",
+      "room_id": "H04",
+      "group_id": "H",
+      "name": "标本接收",
+      "semantics": null,
+      "department": "检验",
+      "source": "project.rooms.H04",
+      "role": "specimen",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "H05",
+      "room_id": "H05",
+      "group_id": "H",
+      "name": "生化检验",
+      "semantics": null,
+      "department": "检验",
+      "source": "project.rooms.H05",
+      "role": "specimen",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "H06",
+      "room_id": "H06",
+      "group_id": "H",
+      "name": "生化检验",
+      "semantics": null,
+      "department": "检验",
+      "source": "project.rooms.H06",
+      "role": "specimen",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "H07",
+      "room_id": "H07",
+      "group_id": "H",
+      "name": "免疫检验",
+      "semantics": null,
+      "department": "检验",
+      "source": "project.rooms.H07",
+      "role": "specimen",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "H08",
+      "room_id": "H08",
+      "group_id": "H",
+      "name": "血液检验",
+      "semantics": null,
+      "department": "检验",
+      "source": "project.rooms.H08",
+      "role": "specimen",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "H09",
+      "room_id": "H09",
+      "group_id": "H",
+      "name": "试剂",
+      "semantics": null,
+      "department": "检验",
+      "source": "project.rooms.H09",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "H10",
+      "room_id": "H10",
+      "group_id": "H",
+      "name": "洗消",
+      "semantics": null,
+      "department": "检验",
+      "source": "project.rooms.H10",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "H11",
+      "room_id": "H11",
+      "group_id": "H",
+      "name": "检验工作",
+      "semantics": null,
+      "department": "检验",
+      "source": "project.rooms.H11",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "I01",
+      "room_id": "I01",
+      "group_id": "I",
+      "name": "功检候诊",
+      "semantics": null,
+      "department": "功能检查",
+      "source": "project.rooms.I01",
+      "role": "waiting",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "I02",
+      "room_id": "I02",
+      "group_id": "I",
+      "name": "超声",
+      "semantics": null,
+      "department": "功能检查",
+      "source": "project.rooms.I02",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "I03",
+      "room_id": "I03",
+      "group_id": "I",
+      "name": "超声",
+      "semantics": null,
+      "department": "功能检查",
+      "source": "project.rooms.I03",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "I04",
+      "room_id": "I04",
+      "group_id": "I",
+      "name": "超声",
+      "semantics": null,
+      "department": "功能检查",
+      "source": "project.rooms.I04",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "I05",
+      "room_id": "I05",
+      "group_id": "I",
+      "name": "超声",
+      "semantics": null,
+      "department": "功能检查",
+      "source": "project.rooms.I05",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "I06",
+      "room_id": "I06",
+      "group_id": "I",
+      "name": "超声",
+      "semantics": null,
+      "department": "功能检查",
+      "source": "project.rooms.I06",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "I07",
+      "room_id": "I07",
+      "group_id": "I",
+      "name": "超声",
+      "semantics": null,
+      "department": "功能检查",
+      "source": "project.rooms.I07",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "I08",
+      "room_id": "I08",
+      "group_id": "I",
+      "name": "超声",
+      "semantics": null,
+      "department": "功能检查",
+      "source": "project.rooms.I08",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "I09",
+      "room_id": "I09",
+      "group_id": "I",
+      "name": "超声",
+      "semantics": null,
+      "department": "功能检查",
+      "source": "project.rooms.I09",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "I10",
+      "room_id": "I10",
+      "group_id": "I",
+      "name": "心电",
+      "semantics": null,
+      "department": "功能检查",
+      "source": "project.rooms.I10",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "I11",
+      "room_id": "I11",
+      "group_id": "I",
+      "name": "心电",
+      "semantics": null,
+      "department": "功能检查",
+      "source": "project.rooms.I11",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "I12",
+      "room_id": "I12",
+      "group_id": "I",
+      "name": "心电",
+      "semantics": null,
+      "department": "功能检查",
+      "source": "project.rooms.I12",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "I13",
+      "room_id": "I13",
+      "group_id": "I",
+      "name": "心电",
+      "semantics": null,
+      "department": "功能检查",
+      "source": "project.rooms.I13",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "I14",
+      "room_id": "I14",
+      "group_id": "I",
+      "name": "肺功能",
+      "semantics": null,
+      "department": "功能检查",
+      "source": "project.rooms.I14",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "I15",
+      "room_id": "I15",
+      "group_id": "I",
+      "name": "肺功能",
+      "semantics": null,
+      "department": "功能检查",
+      "source": "project.rooms.I15",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "I16",
+      "room_id": "I16",
+      "group_id": "I",
+      "name": "报告",
+      "semantics": null,
+      "department": "功能检查",
+      "source": "project.rooms.I16",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "I17",
+      "room_id": "I17",
+      "group_id": "I",
+      "name": "医师工作",
+      "semantics": null,
+      "department": "功能检查",
+      "source": "project.rooms.I17",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "J01",
+      "room_id": "J01",
+      "group_id": "J",
+      "name": "取药等候",
+      "semantics": null,
+      "department": "药事",
+      "source": "project.rooms.J01",
+      "role": "waiting",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "J02",
+      "room_id": "J02",
+      "group_id": "J",
+      "name": "取药",
+      "semantics": null,
+      "department": "药事",
+      "source": "project.rooms.J02",
+      "role": "counter",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "J03",
+      "room_id": "J03",
+      "group_id": "J",
+      "name": "调剂",
+      "semantics": null,
+      "department": "药事",
+      "source": "project.rooms.J03",
+      "role": "preparation",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "J04",
+      "room_id": "J04",
+      "group_id": "J",
+      "name": "调剂",
+      "semantics": null,
+      "department": "药事",
+      "source": "project.rooms.J04",
+      "role": "preparation",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "J05",
+      "room_id": "J05",
+      "group_id": "J",
+      "name": "药库",
+      "semantics": null,
+      "department": "药事",
+      "source": "project.rooms.J05",
+      "role": "storage",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "J06",
+      "room_id": "J06",
+      "group_id": "J",
+      "name": "药事咨询",
+      "semantics": null,
+      "department": "药事",
+      "source": "project.rooms.J06",
+      "role": "counter",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "J07",
+      "room_id": "J07",
+      "group_id": "J",
+      "name": "药品接收",
+      "semantics": null,
+      "department": "药事",
+      "source": "project.rooms.J07",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "J08",
+      "room_id": "J08",
+      "group_id": "J",
+      "name": "冷藏",
+      "semantics": null,
+      "department": "药事",
+      "source": "project.rooms.J08",
+      "role": "storage",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "J09",
+      "room_id": "J09",
+      "group_id": "J",
+      "name": "核方",
+      "semantics": null,
+      "department": "药事",
+      "source": "project.rooms.J09",
+      "role": "preparation",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "K01",
+      "room_id": "K01",
+      "group_id": "K",
+      "name": "输液候诊",
+      "semantics": null,
+      "department": "门诊治疗",
+      "source": "project.rooms.K01",
+      "role": "waiting",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "K02",
+      "room_id": "K02",
+      "group_id": "K",
+      "name": "输液",
+      "semantics": null,
+      "department": "门诊治疗",
+      "source": "project.rooms.K02",
+      "role": "treatment",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "K03",
+      "room_id": "K03",
+      "group_id": "K",
+      "name": "输液",
+      "semantics": null,
+      "department": "门诊治疗",
+      "source": "project.rooms.K03",
+      "role": "treatment",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "K04",
+      "room_id": "K04",
+      "group_id": "K",
+      "name": "输液",
+      "semantics": null,
+      "department": "门诊治疗",
+      "source": "project.rooms.K04",
+      "role": "treatment",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "K05",
+      "room_id": "K05",
+      "group_id": "K",
+      "name": "输液",
+      "semantics": null,
+      "department": "门诊治疗",
+      "source": "project.rooms.K05",
+      "role": "treatment",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "K06",
+      "room_id": "K06",
+      "group_id": "K",
+      "name": "治疗",
+      "semantics": null,
+      "department": "门诊治疗",
+      "source": "project.rooms.K06",
+      "role": "treatment",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "K07",
+      "room_id": "K07",
+      "group_id": "K",
+      "name": "治疗",
+      "semantics": null,
+      "department": "门诊治疗",
+      "source": "project.rooms.K07",
+      "role": "treatment",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "K08",
+      "room_id": "K08",
+      "group_id": "K",
+      "name": "治疗",
+      "semantics": null,
+      "department": "门诊治疗",
+      "source": "project.rooms.K08",
+      "role": "treatment",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "K09",
+      "room_id": "K09",
+      "group_id": "K",
+      "name": "治疗",
+      "semantics": null,
+      "department": "门诊治疗",
+      "source": "project.rooms.K09",
+      "role": "treatment",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "K10",
+      "room_id": "K10",
+      "group_id": "K",
+      "name": "配液",
+      "semantics": null,
+      "department": "门诊治疗",
+      "source": "project.rooms.K10",
+      "role": "preparation",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "K11",
+      "room_id": "K11",
+      "group_id": "K",
+      "name": "护士站",
+      "semantics": null,
+      "department": "门诊治疗",
+      "source": "project.rooms.K11",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "K12",
+      "room_id": "K12",
+      "group_id": "K",
+      "name": "观察",
+      "semantics": null,
+      "department": "门诊治疗",
+      "source": "project.rooms.K12",
+      "role": "observation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "K13",
+      "room_id": "K13",
+      "group_id": "K",
+      "name": "观察",
+      "semantics": null,
+      "department": "门诊治疗",
+      "source": "project.rooms.K13",
+      "role": "observation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "K14",
+      "room_id": "K14",
+      "group_id": "K",
+      "name": "器材",
+      "semantics": null,
+      "department": "门诊治疗",
+      "source": "project.rooms.K14",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "N01",
+      "room_id": "N01",
+      "group_id": "N",
+      "name": "急诊分级",
+      "semantics": null,
+      "department": "急救",
+      "source": "project.rooms.N01",
+      "role": "triage",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "N02",
+      "room_id": "N02",
+      "group_id": "N",
+      "name": "急诊挂号",
+      "semantics": null,
+      "department": "急救",
+      "source": "project.rooms.N02",
+      "role": "reception",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "N03",
+      "room_id": "N03",
+      "group_id": "N",
+      "name": "抢救",
+      "semantics": null,
+      "department": "急救",
+      "source": "project.rooms.N03",
+      "role": "resuscitation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "N04",
+      "room_id": "N04",
+      "group_id": "N",
+      "name": "抢救",
+      "semantics": null,
+      "department": "急救",
+      "source": "project.rooms.N04",
+      "role": "resuscitation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "N05",
+      "room_id": "N05",
+      "group_id": "N",
+      "name": "抢救",
+      "semantics": null,
+      "department": "急救",
+      "source": "project.rooms.N05",
+      "role": "resuscitation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "N06",
+      "room_id": "N06",
+      "group_id": "N",
+      "name": "急诊诊室",
+      "semantics": null,
+      "department": "急救",
+      "source": "project.rooms.N06",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "N07",
+      "room_id": "N07",
+      "group_id": "N",
+      "name": "急诊诊室",
+      "semantics": null,
+      "department": "急救",
+      "source": "project.rooms.N07",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "N08",
+      "room_id": "N08",
+      "group_id": "N",
+      "name": "急诊诊室",
+      "semantics": null,
+      "department": "急救",
+      "source": "project.rooms.N08",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "N09",
+      "room_id": "N09",
+      "group_id": "N",
+      "name": "急诊诊室",
+      "semantics": null,
+      "department": "急救",
+      "source": "project.rooms.N09",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "N10",
+      "room_id": "N10",
+      "group_id": "N",
+      "name": "急诊诊室",
+      "semantics": null,
+      "department": "急救",
+      "source": "project.rooms.N10",
+      "role": "consultation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "N11",
+      "room_id": "N11",
+      "group_id": "N",
+      "name": "急诊处置",
+      "semantics": null,
+      "department": "急救",
+      "source": "project.rooms.N11",
+      "role": "treatment",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "N12",
+      "room_id": "N12",
+      "group_id": "N",
+      "name": "急诊处置",
+      "semantics": null,
+      "department": "急救",
+      "source": "project.rooms.N12",
+      "role": "treatment",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "N13",
+      "room_id": "N13",
+      "group_id": "N",
+      "name": "复苏",
+      "semantics": null,
+      "department": "急救",
+      "source": "project.rooms.N13",
+      "role": "resuscitation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "N14",
+      "room_id": "N14",
+      "group_id": "N",
+      "name": "急救物资",
+      "semantics": null,
+      "department": "急救",
+      "source": "project.rooms.N14",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "N15",
+      "room_id": "N15",
+      "group_id": "N",
+      "name": "洗消间",
+      "semantics": null,
+      "department": "急救",
+      "source": "project.rooms.N15",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "O01",
+      "room_id": "O01",
+      "group_id": "O",
+      "name": "急诊候诊",
+      "semantics": null,
+      "department": "急诊留观",
+      "source": "project.rooms.O01",
+      "role": "waiting",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "O02",
+      "room_id": "O02",
+      "group_id": "O",
+      "name": "留观",
+      "semantics": null,
+      "department": "急诊留观",
+      "source": "project.rooms.O02",
+      "role": "observation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "O03",
+      "room_id": "O03",
+      "group_id": "O",
+      "name": "留观",
+      "semantics": null,
+      "department": "急诊留观",
+      "source": "project.rooms.O03",
+      "role": "observation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "O04",
+      "room_id": "O04",
+      "group_id": "O",
+      "name": "留观",
+      "semantics": null,
+      "department": "急诊留观",
+      "source": "project.rooms.O04",
+      "role": "observation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "O05",
+      "room_id": "O05",
+      "group_id": "O",
+      "name": "急诊输液",
+      "semantics": null,
+      "department": "急诊留观",
+      "source": "project.rooms.O05",
+      "role": "treatment",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "O06",
+      "room_id": "O06",
+      "group_id": "O",
+      "name": "急诊药房",
+      "semantics": null,
+      "department": "急诊留观",
+      "source": "project.rooms.O06",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "O07",
+      "room_id": "O07",
+      "group_id": "O",
+      "name": "急诊护士站",
+      "semantics": null,
+      "department": "急诊留观",
+      "source": "project.rooms.O07",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "O08",
+      "room_id": "O08",
+      "group_id": "O",
+      "name": "急诊工作",
+      "semantics": null,
+      "department": "急诊留观",
+      "source": "project.rooms.O08",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "O09",
+      "room_id": "O09",
+      "group_id": "O",
+      "name": "备勤",
+      "semantics": null,
+      "department": "急诊留观",
+      "source": "project.rooms.O09",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "P01",
+      "room_id": "P01",
+      "group_id": "P",
+      "name": "急诊CT",
+      "semantics": null,
+      "department": "急诊医技",
+      "source": "project.rooms.P01",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "P02",
+      "room_id": "P02",
+      "group_id": "P",
+      "name": "急诊控制",
+      "semantics": null,
+      "department": "急诊医技",
+      "source": "project.rooms.P02",
+      "role": "controlled_work",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "P03",
+      "room_id": "P03",
+      "group_id": "P",
+      "name": "急诊超声",
+      "semantics": null,
+      "department": "急诊医技",
+      "source": "project.rooms.P03",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "P04",
+      "room_id": "P04",
+      "group_id": "P",
+      "name": "急诊超声",
+      "semantics": null,
+      "department": "急诊医技",
+      "source": "project.rooms.P04",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "P05",
+      "room_id": "P05",
+      "group_id": "P",
+      "name": "床旁检验",
+      "semantics": null,
+      "department": "急诊医技",
+      "source": "project.rooms.P05",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "P06",
+      "room_id": "P06",
+      "group_id": "P",
+      "name": "急诊摄片",
+      "semantics": null,
+      "department": "急诊医技",
+      "source": "project.rooms.P06",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "P07",
+      "room_id": "P07",
+      "group_id": "P",
+      "name": "转运等候",
+      "semantics": null,
+      "department": "急诊医技",
+      "source": "project.rooms.P07",
+      "role": "waiting",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "Q01",
+      "room_id": "Q01",
+      "group_id": "Q",
+      "name": "住院大厅",
+      "semantics": null,
+      "department": "住院首层",
+      "source": "project.rooms.Q01",
+      "role": "reception",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "Q02",
+      "room_id": "Q02",
+      "group_id": "Q",
+      "name": "入出院",
+      "semantics": null,
+      "department": "住院首层",
+      "source": "project.rooms.Q02",
+      "role": "reception",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "Q03",
+      "room_id": "Q03",
+      "group_id": "Q",
+      "name": "住院结算",
+      "semantics": null,
+      "department": "住院首层",
+      "source": "project.rooms.Q03",
+      "role": "reception",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "Q04",
+      "room_id": "Q04",
+      "group_id": "Q",
+      "name": "住院等候",
+      "semantics": null,
+      "department": "住院首层",
+      "source": "project.rooms.Q04",
+      "role": "waiting",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "Q05",
+      "room_id": "Q05",
+      "group_id": "Q",
+      "name": "住院接待",
+      "semantics": null,
+      "department": "住院首层",
+      "source": "project.rooms.Q05",
+      "role": "reception",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "Q06",
+      "room_id": "Q06",
+      "group_id": "Q",
+      "name": "轮椅借用",
+      "semantics": null,
+      "department": "住院首层",
+      "source": "project.rooms.Q06",
+      "role": "support",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "Q07",
+      "room_id": "Q07",
+      "group_id": "Q",
+      "name": "病区交接",
+      "semantics": null,
+      "department": "住院首层",
+      "source": "project.rooms.Q07",
+      "role": "transfer",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "Q08",
+      "room_id": "Q08",
+      "group_id": "Q",
+      "name": "探访管理",
+      "semantics": null,
+      "department": "住院首层",
+      "source": "project.rooms.Q08",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "R01",
+      "room_id": "R01",
+      "group_id": "R",
+      "name": "病床梯厅",
+      "semantics": null,
+      "department": "住院交通",
+      "source": "project.rooms.R01",
+      "role": "vertical",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "R02",
+      "room_id": "R02",
+      "group_id": "R",
+      "name": "病床电梯",
+      "semantics": null,
+      "department": "住院交通",
+      "source": "project.rooms.R02",
+      "role": "vertical",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "R03",
+      "room_id": "R03",
+      "group_id": "R",
+      "name": "病床电梯",
+      "semantics": null,
+      "department": "住院交通",
+      "source": "project.rooms.R03",
+      "role": "vertical",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "R04",
+      "room_id": "R04",
+      "group_id": "R",
+      "name": "病床电梯",
+      "semantics": null,
+      "department": "住院交通",
+      "source": "project.rooms.R04",
+      "role": "vertical",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "R05",
+      "room_id": "R05",
+      "group_id": "R",
+      "name": "病床电梯",
+      "semantics": null,
+      "department": "住院交通",
+      "source": "project.rooms.R05",
+      "role": "vertical",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "R06",
+      "room_id": "R06",
+      "group_id": "R",
+      "name": "病床电梯",
+      "semantics": null,
+      "department": "住院交通",
+      "source": "project.rooms.R06",
+      "role": "vertical",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "R07",
+      "room_id": "R07",
+      "group_id": "R",
+      "name": "病床电梯",
+      "semantics": null,
+      "department": "住院交通",
+      "source": "project.rooms.R07",
+      "role": "vertical",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "R08",
+      "room_id": "R08",
+      "group_id": "R",
+      "name": "住院客梯",
+      "semantics": null,
+      "department": "住院交通",
+      "source": "project.rooms.R08",
+      "role": "vertical",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "R09",
+      "room_id": "R09",
+      "group_id": "R",
+      "name": "住院客梯",
+      "semantics": null,
+      "department": "住院交通",
+      "source": "project.rooms.R09",
+      "role": "vertical",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "R10",
+      "room_id": "R10",
+      "group_id": "R",
+      "name": "住院客梯",
+      "semantics": null,
+      "department": "住院交通",
+      "source": "project.rooms.R10",
+      "role": "vertical",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "R11",
+      "room_id": "R11",
+      "group_id": "R",
+      "name": "住院客梯",
+      "semantics": null,
+      "department": "住院交通",
+      "source": "project.rooms.R11",
+      "role": "vertical",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "R12",
+      "room_id": "R12",
+      "group_id": "R",
+      "name": "住院楼梯",
+      "semantics": null,
+      "department": "住院交通",
+      "source": "project.rooms.R12",
+      "role": "vertical",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "R13",
+      "room_id": "R13",
+      "group_id": "R",
+      "name": "住院楼梯",
+      "semantics": null,
+      "department": "住院交通",
+      "source": "project.rooms.R13",
+      "role": "vertical",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "R14",
+      "room_id": "R14",
+      "group_id": "R",
+      "name": "住院污梯",
+      "semantics": null,
+      "department": "住院交通",
+      "source": "project.rooms.R14",
+      "role": "vertical",
+      "service_users": [
+        "logistics"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "R15",
+      "room_id": "R15",
+      "group_id": "R",
+      "name": "病区洁梯",
+      "semantics": null,
+      "department": "住院交通",
+      "source": "project.rooms.R15",
+      "role": "vertical",
+      "service_users": [
+        "logistics"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "T01",
+      "room_id": "T01",
+      "group_id": "T",
+      "name": "入院准备",
+      "semantics": null,
+      "department": "住院支持",
+      "source": "project.rooms.T01",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "T02",
+      "room_id": "T02",
+      "group_id": "T",
+      "name": "办理病案",
+      "semantics": null,
+      "department": "住院支持",
+      "source": "project.rooms.T02",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "T03",
+      "room_id": "T03",
+      "group_id": "T",
+      "name": "运送调度",
+      "semantics": null,
+      "department": "住院支持",
+      "source": "project.rooms.T03",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "T04",
+      "room_id": "T04",
+      "group_id": "T",
+      "name": "被服",
+      "semantics": null,
+      "department": "住院支持",
+      "source": "project.rooms.T04",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "T05",
+      "room_id": "T05",
+      "group_id": "T",
+      "name": "医护交接",
+      "semantics": null,
+      "department": "住院支持",
+      "source": "project.rooms.T05",
+      "role": null,
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "unknown",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "T06",
+      "room_id": "T06",
+      "group_id": "T",
+      "name": "病区供应",
+      "semantics": null,
+      "department": "住院支持",
+      "source": "project.rooms.T06",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "T07",
+      "room_id": "T07",
+      "group_id": "T",
+      "name": "患者转运",
+      "semantics": null,
+      "department": "住院支持",
+      "source": "project.rooms.T07",
+      "role": "transfer",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "U01",
+      "room_id": "U01",
+      "group_id": "U",
+      "name": "医护更衣",
+      "semantics": null,
+      "department": "医护",
+      "source": "project.rooms.U01",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "U02",
+      "room_id": "U02",
+      "group_id": "U",
+      "name": "医护更衣",
+      "semantics": null,
+      "department": "医护",
+      "source": "project.rooms.U02",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "U03",
+      "room_id": "U03",
+      "group_id": "U",
+      "name": "医护值班",
+      "semantics": null,
+      "department": "医护",
+      "source": "project.rooms.U03",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "U04",
+      "room_id": "U04",
+      "group_id": "U",
+      "name": "医护值班",
+      "semantics": null,
+      "department": "医护",
+      "source": "project.rooms.U04",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "U05",
+      "room_id": "U05",
+      "group_id": "U",
+      "name": "医护值班",
+      "semantics": null,
+      "department": "医护",
+      "source": "project.rooms.U05",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "U06",
+      "room_id": "U06",
+      "group_id": "U",
+      "name": "医护值班",
+      "semantics": null,
+      "department": "医护",
+      "source": "project.rooms.U06",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "U07",
+      "room_id": "U07",
+      "group_id": "U",
+      "name": "医护休息",
+      "semantics": null,
+      "department": "医护",
+      "source": "project.rooms.U07",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "U08",
+      "room_id": "U08",
+      "group_id": "U",
+      "name": "医护休息",
+      "semantics": null,
+      "department": "医护",
+      "source": "project.rooms.U08",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "U09",
+      "room_id": "U09",
+      "group_id": "U",
+      "name": "医护卫生间",
+      "semantics": null,
+      "department": "医护",
+      "source": "project.rooms.U09",
+      "role": "toilet",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "U10",
+      "room_id": "U10",
+      "group_id": "U",
+      "name": "医护卫生间",
+      "semantics": null,
+      "department": "医护",
+      "source": "project.rooms.U10",
+      "role": "toilet",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "U11",
+      "room_id": "U11",
+      "group_id": "U",
+      "name": "示教",
+      "semantics": null,
+      "department": "医护",
+      "source": "project.rooms.U11",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "V01",
+      "room_id": "V01",
+      "group_id": "V",
+      "name": "医务办公",
+      "semantics": null,
+      "department": "行政",
+      "source": "project.rooms.V01",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "V02",
+      "room_id": "V02",
+      "group_id": "V",
+      "name": "医务办公",
+      "semantics": null,
+      "department": "行政",
+      "source": "project.rooms.V02",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "V03",
+      "room_id": "V03",
+      "group_id": "V",
+      "name": "医务办公",
+      "semantics": null,
+      "department": "行政",
+      "source": "project.rooms.V03",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "V04",
+      "room_id": "V04",
+      "group_id": "V",
+      "name": "医务办公",
+      "semantics": null,
+      "department": "行政",
+      "source": "project.rooms.V04",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "V05",
+      "room_id": "V05",
+      "group_id": "V",
+      "name": "院务接待",
+      "semantics": null,
+      "department": "行政",
+      "source": "project.rooms.V05",
+      "role": "reception",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "V06",
+      "room_id": "V06",
+      "group_id": "V",
+      "name": "病案管理",
+      "semantics": null,
+      "department": "行政",
+      "source": "project.rooms.V06",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "V07",
+      "room_id": "V07",
+      "group_id": "V",
+      "name": "会议",
+      "semantics": null,
+      "department": "行政",
+      "source": "project.rooms.V07",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "V08",
+      "room_id": "V08",
+      "group_id": "V",
+      "name": "运营",
+      "semantics": null,
+      "department": "行政",
+      "source": "project.rooms.V08",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "W01",
+      "room_id": "W01",
+      "group_id": "W",
+      "name": "清洁接收",
+      "semantics": null,
+      "department": "供应",
+      "source": "project.rooms.W01",
+      "role": "clean",
+      "service_users": [
+        "logistics"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "W02",
+      "room_id": "W02",
+      "group_id": "W",
+      "name": "无菌库",
+      "semantics": null,
+      "department": "供应",
+      "source": "project.rooms.W02",
+      "role": "clean",
+      "service_users": [
+        "logistics"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "W03",
+      "room_id": "W03",
+      "group_id": "W",
+      "name": "无菌库",
+      "semantics": null,
+      "department": "供应",
+      "source": "project.rooms.W03",
+      "role": "clean",
+      "service_users": [
+        "logistics"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "W04",
+      "room_id": "W04",
+      "group_id": "W",
+      "name": "医材库",
+      "semantics": null,
+      "department": "供应",
+      "source": "project.rooms.W04",
+      "role": "storage",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "W05",
+      "room_id": "W05",
+      "group_id": "W",
+      "name": "医材库",
+      "semantics": null,
+      "department": "供应",
+      "source": "project.rooms.W05",
+      "role": "storage",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "W06",
+      "room_id": "W06",
+      "group_id": "W",
+      "name": "器械周转",
+      "semantics": null,
+      "department": "供应",
+      "source": "project.rooms.W06",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "W07",
+      "room_id": "W07",
+      "group_id": "W",
+      "name": "清洁发放",
+      "semantics": null,
+      "department": "供应",
+      "source": "project.rooms.W07",
+      "role": "clean",
+      "service_users": [
+        "logistics"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "W08",
+      "room_id": "W08",
+      "group_id": "W",
+      "name": "物资入库",
+      "semantics": null,
+      "department": "供应",
+      "source": "project.rooms.W08",
+      "role": "storage",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "X01",
+      "room_id": "X01",
+      "group_id": "X",
+      "name": "污物暂存",
+      "semantics": null,
+      "department": "回收",
+      "source": "project.rooms.X01",
+      "role": "waste",
+      "service_users": [
+        "logistics"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "X02",
+      "room_id": "X02",
+      "group_id": "X",
+      "name": "污物收集",
+      "semantics": null,
+      "department": "回收",
+      "source": "project.rooms.X02",
+      "role": "waste",
+      "service_users": [
+        "logistics"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "X03",
+      "room_id": "X03",
+      "group_id": "X",
+      "name": "污洗",
+      "semantics": null,
+      "department": "回收",
+      "source": "project.rooms.X03",
+      "role": "waste",
+      "service_users": [
+        "logistics"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "X04",
+      "room_id": "X04",
+      "group_id": "X",
+      "name": "污洗",
+      "semantics": null,
+      "department": "回收",
+      "source": "project.rooms.X04",
+      "role": "waste",
+      "service_users": [
+        "logistics"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "X05",
+      "room_id": "X05",
+      "group_id": "X",
+      "name": "废物交接",
+      "semantics": null,
+      "department": "回收",
+      "source": "project.rooms.X05",
+      "role": "waste",
+      "service_users": [
+        "logistics"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "X06",
+      "room_id": "X06",
+      "group_id": "X",
+      "name": "保洁",
+      "semantics": null,
+      "department": "回收",
+      "source": "project.rooms.X06",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "X07",
+      "room_id": "X07",
+      "group_id": "X",
+      "name": "周转箱清洗",
+      "semantics": null,
+      "department": "回收",
+      "source": "project.rooms.X07",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "Y01",
+      "room_id": "Y01",
+      "group_id": "Y",
+      "name": "设备机房",
+      "semantics": null,
+      "department": "设备",
+      "source": "project.rooms.Y01",
+      "role": "equipment",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "Y02",
+      "room_id": "Y02",
+      "group_id": "Y",
+      "name": "设备机房",
+      "semantics": null,
+      "department": "设备",
+      "source": "project.rooms.Y02",
+      "role": "equipment",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "Y03",
+      "room_id": "Y03",
+      "group_id": "Y",
+      "name": "设备机房",
+      "semantics": null,
+      "department": "设备",
+      "source": "project.rooms.Y03",
+      "role": "equipment",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "Y04",
+      "room_id": "Y04",
+      "group_id": "Y",
+      "name": "配电",
+      "semantics": null,
+      "department": "设备",
+      "source": "project.rooms.Y04",
+      "role": "equipment",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "Y05",
+      "room_id": "Y05",
+      "group_id": "Y",
+      "name": "消防控制",
+      "semantics": null,
+      "department": "设备",
+      "source": "project.rooms.Y05",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "Y06",
+      "room_id": "Y06",
+      "group_id": "Y",
+      "name": "弱电",
+      "semantics": null,
+      "department": "设备",
+      "source": "project.rooms.Y06",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "Y07",
+      "room_id": "Y07",
+      "group_id": "Y",
+      "name": "维修",
+      "semantics": null,
+      "department": "设备",
+      "source": "project.rooms.Y07",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "Y08",
+      "room_id": "Y08",
+      "group_id": "Y",
+      "name": "医气",
+      "semantics": null,
+      "department": "设备",
+      "source": "project.rooms.Y08",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "Z01",
+      "room_id": "Z01",
+      "group_id": "Z",
+      "name": "门诊楼梯",
+      "semantics": null,
+      "department": "门诊交通",
+      "source": "project.rooms.Z01",
+      "role": "vertical",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "Z02",
+      "room_id": "Z02",
+      "group_id": "Z",
+      "name": "门诊楼梯",
+      "semantics": null,
+      "department": "门诊交通",
+      "source": "project.rooms.Z02",
+      "role": "vertical",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "Z03",
+      "room_id": "Z03",
+      "group_id": "Z",
+      "name": "门诊楼梯",
+      "semantics": null,
+      "department": "门诊交通",
+      "source": "project.rooms.Z03",
+      "role": "vertical",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "Z04",
+      "room_id": "Z04",
+      "group_id": "Z",
+      "name": "门诊楼梯",
+      "semantics": null,
+      "department": "门诊交通",
+      "source": "project.rooms.Z04",
+      "role": "vertical",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "Z05",
+      "room_id": "Z05",
+      "group_id": "Z",
+      "name": "门诊客梯",
+      "semantics": null,
+      "department": "门诊交通",
+      "source": "project.rooms.Z05",
+      "role": "vertical",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "Z06",
+      "room_id": "Z06",
+      "group_id": "Z",
+      "name": "门诊客梯",
+      "semantics": null,
+      "department": "门诊交通",
+      "source": "project.rooms.Z06",
+      "role": "vertical",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "Z07",
+      "room_id": "Z07",
+      "group_id": "Z",
+      "name": "门诊客梯",
+      "semantics": null,
+      "department": "门诊交通",
+      "source": "project.rooms.Z07",
+      "role": "vertical",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "Z08",
+      "room_id": "Z08",
+      "group_id": "Z",
+      "name": "门诊客梯",
+      "semantics": null,
+      "department": "门诊交通",
+      "source": "project.rooms.Z08",
+      "role": "vertical",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "Z09",
+      "room_id": "Z09",
+      "group_id": "Z",
+      "name": "门诊客梯",
+      "semantics": null,
+      "department": "门诊交通",
+      "source": "project.rooms.Z09",
+      "role": "vertical",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "Z10",
+      "room_id": "Z10",
+      "group_id": "Z",
+      "name": "门诊客梯",
+      "semantics": null,
+      "department": "门诊交通",
+      "source": "project.rooms.Z10",
+      "role": "vertical",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "Z11",
+      "room_id": "Z11",
+      "group_id": "Z",
+      "name": "门诊客梯",
+      "semantics": null,
+      "department": "门诊交通",
+      "source": "project.rooms.Z11",
+      "role": "vertical",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "Z12",
+      "room_id": "Z12",
+      "group_id": "Z",
+      "name": "门诊客梯",
+      "semantics": null,
+      "department": "门诊交通",
+      "source": "project.rooms.Z12",
+      "role": "vertical",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "Z13",
+      "room_id": "Z13",
+      "group_id": "Z",
+      "name": "门诊梯厅",
+      "semantics": null,
+      "department": "门诊交通",
+      "source": "project.rooms.Z13",
+      "role": "vertical",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "Z14",
+      "room_id": "Z14",
+      "group_id": "Z",
+      "name": "门诊梯厅",
+      "semantics": null,
+      "department": "门诊交通",
+      "source": "project.rooms.Z14",
+      "role": "vertical",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "Z15",
+      "room_id": "Z15",
+      "group_id": "Z",
+      "name": "门诊梯厅",
+      "semantics": null,
+      "department": "门诊交通",
+      "source": "project.rooms.Z15",
+      "role": "vertical",
+      "service_users": [],
+      "role_status": "proposal",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "Z16",
+      "room_id": "Z16",
+      "group_id": "Z",
+      "name": "医护梯",
+      "semantics": null,
+      "department": "门诊交通",
+      "source": "project.rooms.Z16",
+      "role": "vertical",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "Z17",
+      "room_id": "Z17",
+      "group_id": "Z",
+      "name": "医护梯",
+      "semantics": null,
+      "department": "门诊交通",
+      "source": "project.rooms.Z17",
+      "role": "vertical",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "Z18",
+      "room_id": "Z18",
+      "group_id": "Z",
+      "name": "后勤梯",
+      "semantics": null,
+      "department": "门诊交通",
+      "source": "project.rooms.Z18",
+      "role": "vertical",
+      "service_users": [
+        "logistics"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "Z19",
+      "room_id": "Z19",
+      "group_id": "Z",
+      "name": "后勤梯",
+      "semantics": null,
+      "department": "门诊交通",
+      "source": "project.rooms.Z19",
+      "role": "vertical",
+      "service_users": [
+        "logistics"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "AA01",
+      "room_id": "AA01",
+      "group_id": "AA",
+      "name": "健康管理",
+      "semantics": null,
+      "department": "预防保健",
+      "source": "project.rooms.AA01",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "AA02",
+      "room_id": "AA02",
+      "group_id": "AA",
+      "name": "体检",
+      "semantics": null,
+      "department": "预防保健",
+      "source": "project.rooms.AA02",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "AA03",
+      "room_id": "AA03",
+      "group_id": "AA",
+      "name": "体检",
+      "semantics": null,
+      "department": "预防保健",
+      "source": "project.rooms.AA03",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "AA04",
+      "room_id": "AA04",
+      "group_id": "AA",
+      "name": "体检",
+      "semantics": null,
+      "department": "预防保健",
+      "source": "project.rooms.AA04",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "AA05",
+      "room_id": "AA05",
+      "group_id": "AA",
+      "name": "体检",
+      "semantics": null,
+      "department": "预防保健",
+      "source": "project.rooms.AA05",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "AA06",
+      "room_id": "AA06",
+      "group_id": "AA",
+      "name": "体检",
+      "semantics": null,
+      "department": "预防保健",
+      "source": "project.rooms.AA06",
+      "role": "examination",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "AA07",
+      "room_id": "AA07",
+      "group_id": "AA",
+      "name": "健康教育",
+      "semantics": null,
+      "department": "预防保健",
+      "source": "project.rooms.AA07",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "AA08",
+      "room_id": "AA08",
+      "group_id": "AA",
+      "name": "咨询",
+      "semantics": null,
+      "department": "预防保健",
+      "source": "project.rooms.AA08",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "AA09",
+      "room_id": "AA09",
+      "group_id": "AA",
+      "name": "咨询",
+      "semantics": null,
+      "department": "预防保健",
+      "source": "project.rooms.AA09",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "AB01",
+      "room_id": "AB01",
+      "group_id": "AB",
+      "name": "发热筛查",
+      "semantics": null,
+      "department": "独立筛查",
+      "source": "project.rooms.AB01",
+      "role": "triage",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "AB02",
+      "room_id": "AB02",
+      "group_id": "AB",
+      "name": "隔离观察",
+      "semantics": null,
+      "department": "独立筛查",
+      "source": "project.rooms.AB02",
+      "role": "observation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "AB03",
+      "room_id": "AB03",
+      "group_id": "AB",
+      "name": "隔离观察",
+      "semantics": null,
+      "department": "独立筛查",
+      "source": "project.rooms.AB03",
+      "role": "observation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "AB04",
+      "room_id": "AB04",
+      "group_id": "AB",
+      "name": "缓冲更衣",
+      "semantics": null,
+      "department": "独立筛查",
+      "source": "project.rooms.AB04",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "AB05",
+      "room_id": "AB05",
+      "group_id": "AB",
+      "name": "独立处置",
+      "semantics": null,
+      "department": "独立筛查",
+      "source": "project.rooms.AB05",
+      "role": "treatment",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "AC01",
+      "room_id": "AC01",
+      "group_id": "AC",
+      "name": "急诊手术",
+      "semantics": null,
+      "department": "急诊手术",
+      "source": "project.rooms.AC01",
+      "role": "treatment",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "AC02",
+      "room_id": "AC02",
+      "group_id": "AC",
+      "name": "急诊手术",
+      "semantics": null,
+      "department": "急诊手术",
+      "source": "project.rooms.AC02",
+      "role": "treatment",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "AC03",
+      "room_id": "AC03",
+      "group_id": "AC",
+      "name": "麻醉准备",
+      "semantics": null,
+      "department": "急诊手术",
+      "source": "project.rooms.AC03",
+      "role": null,
+      "service_users": [],
+      "role_status": "unknown",
+      "users_status": "unknown",
+      "department_status": "brief"
+    },
+    {
+      "id": "AC04",
+      "room_id": "AC04",
+      "group_id": "AC",
+      "name": "术后观察",
+      "semantics": null,
+      "department": "急诊手术",
+      "source": "project.rooms.AC04",
+      "role": "observation",
+      "service_users": [
+        "patient"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "AC05",
+      "room_id": "AC05",
+      "group_id": "AC",
+      "name": "刷手",
+      "semantics": null,
+      "department": "急诊手术",
+      "source": "project.rooms.AC05",
+      "role": "staff",
+      "service_users": [
+        "staff"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    },
+    {
+      "id": "AC06",
+      "room_id": "AC06",
+      "group_id": "AC",
+      "name": "无菌准备",
+      "semantics": null,
+      "department": "急诊手术",
+      "source": "project.rooms.AC06",
+      "role": "clean",
+      "service_users": [
+        "logistics"
+      ],
+      "role_status": "proposal",
+      "users_status": "proposal",
+      "department_status": "brief"
+    }
+  ],
+  "departments": {
+    "A": "门诊服务",
+    "B": "内科",
+    "C": "外科",
+    "D": "儿科",
+    "E": "妇科",
+    "F": "五官科",
+    "G": "影像",
+    "H": "检验",
+    "I": "功能检查",
+    "J": "药事",
+    "K": "门诊治疗",
+    "N": "急救",
+    "O": "急诊留观",
+    "P": "急诊医技",
+    "Q": "住院首层",
+    "R": "住院交通",
+    "T": "住院支持",
+    "U": "医护",
+    "V": "行政",
+    "W": "供应",
+    "X": "回收",
+    "Y": "设备",
+    "Z": "门诊交通",
+    "AA": "预防保健",
+    "AB": "独立筛查",
+    "AC": "急诊手术"
+  },
+  "relations": [
+    {
+      "id": "R001",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "A01",
+        "A02",
+        "A03",
+        "A04",
+        "A05",
+        "A06",
+        "A07",
+        "A08",
+        "A09",
+        "A10"
+      ],
+      "to_ids": [],
+      "source": [
+        "services"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 10,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "A",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R002",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11",
+        "B12",
+        "B13",
+        "B14",
+        "B15"
+      ],
+      "to_ids": [],
+      "source": [
+        "services"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 15,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "B",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R003",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11",
+        "C12",
+        "C13"
+      ],
+      "to_ids": [],
+      "source": [
+        "services"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 13,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "C",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R004",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "D01",
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "D06",
+        "D07",
+        "D08",
+        "D09",
+        "D10",
+        "D11",
+        "D12",
+        "D13",
+        "D14"
+      ],
+      "to_ids": [],
+      "source": [
+        "services"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 14,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "D",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R005",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "E01",
+        "E02",
+        "E03",
+        "E04",
+        "E05",
+        "E06",
+        "E07",
+        "E08",
+        "E09",
+        "E10",
+        "E11"
+      ],
+      "to_ids": [],
+      "source": [
+        "services"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 11,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "E",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R006",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "F05",
+        "F06",
+        "F07",
+        "F08",
+        "F09",
+        "F10",
+        "F11",
+        "F12",
+        "F13"
+      ],
+      "to_ids": [],
+      "source": [
+        "services"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 13,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "F",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R007",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "G01",
+        "G02",
+        "G03",
+        "G04",
+        "G05",
+        "G06",
+        "G07",
+        "G08",
+        "G09",
+        "G10",
+        "G11",
+        "G12",
+        "G13",
+        "G14",
+        "G15",
+        "G16",
+        "G17",
+        "G18",
+        "G19",
+        "G20",
+        "G21"
+      ],
+      "to_ids": [],
+      "source": [
+        "services"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 21,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "G",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R008",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "H01",
+        "H02",
+        "H03",
+        "H04",
+        "H05",
+        "H06",
+        "H07",
+        "H08",
+        "H09",
+        "H10",
+        "H11"
+      ],
+      "to_ids": [],
+      "source": [
+        "services"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 11,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "H",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R009",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "I01",
+        "I02",
+        "I03",
+        "I04",
+        "I05",
+        "I06",
+        "I07",
+        "I08",
+        "I09",
+        "I10",
+        "I11",
+        "I12",
+        "I13",
+        "I14",
+        "I15",
+        "I16",
+        "I17"
+      ],
+      "to_ids": [],
+      "source": [
+        "services"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 17,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "I",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R010",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "J01",
+        "J02",
+        "J03",
+        "J04",
+        "J05",
+        "J06",
+        "J07",
+        "J08",
+        "J09"
+      ],
+      "to_ids": [],
+      "source": [
+        "services"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 9,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "J",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R011",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "K01",
+        "K02",
+        "K03",
+        "K04",
+        "K05",
+        "K06",
+        "K07",
+        "K08",
+        "K09",
+        "K10",
+        "K11",
+        "K12",
+        "K13",
+        "K14"
+      ],
+      "to_ids": [],
+      "source": [
+        "services"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 14,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "K",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R012",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "N01",
+        "N02",
+        "N03",
+        "N04",
+        "N05",
+        "N06",
+        "N07",
+        "N08",
+        "N09",
+        "N10",
+        "N11",
+        "N12",
+        "N13",
+        "N14",
+        "N15"
+      ],
+      "to_ids": [],
+      "source": [
+        "services"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 15,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "N",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R013",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "O01",
+        "O02",
+        "O03",
+        "O04",
+        "O05",
+        "O06",
+        "O07",
+        "O08",
+        "O09"
+      ],
+      "to_ids": [],
+      "source": [
+        "services"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 9,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "O",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R014",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "P01",
+        "P02",
+        "P03",
+        "P04",
+        "P05",
+        "P06",
+        "P07"
+      ],
+      "to_ids": [],
+      "source": [
+        "services"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 7,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "P",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R015",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "Q01",
+        "Q02",
+        "Q03",
+        "Q04",
+        "Q05",
+        "Q06",
+        "Q07",
+        "Q08"
+      ],
+      "to_ids": [],
+      "source": [
+        "services"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 8,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "Q",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R016",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "R11",
+        "R12",
+        "R13",
+        "R14",
+        "R15"
+      ],
+      "to_ids": [],
+      "source": [
+        "services"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 15,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "R",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R017",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "T01",
+        "T02",
+        "T03",
+        "T04",
+        "T05",
+        "T06",
+        "T07"
+      ],
+      "to_ids": [],
+      "source": [
+        "services"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 7,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "T",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R018",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "U01",
+        "U02",
+        "U03",
+        "U04",
+        "U05",
+        "U06",
+        "U07",
+        "U08",
+        "U09",
+        "U10",
+        "U11"
+      ],
+      "to_ids": [],
+      "source": [
+        "services"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 11,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "U",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R019",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "V01",
+        "V02",
+        "V03",
+        "V04",
+        "V05",
+        "V06",
+        "V07",
+        "V08"
+      ],
+      "to_ids": [],
+      "source": [
+        "services"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 8,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "V",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R020",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "W01",
+        "W02",
+        "W03",
+        "W04",
+        "W05",
+        "W06",
+        "W07",
+        "W08"
+      ],
+      "to_ids": [],
+      "source": [
+        "services"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 8,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "W",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R021",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "X01",
+        "X02",
+        "X03",
+        "X04",
+        "X05",
+        "X06",
+        "X07"
+      ],
+      "to_ids": [],
+      "source": [
+        "services"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 7,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "X",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R022",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "Y01",
+        "Y02",
+        "Y03",
+        "Y04",
+        "Y05",
+        "Y06",
+        "Y07",
+        "Y08"
+      ],
+      "to_ids": [],
+      "source": [
+        "services"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 8,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "Y",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R023",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "Z01",
+        "Z02",
+        "Z03",
+        "Z04",
+        "Z05",
+        "Z06",
+        "Z07",
+        "Z08",
+        "Z09",
+        "Z10",
+        "Z11",
+        "Z12",
+        "Z13",
+        "Z14",
+        "Z15",
+        "Z16",
+        "Z17",
+        "Z18",
+        "Z19"
+      ],
+      "to_ids": [],
+      "source": [
+        "services"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 19,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "Z",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R024",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "AA01",
+        "AA02",
+        "AA03",
+        "AA04",
+        "AA05",
+        "AA06",
+        "AA07",
+        "AA08",
+        "AA09"
+      ],
+      "to_ids": [],
+      "source": [
+        "services"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 9,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "AA",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R025",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "AB01",
+        "AB02",
+        "AB03",
+        "AB04",
+        "AB05"
+      ],
+      "to_ids": [],
+      "source": [
+        "services"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 5,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "AB",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R026",
+      "relation": "服务归属",
+      "priority": "必需",
+      "action": "membership",
+      "from_ids": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC04",
+        "AC05",
+        "AC06"
+      ],
+      "to_ids": [],
+      "source": [
+        "services"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 6,
+        "unit": "members"
+      },
+      "note": "按任务清单归属，不规定物理相邻。",
+      "to_group": "AC",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R027",
+      "relation": "可共享",
+      "priority": "必需",
+      "action": "shared_registration",
+      "from_ids": [
+        "A01",
+        "A02"
+      ],
+      "to_ids": [
+        "A03",
+        "A04"
+      ],
+      "source": [
+        "sharing"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 2,
+        "unit": "triage_points"
+      },
+      "note": "两处分诊共享挂号收费与自助。",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R028",
+      "relation": "可共享",
+      "priority": "必需",
+      "action": "shared_staff_changing",
+      "from_ids": [
+        "U01",
+        "U02"
+      ],
+      "to_ids": [
+        "B15",
+        "C13",
+        "D14",
+        "E11",
+        "F13",
+        "O08"
+      ],
+      "source": [
+        "sharing"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 2,
+        "unit": "client_groups"
+      },
+      "note": "门急诊医护更衣共享，按班次错峰。工作节点仅作索引。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R029",
+      "relation": "可共享",
+      "priority": "必需",
+      "action": "shared_diagnostics",
+      "from_ids": [
+        "B01",
+        "C01",
+        "D01",
+        "E01",
+        "F01",
+        "N01",
+        "O01"
+      ],
+      "to_ids": [
+        "G01",
+        "H01",
+        "I01"
+      ],
+      "source": [
+        "sharing"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": null,
+        "unit": "service_scope"
+      },
+      "note": "各专科与急诊共享影像、检验和超声心电。仅按科室核查。",
+      "provider_groups": [
+        "G",
+        "H",
+        "I"
+      ],
+      "client_groups": [
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "N",
+        "O"
+      ],
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R030",
+      "relation": "可共享",
+      "priority": "必需",
+      "action": "bed_lift_service",
+      "from_ids": [
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07"
+      ],
+      "to_ids": [
+        "N03",
+        "N04",
+        "N05",
+        "Q02",
+        "Q07"
+      ],
+      "source": [
+        "sharing"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 3,
+        "unit": "service_streams"
+      },
+      "note": "病床梯服务急救、入出院与病区交接。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R031",
+      "relation": "限制",
+      "priority": "互斥",
+      "action": "separate_infusion",
+      "from_ids": [
+        "K01",
+        "K10"
+      ],
+      "to_ids": [
+        "O01",
+        "O02",
+        "O03",
+        "O04",
+        "O05"
+      ],
+      "source": [
+        "sharing"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 0,
+        "unit": "combined_wait_or_mix"
+      },
+      "note": "门诊输液与急诊留观、输液分开候诊及配液，急诊配液位置待确认。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R032",
+      "relation": "限制",
+      "priority": "互斥",
+      "action": "separate_lifts",
+      "from_ids": [
+        "R14"
+      ],
+      "to_ids": [
+        "R15"
+      ],
+      "source": [
+        "sharing"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 0,
+        "unit": "mixed_lifts"
+      },
+      "note": "住院污梯专用，与洁梯分管。",
+      "endpoint_status": "brief"
+    },
+    {
+      "id": "R033",
+      "relation": "限制",
+      "priority": "互斥",
+      "action": "independent_handoffs",
+      "from_ids": [
+        "W01"
+      ],
+      "to_ids": [
+        "X01",
+        "X05"
+      ],
+      "source": [
+        "sharing"
+      ],
+      "status": "brief",
+      "confidence": "high",
+      "demand": {
+        "count": 0,
+        "unit": "merged_handoffs"
+      },
+      "note": "清洁接收入口与污物暂存及外运独立。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R034",
+      "relation": "同业务",
+      "priority": "建议",
+      "action": "waiting_scope",
+      "from_ids": [
+        "B01"
+      ],
+      "to_ids": [
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "source": [
+        "services"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "service_scope"
+      },
+      "note": "按同科室功能建议，候诊或工作团队具体分工待确认。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R035",
+      "relation": "同业务",
+      "priority": "建议",
+      "action": "staff_team",
+      "from_ids": [
+        "B14",
+        "B15"
+      ],
+      "to_ids": [
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "source": [
+        "services"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "service_scope"
+      },
+      "note": "按同科室功能建议，候诊或工作团队具体分工待确认。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R036",
+      "relation": "同业务",
+      "priority": "建议",
+      "action": "waiting_scope",
+      "from_ids": [
+        "C01"
+      ],
+      "to_ids": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09"
+      ],
+      "source": [
+        "services"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "service_scope"
+      },
+      "note": "按同科室功能建议，候诊或工作团队具体分工待确认。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R037",
+      "relation": "同业务",
+      "priority": "建议",
+      "action": "staff_team",
+      "from_ids": [
+        "C13"
+      ],
+      "to_ids": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09"
+      ],
+      "source": [
+        "services"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "service_scope"
+      },
+      "note": "按同科室功能建议，候诊或工作团队具体分工待确认。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R038",
+      "relation": "同业务",
+      "priority": "建议",
+      "action": "waiting_scope",
+      "from_ids": [
+        "D01"
+      ],
+      "to_ids": [
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "D06",
+        "D07",
+        "D08",
+        "D09"
+      ],
+      "source": [
+        "services"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "service_scope"
+      },
+      "note": "按同科室功能建议，候诊或工作团队具体分工待确认。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R039",
+      "relation": "同业务",
+      "priority": "建议",
+      "action": "staff_team",
+      "from_ids": [
+        "D14"
+      ],
+      "to_ids": [
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "D06",
+        "D07",
+        "D08",
+        "D09"
+      ],
+      "source": [
+        "services"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "service_scope"
+      },
+      "note": "按同科室功能建议，候诊或工作团队具体分工待确认。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R040",
+      "relation": "同业务",
+      "priority": "建议",
+      "action": "waiting_scope",
+      "from_ids": [
+        "E01"
+      ],
+      "to_ids": [
+        "E02",
+        "E03",
+        "E04",
+        "E05",
+        "E06",
+        "E07"
+      ],
+      "source": [
+        "services"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "service_scope"
+      },
+      "note": "按同科室功能建议，候诊或工作团队具体分工待确认。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R041",
+      "relation": "同业务",
+      "priority": "建议",
+      "action": "staff_team",
+      "from_ids": [
+        "E11"
+      ],
+      "to_ids": [
+        "E02",
+        "E03",
+        "E04",
+        "E05",
+        "E06",
+        "E07"
+      ],
+      "source": [
+        "services"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "service_scope"
+      },
+      "note": "按同科室功能建议，候诊或工作团队具体分工待确认。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R042",
+      "relation": "同业务",
+      "priority": "建议",
+      "action": "waiting_scope",
+      "from_ids": [
+        "F01"
+      ],
+      "to_ids": [
+        "F02",
+        "F03",
+        "F04",
+        "F05",
+        "F06",
+        "F07",
+        "F08",
+        "F09"
+      ],
+      "source": [
+        "services"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "service_scope"
+      },
+      "note": "按同科室功能建议，候诊或工作团队具体分工待确认。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R043",
+      "relation": "同业务",
+      "priority": "建议",
+      "action": "staff_team",
+      "from_ids": [
+        "F13"
+      ],
+      "to_ids": [
+        "F02",
+        "F03",
+        "F04",
+        "F05",
+        "F06",
+        "F07",
+        "F08",
+        "F09"
+      ],
+      "source": [
+        "services"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "service_scope"
+      },
+      "note": "按同科室功能建议，候诊或工作团队具体分工待确认。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R044",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "A01",
+        "A02"
+      ],
+      "to_ids": [
+        "A03"
+      ],
+      "source": [
+        "T01",
+        "T03",
+        "T05",
+        "T07",
+        "T09"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R045",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "A03"
+      ],
+      "to_ids": [
+        "B01"
+      ],
+      "source": [
+        "T01"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R046",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "B01"
+      ],
+      "to_ids": [
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "source": [
+        "T01",
+        "T02"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R047",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "to_ids": [
+        "H02"
+      ],
+      "source": [
+        "T01"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R048",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "H02"
+      ],
+      "to_ids": [
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "source": [
+        "T01"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R049",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "to_ids": [
+        "J02"
+      ],
+      "source": [
+        "T01",
+        "T02"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R050",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "A03"
+      ],
+      "to_ids": [
+        "C01"
+      ],
+      "source": [
+        "T03"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R051",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "C01"
+      ],
+      "to_ids": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09"
+      ],
+      "source": [
+        "T03",
+        "T04"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R052",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09"
+      ],
+      "to_ids": [
+        "G02",
+        "G03",
+        "G04"
+      ],
+      "source": [
+        "T03"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R053",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "G02",
+        "G03",
+        "G04"
+      ],
+      "to_ids": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09"
+      ],
+      "source": [
+        "T03"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R054",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09"
+      ],
+      "to_ids": [
+        "J02"
+      ],
+      "source": [
+        "T03",
+        "T04"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R055",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "A03"
+      ],
+      "to_ids": [
+        "D01"
+      ],
+      "source": [
+        "T05"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R056",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "D01"
+      ],
+      "to_ids": [
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "D06",
+        "D07",
+        "D08",
+        "D09"
+      ],
+      "source": [
+        "T05",
+        "T06",
+        "T15"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R057",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "D06",
+        "D07",
+        "D08",
+        "D09"
+      ],
+      "to_ids": [
+        "I02",
+        "I03",
+        "I04",
+        "I05",
+        "I06",
+        "I07",
+        "I08",
+        "I09"
+      ],
+      "source": [
+        "T05"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R058",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "I02",
+        "I03",
+        "I04",
+        "I05",
+        "I06",
+        "I07",
+        "I08",
+        "I09"
+      ],
+      "to_ids": [
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "D06",
+        "D07",
+        "D08",
+        "D09"
+      ],
+      "source": [
+        "T05"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R059",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "D06",
+        "D07",
+        "D08",
+        "D09"
+      ],
+      "to_ids": [
+        "J02"
+      ],
+      "source": [
+        "T05",
+        "T06"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R060",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "A03"
+      ],
+      "to_ids": [
+        "E01"
+      ],
+      "source": [
+        "T07"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R061",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "E01"
+      ],
+      "to_ids": [
+        "E02",
+        "E03",
+        "E04",
+        "E05",
+        "E06",
+        "E07"
+      ],
+      "source": [
+        "T07",
+        "T08"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R062",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "E02",
+        "E03",
+        "E04",
+        "E05",
+        "E06",
+        "E07"
+      ],
+      "to_ids": [
+        "I10",
+        "I11",
+        "I12",
+        "I13"
+      ],
+      "source": [
+        "T07"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R063",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "I10",
+        "I11",
+        "I12",
+        "I13"
+      ],
+      "to_ids": [
+        "E02",
+        "E03",
+        "E04",
+        "E05",
+        "E06",
+        "E07"
+      ],
+      "source": [
+        "T07"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R064",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "E02",
+        "E03",
+        "E04",
+        "E05",
+        "E06",
+        "E07"
+      ],
+      "to_ids": [
+        "J02"
+      ],
+      "source": [
+        "T07",
+        "T08"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R065",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "A03"
+      ],
+      "to_ids": [
+        "F01"
+      ],
+      "source": [
+        "T09"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R066",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "F01"
+      ],
+      "to_ids": [
+        "F06",
+        "F07",
+        "F08",
+        "F09"
+      ],
+      "source": [
+        "T09",
+        "T10"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R067",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "F06",
+        "F07",
+        "F08",
+        "F09"
+      ],
+      "to_ids": [
+        "F10"
+      ],
+      "source": [
+        "T09"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R068",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "F10"
+      ],
+      "to_ids": [
+        "F06",
+        "F07",
+        "F08",
+        "F09"
+      ],
+      "source": [
+        "T09"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R069",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "F06",
+        "F07",
+        "F08",
+        "F09"
+      ],
+      "to_ids": [
+        "J02"
+      ],
+      "source": [
+        "T09",
+        "T10"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R070",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "A01",
+        "A02"
+      ],
+      "to_ids": [
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "source": [
+        "T11"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R071",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "to_ids": [
+        "K06",
+        "K07",
+        "K08",
+        "K09"
+      ],
+      "source": [
+        "T11",
+        "T12"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R072",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "K06",
+        "K07",
+        "K08",
+        "K09"
+      ],
+      "to_ids": [
+        "K02",
+        "K03",
+        "K04",
+        "K05"
+      ],
+      "source": [
+        "T11"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R073",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "K02",
+        "K03",
+        "K04",
+        "K05"
+      ],
+      "to_ids": [
+        "J02"
+      ],
+      "source": [
+        "T11"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R074",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "U01",
+        "U02"
+      ],
+      "to_ids": [
+        "B15"
+      ],
+      "source": [
+        "T12"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R075",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "B15"
+      ],
+      "to_ids": [
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11"
+      ],
+      "source": [
+        "T12"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R076",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "W01"
+      ],
+      "to_ids": [
+        "W04",
+        "W05"
+      ],
+      "source": [
+        "T13"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R077",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "W04",
+        "W05"
+      ],
+      "to_ids": [
+        "J05"
+      ],
+      "source": [
+        "T13"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R078",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "K06",
+        "K07",
+        "K08",
+        "K09"
+      ],
+      "to_ids": [
+        "H02"
+      ],
+      "source": [
+        "T14"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R079",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "H02"
+      ],
+      "to_ids": [
+        "X01"
+      ],
+      "source": [
+        "T14"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R080",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "A01",
+        "A02"
+      ],
+      "to_ids": [
+        "D01"
+      ],
+      "source": [
+        "T15"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R081",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "D02",
+        "D03",
+        "D04",
+        "D05",
+        "D06",
+        "D07",
+        "D08",
+        "D09"
+      ],
+      "to_ids": [
+        "D10",
+        "D11"
+      ],
+      "source": [
+        "T15"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R082",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "D10",
+        "D11"
+      ],
+      "to_ids": [
+        "D12"
+      ],
+      "source": [
+        "T15"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R083",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "D12"
+      ],
+      "to_ids": [
+        "J02"
+      ],
+      "source": [
+        "T15"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R084",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "A01",
+        "A02"
+      ],
+      "to_ids": [
+        "Z05",
+        "Z06",
+        "Z07",
+        "Z08",
+        "Z09",
+        "Z10",
+        "Z11",
+        "Z12"
+      ],
+      "source": [
+        "T16"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R085",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "Z05",
+        "Z06",
+        "Z07",
+        "Z08",
+        "Z09",
+        "Z10",
+        "Z11",
+        "Z12"
+      ],
+      "to_ids": [
+        "J02"
+      ],
+      "source": [
+        "T16"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R086",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "U01",
+        "U02"
+      ],
+      "to_ids": [
+        "C13"
+      ],
+      "source": [
+        "T17"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R087",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "C13"
+      ],
+      "to_ids": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09"
+      ],
+      "source": [
+        "T17"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R088",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09"
+      ],
+      "to_ids": [
+        "C10",
+        "C11"
+      ],
+      "source": [
+        "T17"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R089",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "N01"
+      ],
+      "to_ids": [
+        "N03",
+        "N04",
+        "N05"
+      ],
+      "source": [
+        "T18"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R090",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "N03",
+        "N04",
+        "N05"
+      ],
+      "to_ids": [
+        "P01"
+      ],
+      "source": [
+        "T18"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R091",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "P01"
+      ],
+      "to_ids": [
+        "N03",
+        "N04",
+        "N05"
+      ],
+      "source": [
+        "T18"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R092",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "N03",
+        "N04",
+        "N05"
+      ],
+      "to_ids": [
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07"
+      ],
+      "source": [
+        "T18"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R093",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "N01"
+      ],
+      "to_ids": [
+        "N02"
+      ],
+      "source": [
+        "T19"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R094",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "N02"
+      ],
+      "to_ids": [
+        "O01"
+      ],
+      "source": [
+        "T19"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R095",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "O01"
+      ],
+      "to_ids": [
+        "N06",
+        "N07",
+        "N08",
+        "N09",
+        "N10"
+      ],
+      "source": [
+        "T19"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R096",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "N06",
+        "N07",
+        "N08",
+        "N09",
+        "N10"
+      ],
+      "to_ids": [
+        "P03",
+        "P04"
+      ],
+      "source": [
+        "T19"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R097",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "P03",
+        "P04"
+      ],
+      "to_ids": [
+        "O02",
+        "O03",
+        "O04"
+      ],
+      "source": [
+        "T19"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R098",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "O02",
+        "O03",
+        "O04"
+      ],
+      "to_ids": [
+        "O06"
+      ],
+      "source": [
+        "T19"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R099",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "Q01"
+      ],
+      "to_ids": [
+        "Q02"
+      ],
+      "source": [
+        "T20"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R100",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "Q02"
+      ],
+      "to_ids": [
+        "T01"
+      ],
+      "source": [
+        "T20"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R101",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "T01"
+      ],
+      "to_ids": [
+        "Q07"
+      ],
+      "source": [
+        "T20"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R102",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "Q07"
+      ],
+      "to_ids": [
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07"
+      ],
+      "source": [
+        "T20"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R103",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "Q01"
+      ],
+      "to_ids": [
+        "Q08"
+      ],
+      "source": [
+        "T21"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R104",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "Q08"
+      ],
+      "to_ids": [
+        "R08",
+        "R09",
+        "R10",
+        "R11"
+      ],
+      "source": [
+        "T21"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R105",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "R08",
+        "R09",
+        "R10",
+        "R11"
+      ],
+      "to_ids": [
+        "Q03"
+      ],
+      "source": [
+        "T22"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R106",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "Q03"
+      ],
+      "to_ids": [
+        "Q02"
+      ],
+      "source": [
+        "T22"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R107",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "U01",
+        "U02"
+      ],
+      "to_ids": [
+        "O08"
+      ],
+      "source": [
+        "T23"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R108",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "O08"
+      ],
+      "to_ids": [
+        "N03",
+        "N04",
+        "N05"
+      ],
+      "source": [
+        "T23"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R109",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "N03",
+        "N04",
+        "N05"
+      ],
+      "to_ids": [
+        "AC01",
+        "AC02"
+      ],
+      "source": [
+        "T23"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R110",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "W02",
+        "W03"
+      ],
+      "to_ids": [
+        "T06"
+      ],
+      "source": [
+        "T24"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R111",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "T06"
+      ],
+      "to_ids": [
+        "R15"
+      ],
+      "source": [
+        "T24"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R112",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "R14"
+      ],
+      "to_ids": [
+        "X03",
+        "X04"
+      ],
+      "source": [
+        "T25"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    },
+    {
+      "id": "R113",
+      "relation": "需要联系",
+      "priority": "建议",
+      "action": "scenario_route",
+      "from_ids": [
+        "X03",
+        "X04"
+      ],
+      "to_ids": [
+        "X05"
+      ],
+      "source": [
+        "T25"
+      ],
+      "status": "proposal",
+      "confidence": "medium",
+      "demand": {
+        "count": null,
+        "unit": "route_check"
+      },
+      "note": "原任务的连续停点按同科同用途展开，核查路线，不以代表编号决定配对。",
+      "endpoint_status": "proposal"
+    }
+  ],
+  "paired_as_built": false,
+  "instructions": [
+    "候选集合按 demand 整组消费，禁止按笛卡尔积逐对强制。空 to_ids 见 to_group 或 to_external。",
+    "必需/互斥限定 action 描述的服务、路线或接口，不等于正负直连标签。建议须人工审查。",
+    "brief 表示文书或冻结任务明示，proposal 为解释。置信指来源明确度，非通行概率。",
+    "endpoint_status 为 proposal 时，端点仅用于索引服务或提供备选。不得逐室强制。",
+    "两份输入均未核验实建配对。未列关系未知。不得按编号、数组先后强配。"
+  ]
+}

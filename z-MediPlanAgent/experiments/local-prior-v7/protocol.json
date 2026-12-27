@@ -1,0 +1,59 @@
+{
+  "scenarios": [
+    {
+      "id": "ring_joint42",
+      "shape": "ring",
+      "ref": "v6ring",
+      "seed": 42,
+      "radius": 35,
+      "ir": 1,
+      "coverage_min_pct": 78,
+      "gap_weight": 22,
+      "route_weight": 3,
+      "interface_reward": 40
+    },
+    {
+      "id": "ring_joint43_articulated",
+      "shape": "ring",
+      "ref": "v6ring",
+      "seed": 43,
+      "radius": 35,
+      "ir": 2,
+      "coverage_min_pct": 75,
+      "gap_weight": 10,
+      "route_weight": 2,
+      "interface_reward": 75
+    },
+    {
+      "id": "chain_joint42",
+      "shape": "chain",
+      "ref": "v6chain",
+      "seed": 42,
+      "radius": 35,
+      "ir": 1,
+      "coverage_min_pct": 70,
+      "gap_weight": 22,
+      "route_weight": 3,
+      "interface_reward": 40
+    },
+    {
+      "id": "chain_joint44_original",
+      "shape": "chain",
+      "ref": "v5chain",
+      "seed": 44,
+      "radius": 35,
+      "ir": 1,
+      "coverage_min_pct": 78,
+      "gap_weight": 22,
+      "route_weight": 3,
+      "interface_reward": 40
+    }
+  ],
+  "seconds_each": 65,
+  "scope": "geometry-only controlled exploratory, no historical target input, no forced sides, no production, no shape selection after output",
+  "minimum_public_opening_m": 2.4,
+  "waiting_clear_core_m": 3,
+  "clearance_constraint": "same v6 no-post full rectangles",
+  "cell": "variable inside/outside except explicit reserve, exact ownership, outside connectivity; bounded face movement",
+  "budget_note": "same solver CP cap, different initial geometry"
+}

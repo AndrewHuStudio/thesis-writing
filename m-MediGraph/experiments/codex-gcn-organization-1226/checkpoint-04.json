@@ -1,0 +1,12 @@
+{
+  "stage": "pre_evaluation_correction",
+  "superseded": "run01",
+  "reason": "Disjoint tag sets across unlike axes (pediatrics and imaging, emergency and pharmacy) wrongly vetoed shared proposals. Detected by code review before evaluation. Retain run01, compare both.",
+  "primary_run": "run02",
+  "fix": "Only opposite explicit male/female or dirty/clean evidence conflicts. Disjoint specialty without shared evidence is uncertain. Keep infection boundary for propagation only. No candidate pool filtering.",
+  "protocol": "checkpoint-03.json; identical seeds, inputs, splits, budgets, metrics, controls. Full retransformation and refit.",
+  "checks": {
+    "research_training": 8,
+    "processing": 20
+  }
+}

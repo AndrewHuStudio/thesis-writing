@@ -190,11 +190,25 @@ def explain(d, total=1.5):
 def annotate(d, report, organization, binding):
     """A certified projection conflict applies only to the *original* guide."""
     coarse = report["coarse"]
+    if "feedback" in report and "structure" in report["feedback"]:
+        from .floor_observation import diagnosis
+
+        result = report["feedback"]["structure"]
+        result.update(organization_revision=organization, binding=binding)
+        result["measurements"] = diagnosis(d, report)
+        if report["events"]:
+            last = report["events"][-1]
+            result.update(reservation_status=coarse["status"], last_solver=last["position"]["status"],
+                          status="blocked" if result["errors"] else "accepted")
+        if result["measurements"] and result["errors"]:
+            result["advice"] = ("Layout 先核对面积上界、支承跨度和保护带，按受影响界面释放库存。"
+                                "只有确认关系不相容才请 Topology 改分配。UNKNOWN 仅表示预算内未决。")
     primary = coarse.get("envelope_trial", coarse)
     if primary["status"] != "INFEASIBLE" or "form" not in d["concept"]:
         return
     f = report["feedback"]
     struct = f["structure"]
+    struct["budget_review"] = budget_note(d)
     proof = explain(d)
     struct.update(organization_revision=organization, binding=binding,
                   envelope_status=primary["status"], final_reservation=coarse["status"])
@@ -202,6 +216,14 @@ def annotate(d, report, organization, binding):
         struct["diagnosis"] = "未能提取必要条件冲突。inspect 只反映负荷，不是不可行证明。"
         return
     proof["organization_revision"] = organization
+    if proof["guide_limits"]:
+        for item in proof["guide_limits"]:
+            item["necessary_if_only_limit_changes_m"] = round(item["max_m"] + .1, 1)
+            item["basis"] = "其他投影条件不变且只改该上界，至少须突破当前值一个0.1m格，非可行性保证。"
+        proof["advice"] = (
+            "核查列出的双侧房间是否被用作跨段连接。优先靠拢对应的公共与受控段，"
+            "不要拉长临床房间替代通道。若要改后台分支或组团顺序，由 Topology 重发。"
+        )
     links = set(proof["relations"])
     proof["rooms"] = sorted({
         k for e in d["graph"]["relations"] if e["id"] in links
@@ -219,3 +241,32 @@ def annotate(d, report, organization, binding):
         "保留必要通路、污物隔离与前场。每次只调整经过授权的分配或排序，再试排。"
     )
     f["hypothesis"] = "conflicts 标注原预留约束的联合证明，单项不一定必要。inspect 是负荷提示。"
+
+
+def budget_note(d):
+    """Compare soft targets to a necessary net allowance, without enforcing targets."""
+    p = d["effective"]
+    c = d["concept"]
+    main = d["gates"]["main"]
+    members = p["rooms"]
+    auxiliary = {}
+    for key, z in d["sizes"].items():
+        if key in members:
+            continue
+        short = z["short"]
+        long = max(short, c["min_length"].get(key, 0) - .2)
+        auxiliary[key] = max(z["area"], short * long)
+    additional = sum(v for k,v in auxiliary.items() if k != main)
+    target_hall = d["sizes"][main]["programme_target"]
+    limit = p["gross"][1]
+    def net(r):
+        return max(r["area"], r["programme_target"])
+    subtotal = sum(net(r) for r in members.values()) + max(target_hall, auxiliary[main])
+    return dict(
+        floor_limit_m2=limit, auxiliary_min_net_m2=round(additional, 2),
+        room_targets_screened_and_lobby_m2=round(subtotal, 2),
+        remainder_before_walls_m2=round(limit - subtotal - additional, 2),
+        method="新增交通逐段取功能下界、短边平方与短边×(最少轴长−0.2m墙面)的最大值，门厅另计。",
+        interpretation="假设房表与厅目标不低于筛查下界。尚未扣墙柱，目标可变，不能据此判无解。",
+        owner="Analyst 复核净面积区间及工位，Layout 按实际净空和整层预算调整。",
+    )

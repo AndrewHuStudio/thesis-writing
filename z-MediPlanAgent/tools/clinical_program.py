@@ -155,31 +155,14 @@ def requirements(p, items):
 
 
 def predict(mapped):
-    from os import environ
-    from .topology_gcn import DEFAULT_MODEL, MODELS
+    from .access_policy import require_ready
+    receipt = forecast(mapped, public=True)
+    return require_ready(receipt)
 
-    model = environ.get("MEDIPLAN_ACCESS_MODEL", DEFAULT_MODEL)
-    if model == "none":
-        return dict(model=model, status="disabled", candidates=[])
-    if model not in MODELS:
-        raise ToolError("model", f"unsupported model {model}")
-    public = dict(
-        FOY=dict(kind="hall", zone="Z01", scope="shared_public_service"),
-        SPINE=dict(kind="corridor", zone="Z14", scope="outpatient"),
-    )
-    try:
-        r = forecast(mapped | public, model=model)
-    except ToolError as exc:
-        if exc.code not in ("prediction_failed", "prediction_unavailable"):
-            raise
-        return dict(model=model, status=exc.code, candidates=[])
-    if r["model"] != model:
-        raise ToolError("model", "prediction model changed")
-    return r | dict(status="scored", public_nodes=public)
 
 
 def basis(a, read):
-    result = publish(a, read)
+    result = publish(a, read, inference=False)
     p = result["problem"]
     spec = conditions(p, a["types"], a["priority"]) | {"version": 5}
     spec["requirements"] = requirements(p, a["requirements"])

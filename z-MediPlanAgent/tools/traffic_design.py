@@ -27,13 +27,23 @@ def candidates(brief):
 def consult(args, *, read):
     brief = current(read, BRIEF, args["brief_revision"])
     pred = brief["prediction"]
-    return dict(
-        brief_revision=args["brief_revision"], model=pred["model"], status=pred["status"],
-        input_sha256=pred.get("input_sha256"), checkpoint=pred.get("checkpoint_sha256"),
-        meaning="训练标注的无向直接连通排序 logit，非规范、门型、通行权或格局。高分也可拒绝。"
-                "FOY指主入口公共厅，SPINE指其他公共交通，仅为预测代理。",
-        candidates=candidates(brief),
-    )
+    research=pred.get("feature_protocol")=="query-path-153-47-12/1"
+    pool=candidates(brief)
+    payload=dict(brief_revision=args["brief_revision"],model=pred["model"],status=pred["status"],
+        input_sha256=pred.get("input_sha256"),checkpoint=pred.get("checkpoint_sha256"),
+        meaning="Unconfirmed access candidates and uncalibrated ranking logits. A candidate never grants access or confirms a door. "
+                +("QueryPath 4N research; review against actual clinical and design constraints." if research else "FOY/SPINE, if present, are inference proxies."),
+        inference_provenance={k:pred[k]for k in ("feature_protocol","package_manifest_sha256","freeze_run_sha256","selection","requested_budget","budget","requested_model","architecture","node_features","source_context_features","pair_features","path_features","candidate_node_coverage","training_plan_count","training_source_count","fold","seed","prior_version")if k in pred})
+    if not research:
+        return payload|dict(candidates=pool)
+    offset=args.get("offset",0);limit=args.get("limit",80)
+    if type(offset)is not int or type(limit)is not int or not 0<=offset<len(pool) or not 1<=limit<=128:
+        raise ToolError("prediction_page","Use a current candidate offset and 1–128 page size")
+    end=min(offset+limit,len(pool));page=dict(list(pool.items())[offset:end]);meta={}
+    for i,r in enumerate(pred["candidates"][offset:end],offset+1):
+        meta[f"P{i}"]={k:r[k]for k in ("candidate_rank","global_score_rank","relation_category","selection_reason","status")}
+    return payload|dict(candidates=page,candidate_metadata=meta,candidate_count=len(pool),offset=offset,next_offset=end if end<len(pool)else None,
+                        selection_counts=pred["selection_counts"],isolated_node_ids=pred["isolated_node_ids"])
 
 
 def context(obs, data, role, store, *, local=False, evidence=()):
@@ -209,8 +219,8 @@ TOPOLOGY = ("consult_access", EDIT.name, ORGANIZE.name)
 def topology_tools(store, *, local=False):
     review = object_schema(id=NAME, action={"enum": ["adopt", "reject"]}, reason=SHORT_TEXT)
     return (
-        Tool("consult_access", "读取本版 Analyst 任务书的冻结 Frequency 直接连通候选与证据边界。",
-             object_schema(brief_revision=POS), partial(consult, read=store.read)),
+        Tool("consult_access", "读取本版 Analyst 任务书的所选模型候选或显式关闭回执与证据边界。",
+             object_schema(brief_revision=POS,offset={"type":"integer","minimum":0},limit={"type":"integer","minimum":1,"maximum":128})|{"required":["brief_revision"]}, partial(consult, read=store.read)),
         replace(EDIT, run=partial(edit, local=local)),
         Tool(ORGANIZE.name, "核验草稿并发布。sections_revision 为 draft.revision。review 引用预测 P编号。"
              "采纳 adopt 必须有直接通行门或开敞，拒绝直连或改间接联系用 reject 并解释。",

@@ -43,6 +43,53 @@ def edges(r):
     return {k: v for k, v in exposed.items() if v > 0}, neighbours
 
 
+def adjust(p, g, sizes, c, pose, row, seed, trace, *, axes, radius, budget, scope, redistribute=False):
+    """One sweep implementation. Directional proposals are not accepted plans."""
+    from .concept_grid import review_with_grid
+    from .floor_observation import compare
+    from .floor_policy import wall_load
+
+    initial = row
+    data = dict(graph=g, sizes=sizes, gates=dict(main=c["frontage"]["main"]))
+    if "form" in c or c.get("exterior_uses"):
+        data["concept"] = c
+    profile = dict(consult=[1.19, 1.357, 1.512], depth=[3.616, 4.353, 5.252])
+    gaps = row.get("gaps", [])
+    for j, axis in enumerate(axes):
+        projected = wall_load(pose["boxes"])
+        control = dict(radius=radius, budget=budget, pitch=c["pitch"], seed=seed,
+                       shell_dm2=projected, transition=redistribute and j < 2,
+                       pockets=[set(v["spaces"]) for v in gaps])
+        out = sweep(p, data, pose, axis, profile, control)
+        item = dict(scope=scope, axis=axis, status=out["status"], accepted=False,
+                    estimated_walls_m2=projected / 100)
+        trace.append(item)
+        if "position" not in out:
+            continue
+        trial = out["position"]
+        candidate = review_with_grid(p, g, sizes, trial, c["pitch"], seed)
+        item["errors"] = candidate["errors"][:4]
+        item["changed"] = [k for k in p["rooms"] if initial["plan"]["boxes"][k] != trial["boxes"][k]]
+        if "commission09" in p:
+            keep = compare(p, g, c, row, candidate, item)
+            if keep:
+                item["accepted"] = True
+                row = candidate
+                if not row["errors"]:
+                    return row
+            # Only a guide to the next axis. Never chain through an occupied
+            # exterior reserve, a broken interface or an uncheckable pose.
+            if item["decision"] in ("outdoor", "intent", "missing geometry"):
+                continue
+        elif not candidate["errors"]:
+            item["accepted"] = True
+            return candidate
+        pose = trial
+        if redistribute or candidate.get("gaps"):
+            gaps = candidate.get("gaps", [])
+    return row
+
+
 def sweep(p, intent, pose, j, profile, control, active=None):
     start = perf_counter()
     g = intent["graph"]
@@ -276,7 +323,7 @@ def sweep(p, intent, pose, j, profile, control, active=None):
         links={e["id"]: (gates[e["id"]][0],e["a"],gates[e["id"]][1]) for e in g["relations"]if e["type"]=="interface"}
         controls(model,rects,p,g,links)
     concept = intent.get("concept", {})
-    if "form" in concept:
+    if "form" in concept or concept.get("exterior_uses"):
         from .floor_concept import structural_limits
 
         structural_limits(model, rects, concept)

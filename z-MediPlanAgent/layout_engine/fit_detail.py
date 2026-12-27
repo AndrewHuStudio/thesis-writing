@@ -34,7 +34,14 @@ def cuts(g, r):
             for k in range(round(lo * 10), round(hi * 10) + 1)
             if lo + margin <= k / 10 <= hi - margin
         ]
-        candidates.sort(key=lambda x: abs(x[1 - dim] - (lo + hi) / 2))
+        # Keep an actual CP centre when it survives this wall, door width
+        # and clearance check. A refit may have changed the usable interval.
+        landing = r.get("landing_intervals", {}).get(e["id"])
+        side = dim if cells[a][dim] == c else dim + 2
+        target = (lo + hi) / 2
+        if landing and landing["face"] == "WSEN"[side]:
+            target = landing["centre_dm"] / 10
+        candidates.sort(key=lambda x: abs(x[1 - dim] - target))
         pending.append((base | dict(axis=dim), candidates))
     pending.sort(key=lambda v: len(v[1]))
     for j, (row, points) in enumerate(pending):

@@ -1,0 +1,568 @@
+{
+  "model": "GCN",
+  "architecture": "PairGCN",
+  "feature_protocol": "independent-pair-gcn-1226/offline-v1",
+  "node_features": 153,
+  "source_context_features": 165,
+  "pair_features": 47,
+  "propagation_channels": [
+    "department",
+    "cooperation",
+    "circulation",
+    "public_service",
+    "other"
+  ],
+  "model_version": "typed_pair_residual/1",
+  "seed": 20261207,
+  "fold": 4,
+  "training_plan_count": 66,
+  "training_source_count": 63,
+  "taxonomy_version": "0.4.0",
+  "prior_version": "corrected_hierarchical_v1",
+  "dataset_version": "gcn-research-phase-06",
+  "data_manifest_sha256": "9e6aba90f4b4b9e1d087da759cd0077933cb247a6e0cc6145ac797a4254b08bf",
+  "split_sha256": "960e619a73f45e19de3a7ef544e2e596cd6683a15bb893a2de2d179e06dade72",
+  "freeze_run_sha256": "637f2574b6ac4b6b55dcae2f25424aed9ed980ee2b8e9f4411517eb950ccba8f",
+  "stage1": {
+    "run": "crossfit-soft-prior-v1/run01",
+    "version": "ea508081605f23529220a7ef675e5847f3fb73b5e440e34ed6811657c25a4a09",
+    "fit": "outer_train",
+    "checkpoint_sha256": "2c3b91ee3174adbba58ba74aabe70ba682c14ddd8cd42055475e91df02d80fdf",
+    "prediction_npz_sha256": "29bd3eddc3a46680fd7e2c30e50e2212254613f10392214ab539f945a30eb106"
+  },
+  "source_graph_sha256": "3200921ea02fa998c976ad9f5495b34f3d117b6fa7f35a146a473035c9db1173",
+  "checkpoint_sha256": "61a06e3d1da0f4a0f10af8c24158cd0ce8b1a936d688a4eb8fe301475b736cdd",
+  "prediction_npz_sha256": "e8a0f6cb77fb24145810c3efcbc23f5236f2d1173a78091a76e23b6e32e0ee91",
+  "case_id": "66",
+  "source_group": "G066",
+  "mode": "out_of_fold_offline_review",
+  "candidate_status": "unconfirmed_candidate_not_a_door",
+  "score_meaning": "Uncalibrated logit for ranking within this model. No confirmed door or permission.",
+  "selection": "covered_quota_pre_registered_v1",
+  "selection_counts": {
+    "global_core": 6,
+    "cover_one": 1,
+    "global_fill": 8
+  },
+  "budget": 15,
+  "nodes": 6,
+  "scored_pairs": 15,
+  "prior_edges": 2,
+  "candidate_node_coverage": 1.0,
+  "isolated_node_ids": [],
+  "rooms": [
+    {
+      "space_id": "S001",
+      "name": "检查室",
+      "type": "examination",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": [],
+      "id": "S001",
+      "prior_group_ids": [],
+      "semantic_provenance": {
+        "old_zone": "unknown",
+        "old_scope": "unknown",
+        "zone_method": "unresolved_with_candidates",
+        "scope_method": "preserved_old",
+        "candidates": [
+          {
+            "zone": "Z02",
+            "mean_source_probability": 0.6429,
+            "agreeing_sources": 3,
+            "sources": 4,
+            "key_kind": "name_type_level"
+          },
+          {
+            "zone": "Z06",
+            "mean_source_probability": 0.3214,
+            "agreeing_sources": 1,
+            "sources": 4,
+            "key_kind": "name_type_level"
+          },
+          {
+            "zone": "Z08",
+            "mean_source_probability": 0.0357,
+            "agreeing_sources": 0,
+            "sources": 4,
+            "key_kind": "name_type_level"
+          }
+        ]
+      }
+    },
+    {
+      "space_id": "S002",
+      "name": "卫生间",
+      "type": "toilet",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": [],
+      "id": "S002",
+      "prior_group_ids": [],
+      "semantic_provenance": {
+        "old_zone": "unknown",
+        "old_scope": "unknown",
+        "zone_method": "unresolved_with_candidates",
+        "scope_method": "preserved_old",
+        "candidates": [
+          {
+            "zone": "Z02",
+            "mean_source_probability": 0.2535,
+            "agreeing_sources": 3,
+            "sources": 16,
+            "key_kind": "name_type_level"
+          },
+          {
+            "zone": "Z03",
+            "mean_source_probability": 0.1999,
+            "agreeing_sources": 2,
+            "sources": 16,
+            "key_kind": "name_type_level"
+          },
+          {
+            "zone": "Z06",
+            "mean_source_probability": 0.1662,
+            "agreeing_sources": 3,
+            "sources": 16,
+            "key_kind": "name_type_level"
+          },
+          {
+            "zone": "Z05",
+            "mean_source_probability": 0.1089,
+            "agreeing_sources": 1,
+            "sources": 16,
+            "key_kind": "name_type_level"
+          }
+        ]
+      }
+    },
+    {
+      "space_id": "S003",
+      "name": "楼梯及电梯",
+      "type": "vertical_core",
+      "level": "core_block",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "Z14",
+      "department_literal": null,
+      "department_alternatives": [],
+      "id": "S003",
+      "prior_group_ids": [
+        "virtual:intent:circ",
+        "virtual:zone:Z14"
+      ],
+      "semantic_provenance": {
+        "old_zone": "unknown",
+        "old_scope": "unknown",
+        "zone_method": "literal_function",
+        "scope_method": "preserved_old",
+        "candidates": []
+      }
+    },
+    {
+      "space_id": "S004",
+      "name": "更衣与储物柜室",
+      "type": "staff_support",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": [],
+      "id": "S004",
+      "prior_group_ids": [],
+      "semantic_provenance": {
+        "old_zone": "unknown",
+        "old_scope": "unknown",
+        "zone_method": "unresolved_with_candidates",
+        "scope_method": "preserved_old",
+        "candidates": [
+          {
+            "zone": "Z06",
+            "mean_source_probability": 0.2989,
+            "agreeing_sources": 7,
+            "sources": 24,
+            "key_kind": "type_level"
+          },
+          {
+            "zone": "Z03",
+            "mean_source_probability": 0.1643,
+            "agreeing_sources": 4,
+            "sources": 24,
+            "key_kind": "type_level"
+          },
+          {
+            "zone": "Z05",
+            "mean_source_probability": 0.1638,
+            "agreeing_sources": 4,
+            "sources": 24,
+            "key_kind": "type_level"
+          },
+          {
+            "zone": "Z02",
+            "mean_source_probability": 0.1169,
+            "agreeing_sources": 2,
+            "sources": 24,
+            "key_kind": "type_level"
+          }
+        ]
+      }
+    },
+    {
+      "space_id": "S005",
+      "name": "碳酸氢盐存放间",
+      "type": "storage",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": [],
+      "id": "S005",
+      "prior_group_ids": [],
+      "semantic_provenance": {
+        "old_zone": "unknown",
+        "old_scope": "unknown",
+        "zone_method": "unresolved_with_candidates",
+        "scope_method": "preserved_old",
+        "candidates": [
+          {
+            "zone": "Z05",
+            "mean_source_probability": 0.275,
+            "agreeing_sources": 8,
+            "sources": 25,
+            "key_kind": "type_level"
+          },
+          {
+            "zone": "Z06",
+            "mean_source_probability": 0.2314,
+            "agreeing_sources": 6,
+            "sources": 25,
+            "key_kind": "type_level"
+          },
+          {
+            "zone": "Z12",
+            "mean_source_probability": 0.1539,
+            "agreeing_sources": 4,
+            "sources": 25,
+            "key_kind": "type_level"
+          },
+          {
+            "zone": "Z03",
+            "mean_source_probability": 0.1063,
+            "agreeing_sources": 1,
+            "sources": 25,
+            "key_kind": "type_level"
+          }
+        ]
+      }
+    },
+    {
+      "space_id": "S006",
+      "name": "透析室",
+      "type": "treatment",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "Z04",
+      "department_literal": null,
+      "department_alternatives": [],
+      "id": "S006",
+      "prior_group_ids": [
+        "virtual:zone:Z04"
+      ],
+      "semantic_provenance": {
+        "old_zone": "Z04",
+        "old_scope": "unknown",
+        "zone_method": "preserved_old",
+        "scope_method": "preserved_old",
+        "candidates": []
+      }
+    }
+  ],
+  "organization_virtual_nodes": [
+    {
+      "id": "virtual:board:B01",
+      "kind": "board",
+      "label": "普通门诊核心功能",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:board:B03",
+      "kind": "board",
+      "label": "建筑共享与运行保障功能",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:intent:circ",
+      "kind": "role_intent",
+      "label": "公共交通意图",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:zone:Z04",
+      "kind": "zone",
+      "label": "Z04",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:zone:Z14",
+      "kind": "zone",
+      "label": "Z14",
+      "is_real_room": false
+    }
+  ],
+  "design_prior_room_relations": [
+    {
+      "source": "S001",
+      "target": "S003",
+      "relations": [
+        {
+          "type": "circulation",
+          "reason": "小规模库存仅一明确角色锚点；规划关系待设计确认",
+          "confidence": "low",
+          "source": "design_name_type_rule"
+        }
+      ]
+    },
+    {
+      "source": "S003",
+      "target": "S006",
+      "relations": [
+        {
+          "type": "circulation",
+          "reason": "小规模库存仅一明确角色锚点；规划关系待设计确认",
+          "confidence": "low",
+          "source": "design_name_type_rule"
+        }
+      ]
+    }
+  ],
+  "design_prior_hierarchy_relations": [
+    {
+      "source": "virtual:zone:Z04",
+      "target": "virtual:board:B01",
+      "type": "belongs_to",
+      "reason": "既有14区到三板块映射",
+      "confidence": "high",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "virtual:zone:Z14",
+      "target": "virtual:board:B03",
+      "type": "belongs_to",
+      "reason": "既有14区到三板块映射",
+      "confidence": "high",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S003",
+      "target": "virtual:intent:circ",
+      "type": "role_intent",
+      "reason": "库存名称/用途角色；无空间通行保证",
+      "confidence": "low",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S003",
+      "target": "virtual:zone:Z14",
+      "type": "belongs_to",
+      "reason": "原名称/用途推导的功能分区",
+      "confidence": "medium",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S006",
+      "target": "virtual:zone:Z04",
+      "type": "belongs_to",
+      "reason": "原名称/用途推导的功能分区",
+      "confidence": "medium",
+      "source_kind": "explicit_semantics_not_access"
+    }
+  ],
+  "group_meaning": "Inferred design priors only. Bind actual brief instance and group IDs before use.",
+  "hard_constraints": {
+    "provided": false,
+    "rules": [],
+    "source": null
+  },
+  "unselected_candidate_pairs": {
+    "count": 0,
+    "status": "unreviewed_not_negative"
+  },
+  "actual_access_labels_included": false,
+  "actual_geometry_included": false,
+  "candidates": [
+    {
+      "from_id": "S003",
+      "to_id": "S005",
+      "relation": "access",
+      "logit": 0.5871177911758423,
+      "global_score_rank": 1,
+      "candidate_rank": 1,
+      "relation_category": "public_interface",
+      "selection_reason": "global_core",
+      "status": "unconfirmed_candidate_not_a_door"
+    },
+    {
+      "from_id": "S005",
+      "to_id": "S006",
+      "relation": "access",
+      "logit": 0.4381856918334961,
+      "global_score_rank": 2,
+      "candidate_rank": 2,
+      "relation_category": "other",
+      "selection_reason": "global_core",
+      "status": "unconfirmed_candidate_not_a_door"
+    },
+    {
+      "from_id": "S001",
+      "to_id": "S003",
+      "relation": "access",
+      "logit": 0.31428658962249756,
+      "global_score_rank": 3,
+      "candidate_rank": 3,
+      "relation_category": "public_interface",
+      "selection_reason": "global_core",
+      "status": "unconfirmed_candidate_not_a_door"
+    },
+    {
+      "from_id": "S001",
+      "to_id": "S006",
+      "relation": "access",
+      "logit": -0.03201866149902344,
+      "global_score_rank": 4,
+      "candidate_rank": 4,
+      "relation_category": "other",
+      "selection_reason": "global_core",
+      "status": "unconfirmed_candidate_not_a_door"
+    },
+    {
+      "from_id": "S001",
+      "to_id": "S002",
+      "relation": "access",
+      "logit": -0.3339715003967285,
+      "global_score_rank": 5,
+      "candidate_rank": 5,
+      "relation_category": "other",
+      "selection_reason": "global_core",
+      "status": "unconfirmed_candidate_not_a_door"
+    },
+    {
+      "from_id": "S002",
+      "to_id": "S005",
+      "relation": "access",
+      "logit": -0.3409552574157715,
+      "global_score_rank": 6,
+      "candidate_rank": 6,
+      "relation_category": "other",
+      "selection_reason": "global_core",
+      "status": "unconfirmed_candidate_not_a_door"
+    },
+    {
+      "from_id": "S004",
+      "to_id": "S005",
+      "relation": "access",
+      "logit": -0.49697160720825195,
+      "global_score_rank": 7,
+      "candidate_rank": 7,
+      "relation_category": "other",
+      "selection_reason": "cover_one",
+      "status": "unconfirmed_candidate_not_a_door"
+    },
+    {
+      "from_id": "S001",
+      "to_id": "S005",
+      "relation": "access",
+      "logit": -0.5068564414978027,
+      "global_score_rank": 8,
+      "candidate_rank": 8,
+      "relation_category": "other",
+      "selection_reason": "global_fill",
+      "status": "unconfirmed_candidate_not_a_door"
+    },
+    {
+      "from_id": "S003",
+      "to_id": "S006",
+      "relation": "access",
+      "logit": -0.6362440586090088,
+      "global_score_rank": 9,
+      "candidate_rank": 9,
+      "relation_category": "public_interface",
+      "selection_reason": "global_fill",
+      "status": "unconfirmed_candidate_not_a_door"
+    },
+    {
+      "from_id": "S003",
+      "to_id": "S004",
+      "relation": "access",
+      "logit": -0.6694201231002808,
+      "global_score_rank": 10,
+      "candidate_rank": 10,
+      "relation_category": "public_interface",
+      "selection_reason": "global_fill",
+      "status": "unconfirmed_candidate_not_a_door"
+    },
+    {
+      "from_id": "S002",
+      "to_id": "S003",
+      "relation": "access",
+      "logit": -0.7164058685302734,
+      "global_score_rank": 11,
+      "candidate_rank": 11,
+      "relation_category": "public_interface",
+      "selection_reason": "global_fill",
+      "status": "unconfirmed_candidate_not_a_door"
+    },
+    {
+      "from_id": "S001",
+      "to_id": "S004",
+      "relation": "access",
+      "logit": -0.8859243392944336,
+      "global_score_rank": 12,
+      "candidate_rank": 12,
+      "relation_category": "other",
+      "selection_reason": "global_fill",
+      "status": "unconfirmed_candidate_not_a_door"
+    },
+    {
+      "from_id": "S002",
+      "to_id": "S004",
+      "relation": "access",
+      "logit": -1.259647011756897,
+      "global_score_rank": 13,
+      "candidate_rank": 13,
+      "relation_category": "other",
+      "selection_reason": "global_fill",
+      "status": "unconfirmed_candidate_not_a_door"
+    },
+    {
+      "from_id": "S004",
+      "to_id": "S006",
+      "relation": "access",
+      "logit": -1.342188835144043,
+      "global_score_rank": 14,
+      "candidate_rank": 14,
+      "relation_category": "other",
+      "selection_reason": "global_fill",
+      "status": "unconfirmed_candidate_not_a_door"
+    },
+    {
+      "from_id": "S002",
+      "to_id": "S006",
+      "relation": "access",
+      "logit": -1.6621766090393066,
+      "global_score_rank": 15,
+      "candidate_rank": 15,
+      "relation_category": "other",
+      "selection_reason": "global_fill",
+      "status": "unconfirmed_candidate_not_a_door"
+    }
+  ]
+}

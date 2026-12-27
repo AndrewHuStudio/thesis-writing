@@ -1,0 +1,328 @@
+{
+  "schema": "mediplan.hierarchy.design_proxy.v1",
+  "sample_id": "67",
+  "source_status": "retrospective_room_inventory_proxy_not_real_pre_design_brief",
+  "taxonomy_version": "0.4.0",
+  "prior_rules_version": "05-B.1",
+  "allowed_fields": [
+    "space_id (join key only)",
+    "name",
+    "type",
+    "level"
+  ],
+  "explicit_scope_or_department_from_real_brief": false,
+  "nodes": [
+    {
+      "space_id": "S001",
+      "name": "卫生间",
+      "type": "toilet",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_instance_id": null,
+      "group_key": null,
+      "derivation_evidence": {
+        "type": "annotation.type",
+        "level": "annotation.level",
+        "known": "annotation.name+type"
+      }
+    },
+    {
+      "space_id": "S002",
+      "name": "机房兼杂物间",
+      "type": "building_services",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "institutional_operations",
+      "functional_zone": "Z13",
+      "department_instance_id": null,
+      "group_key": [
+        "institutional_operations",
+        "Z13"
+      ],
+      "derivation_evidence": {
+        "type": "annotation.type",
+        "level": "annotation.level",
+        "scope": "equipment_purpose",
+        "functional_zone": "equipment_purpose",
+        "known": "annotation.name+type"
+      }
+    },
+    {
+      "space_id": "S003",
+      "name": "楼梯",
+      "type": "vertical_core",
+      "level": "core_block",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_instance_id": null,
+      "group_key": null,
+      "derivation_evidence": {
+        "type": "annotation.type",
+        "level": "annotation.level",
+        "known": "annotation.name+type"
+      }
+    },
+    {
+      "space_id": "S004",
+      "name": "西侧咨询室",
+      "type": "consultation",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "Z02",
+      "department_instance_id": null,
+      "group_key": [
+        "unknown",
+        "Z02"
+      ],
+      "derivation_evidence": {
+        "type": "annotation.type",
+        "level": "annotation.level",
+        "functional_zone": "standalone_purpose",
+        "known": "annotation.name+type"
+      }
+    },
+    {
+      "space_id": "S005",
+      "name": "东侧咨询室",
+      "type": "consultation",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "Z02",
+      "department_instance_id": null,
+      "group_key": [
+        "unknown",
+        "Z02"
+      ],
+      "derivation_evidence": {
+        "type": "annotation.type",
+        "level": "annotation.level",
+        "functional_zone": "standalone_purpose",
+        "known": "annotation.name+type"
+      }
+    },
+    {
+      "space_id": "S006",
+      "name": "等待区",
+      "type": "hall",
+      "level": "open_space",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_instance_id": null,
+      "group_key": null,
+      "derivation_evidence": {
+        "type": "annotation.type",
+        "level": "annotation.level",
+        "known": "annotation.name+type"
+      }
+    },
+    {
+      "space_id": "S007",
+      "name": "办公室",
+      "type": "office",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_instance_id": null,
+      "group_key": null,
+      "derivation_evidence": {
+        "type": "annotation.type",
+        "level": "annotation.level",
+        "known": "annotation.name+type"
+      }
+    },
+    {
+      "space_id": "S008",
+      "name": "库房兼档案室",
+      "type": "storage",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_instance_id": null,
+      "group_key": null,
+      "derivation_evidence": {
+        "type": "annotation.type",
+        "level": "annotation.level",
+        "known": "annotation.name+type"
+      }
+    },
+    {
+      "space_id": "S009",
+      "name": "西侧美容室",
+      "type": "treatment",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "Z04",
+      "department_instance_id": null,
+      "group_key": [
+        "unknown",
+        "Z04"
+      ],
+      "derivation_evidence": {
+        "type": "annotation.type",
+        "level": "annotation.level",
+        "functional_zone": "standalone_purpose",
+        "known": "annotation.name+type"
+      }
+    },
+    {
+      "space_id": "S010",
+      "name": "中部美容室",
+      "type": "treatment",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "Z04",
+      "department_instance_id": null,
+      "group_key": [
+        "unknown",
+        "Z04"
+      ],
+      "derivation_evidence": {
+        "type": "annotation.type",
+        "level": "annotation.level",
+        "functional_zone": "standalone_purpose",
+        "known": "annotation.name+type"
+      }
+    },
+    {
+      "space_id": "S011",
+      "name": "东侧美容室",
+      "type": "treatment",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "Z04",
+      "department_instance_id": null,
+      "group_key": [
+        "unknown",
+        "Z04"
+      ],
+      "derivation_evidence": {
+        "type": "annotation.type",
+        "level": "annotation.level",
+        "functional_zone": "standalone_purpose",
+        "known": "annotation.name+type"
+      }
+    },
+    {
+      "space_id": "S012",
+      "name": "影像采集室",
+      "type": "examination",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_instance_id": null,
+      "group_key": null,
+      "derivation_evidence": {
+        "type": "annotation.type",
+        "level": "annotation.level",
+        "known": "annotation.name+type"
+      }
+    },
+    {
+      "space_id": "S013",
+      "name": "前台接待区",
+      "type": "registration",
+      "level": "semi_open_space",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "Z01",
+      "department_instance_id": null,
+      "group_key": [
+        "unknown",
+        "Z01"
+      ],
+      "derivation_evidence": {
+        "type": "annotation.type",
+        "level": "annotation.level",
+        "functional_zone": "standalone_purpose",
+        "known": "annotation.name+type"
+      }
+    },
+    {
+      "space_id": "S014",
+      "name": "门厅",
+      "type": "vestibule",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_instance_id": null,
+      "group_key": null,
+      "derivation_evidence": {
+        "type": "annotation.type",
+        "level": "annotation.level",
+        "known": "annotation.name+type"
+      }
+    },
+    {
+      "space_id": "S015",
+      "name": "诊疗走廊",
+      "type": "corridor",
+      "level": "open_space",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_instance_id": null,
+      "group_key": null,
+      "derivation_evidence": {
+        "type": "annotation.type",
+        "level": "annotation.level",
+        "known": "annotation.name+type"
+      }
+    }
+  ],
+  "group_buckets": [
+    {
+      "scope": "institutional_operations",
+      "functional_zone": "Z13",
+      "member_space_ids": [
+        "S002"
+      ],
+      "status": "semantic_category_bucket_not_department_instance"
+    },
+    {
+      "scope": "unknown",
+      "functional_zone": "Z01",
+      "member_space_ids": [
+        "S013"
+      ],
+      "status": "semantic_category_bucket_not_department_instance"
+    },
+    {
+      "scope": "unknown",
+      "functional_zone": "Z02",
+      "member_space_ids": [
+        "S004",
+        "S005"
+      ],
+      "status": "semantic_category_bucket_not_department_instance"
+    },
+    {
+      "scope": "unknown",
+      "functional_zone": "Z04",
+      "member_space_ids": [
+        "S009",
+        "S010",
+        "S011"
+      ],
+      "status": "semantic_category_bucket_not_department_instance"
+    }
+  ],
+  "edges": [],
+  "truncated_by_degree_caps": {
+    "local": 0,
+    "business": 0,
+    "circulation": 0
+  }
+}

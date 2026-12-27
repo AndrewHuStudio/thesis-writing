@@ -5,13 +5,13 @@ from functools import partial
 
 from core.model import ApiyiModel
 from core.tools import object_schema, ToolError, SHORT_TEXT, REVISION
-from tools.group_brief import PROJECT, BRIEF, ORG, STUDY, FLOOR, ALL, BASE, POS, seq, current
+from tools.group_brief import PROJECT, BRIEF, ORG, STUDY, ALL, BASE, POS, seq, current
 from tools.group_design import ARTIFACTS
 from tools.campus_patterns import TYPES, patterns, preferences, site_brief
 from layout_engine.validation import fingerprint
 from layout_engine.joint_search import solve
 from .group_design import STANDARDS, roles
-from .scale_design import instruments, RestrictedTransport, access_basis, consulted
+from .scale_design import instruments, RestrictedTransport, access_basis, consult_basis, consulted
 from .layer_design import Runtime, CONCEPT, REVIEW, status as view, organize as create, study as trial, variants
 
 MODE = "joint08"
@@ -59,6 +59,7 @@ def publish(a, read, *, prior):
             (
                 old["building"] == i["building"],
                 old["coordination"] == a["coordination"],
+                old.get("clinical_routes", []) == i.get("clinical_routes", []),
                 old["review"] == i["review"],
                 last["sources"][BRIEF] == a["brief_revision"],
             )
@@ -143,8 +144,8 @@ def runtime(model, store, load_prompt, **limits):
     )
     consult = replace(
         consult,
-        run=partial(access_basis, read=store.read, patterns=prior),
-        description="本版 Frequency 候选与训练标注六类组织特征。数量允许重叠，非分类真值。",
+        run=partial(consult_basis, read=store.read, patterns=prior),
+        description="本版已选模型候选或显式关闭回执，与训练标注六类组织特征。数量允许重叠，非分类真值。",
     )
     issue = replace(
         issue,
@@ -153,7 +154,7 @@ def runtime(model, store, load_prompt, **limits):
             **BASE,
             brief_revision=POS,
             concept=CONCEPT,
-            review=seq(REVIEW, 1, 10),
+            review=seq(REVIEW, 0, 10),
             typology_review=METHOD,
             coordination=DESIGN,
         ),

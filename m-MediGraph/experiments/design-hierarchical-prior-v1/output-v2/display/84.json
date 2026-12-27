@@ -1,0 +1,748 @@
+{
+  "room_ids": [
+    "S001",
+    "S002",
+    "S003",
+    "S004",
+    "S005",
+    "S006",
+    "S007",
+    "S008",
+    "S009",
+    "S010",
+    "S011",
+    "S012",
+    "S013",
+    "S014"
+  ],
+  "rooms": {
+    "S001": {
+      "space_id": "S001",
+      "name": "患者辅助用房",
+      "type": "auxiliary_room",
+      "level": "room",
+      "known": "unknown",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S002": {
+      "space_id": "S002",
+      "name": "多目的トイレ",
+      "type": "toilet",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S003": {
+      "space_id": "S003",
+      "name": "スタッフ通路",
+      "type": "corridor",
+      "level": "open_space",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S004": {
+      "space_id": "S004",
+      "name": "処置室",
+      "type": "treatment",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "Z04",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S005": {
+      "space_id": "S005",
+      "name": "診察室",
+      "type": "consultation",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "Z02",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S006": {
+      "space_id": "S006",
+      "name": "スタッフルーム",
+      "type": "staff_support",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S007": {
+      "space_id": "S007",
+      "name": "便所",
+      "type": "toilet",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S008": {
+      "space_id": "S008",
+      "name": "スタッフ玄関",
+      "type": "vestibule",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S009": {
+      "space_id": "S009",
+      "name": "受付",
+      "type": "registration",
+      "level": "semi_open_space",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "Z01",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S010": {
+      "space_id": "S010",
+      "name": "待合室",
+      "type": "hall",
+      "level": "open_space",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "Z01",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S011": {
+      "space_id": "S011",
+      "name": "風除室",
+      "type": "vestibule",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S012": {
+      "space_id": "S012",
+      "name": "多目的室",
+      "type": "service",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S013": {
+      "space_id": "S013",
+      "name": "相談室",
+      "type": "consultation",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "Z02",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S014": {
+      "space_id": "S014",
+      "name": "脱衣室",
+      "type": "patient_preparation",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    }
+  },
+  "room_edges": [
+    {
+      "source": "S009",
+      "target": "S010",
+      "relations": [
+        {
+          "type": "legacy_local",
+          "reason": "reception_waiting",
+          "confidence": "existing_rule",
+          "source": "prior_rules_p1"
+        }
+      ]
+    }
+  ],
+  "virtual_nodes": [
+    {
+      "id": "virtual:board:B01",
+      "kind": "board",
+      "label": "普通门诊核心功能",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:intent:circ",
+      "kind": "role_intent",
+      "label": "公共交通意图",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:intent:intake",
+      "kind": "role_intent",
+      "label": "导诊与登记意图",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:zone:Z01",
+      "kind": "zone",
+      "label": "Z01",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:zone:Z02",
+      "kind": "zone",
+      "label": "Z02",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:zone:Z04",
+      "kind": "zone",
+      "label": "Z04",
+      "is_real_room": false
+    }
+  ],
+  "hierarchy_edges": [
+    {
+      "source": "virtual:zone:Z01",
+      "target": "virtual:board:B01",
+      "type": "belongs_to",
+      "reason": "既有14区到三板块映射",
+      "confidence": "high",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "virtual:zone:Z02",
+      "target": "virtual:board:B01",
+      "type": "belongs_to",
+      "reason": "既有14区到三板块映射",
+      "confidence": "high",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "virtual:zone:Z04",
+      "target": "virtual:board:B01",
+      "type": "belongs_to",
+      "reason": "既有14区到三板块映射",
+      "confidence": "high",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "virtual:zone:Z01",
+      "target": "virtual:zone:Z02",
+      "type": "public_service",
+      "reason": "公共服务与门诊诊察的就诊组织意图；非实际门/路线",
+      "confidence": "low",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S003",
+      "target": "virtual:intent:circ",
+      "type": "role_intent",
+      "reason": "库存名称/用途角色；无空间通行保证",
+      "confidence": "low",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S008",
+      "target": "virtual:intent:circ",
+      "type": "role_intent",
+      "reason": "库存名称/用途角色；无空间通行保证",
+      "confidence": "low",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S009",
+      "target": "virtual:intent:intake",
+      "type": "role_intent",
+      "reason": "库存名称/用途角色；无空间通行保证",
+      "confidence": "low",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S011",
+      "target": "virtual:intent:circ",
+      "type": "role_intent",
+      "reason": "库存名称/用途角色；无空间通行保证",
+      "confidence": "low",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "virtual:zone:Z02",
+      "target": "virtual:zone:Z04",
+      "type": "clinical_workflow",
+      "reason": "诊察与治疗处置康复的业务协作意图；非实际门/路线",
+      "confidence": "low",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S004",
+      "target": "virtual:zone:Z04",
+      "type": "belongs_to",
+      "reason": "原名称/用途推导的功能分区",
+      "confidence": "medium",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S005",
+      "target": "virtual:zone:Z02",
+      "type": "belongs_to",
+      "reason": "原名称/用途推导的功能分区",
+      "confidence": "medium",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S009",
+      "target": "virtual:zone:Z01",
+      "type": "belongs_to",
+      "reason": "原名称/用途推导的功能分区",
+      "confidence": "medium",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S010",
+      "target": "virtual:zone:Z01",
+      "type": "belongs_to",
+      "reason": "原名称/用途推导的功能分区",
+      "confidence": "medium",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S013",
+      "target": "virtual:zone:Z02",
+      "type": "belongs_to",
+      "reason": "原名称/用途推导的功能分区",
+      "confidence": "medium",
+      "source_kind": "explicit_semantics_not_access"
+    }
+  ],
+  "unknown_department": [
+    {
+      "id": "S001",
+      "name": "患者辅助用房",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S002",
+      "name": "多目的トイレ",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S003",
+      "name": "スタッフ通路",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S004",
+      "name": "処置室",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S005",
+      "name": "診察室",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S006",
+      "name": "スタッフルーム",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S007",
+      "name": "便所",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S008",
+      "name": "スタッフ玄関",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S009",
+      "name": "受付",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S010",
+      "name": "待合室",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S011",
+      "name": "風除室",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S012",
+      "name": "多目的室",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S013",
+      "name": "相談室",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S014",
+      "name": "脱衣室",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    }
+  ],
+  "legacy_edge_count": 1,
+  "legacy_truncated_edge_candidates": {
+    "local": 0,
+    "business": 0,
+    "circulation": 0
+  },
+  "semantic_completion": {
+    "S001": {
+      "old_zone": "unknown",
+      "old_scope": "unknown",
+      "zone_method": "unresolved",
+      "scope_method": "preserved_old",
+      "candidates": []
+    },
+    "S002": {
+      "old_zone": "unknown",
+      "old_scope": "unknown",
+      "zone_method": "unresolved_with_candidates",
+      "scope_method": "preserved_old",
+      "candidates": [
+        {
+          "zone": "Z06",
+          "mean_source_probability": 0.2503,
+          "agreeing_sources": 11,
+          "sources": 41,
+          "key_kind": "type_level"
+        },
+        {
+          "zone": "Z02",
+          "mean_source_probability": 0.1747,
+          "agreeing_sources": 6,
+          "sources": 41,
+          "key_kind": "type_level"
+        },
+        {
+          "zone": "Z03",
+          "mean_source_probability": 0.173,
+          "agreeing_sources": 4,
+          "sources": 41,
+          "key_kind": "type_level"
+        },
+        {
+          "zone": "Z12",
+          "mean_source_probability": 0.079,
+          "agreeing_sources": 2,
+          "sources": 41,
+          "key_kind": "type_level"
+        }
+      ]
+    },
+    "S003": {
+      "old_zone": "unknown",
+      "old_scope": "unknown",
+      "zone_method": "unresolved_with_candidates",
+      "scope_method": "preserved_old",
+      "candidates": [
+        {
+          "zone": "Z14",
+          "mean_source_probability": 0.3767,
+          "agreeing_sources": 28,
+          "sources": 73,
+          "key_kind": "type_level"
+        },
+        {
+          "zone": "Z02",
+          "mean_source_probability": 0.1702,
+          "agreeing_sources": 13,
+          "sources": 73,
+          "key_kind": "type_level"
+        },
+        {
+          "zone": "Z03",
+          "mean_source_probability": 0.1324,
+          "agreeing_sources": 11,
+          "sources": 73,
+          "key_kind": "type_level"
+        },
+        {
+          "zone": "Z06",
+          "mean_source_probability": 0.0935,
+          "agreeing_sources": 4,
+          "sources": 73,
+          "key_kind": "type_level"
+        }
+      ]
+    },
+    "S004": {
+      "old_zone": "Z04",
+      "old_scope": "unknown",
+      "zone_method": "preserved_old",
+      "scope_method": "preserved_old",
+      "candidates": []
+    },
+    "S005": {
+      "old_zone": "Z02",
+      "old_scope": "unknown",
+      "zone_method": "preserved_old",
+      "scope_method": "preserved_old",
+      "candidates": []
+    },
+    "S006": {
+      "old_zone": "unknown",
+      "old_scope": "unknown",
+      "zone_method": "unresolved_with_candidates",
+      "scope_method": "preserved_old",
+      "candidates": [
+        {
+          "zone": "Z06",
+          "mean_source_probability": 0.2954,
+          "agreeing_sources": 12,
+          "sources": 39,
+          "key_kind": "type_level"
+        },
+        {
+          "zone": "Z02",
+          "mean_source_probability": 0.1564,
+          "agreeing_sources": 5,
+          "sources": 39,
+          "key_kind": "type_level"
+        },
+        {
+          "zone": "Z03",
+          "mean_source_probability": 0.1376,
+          "agreeing_sources": 5,
+          "sources": 39,
+          "key_kind": "type_level"
+        },
+        {
+          "zone": "Z05",
+          "mean_source_probability": 0.1161,
+          "agreeing_sources": 5,
+          "sources": 39,
+          "key_kind": "type_level"
+        }
+      ]
+    },
+    "S007": {
+      "old_zone": "unknown",
+      "old_scope": "unknown",
+      "zone_method": "unresolved_with_candidates",
+      "scope_method": "preserved_old",
+      "candidates": [
+        {
+          "zone": "Z04",
+          "mean_source_probability": 1.0,
+          "agreeing_sources": 1,
+          "sources": 1,
+          "key_kind": "name_type_level"
+        }
+      ]
+    },
+    "S008": {
+      "old_zone": "unknown",
+      "old_scope": "unknown",
+      "zone_method": "unresolved_with_candidates",
+      "scope_method": "preserved_old",
+      "candidates": [
+        {
+          "zone": "Z06",
+          "mean_source_probability": 0.2747,
+          "agreeing_sources": 6,
+          "sources": 29,
+          "key_kind": "type_level"
+        },
+        {
+          "zone": "Z14",
+          "mean_source_probability": 0.2241,
+          "agreeing_sources": 6,
+          "sources": 29,
+          "key_kind": "type_level"
+        },
+        {
+          "zone": "Z02",
+          "mean_source_probability": 0.1736,
+          "agreeing_sources": 4,
+          "sources": 29,
+          "key_kind": "type_level"
+        },
+        {
+          "zone": "Z05",
+          "mean_source_probability": 0.0977,
+          "agreeing_sources": 3,
+          "sources": 29,
+          "key_kind": "type_level"
+        }
+      ]
+    },
+    "S009": {
+      "old_zone": "Z01",
+      "old_scope": "unknown",
+      "zone_method": "preserved_old",
+      "scope_method": "preserved_old",
+      "candidates": []
+    },
+    "S010": {
+      "old_zone": "Z01",
+      "old_scope": "unknown",
+      "zone_method": "preserved_old",
+      "scope_method": "preserved_old",
+      "candidates": []
+    },
+    "S011": {
+      "old_zone": "unknown",
+      "old_scope": "unknown",
+      "zone_method": "unresolved_with_candidates",
+      "scope_method": "preserved_old",
+      "candidates": [
+        {
+          "zone": "Z06",
+          "mean_source_probability": 0.2747,
+          "agreeing_sources": 6,
+          "sources": 29,
+          "key_kind": "type_level"
+        },
+        {
+          "zone": "Z14",
+          "mean_source_probability": 0.2241,
+          "agreeing_sources": 6,
+          "sources": 29,
+          "key_kind": "type_level"
+        },
+        {
+          "zone": "Z02",
+          "mean_source_probability": 0.1736,
+          "agreeing_sources": 4,
+          "sources": 29,
+          "key_kind": "type_level"
+        },
+        {
+          "zone": "Z05",
+          "mean_source_probability": 0.0977,
+          "agreeing_sources": 3,
+          "sources": 29,
+          "key_kind": "type_level"
+        }
+      ]
+    },
+    "S012": {
+      "old_zone": "unknown",
+      "old_scope": "unknown",
+      "zone_method": "unresolved_with_candidates",
+      "scope_method": "preserved_old",
+      "candidates": [
+        {
+          "zone": "Z05",
+          "mean_source_probability": 0.1667,
+          "agreeing_sources": 3,
+          "sources": 18,
+          "key_kind": "type_level"
+        },
+        {
+          "zone": "Z06",
+          "mean_source_probability": 0.1435,
+          "agreeing_sources": 1,
+          "sources": 18,
+          "key_kind": "type_level"
+        },
+        {
+          "zone": "Z02",
+          "mean_source_probability": 0.1389,
+          "agreeing_sources": 3,
+          "sources": 18,
+          "key_kind": "type_level"
+        },
+        {
+          "zone": "Z09",
+          "mean_source_probability": 0.1296,
+          "agreeing_sources": 2,
+          "sources": 18,
+          "key_kind": "type_level"
+        }
+      ]
+    },
+    "S013": {
+      "old_zone": "Z02",
+      "old_scope": "unknown",
+      "zone_method": "preserved_old",
+      "scope_method": "preserved_old",
+      "candidates": []
+    },
+    "S014": {
+      "old_zone": "unknown",
+      "old_scope": "unknown",
+      "zone_method": "unresolved_with_candidates",
+      "scope_method": "preserved_old",
+      "candidates": [
+        {
+          "zone": "Z03",
+          "mean_source_probability": 0.4262,
+          "agreeing_sources": 9,
+          "sources": 20,
+          "key_kind": "type_level"
+        },
+        {
+          "zone": "Z02",
+          "mean_source_probability": 0.2167,
+          "agreeing_sources": 4,
+          "sources": 20,
+          "key_kind": "type_level"
+        },
+        {
+          "zone": "Z06",
+          "mean_source_probability": 0.2029,
+          "agreeing_sources": 2,
+          "sources": 20,
+          "key_kind": "type_level"
+        },
+        {
+          "zone": "Z04",
+          "mean_source_probability": 0.05,
+          "agreeing_sources": 1,
+          "sources": 20,
+          "key_kind": "type_level"
+        }
+      ]
+    }
+  },
+  "ambiguous_new_rule_edges_withheld": 0,
+  "new_room_edges_after_filter": 0,
+  "mode": "all_source_display_only",
+  "sample_id": "84",
+  "sample_class": "C"
+}

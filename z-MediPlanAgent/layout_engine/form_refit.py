@@ -125,13 +125,13 @@ def refine(original, d, ctl, *, prior, profile, axes, radius, budget):
         raise ValueError("inconsistent organization")
     if measure(original, old, plan)["errors"]:
         raise ValueError("invalid starting floor")
-    shape = shell(plan["boxes"])
+    from .floor_policy import wall_load
     c = dict(
         radius=radius,
         budget=budget,
         seed=ctl["seed"],
         pitch=plan["reference_pitch"],
-        shell_dm2=round((shape.buffer(0.16, join_style="mitre").area - shape.area) * 100),
+        shell_dm2=wall_load(plan["boxes"]),
     )
     if c["pitch"] != ctl["pitch"]:
         raise ValueError("pitch mismatch")

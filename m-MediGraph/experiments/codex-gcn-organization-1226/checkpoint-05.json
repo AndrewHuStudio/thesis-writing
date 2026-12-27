@@ -1,0 +1,237 @@
+{
+  "time": "2026-12-26T18:05:18.348752+08:00",
+  "stage": "verified",
+  "exploratory": true,
+  "production_recommended": false,
+  "primary_run": "run02",
+  "superseded": "run01",
+  "code": {
+    "organization.py": {
+      "before": 0,
+      "after": 333,
+      "sha256": "538221d909f63b6d09344c6d08981d3ff98a7be6a8e7f028f4243b31cec2a5eb"
+    },
+    "run_study.py": {
+      "before": 0,
+      "after": 498,
+      "sha256": "293186930beb717c9c22d6819b0367bb13e131f25611f4036fe3aff842482f5d"
+    },
+    "test_organization.py": {
+      "before": 0,
+      "after": 87,
+      "sha256": "5941d82306401dde18f61d79d1f91f4842d31036bfd99c5fc4e18a35d400594d"
+    }
+  },
+  "training_script_prefix_sha": "35759c0be3c365b9e84a972eadb709b00b02d2404769c3d4cbd97261686cf464",
+  "notes": "Training section is byte-identical to the initial runner. Offline evaluation, matching and export appended after fitting. Fixed missing module qualifier and tuple/list comparison in offline verification, then passed full replay. Earlier grouping error recorded in checkpoint-04.",
+  "artifacts": {
+    "REPORT.md": "24b9330339a209a36c0ff6de8030b49e2ce1bf1fc798490ddd9426284b3c4a23",
+    "brief.json": "3af868d8bf58a935341987a4371020043abb42750ff805a82ef19ddea2d93d3f",
+    "brief-evidence.json": "e39a06327e6feb259461592953daef58caa1caf99d892709c7b66306095b6b29",
+    "run02/manifest.json": "4177edbf9f83cab904189524040455a7eb1152560b9d4c542f323d982155aeca",
+    "run02/results.json": "eb78900e7feb4307fc8eab4d7bfb975f8891c309bcfb9e1e8ad058699d1f7447",
+    "run02/by_plan.json": "9368f709ca84d5b78180c4f3c5c5dd8ca19487cdf2327a8fbcdadee144ec426c",
+    "run02/Topology-brief-116.json": "a0bf9ae9a8a52ec9ea6361a8b7a87336d47f3733463a9933ca4190bf90d91498",
+    "run02/checkpoint-interface.json": "67525f993ee242ab3a0f39be27bf98ed00a21a919394f71cca930d2874daaa33",
+    "run02/checkpoint-instances.json": "7150d7146023f50b5952b642e28b18a1e52d8b92610ea2775212ecfca34d14aa",
+    "run01/results.json": "d68b453dd103f32a7f6ed5c532c64c23ad14d5e1a76c5af3f462838ed67bbadc"
+  },
+  "counts": {
+    "rooms": 10356,
+    "positive": 10475,
+    "negative": 10843,
+    "candidates": 914943,
+    "unknown": 893625
+  },
+  "tests": {
+    "targeted": 6,
+    "training": 8,
+    "data": 20,
+    "failed": 0,
+    "skipped": 0,
+    "full_study_entry": "passed",
+    "archives": "both evaluated",
+    "stage1_weights_identical_between_runs": true,
+    "prior_tables_identical_between_runs": true
+  },
+  "not_run": [
+    "repository-wide regression",
+    "independent new source test",
+    "live deployment",
+    "Rhino and Layout"
+  ],
+  "replay": {
+    "max_prepool_spread": 1.9073486328125e-06,
+    "reverse_max_delta": 0.0,
+    "params": [
+      0,
+      30073
+    ],
+    "runs": 105,
+    "inner_holdouts": 15
+  },
+  "exchange": {
+    "all": {
+      "n": 10356,
+      "old_twins": 8716,
+      "current_twins": 8670,
+      "old_to_unique": 309,
+      "unique_to_repeated": 263,
+      "newly_unique_positives": 231,
+      "newly_repeated_positives": 154,
+      "one_two_steps": 103325,
+      "reachable_pos": 4130,
+      "reachable_unknown": 95322,
+      "reachable_neg": 3873
+    },
+    "large": {
+      "n": 7543,
+      "old_twins": 6669,
+      "current_twins": 6689,
+      "old_to_unique": 185,
+      "unique_to_repeated": 205,
+      "newly_unique_positives": 119,
+      "newly_repeated_positives": 107,
+      "one_two_steps": 72698,
+      "reachable_pos": 2329,
+      "reachable_unknown": 69625,
+      "reachable_neg": 744
+    }
+  },
+  "taskbook": {
+    "stage": "offline_topology_screen",
+    "entry": "tools.topology_gcn.screen_separation + tools.access_policy.require_ready",
+    "count": 466,
+    "slots": 8,
+    "pool": 10,
+    "mass": 464.0,
+    "coverage": 0.7931034482758621,
+    "test_only_separation_blocked": 1,
+    "test_only_no_backfill": true,
+    "production_registered": false,
+    "checks": "no declared separations, then a single artificial regression conflict only. Original graph unchanged. No live store, no geometric verification.",
+    "files": {
+      "tools/topology_gcn.py": "57c38ad7c2fd5f61dd95d36f06a089e5d33a1cd35d9be6821b48c280cf6fb438",
+      "tools/access_policy.py": "445386dadd1424cee5cca50e14be0116054ddf1db1957701fe105ce05959108f"
+    }
+  },
+  "grouped_4N": {
+    "OrgMLP-BaseMLP": {
+      "delta": 0.002137814943951682,
+      "ci95": [
+        -0.005514968095692269,
+        0.010263899753551027
+      ],
+      "groups_up": 43,
+      "groups_down": 35
+    },
+    "OrgMLP-TextMLP": {
+      "delta": 0.0007357350608521338,
+      "ci95": [
+        -0.0028325511551636293,
+        0.00443978471614411
+      ],
+      "groups_up": 44,
+      "groups_down": 38
+    },
+    "OrgMLP-SoftMLP": {
+      "delta": -0.004755241997552155,
+      "ci95": [
+        -0.013045915910852602,
+        0.0026527829503401744
+      ],
+      "groups_up": 32,
+      "groups_down": 50
+    },
+    "OrgMLP-OrgFrequency": {
+      "delta": 0.05006325427036732,
+      "ci95": [
+        0.03639932270937099,
+        0.0644491493267986
+      ],
+      "groups_up": 72,
+      "groups_down": 25
+    },
+    "OrgMLP-Frequency": {
+      "delta": 0.03848724549759106,
+      "ci95": [
+        0.022629802563586224,
+        0.0548326310084146
+      ],
+      "groups_up": 64,
+      "groups_down": 32
+    },
+    "OrgGCN-OrgMLP": {
+      "delta": 0.00489427667208269,
+      "ci95": [
+        0.0008311518001492508,
+        0.009587514886529576
+      ],
+      "groups_up": 43,
+      "groups_down": 32
+    },
+    "OrgGCN-Off": {
+      "delta": -0.0006429646716294368,
+      "ci95": [
+        -0.002780896337942994,
+        0.0015781956499336335
+      ],
+      "groups_up": 30,
+      "groups_down": 32
+    },
+    "OrgGCN-BaseGCN": {
+      "delta": 0.003621098980073915,
+      "ci95": [
+        -0.002078610360782849,
+        0.008966435944847894
+      ],
+      "groups_up": 46,
+      "groups_down": 36
+    },
+    "OrgGCN-SoftGCN": {
+      "delta": 0.006938495352291903,
+      "ci95": [
+        -0.0024435707122180675,
+        0.015497133756989542
+      ],
+      "groups_up": 45,
+      "groups_down": 37
+    },
+    "OrgGCN-SoftMLP": {
+      "delta": 0.00013903467453053555,
+      "ci95": [
+        -0.008286427915595456,
+        0.007837201712929528
+      ],
+      "groups_up": 38,
+      "groups_down": 45
+    },
+    "TextMLP-BaseMLP": {
+      "delta": 0.0014020798830995487,
+      "ci95": [
+        -0.005091887618255233,
+        0.009405478265444694
+      ],
+      "groups_up": 38,
+      "groups_down": 45
+    },
+    "BaseGCN-BaseMLP": {
+      "delta": 0.0034109926359604578,
+      "ci95": [
+        -0.0016221503370754198,
+        0.008975768667126563
+      ],
+      "groups_up": 40,
+      "groups_down": 42
+    },
+    "SoftGCN-SoftMLP": {
+      "delta": -0.006799460677761367,
+      "ci95": [
+        -0.012197538112634843,
+        -0.0014275757799953777
+      ],
+      "groups_up": 26,
+      "groups_down": 52
+    }
+  }
+}

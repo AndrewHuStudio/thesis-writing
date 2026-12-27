@@ -43,27 +43,37 @@ def make(sources, **fields):
     return dict(engine="independent", sources=sources, **fields)
 
 
-def forecast(rooms, *, model):
+def forecast(rooms, *, model=None, public=False):
     taxonomy = json.loads(TAXONOMY_PATH.read_text("utf-8-sig"))
     kindset = taxonomy[taxonomy["semantic_fields"]["type"]["vocabulary"]]
+    from .access_policy import semantics, physical_access
+    excluded = sorted(k for k,r in rooms.items() if not physical_access(r))
+    rooms = {k:r for k,r in rooms.items() if physical_access(r)}
+    from .medigraph import configured_package
+    public = public and configured_package() == "legacy-74/1"
+    if public:
+        if {"FOY", "SPINE"} & rooms.keys():
+            raise ToolError("proxy_id", "Reserved public inference proxy ID collides with a room")
+        rooms |= dict(FOY=dict(kind="hall", zone="Z01", scope="shared_public_service"),
+                      SPINE=dict(kind="corridor", zone="Z14", scope="outpatient"))
     nodes = []
-    for k, r in rooms.items():
+    for k, r in sorted(rooms.items()):
         kind = r["kind"]
         if kind not in kindset:
             raise ToolError("unknown_space_type", kind)
         zone = r.get("zone", "unknown")
         scope = r.get("scope", "unknown")
-        semantic = dict(
-            type=kind,
-            known="confirmed" if kind != "unknown" else "unknown",
-            scope=scope,
-            functional_zone=zone,
-            level="open_space" if kind in {"hall", "corridor"} else "room",
-        )
-        nodes.append(dict(id=k, semantics=semantic))
+        semantic = semantics(kind, zone=zone, scope=scope)
+        if r.get("level"):
+            semantic["level"] = r["level"]
+        node = dict(id=k, semantics=semantic)
+        if configured_package() in ("hierarchical-165-47/1", "query-path-153-47-12/1"):
+            node["name"] = r.get("name", kind)
+        nodes.append(node)
     payload = dict(taxonomy_version=taxonomy["version"], instances=nodes)
-    raw = score_instances(payload, model=model, frozen_run=FROZEN_RUN)
-    return raw | dict(input_sha256=fingerprint(payload))
+    raw = score_instances(payload, model=model)
+    return raw | dict(instances=nodes, proxy_ids=["FOY", "SPINE"] if public else [],
+                      excluded_nonphysical_ids=excluded)
 
 
 def program(args, read):
@@ -96,12 +106,7 @@ def program(args, read):
             raise ToolError("capacity_bound", service)
     if set(args["waiting"]) != {v["service"] for v in rooms.values() if v["kind"] == "hall"}:
         raise ToolError("waiting", "State the planned seats for each waiting service")
-    if p.get("spatial") and args["predict"]:
-        from .spatial_advice import predict
-
-        prediction = predict(rooms)
-    else:
-        prediction = forecast(rooms, model="GCN") if args["predict"] else None
+    prediction = forecast(rooms, model=None if args["predict"] else "none", public=bool(p.get("spatial")))
     return make(
         {PROJECT: args["project_revision"]},
         problem=p,
@@ -182,7 +187,7 @@ INTENT["properties"]["secondary"] = seq(NAME) | dict(
 PROGRAM = Tool(
     "program_ground_floor",
     "Set seats by clinical service, area increases by room ID (empty allowed), "
-    "sharing principles, and whether to request advisory frozen GCN logits.",
+    "sharing principles, and whether to request advisory selected-model logits.",
     object_schema(
         **BASE,
         project_revision=POS,

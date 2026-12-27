@@ -13,6 +13,43 @@ def entries(plan):
     return [d | dict(kind="entry") for d in plan["doors"] if d["kind"] == "interface"]
 
 
+def support_plan(plan, position, g, sizes):
+    """Carry confirmed movement bands into post selection and refits."""
+    macro = position.get("partition", {}).get("joint_macro", {})
+    if not g.get("explicit_passages") and "capacity_refinement" not in macro and position.get("gate_anchor_tolerance") is None:
+        return plan
+    widths = {k:sizes[k]["short"] for k in plan["boxes"] if g["nodes"][k].get("transit")}
+    return plan | dict(_strip_widths=widths)
+
+
+def clear_widths(plan, graph):
+    """Continuous straight strip after both wall linings and post projections."""
+    from .boundaries import INTERIOR
+
+    widths = {}
+    for key, r in plan["boxes"].items():
+        if not graph["nodes"][key].get("transit"):
+            continue
+        along = 0 if r[2]-r[0] >= r[3]-r[1] else 1
+        j = 1-along
+        lo, hi = r[j]+INTERIOR, r[j+2]-INTERIOR
+        clear = 0.0
+        for a,b in sorted((pt[j]-.18,pt[j]+.18) for pt in plan["columns"]
+                          if pt[along]+.18 > r[along]+INTERIOR+1e-8
+                          and pt[along]-.18 < r[along+2]-INTERIOR-1e-8):
+            if a < hi and b > lo:
+                clear = max(clear, a-lo)
+                lo = max(lo,b)
+        clear = max(clear,hi-lo)
+        widths[key] = clear
+    return widths
+
+
+def passage_errors(plan, graph, sizes):
+    return [f"column clearance {k}: {w:.4f} m < {sizes[k]['short']} m"
+            for k,w in clear_widths(plan,graph).items() if w < sizes[k]["short"]-1e-6]
+
+
 def envelope(plan):
     pitch = plan["reference_pitch"]
     if plan.get("pitch", pitch) != pitch:
@@ -46,14 +83,17 @@ def assemble(p, g, sizes, position, pitch, seed=0):
     if env != envelope(plan):
         raise RuntimeError("early review diverged")
     row = dict(plan=plan, enclosure=env, gaps=env["voids"])
-    if env["axis_holes"] or env["wall_cavities_m2"] or env["unassigned_m2"]:
-        return row | dict(errors=["enclosure"])
+    from .floor_policy import envelope_errors
+    # Enclosure and actual gross bounds refer to exactly these axes and doors.
+    problems = list(envelope_errors(env, p["gross"] if "commission09" in p else None))
+    if problems:
+        return row | dict(errors=problems)
     row["grids"] = []
     for i, extra in enumerate([None, 0, 1, 2]):
         rec = dict(extra=extra, seed=seed + i, budget=1, workers=1)
         row["grids"].append(rec)
         try:
-            plan.update(posts(plan, pitch, seed + i, extra, rec))
+            plan.update(posts(support_plan(plan, position, g, sizes), pitch, seed + i, extra, rec))
         except Conflict as exc:
             rec["errors"] = [str(exc)]
             continue

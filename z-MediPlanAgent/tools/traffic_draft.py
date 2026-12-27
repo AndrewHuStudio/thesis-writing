@@ -10,7 +10,7 @@ from layout_engine.site import anchors
 from .clinical import counters
 from .group_brief import BASE, BRIEF, POS, current, make, seq
 from .traffic_sections import PARTS, LINE
-from .traffic_intent import MODES, internal_rooms
+from .traffic_intent import MODES, internal_rooms, requirement_type, matches_requirement
 
 
 def blank(brief, revision):
@@ -387,12 +387,9 @@ def compile_graph(d, brief, *, local=False):
     for req in brief["clinical"]["requirements"]:
         if req["level"] != "must":
             continue
-        typ = {"separate": "no_door", "serves": "serves"}.get(req["mode"], "door")
+        typ = requirement_type(req)
         for e in g["relations"]:
-            if (e["type"] == typ and e["level"] != "must"
-                    and {e["a"], e["b"]} == {req["a"], req["b"]}
-                    and (typ != "serves" or e["a"] == req["a"])
-                    and (typ == "no_door" or set(req["users"]) <= set(e["roles"]))):
+            if e["level"] != "must" and matches_requirement(e, req, typ):
                 raise ToolError("level", f"{e['id']} {req['a']} {req['b']} 任务书必须项不能降级")
     for _, _, msg in contact_issues(d, brief):
         raise ToolError("contact", msg)

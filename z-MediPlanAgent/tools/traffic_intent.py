@@ -113,6 +113,10 @@ def decode_graph(a, p, local=False):
             if typ == "open":
                 edge["width"] = 1.8
             edges.append(edge)
+    from layout_engine.site import anchor_roles,primary_anchor
+    gate_roles=anchor_roles(p) if not local else {}
+    primary=primary_anchor(p) if not local else "main"
+    role_names={"patient":"patient","staff":"work","logistics":"supply","waste":"disposal"}
     for gate in a["entrances"]:
         k = gate["gate"]
         if not local and k not in anchors(p):
@@ -123,7 +127,17 @@ def decode_graph(a, p, local=False):
             "logistics": MODES["supply"],
             "waste": MODES["disposal"],
         }
-        if k not in roles:
+        if not local and gate_roles.get(k) in role_names:
+            users=MODES[role_names[gate_roles[k]]]
+            expected="public" if gate_roles[k]=="patient" else "back"
+            contract=p.get("source_contract",{})
+            direct=gate["node"] in contract.get("rooms",{}) and expected=="back" and (
+                k in contract["destination_obligations"][gate["node"]]["anchor_ids"].get(gate_roles[k],[]))
+            if p.get("commission_contract") and nodes[gate["node"]]["group"]!=expected and not direct:
+                raise ToolError("gate_role", k)
+        elif k in roles:
+            users=roles[k]
+        else:
             raise ToolError("gate", k)
         i = 0 if local else approach_face(p, k)
         edges.append(
@@ -134,16 +148,20 @@ def decode_graph(a, p, local=False):
                 type="interface",
                 level="must",
                 face="WSEN"[i],
-                width=3 if k == "main" and not local else 1.6,
-                roles=roles[k],
+                width=3 if k == primary and not local else 1.6,
+                roles=users,
                 source="brief" if not local else "topology",
                 basis="到达与实验接口",
             )
         )
+        if not local and p.get("commission_contract"):
+            edges[-1].update(entrance_role=gate_roles[k],primary=(k==primary))
+            if k in contract.get("circulation",{}).get("shared_staff_gates",[]):
+                edges[-1]["staff_arrival"]=True
     if not local:
         if set(x["gate"] for x in a["entrances"]) != set(anchors(p)):
             raise ToolError("gate", "全部入口各提交一次")
-        lobby = next(gate["node"] for gate in a["entrances"] if gate["gate"] == "main")
+        lobby = next(gate["node"] for gate in a["entrances"] if gate["gate"] == primary)
         if (
             lobby not in sizes
             or nodes[lobby]["group"] != "public"
@@ -166,6 +184,29 @@ def internal_rooms(b):
     return {k for k, (kind, _) in policy.items() if kind == "staff"} | set(b.get("staff_only", ()))
 
 
+def requirement_type(req):
+    """Only explicit passage modes in the programme may request a door."""
+    mode = req["mode"]
+    if mode in ROLE_SETS and req["users"] and set(req["users"]) <= set(ROLE_SETS[mode]):
+        return "door"
+    if mode == "separate":
+        return "no_door"
+    if mode == "serves":
+        return "serves"
+    raise ToolError("requirement", f"临床需求类型或权限无效 {mode} {req['a']} {req['b']}")
+
+
+def matches_requirement(edge, req, typ):
+    if edge["type"] != typ or {edge["a"], edge["b"]} != {req["a"], req["b"]}:
+        return False
+    if typ == "door":
+        # Sharing the staff role does not make a public or disposal door a work door.
+        return set(edge["roles"]) == set(ROLE_SETS[req["mode"]])
+    if typ == "serves":
+        return edge["a"] == req["a"] and set(req["users"]) <= set(edge["roles"])
+    return typ == "no_door"
+
+
 def bind_brief(g, b):
     edges = g["relations"]
     windows = counters(b["clinical"])
@@ -184,17 +225,13 @@ def bind_brief(g, b):
     if violations:
         raise ToolError("access", "禁止患者进入内部工作或窗口内侧 " + str(violations))
     for i, r in enumerate(b["clinical"]["requirements"]):
-        t = {"separate": "no_door", "serves": "serves"}.get(r["mode"], "door")
-        pair = {r["a"], r["b"]}
+        t = requirement_type(r)
+        roles = ROLE_SETS[r["mode"]] if t == "door" else r["users"]
+        if t == "door" and "patient" in roles and (windows | internal) & {r["a"], r["b"]}:
+            raise ToolError("access", f"患者门不得进入内部工作或窗口内侧 {r['a']} {r['b']}")
         match = next(
-            (
-                e
-                for e in edges
-                if e["type"] == t
-                and pair == {e["a"], e["b"]}
-                and (t != "serves" or e["a"] == r["a"])
-                and (t == "no_door" or set(r["users"]) <= set(e["roles"]))
-            ),
+            (e for e in edges if (e["level"] == "must" or r["level"] != "must")
+             and matches_requirement(e, r, t)),
             None,
         )
         if match:
@@ -208,7 +245,7 @@ def bind_brief(g, b):
                     type=t,
                     a=r["a"],
                     b=r["b"],
-                    roles=r["users"],
+                    roles=list(roles),
                     source=r["source"],
                     basis=r["reason"],
                     level=r["level"],

@@ -1,0 +1,63 @@
+{
+  "step": "only deterministic extension",
+  "counts": {
+    "all": {
+      "plans": 110,
+      "sources": 105,
+      "n": 10356,
+      "pos": 10475,
+      "endpoints": 9600,
+      "pairs": 914943
+    },
+    "large": {
+      "plans": 39,
+      "sources": 39,
+      "n": 7543,
+      "pos": 7769,
+      "endpoints": 7042,
+      "pairs": 837977
+    }
+  },
+  "models": {
+    "Frequency": {
+      "recall": 0.24444152161674954,
+      "node_coverage": 0.5601726109650619,
+      "known_precision": 0.7397472602336801,
+      "unknown_share": 0.9164086401901328,
+      "hits": 2560.5249389354512,
+      "budget": 41408.0,
+      "correct_coverage": 0.2967164908711472
+    },
+    "GroupDemand": {
+      "recall": 0.31854108258583114,
+      "node_coverage": 0.5573324856394275,
+      "known_precision": 0.7584302176389778,
+      "unknown_share": 0.8937522845170718,
+      "hits": 3336.717840086581,
+      "budget": 41408.0,
+      "correct_coverage": 0.3484460063710489
+    }
+  },
+  "paired": {
+    "n_sources": 105,
+    "recall": {
+      "delta": 0.0740995609690816,
+      "ci95": [
+        0.05777716220533557,
+        0.090193604275498
+      ],
+      "groups_up": 79,
+      "groups_down": 17
+    },
+    "node_coverage": {
+      "delta": -0.0028401253256343136,
+      "ci95": [
+        -0.05698655033537276,
+        0.04444399378716659
+      ],
+      "groups_up": 44,
+      "groups_down": 21
+    }
+  },
+  "remaining": "frozen-weight replay, reference comparison, design controls and report"
+}

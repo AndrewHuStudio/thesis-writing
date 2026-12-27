@@ -1,0 +1,449 @@
+{
+  "room_ids": [
+    "S001",
+    "S002",
+    "S003",
+    "S004",
+    "S005",
+    "S006"
+  ],
+  "rooms": {
+    "S001": {
+      "space_id": "S001",
+      "name": "检查室",
+      "type": "examination",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S002": {
+      "space_id": "S002",
+      "name": "卫生间",
+      "type": "toilet",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S003": {
+      "space_id": "S003",
+      "name": "楼梯及电梯",
+      "type": "vertical_core",
+      "level": "core_block",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "Z14",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S004": {
+      "space_id": "S004",
+      "name": "更衣与储物柜室",
+      "type": "staff_support",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S005": {
+      "space_id": "S005",
+      "name": "碳酸氢盐存放间",
+      "type": "storage",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": null,
+      "department_alternatives": []
+    },
+    "S006": {
+      "space_id": "S006",
+      "name": "透析室",
+      "type": "treatment",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "Z04",
+      "department_literal": null,
+      "department_alternatives": []
+    }
+  },
+  "room_edges": [
+    {
+      "source": "S001",
+      "target": "S003",
+      "relations": [
+        {
+          "type": "circulation",
+          "reason": "小规模库存仅一明确角色锚点；规划关系待设计确认",
+          "confidence": "low",
+          "source": "design_name_type_rule"
+        }
+      ]
+    },
+    {
+      "source": "S003",
+      "target": "S006",
+      "relations": [
+        {
+          "type": "circulation",
+          "reason": "小规模库存仅一明确角色锚点；规划关系待设计确认",
+          "confidence": "low",
+          "source": "design_name_type_rule"
+        }
+      ]
+    }
+  ],
+  "virtual_nodes": [
+    {
+      "id": "virtual:board:B01",
+      "kind": "board",
+      "label": "普通门诊核心功能",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:board:B03",
+      "kind": "board",
+      "label": "建筑共享与运行保障功能",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:intent:circ",
+      "kind": "role_intent",
+      "label": "公共交通意图",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:zone:Z04",
+      "kind": "zone",
+      "label": "Z04",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:zone:Z14",
+      "kind": "zone",
+      "label": "Z14",
+      "is_real_room": false
+    }
+  ],
+  "hierarchy_edges": [
+    {
+      "source": "virtual:zone:Z04",
+      "target": "virtual:board:B01",
+      "type": "belongs_to",
+      "reason": "既有14区到三板块映射",
+      "confidence": "high",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "virtual:zone:Z14",
+      "target": "virtual:board:B03",
+      "type": "belongs_to",
+      "reason": "既有14区到三板块映射",
+      "confidence": "high",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S003",
+      "target": "virtual:intent:circ",
+      "type": "role_intent",
+      "reason": "库存名称/用途角色；无空间通行保证",
+      "confidence": "low",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S003",
+      "target": "virtual:zone:Z14",
+      "type": "belongs_to",
+      "reason": "原名称/用途推导的功能分区",
+      "confidence": "medium",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S006",
+      "target": "virtual:zone:Z04",
+      "type": "belongs_to",
+      "reason": "原名称/用途推导的功能分区",
+      "confidence": "medium",
+      "source_kind": "explicit_semantics_not_access"
+    }
+  ],
+  "unknown_department": [
+    {
+      "id": "S001",
+      "name": "检查室",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S002",
+      "name": "卫生间",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S003",
+      "name": "楼梯及电梯",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S004",
+      "name": "更衣与储物柜室",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S005",
+      "name": "碳酸氢盐存放间",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    },
+    {
+      "id": "S006",
+      "name": "透析室",
+      "reason": "no_explicit_department_name",
+      "alternatives": []
+    }
+  ],
+  "legacy_edge_count": 0,
+  "legacy_truncated_edge_candidates": {
+    "local": 0,
+    "business": 0,
+    "circulation": 0
+  },
+  "semantic_completion": {
+    "S001": {
+      "old_zone": "unknown",
+      "old_scope": "unknown",
+      "zone_method": "unresolved_with_candidates",
+      "scope_method": "preserved_old",
+      "candidates": [
+        {
+          "zone": "Z02",
+          "mean_source_probability": 0.6429,
+          "agreeing_sources": 3,
+          "sources": 4,
+          "key_kind": "name_type_level"
+        },
+        {
+          "zone": "Z06",
+          "mean_source_probability": 0.3214,
+          "agreeing_sources": 1,
+          "sources": 4,
+          "key_kind": "name_type_level"
+        },
+        {
+          "zone": "Z08",
+          "mean_source_probability": 0.0357,
+          "agreeing_sources": 0,
+          "sources": 4,
+          "key_kind": "name_type_level"
+        }
+      ]
+    },
+    "S002": {
+      "old_zone": "unknown",
+      "old_scope": "unknown",
+      "zone_method": "unresolved_with_candidates",
+      "scope_method": "preserved_old",
+      "candidates": [
+        {
+          "zone": "Z03",
+          "mean_source_probability": 0.317,
+          "agreeing_sources": 4,
+          "sources": 16,
+          "key_kind": "name_type_level"
+        },
+        {
+          "zone": "Z02",
+          "mean_source_probability": 0.2475,
+          "agreeing_sources": 4,
+          "sources": 16,
+          "key_kind": "name_type_level"
+        },
+        {
+          "zone": "Z12",
+          "mean_source_probability": 0.125,
+          "agreeing_sources": 2,
+          "sources": 16,
+          "key_kind": "name_type_level"
+        },
+        {
+          "zone": "Z06",
+          "mean_source_probability": 0.1012,
+          "agreeing_sources": 2,
+          "sources": 16,
+          "key_kind": "name_type_level"
+        }
+      ]
+    },
+    "S003": {
+      "old_zone": "unknown",
+      "old_scope": "unknown",
+      "zone_method": "literal_function",
+      "scope_method": "preserved_old",
+      "candidates": []
+    },
+    "S004": {
+      "old_zone": "unknown",
+      "old_scope": "unknown",
+      "zone_method": "unresolved_with_candidates",
+      "scope_method": "preserved_old",
+      "candidates": [
+        {
+          "zone": "Z06",
+          "mean_source_probability": 0.349,
+          "agreeing_sources": 10,
+          "sources": 23,
+          "key_kind": "type_level"
+        },
+        {
+          "zone": "Z02",
+          "mean_source_probability": 0.1318,
+          "agreeing_sources": 2,
+          "sources": 23,
+          "key_kind": "type_level"
+        },
+        {
+          "zone": "Z03",
+          "mean_source_probability": 0.1111,
+          "agreeing_sources": 2,
+          "sources": 23,
+          "key_kind": "type_level"
+        },
+        {
+          "zone": "Z05",
+          "mean_source_probability": 0.1031,
+          "agreeing_sources": 2,
+          "sources": 23,
+          "key_kind": "type_level"
+        }
+      ]
+    },
+    "S005": {
+      "old_zone": "unknown",
+      "old_scope": "unknown",
+      "zone_method": "unresolved_with_candidates",
+      "scope_method": "preserved_old",
+      "candidates": [
+        {
+          "zone": "Z06",
+          "mean_source_probability": 0.1925,
+          "agreeing_sources": 5,
+          "sources": 23,
+          "key_kind": "type_level"
+        },
+        {
+          "zone": "Z05",
+          "mean_source_probability": 0.1715,
+          "agreeing_sources": 4,
+          "sources": 23,
+          "key_kind": "type_level"
+        },
+        {
+          "zone": "Z12",
+          "mean_source_probability": 0.144,
+          "agreeing_sources": 3,
+          "sources": 23,
+          "key_kind": "type_level"
+        },
+        {
+          "zone": "Z03",
+          "mean_source_probability": 0.1187,
+          "agreeing_sources": 2,
+          "sources": 23,
+          "key_kind": "type_level"
+        }
+      ]
+    },
+    "S006": {
+      "old_zone": "Z04",
+      "old_scope": "unknown",
+      "zone_method": "preserved_old",
+      "scope_method": "preserved_old",
+      "candidates": []
+    }
+  },
+  "ambiguous_new_rule_edges_withheld": 0,
+  "new_room_edges_after_filter": 0,
+  "mode": "fold_train_only_mapping",
+  "fold": 0,
+  "split": "train",
+  "training_source_groups": [
+    "G001",
+    "G002",
+    "G003",
+    "G004",
+    "G006",
+    "G007",
+    "G011",
+    "G014",
+    "G015",
+    "G016",
+    "G017",
+    "G018",
+    "G020",
+    "G021",
+    "G024",
+    "G027",
+    "G029",
+    "G032",
+    "G035",
+    "G036",
+    "G037",
+    "G038",
+    "G041",
+    "G043",
+    "G049",
+    "G051",
+    "G052",
+    "G053",
+    "G054",
+    "G057",
+    "G058",
+    "G059",
+    "G060",
+    "G061",
+    "G062",
+    "G064",
+    "G065",
+    "G068",
+    "G073",
+    "G075",
+    "G076",
+    "G077",
+    "G078",
+    "G079",
+    "G080",
+    "G083",
+    "G084",
+    "G085",
+    "G087",
+    "G088",
+    "G089",
+    "G090",
+    "G093",
+    "G094",
+    "G099",
+    "G101",
+    "G102",
+    "G104",
+    "G105",
+    "G106",
+    "G107",
+    "G108",
+    "G109",
+    "G110"
+  ],
+  "excluded_training_source": "G066",
+  "sample_id": "66",
+  "sample_class": "C"
+}

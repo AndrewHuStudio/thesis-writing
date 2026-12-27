@@ -174,13 +174,9 @@ def bounds(c, r):
 
 
 def constrain(m, r, c):
-    from .orthogonal import separate
+    from .floor_policy import span_limits
 
-    # Place staff and service trunks on a structural subspan too, leaving
-    # the orientation and the number of longitudinal bays free.
-    for key, maximum in spans(c):
-        v = r[key]
-        separate(m, [v[j + 2] - v[j] <= maximum for j in (0, 1)])
+    span_limits(m, r, spans(c))
     for _, expr in bounds(c, r):
         m.add(expr <= 0)
 
@@ -192,9 +188,9 @@ def spans(c):
 
 def verify(c, plan, g):
     r = {k: [round(x * 10) for x in v] for k, v in plan["boxes"].items()}
-    for key, maximum in spans(c):
-        if min(r[key][j + 2] - r[key][j] for j in (0, 1)) > maximum:
-            yield "circulation span " + key
+    from .floor_policy import span_excess
+    for key, _, _ in span_excess(r, spans(c)):
+        yield "circulation span " + key
     for key, expr in bounds(c, r):
         if expr > 0:
             yield "form " + key

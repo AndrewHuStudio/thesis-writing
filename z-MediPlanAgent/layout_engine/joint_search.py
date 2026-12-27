@@ -4,7 +4,7 @@ from time import perf_counter
 from .layer_search import solve as initial
 from .form_refit import refine
 from .openings import common
-from tools.campus_patterns import cases
+from .clinical09 import cases
 
 
 def entry_limits(m, r, c):
@@ -135,6 +135,13 @@ def solve(p, d, ctl):
             budget=0.82,
         )
         report["form"] = candidate["search"]
+        if not candidate["errors"] and ctl.get("solver_mode") == "site-capacity/1":
+            from .floor_check import passage_errors
+
+            issues = passage_errors(candidate["plan"], d["graph"], d["sizes"])
+            if issues:
+                report["form"]["passage_errors"] = issues
+                candidate["errors"] = issues
         if not candidate["errors"]:
             revised = operations(p, d, candidate["plan"], candidate["check"])
             if "commission09" in p:
@@ -149,6 +156,10 @@ def solve(p, d, ctl):
 
             select(p, d, result, ctl["contacts"])
         actual = operations(p, d, result["plan"], result["check"])
+        if ctl.get("solver_mode") == "site-capacity/1":
+            from .floor_check import passage_errors
+
+            actual["issues"].extend(passage_errors(result["plan"], d["graph"], d["sizes"]))
         report["operations"] = actual
         if "commission09" in p:
             from .brief_grid import exterior
@@ -178,39 +189,11 @@ def solve(p, d, ctl):
 
 def seam_repair(p, g, sizes, c, q, row, seed):
     """Relieve verified residual pockets before asking for a different local inventory."""
-    from .form_lines import sweep
-    from .concept_grid import review_with_grid
-    from .form_refit import shell
+    from .form_lines import adjust
 
     if not row.get("gaps") or c.get("court"):
         return row, []
-    footprint = shell(q["boxes"])
-    control = dict(
-        radius=145,
-        budget=0.60,
-        pitch=c["pitch"],
-        seed=seed,
-        shell_dm2=round((footprint.buffer(0.16, join_style="mitre").area - footprint.area) * 100),
-        pockets=[set(v["spaces"]) for v in row["gaps"]],
-    )
-    data = dict(graph=g, sizes=sizes, gates=dict(main=c["frontage"]["main"]))
-    if "form" in c:
-        data["concept"] = c
     trace = []
-    pos = q
-    for axis in (1, 0, 1):
-        out = sweep(p, data, pos, axis, dict(consult=[1.19, 1.357, 1.512], depth=[3.616, 4.353, 5.252]), control)
-        item = dict(scope="joint walls", axis=axis, status=out["status"], accepted=False)
-        trace.append(item)
-        if "position" not in out:
-            continue
-        pos = out["position"]
-        candidate = review_with_grid(p, g, sizes, pos, c["pitch"], seed)
-        item["errors"] = candidate["errors"][:3]
-        item["changed"] = [k for k in p["rooms"] if q["boxes"][k] != pos["boxes"][k]]
-        if not candidate["errors"]:
-            item["accepted"] = True
-            return candidate, trace
-        if candidate.get("gaps"):
-            control["pockets"] = [set(v["spaces"]) for v in candidate["gaps"]]
-    return row, trace
+    best = adjust(p, g, sizes, c, q, row, seed, trace, axes=(1, 0, 1), radius=145,
+                  budget=0.60, scope="joint walls")
+    return best, trace

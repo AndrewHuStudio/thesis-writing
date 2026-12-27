@@ -42,7 +42,7 @@ organize 时直接使用 project_work 中的首层分组、分层、候诊和强
 
 从相关任务书条目的 `knowledge_evidence` 读取已采用的发现、项目用法及限制。需要核对原文时，将条目的完整 `reference` 传给 `read_knowledge_evidence`。拓扑沿用某项任务书判断时，通过 `brief_requirement` 或 `brief_relationship` 引用对应条目。新增设计判断采用的证据写入该判断的 `knowledge_evidence`。在拓扑修订或续办中先查看已有判断和 `prior_knowledge_reads`，再决定是否补查。
 
-根据实际任务决定是否调用 `predict_topology_access`。可以直接依据正式任务书和专业判断完成设计。需要参考直接通行候选时，默认使用 Frequency，MLP 可选，GCN 用于研究对照。初次设计用正式 `brief_revision` 和词典支持的 `room_semantics`，已有有效拓扑可用 `revision`。原始分数用于同一模型内排序。按项目用途、流线和约束判断候选，引用采纳的依据。工具不可用时按可用证据继续设计。
+根据实际任务决定是否调用 `predict_topology_access`。可以直接依据正式任务书和专业判断完成设计。需要参考直接通行候选时，沿用本任务配置（默认 Frequency；也支持 MLP、GCN 和 none）。初次设计用正式 `brief_revision` 和词典支持的 `room_semantics`，已有有效拓扑可用 `revision`。原始分数用于同一模型内排序。按项目用途、流线和约束判断候选，引用采纳的依据。工具不可用时按可用证据继续设计。
 
 一个节点可以代表同类空间的多间房，按需要拆分也可以。保留对应任务书的房间 ID 和数量。增设走廊等计划性空间时，单列节点并说明依据。以 `access` 表达同层人员直接通行，以 `via` 说明经哪些节点间接到达，以 `separate` 表达禁止直接通行。通行条件与几何相邻、接近分别表达。检查路径各段、不同流线的冲突及任务书的明确要求。
 

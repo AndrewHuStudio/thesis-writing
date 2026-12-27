@@ -1,0 +1,108 @@
+{
+  "protocol": {
+    "step": "预登记。读取前轮已公开结论后，拟合新对照之前",
+    "protocol": "anonymous-use/observed-region-proposals-v1",
+    "historical_input": "屏蔽全部原名、编号、真实归属与图面字段。只传用途和库存。编号只作行对齐。按训练来源交叉拟合历史几何、组织和用途对同标注区统计。传播图不使用直接通行标签、旧一阶分数或实际门。",
+    "graph": "服务归属、同业务、需要联系、可共享、限制。仅提案，不当作门。MLP 和两个 GCN 共享显式配对强度、邻居用途摘要、历史槽和 SoftNet 对称解码器。另训去提案描述 MLP。",
+    "seams": [
+      "输入脱敏和来源隔离",
+      "等价互换和无标签重放",
+      "同权关闭/打乱类型和对称解码",
+      "预算、来源区间与组团上限",
+      "离线真实任务书图谱"
+    ],
+    "primary": "TypedGCN - MatchedMLP, 全候选每图 min(4N, pairs)，边界均匀期望，按正例微平均、种子等权",
+    "mechanism": [
+      "TypedGCN - Off",
+      "TypedGCN - Permuted"
+    ],
+    "controls": [
+      "Frequency",
+      "InventoryMLP",
+      "MatchedMLP",
+      "OriginalGCN",
+      "TypedGCN",
+      "Off",
+      "Permuted",
+      "GroupDemand"
+    ],
+    "pilot": {
+      "folds": [
+        0,
+        1
+      ],
+      "seeds": [
+        20261207,
+        20261208
+      ]
+    },
+    "expand_if": "主比较与同权关闭比较分别在两折边际和两种子边际均为正，且对同权类型错置的合并差值为正。若成立则保留原结果并补齐5折3种子。否则只完成5折非神经基线、等价上界和图审计。不上外折调参。",
+    "training": "原引擎全已判对 BCE，Adam 0.001，64维，最多沿用15轮。所有神经臂按外训练配套验证集4N首次最高选轮，不用测试选轮。CPU单线程/折。",
+    "analysis": "1/4/8N 全部及>=100。按来源配对bootstrap 2000次，种子20261207。组团数预算另列，已判精度与未知占比分开，oracle不进模型。额外比较仅描述探索。",
+    "brief": "116室教学任务书单列受控可辨性和组织约束。另核查>=100的第二任务，不把合成委托当独立真实来源。无配对已建样本不评精度。",
+    "remaining": "测试、构图审计、小规模对照、条件扩展、图谱与离线复核"
+  },
+  "seeds": [
+    20261207,
+    20261208,
+    20261209
+  ],
+  "config": {
+    "hidden": 64,
+    "epochs": 15,
+    "learning_rate": 0.001,
+    "frequency_strength": 4.0,
+    "budget_per_node": 1.0
+  },
+  "override": "validation_budget=4N (overrides legacy budget_per_node=1); earliest maximum",
+  "device": "cpu",
+  "threads": 1,
+  "versions": [
+    "3.12.7 | packaged by Anaconda, Inc. | (main, Oct  4 2024, 13:17:27) [MSC v.1929 64 bit (AMD64)]",
+    "2.11.0+cu128",
+    "2.5.4"
+  ],
+  "source_hashes": {
+    "experiments\\codex-gcn-design-relations-1226\\checkpoint-01.json": "e4a4ffa162af49242834ac91b909ccfb8862753438dda8a93df2b6a37641a2a6",
+    "experiments\\codex-gcn-design-relations-1226\\checkpoint-02.json": "26744cf1ac0b1b808fc607da53691c34b8956248f59598d24d90da5226ef8d7c",
+    "experiments\\codex-gcn-design-relations-1226\\checkpoint-03.json": "69eccc9d20a0268918099de57781184c742aa4a6c832d1e9cb3914d8f4805d3a",
+    "experiments\\codex-gcn-design-relations-1226\\design_graph.py": "bc3ac99e0dce5ed4a4ca57b8fcbaba631f93f836fc07b26fd876dd1615c2d02c",
+    "experiments\\codex-gcn-design-relations-1226\\evidence.py": "f3492f21a8edfb080fc274369bdc61977054054d302d745acbda86d441017dd6",
+    "experiments\\codex-gcn-design-relations-1226\\fit_study.py": "d8368841b5cdda7de05c5b65354bb6334b5f5e76318d98a97d5ae43eb42fa267",
+    "experiments\\codex-gcn-design-relations-1226\\local_model.py": "d7121f270680f47df2f7666cb1d9265cecc542a3b85f165d3a071829f2490311",
+    "experiments\\codex-gcn-design-relations-1226\\group_control.py": "217899a4179b625d1fa04d0135e0b2424bc4f6d46a9477f1a0e47ccc0e2dc2fe",
+    "experiments\\codex-gcn-organization-1226\\organization.py": "538221d909f63b6d09344c6d08981d3ff98a7be6a8e7f028f4243b31cec2a5eb",
+    "experiments\\codex-gcn-organization-1226\\run_study.py": "293186930beb717c9c22d6819b0367bb13e131f25611f4036fe3aff842482f5d",
+    "datasets\\splits.json": "960e619a73f45e19de3a7ef544e2e596cd6683a15bb893a2de2d179e06dade72",
+    "datasets\\space_semantics.jsonl": "1ced387b448c7eb1ef68e4280dcad90fa6de57290ffbdd3642dfc0d61eaf884d",
+    "datasets\\semantic_decisions.json": "fc1c1fb097331d6dcd148479a6dfd2ec238c0a8be10afb120ca1dabfd7a10b66",
+    "evaluation\\ranking_diagnostics.py": "4f355f04dd143df1665a06c12aa7ff12ff47c1966cbac168441fb03a95dd8a7b",
+    "evaluation\\relation_metrics.py": "d6cf29611d28eb1e5d744159777e1961a7e2ed14d9bd61f9257a824b2c55afd4",
+    "training\\engine.py": "66cd60ef657b0e14ff55944db848a35933cc2ef778fbfd46147c9992464d5e28",
+    "training\\data.py": "6fa49141c970dd345c4147f2bcfe9320234d8eaee39f01da5eded4e96084759f",
+    "experiments\\courtyard-corrected-v1\\run01\\manifest.json": "9e634393f81b333da02bb43e9c8841420dc16ccc865ef83cf5f1cf458e863fb6",
+    "experiments\\crossfit-soft-prior-v1\\experiment.py": "2b8b9e2309b63e1bb6adad901b66bbd9fe333ed9f096fa346bfe58d7df484086",
+    "experiments\\courtyard-corrected-v1\\experiment.py": "7968fec6022da11d82b4273c900b64a28212893f3b847769e86867480a1234b2",
+    "experiments\\local-pair-propagation-v1\\experiment.py": "a2b4baa6750b03dc72a0bf0fb21b6f3ca0a2159529606b49dea86b2a4bae19e7",
+    "experiments\\organization-v1-training\\experiment.py": "8b86b70ac44018e86259efecd0b430275c7a705f16389afffe6cdd8bba7db112",
+    "experiments\\clean-v2-three-models\\experiment.py": "92aaf09767e584f92c7347f47c1016d60254be9a3bea5b35fe7a0e37e3c0d396",
+    "experiments\\codex-gcn-independent-audit-1226\\mechanism.py": "4ea7b3aecc62b5412bd5f57777eb66d551d5b3e5866de4ed2a1e4dbc9629b69b",
+    "experiments\\codex-gcn-independent-audit-1226\\evaluate.py": "ec0dd638e50b351e69e2bb93144fb596bba8d6af6294252f629c91ae3fa01170",
+    "experiments\\codex-gcn-organization-1226\\run02\\fold0\\stage1\\crossfit.json": "e324f0ba14b81af630b3647932cf4dd0977772f56b57684bfd7552f1fcfbd9aa",
+    "experiments\\codex-gcn-organization-1226\\run02\\fold1\\stage1\\crossfit.json": "04ed0b119d15fd4c81da8e758a61d7943c86ab400f94dc5a3cbff7d6b490b78c",
+    "experiments\\codex-gcn-organization-1226\\run02\\fold2\\stage1\\crossfit.json": "4b078875ed04edc10d8eb134a4bb43245dadb3414a047c2300bea2f385a94c7f",
+    "experiments\\codex-gcn-organization-1226\\run02\\fold3\\stage1\\crossfit.json": "b487d5bb4481606be7259ae0365de1c61c7ac4a8c0a08b5a8d15fa32639e6a95",
+    "experiments\\codex-gcn-organization-1226\\run02\\fold4\\stage1\\crossfit.json": "3055da5accde711930d11b3767d1ab0c780fc1641b1d957dcc7fa56675679ef5"
+  },
+  "node_dim": 153,
+  "pair_dim": 55,
+  "types": [
+    "服务归属",
+    "同业务",
+    "需要联系",
+    "可共享",
+    "限制"
+  ],
+  "supervised": "reviewed_pairs_only",
+  "graph_audit": "40b365245d32b1f4ffd43b163715eb02f5c6866dfd3d3ea82696b8d341d46d8d"
+}

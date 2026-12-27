@@ -4,7 +4,6 @@ from collections import defaultdict
 from math import ceil
 from shapely.geometry import box, Point
 from .site import approach_face, anchors
-from .openings import common
 
 
 def minimum(r):
@@ -205,54 +204,20 @@ def prepare(d):
     c["clear_span"] = sorted(k for k, n in d["graph"]["nodes"].items() if n["group"] == "public")
 
 
-def allowance(m, terms, p):
-    # Every legal outer shell encloses a union of these occupied rectangles.
-    # Leave a minimal allowance for the external wall. Later refit uses the measured shell.
-    from math import sqrt
-
-    lo, hi = p["gross"]
-    m.add(sum(terms) <= int(100 * (hi - 0.64 * sqrt(hi) + 0.1)))
-
-
 def redistribute(p, g, sizes, c, row, ctl, seed, trace):
-    from .form_lines import sweep
-    from .concept_grid import review_with_grid
+    from .form_lines import adjust
     from .layer_patch import schedule
-    from .form_refit import shell
 
-    if row.get("gaps") and len(row["gaps"]) > 5:
+    if len(row.get("gaps", [])) > 5:
         return row
     plan = row["plan"]
     pose = dict(boxes=plan["boxes"], gates=schedule(plan))
-    data = dict(graph=g, sizes=sizes, gates=dict(main=c["frontage"]["main"]))
-    if "form" in c:
-        data["concept"] = c
-    control = dict(radius=120, budget=0.42, pitch=c["pitch"], seed=seed)
-    gaps = row.get("gaps", [])
-    guide = {"consult": [1.19, 1.357, 1.512], "depth": [3.616, 4.353, 5.252]}
-    for j, axis in enumerate((0, 1, 0, 1)):
-        geom = shell(pose["boxes"])
-        walls = round((geom.buffer(0.16, join_style="mitre").area - geom.area) * 100)
-        opts = control | dict(transition=j < 2, shell_dm2=walls, pockets=[set(v["spaces"]) for v in gaps])
-        move = sweep(p, data, pose, axis, guide, opts)
-        rec = dict(scope="joint redistribution", axis=axis, status=move["status"], accepted=False)
-        trace.append(rec)
-        if "position" not in move:
-            continue
-        pose = move["position"]
-        rec["changed"] = [k for k in p["rooms"] if pose["boxes"][k] != plan["boxes"][k]]
-        candidate = review_with_grid(p, g, sizes, pose, c["pitch"], seed)
-        rec["errors"] = candidate["errors"][:4]
-        gaps = candidate.get("gaps", [])
-        if not candidate["errors"]:
-            rec["accepted"] = True
-            return candidate
-    return row
+    return adjust(p, g, sizes, c, pose, row, seed, trace, axes=(0, 1, 0, 1), radius=120,
+                  budget=0.42, scope="joint redistribution", redistribute=True)
 
 
 def select_pool(options, ids, sizes, c, turn):
     """Use actual work/seat allowances instead of the shortest perimeter interface."""
-    from math import log
 
     def priority(i):
         boxes = options[i]["result"]["plan"]["boxes"]

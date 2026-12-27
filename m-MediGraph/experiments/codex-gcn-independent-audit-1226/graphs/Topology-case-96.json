@@ -1,0 +1,220 @@
+{
+  "model": "GCN",
+  "architecture": "PairGCN",
+  "feature_protocol": "independent-pair-gcn-1226/offline-v1",
+  "node_features": 153,
+  "source_context_features": 165,
+  "pair_features": 47,
+  "propagation_channels": [
+    "department",
+    "cooperation",
+    "circulation",
+    "public_service",
+    "other"
+  ],
+  "model_version": "typed_pair_residual/1",
+  "seed": 20261207,
+  "fold": 0,
+  "training_plan_count": 66,
+  "training_source_count": 65,
+  "taxonomy_version": "0.4.0",
+  "prior_version": "corrected_hierarchical_v1",
+  "dataset_version": "gcn-research-phase-06",
+  "data_manifest_sha256": "9e6aba90f4b4b9e1d087da759cd0077933cb247a6e0cc6145ac797a4254b08bf",
+  "split_sha256": "960e619a73f45e19de3a7ef544e2e596cd6683a15bb893a2de2d179e06dade72",
+  "freeze_run_sha256": "637f2574b6ac4b6b55dcae2f25424aed9ed980ee2b8e9f4411517eb950ccba8f",
+  "stage1": {
+    "run": "crossfit-soft-prior-v1/run01",
+    "version": "ea508081605f23529220a7ef675e5847f3fb73b5e440e34ed6811657c25a4a09",
+    "fit": "outer_train",
+    "checkpoint_sha256": "bd601e3449369c9820d1593ad836ade7e2bf3caf3d2a9bebe0a62c34937838a7",
+    "prediction_npz_sha256": "e2604ee7d3fd09709235cd110599c6f2fb0f26fdd6f2e2d5156572d1bfa90594"
+  },
+  "source_graph_sha256": "39ebce534c9006c7e4347b0816670a9c823d4c716a8dd3a9ca086a1d656cdfc8",
+  "checkpoint_sha256": "399114842e81e1fc53ab3f2beeff80dd2a0c56df4864b9e0053b4f5f5dee5c3f",
+  "prediction_npz_sha256": "88ef71f0b16d0fdfcbee1135ced350051900e2c4b47d4bdb5de00d615a55bfae",
+  "case_id": "96",
+  "source_group": "G096",
+  "mode": "out_of_fold_offline_review",
+  "candidate_status": "unconfirmed_candidate_not_a_door",
+  "score_meaning": "Uncalibrated logit for ranking within this model. No confirmed door or permission.",
+  "selection": "covered_quota_pre_registered_v1",
+  "selection_counts": {
+    "category_floor_3": 1
+  },
+  "budget": 1,
+  "nodes": 2,
+  "scored_pairs": 1,
+  "prior_edges": 1,
+  "candidate_node_coverage": 1.0,
+  "isolated_node_ids": [],
+  "rooms": [
+    {
+      "space_id": "S001",
+      "name": "儿科候诊室",
+      "type": "hall",
+      "level": "open_space",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": "儿科",
+      "department_alternatives": [],
+      "id": "S001",
+      "prior_group_ids": [
+        "virtual:department:儿科",
+        "virtual:intent:wait"
+      ],
+      "semantic_provenance": {
+        "old_zone": "unknown",
+        "old_scope": "unknown",
+        "zone_method": "literal_function_conflict",
+        "scope_method": "preserved_old",
+        "candidates": []
+      }
+    },
+    {
+      "space_id": "S002",
+      "name": "儿科诊室",
+      "type": "consultation",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "Z02",
+      "department_literal": "儿科",
+      "department_alternatives": [],
+      "id": "S002",
+      "prior_group_ids": [
+        "virtual:department:儿科",
+        "virtual:zone:Z02"
+      ],
+      "semantic_provenance": {
+        "old_zone": "Z02",
+        "old_scope": "unknown",
+        "zone_method": "preserved_old",
+        "scope_method": "preserved_old",
+        "candidates": []
+      }
+    }
+  ],
+  "organization_virtual_nodes": [
+    {
+      "id": "virtual:board:B01",
+      "kind": "board",
+      "label": "普通门诊核心功能",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:department:儿科",
+      "kind": "named_department_intent",
+      "label": "儿科",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:intent:wait",
+      "kind": "role_intent",
+      "label": "候诊服务意图",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:zone:Z02",
+      "kind": "zone",
+      "label": "Z02",
+      "is_real_room": false
+    }
+  ],
+  "design_prior_room_relations": [
+    {
+      "source": "S001",
+      "target": "S002",
+      "relations": [
+        {
+          "type": "clinical_workflow",
+          "reason": "同名科室 儿科：明确异类功能角色，不等于直接通行",
+          "confidence": "medium",
+          "source": "design_name_type_rule"
+        },
+        {
+          "type": "clinical_workflow",
+          "reason": "小规模库存仅一明确角色锚点；规划关系待设计确认",
+          "confidence": "low",
+          "source": "design_name_type_rule"
+        }
+      ]
+    }
+  ],
+  "design_prior_hierarchy_relations": [
+    {
+      "source": "virtual:zone:Z02",
+      "target": "virtual:board:B01",
+      "type": "belongs_to",
+      "reason": "既有14区到三板块映射",
+      "confidence": "high",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S001",
+      "target": "virtual:intent:wait",
+      "type": "role_intent",
+      "reason": "库存名称/用途角色；无空间通行保证",
+      "confidence": "low",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S002",
+      "target": "virtual:zone:Z02",
+      "type": "belongs_to",
+      "reason": "原名称/用途推导的功能分区",
+      "confidence": "medium",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S001",
+      "target": "virtual:department:儿科",
+      "type": "belongs_to",
+      "reason": "原名称专科字面命中，不等于成品科室物理组团",
+      "confidence": "medium",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S002",
+      "target": "virtual:department:儿科",
+      "type": "belongs_to",
+      "reason": "原名称专科字面命中，不等于成品科室物理组团",
+      "confidence": "medium",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "virtual:department:儿科",
+      "target": "virtual:zone:Z02",
+      "type": "classification_context",
+      "reason": "成员已有功能分类，非物理归属",
+      "confidence": "medium",
+      "source_kind": "explicit_semantics_not_access"
+    }
+  ],
+  "group_meaning": "Inferred design priors only. Bind actual brief instance and group IDs before use.",
+  "hard_constraints": {
+    "provided": false,
+    "rules": [],
+    "source": null
+  },
+  "unselected_candidate_pairs": {
+    "count": 0,
+    "status": "unreviewed_not_negative"
+  },
+  "actual_access_labels_included": false,
+  "actual_geometry_included": false,
+  "candidates": [
+    {
+      "from_id": "S001",
+      "to_id": "S002",
+      "relation": "access",
+      "logit": 5.3369460105896,
+      "global_score_rank": 1,
+      "candidate_rank": 1,
+      "relation_category": "business_prior_interface",
+      "selection_reason": "category_floor_3",
+      "status": "unconfirmed_candidate_not_a_door"
+    }
+  ]
+}

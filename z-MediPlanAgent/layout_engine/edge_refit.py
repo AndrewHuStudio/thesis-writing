@@ -12,21 +12,96 @@ from layout_engine.parcel import Parcel
 from layout_engine.openings import common
 
 
-def revise(p, g, s, base, gaps, budget, seed, radius=40, extra=(), pitch=9, *, constrain=None):
+def _overlap(cells):
+    """Immutable or same-group cells also need a legal starting arrangement."""
+    active = {}
+    for k, (x, y, u, v) in sorted(cells.items(), key=lambda item: item[1][0]):
+        for other, (right, low, high) in list(active.items()):
+            if right <= x:
+                del active[other]
+            elif y < high and low < v:
+                return [other, k]
+        active[k] = (u, y, v)
+    return None
+
+
+def _directions(a, b, fixed, distance):
+    """None means separated even after the maximum movement of both faces."""
+    options = []
+    for x, y in ((a, b), (b, a)):
+        for j in range(2):
+            gap = fixed[y][j] - fixed[x][j + 2]
+            if gap >= distance:
+                return None
+            if gap >= 0:
+                options.append((x, y, j))
+    return options
+
+
+def _disjoint(m, bounds, directions):
+    if not directions:
+        raise ValueError("overlapping members in local revision")
+    terms = [bounds[x][j + 2] <= bounds[y][j] for x, y, j in directions]
+    if len(terms) == 1:
+        m.add(terms[0])
+    else:
+        separate(m, terms)
+
+
+def collisions(m, fixed, bounds, members, affected, radius):
+    """Use group extents where possible, otherwise preserve actual member order."""
+    cases = []
+    for first, second in combinations(members, 2):
+        moving = int(first in affected) + int(second in affected)
+        if not moving:
+            continue
+        distance = radius * moving
+        options = _directions("#" + first, "#" + second, fixed, distance)
+        if options is None:
+            continue
+        if options:
+            _disjoint(m, bounds, options)
+            continue
+        # Positive group overlap alone is not a collision. Each actual pair
+        # either has a separating axis throughout its motion or needs a cut.
+        cuts = 0
+        for x in members[first]:
+            for y in members[second]:
+                directions = _directions(x, y, fixed, distance)
+                if directions is not None:
+                    _disjoint(m, bounds, directions)
+                    cuts += 1
+        cases.append(dict(groups=[first, second], possible=len(members[first]) * len(members[second]),
+                          constrained=cuts))
+    return cases
+
+
+def revise(p, g, s, base, gaps, budget, seed, radius=40, extra=(), pitch=9, *, constrain=None, target=None, boundary=None):
     t = perf_counter()
     groups = {
         k: k if v["group"] in ("back", "public") else v["group"]
         for k, v in g["nodes"].items()
     }
+    tolerance = base.get("gate_anchor_tolerance")
+    if "capacity_refinement" in base.get("partition", {}).get("joint_macro", {}):
+        tolerance = pitch
     affected = {groups[k] for gap in gaps for k in gap["spaces"]} | set(extra)
+    if boundary is not None:
+        affected = set(boundary["moving"])
     m = cp.CpModel()
     fixed = {k: [round(x * 10) for x in v] for k, v in base["boxes"].items()}
     if any(k.startswith("#") for k in (*fixed, *groups.values())):
         raise ValueError("reserved refit identifier")
+    overlap = _overlap(fixed)
+    if overlap:
+        return dict(status="INFEASIBLE", collision=dict(input_overlap=overlap), deterministic=0,
+                    affected=sorted(affected), radius_dm=radius, seconds=perf_counter() - t)
     limits = Parcel(domain(p), 0.24)
     bounds = {}
     lines = {}
     cost = []
+    areas = []
+    from .floor_policy import axis_area, shell_debt, allowance
     for group in sorted(affected):
         # Use one variable for each continuous local alignment. Fixed neighbours retain all coordinates.
         for j in (0, 1):
@@ -47,17 +122,15 @@ def revise(p, g, s, base, gaps, budget, seed, radius=40, extra=(), pitch=9, *, c
     for k, r in fixed.items():
         if groups[k] not in affected:
             bounds[k] = r
+            areas.append((r[2] - r[0]) * (r[3] - r[1]))
             continue
         u = bounds[k] = [lines[groups[k], i % 2, x] for i, x in enumerate(r)]
         limits.contain(m, u)
-        spec = s[k]
-        dimensions(
-            m,
-            k,
-            spec | dict(area=min(spec["cap"], spec["area"] + 0.4)),
-            u[2] - u[0],
-            u[3] - u[1],
-        )
+        spec = s[k] | dict(area=min(s[k]["cap"], s[k]["area"] + 0.4))
+        w, h = u[2] - u[0], u[3] - u[1]
+        slack = dimensions(m, k, spec, w, h)
+        if target:
+            areas.append(axis_area(spec, slack, w, h))
     constraints = []
     from collections import defaultdict
 
@@ -74,26 +147,7 @@ def revise(p, g, s, base, gaps, budget, seed, radius=40, extra=(), pitch=9, *, c
         bounds["#" + group] = [
             lines.get((group, i % 2, side(i)), side(i)) for i in range(4)
         ]
-    for a, b in combinations(["#" + v for v in collections], 2):
-        if {groups[a], groups[b]}.isdisjoint(affected):
-            continue
-        choices = []
-        distant = False
-        for x, y in [(a, b), (b, a)]:
-            for j in (0, 1):
-                gap = fixed[y][j] - fixed[x][j + 2]
-                if gap >= radius * (
-                    int(groups[x] in affected) + int(groups[y] in affected)
-                ):
-                    distant = True
-                if gap >= 0:
-                    choices.append(bounds[x][j + 2] <= bounds[y][j])
-        if distant:
-            continue
-        if len(choices) == 1:
-            m.add(choices[0])
-        else:
-            separate(m, choices)
+    cases = collisions(m, fixed, bounds, collections, affected, radius)
     for x, y in combinations(["#" + v for v in collections], 2):
         for j in (0, 1):
             i = 1 - j
@@ -111,9 +165,16 @@ def revise(p, g, s, base, gaps, budget, seed, radius=40, extra=(), pitch=9, *, c
         if e["type"] == "interface":
             u, i = base["gates"][e["id"]]
             dim = 1 - i % 2
-            margin = ceil(e.get("width", 1.1) * 5) + (11 if constrain and b == "@main" else 6)
+            margin = ceil(e.get("width", 1.1) * 5) + (11 if constrain and (e.get("primary")or b=="@main") else 6)
             u0 = round(u * 10)
             z = m.new_int_var(u0 - radius, u0 + radius, "entry")
+            if tolerance is not None:
+                from .site import anchors
+                from math import floor
+
+                approach = anchors(p)[b[1:]][dim] * 10
+                m.add(z >= ceil(approach - tolerance * 10 - 1e-7))
+                m.add(z <= floor(approach + tolerance * 10 + 1e-7))
             m.add(bounds[a][dim] <= z - margin)
             m.add(bounds[a][dim + 2] >= z + margin)
             if groups[a] not in affected:
@@ -151,7 +212,14 @@ def revise(p, g, s, base, gaps, budget, seed, radius=40, extra=(), pitch=9, *, c
     # Restrict this attempt to collapsing or opening the measured pocket, never exclude another global pose.
     threshold = round(pitch * 10)
     repairs = []
-    for gap in gaps:
+    if boundary is not None:
+        from .refit_bounds import align
+        align(m, bounds, fixed, boundary)
+    for i, gap in enumerate(gaps):
+        # This mouth has an exterior use. A dedicated alignment can treat
+        # its residual, but closing it as a whole would erase the reservation.
+        if boundary is not None or (target and target.get("pockets") and target["pockets"][i]["protected_m2"]):
+            continue
         region = Polygon(gap["outline"], gap["holes"])
         pairs = []
         for a, b in combinations(sorted({"#" + groups[k] for k in gap["spaces"]}), 2):
@@ -202,6 +270,11 @@ def revise(p, g, s, base, gaps, budget, seed, radius=40, extra=(), pitch=9, *, c
         separate(m, moves)
     if constrain is not None:
         constrain(m, bounds)
+    if target:
+        # True axis occupation. Projected wall load is a cost, never a waiver.
+        allowance(m, areas, p)
+        cost.append(shell_debt(m, sum(areas), p, target, movement_limit=radius * len(cost)
+                               if target.get("protected_gap_m2") else 0))
     m.minimize(sum(cost))
     solver = cp.CpSolver()
     solver.parameters.num_search_workers = 1
@@ -216,6 +289,7 @@ def revise(p, g, s, base, gaps, budget, seed, radius=40, extra=(), pitch=9, *, c
         bounds.pop("#" + v)
     record = dict(
         radius_dm=radius,
+        collision=dict(interlocking=cases),
         deterministic=solver.response_proto.deterministic_time,
         status=solver.status_name(status),
         affected=sorted(affected),
@@ -227,6 +301,11 @@ def revise(p, g, s, base, gaps, budget, seed, radius=40, extra=(), pitch=9, *, c
         seconds=perf_counter() - t,
     )
     if status in (cp.OPTIMAL, cp.FEASIBLE):
+        if tolerance is not None:
+            record["gate_anchor_tolerance"] = tolerance
+        if target:
+            record["projection"] = dict(source=target["pose"], wall_m2=target["wall_m2"],
+                                        axis_m2=solver.value(sum(areas)) / 100)
         record["boxes"] = {
             k: [solver.value(x) / 10 for x in r] for k, r in bounds.items()
         }

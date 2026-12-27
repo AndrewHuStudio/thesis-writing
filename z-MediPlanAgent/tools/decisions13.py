@@ -32,7 +32,7 @@ def fields(original, concept, review):
     )
     schema["required"] = ["public", "back", "pitch", "outline", "waiting", "network"]
     base = {k: v for k, v in original["properties"].items() if k != "respond_to"}
-    result = object_schema(**(base | dict(concept=schema, review=seq(review, 1, 8))))
+    result = object_schema(**(base | dict(concept=schema, review=seq(review, 0, 8))))
     result["properties"]["feedback"] = object_schema(study=POS, receipt=SHORT_TEXT)
     return result
 

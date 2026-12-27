@@ -1,0 +1,258 @@
+{
+  "status": "controlled_sensitivity_only",
+  "fold": 0,
+  "seeds": [
+    20261207,
+    20261208
+  ],
+  "source_hash": "09219a8f440cd5c72e325508a9d0c8cc2f795700464e51dc61ba47bfcc41edf5",
+  "prediction_hash": "fd909eed500af8c579697239652f0f329f7454bd6788a3d4977dc496a3a08daf",
+  "n": 116,
+  "pairs": 6670,
+  "budget": 464,
+  "golden_pairs": null,
+  "accuracy": null,
+  "order": "upper triangle in graph.rooms order",
+  "withheld": "Work doors, windows, access conditions, route exclusions, abstract external interfaces",
+  "projection": "All pairwise projections are proposals. Use written actions for constraints.",
+  "channels": [
+    "服务归属",
+    "同业务",
+    "需要联系",
+    "可共享",
+    "限制"
+  ],
+  "structures": {
+    "anonymous": {
+      "used": [],
+      "channel_pairs": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "exchangeable": 111,
+      "singleton_pairs": 16,
+      "pair_classes": 320
+    },
+    "department": {
+      "used": [
+        "R001",
+        "R002",
+        "R003",
+        "R004",
+        "R005",
+        "R006",
+        "R007",
+        "R008"
+      ],
+      "channel_pairs": [
+        919,
+        0,
+        0,
+        0,
+        0
+      ],
+      "exchangeable": 82,
+      "singleton_pairs": 580,
+      "pair_classes": 2046
+    },
+    "brief": {
+      "used": [
+        "R001",
+        "R002",
+        "R003",
+        "R004",
+        "R005",
+        "R006",
+        "R007",
+        "R008",
+        "R009",
+        "R010",
+        "R011",
+        "R015",
+        "R018",
+        "R019",
+        "R020",
+        "R026",
+        "R027",
+        "R028",
+        "R029",
+        "R030",
+        "R031"
+      ],
+      "channel_pairs": [
+        919,
+        50,
+        37,
+        1566,
+        3
+      ],
+      "exchangeable": 77,
+      "singleton_pairs": 759,
+      "pair_classes": 2239
+    },
+    "proposal": {
+      "used": [
+        "R001",
+        "R002",
+        "R003",
+        "R004",
+        "R005",
+        "R006",
+        "R007",
+        "R008",
+        "R009",
+        "R010",
+        "R011",
+        "R014",
+        "R015",
+        "R016",
+        "R017",
+        "R018",
+        "R019",
+        "R020",
+        "R026",
+        "R027",
+        "R028",
+        "R029",
+        "R030",
+        "R031"
+      ],
+      "channel_pairs": [
+        919,
+        78,
+        37,
+        1566,
+        3
+      ],
+      "exchangeable": 75,
+      "singleton_pairs": 837,
+      "pair_classes": 2305
+    }
+  },
+  "metrics": {
+    "MatchedMLP": {
+      "anonymous": {
+        "change_vs_anonymous": 0.0,
+        "covered": 0.4482758620689655,
+        "boundary_count": 70,
+        "boundary_slots": 69,
+        "distinct": 320
+      },
+      "department": {
+        "change_vs_anonymous": 1.971428571428568,
+        "covered": 0.45689655172413796,
+        "boundary_count": 2,
+        "boundary_slots": 1,
+        "distinct": 2045
+      },
+      "brief": {
+        "change_vs_anonymous": 10.899999999999997,
+        "covered": 0.5086206896551724,
+        "boundary_count": 2,
+        "boundary_slots": 2,
+        "distinct": 2239
+      },
+      "proposal": {
+        "change_vs_anonymous": 16.84285714285714,
+        "covered": 0.5689655172413793,
+        "boundary_count": 2,
+        "boundary_slots": 1,
+        "distinct": 2305
+      }
+    },
+    "TypedGCN": {
+      "anonymous": {
+        "change_vs_anonymous": 0.0,
+        "covered": 0.4741378413538708,
+        "boundary_count": 110,
+        "boundary_slots": 79,
+        "distinct": 320
+      },
+      "department": {
+        "change_vs_anonymous": 48.118181818181824,
+        "covered": 0.5948275862068966,
+        "boundary_count": 4,
+        "boundary_slots": 4,
+        "distinct": 2046
+      },
+      "brief": {
+        "change_vs_anonymous": 48.372727272727275,
+        "covered": 0.5603448275862069,
+        "boundary_count": 2,
+        "boundary_slots": 2,
+        "distinct": 2239
+      },
+      "proposal": {
+        "change_vs_anonymous": 44.06363636363637,
+        "covered": 0.5344827586206896,
+        "boundary_count": 3,
+        "boundary_slots": 2,
+        "distinct": 2305
+      }
+    },
+    "Off": {
+      "anonymous": {
+        "change_vs_anonymous": 0.0,
+        "covered": 0.4741378413538708,
+        "boundary_count": 110,
+        "boundary_slots": 79,
+        "distinct": 320
+      },
+      "department": {
+        "change_vs_anonymous": 22.263636363636365,
+        "covered": 0.4827586206896552,
+        "boundary_count": 4,
+        "boundary_slots": 3,
+        "distinct": 2046
+      },
+      "brief": {
+        "change_vs_anonymous": 28.009090909090908,
+        "covered": 0.49137931034482757,
+        "boundary_count": 2,
+        "boundary_slots": 2,
+        "distinct": 2239
+      },
+      "proposal": {
+        "change_vs_anonymous": 30.163636363636364,
+        "covered": 0.5258620689655172,
+        "boundary_count": 4,
+        "boundary_slots": 4,
+        "distinct": 2305
+      }
+    },
+    "Permuted": {
+      "anonymous": {
+        "change_vs_anonymous": 0.0,
+        "covered": 0.4741378413538708,
+        "boundary_count": 110,
+        "boundary_slots": 79,
+        "distinct": 320
+      },
+      "department": {
+        "change_vs_anonymous": 48.118181818181824,
+        "covered": 0.5948275862068966,
+        "boundary_count": 2,
+        "boundary_slots": 2,
+        "distinct": 2046
+      },
+      "brief": {
+        "change_vs_anonymous": 48.372727272727275,
+        "covered": 0.5603448275862069,
+        "boundary_count": 2,
+        "boundary_slots": 1,
+        "distinct": 2239
+      },
+      "proposal": {
+        "change_vs_anonymous": 44.06363636363637,
+        "covered": 0.5344827586206896,
+        "boundary_count": 2,
+        "boundary_slots": 2,
+        "distinct": 2305
+      }
+    }
+  },
+  "reversed_room_order": true
+}

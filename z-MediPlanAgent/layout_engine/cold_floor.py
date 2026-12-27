@@ -24,10 +24,16 @@ def linked_units(g, gaps):
     return expanded
 
 
-def refit(p, g, s, position, first, control, seed, *, constrain=None, evaluate=assemble):
+def refit(p, g, s, position, first, control, seed, *, constrain=None, evaluate=assemble, concept=None, pressure=False):
     # Try the conflict footprint first, then its interface neighbours.
     # A broader metric solve preserves all existing edge orientations and incidences.
+    from .floor_observation import compare, delta, measured
+    from .refit_bounds import boundary_move
+
     base, best = position, first
+    if first.get("plan") and first["plan"]["boxes"] != base["boxes"]:
+        from .layer_patch import schedule
+        base = base | dict(boxes=first["plan"]["boxes"], gates=schedule(first["plan"]))
     records = []
     touched = set()
     for step in range(6):
@@ -46,7 +52,15 @@ def refit(p, g, s, position, first, control, seed, *, constrain=None, evaluate=a
             if step < 3
             else round(10 * control["pitch"])
         )
-        key = (tuple(tuple(x["bounds"]) for x in gaps), tuple(sorted(extra)), radius)
+        observed = measured(p, g, concept, best) if concept is not None else None
+        boundary = None
+        if observed and observed["protected_gap_m2"]:
+            if not observed["unexplained_m2"]:
+                break
+            if scope == 0:
+                boundary = boundary_move(g, s, base, gaps, observed, radius)
+        key = (observed["pose"] if observed else None, tuple(tuple(x["bounds"]) for x in gaps),
+               tuple(boundary["moving"] if boundary else sorted(extra)), radius)
         if key in touched:
             continue
         touched.add(key)
@@ -62,13 +76,30 @@ def refit(p, g, s, position, first, control, seed, *, constrain=None, evaluate=a
             extra,
             control["pitch"],
             constrain=constrain,
+            target=observed if pressure or (observed and observed["protected_gap_m2"]) else None,
+            boundary=boundary,
         )
         rec = dict(position=trial, scope=scope, source_gaps=gaps)
+        if observed:
+            rec.update(source=observed["pose"], boundary=boundary)
+            if "boxes" in trial:
+                rec["delta"] = delta(base, trial)
         records.append(rec)
         if "boxes" not in trial or trial["boxes"] == base["boxes"]:
             continue
         row = evaluate(p, g, s, trial, control["pitch"], seed + step)
         rec.update(review=row)
+        if concept is not None:
+            if not compare(p, g, concept, best, row, rec):
+                continue
+            rec["accepted"] = True
+            if not row["errors"]:
+                return row, records
+            best, base = row, trial
+            if row["plan"]["boxes"] != trial["boxes"]:
+                from .layer_patch import schedule
+                base = trial | dict(boxes=row["plan"]["boxes"], gates=schedule(row["plan"]))
+            continue
         if not row["errors"]:
             rec["accepted"] = True
             return row, records

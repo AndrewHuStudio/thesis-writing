@@ -1,0 +1,164 @@
+{
+  "room_ids": [
+    "S001",
+    "S002"
+  ],
+  "rooms": {
+    "S001": {
+      "space_id": "S001",
+      "name": "儿科候诊室",
+      "type": "hall",
+      "level": "open_space",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "unknown",
+      "department_literal": "儿科",
+      "department_alternatives": []
+    },
+    "S002": {
+      "space_id": "S002",
+      "name": "儿科诊室",
+      "type": "consultation",
+      "level": "room",
+      "known": "confirmed",
+      "scope": "unknown",
+      "functional_zone": "Z02",
+      "department_literal": "儿科",
+      "department_alternatives": []
+    }
+  },
+  "room_edges": [
+    {
+      "source": "S001",
+      "target": "S002",
+      "relations": [
+        {
+          "type": "clinical_workflow",
+          "reason": "同名科室 儿科：明确异类功能角色，不等于直接通行",
+          "confidence": "medium",
+          "source": "design_name_type_rule",
+          "training_observed_region_source_support": 10
+        },
+        {
+          "type": "clinical_workflow",
+          "reason": "小规模库存仅一明确角色锚点；规划关系待设计确认",
+          "confidence": "low",
+          "source": "design_name_type_rule",
+          "training_observed_region_source_support": 10
+        }
+      ]
+    }
+  ],
+  "virtual_nodes": [
+    {
+      "id": "virtual:board:B01",
+      "kind": "board",
+      "label": "普通门诊核心功能",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:department:儿科",
+      "kind": "named_department_intent",
+      "label": "儿科",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:intent:wait",
+      "kind": "role_intent",
+      "label": "候诊服务意图",
+      "is_real_room": false
+    },
+    {
+      "id": "virtual:zone:Z02",
+      "kind": "zone",
+      "label": "Z02",
+      "is_real_room": false
+    }
+  ],
+  "hierarchy_edges": [
+    {
+      "source": "virtual:zone:Z02",
+      "target": "virtual:board:B01",
+      "type": "belongs_to",
+      "reason": "既有14区到三板块映射",
+      "confidence": "high",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S001",
+      "target": "virtual:intent:wait",
+      "type": "role_intent",
+      "reason": "库存名称/用途角色；无空间通行保证",
+      "confidence": "low",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S002",
+      "target": "virtual:zone:Z02",
+      "type": "belongs_to",
+      "reason": "原名称/用途推导的功能分区",
+      "confidence": "medium",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S001",
+      "target": "virtual:department:儿科",
+      "type": "belongs_to",
+      "reason": "原名称专科字面命中，不等于成品科室物理组团",
+      "confidence": "medium",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "S002",
+      "target": "virtual:department:儿科",
+      "type": "belongs_to",
+      "reason": "原名称专科字面命中，不等于成品科室物理组团",
+      "confidence": "medium",
+      "source_kind": "explicit_semantics_not_access"
+    },
+    {
+      "source": "virtual:department:儿科",
+      "target": "virtual:zone:Z02",
+      "type": "classification_context",
+      "reason": "成员已有功能分类，非物理归属",
+      "confidence": "medium",
+      "source_kind": "explicit_semantics_not_access"
+    }
+  ],
+  "unknown_department": [],
+  "legacy_edge_count": 0,
+  "legacy_truncated_edge_candidates": {
+    "local": 0,
+    "business": 0,
+    "circulation": 0
+  },
+  "sample_id": "96",
+  "sample_class": "C",
+  "mode": "fold_train_only_history",
+  "fold": 4,
+  "split": "val",
+  "excluded_training_source": null,
+  "history_source_groups": [
+    "G038",
+    "G039",
+    "G043",
+    "G045",
+    "G049",
+    "G052",
+    "G053",
+    "G059",
+    "G060",
+    "G068",
+    "G069",
+    "G070",
+    "G072",
+    "G075",
+    "G088",
+    "G097",
+    "G101",
+    "G105",
+    "G107",
+    "G108",
+    "G110"
+  ]
+}

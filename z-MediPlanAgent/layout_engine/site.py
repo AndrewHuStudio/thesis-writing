@@ -10,6 +10,21 @@ def anchors(project):
     return {a["id"]: a["point"] for a in s["entrance_anchors"] + s.get("optional_anchors", [])}
 
 
+def anchor_roles(project):
+    """ID is an identifier, not a role. Named historical gates keep compatibility."""
+    legacy={"main":"patient","staff":"staff","logistics":"logistics","waste":"waste"}
+    site=project["layout_site"]
+    return {a["id"]:a.get("role",legacy.get(a["id"])) for a in site["entrance_anchors"]+site.get("optional_anchors",[])}
+
+
+def primary_anchor(project):
+    site=project["layout_site"]
+    chosen=[a["id"] for a in site["entrance_anchors"] if a.get("primary")]
+    if len(chosen)==1:return chosen[0]
+    if not chosen and "main" in anchors(project):return "main"
+    raise Conflict("one primary patient anchor required")
+
+
 def redline(project):
     boundary = project["layout_site"]["boundary"]["polygon"]
     return Polygon(boundary["exterior"], boundary.get("holes", []))

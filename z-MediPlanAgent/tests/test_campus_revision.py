@@ -116,7 +116,9 @@ def test_model_free_arm_and_invalid_model(monkeypatch):
     import pytest
 
     monkeypatch.setenv("MEDIPLAN_ACCESS_MODEL", "none")
-    assert predict({}) == {"model": "none", "status": "disabled", "candidates": []}
+    receipt = predict({})
+    assert receipt["model"] == "none" and receipt["status"] == "disabled" and receipt["candidates"] == []
+    assert receipt["input_sha256"] and receipt["budget"] == 0
     monkeypatch.setenv("MEDIPLAN_ACCESS_MODEL", "typo")
     with pytest.raises(ToolError):
         predict({})

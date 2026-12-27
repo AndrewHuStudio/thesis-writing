@@ -3,7 +3,8 @@
 from math import dist
 from itertools import combinations
 import networkx as nx
-from shapely import Polygon, box, union_all, LineString, Point
+from shapely import Polygon, union_all, LineString, Point
+from .metric_precision import box
 from .boundaries import enclosure, column_audit
 from .clinical_access import role
 from .openings import exterior_errors
@@ -70,11 +71,13 @@ def check_posts(plan, shape, errors):
 
 def staff_access(g, check, errors):
     net = nx.Graph(check["access"]["staff"])
-    transit = {k for k, v in g["nodes"].items() if v.get("transit")} | {"@staff"}
-    if "@staff" not in net:
+    staff_gates={e["b"]for e in g.get("relations",[]) if e["type"]=="interface"
+                 and (e.get("entrance_role")=="staff" or e.get("staff_arrival"))} or {"@staff"}
+    transit={k for k,v in g["nodes"].items()if v.get("transit")}|staff_gates
+    if not staff_gates<=set(net):
         errors.append("missing staff entrance")
         return []
-    reached = nx.node_connected_component(net.subgraph(transit), "@staff")
+    reached=set().union(*(nx.node_connected_component(net.subgraph(transit),gate)for gate in staff_gates))
     missing = sorted(
         k
         for k, v in g["nodes"].items()
@@ -140,14 +143,14 @@ def audit(p, g, sizes, plan):
         errors.append("program")
     frozen = sizes | p["rooms"]
     check = review(g, frozen, site, plan)
-    lobby = next((d["a"] for d in entries if d["b"] == "@main"), None)
+    contract=p.get("source_contract")
+    primary=contract["primary"] if contract else "main"
+    lobby = next((d["a"] for d in entries if d["b"] == "@"+primary), None)
     if check["areas"].get(lobby, 0) < p["brief"]["lobby"]:
         errors.append("lobby")
     env = enclosure(plan | dict(doors=entries))
-    if not p["gross"][0] <= env["shell_m2"] <= p["gross"][1]:
-        errors.append("gross")
-    if env["axis_holes"] or env["wall_cavities_m2"] or env["unassigned_m2"]:
-        errors.append("enclosure")
+    from .floor_policy import envelope_errors
+    errors.extend(envelope_errors(env, p["gross"]))
     posts = check_posts(plan, shape, errors)
     legs = itineraries(p, g, plan, check, errors)
     from .patient_access import missing
@@ -155,14 +158,27 @@ def audit(p, g, sizes, plan):
     windows = [(d["a"], d["b"]) for d in plan["doors"]
                if d["kind"] == "window" and "patient" in d["roles"] and d["id"] in check["verified"]]
     via = {k for k, v in g["nodes"].items() if v.get("transit")}
-    errors.extend("patient access " + k for k in missing(p, nx.Graph(check["access"]["patient"]), via, windows))
+    if contract:
+        from .role_access_audit import role_errors
+        errors.extend(role_errors(p,g,plan,check))
+        if g.get("explicit_passages"):
+            from .floor_check import passage_errors
+            errors.extend(passage_errors(plan,g,sizes))
+            from .floor_policy import public_spans, span_excess
+            spans=public_spans(dict(pitch=plan["reference_pitch"],clear_span=p["traffic_design"].get("single_span",[])))
+            dm={k:[v*10 for v in r] for k,r in rects.items()}
+            errors.extend("single span "+k for k,_,_ in span_excess(dm,spans))
+        patient_gates=["@"+k for k,a in contract["entrances"].items()if a["role"]=="patient"]
+    else:
+        errors.extend("patient access " + k for k in missing(p, nx.Graph(check["access"]["patient"]), via, windows))
+        patient_gates=["@main"]
     public = nx.Graph(check["access"]["patient"]).subgraph(
-        [k for k, v in g["nodes"].items() if v["group"] == "public"] + ["@main"]
+        [k for k, v in g["nodes"].items() if v["group"] == "public"] + patient_gates
     )
     if (
         not public
         or not nx.is_connected(public)
-        or len(public) != 1 + sum(v["group"] == "public" for v in g["nodes"].values())
+        or len(public) != len(patient_gates) + sum(v["group"] == "public" for v in g["nodes"].values())
     ):
         errors.append("public disconnected")
     check["staff_transit"] = staff_access(g, check, errors)
@@ -209,11 +225,14 @@ def measured(p, intent, plan):
         c = intent["concept"]
         a["errors"].extend(failures(c, plan, g))
         for gate, units in c["catchments"].items():
-            who = "patient" if gate == "main" else gate
+            who = (p["source_contract"]["entrances"][gate]["role"] if p.get("source_contract")else
+                   "patient" if gate == "main" else gate)
             reached = a["levels"].get(who + "@" + gate, {})
             served = {owner(g, k) for k in reached if k in g["nodes"]}
             a["errors"].extend(f"unserved {gate} {u}" for u in units if u not in served)
-    exposed = set(intent.get("internal", [])) & set(a["levels"].get("patient@main", {}))
+    patient_gates=["patient@"+k for k,e in p["source_contract"]["entrances"].items()if e["role"]=="patient"] if p.get("source_contract")else ["patient@main"]
+    public_reach=set().union(*(set(a["levels"].get(gate,{}))for gate in patient_gates))
+    exposed = set(intent.get("internal", [])) & public_reach
     if exposed:
         a["errors"].append("patient access to restricted work areas " + str(sorted(exposed)))
     total = sum(a["areas"].values())
@@ -227,3 +246,4 @@ def measured(p, intent, plan):
         traffic_ratio=round(traffic / total, 4) if total else None,
         transfer=dict(status="unverified" if "emergency" in anchors(p) else "not_applicable"),
     )
+

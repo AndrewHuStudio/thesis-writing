@@ -3,7 +3,8 @@
 from itertools import combinations
 from math import dist
 import networkx as nx
-from shapely import box, union_all
+from shapely import union_all
+from .metric_precision import same_axis, box
 from .traffic import OPENINGS, ROLES
 from .openings import common
 from .boundaries import INTERIOR
@@ -18,7 +19,7 @@ def touching(A, B, side=None, span=0):
             if not wall or wall[3] - wall[2] < span - 1e-6:
                 continue
             axis, c, _, _ = wall
-            i = axis if a[axis] == c else axis + 2
+            i = axis if same_axis(a[axis], c) else axis + 2
             if not side or FACES[i] == side:
                 yield i, wall
 
@@ -89,7 +90,7 @@ def contacts(e, parts, site):
             for f in e.get("face", FACES):
                 i = FACES.index(f)
                 j = 1 - i % 2
-                if not site.get("building") and r[i] != (site["size"][i - 2] if i >= 2 else 0):
+                if not site.get("building") and not same_axis(r[i], site["size"][i - 2] if i >= 2 else 0):
                     continue
                 limits = site.get("ports", {}).get(b)
                 if limits is not None and f not in limits:
@@ -153,10 +154,17 @@ def review(g, rooms, site, p):
     graphs = {r: nx.Graph() for r in ROLES}
     ok = set()
     windows = set()
+    # A duplicated ID or colliding opening cannot be a verified walkable cut.
+    from collections import Counter
+    invalid = {key for key, count in Counter(d["id"] for d in p["doors"]).items() if count > 1}
+    for a, b in combinations(p["doors"], 2):
+        if dist(a["point"], b["point"]) + 1e-6 < (a["width"] + b["width"]) / 2 + 0.10:
+            errors.append(f"opening collision {a['id']} {b['id']}")
+            invalid.update((a["id"], b["id"]))
     for d in p["doors"]:
         key = d["id"]
         e = edges.get(key)
-        if not e or key in ok or e["type"] not in OPENINGS or not valid_cut(d, e, parts, site):
+        if not e or key in invalid or e["type"] not in OPENINGS or not valid_cut(d, e, parts, site):
             errors.append(f"invalid cut {key} {d['a']} {d['b']}")
             continue
         ok.add(key)
@@ -165,9 +173,6 @@ def review(g, rooms, site, p):
         else:
             for role in d["roles"]:
                 graphs[role].add_edge(d["a"], d["b"])
-    for a, b in combinations(p["doors"], 2):
-        if dist(a["point"], b["point"]) + 1e-6 < (a["width"] + b["width"]) / 2 + 0.10:
-            errors.append(f"opening collision {a['id']} {b['id']}")
     transit = {k for k, v in g["nodes"].items() if v.get("transit")}
     service = {}
 
@@ -175,6 +180,9 @@ def review(g, rooms, site, p):
         a, b, t = e["a"], e["b"], e["type"]
         if a not in parts or (not b.startswith("@") and b not in parts):
             return False
+        if t == "reachable" and "clinical_route" in e:
+            from .clinical_routes import clinical_witness
+            return bool(clinical_witness(g, e, ok))
         if t in OPENINGS:
             return e["id"] in ok
         if t in {"wall", "court", "exterior"}:

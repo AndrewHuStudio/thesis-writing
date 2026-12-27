@@ -7,6 +7,7 @@ from hashlib import sha256
 import json
 import networkx as nx
 from core.workspace import ROOT
+from layout_engine.clinical09 import cases
 from layout_engine.site import approach_face, anchors
 from .traffic_design import candidates
 
@@ -103,29 +104,6 @@ def patterns():
             median_scopes=median([r["units"] for r in rows]) if rows else None,
         )
     return result
-
-
-def cases(p):
-    if "commission09" in p:
-        from .care09 import interfaces
-        return interfaces(p)
-    by_name = {r["name"]: k for k, r in p["rooms"].items()}
-    out = []
-    for a, b, kind, basis in [
-        ("CT机房", "CT控制", "operation", "房间用途，观察及防护待核"),
-        ("DR机房", "摄片控制", "operation", "房间用途，观察及防护待核"),
-        ("护士站", "输液", "observe", "治疗平台与护理观察假设"),
-        ("护士站", "观察", "observe", "近距离照护假设"),
-        ("护士站", "配液", "near", "工作配合"),
-        ("取药等候", "取药", "window", "患者只能在窗口接受服务"),
-        ("取药", "调剂", "transfer", "药品交接，不赋予患者通行"),
-        ("调剂", "药库", "stock", "同一药事流程"),
-        ("污物与污洗专用梯", "污洗", "waste", "任务书污物专用梯"),
-        ("污洗", "污物暂存", "waste", "污洗与暂存的受控联系"),
-    ]:
-        if a in by_name and b in by_name:
-            out.append(dict(a=by_name[a], b=by_name[b], kind=kind, basis=basis))
-    return out
 
 
 def site_brief(p):
