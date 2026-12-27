@@ -1,0 +1,7149 @@
+{
+  "n": 80,
+  "control": {
+    "seed": 20260407,
+    "local": 0.32,
+    "rounds": 5,
+    "stretch": 1,
+    "clearance": 3.2,
+    "pitch": 8,
+    "macro": 4,
+    "global": 4,
+    "solver_mode": "site-capacity/1",
+    "diagnose_contacts": true,
+    "conflict_neighborhood": true,
+    "core_minimize_budget": 0.4,
+    "wall_repair": true,
+    "estimate_groups": false
+  },
+  "turn": 1,
+  "seed": 20260408,
+  "hint_budget": 1.0644593095858443,
+  "model": "Frequency",
+  "hash": "4105403bbe00be177006cae5e20d2b169e105aab50158680df42a845214efec7",
+  "variant": 0,
+  "source_graph": {
+    "graph_id": "5aefa5496a90460ffdf04b74e4e80e864a890aff8f8a360c45d1c77b159e5470",
+    "counts": {
+      "patient_via_wait": 5,
+      "staff_via_office": 5,
+      "staff_office_to_clinic_no_wait": 5,
+      "staff_rear_via_office": 1,
+      "clinics": 5,
+      "staff_from_gate": 5,
+      "staff_gate_no_wait": 0
+    },
+    "roles": {
+      "patient": {
+        "trips": 5,
+        "connected_trips": 5,
+        "obligations": 0,
+        "reached": 0
+      },
+      "staff": {
+        "trips": 4,
+        "connected_trips": 4,
+        "obligations": 0,
+        "reached": 0
+      },
+      "logistics": {
+        "trips": 1,
+        "connected_trips": 1,
+        "obligations": 0,
+        "reached": 0
+      },
+      "waste": {
+        "trips": 1,
+        "connected_trips": 1,
+        "obligations": 0,
+        "reached": 0
+      }
+    },
+    "exposure": [],
+    "rooms": 80,
+    "gross": [
+      1500,
+      2500
+    ],
+    "nodes": 103,
+    "site_hash": "e125699cbe840f5baa41535b15a295454db7211a3fc0a4bd06c2004417f9b6c0",
+    "room_hash": "6b585abb257489f9afbe60e29b68e470aeb815a07b7ffadb3b6d307e17122d8f"
+  },
+  "slots": {
+    "_IM_0": [
+      5,
+      1
+    ]
+  },
+  "original": {
+    "service_pair": [
+      "IM01",
+      "IM07"
+    ],
+    "nodes": [
+      "ARR",
+      "BK_LOG",
+      "BK_STAFF",
+      "BK_WASTE",
+      "HALL",
+      "IM01",
+      "IM02",
+      "IM03",
+      "IM04",
+      "IM05",
+      "IM06",
+      "IM07",
+      "IMH",
+      "LABG",
+      "MAINW",
+      "WRX",
+      "_consult_IM01"
+    ],
+    "witness": {
+      "status": "UNKNOWN",
+      "budget": 1.0644593095858443,
+      "seed": 20260408,
+      "exact": true,
+      "workers": 1,
+      "wide": [],
+      "clearance": 0,
+      "seconds": 4.459305500000482,
+      "compact_occupation": {
+        "region/10": {
+          "rooms": 8,
+          "actual_cells": 2,
+          "members": [
+            [
+              "IM07"
+            ],
+            [
+              "IM01",
+              "IM02",
+              "IM03",
+              "IM04",
+              "IM05",
+              "IM06",
+              "_consult_IM01"
+            ]
+          ]
+        }
+      },
+      "occupation": {
+        "stage": "assembly",
+        "axis_ceiling_m2": 2468.1,
+        "gross_ceiling_m2": 2500,
+        "eager": true
+      },
+      "deterministic": 1.0812715592132265
+    },
+    "entry_trial": null,
+    "scope": "conditional joint interface hint; no whole-floor admission"
+  },
+  "trials": {
+    "IM": {
+      "nodes": [
+        "ARR",
+        "BK_LOG",
+        "BK_STAFF",
+        "BK_WASTE",
+        "HALL",
+        "IM01",
+        "IM02",
+        "IM03",
+        "IM04",
+        "IM05",
+        "IM06",
+        "IM07",
+        "IMH",
+        "LABG",
+        "MAINW",
+        "WRX",
+        "_consult_IM01"
+      ],
+      "faces": {
+        "L1/MAINW": "E",
+        "L3/IMH": "N",
+        "L5/ARR": "E",
+        "L6/LABG": "E",
+        "L8/WRX": "S",
+        "L11/BK_STAFF": "N",
+        "L12/BK_LOG": "S",
+        "L13/BK_WASTE": "S",
+        "L59/IM01": "N",
+        "L65/IM07": "E",
+        "clinical/door/IM01/_consult_IM01": "N",
+        "clinical/door/IM07/_consult_IM01": "E"
+      },
+      "other_dm2": 115658,
+      "bound_dm2": 131152,
+      "original_relations": [
+        {
+          "id": "L1/MAINW",
+          "a": "HALL",
+          "b": "MAINW",
+          "type": "open",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "主次公共空间",
+          "width": 1.8
+        },
+        {
+          "id": "L3/IMH",
+          "a": "MAINW",
+          "b": "IMH",
+          "type": "open",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "主次公共空间",
+          "width": 1.8
+        },
+        {
+          "id": "L5/ARR",
+          "a": "MAINW",
+          "b": "ARR",
+          "type": "open",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "主次公共空间",
+          "width": 1.8
+        },
+        {
+          "id": "L6/LABG",
+          "a": "ARR",
+          "b": "LABG",
+          "type": "open",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "主次公共空间",
+          "width": 1.8
+        },
+        {
+          "id": "L8/WRX",
+          "a": "HALL",
+          "b": "WRX",
+          "type": "open",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "主次公共空间",
+          "width": 1.8
+        },
+        {
+          "id": "L11/BK_STAFF",
+          "a": "HALL",
+          "b": "BK_STAFF",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "医护受控接入"
+        },
+        {
+          "id": "L12/BK_LOG",
+          "a": "WRX",
+          "b": "BK_LOG",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "医护受控接入"
+        },
+        {
+          "id": "L13/BK_WASTE",
+          "a": "LABG",
+          "b": "BK_WASTE",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "医护受控接入"
+        },
+        {
+          "id": "L59/IM01",
+          "a": "IMH",
+          "b": "IM01",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "功能组接入策略及角色权限"
+        },
+        {
+          "id": "L60/IM02",
+          "a": "_consult_IM01",
+          "b": "IM02",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。"
+        },
+        {
+          "id": "L61/IM03",
+          "a": "_consult_IM01",
+          "b": "IM03",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。"
+        },
+        {
+          "id": "L62/IM04",
+          "a": "IM01",
+          "b": "IM04",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "功能组接入策略及角色权限"
+        },
+        {
+          "id": "L63/IM05",
+          "a": "IM01",
+          "b": "IM05",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "功能组接入策略及角色权限"
+        },
+        {
+          "id": "L64/IM06",
+          "a": "IM01",
+          "b": "IM06",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "功能组接入策略及角色权限"
+        },
+        {
+          "id": "L65/IM07",
+          "a": "BK_STAFF",
+          "b": "IM07",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "功能组接入策略及角色权限"
+        },
+        {
+          "id": "gate/main",
+          "a": "HALL",
+          "b": "@main",
+          "type": "interface",
+          "level": "must",
+          "face": "W",
+          "width": 3,
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "brief",
+          "basis": "到达与实验接口"
+        },
+        {
+          "id": "gate/staff",
+          "a": "BK_STAFF",
+          "b": "@staff",
+          "type": "interface",
+          "level": "must",
+          "face": "N",
+          "width": 1.6,
+          "roles": [
+            "staff"
+          ],
+          "source": "brief",
+          "basis": "到达与实验接口"
+        },
+        {
+          "id": "gate/logistics",
+          "a": "BK_LOG",
+          "b": "@logistics",
+          "type": "interface",
+          "level": "must",
+          "face": "S",
+          "width": 1.6,
+          "roles": [
+            "staff",
+            "logistics"
+          ],
+          "source": "brief",
+          "basis": "到达与实验接口"
+        },
+        {
+          "id": "gate/waste",
+          "a": "BK_WASTE",
+          "b": "@waste",
+          "type": "interface",
+          "level": "must",
+          "face": "S",
+          "width": 1.6,
+          "roles": [
+            "staff",
+            "waste"
+          ],
+          "source": "brief",
+          "basis": "到达与实验接口"
+        },
+        {
+          "id": "clinical/door/IM01/_consult_IM01",
+          "a": "IM01",
+          "b": "_consult_IM01",
+          "type": "door",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "level": "must",
+          "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。",
+          "source": "topology"
+        },
+        {
+          "id": "clinical/door/IM07/_consult_IM01",
+          "a": "IM07",
+          "b": "_consult_IM01",
+          "type": "door",
+          "roles": [
+            "staff"
+          ],
+          "level": "must",
+          "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。",
+          "source": "topology"
+        },
+        {
+          "id": "clinical/route/IM02",
+          "a": "IM07",
+          "b": "IM02",
+          "type": "reachable",
+          "roles": [
+            "staff"
+          ],
+          "level": "must",
+          "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。",
+          "source": "topology",
+          "clinical_route": {
+            "waiting": "IM01",
+            "mode": "shared"
+          }
+        },
+        {
+          "id": "clinical/route/IM03",
+          "a": "IM07",
+          "b": "IM03",
+          "type": "reachable",
+          "roles": [
+            "staff"
+          ],
+          "level": "must",
+          "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。",
+          "source": "topology",
+          "clinical_route": {
+            "waiting": "IM01",
+            "mode": "shared"
+          }
+        },
+        {
+          "id": "service/IM01/IM02",
+          "a": "IM01",
+          "b": "IM02",
+          "type": "reachable",
+          "level": "must",
+          "source": "programme",
+          "roles": [
+            "patient"
+          ],
+          "basis": "同组候诊可达，非穿行承诺"
+        },
+        {
+          "id": "service/IM01/IM03",
+          "a": "IM01",
+          "b": "IM03",
+          "type": "reachable",
+          "level": "must",
+          "source": "programme",
+          "roles": [
+            "patient"
+          ],
+          "basis": "同组候诊可达，非穿行承诺"
+        },
+        {
+          "id": "service/IM01/IM04",
+          "a": "IM01",
+          "b": "IM04",
+          "type": "reachable",
+          "level": "must",
+          "source": "programme",
+          "roles": [
+            "patient"
+          ],
+          "basis": "同组候诊可达，非穿行承诺"
+        },
+        {
+          "id": "service/IM01/IM05",
+          "a": "IM01",
+          "b": "IM05",
+          "type": "reachable",
+          "level": "must",
+          "source": "programme",
+          "roles": [
+            "patient"
+          ],
+          "basis": "同组候诊可达，非穿行承诺"
+        },
+        {
+          "id": "service/IM01/IM06",
+          "a": "IM01",
+          "b": "IM06",
+          "type": "reachable",
+          "level": "must",
+          "source": "programme",
+          "roles": [
+            "patient"
+          ],
+          "basis": "同组候诊可达，非穿行承诺"
+        }
+      ],
+      "placement": {
+        "status": "UNKNOWN",
+        "budget": 1.0644593095858443,
+        "seed": 20260408,
+        "exact": true,
+        "workers": 1,
+        "wide": [],
+        "clearance": 0,
+        "seconds": 5.485283299989533,
+        "deterministic": 1.0644627332392318
+      },
+      "scope": "conditional subset, no floor admission"
+    },
+    "IM_RX_free": {
+      "nodes": [
+        "ARR",
+        "BK_LOG",
+        "BK_STAFF",
+        "BK_WASTE",
+        "HALL",
+        "IM01",
+        "IM02",
+        "IM03",
+        "IM04",
+        "IM05",
+        "IM06",
+        "IM07",
+        "IMH",
+        "LABG",
+        "MAINW",
+        "RX01",
+        "RX02",
+        "RX03",
+        "RX04",
+        "WRX",
+        "_consult_IM01",
+        "_dispense"
+      ],
+      "faces": {},
+      "other_dm2": 108718,
+      "bound_dm2": 138092,
+      "original_relations": [
+        {
+          "id": "L1/MAINW",
+          "a": "HALL",
+          "b": "MAINW",
+          "type": "open",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "主次公共空间",
+          "width": 1.8
+        },
+        {
+          "id": "L3/IMH",
+          "a": "MAINW",
+          "b": "IMH",
+          "type": "open",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "主次公共空间",
+          "width": 1.8
+        },
+        {
+          "id": "L5/ARR",
+          "a": "MAINW",
+          "b": "ARR",
+          "type": "open",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "主次公共空间",
+          "width": 1.8
+        },
+        {
+          "id": "L6/LABG",
+          "a": "ARR",
+          "b": "LABG",
+          "type": "open",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "主次公共空间",
+          "width": 1.8
+        },
+        {
+          "id": "L8/WRX",
+          "a": "HALL",
+          "b": "WRX",
+          "type": "open",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "主次公共空间",
+          "width": 1.8
+        },
+        {
+          "id": "L11/BK_STAFF",
+          "a": "HALL",
+          "b": "BK_STAFF",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "医护受控接入"
+        },
+        {
+          "id": "L12/BK_LOG",
+          "a": "WRX",
+          "b": "BK_LOG",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "医护受控接入"
+        },
+        {
+          "id": "L13/BK_WASTE",
+          "a": "LABG",
+          "b": "BK_WASTE",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "医护受控接入"
+        },
+        {
+          "id": "L24/_dispense",
+          "a": "BK_LOG",
+          "b": "_dispense",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "staff",
+            "logistics"
+          ],
+          "source": "topology",
+          "basis": "补给到药事后场"
+        },
+        {
+          "id": "L25/RX02",
+          "a": "WRX",
+          "b": "RX02",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "患者候药"
+        },
+        {
+          "id": "L26/RX01",
+          "a": "RX02",
+          "b": "RX01",
+          "type": "window",
+          "level": "must",
+          "roles": [
+            "patient"
+          ],
+          "source": "topology",
+          "basis": "仅服务窗"
+        },
+        {
+          "id": "L27/RX01",
+          "a": "_dispense",
+          "b": "RX01",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "药事内侧"
+        },
+        {
+          "id": "L28/RX03",
+          "a": "_dispense",
+          "b": "RX03",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "药事内侧"
+        },
+        {
+          "id": "L29/RX04",
+          "a": "_dispense",
+          "b": "RX04",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "staff",
+            "logistics"
+          ],
+          "source": "topology",
+          "basis": "药事内侧"
+        },
+        {
+          "id": "L37/RX03",
+          "a": "RX01",
+          "b": "RX03",
+          "type": "wall",
+          "level": "must",
+          "roles": [],
+          "source": "topology",
+          "basis": "药品交接，共墙不授予通行权"
+        },
+        {
+          "id": "L59/IM01",
+          "a": "IMH",
+          "b": "IM01",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "功能组接入策略及角色权限"
+        },
+        {
+          "id": "L60/IM02",
+          "a": "_consult_IM01",
+          "b": "IM02",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。"
+        },
+        {
+          "id": "L61/IM03",
+          "a": "_consult_IM01",
+          "b": "IM03",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。"
+        },
+        {
+          "id": "L62/IM04",
+          "a": "IM01",
+          "b": "IM04",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "功能组接入策略及角色权限"
+        },
+        {
+          "id": "L63/IM05",
+          "a": "IM01",
+          "b": "IM05",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "功能组接入策略及角色权限"
+        },
+        {
+          "id": "L64/IM06",
+          "a": "IM01",
+          "b": "IM06",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "功能组接入策略及角色权限"
+        },
+        {
+          "id": "L65/IM07",
+          "a": "BK_STAFF",
+          "b": "IM07",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "功能组接入策略及角色权限"
+        },
+        {
+          "id": "gate/main",
+          "a": "HALL",
+          "b": "@main",
+          "type": "interface",
+          "level": "must",
+          "face": "W",
+          "width": 3,
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "brief",
+          "basis": "到达与实验接口"
+        },
+        {
+          "id": "gate/staff",
+          "a": "BK_STAFF",
+          "b": "@staff",
+          "type": "interface",
+          "level": "must",
+          "face": "N",
+          "width": 1.6,
+          "roles": [
+            "staff"
+          ],
+          "source": "brief",
+          "basis": "到达与实验接口"
+        },
+        {
+          "id": "gate/logistics",
+          "a": "BK_LOG",
+          "b": "@logistics",
+          "type": "interface",
+          "level": "must",
+          "face": "S",
+          "width": 1.6,
+          "roles": [
+            "staff",
+            "logistics"
+          ],
+          "source": "brief",
+          "basis": "到达与实验接口"
+        },
+        {
+          "id": "gate/waste",
+          "a": "BK_WASTE",
+          "b": "@waste",
+          "type": "interface",
+          "level": "must",
+          "face": "S",
+          "width": 1.6,
+          "roles": [
+            "staff",
+            "waste"
+          ],
+          "source": "brief",
+          "basis": "到达与实验接口"
+        },
+        {
+          "id": "clinical/door/IM01/_consult_IM01",
+          "a": "IM01",
+          "b": "_consult_IM01",
+          "type": "door",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "level": "must",
+          "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。",
+          "source": "topology"
+        },
+        {
+          "id": "clinical/door/IM07/_consult_IM01",
+          "a": "IM07",
+          "b": "_consult_IM01",
+          "type": "door",
+          "roles": [
+            "staff"
+          ],
+          "level": "must",
+          "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。",
+          "source": "topology"
+        },
+        {
+          "id": "clinical/route/IM02",
+          "a": "IM07",
+          "b": "IM02",
+          "type": "reachable",
+          "roles": [
+            "staff"
+          ],
+          "level": "must",
+          "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。",
+          "source": "topology",
+          "clinical_route": {
+            "waiting": "IM01",
+            "mode": "shared"
+          }
+        },
+        {
+          "id": "clinical/route/IM03",
+          "a": "IM07",
+          "b": "IM03",
+          "type": "reachable",
+          "roles": [
+            "staff"
+          ],
+          "level": "must",
+          "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。",
+          "source": "topology",
+          "clinical_route": {
+            "waiting": "IM01",
+            "mode": "shared"
+          }
+        },
+        {
+          "id": "team/7",
+          "type": "near",
+          "a": "RX03",
+          "b": "RX04",
+          "roles": [],
+          "source": "programme",
+          "basis": "药品补给",
+          "level": "prefer",
+          "limit": 8
+        },
+        {
+          "id": "service/IM01/IM02",
+          "a": "IM01",
+          "b": "IM02",
+          "type": "reachable",
+          "level": "must",
+          "source": "programme",
+          "roles": [
+            "patient"
+          ],
+          "basis": "同组候诊可达，非穿行承诺"
+        },
+        {
+          "id": "service/IM01/IM03",
+          "a": "IM01",
+          "b": "IM03",
+          "type": "reachable",
+          "level": "must",
+          "source": "programme",
+          "roles": [
+            "patient"
+          ],
+          "basis": "同组候诊可达，非穿行承诺"
+        },
+        {
+          "id": "service/IM01/IM04",
+          "a": "IM01",
+          "b": "IM04",
+          "type": "reachable",
+          "level": "must",
+          "source": "programme",
+          "roles": [
+            "patient"
+          ],
+          "basis": "同组候诊可达，非穿行承诺"
+        },
+        {
+          "id": "service/IM01/IM05",
+          "a": "IM01",
+          "b": "IM05",
+          "type": "reachable",
+          "level": "must",
+          "source": "programme",
+          "roles": [
+            "patient"
+          ],
+          "basis": "同组候诊可达，非穿行承诺"
+        },
+        {
+          "id": "service/IM01/IM06",
+          "a": "IM01",
+          "b": "IM06",
+          "type": "reachable",
+          "level": "must",
+          "source": "programme",
+          "roles": [
+            "patient"
+          ],
+          "basis": "同组候诊可达，非穿行承诺"
+        }
+      ],
+      "placement": {
+        "status": "UNKNOWN",
+        "budget": 1.0644593095858443,
+        "seed": 20260408,
+        "exact": true,
+        "workers": 1,
+        "wide": [],
+        "clearance": 0,
+        "seconds": 5.592943600000581,
+        "deterministic": 1.0645052641720538
+      },
+      "scope": "conditional subset, no floor admission"
+    },
+    "IM_RX": {
+      "nodes": [
+        "ARR",
+        "BK_LOG",
+        "BK_STAFF",
+        "BK_WASTE",
+        "HALL",
+        "IM01",
+        "IM02",
+        "IM03",
+        "IM04",
+        "IM05",
+        "IM06",
+        "IM07",
+        "IMH",
+        "LABG",
+        "MAINW",
+        "RX01",
+        "RX02",
+        "RX03",
+        "RX04",
+        "WRX",
+        "_consult_IM01",
+        "_dispense"
+      ],
+      "faces": {
+        "L1/MAINW": "E",
+        "L3/IMH": "N",
+        "L5/ARR": "E",
+        "L6/LABG": "E",
+        "L8/WRX": "S",
+        "L11/BK_STAFF": "N",
+        "L12/BK_LOG": "S",
+        "L13/BK_WASTE": "S",
+        "L59/IM01": "N",
+        "L65/IM07": "E",
+        "clinical/door/IM01/_consult_IM01": "N",
+        "clinical/door/IM07/_consult_IM01": "E",
+        "L24/_dispense": "E",
+        "L25/RX02": "E",
+        "L26/RX01": "S",
+        "L27/RX01": "N",
+        "L28/RX03": "N",
+        "L29/RX04": "E"
+      },
+      "other_dm2": 108718,
+      "bound_dm2": 138092,
+      "original_relations": [
+        {
+          "id": "L1/MAINW",
+          "a": "HALL",
+          "b": "MAINW",
+          "type": "open",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "主次公共空间",
+          "width": 1.8
+        },
+        {
+          "id": "L3/IMH",
+          "a": "MAINW",
+          "b": "IMH",
+          "type": "open",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "主次公共空间",
+          "width": 1.8
+        },
+        {
+          "id": "L5/ARR",
+          "a": "MAINW",
+          "b": "ARR",
+          "type": "open",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "主次公共空间",
+          "width": 1.8
+        },
+        {
+          "id": "L6/LABG",
+          "a": "ARR",
+          "b": "LABG",
+          "type": "open",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "主次公共空间",
+          "width": 1.8
+        },
+        {
+          "id": "L8/WRX",
+          "a": "HALL",
+          "b": "WRX",
+          "type": "open",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "主次公共空间",
+          "width": 1.8
+        },
+        {
+          "id": "L11/BK_STAFF",
+          "a": "HALL",
+          "b": "BK_STAFF",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "医护受控接入"
+        },
+        {
+          "id": "L12/BK_LOG",
+          "a": "WRX",
+          "b": "BK_LOG",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "医护受控接入"
+        },
+        {
+          "id": "L13/BK_WASTE",
+          "a": "LABG",
+          "b": "BK_WASTE",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "医护受控接入"
+        },
+        {
+          "id": "L24/_dispense",
+          "a": "BK_LOG",
+          "b": "_dispense",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "staff",
+            "logistics"
+          ],
+          "source": "topology",
+          "basis": "补给到药事后场"
+        },
+        {
+          "id": "L25/RX02",
+          "a": "WRX",
+          "b": "RX02",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "患者候药"
+        },
+        {
+          "id": "L26/RX01",
+          "a": "RX02",
+          "b": "RX01",
+          "type": "window",
+          "level": "must",
+          "roles": [
+            "patient"
+          ],
+          "source": "topology",
+          "basis": "仅服务窗"
+        },
+        {
+          "id": "L27/RX01",
+          "a": "_dispense",
+          "b": "RX01",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "药事内侧"
+        },
+        {
+          "id": "L28/RX03",
+          "a": "_dispense",
+          "b": "RX03",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "药事内侧"
+        },
+        {
+          "id": "L29/RX04",
+          "a": "_dispense",
+          "b": "RX04",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "staff",
+            "logistics"
+          ],
+          "source": "topology",
+          "basis": "药事内侧"
+        },
+        {
+          "id": "L37/RX03",
+          "a": "RX01",
+          "b": "RX03",
+          "type": "wall",
+          "level": "must",
+          "roles": [],
+          "source": "topology",
+          "basis": "药品交接，共墙不授予通行权"
+        },
+        {
+          "id": "L59/IM01",
+          "a": "IMH",
+          "b": "IM01",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "功能组接入策略及角色权限"
+        },
+        {
+          "id": "L60/IM02",
+          "a": "_consult_IM01",
+          "b": "IM02",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。"
+        },
+        {
+          "id": "L61/IM03",
+          "a": "_consult_IM01",
+          "b": "IM03",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。"
+        },
+        {
+          "id": "L62/IM04",
+          "a": "IM01",
+          "b": "IM04",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "功能组接入策略及角色权限"
+        },
+        {
+          "id": "L63/IM05",
+          "a": "IM01",
+          "b": "IM05",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "功能组接入策略及角色权限"
+        },
+        {
+          "id": "L64/IM06",
+          "a": "IM01",
+          "b": "IM06",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "功能组接入策略及角色权限"
+        },
+        {
+          "id": "L65/IM07",
+          "a": "BK_STAFF",
+          "b": "IM07",
+          "type": "door",
+          "level": "must",
+          "roles": [
+            "staff"
+          ],
+          "source": "topology",
+          "basis": "功能组接入策略及角色权限"
+        },
+        {
+          "id": "gate/main",
+          "a": "HALL",
+          "b": "@main",
+          "type": "interface",
+          "level": "must",
+          "face": "W",
+          "width": 3,
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "source": "brief",
+          "basis": "到达与实验接口"
+        },
+        {
+          "id": "gate/staff",
+          "a": "BK_STAFF",
+          "b": "@staff",
+          "type": "interface",
+          "level": "must",
+          "face": "N",
+          "width": 1.6,
+          "roles": [
+            "staff"
+          ],
+          "source": "brief",
+          "basis": "到达与实验接口"
+        },
+        {
+          "id": "gate/logistics",
+          "a": "BK_LOG",
+          "b": "@logistics",
+          "type": "interface",
+          "level": "must",
+          "face": "S",
+          "width": 1.6,
+          "roles": [
+            "staff",
+            "logistics"
+          ],
+          "source": "brief",
+          "basis": "到达与实验接口"
+        },
+        {
+          "id": "gate/waste",
+          "a": "BK_WASTE",
+          "b": "@waste",
+          "type": "interface",
+          "level": "must",
+          "face": "S",
+          "width": 1.6,
+          "roles": [
+            "staff",
+            "waste"
+          ],
+          "source": "brief",
+          "basis": "到达与实验接口"
+        },
+        {
+          "id": "clinical/door/IM01/_consult_IM01",
+          "a": "IM01",
+          "b": "_consult_IM01",
+          "type": "door",
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "level": "must",
+          "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。",
+          "source": "topology"
+        },
+        {
+          "id": "clinical/door/IM07/_consult_IM01",
+          "a": "IM07",
+          "b": "_consult_IM01",
+          "type": "door",
+          "roles": [
+            "staff"
+          ],
+          "level": "must",
+          "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。",
+          "source": "topology"
+        },
+        {
+          "id": "clinical/route/IM02",
+          "a": "IM07",
+          "b": "IM02",
+          "type": "reachable",
+          "roles": [
+            "staff"
+          ],
+          "level": "must",
+          "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。",
+          "source": "topology",
+          "clinical_route": {
+            "waiting": "IM01",
+            "mode": "shared"
+          }
+        },
+        {
+          "id": "clinical/route/IM03",
+          "a": "IM07",
+          "b": "IM03",
+          "type": "reachable",
+          "roles": [
+            "staff"
+          ],
+          "level": "must",
+          "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。",
+          "source": "topology",
+          "clinical_route": {
+            "waiting": "IM01",
+            "mode": "shared"
+          }
+        },
+        {
+          "id": "team/7",
+          "type": "near",
+          "a": "RX03",
+          "b": "RX04",
+          "roles": [],
+          "source": "programme",
+          "basis": "药品补给",
+          "level": "prefer",
+          "limit": 8
+        },
+        {
+          "id": "service/IM01/IM02",
+          "a": "IM01",
+          "b": "IM02",
+          "type": "reachable",
+          "level": "must",
+          "source": "programme",
+          "roles": [
+            "patient"
+          ],
+          "basis": "同组候诊可达，非穿行承诺"
+        },
+        {
+          "id": "service/IM01/IM03",
+          "a": "IM01",
+          "b": "IM03",
+          "type": "reachable",
+          "level": "must",
+          "source": "programme",
+          "roles": [
+            "patient"
+          ],
+          "basis": "同组候诊可达，非穿行承诺"
+        },
+        {
+          "id": "service/IM01/IM04",
+          "a": "IM01",
+          "b": "IM04",
+          "type": "reachable",
+          "level": "must",
+          "source": "programme",
+          "roles": [
+            "patient"
+          ],
+          "basis": "同组候诊可达，非穿行承诺"
+        },
+        {
+          "id": "service/IM01/IM05",
+          "a": "IM01",
+          "b": "IM05",
+          "type": "reachable",
+          "level": "must",
+          "source": "programme",
+          "roles": [
+            "patient"
+          ],
+          "basis": "同组候诊可达，非穿行承诺"
+        },
+        {
+          "id": "service/IM01/IM06",
+          "a": "IM01",
+          "b": "IM06",
+          "type": "reachable",
+          "level": "must",
+          "source": "programme",
+          "roles": [
+            "patient"
+          ],
+          "basis": "同组候诊可达，非穿行承诺"
+        }
+      ],
+      "placement": {
+        "status": "OPTIMAL",
+        "budget": 1.0644593095858443,
+        "seed": 20260408,
+        "exact": true,
+        "workers": 1,
+        "wide": [],
+        "clearance": 0,
+        "seconds": 2.7689193000114756,
+        "deterministic": 0.3904820729247892,
+        "landing_intervals": {
+          "L1/MAINW": {
+            "face": "E",
+            "interval_dm": [
+              257,
+              267
+            ],
+            "centre_dm": 257
+          },
+          "L3/IMH": {
+            "face": "N",
+            "interval_dm": [
+              620,
+              630
+            ],
+            "centre_dm": 620
+          },
+          "L5/ARR": {
+            "face": "E",
+            "interval_dm": [
+              257,
+              257
+            ],
+            "centre_dm": 257
+          },
+          "L6/LABG": {
+            "face": "E",
+            "interval_dm": [
+              122,
+              122
+            ],
+            "centre_dm": 122
+          },
+          "L8/WRX": {
+            "face": "S",
+            "interval_dm": [
+              495,
+              513
+            ],
+            "centre_dm": 495
+          },
+          "L11/BK_STAFF": {
+            "face": "N",
+            "interval_dm": [
+              516,
+              519
+            ],
+            "centre_dm": 516
+          },
+          "L12/BK_LOG": {
+            "face": "S",
+            "interval_dm": [
+              501,
+              516
+            ],
+            "centre_dm": 501
+          },
+          "L13/BK_WASTE": {
+            "face": "S",
+            "interval_dm": [
+              979,
+              979
+            ],
+            "centre_dm": 979
+          },
+          "L24/_dispense": {
+            "face": "E",
+            "interval_dm": [
+              93,
+              103
+            ],
+            "centre_dm": 93
+          },
+          "L25/RX02": {
+            "face": "E",
+            "interval_dm": [
+              192,
+              192
+            ],
+            "centre_dm": 192
+          },
+          "L26/RX01": {
+            "face": "S",
+            "interval_dm": [
+              534,
+              600
+            ],
+            "centre_dm": 534
+          },
+          "L27/RX01": {
+            "face": "N",
+            "interval_dm": [
+              534,
+              623
+            ],
+            "centre_dm": 534
+          },
+          "L28/RX03": {
+            "face": "N",
+            "interval_dm": [
+              641,
+              641
+            ],
+            "centre_dm": 641
+          },
+          "L29/RX04": {
+            "face": "E",
+            "interval_dm": [
+              93,
+              103
+            ],
+            "centre_dm": 93
+          },
+          "L59/IM01": {
+            "face": "N",
+            "interval_dm": [
+              617,
+              633
+            ],
+            "centre_dm": 617
+          },
+          "L60/IM02": {
+            "face": "E",
+            "interval_dm": [
+              427,
+              442
+            ],
+            "centre_dm": 427
+          },
+          "L61/IM03": {
+            "face": "N",
+            "interval_dm": [
+              586,
+              603
+            ],
+            "centre_dm": 586
+          },
+          "L62/IM04": {
+            "face": "S",
+            "interval_dm": [
+              599,
+              599
+            ],
+            "centre_dm": 599
+          },
+          "L63/IM05": {
+            "face": "E",
+            "interval_dm": [
+              374,
+              374
+            ],
+            "centre_dm": 374
+          },
+          "L64/IM06": {
+            "face": "N",
+            "interval_dm": [
+              662,
+              662
+            ],
+            "centre_dm": 662
+          },
+          "L65/IM07": {
+            "face": "E",
+            "interval_dm": [
+              425,
+              427
+            ],
+            "centre_dm": 425
+          },
+          "clinical/door/IM01/_consult_IM01": {
+            "face": "N",
+            "interval_dm": [
+              599,
+              604
+            ],
+            "centre_dm": 599
+          },
+          "clinical/door/IM07/_consult_IM01": {
+            "face": "E",
+            "interval_dm": [
+              427,
+              427
+            ],
+            "centre_dm": 427
+          }
+        },
+        "boxes": {
+          "ARR": [
+            93.3,
+            11.0,
+            97.0,
+            26.9
+          ],
+          "BK_LOG": [
+            49.2,
+            8.4,
+            52.5,
+            18.3
+          ],
+          "BK_STAFF": [
+            50.7,
+            41.6,
+            55.0,
+            44.4
+          ],
+          "BK_WASTE": [
+            93.3,
+            6.3,
+            98.8,
+            9.1
+          ],
+          "HALL": [
+            48.3,
+            22.1,
+            52.8,
+            41.6
+          ],
+          "IM01": [
+            59.0,
+            36.5,
+            67.1,
+            41.8
+          ],
+          "IM02": [
+            61.3,
+            41.8,
+            65.3,
+            50.5
+          ],
+          "IM03": [
+            56.2,
+            45.1,
+            61.2,
+            53.6
+          ],
+          "IM04": [
+            53.6,
+            33.2,
+            60.8,
+            36.5
+          ],
+          "IM05": [
+            67.1,
+            35.0,
+            72.6,
+            38.3
+          ],
+          "IM06": [
+            65.3,
+            41.8,
+            68.6,
+            47.3
+          ],
+          "IM07": [
+            55.0,
+            37.6,
+            57.7,
+            43.6
+          ],
+          "IMH": [
+            60.8,
+            27.9,
+            64.2,
+            36.5
+          ],
+          "LABG": [
+            97.0,
+            9.1,
+            100.4,
+            13.4
+          ],
+          "MAINW": [
+            52.8,
+            24.5,
+            93.3,
+            27.9
+          ],
+          "RX01": [
+            52.5,
+            11.2,
+            63.2,
+            16.2
+          ],
+          "RX02": [
+            52.5,
+            16.2,
+            60.9,
+            20.1
+          ],
+          "RX03": [
+            63.2,
+            11.2,
+            71.7,
+            17.5
+          ],
+          "RX04": [
+            65.0,
+            6.3,
+            71.7,
+            11.2
+          ],
+          "WRX": [
+            40.3,
+            18.3,
+            52.5,
+            22.1
+          ],
+          "_consult_IM01": [
+            57.7,
+            41.8,
+            61.3,
+            45.1
+          ],
+          "_dispense": [
+            52.5,
+            8.4,
+            65.0,
+            11.2
+          ]
+        },
+        "gates": {
+          "gate/main": [
+            39.0,
+            0
+          ],
+          "gate/staff": [
+            52.1,
+            3
+          ],
+          "gate/logistics": [
+            51.1,
+            1
+          ],
+          "gate/waste": [
+            94.7,
+            1
+          ]
+        },
+        "state": {
+          "ARR": [
+            933,
+            110,
+            970,
+            269
+          ],
+          "BK_LOG": [
+            492,
+            84,
+            525,
+            183
+          ],
+          "BK_STAFF": [
+            507,
+            416,
+            550,
+            444
+          ],
+          "BK_WASTE": [
+            933,
+            63,
+            988,
+            91
+          ],
+          "HALL": [
+            483,
+            221,
+            528,
+            416
+          ],
+          "IM01": [
+            590,
+            365,
+            671,
+            418
+          ],
+          "IM02": [
+            613,
+            418,
+            653,
+            505
+          ],
+          "IM03": [
+            562,
+            451,
+            612,
+            536
+          ],
+          "IM04": [
+            536,
+            332,
+            608,
+            365
+          ],
+          "IM05": [
+            671,
+            350,
+            726,
+            383
+          ],
+          "IM06": [
+            653,
+            418,
+            686,
+            473
+          ],
+          "IM07": [
+            550,
+            376,
+            577,
+            436
+          ],
+          "IMH": [
+            608,
+            279,
+            642,
+            365
+          ],
+          "LABG": [
+            970,
+            91,
+            1004,
+            134
+          ],
+          "MAINW": [
+            528,
+            245,
+            933,
+            279
+          ],
+          "RX01": [
+            525,
+            112,
+            632,
+            162
+          ],
+          "RX02": [
+            525,
+            162,
+            609,
+            201
+          ],
+          "RX03": [
+            632,
+            112,
+            717,
+            175
+          ],
+          "RX04": [
+            650,
+            63,
+            717,
+            112
+          ],
+          "WRX": [
+            403,
+            183,
+            525,
+            221
+          ],
+          "_consult_IM01": [
+            577,
+            418,
+            613,
+            451
+          ],
+          "_dispense": [
+            525,
+            84,
+            650,
+            112
+          ]
+        },
+        "chosen": {}
+      },
+      "scope": "conditional subset, no floor admission",
+      "actual": {
+        "plan": {
+          "version": "orthogonal/1",
+          "boxes": {
+            "ARR": [
+              93.3,
+              11.0,
+              97.0,
+              26.9
+            ],
+            "BK_LOG": [
+              49.2,
+              8.4,
+              52.5,
+              18.3
+            ],
+            "BK_STAFF": [
+              50.7,
+              41.6,
+              55.0,
+              44.4
+            ],
+            "BK_WASTE": [
+              93.3,
+              6.3,
+              98.8,
+              9.1
+            ],
+            "HALL": [
+              48.3,
+              22.1,
+              52.8,
+              41.6
+            ],
+            "IM01": [
+              59.0,
+              36.5,
+              67.1,
+              41.8
+            ],
+            "IM02": [
+              61.3,
+              41.8,
+              65.3,
+              50.5
+            ],
+            "IM03": [
+              56.2,
+              45.1,
+              61.2,
+              53.6
+            ],
+            "IM04": [
+              53.6,
+              33.2,
+              60.8,
+              36.5
+            ],
+            "IM05": [
+              67.1,
+              35.0,
+              72.6,
+              38.3
+            ],
+            "IM06": [
+              65.3,
+              41.8,
+              68.6,
+              47.3
+            ],
+            "IM07": [
+              55.0,
+              37.6,
+              57.7,
+              43.6
+            ],
+            "IMH": [
+              60.8,
+              27.9,
+              64.2,
+              36.5
+            ],
+            "LABG": [
+              97.0,
+              9.1,
+              100.4,
+              13.4
+            ],
+            "MAINW": [
+              52.8,
+              24.5,
+              93.3,
+              27.9
+            ],
+            "RX01": [
+              52.5,
+              11.2,
+              63.2,
+              16.2
+            ],
+            "RX02": [
+              52.5,
+              16.2,
+              60.9,
+              20.1
+            ],
+            "RX03": [
+              63.2,
+              11.2,
+              71.7,
+              17.5
+            ],
+            "RX04": [
+              65.0,
+              6.3,
+              71.7,
+              11.2
+            ],
+            "WRX": [
+              40.3,
+              18.3,
+              52.5,
+              22.1
+            ],
+            "_consult_IM01": [
+              57.7,
+              41.8,
+              61.3,
+              45.1
+            ],
+            "_dispense": [
+              52.5,
+              8.4,
+              65.0,
+              11.2
+            ]
+          },
+          "doors": [
+            {
+              "a": "HALL",
+              "b": "@main",
+              "width": 3,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "interface",
+              "id": "gate/main",
+              "axis": 0,
+              "anchor": "main",
+              "point": [
+                48.3,
+                39.0
+              ],
+              "path": [
+                [
+                  0.0,
+                  47.0
+                ],
+                [
+                  47.699999999999996,
+                  39.0
+                ],
+                [
+                  48.3,
+                  39.0
+                ]
+              ]
+            },
+            {
+              "a": "BK_STAFF",
+              "b": "@staff",
+              "width": 1.6,
+              "roles": [
+                "staff"
+              ],
+              "kind": "interface",
+              "id": "gate/staff",
+              "axis": 1,
+              "anchor": "staff",
+              "point": [
+                52.1,
+                44.4
+              ],
+              "path": [
+                [
+                  46.8,
+                  85.0
+                ],
+                [
+                  52.1,
+                  45.0
+                ],
+                [
+                  52.1,
+                  44.4
+                ]
+              ]
+            },
+            {
+              "a": "BK_LOG",
+              "b": "@logistics",
+              "width": 1.6,
+              "roles": [
+                "staff",
+                "logistics"
+              ],
+              "kind": "interface",
+              "id": "gate/logistics",
+              "axis": 1,
+              "anchor": "logistics",
+              "point": [
+                51.1,
+                8.4
+              ],
+              "path": [
+                [
+                  59.04,
+                  0.0
+                ],
+                [
+                  51.1,
+                  7.800000000000001
+                ],
+                [
+                  51.1,
+                  8.4
+                ]
+              ]
+            },
+            {
+              "a": "BK_WASTE",
+              "b": "@waste",
+              "width": 1.6,
+              "roles": [
+                "staff",
+                "waste"
+              ],
+              "kind": "interface",
+              "id": "gate/waste",
+              "axis": 1,
+              "anchor": "waste",
+              "point": [
+                94.7,
+                6.3
+              ],
+              "path": [
+                [
+                  89.42,
+                  0.0
+                ],
+                [
+                  94.7,
+                  5.7
+                ],
+                [
+                  94.7,
+                  6.3
+                ]
+              ]
+            },
+            {
+              "a": "MAINW",
+              "b": "ARR",
+              "width": 1.8,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "open",
+              "id": "L5/ARR",
+              "axis": 0,
+              "point": [
+                93.3,
+                25.7
+              ]
+            },
+            {
+              "a": "ARR",
+              "b": "LABG",
+              "width": 1.8,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "open",
+              "id": "L6/LABG",
+              "axis": 0,
+              "point": [
+                97.0,
+                12.2
+              ]
+            },
+            {
+              "a": "LABG",
+              "b": "BK_WASTE",
+              "width": 1.1,
+              "roles": [
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L13/BK_WASTE",
+              "axis": 1,
+              "point": [
+                97.9,
+                9.1
+              ]
+            },
+            {
+              "a": "WRX",
+              "b": "RX02",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L25/RX02",
+              "axis": 0,
+              "point": [
+                52.5,
+                19.2
+              ]
+            },
+            {
+              "a": "_dispense",
+              "b": "RX03",
+              "width": 1.1,
+              "roles": [
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L28/RX03",
+              "axis": 1,
+              "point": [
+                64.1,
+                11.2
+              ]
+            },
+            {
+              "a": "IM01",
+              "b": "IM04",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L62/IM04",
+              "axis": 1,
+              "point": [
+                59.9,
+                36.5
+              ]
+            },
+            {
+              "a": "IM01",
+              "b": "IM05",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L63/IM05",
+              "axis": 0,
+              "point": [
+                67.1,
+                37.4
+              ]
+            },
+            {
+              "a": "IM01",
+              "b": "IM06",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L64/IM06",
+              "axis": 1,
+              "point": [
+                66.2,
+                41.8
+              ]
+            },
+            {
+              "a": "IM07",
+              "b": "_consult_IM01",
+              "width": 1.1,
+              "roles": [
+                "staff"
+              ],
+              "kind": "door",
+              "id": "clinical/door/IM07/_consult_IM01",
+              "axis": 0,
+              "point": [
+                57.7,
+                42.7
+              ]
+            },
+            {
+              "a": "BK_STAFF",
+              "b": "IM07",
+              "width": 1.1,
+              "roles": [
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L65/IM07",
+              "axis": 0,
+              "point": [
+                55.0,
+                42.5
+              ]
+            },
+            {
+              "a": "HALL",
+              "b": "BK_STAFF",
+              "width": 1.1,
+              "roles": [
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L11/BK_STAFF",
+              "axis": 1,
+              "point": [
+                51.6,
+                41.6
+              ]
+            },
+            {
+              "a": "IM01",
+              "b": "_consult_IM01",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "clinical/door/IM01/_consult_IM01",
+              "axis": 1,
+              "point": [
+                59.9,
+                41.8
+              ]
+            },
+            {
+              "a": "HALL",
+              "b": "MAINW",
+              "width": 1.8,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "open",
+              "id": "L1/MAINW",
+              "axis": 0,
+              "point": [
+                52.8,
+                25.7
+              ]
+            },
+            {
+              "a": "MAINW",
+              "b": "IMH",
+              "width": 1.8,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "open",
+              "id": "L3/IMH",
+              "axis": 1,
+              "point": [
+                62.0,
+                27.9
+              ]
+            },
+            {
+              "a": "BK_LOG",
+              "b": "_dispense",
+              "width": 1.1,
+              "roles": [
+                "staff",
+                "logistics"
+              ],
+              "kind": "door",
+              "id": "L24/_dispense",
+              "axis": 0,
+              "point": [
+                52.5,
+                9.3
+              ]
+            },
+            {
+              "a": "_dispense",
+              "b": "RX04",
+              "width": 1.1,
+              "roles": [
+                "staff",
+                "logistics"
+              ],
+              "kind": "door",
+              "id": "L29/RX04",
+              "axis": 0,
+              "point": [
+                65.0,
+                9.3
+              ]
+            },
+            {
+              "a": "WRX",
+              "b": "BK_LOG",
+              "width": 1.1,
+              "roles": [
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L12/BK_LOG",
+              "axis": 1,
+              "point": [
+                50.1,
+                18.3
+              ]
+            },
+            {
+              "a": "_consult_IM01",
+              "b": "IM02",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L60/IM02",
+              "axis": 0,
+              "point": [
+                61.3,
+                42.7
+              ]
+            },
+            {
+              "a": "HALL",
+              "b": "WRX",
+              "width": 1.8,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "open",
+              "id": "L8/WRX",
+              "axis": 1,
+              "point": [
+                49.5,
+                22.1
+              ]
+            },
+            {
+              "a": "IMH",
+              "b": "IM01",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L59/IM01",
+              "axis": 1,
+              "point": [
+                61.7,
+                36.5
+              ]
+            },
+            {
+              "a": "_consult_IM01",
+              "b": "IM03",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L61/IM03",
+              "axis": 1,
+              "point": [
+                58.6,
+                45.1
+              ]
+            },
+            {
+              "a": "RX02",
+              "b": "RX01",
+              "width": 1.1,
+              "roles": [
+                "patient"
+              ],
+              "kind": "window",
+              "id": "L26/RX01",
+              "axis": 1,
+              "point": [
+                53.4,
+                16.2
+              ]
+            },
+            {
+              "a": "_dispense",
+              "b": "RX01",
+              "width": 1.1,
+              "roles": [
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L27/RX01",
+              "axis": 1,
+              "point": [
+                53.4,
+                11.2
+              ]
+            }
+          ],
+          "parts": {
+            "ARR": [
+              "ARR"
+            ],
+            "BK_LOG": [
+              "BK_LOG"
+            ],
+            "BK_STAFF": [
+              "BK_STAFF"
+            ],
+            "BK_WASTE": [
+              "BK_WASTE"
+            ],
+            "HALL": [
+              "HALL"
+            ],
+            "IM01": [
+              "IM01"
+            ],
+            "IM02": [
+              "IM02"
+            ],
+            "IM03": [
+              "IM03"
+            ],
+            "IM04": [
+              "IM04"
+            ],
+            "IM05": [
+              "IM05"
+            ],
+            "IM06": [
+              "IM06"
+            ],
+            "IM07": [
+              "IM07"
+            ],
+            "IMH": [
+              "IMH"
+            ],
+            "LABG": [
+              "LABG"
+            ],
+            "MAINW": [
+              "MAINW"
+            ],
+            "RX01": [
+              "RX01"
+            ],
+            "RX02": [
+              "RX02"
+            ],
+            "RX03": [
+              "RX03"
+            ],
+            "RX04": [
+              "RX04"
+            ],
+            "WRX": [
+              "WRX"
+            ],
+            "_consult_IM01": [
+              "_consult_IM01"
+            ],
+            "_dispense": [
+              "_dispense"
+            ]
+          },
+          "pitch": 8,
+          "reference_pitch": 8,
+          "courts": [],
+          "columns": [
+            [
+              40.3,
+              21.6
+            ],
+            [
+              48.3,
+              22.1
+            ],
+            [
+              48.3,
+              27.9
+            ],
+            [
+              48.3,
+              36.5
+            ],
+            [
+              56.2,
+              16.2
+            ],
+            [
+              52.8,
+              22.1
+            ],
+            [
+              56.2,
+              27.9
+            ],
+            [
+              56.2,
+              36.5
+            ],
+            [
+              56.2,
+              45.1
+            ],
+            [
+              56.2,
+              53.6
+            ],
+            [
+              63.2,
+              13.4
+            ],
+            [
+              64.2,
+              27.9
+            ],
+            [
+              64.2,
+              36.5
+            ],
+            [
+              63.7,
+              41.8
+            ],
+            [
+              71.7,
+              6.3
+            ],
+            [
+              71.7,
+              13.4
+            ],
+            [
+              71.7,
+              27.9
+            ],
+            [
+              72.6,
+              36.0
+            ],
+            [
+              78.9,
+              27.9
+            ],
+            [
+              86.1,
+              27.9
+            ],
+            [
+              93.3,
+              6.3
+            ],
+            [
+              93.3,
+              13.4
+            ],
+            [
+              93.3,
+              20.1
+            ],
+            [
+              93.3,
+              27.9
+            ],
+            [
+              100.4,
+              13.4
+            ]
+          ],
+          "grid": [
+            [
+              40.3,
+              48.3,
+              56.2,
+              64.2,
+              71.7,
+              78.9,
+              86.1,
+              93.3,
+              100.4
+            ],
+            [
+              6.3,
+              13.4,
+              20.1,
+              27.9,
+              36.5,
+              45.1,
+              53.6
+            ]
+          ],
+          "bays": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              3,
+              7
+            ],
+            [
+              6,
+              7
+            ],
+            [
+              7,
+              8
+            ],
+            [
+              8,
+              9
+            ],
+            [
+              4,
+              10
+            ],
+            [
+              6,
+              11
+            ],
+            [
+              7,
+              12
+            ],
+            [
+              11,
+              12
+            ],
+            [
+              8,
+              13
+            ],
+            [
+              12,
+              13
+            ],
+            [
+              10,
+              15
+            ],
+            [
+              14,
+              15
+            ],
+            [
+              11,
+              16
+            ],
+            [
+              12,
+              17
+            ],
+            [
+              16,
+              17
+            ],
+            [
+              16,
+              18
+            ],
+            [
+              18,
+              19
+            ],
+            [
+              20,
+              21
+            ],
+            [
+              21,
+              22
+            ],
+            [
+              19,
+              23
+            ],
+            [
+              22,
+              23
+            ],
+            [
+              21,
+              24
+            ]
+          ],
+          "shift_limit": 4.0
+        },
+        "enclosure": {
+          "axis_holes": 1,
+          "wall_cavities_m2": [
+            56.2064
+          ],
+          "unassigned_m2": 188.52,
+          "other_recesses": [
+            {
+              "bounds": [
+                55.0,
+                43.6,
+                57.7,
+                45.1
+              ],
+              "area_m2": 3.21,
+              "mouth_m": 1.9,
+              "condition": "shallow"
+            },
+            {
+              "bounds": [
+                67.1,
+                38.3,
+                68.6,
+                41.8
+              ],
+              "area_m2": 5.25,
+              "mouth_m": 3.5,
+              "condition": "shallow"
+            },
+            {
+              "bounds": [
+                64.2,
+                35.0,
+                67.1,
+                36.5
+              ],
+              "area_m2": 4.35,
+              "mouth_m": 2.9,
+              "condition": "shallow"
+            },
+            {
+              "bounds": [
+                52.5,
+                20.1,
+                52.8,
+                22.1
+              ],
+              "area_m2": 0.6,
+              "mouth_m": 2.0,
+              "condition": "shallow"
+            },
+            {
+              "bounds": [
+                60.9,
+                16.2,
+                63.2,
+                17.5
+              ],
+              "area_m2": 2.99,
+              "mouth_m": 2.3,
+              "condition": "shallow"
+            },
+            {
+              "bounds": [
+                64.2,
+                27.9,
+                72.6,
+                36.5
+              ],
+              "area_m2": 63.99,
+              "mouth_m": 7.1,
+              "condition": "shallow"
+            }
+          ],
+          "voids": [
+            {
+              "spaces": [
+                "HALL",
+                "MAINW",
+                "RX01",
+                "RX02",
+                "RX03",
+                "WRX"
+              ],
+              "axis_m2": 114.83,
+              "bounds": [
+                52.5,
+                16.2,
+                71.7,
+                24.5
+              ],
+              "outline": [
+                [
+                  60.9,
+                  16.2
+                ],
+                [
+                  60.9,
+                  20.1
+                ],
+                [
+                  52.5,
+                  20.1
+                ],
+                [
+                  52.5,
+                  22.1
+                ],
+                [
+                  52.8,
+                  22.1
+                ],
+                [
+                  52.8,
+                  24.5
+                ],
+                [
+                  71.7,
+                  24.5
+                ],
+                [
+                  71.7,
+                  17.5
+                ],
+                [
+                  63.2,
+                  17.5
+                ],
+                [
+                  63.2,
+                  16.2
+                ],
+                [
+                  60.9,
+                  16.2
+                ]
+              ],
+              "holes": []
+            },
+            {
+              "spaces": [
+                "BK_STAFF",
+                "HALL",
+                "IM01",
+                "IM04",
+                "IM07",
+                "IMH",
+                "MAINW",
+                "_consult_IM01"
+              ],
+              "axis_m2": 66.12,
+              "bounds": [
+                52.8,
+                27.9,
+                60.8,
+                41.8
+              ],
+              "outline": [
+                [
+                  53.6,
+                  33.2
+                ],
+                [
+                  60.8,
+                  33.2
+                ],
+                [
+                  60.8,
+                  27.9
+                ],
+                [
+                  52.8,
+                  27.9
+                ],
+                [
+                  52.8,
+                  41.6
+                ],
+                [
+                  55.0,
+                  41.6
+                ],
+                [
+                  55.0,
+                  37.6
+                ],
+                [
+                  57.7,
+                  37.6
+                ],
+                [
+                  57.7,
+                  41.8
+                ],
+                [
+                  59.0,
+                  41.8
+                ],
+                [
+                  59.0,
+                  36.5
+                ],
+                [
+                  53.6,
+                  36.5
+                ],
+                [
+                  53.6,
+                  33.2
+                ]
+              ],
+              "holes": []
+            },
+            {
+              "spaces": [
+                "ARR",
+                "BK_WASTE",
+                "LABG"
+              ],
+              "axis_m2": 7.03,
+              "bounds": [
+                93.3,
+                9.1,
+                97.0,
+                11.0
+              ],
+              "outline": [
+                [
+                  93.3,
+                  9.1
+                ],
+                [
+                  93.3,
+                  11.0
+                ],
+                [
+                  97.0,
+                  11.0
+                ],
+                [
+                  97.0,
+                  9.1
+                ],
+                [
+                  93.3,
+                  9.1
+                ]
+              ],
+              "holes": []
+            },
+            {
+              "spaces": [
+                "IM02",
+                "IM03",
+                "_consult_IM01"
+              ],
+              "axis_m2": 0.54,
+              "bounds": [
+                61.2,
+                45.1,
+                61.3,
+                50.5
+              ],
+              "outline": [
+                [
+                  61.2,
+                  50.5
+                ],
+                [
+                  61.3,
+                  50.5
+                ],
+                [
+                  61.3,
+                  45.1
+                ],
+                [
+                  61.2,
+                  45.1
+                ],
+                [
+                  61.2,
+                  50.5
+                ]
+              ],
+              "holes": []
+            }
+          ],
+          "short_steps": [
+            {
+              "pair": [
+                "HALL",
+                "WRX"
+              ],
+              "edge": 2,
+              "offset_m": 0.3
+            },
+            {
+              "pair": [
+                "IM03",
+                "_consult_IM01"
+              ],
+              "edge": 2,
+              "offset_m": 0.1
+            }
+          ],
+          "shared_m": 104.6,
+          "shared": [
+            [
+              "ARR",
+              "LABG",
+              2.4
+            ],
+            [
+              "ARR",
+              "MAINW",
+              2.4
+            ],
+            [
+              "BK_LOG",
+              "RX01",
+              5.0
+            ],
+            [
+              "BK_LOG",
+              "RX02",
+              2.1
+            ],
+            [
+              "BK_LOG",
+              "WRX",
+              3.3
+            ],
+            [
+              "BK_LOG",
+              "_dispense",
+              2.8
+            ],
+            [
+              "BK_STAFF",
+              "HALL",
+              2.1
+            ],
+            [
+              "BK_STAFF",
+              "IM07",
+              2.0
+            ],
+            [
+              "BK_WASTE",
+              "LABG",
+              1.8
+            ],
+            [
+              "HALL",
+              "MAINW",
+              3.4
+            ],
+            [
+              "HALL",
+              "WRX",
+              4.2
+            ],
+            [
+              "IM01",
+              "IM02",
+              4.0
+            ],
+            [
+              "IM01",
+              "IM04",
+              1.8
+            ],
+            [
+              "IM01",
+              "IM05",
+              1.8
+            ],
+            [
+              "IM01",
+              "IM06",
+              1.8
+            ],
+            [
+              "IM01",
+              "IMH",
+              3.4
+            ],
+            [
+              "IM01",
+              "_consult_IM01",
+              2.3
+            ],
+            [
+              "IM02",
+              "IM06",
+              5.5
+            ],
+            [
+              "IM02",
+              "_consult_IM01",
+              3.3
+            ],
+            [
+              "IM03",
+              "_consult_IM01",
+              3.5
+            ],
+            [
+              "IM04",
+              "IMH",
+              3.3
+            ],
+            [
+              "IM07",
+              "_consult_IM01",
+              1.8
+            ],
+            [
+              "IMH",
+              "MAINW",
+              3.4
+            ],
+            [
+              "RX01",
+              "RX02",
+              8.4
+            ],
+            [
+              "RX01",
+              "RX03",
+              5.0
+            ],
+            [
+              "RX01",
+              "_dispense",
+              10.7
+            ],
+            [
+              "RX02",
+              "WRX",
+              1.8
+            ],
+            [
+              "RX03",
+              "RX04",
+              6.7
+            ],
+            [
+              "RX03",
+              "_dispense",
+              1.8
+            ],
+            [
+              "RX04",
+              "_dispense",
+              2.8
+            ]
+          ],
+          "facade_m": 400.4,
+          "axis_m2": 850.62,
+          "shell_m2": 913.496
+        },
+        "gaps": [
+          {
+            "spaces": [
+              "HALL",
+              "MAINW",
+              "RX01",
+              "RX02",
+              "RX03",
+              "WRX"
+            ],
+            "axis_m2": 114.83,
+            "bounds": [
+              52.5,
+              16.2,
+              71.7,
+              24.5
+            ],
+            "outline": [
+              [
+                60.9,
+                16.2
+              ],
+              [
+                60.9,
+                20.1
+              ],
+              [
+                52.5,
+                20.1
+              ],
+              [
+                52.5,
+                22.1
+              ],
+              [
+                52.8,
+                22.1
+              ],
+              [
+                52.8,
+                24.5
+              ],
+              [
+                71.7,
+                24.5
+              ],
+              [
+                71.7,
+                17.5
+              ],
+              [
+                63.2,
+                17.5
+              ],
+              [
+                63.2,
+                16.2
+              ],
+              [
+                60.9,
+                16.2
+              ]
+            ],
+            "holes": []
+          },
+          {
+            "spaces": [
+              "BK_STAFF",
+              "HALL",
+              "IM01",
+              "IM04",
+              "IM07",
+              "IMH",
+              "MAINW",
+              "_consult_IM01"
+            ],
+            "axis_m2": 66.12,
+            "bounds": [
+              52.8,
+              27.9,
+              60.8,
+              41.8
+            ],
+            "outline": [
+              [
+                53.6,
+                33.2
+              ],
+              [
+                60.8,
+                33.2
+              ],
+              [
+                60.8,
+                27.9
+              ],
+              [
+                52.8,
+                27.9
+              ],
+              [
+                52.8,
+                41.6
+              ],
+              [
+                55.0,
+                41.6
+              ],
+              [
+                55.0,
+                37.6
+              ],
+              [
+                57.7,
+                37.6
+              ],
+              [
+                57.7,
+                41.8
+              ],
+              [
+                59.0,
+                41.8
+              ],
+              [
+                59.0,
+                36.5
+              ],
+              [
+                53.6,
+                36.5
+              ],
+              [
+                53.6,
+                33.2
+              ]
+            ],
+            "holes": []
+          },
+          {
+            "spaces": [
+              "ARR",
+              "BK_WASTE",
+              "LABG"
+            ],
+            "axis_m2": 7.03,
+            "bounds": [
+              93.3,
+              9.1,
+              97.0,
+              11.0
+            ],
+            "outline": [
+              [
+                93.3,
+                9.1
+              ],
+              [
+                93.3,
+                11.0
+              ],
+              [
+                97.0,
+                11.0
+              ],
+              [
+                97.0,
+                9.1
+              ],
+              [
+                93.3,
+                9.1
+              ]
+            ],
+            "holes": []
+          },
+          {
+            "spaces": [
+              "IM02",
+              "IM03",
+              "_consult_IM01"
+            ],
+            "axis_m2": 0.54,
+            "bounds": [
+              61.2,
+              45.1,
+              61.3,
+              50.5
+            ],
+            "outline": [
+              [
+                61.2,
+                50.5
+              ],
+              [
+                61.3,
+                50.5
+              ],
+              [
+                61.3,
+                45.1
+              ],
+              [
+                61.2,
+                45.1
+              ],
+              [
+                61.2,
+                50.5
+              ]
+            ],
+            "holes": []
+          }
+        ],
+        "errors": [
+          "gross",
+          "enclosure"
+        ],
+        "post_trials": [
+          {
+            "extra": null,
+            "reference": null,
+            "status": "OPTIMAL",
+            "deterministic": 0.04262490171326566,
+            "protected_strips": {
+              "ARR": {
+                "axis": 0,
+                "start": 93.48,
+                "width": 3
+              },
+              "BK_LOG": {
+                "axis": 0,
+                "start": 49.300000000000004,
+                "width": 2.4
+              },
+              "BK_STAFF": {
+                "axis": 1,
+                "start": 41.7,
+                "width": 2.4
+              },
+              "BK_WASTE": {
+                "axis": 1,
+                "start": 6.4799999999999995,
+                "width": 2.4
+              },
+              "HALL": {
+                "axis": 0,
+                "start": 48.48,
+                "width": 3.5
+              },
+              "IM01": {
+                "axis": 1,
+                "start": 36.68,
+                "width": 2.4
+              },
+              "IMH": {
+                "axis": 0,
+                "start": 60.9,
+                "width": 3
+              },
+              "LABG": {
+                "axis": 0,
+                "start": 97.1,
+                "width": 3
+              },
+              "MAINW": {
+                "axis": 1,
+                "start": 24.6,
+                "width": 3
+              },
+              "RX02": {
+                "axis": 1,
+                "start": 16.38,
+                "width": 2.4
+              },
+              "WRX": {
+                "axis": 1,
+                "start": 18.400000000000002,
+                "width": 3
+              },
+              "_consult_IM01": {
+                "axis": 1,
+                "start": 41.9,
+                "width": 2.4
+              },
+              "_dispense": {
+                "axis": 1,
+                "start": 8.5,
+                "width": 2.4
+              }
+            },
+            "strip_errors": []
+          }
+        ],
+        "posts": {
+          "door_hits": [],
+          "free_posts": 0,
+          "count": 25,
+          "max_shift": 3.944616584663209,
+          "max_bay": 8.600000000000001,
+          "bays": 29
+        },
+        "strip_m": {
+          "RX02": 3.62,
+          "IM01": 4.94,
+          "HALL": 4.14,
+          "MAINW": 3.12,
+          "IMH": 3.12,
+          "ARR": 3.42,
+          "LABG": 3.12,
+          "WRX": 3.02,
+          "BK_STAFF": 2.6,
+          "BK_LOG": 3.1,
+          "BK_WASTE": 2.52,
+          "_dispense": 2.6,
+          "_consult_IM01": 3.1
+        },
+        "review": {
+          "errors": [
+            "unassigned void (52.8, 27.9, 60.8, 41.8)"
+          ],
+          "areas": {
+            "RX02": 30.3112,
+            "RX01": 50.3424,
+            "RX03": 50.5724,
+            "RX04": 30.5436,
+            "IM01": 40.2324,
+            "IM02": 32.2712,
+            "IM03": 39.8272,
+            "IM04": 21.6712,
+            "IM05": 16.4012,
+            "IM06": 16.43,
+            "IM07": 14.5,
+            "HALL": 82.9196,
+            "MAINW": 128.8096,
+            "IMH": 26.8672,
+            "ARR": 54.8924,
+            "LABG": 13.1136,
+            "WRX": 43.1424,
+            "BK_STAFF": 10.66,
+            "BK_LOG": 30.07,
+            "BK_WASTE": 13.7736,
+            "_dispense": 31.98,
+            "_consult_IM01": 10.54
+          },
+          "verified": [
+            "L1/MAINW",
+            "L11/BK_STAFF",
+            "L12/BK_LOG",
+            "L13/BK_WASTE",
+            "L24/_dispense",
+            "L25/RX02",
+            "L26/RX01",
+            "L27/RX01",
+            "L28/RX03",
+            "L29/RX04",
+            "L3/IMH",
+            "L37/RX03",
+            "L5/ARR",
+            "L59/IM01",
+            "L6/LABG",
+            "L60/IM02",
+            "L61/IM03",
+            "L62/IM04",
+            "L63/IM05",
+            "L64/IM06",
+            "L65/IM07",
+            "L8/WRX",
+            "clinical/door/IM01/_consult_IM01",
+            "clinical/door/IM07/_consult_IM01",
+            "clinical/route/IM02",
+            "clinical/route/IM03",
+            "gate/logistics",
+            "gate/main",
+            "gate/staff",
+            "gate/waste",
+            "service/IM01/IM02",
+            "service/IM01/IM03",
+            "service/IM01/IM04",
+            "service/IM01/IM05",
+            "service/IM01/IM06",
+            "team/7"
+          ],
+          "relaxed": [],
+          "service": {},
+          "levels": {
+            "patient@main": {
+              "@main": 0,
+              "HALL": 1,
+              "MAINW": 2,
+              "WRX": 2,
+              "ARR": 3,
+              "IMH": 3,
+              "RX02": 3,
+              "LABG": 4,
+              "IM01": 4,
+              "_consult_IM01": 5,
+              "IM04": 5,
+              "IM05": 5,
+              "IM06": 5,
+              "IM02": 6,
+              "IM03": 6
+            },
+            "waste@waste": {
+              "@waste": 0,
+              "BK_WASTE": 1
+            },
+            "logistics@logistics": {
+              "@logistics": 0,
+              "BK_LOG": 1,
+              "_dispense": 2,
+              "RX04": 3
+            },
+            "staff@logistics": {
+              "@logistics": 0,
+              "BK_LOG": 1,
+              "_dispense": 2,
+              "WRX": 2,
+              "RX02": 3,
+              "HALL": 3,
+              "BK_STAFF": 4,
+              "MAINW": 4,
+              "ARR": 5,
+              "IMH": 5,
+              "LABG": 6,
+              "IM01": 6,
+              "BK_WASTE": 7,
+              "_consult_IM01": 7,
+              "RX03": 3,
+              "RX04": 3,
+              "RX01": 3,
+              "@main": 4,
+              "@staff": 5,
+              "IM07": 5,
+              "IM04": 7,
+              "IM05": 7,
+              "IM06": 7,
+              "@waste": 8,
+              "IM02": 8,
+              "IM03": 8
+            },
+            "staff@main": {
+              "@main": 0,
+              "HALL": 1,
+              "BK_STAFF": 2,
+              "MAINW": 2,
+              "WRX": 2,
+              "ARR": 3,
+              "IMH": 3,
+              "RX02": 3,
+              "BK_LOG": 3,
+              "LABG": 4,
+              "IM01": 4,
+              "_dispense": 4,
+              "BK_WASTE": 5,
+              "_consult_IM01": 5,
+              "@staff": 3,
+              "IM07": 3,
+              "@logistics": 4,
+              "IM04": 5,
+              "IM05": 5,
+              "IM06": 5,
+              "RX03": 5,
+              "RX04": 5,
+              "RX01": 5,
+              "@waste": 6,
+              "IM02": 6,
+              "IM03": 6
+            },
+            "staff@staff": {
+              "@staff": 0,
+              "BK_STAFF": 1,
+              "HALL": 2,
+              "MAINW": 3,
+              "WRX": 3,
+              "ARR": 4,
+              "IMH": 4,
+              "RX02": 4,
+              "BK_LOG": 4,
+              "LABG": 5,
+              "IM01": 5,
+              "_dispense": 5,
+              "BK_WASTE": 6,
+              "_consult_IM01": 6,
+              "IM07": 2,
+              "@main": 3,
+              "@logistics": 5,
+              "IM04": 6,
+              "IM05": 6,
+              "IM06": 6,
+              "RX03": 6,
+              "RX04": 6,
+              "RX01": 6,
+              "@waste": 7,
+              "IM02": 7,
+              "IM03": 7
+            },
+            "staff@waste": {
+              "@waste": 0,
+              "BK_WASTE": 1,
+              "LABG": 2,
+              "ARR": 3,
+              "MAINW": 4,
+              "HALL": 5,
+              "IMH": 5,
+              "BK_STAFF": 6,
+              "WRX": 6,
+              "IM01": 6,
+              "RX02": 7,
+              "BK_LOG": 7,
+              "_consult_IM01": 7,
+              "_dispense": 8,
+              "@main": 6,
+              "@staff": 7,
+              "IM07": 7,
+              "IM04": 7,
+              "IM05": 7,
+              "IM06": 7,
+              "@logistics": 8,
+              "IM02": 8,
+              "IM03": 8,
+              "RX03": 9,
+              "RX04": 9,
+              "RX01": 9
+            }
+          },
+          "faces": {
+            "gate/main": "W",
+            "gate/staff": "N",
+            "gate/logistics": "S",
+            "gate/waste": "S",
+            "L5/ARR": "E",
+            "L6/LABG": "E",
+            "L13/BK_WASTE": "S",
+            "L25/RX02": "E",
+            "L28/RX03": "N",
+            "L62/IM04": "S",
+            "L63/IM05": "E",
+            "L64/IM06": "N",
+            "clinical/door/IM07/_consult_IM01": "E",
+            "L65/IM07": "E",
+            "L11/BK_STAFF": "N",
+            "clinical/door/IM01/_consult_IM01": "N",
+            "L1/MAINW": "E",
+            "L3/IMH": "N",
+            "L24/_dispense": "E",
+            "L29/RX04": "E",
+            "L12/BK_LOG": "S",
+            "L60/IM02": "E",
+            "L8/WRX": "S",
+            "L59/IM01": "N",
+            "L61/IM03": "N",
+            "L26/RX01": "S",
+            "L27/RX01": "N"
+          },
+          "branches": {
+            "_consult_IM01": [
+              "IM01",
+              "IM02",
+              "IM03"
+            ],
+            "MAINW": [
+              "ARR",
+              "HALL",
+              "IMH"
+            ],
+            "IMH": [
+              "IM01",
+              "MAINW"
+            ],
+            "WRX": [
+              "HALL",
+              "RX02"
+            ],
+            "RX02": [
+              "WRX"
+            ],
+            "LABG": [
+              "ARR"
+            ],
+            "IM01": [
+              "IM04",
+              "IM05",
+              "IM06",
+              "IMH",
+              "_consult_IM01"
+            ],
+            "HALL": [
+              "MAINW",
+              "WRX"
+            ],
+            "ARR": [
+              "LABG",
+              "MAINW"
+            ]
+          },
+          "access": {
+            "patient": [
+              [
+                "@main",
+                "HALL"
+              ],
+              [
+                "ARR",
+                "LABG"
+              ],
+              [
+                "ARR",
+                "MAINW"
+              ],
+              [
+                "HALL",
+                "MAINW"
+              ],
+              [
+                "HALL",
+                "WRX"
+              ],
+              [
+                "IM01",
+                "IM04"
+              ],
+              [
+                "IM01",
+                "IM05"
+              ],
+              [
+                "IM01",
+                "IM06"
+              ],
+              [
+                "IM01",
+                "IMH"
+              ],
+              [
+                "IM01",
+                "_consult_IM01"
+              ],
+              [
+                "IM02",
+                "_consult_IM01"
+              ],
+              [
+                "IM03",
+                "_consult_IM01"
+              ],
+              [
+                "IMH",
+                "MAINW"
+              ],
+              [
+                "RX02",
+                "WRX"
+              ]
+            ],
+            "escort": [],
+            "waste": [
+              [
+                "@waste",
+                "BK_WASTE"
+              ]
+            ],
+            "logistics": [
+              [
+                "@logistics",
+                "BK_LOG"
+              ],
+              [
+                "BK_LOG",
+                "_dispense"
+              ],
+              [
+                "RX04",
+                "_dispense"
+              ]
+            ],
+            "staff": [
+              [
+                "@logistics",
+                "BK_LOG"
+              ],
+              [
+                "@main",
+                "HALL"
+              ],
+              [
+                "@staff",
+                "BK_STAFF"
+              ],
+              [
+                "@waste",
+                "BK_WASTE"
+              ],
+              [
+                "ARR",
+                "LABG"
+              ],
+              [
+                "ARR",
+                "MAINW"
+              ],
+              [
+                "BK_LOG",
+                "WRX"
+              ],
+              [
+                "BK_LOG",
+                "_dispense"
+              ],
+              [
+                "BK_STAFF",
+                "HALL"
+              ],
+              [
+                "BK_STAFF",
+                "IM07"
+              ],
+              [
+                "BK_WASTE",
+                "LABG"
+              ],
+              [
+                "HALL",
+                "MAINW"
+              ],
+              [
+                "HALL",
+                "WRX"
+              ],
+              [
+                "IM01",
+                "IM04"
+              ],
+              [
+                "IM01",
+                "IM05"
+              ],
+              [
+                "IM01",
+                "IM06"
+              ],
+              [
+                "IM01",
+                "IMH"
+              ],
+              [
+                "IM01",
+                "_consult_IM01"
+              ],
+              [
+                "IM02",
+                "_consult_IM01"
+              ],
+              [
+                "IM03",
+                "_consult_IM01"
+              ],
+              [
+                "IM07",
+                "_consult_IM01"
+              ],
+              [
+                "IMH",
+                "MAINW"
+              ],
+              [
+                "RX01",
+                "_dispense"
+              ],
+              [
+                "RX02",
+                "WRX"
+              ],
+              [
+                "RX03",
+                "_dispense"
+              ],
+              [
+                "RX04",
+                "_dispense"
+              ]
+            ]
+          }
+        },
+        "clinical": {
+          "IM02": {
+            "arrival": [
+              "@staff",
+              "BK_STAFF",
+              "IM07"
+            ],
+            "patient_arrival": [
+              "@main",
+              "HALL",
+              "MAINW",
+              "IMH",
+              "IM01"
+            ],
+            "staff": [
+              "IM07",
+              "_consult_IM01",
+              "IM02"
+            ],
+            "patient": [
+              "IM01",
+              "_consult_IM01",
+              "IM02"
+            ]
+          },
+          "IM03": {
+            "arrival": [
+              "@staff",
+              "BK_STAFF",
+              "IM07"
+            ],
+            "patient_arrival": [
+              "@main",
+              "HALL",
+              "MAINW",
+              "IMH",
+              "IM01"
+            ],
+            "staff": [
+              "IM07",
+              "_consult_IM01",
+              "IM03"
+            ],
+            "patient": [
+              "IM01",
+              "_consult_IM01",
+              "IM03"
+            ]
+          }
+        },
+        "bands": {
+          "RX02": {
+            "expected": [
+              30.0,
+              40.0
+            ],
+            "net": 30.3112,
+            "within": true
+          },
+          "RX01": {
+            "expected": [
+              50.0,
+              62.0
+            ],
+            "net": 50.3424,
+            "within": true
+          },
+          "RX03": {
+            "expected": [
+              50.0,
+              62.0
+            ],
+            "net": 50.5724,
+            "within": true
+          },
+          "RX04": {
+            "expected": [
+              30.0,
+              40.0
+            ],
+            "net": 30.5436,
+            "within": true
+          },
+          "IM01": {
+            "expected": [
+              40.0,
+              52.0
+            ],
+            "net": 40.2324,
+            "within": true
+          },
+          "IM02": {
+            "expected": [
+              32.0,
+              40.0
+            ],
+            "net": 32.2712,
+            "within": true
+          },
+          "IM03": {
+            "expected": [
+              32.0,
+              40.0
+            ],
+            "net": 39.8272,
+            "within": true
+          },
+          "IM04": {
+            "expected": [
+              18.0,
+              22.0
+            ],
+            "net": 21.6712,
+            "within": true
+          },
+          "IM05": {
+            "expected": [
+              16.0,
+              20.0
+            ],
+            "net": 16.4012,
+            "within": true
+          },
+          "IM06": {
+            "expected": [
+              16.0,
+              20.0
+            ],
+            "net": 16.43,
+            "within": true
+          },
+          "IM07": {
+            "expected": [
+              14.0,
+              18.0
+            ],
+            "net": 14.5,
+            "within": true
+          }
+        },
+        "walks": {
+          "IM07": {
+            "arrivals": {
+              "patient": {
+                "via": [
+                  "@main",
+                  "HALL",
+                  "MAINW",
+                  "IMH",
+                  "IM01"
+                ],
+                "cuts": [
+                  "gate/main",
+                  "L1/MAINW",
+                  "L3/IMH",
+                  "L59/IM01"
+                ],
+                "centres": [
+                  [
+                    48.3,
+                    39.0
+                  ],
+                  [
+                    52.8,
+                    25.7
+                  ],
+                  [
+                    62.0,
+                    27.9
+                  ],
+                  [
+                    61.7,
+                    36.5
+                  ]
+                ],
+                "indoor_m": 36.017,
+                "polyline": [
+                  [
+                    48.3,
+                    39.0
+                  ],
+                  [
+                    48.699999999999996,
+                    39.0
+                  ],
+                  [
+                    52.4,
+                    25.7
+                  ],
+                  [
+                    52.8,
+                    25.7
+                  ],
+                  [
+                    53.199999999999996,
+                    25.7
+                  ],
+                  [
+                    62.0,
+                    27.5
+                  ],
+                  [
+                    62.0,
+                    27.9
+                  ],
+                  [
+                    62.0,
+                    28.299999999999997
+                  ],
+                  [
+                    61.7,
+                    36.1
+                  ],
+                  [
+                    61.7,
+                    36.5
+                  ],
+                  [
+                    61.7,
+                    36.9
+                  ],
+                  [
+                    63.05,
+                    39.15
+                  ]
+                ]
+              },
+              "staff": {
+                "via": [
+                  "@staff",
+                  "BK_STAFF",
+                  "IM07"
+                ],
+                "cuts": [
+                  "gate/staff",
+                  "L65/IM07"
+                ],
+                "centres": [
+                  [
+                    52.1,
+                    44.4
+                  ],
+                  [
+                    55.0,
+                    42.5
+                  ]
+                ],
+                "indoor_m": 6.24,
+                "polyline": [
+                  [
+                    52.1,
+                    44.4
+                  ],
+                  [
+                    52.1,
+                    44.0
+                  ],
+                  [
+                    54.6,
+                    42.5
+                  ],
+                  [
+                    55.0,
+                    42.5
+                  ],
+                  [
+                    55.4,
+                    42.5
+                  ],
+                  [
+                    56.35,
+                    40.6
+                  ]
+                ]
+              },
+              "independent": {
+                "via": [
+                  "@staff",
+                  "BK_STAFF",
+                  "IM07"
+                ],
+                "cuts": [
+                  "gate/staff",
+                  "L65/IM07"
+                ],
+                "centres": [
+                  [
+                    52.1,
+                    44.4
+                  ],
+                  [
+                    55.0,
+                    42.5
+                  ]
+                ],
+                "indoor_m": 6.24,
+                "polyline": [
+                  [
+                    52.1,
+                    44.4
+                  ],
+                  [
+                    52.1,
+                    44.0
+                  ],
+                  [
+                    54.6,
+                    42.5
+                  ],
+                  [
+                    55.0,
+                    42.5
+                  ],
+                  [
+                    55.4,
+                    42.5
+                  ],
+                  [
+                    56.35,
+                    40.6
+                  ]
+                ]
+              }
+            },
+            "clinics": {
+              "IM02": {
+                "patient": {
+                  "via": [
+                    "IM01",
+                    "_consult_IM01",
+                    "IM02"
+                  ],
+                  "cuts": [
+                    "clinical/door/IM01/_consult_IM01",
+                    "L60/IM02"
+                  ],
+                  "centres": [
+                    [
+                      59.9,
+                      41.8
+                    ],
+                    [
+                      61.3,
+                      42.7
+                    ]
+                  ],
+                  "indoor_m": 10.392,
+                  "polyline": [
+                    [
+                      63.05,
+                      39.15
+                    ],
+                    [
+                      59.9,
+                      41.4
+                    ],
+                    [
+                      59.9,
+                      41.8
+                    ],
+                    [
+                      59.9,
+                      42.199999999999996
+                    ],
+                    [
+                      60.9,
+                      42.7
+                    ],
+                    [
+                      61.3,
+                      42.7
+                    ],
+                    [
+                      61.699999999999996,
+                      42.7
+                    ],
+                    [
+                      63.3,
+                      46.15
+                    ]
+                  ]
+                },
+                "staff": {
+                  "via": [
+                    "IM07",
+                    "_consult_IM01",
+                    "IM02"
+                  ],
+                  "cuts": [
+                    "clinical/door/IM07/_consult_IM01",
+                    "L60/IM02"
+                  ],
+                  "centres": [
+                    [
+                      57.7,
+                      42.7
+                    ],
+                    [
+                      61.3,
+                      42.7
+                    ]
+                  ],
+                  "indoor_m": 10.508,
+                  "polyline": [
+                    [
+                      56.35,
+                      40.6
+                    ],
+                    [
+                      57.300000000000004,
+                      42.7
+                    ],
+                    [
+                      57.7,
+                      42.7
+                    ],
+                    [
+                      58.1,
+                      42.7
+                    ],
+                    [
+                      60.9,
+                      42.7
+                    ],
+                    [
+                      61.3,
+                      42.7
+                    ],
+                    [
+                      61.699999999999996,
+                      42.7
+                    ],
+                    [
+                      63.3,
+                      46.15
+                    ]
+                  ]
+                },
+                "no_wait": {
+                  "via": [
+                    "IM07",
+                    "_consult_IM01",
+                    "IM02"
+                  ],
+                  "cuts": [
+                    "clinical/door/IM07/_consult_IM01",
+                    "L60/IM02"
+                  ],
+                  "centres": [
+                    [
+                      57.7,
+                      42.7
+                    ],
+                    [
+                      61.3,
+                      42.7
+                    ]
+                  ],
+                  "indoor_m": 10.508,
+                  "polyline": [
+                    [
+                      56.35,
+                      40.6
+                    ],
+                    [
+                      57.300000000000004,
+                      42.7
+                    ],
+                    [
+                      57.7,
+                      42.7
+                    ],
+                    [
+                      58.1,
+                      42.7
+                    ],
+                    [
+                      60.9,
+                      42.7
+                    ],
+                    [
+                      61.3,
+                      42.7
+                    ],
+                    [
+                      61.699999999999996,
+                      42.7
+                    ],
+                    [
+                      63.3,
+                      46.15
+                    ]
+                  ]
+                },
+                "independent": null
+              },
+              "IM03": {
+                "patient": {
+                  "via": [
+                    "IM01",
+                    "_consult_IM01",
+                    "IM03"
+                  ],
+                  "cuts": [
+                    "clinical/door/IM01/_consult_IM01",
+                    "L61/IM03"
+                  ],
+                  "centres": [
+                    [
+                      59.9,
+                      41.8
+                    ],
+                    [
+                      58.6,
+                      45.1
+                    ]
+                  ],
+                  "indoor_m": 12.14,
+                  "polyline": [
+                    [
+                      63.05,
+                      39.15
+                    ],
+                    [
+                      59.9,
+                      41.4
+                    ],
+                    [
+                      59.9,
+                      41.8
+                    ],
+                    [
+                      59.9,
+                      42.199999999999996
+                    ],
+                    [
+                      58.6,
+                      44.7
+                    ],
+                    [
+                      58.6,
+                      45.1
+                    ],
+                    [
+                      58.6,
+                      45.5
+                    ],
+                    [
+                      58.7,
+                      49.35
+                    ]
+                  ]
+                },
+                "staff": {
+                  "via": [
+                    "IM07",
+                    "_consult_IM01",
+                    "IM03"
+                  ],
+                  "cuts": [
+                    "clinical/door/IM07/_consult_IM01",
+                    "L61/IM03"
+                  ],
+                  "centres": [
+                    [
+                      57.7,
+                      42.7
+                    ],
+                    [
+                      58.6,
+                      45.1
+                    ]
+                  ],
+                  "indoor_m": 9.818,
+                  "polyline": [
+                    [
+                      56.35,
+                      40.6
+                    ],
+                    [
+                      57.300000000000004,
+                      42.7
+                    ],
+                    [
+                      57.7,
+                      42.7
+                    ],
+                    [
+                      58.1,
+                      42.7
+                    ],
+                    [
+                      58.6,
+                      44.7
+                    ],
+                    [
+                      58.6,
+                      45.1
+                    ],
+                    [
+                      58.6,
+                      45.5
+                    ],
+                    [
+                      58.7,
+                      49.35
+                    ]
+                  ]
+                },
+                "no_wait": {
+                  "via": [
+                    "IM07",
+                    "_consult_IM01",
+                    "IM03"
+                  ],
+                  "cuts": [
+                    "clinical/door/IM07/_consult_IM01",
+                    "L61/IM03"
+                  ],
+                  "centres": [
+                    [
+                      57.7,
+                      42.7
+                    ],
+                    [
+                      58.6,
+                      45.1
+                    ]
+                  ],
+                  "indoor_m": 9.818,
+                  "polyline": [
+                    [
+                      56.35,
+                      40.6
+                    ],
+                    [
+                      57.300000000000004,
+                      42.7
+                    ],
+                    [
+                      57.7,
+                      42.7
+                    ],
+                    [
+                      58.1,
+                      42.7
+                    ],
+                    [
+                      58.6,
+                      44.7
+                    ],
+                    [
+                      58.6,
+                      45.1
+                    ],
+                    [
+                      58.6,
+                      45.5
+                    ],
+                    [
+                      58.7,
+                      49.35
+                    ]
+                  ]
+                },
+                "independent": null
+              }
+            },
+            "counts": {
+              "patient": 2,
+              "patient_post": 2,
+              "staff": 2,
+              "staff_post": 2,
+              "no_wait": 2,
+              "no_wait_post": 2,
+              "independent": 0,
+              "independent_post": 0
+            },
+            "gates": {
+              "@main": {
+                "role": "patient",
+                "own_receiver": {
+                  "via": [
+                    "@main",
+                    "HALL"
+                  ],
+                  "cuts": [
+                    "gate/main"
+                  ],
+                  "centres": [
+                    [
+                      48.3,
+                      39.0
+                    ]
+                  ],
+                  "indoor_m": 7.785,
+                  "polyline": [
+                    [
+                      48.3,
+                      39.0
+                    ],
+                    [
+                      48.699999999999996,
+                      39.0
+                    ],
+                    [
+                      50.55,
+                      31.85
+                    ]
+                  ]
+                },
+                "local_rooms": {
+                  "IM01": {
+                    "via": [
+                      "@main",
+                      "HALL",
+                      "MAINW",
+                      "IMH",
+                      "IM01"
+                    ],
+                    "cuts": [
+                      "gate/main",
+                      "L1/MAINW",
+                      "L3/IMH",
+                      "L59/IM01"
+                    ],
+                    "centres": [
+                      [
+                        48.3,
+                        39.0
+                      ],
+                      [
+                        52.8,
+                        25.7
+                      ],
+                      [
+                        62.0,
+                        27.9
+                      ],
+                      [
+                        61.7,
+                        36.5
+                      ]
+                    ],
+                    "indoor_m": 36.017,
+                    "polyline": [
+                      [
+                        48.3,
+                        39.0
+                      ],
+                      [
+                        48.699999999999996,
+                        39.0
+                      ],
+                      [
+                        52.4,
+                        25.7
+                      ],
+                      [
+                        52.8,
+                        25.7
+                      ],
+                      [
+                        53.199999999999996,
+                        25.7
+                      ],
+                      [
+                        62.0,
+                        27.5
+                      ],
+                      [
+                        62.0,
+                        27.9
+                      ],
+                      [
+                        62.0,
+                        28.299999999999997
+                      ],
+                      [
+                        61.7,
+                        36.1
+                      ],
+                      [
+                        61.7,
+                        36.5
+                      ],
+                      [
+                        61.7,
+                        36.9
+                      ],
+                      [
+                        63.05,
+                        39.15
+                      ]
+                    ]
+                  },
+                  "IM07": null,
+                  "IM02": {
+                    "via": [
+                      "@main",
+                      "HALL",
+                      "MAINW",
+                      "IMH",
+                      "IM01",
+                      "_consult_IM01",
+                      "IM02"
+                    ],
+                    "cuts": [
+                      "gate/main",
+                      "L1/MAINW",
+                      "L3/IMH",
+                      "L59/IM01",
+                      "clinical/door/IM01/_consult_IM01",
+                      "L60/IM02"
+                    ],
+                    "centres": [
+                      [
+                        48.3,
+                        39.0
+                      ],
+                      [
+                        52.8,
+                        25.7
+                      ],
+                      [
+                        62.0,
+                        27.9
+                      ],
+                      [
+                        61.7,
+                        36.5
+                      ],
+                      [
+                        59.9,
+                        41.8
+                      ],
+                      [
+                        61.3,
+                        42.7
+                      ]
+                    ],
+                    "indoor_m": 44.761,
+                    "polyline": [
+                      [
+                        48.3,
+                        39.0
+                      ],
+                      [
+                        48.699999999999996,
+                        39.0
+                      ],
+                      [
+                        52.4,
+                        25.7
+                      ],
+                      [
+                        52.8,
+                        25.7
+                      ],
+                      [
+                        53.199999999999996,
+                        25.7
+                      ],
+                      [
+                        62.0,
+                        27.5
+                      ],
+                      [
+                        62.0,
+                        27.9
+                      ],
+                      [
+                        62.0,
+                        28.299999999999997
+                      ],
+                      [
+                        61.7,
+                        36.1
+                      ],
+                      [
+                        61.7,
+                        36.5
+                      ],
+                      [
+                        61.7,
+                        36.9
+                      ],
+                      [
+                        59.9,
+                        41.4
+                      ],
+                      [
+                        59.9,
+                        41.8
+                      ],
+                      [
+                        59.9,
+                        42.199999999999996
+                      ],
+                      [
+                        60.9,
+                        42.7
+                      ],
+                      [
+                        61.3,
+                        42.7
+                      ],
+                      [
+                        61.699999999999996,
+                        42.7
+                      ],
+                      [
+                        63.3,
+                        46.15
+                      ]
+                    ]
+                  },
+                  "IM03": {
+                    "via": [
+                      "@main",
+                      "HALL",
+                      "MAINW",
+                      "IMH",
+                      "IM01",
+                      "_consult_IM01",
+                      "IM03"
+                    ],
+                    "cuts": [
+                      "gate/main",
+                      "L1/MAINW",
+                      "L3/IMH",
+                      "L59/IM01",
+                      "clinical/door/IM01/_consult_IM01",
+                      "L61/IM03"
+                    ],
+                    "centres": [
+                      [
+                        48.3,
+                        39.0
+                      ],
+                      [
+                        52.8,
+                        25.7
+                      ],
+                      [
+                        62.0,
+                        27.9
+                      ],
+                      [
+                        61.7,
+                        36.5
+                      ],
+                      [
+                        59.9,
+                        41.8
+                      ],
+                      [
+                        58.6,
+                        45.1
+                      ]
+                    ],
+                    "indoor_m": 46.509,
+                    "polyline": [
+                      [
+                        48.3,
+                        39.0
+                      ],
+                      [
+                        48.699999999999996,
+                        39.0
+                      ],
+                      [
+                        52.4,
+                        25.7
+                      ],
+                      [
+                        52.8,
+                        25.7
+                      ],
+                      [
+                        53.199999999999996,
+                        25.7
+                      ],
+                      [
+                        62.0,
+                        27.5
+                      ],
+                      [
+                        62.0,
+                        27.9
+                      ],
+                      [
+                        62.0,
+                        28.299999999999997
+                      ],
+                      [
+                        61.7,
+                        36.1
+                      ],
+                      [
+                        61.7,
+                        36.5
+                      ],
+                      [
+                        61.7,
+                        36.9
+                      ],
+                      [
+                        59.9,
+                        41.4
+                      ],
+                      [
+                        59.9,
+                        41.8
+                      ],
+                      [
+                        59.9,
+                        42.199999999999996
+                      ],
+                      [
+                        58.6,
+                        44.7
+                      ],
+                      [
+                        58.6,
+                        45.1
+                      ],
+                      [
+                        58.6,
+                        45.5
+                      ],
+                      [
+                        58.7,
+                        49.35
+                      ]
+                    ]
+                  }
+                }
+              },
+              "@staff": {
+                "role": "staff",
+                "own_receiver": {
+                  "via": [
+                    "@staff",
+                    "BK_STAFF"
+                  ],
+                  "cuts": [
+                    "gate/staff"
+                  ],
+                  "centres": [
+                    [
+                      52.1,
+                      44.4
+                    ]
+                  ],
+                  "indoor_m": 1.65,
+                  "polyline": [
+                    [
+                      52.1,
+                      44.4
+                    ],
+                    [
+                      52.1,
+                      44.0
+                    ],
+                    [
+                      52.85,
+                      43.0
+                    ]
+                  ]
+                },
+                "local_rooms": {
+                  "IM01": {
+                    "via": [
+                      "@staff",
+                      "BK_STAFF",
+                      "HALL",
+                      "MAINW",
+                      "IMH",
+                      "IM01"
+                    ],
+                    "cuts": [
+                      "gate/staff",
+                      "L11/BK_STAFF",
+                      "L1/MAINW",
+                      "L3/IMH",
+                      "L59/IM01"
+                    ],
+                    "centres": [
+                      [
+                        52.1,
+                        44.4
+                      ],
+                      [
+                        51.6,
+                        41.6
+                      ],
+                      [
+                        52.8,
+                        25.7
+                      ],
+                      [
+                        62.0,
+                        27.9
+                      ],
+                      [
+                        61.7,
+                        36.5
+                      ]
+                    ],
+                    "indoor_m": 40.594,
+                    "polyline": [
+                      [
+                        52.1,
+                        44.4
+                      ],
+                      [
+                        52.1,
+                        44.0
+                      ],
+                      [
+                        51.6,
+                        42.0
+                      ],
+                      [
+                        51.6,
+                        41.6
+                      ],
+                      [
+                        51.6,
+                        41.2
+                      ],
+                      [
+                        52.4,
+                        25.7
+                      ],
+                      [
+                        52.8,
+                        25.7
+                      ],
+                      [
+                        53.199999999999996,
+                        25.7
+                      ],
+                      [
+                        62.0,
+                        27.5
+                      ],
+                      [
+                        62.0,
+                        27.9
+                      ],
+                      [
+                        62.0,
+                        28.299999999999997
+                      ],
+                      [
+                        61.7,
+                        36.1
+                      ],
+                      [
+                        61.7,
+                        36.5
+                      ],
+                      [
+                        61.7,
+                        36.9
+                      ],
+                      [
+                        63.05,
+                        39.15
+                      ]
+                    ]
+                  },
+                  "IM07": {
+                    "via": [
+                      "@staff",
+                      "BK_STAFF",
+                      "IM07"
+                    ],
+                    "cuts": [
+                      "gate/staff",
+                      "L65/IM07"
+                    ],
+                    "centres": [
+                      [
+                        52.1,
+                        44.4
+                      ],
+                      [
+                        55.0,
+                        42.5
+                      ]
+                    ],
+                    "indoor_m": 6.24,
+                    "polyline": [
+                      [
+                        52.1,
+                        44.4
+                      ],
+                      [
+                        52.1,
+                        44.0
+                      ],
+                      [
+                        54.6,
+                        42.5
+                      ],
+                      [
+                        55.0,
+                        42.5
+                      ],
+                      [
+                        55.4,
+                        42.5
+                      ],
+                      [
+                        56.35,
+                        40.6
+                      ]
+                    ]
+                  },
+                  "IM02": {
+                    "via": [
+                      "@staff",
+                      "BK_STAFF",
+                      "HALL",
+                      "MAINW",
+                      "IMH",
+                      "IM01",
+                      "_consult_IM01",
+                      "IM02"
+                    ],
+                    "cuts": [
+                      "gate/staff",
+                      "L11/BK_STAFF",
+                      "L1/MAINW",
+                      "L3/IMH",
+                      "L59/IM01",
+                      "clinical/door/IM01/_consult_IM01",
+                      "L60/IM02"
+                    ],
+                    "centres": [
+                      [
+                        52.1,
+                        44.4
+                      ],
+                      [
+                        51.6,
+                        41.6
+                      ],
+                      [
+                        52.8,
+                        25.7
+                      ],
+                      [
+                        62.0,
+                        27.9
+                      ],
+                      [
+                        61.7,
+                        36.5
+                      ],
+                      [
+                        59.9,
+                        41.8
+                      ],
+                      [
+                        61.3,
+                        42.7
+                      ]
+                    ],
+                    "indoor_m": 49.338,
+                    "polyline": [
+                      [
+                        52.1,
+                        44.4
+                      ],
+                      [
+                        52.1,
+                        44.0
+                      ],
+                      [
+                        51.6,
+                        42.0
+                      ],
+                      [
+                        51.6,
+                        41.6
+                      ],
+                      [
+                        51.6,
+                        41.2
+                      ],
+                      [
+                        52.4,
+                        25.7
+                      ],
+                      [
+                        52.8,
+                        25.7
+                      ],
+                      [
+                        53.199999999999996,
+                        25.7
+                      ],
+                      [
+                        62.0,
+                        27.5
+                      ],
+                      [
+                        62.0,
+                        27.9
+                      ],
+                      [
+                        62.0,
+                        28.299999999999997
+                      ],
+                      [
+                        61.7,
+                        36.1
+                      ],
+                      [
+                        61.7,
+                        36.5
+                      ],
+                      [
+                        61.7,
+                        36.9
+                      ],
+                      [
+                        59.9,
+                        41.4
+                      ],
+                      [
+                        59.9,
+                        41.8
+                      ],
+                      [
+                        59.9,
+                        42.199999999999996
+                      ],
+                      [
+                        60.9,
+                        42.7
+                      ],
+                      [
+                        61.3,
+                        42.7
+                      ],
+                      [
+                        61.699999999999996,
+                        42.7
+                      ],
+                      [
+                        63.3,
+                        46.15
+                      ]
+                    ]
+                  },
+                  "IM03": {
+                    "via": [
+                      "@staff",
+                      "BK_STAFF",
+                      "HALL",
+                      "MAINW",
+                      "IMH",
+                      "IM01",
+                      "_consult_IM01",
+                      "IM03"
+                    ],
+                    "cuts": [
+                      "gate/staff",
+                      "L11/BK_STAFF",
+                      "L1/MAINW",
+                      "L3/IMH",
+                      "L59/IM01",
+                      "clinical/door/IM01/_consult_IM01",
+                      "L61/IM03"
+                    ],
+                    "centres": [
+                      [
+                        52.1,
+                        44.4
+                      ],
+                      [
+                        51.6,
+                        41.6
+                      ],
+                      [
+                        52.8,
+                        25.7
+                      ],
+                      [
+                        62.0,
+                        27.9
+                      ],
+                      [
+                        61.7,
+                        36.5
+                      ],
+                      [
+                        59.9,
+                        41.8
+                      ],
+                      [
+                        58.6,
+                        45.1
+                      ]
+                    ],
+                    "indoor_m": 51.086,
+                    "polyline": [
+                      [
+                        52.1,
+                        44.4
+                      ],
+                      [
+                        52.1,
+                        44.0
+                      ],
+                      [
+                        51.6,
+                        42.0
+                      ],
+                      [
+                        51.6,
+                        41.6
+                      ],
+                      [
+                        51.6,
+                        41.2
+                      ],
+                      [
+                        52.4,
+                        25.7
+                      ],
+                      [
+                        52.8,
+                        25.7
+                      ],
+                      [
+                        53.199999999999996,
+                        25.7
+                      ],
+                      [
+                        62.0,
+                        27.5
+                      ],
+                      [
+                        62.0,
+                        27.9
+                      ],
+                      [
+                        62.0,
+                        28.299999999999997
+                      ],
+                      [
+                        61.7,
+                        36.1
+                      ],
+                      [
+                        61.7,
+                        36.5
+                      ],
+                      [
+                        61.7,
+                        36.9
+                      ],
+                      [
+                        59.9,
+                        41.4
+                      ],
+                      [
+                        59.9,
+                        41.8
+                      ],
+                      [
+                        59.9,
+                        42.199999999999996
+                      ],
+                      [
+                        58.6,
+                        44.7
+                      ],
+                      [
+                        58.6,
+                        45.1
+                      ],
+                      [
+                        58.6,
+                        45.5
+                      ],
+                      [
+                        58.7,
+                        49.35
+                      ]
+                    ]
+                  }
+                }
+              },
+              "@logistics": {
+                "role": "logistics",
+                "own_receiver": {
+                  "via": [
+                    "@logistics",
+                    "BK_LOG"
+                  ],
+                  "cuts": [
+                    "gate/logistics"
+                  ],
+                  "centres": [
+                    [
+                      51.1,
+                      8.4
+                    ]
+                  ],
+                  "indoor_m": 4.957,
+                  "polyline": [
+                    [
+                      51.1,
+                      8.4
+                    ],
+                    [
+                      51.1,
+                      8.8
+                    ],
+                    [
+                      50.85,
+                      13.35
+                    ]
+                  ]
+                },
+                "local_rooms": {
+                  "IM01": null,
+                  "IM07": null,
+                  "IM02": null,
+                  "IM03": null
+                }
+              },
+              "@waste": {
+                "role": "waste",
+                "own_receiver": {
+                  "via": [
+                    "@waste",
+                    "BK_WASTE"
+                  ],
+                  "cuts": [
+                    "gate/waste"
+                  ],
+                  "centres": [
+                    [
+                      94.7,
+                      6.3
+                    ]
+                  ],
+                  "indoor_m": 2.08,
+                  "polyline": [
+                    [
+                      94.7,
+                      6.3
+                    ],
+                    [
+                      94.7,
+                      6.7
+                    ],
+                    [
+                      96.05,
+                      7.7
+                    ]
+                  ]
+                },
+                "local_rooms": {
+                  "IM01": null,
+                  "IM07": null,
+                  "IM02": null,
+                  "IM03": null
+                }
+              }
+            },
+            "exposed": []
+          }
+        },
+        "measured": {
+          "gate_offsets_m": {
+            "@main": 8.0,
+            "@staff": 5.300000000000004,
+            "@logistics": 7.939999999999998,
+            "@waste": 5.280000000000001
+          },
+          "columns": 25,
+          "missing_cuts": [],
+          "verified_cuts": 27,
+          "expected": 27,
+          "errors": [
+            "unassigned void (52.8, 27.9, 60.8, 41.8)"
+          ],
+          "assembly_errors": [
+            "gross",
+            "enclosure"
+          ],
+          "min_strip_m": 2.52,
+          "site_gross": [
+            1500,
+            2500
+          ],
+          "shell_m2": 913.496,
+          "void_m2": 188.52,
+          "clinic_post": {
+            "IM07": 2
+          },
+          "outside_bands": []
+        }
+      }
+    }
+  },
+  "slot2": {
+    "scope": "Diagnostic single omissions only, no dropped cuts or widths in accepted plans.",
+    "slot": 2,
+    "relations": [
+      {
+        "id": "L12/BK_LOG",
+        "a": "WRX",
+        "b": "BK_LOG",
+        "type": "door",
+        "level": "must",
+        "roles": [
+          "staff"
+        ],
+        "source": "topology",
+        "basis": "医护受控接入"
+      },
+      {
+        "id": "L24/_dispense",
+        "a": "BK_LOG",
+        "b": "_dispense",
+        "type": "door",
+        "level": "must",
+        "roles": [
+          "staff",
+          "logistics"
+        ],
+        "source": "topology",
+        "basis": "补给到药事后场"
+      },
+      {
+        "id": "L25/RX02",
+        "a": "WRX",
+        "b": "RX02",
+        "type": "door",
+        "level": "must",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "source": "topology",
+        "basis": "患者候药"
+      },
+      {
+        "id": "L26/RX01",
+        "a": "RX02",
+        "b": "RX01",
+        "type": "window",
+        "level": "must",
+        "roles": [
+          "patient"
+        ],
+        "source": "topology",
+        "basis": "仅服务窗"
+      },
+      {
+        "id": "L27/RX01",
+        "a": "_dispense",
+        "b": "RX01",
+        "type": "door",
+        "level": "must",
+        "roles": [
+          "staff"
+        ],
+        "source": "topology",
+        "basis": "药事内侧"
+      },
+      {
+        "id": "L28/RX03",
+        "a": "_dispense",
+        "b": "RX03",
+        "type": "door",
+        "level": "must",
+        "roles": [
+          "staff"
+        ],
+        "source": "topology",
+        "basis": "药事内侧"
+      },
+      {
+        "id": "L29/RX04",
+        "a": "_dispense",
+        "b": "RX04",
+        "type": "door",
+        "level": "must",
+        "roles": [
+          "staff",
+          "logistics"
+        ],
+        "source": "topology",
+        "basis": "药事内侧"
+      },
+      {
+        "id": "L37/RX03",
+        "a": "RX01",
+        "b": "RX03",
+        "type": "wall",
+        "level": "must",
+        "roles": [],
+        "source": "topology",
+        "basis": "药品交接，共墙不授予通行权"
+      },
+      {
+        "id": "gate/logistics",
+        "a": "BK_LOG",
+        "b": "@logistics",
+        "type": "interface",
+        "level": "must",
+        "face": "S",
+        "width": 1.6,
+        "roles": [
+          "staff",
+          "logistics"
+        ],
+        "source": "brief",
+        "basis": "到达与实验接口"
+      },
+      {
+        "id": "team/7",
+        "type": "near",
+        "a": "RX03",
+        "b": "RX04",
+        "roles": [],
+        "source": "programme",
+        "basis": "药品补给",
+        "level": "prefer",
+        "limit": 8
+      }
+    ],
+    "position": {
+      "status": "OPTIMAL",
+      "budget": 0.25,
+      "seed": 20260408,
+      "exact": true,
+      "workers": 1,
+      "wide": [],
+      "clearance": 0,
+      "seconds": 0.03362449999258388,
+      "compact_occupation": {
+        "_dispense_0": {
+          "rooms": 5,
+          "actual_cells": 1,
+          "members": [
+            [
+              "RX01",
+              "RX02",
+              "RX03",
+              "RX04",
+              "_dispense"
+            ]
+          ]
+        }
+      },
+      "deterministic": 0.005497485309461,
+      "landing_intervals": {
+        "L12/BK_LOG": {
+          "face": "E",
+          "interval_dm": [
+            72,
+            82
+          ],
+          "centre_dm": 80
+        },
+        "L24/_dispense": {
+          "face": "N",
+          "interval_dm": [
+            506,
+            516
+          ],
+          "centre_dm": 506
+        },
+        "L25/RX02": {
+          "face": "E",
+          "interval_dm": [
+            152,
+            152
+          ],
+          "centre_dm": 152
+        }
+      },
+      "boxes": {
+        "BK_LOG": [
+          49.7,
+          6.3,
+          52.5,
+          9.1
+        ],
+        "WRX": [
+          46.5,
+          6.3,
+          49.7,
+          16.1
+        ],
+        "RX02": [
+          49.7,
+          14.3,
+          54.7,
+          18.1
+        ],
+        "RX01": [
+          54.7,
+          14.3,
+          59.5,
+          18.1
+        ],
+        "RX03": [
+          59.5,
+          11.7,
+          62.7,
+          18.1
+        ],
+        "RX04": [
+          59.5,
+          9.1,
+          62.7,
+          11.7
+        ],
+        "_dispense": [
+          49.7,
+          9.1,
+          59.5,
+          14.3
+        ]
+      },
+      "gates": {
+        "gate/logistics": [
+          51.1,
+          1
+        ]
+      },
+      "state": {
+        "BK_LOG": [
+          497,
+          63,
+          525,
+          91
+        ],
+        "WRX": [
+          465,
+          63,
+          497,
+          161
+        ],
+        "_dispense_0": [
+          497,
+          91,
+          627,
+          181,
+          2
+        ]
+      },
+      "chosen": {
+        "_dispense_0": 0
+      }
+    },
+    "plan": {
+      "boxes": {
+        "BK_LOG": [
+          49.7,
+          6.3,
+          52.5,
+          9.1
+        ],
+        "WRX": [
+          46.5,
+          6.3,
+          49.7,
+          16.1
+        ],
+        "RX02": [
+          49.7,
+          14.3,
+          54.7,
+          18.1
+        ],
+        "RX01": [
+          54.7,
+          14.3,
+          59.5,
+          18.1
+        ],
+        "RX03": [
+          59.5,
+          11.7,
+          62.7,
+          18.1
+        ],
+        "RX04": [
+          59.5,
+          9.1,
+          62.7,
+          11.7
+        ],
+        "_dispense": [
+          49.7,
+          9.1,
+          59.5,
+          14.3
+        ]
+      },
+      "doors": [
+        {
+          "a": "BK_LOG",
+          "b": "@logistics",
+          "width": 1.6,
+          "roles": [
+            "staff",
+            "logistics"
+          ],
+          "kind": "interface",
+          "id": "gate/logistics",
+          "axis": 1,
+          "anchor": "logistics",
+          "point": [
+            51.1,
+            6.3
+          ]
+        },
+        {
+          "a": "WRX",
+          "b": "RX02",
+          "width": 1.1,
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "kind": "door",
+          "id": "L25/RX02",
+          "axis": 0,
+          "point": [
+            49.7,
+            15.2
+          ]
+        },
+        {
+          "a": "_dispense",
+          "b": "RX03",
+          "width": 1.1,
+          "roles": [
+            "staff"
+          ],
+          "kind": "door",
+          "id": "L28/RX03",
+          "axis": 0,
+          "point": [
+            59.5,
+            13.0
+          ]
+        },
+        {
+          "a": "_dispense",
+          "b": "RX04",
+          "width": 1.1,
+          "roles": [
+            "staff",
+            "logistics"
+          ],
+          "kind": "door",
+          "id": "L29/RX04",
+          "axis": 0,
+          "point": [
+            59.5,
+            10.4
+          ]
+        },
+        {
+          "a": "WRX",
+          "b": "BK_LOG",
+          "width": 1.1,
+          "roles": [
+            "staff"
+          ],
+          "kind": "door",
+          "id": "L12/BK_LOG",
+          "axis": 0,
+          "point": [
+            49.7,
+            8.0
+          ]
+        },
+        {
+          "a": "BK_LOG",
+          "b": "_dispense",
+          "width": 1.1,
+          "roles": [
+            "staff",
+            "logistics"
+          ],
+          "kind": "door",
+          "id": "L24/_dispense",
+          "axis": 1,
+          "point": [
+            50.6,
+            9.1
+          ]
+        },
+        {
+          "a": "RX02",
+          "b": "RX01",
+          "width": 1.1,
+          "roles": [
+            "patient"
+          ],
+          "kind": "window",
+          "id": "L26/RX01",
+          "axis": 0,
+          "point": [
+            54.7,
+            16.2
+          ]
+        },
+        {
+          "a": "_dispense",
+          "b": "RX01",
+          "width": 1.1,
+          "roles": [
+            "staff"
+          ],
+          "kind": "door",
+          "id": "L27/RX01",
+          "axis": 1,
+          "point": [
+            57.1,
+            14.3
+          ]
+        }
+      ]
+    },
+    "probes": {
+      "original": {
+        "strips": {
+          "BK_LOG": 2.4,
+          "RX02": 2.4,
+          "WRX": 3,
+          "_dispense": 2.4
+        },
+        "omitted_cut": null,
+        "status": "INFEASIBLE",
+        "deterministic": 0.0,
+        "conflict": "support study: INFEASIBLE"
+      },
+      "without strip BK_LOG": {
+        "strips": {
+          "RX02": 2.4,
+          "WRX": 3,
+          "_dispense": 2.4
+        },
+        "omitted_cut": null,
+        "status": "INFEASIBLE",
+        "deterministic": 0.0,
+        "conflict": "support study: INFEASIBLE"
+      },
+      "without strip RX02": {
+        "strips": {
+          "BK_LOG": 2.4,
+          "WRX": 3,
+          "_dispense": 2.4
+        },
+        "omitted_cut": null,
+        "status": "INFEASIBLE",
+        "deterministic": 0.0,
+        "conflict": "support study: INFEASIBLE"
+      },
+      "without strip WRX": {
+        "strips": {
+          "BK_LOG": 2.4,
+          "RX02": 2.4,
+          "_dispense": 2.4
+        },
+        "omitted_cut": null,
+        "status": "OPTIMAL",
+        "deterministic": 0.006578331871695386,
+        "protected_strips": {
+          "BK_LOG": {
+            "axis": 0,
+            "start": 49.800000000000004,
+            "width": 2.4
+          },
+          "RX02": {
+            "axis": 1,
+            "start": 14.48,
+            "width": 2.4
+          },
+          "_dispense": {
+            "axis": 1,
+            "start": 10.879999999999999,
+            "width": 2.4
+          }
+        },
+        "grid": {
+          "columns": [
+            [
+              46.5,
+              6.3
+            ],
+            [
+              46.5,
+              11.2
+            ],
+            [
+              54.7,
+              9.1
+            ],
+            [
+              54.7,
+              17.6
+            ],
+            [
+              62.7,
+              11.7
+            ],
+            [
+              62.7,
+              18.1
+            ]
+          ],
+          "grid": [
+            [
+              46.5,
+              54.7,
+              62.7
+            ],
+            [
+              6.3,
+              11.7,
+              18.1
+            ]
+          ],
+          "bays": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "reference_pitch": 8,
+          "shift_limit": 4.0
+        },
+        "original_clearance_errors": [
+          "column clearance WRX: 2.9200 m < 3 m"
+        ]
+      },
+      "without strip _dispense": {
+        "strips": {
+          "BK_LOG": 2.4,
+          "RX02": 2.4,
+          "WRX": 3
+        },
+        "omitted_cut": null,
+        "status": "INFEASIBLE",
+        "deterministic": 0.0,
+        "conflict": "support study: INFEASIBLE"
+      },
+      "without cut gate/logistics": {
+        "strips": {
+          "BK_LOG": 2.4,
+          "RX02": 2.4,
+          "WRX": 3,
+          "_dispense": 2.4
+        },
+        "omitted_cut": "gate/logistics",
+        "status": "INFEASIBLE",
+        "deterministic": 0.0,
+        "conflict": "support study: INFEASIBLE"
+      },
+      "without cut L25/RX02": {
+        "strips": {
+          "BK_LOG": 2.4,
+          "RX02": 2.4,
+          "WRX": 3,
+          "_dispense": 2.4
+        },
+        "omitted_cut": "L25/RX02",
+        "status": "INFEASIBLE",
+        "deterministic": 0.0,
+        "conflict": "support study: INFEASIBLE"
+      },
+      "without cut L28/RX03": {
+        "strips": {
+          "BK_LOG": 2.4,
+          "RX02": 2.4,
+          "WRX": 3,
+          "_dispense": 2.4
+        },
+        "omitted_cut": "L28/RX03",
+        "status": "INFEASIBLE",
+        "deterministic": 0.0,
+        "conflict": "support study: INFEASIBLE"
+      },
+      "without cut L29/RX04": {
+        "strips": {
+          "BK_LOG": 2.4,
+          "RX02": 2.4,
+          "WRX": 3,
+          "_dispense": 2.4
+        },
+        "omitted_cut": "L29/RX04",
+        "status": "INFEASIBLE",
+        "deterministic": 0.0,
+        "conflict": "support study: INFEASIBLE"
+      },
+      "without cut L12/BK_LOG": {
+        "strips": {
+          "BK_LOG": 2.4,
+          "RX02": 2.4,
+          "WRX": 3,
+          "_dispense": 2.4
+        },
+        "omitted_cut": "L12/BK_LOG",
+        "status": "INFEASIBLE",
+        "deterministic": 0.0,
+        "conflict": "support study: INFEASIBLE"
+      },
+      "without cut L24/_dispense": {
+        "strips": {
+          "BK_LOG": 2.4,
+          "RX02": 2.4,
+          "WRX": 3,
+          "_dispense": 2.4
+        },
+        "omitted_cut": "L24/_dispense",
+        "status": "INFEASIBLE",
+        "deterministic": 0.0,
+        "conflict": "support study: INFEASIBLE"
+      },
+      "without cut L26/RX01": {
+        "strips": {
+          "BK_LOG": 2.4,
+          "RX02": 2.4,
+          "WRX": 3,
+          "_dispense": 2.4
+        },
+        "omitted_cut": "L26/RX01",
+        "status": "INFEASIBLE",
+        "deterministic": 0.0,
+        "conflict": "support study: INFEASIBLE"
+      },
+      "without cut L27/RX01": {
+        "strips": {
+          "BK_LOG": 2.4,
+          "RX02": 2.4,
+          "WRX": 3,
+          "_dispense": 2.4
+        },
+        "omitted_cut": "L27/RX01",
+        "status": "INFEASIBLE",
+        "deterministic": 0.0,
+        "conflict": "support study: INFEASIBLE"
+      },
+      "reserve two posts": {
+        "strips": {
+          "BK_LOG": 2.4,
+          "RX02": 2.4,
+          "WRX": 3,
+          "_dispense": 2.4
+        },
+        "omitted_cut": null,
+        "status": "OPTIMAL",
+        "deterministic": 0.006428077602174299,
+        "protected_strips": {
+          "BK_LOG": {
+            "axis": 1,
+            "start": 6.3999999999999995,
+            "width": 2.4
+          },
+          "RX02": {
+            "axis": 1,
+            "start": 14.2,
+            "width": 2.4
+          },
+          "WRX": {
+            "axis": 0,
+            "start": 46.18,
+            "width": 3
+          },
+          "_dispense": {
+            "axis": 1,
+            "start": 10.68,
+            "width": 2.4
+          }
+        },
+        "grid": {
+          "columns": [
+            [
+              46.0,
+              6.3
+            ],
+            [
+              46.0,
+              11.5
+            ],
+            [
+              53.9,
+              8.9
+            ],
+            [
+              54.4,
+              17.4
+            ],
+            [
+              61.9,
+              11.5
+            ],
+            [
+              62.4,
+              17.9
+            ]
+          ],
+          "grid": [
+            [
+              46.0,
+              54.4,
+              62.4
+            ],
+            [
+              6.3,
+              11.5,
+              17.9
+            ]
+          ],
+          "bays": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              3,
+              5
+            ],
+            [
+              4,
+              5
+            ]
+          ],
+          "reference_pitch": 8,
+          "shift_limit": 4.0
+        },
+        "original_clearance_errors": []
+      }
+    },
+    "reserved": {
+      "position": {
+        "status": "OPTIMAL",
+        "budget": 0.25,
+        "seed": 20260408,
+        "exact": true,
+        "workers": 1,
+        "wide": [],
+        "clearance": 0,
+        "seconds": 0.04716399998869747,
+        "compact_occupation": {
+          "_dispense_0": {
+            "rooms": 5,
+            "actual_cells": 1,
+            "members": [
+              [
+                "RX01",
+                "RX02",
+                "RX03",
+                "RX04",
+                "_dispense"
+              ]
+            ]
+          }
+        },
+        "deterministic": 0.005499003509460992,
+        "landing_intervals": {
+          "L12/BK_LOG": {
+            "face": "E",
+            "interval_dm": [
+              72,
+              80
+            ],
+            "centre_dm": 80
+          },
+          "L24/_dispense": {
+            "face": "N",
+            "interval_dm": [
+              503,
+              516
+            ],
+            "centre_dm": 503
+          },
+          "L25/RX02": {
+            "face": "E",
+            "interval_dm": [
+              150,
+              150
+            ],
+            "centre_dm": 150
+          }
+        },
+        "boxes": {
+          "BK_LOG": [
+            49.4,
+            6.3,
+            52.5,
+            8.9
+          ],
+          "WRX": [
+            46.0,
+            6.3,
+            49.4,
+            15.9
+          ],
+          "RX02": [
+            49.4,
+            14.1,
+            54.4,
+            17.9
+          ],
+          "RX01": [
+            54.4,
+            14.1,
+            59.2,
+            17.9
+          ],
+          "RX03": [
+            59.2,
+            11.5,
+            62.4,
+            17.9
+          ],
+          "RX04": [
+            59.2,
+            8.9,
+            62.4,
+            11.5
+          ],
+          "_dispense": [
+            49.4,
+            8.9,
+            59.2,
+            14.1
+          ]
+        },
+        "gates": {
+          "gate/logistics": [
+            51.1,
+            1
+          ]
+        },
+        "state": {
+          "BK_LOG": [
+            494,
+            63,
+            525,
+            89
+          ],
+          "WRX": [
+            460,
+            63,
+            494,
+            159
+          ],
+          "_dispense_0": [
+            494,
+            89,
+            624,
+            179,
+            2
+          ]
+        },
+        "chosen": {
+          "_dispense_0": 0
+        }
+      },
+      "plan": {
+        "boxes": {
+          "BK_LOG": [
+            49.4,
+            6.3,
+            52.5,
+            8.9
+          ],
+          "WRX": [
+            46.0,
+            6.3,
+            49.4,
+            15.9
+          ],
+          "RX02": [
+            49.4,
+            14.1,
+            54.4,
+            17.9
+          ],
+          "RX01": [
+            54.4,
+            14.1,
+            59.2,
+            17.9
+          ],
+          "RX03": [
+            59.2,
+            11.5,
+            62.4,
+            17.9
+          ],
+          "RX04": [
+            59.2,
+            8.9,
+            62.4,
+            11.5
+          ],
+          "_dispense": [
+            49.4,
+            8.9,
+            59.2,
+            14.1
+          ]
+        },
+        "doors": [
+          {
+            "a": "BK_LOG",
+            "b": "@logistics",
+            "width": 1.6,
+            "roles": [
+              "staff",
+              "logistics"
+            ],
+            "kind": "interface",
+            "id": "gate/logistics",
+            "axis": 1,
+            "anchor": "logistics",
+            "point": [
+              51.1,
+              6.3
+            ]
+          },
+          {
+            "a": "WRX",
+            "b": "RX02",
+            "width": 1.1,
+            "roles": [
+              "patient",
+              "staff"
+            ],
+            "kind": "door",
+            "id": "L25/RX02",
+            "axis": 0,
+            "point": [
+              49.4,
+              15.0
+            ]
+          },
+          {
+            "a": "WRX",
+            "b": "BK_LOG",
+            "width": 1.1,
+            "roles": [
+              "staff"
+            ],
+            "kind": "door",
+            "id": "L12/BK_LOG",
+            "axis": 0,
+            "point": [
+              49.4,
+              8.0
+            ]
+          },
+          {
+            "a": "_dispense",
+            "b": "RX03",
+            "width": 1.1,
+            "roles": [
+              "staff"
+            ],
+            "kind": "door",
+            "id": "L28/RX03",
+            "axis": 0,
+            "point": [
+              59.2,
+              12.8
+            ]
+          },
+          {
+            "a": "_dispense",
+            "b": "RX04",
+            "width": 1.1,
+            "roles": [
+              "staff",
+              "logistics"
+            ],
+            "kind": "door",
+            "id": "L29/RX04",
+            "axis": 0,
+            "point": [
+              59.2,
+              10.2
+            ]
+          },
+          {
+            "a": "BK_LOG",
+            "b": "_dispense",
+            "width": 1.1,
+            "roles": [
+              "staff",
+              "logistics"
+            ],
+            "kind": "door",
+            "id": "L24/_dispense",
+            "axis": 1,
+            "point": [
+              50.3,
+              8.9
+            ]
+          },
+          {
+            "a": "RX02",
+            "b": "RX01",
+            "width": 1.1,
+            "roles": [
+              "patient"
+            ],
+            "kind": "window",
+            "id": "L26/RX01",
+            "axis": 0,
+            "point": [
+              54.4,
+              16.0
+            ]
+          },
+          {
+            "a": "_dispense",
+            "b": "RX01",
+            "width": 1.1,
+            "roles": [
+              "staff"
+            ],
+            "kind": "door",
+            "id": "L27/RX01",
+            "axis": 1,
+            "point": [
+              56.8,
+              14.1
+            ]
+          }
+        ],
+        "columns": [
+          [
+            46.0,
+            6.3
+          ],
+          [
+            46.0,
+            11.5
+          ],
+          [
+            53.9,
+            8.9
+          ],
+          [
+            54.4,
+            17.4
+          ],
+          [
+            61.9,
+            11.5
+          ],
+          [
+            62.4,
+            17.9
+          ]
+        ],
+        "grid": [
+          [
+            46.0,
+            54.4,
+            62.4
+          ],
+          [
+            6.3,
+            11.5,
+            17.9
+          ]
+        ],
+        "bays": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            2,
+            4
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            4,
+            5
+          ]
+        ],
+        "reference_pitch": 8,
+        "shift_limit": 4.0
+      },
+      "posts": {
+        "door_hits": [],
+        "free_posts": 0,
+        "count": 6,
+        "max_shift": 2.647640458974745,
+        "max_bay": 8.5146931829632,
+        "bays": 6
+      },
+      "audit": {
+        "errors": [],
+        "areas": {
+          "RX01": 16.5312,
+          "BK_LOG": 6.96,
+          "WRX": 30.0448,
+          "RX02": 17.2512,
+          "RX04": 7.1712,
+          "_dispense": 47.9712,
+          "RX03": 18.5648
+        },
+        "verified": [
+          "L12/BK_LOG",
+          "L24/_dispense",
+          "L25/RX02",
+          "L26/RX01",
+          "L27/RX01",
+          "L28/RX03",
+          "L29/RX04",
+          "L37/RX03",
+          "gate/logistics",
+          "team/7"
+        ],
+        "relaxed": [],
+        "service": {},
+        "levels": {
+          "logistics@logistics": {
+            "@logistics": 0,
+            "BK_LOG": 1,
+            "_dispense": 2,
+            "RX04": 3
+          },
+          "staff@logistics": {
+            "@logistics": 0,
+            "BK_LOG": 1,
+            "WRX": 2,
+            "_dispense": 2,
+            "RX02": 3,
+            "RX03": 3,
+            "RX04": 3,
+            "RX01": 3
+          }
+        },
+        "faces": {
+          "gate/logistics": "S",
+          "L25/RX02": "E",
+          "L12/BK_LOG": "E",
+          "L28/RX03": "E",
+          "L29/RX04": "E",
+          "L24/_dispense": "N",
+          "L26/RX01": "E",
+          "L27/RX01": "N"
+        },
+        "branches": {
+          "RX02": [
+            "WRX"
+          ],
+          "WRX": [
+            "RX02"
+          ]
+        },
+        "access": {
+          "patient": [
+            [
+              "RX02",
+              "WRX"
+            ]
+          ],
+          "escort": [],
+          "waste": [],
+          "logistics": [
+            [
+              "@logistics",
+              "BK_LOG"
+            ],
+            [
+              "BK_LOG",
+              "_dispense"
+            ],
+            [
+              "RX04",
+              "_dispense"
+            ]
+          ],
+          "staff": [
+            [
+              "@logistics",
+              "BK_LOG"
+            ],
+            [
+              "BK_LOG",
+              "WRX"
+            ],
+            [
+              "BK_LOG",
+              "_dispense"
+            ],
+            [
+              "RX01",
+              "_dispense"
+            ],
+            [
+              "RX02",
+              "WRX"
+            ],
+            [
+              "RX03",
+              "_dispense"
+            ],
+            [
+              "RX04",
+              "_dispense"
+            ]
+          ]
+        }
+      },
+      "errors": [],
+      "clear_WRX": 3.12,
+      "missing": [],
+      "outside_bands": [
+        "RX01",
+        "RX02",
+        "RX04",
+        "RX03"
+      ]
+    }
+  }
+}

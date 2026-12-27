@@ -1,0 +1,209 @@
+{
+  "schema": "mediplan.concept.partition.v1",
+  "source": "researcher_defined_design_hypothesis_not_model_response",
+  "reference_case_ids": [
+    "109",
+    "93"
+  ],
+  "case_evidence_status": "historical normalized observations only",
+  "task_sha": "fa625334d961e9beb29d9afe4de0a70acbff612ea0951bf37338eda1fb1c1a3d",
+  "proposal": {
+    "units": [
+      {
+        "group": "A",
+        "name": "A0",
+        "to": "H1",
+        "rooms": [
+          "A1",
+          "A2",
+          "A3",
+          "A4",
+          "A5",
+          "A6",
+          "F1"
+        ]
+      },
+      {
+        "group": "B",
+        "name": "B0",
+        "to": "H2",
+        "rooms": [
+          "B1",
+          "B2",
+          "B3",
+          "B4",
+          "B5",
+          "B6"
+        ]
+      },
+      {
+        "group": "C",
+        "name": "C0",
+        "to": "H1",
+        "rooms": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "F2"
+        ]
+      },
+      {
+        "group": "P",
+        "name": "PUB",
+        "to": "FOY",
+        "rooms": [
+          "P1",
+          "P2",
+          "P3",
+          "P4"
+        ]
+      }
+    ],
+    "direct": [],
+    "main": "main",
+    "staff": "staff",
+    "waste": "waste",
+    "entries": {},
+    "staff_at": "C0",
+    "waste_at": "B0",
+    "centres": [
+      {
+        "id": "FOY",
+        "title": "入口大厅",
+        "use": "hall",
+        "area": 35
+      },
+      {
+        "id": "H1",
+        "title": "共享公共交通中心1",
+        "use": "street",
+        "area": 32
+      },
+      {
+        "id": "H2",
+        "title": "共享公共交通中心2",
+        "use": "street",
+        "area": 32
+      }
+    ],
+    "links": [
+      [
+        "FOY",
+        "H1"
+      ],
+      [
+        "FOY",
+        "H2"
+      ],
+      [
+        "H1",
+        "H2"
+      ]
+    ],
+    "court_at": "",
+    "adopt": [],
+    "reject": [],
+    "allow": [],
+    "forbid": [],
+    "work_doors": {}
+  },
+  "control": {
+    "axes": {},
+    "bias": {},
+    "depth": 4.5,
+    "pitch": 7.5,
+    "clearance": 3.6,
+    "court": 6,
+    "seed": 42
+  },
+  "intent": {
+    "entrances": "main / staff / waste",
+    "public_graph": [
+      [
+        "FOY",
+        "H1"
+      ],
+      [
+        "FOY",
+        "H2"
+      ],
+      [
+        "H1",
+        "H2"
+      ]
+    ],
+    "clinical_groups": [
+      {
+        "group": "A",
+        "name": "A0",
+        "to": "H1",
+        "rooms": [
+          "A1",
+          "A2",
+          "A3",
+          "A4",
+          "A5",
+          "A6",
+          "F1"
+        ]
+      },
+      {
+        "group": "B",
+        "name": "B0",
+        "to": "H2",
+        "rooms": [
+          "B1",
+          "B2",
+          "B3",
+          "B4",
+          "B5",
+          "B6"
+        ]
+      },
+      {
+        "group": "C",
+        "name": "C0",
+        "to": "H1",
+        "rooms": [
+          "C1",
+          "C2",
+          "C3",
+          "C4",
+          "C5",
+          "C6",
+          "F2"
+        ]
+      },
+      {
+        "group": "P",
+        "name": "PUB",
+        "to": "FOY",
+        "rooms": [
+          "P1",
+          "P2",
+          "P3",
+          "P4"
+        ]
+      }
+    ],
+    "joint_boundaries": "all actual rooms and public cells independently variable",
+    "grid": {
+      "pitch_m": 7.5,
+      "anchor": "buildable inset + 0.4m"
+    },
+    "soft_sizes": "existing room min/target/cap; public centres task-defined minima",
+    "outdoor_reserved": [],
+    "outdoor_note": "no declared courtyard or forecourt in this fixed task; do not infer blank areas as reservations",
+    "interlock_preference": {
+      "groups": [
+        "C",
+        "P"
+      ],
+      "status": "soft geometry preference, no door permission"
+    }
+  },
+  "warm_start_sha": "c0fb704ee8ca2268aa43859b732de16dc26bff4ee61d91f49e18aac145213d99"
+}

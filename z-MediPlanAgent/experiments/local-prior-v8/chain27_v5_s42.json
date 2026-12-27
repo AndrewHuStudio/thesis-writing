@@ -1,0 +1,1423 @@
+{
+  "scenario": {
+    "id": "chain27_v5_s42",
+    "shape": "chain",
+    "ref": "v5chain",
+    "seed": 42,
+    "radius": 35,
+    "ir": 1,
+    "coverage_min_pct": 75,
+    "gap_weight": 12,
+    "route_weight": 3,
+    "interface_reward": 40,
+    "gross_target": 780,
+    "gross_cap": 800
+  },
+  "contract": {
+    "schema": "mediplan.concept.partition.v1",
+    "source": "researcher_defined_design_hypothesis_not_model_response",
+    "reference_case_ids": [
+      "58",
+      "101"
+    ],
+    "case_evidence_status": "historical normalized observations only",
+    "task_sha": "fa625334d961e9beb29d9afe4de0a70acbff612ea0951bf37338eda1fb1c1a3d",
+    "proposal": {
+      "units": [
+        {
+          "group": "A",
+          "name": "A0",
+          "to": "H1",
+          "rooms": [
+            "A1",
+            "A2",
+            "A3",
+            "A4",
+            "A5",
+            "A6",
+            "F1"
+          ]
+        },
+        {
+          "group": "B",
+          "name": "B0",
+          "to": "H2",
+          "rooms": [
+            "B1",
+            "B2",
+            "B3",
+            "B4",
+            "B5",
+            "B6"
+          ]
+        },
+        {
+          "group": "C",
+          "name": "C0",
+          "to": "H1",
+          "rooms": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5",
+            "C6",
+            "F2"
+          ]
+        },
+        {
+          "group": "P",
+          "name": "PUB",
+          "to": "FOY",
+          "rooms": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ]
+        }
+      ],
+      "direct": [],
+      "main": "main",
+      "staff": "staff",
+      "waste": "waste",
+      "entries": {},
+      "staff_at": "C0",
+      "waste_at": "B0",
+      "centres": [
+        {
+          "id": "FOY",
+          "title": "入口大厅",
+          "use": "hall",
+          "area": 35
+        },
+        {
+          "id": "H1",
+          "title": "共享公共交通中心1",
+          "use": "street",
+          "area": 32
+        },
+        {
+          "id": "H2",
+          "title": "共享公共交通中心2",
+          "use": "street",
+          "area": 32
+        }
+      ],
+      "links": [
+        [
+          "FOY",
+          "H1"
+        ],
+        [
+          "H1",
+          "H2"
+        ]
+      ],
+      "court_at": "",
+      "adopt": [],
+      "reject": [],
+      "allow": [],
+      "forbid": [],
+      "work_doors": {}
+    },
+    "control": {
+      "axes": {},
+      "bias": {},
+      "depth": 4.5,
+      "pitch": 7.5,
+      "clearance": 3.6,
+      "court": 6,
+      "seed": 42
+    },
+    "intent": {
+      "entrances": "main / staff / waste",
+      "public_graph": [
+        [
+          "FOY",
+          "H1"
+        ],
+        [
+          "H1",
+          "H2"
+        ]
+      ],
+      "clinical_groups": [
+        {
+          "group": "A",
+          "name": "A0",
+          "to": "H1",
+          "rooms": [
+            "A1",
+            "A2",
+            "A3",
+            "A4",
+            "A5",
+            "A6",
+            "F1"
+          ]
+        },
+        {
+          "group": "B",
+          "name": "B0",
+          "to": "H2",
+          "rooms": [
+            "B1",
+            "B2",
+            "B3",
+            "B4",
+            "B5",
+            "B6"
+          ]
+        },
+        {
+          "group": "C",
+          "name": "C0",
+          "to": "H1",
+          "rooms": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5",
+            "C6",
+            "F2"
+          ]
+        },
+        {
+          "group": "P",
+          "name": "PUB",
+          "to": "FOY",
+          "rooms": [
+            "P1",
+            "P2",
+            "P3",
+            "P4"
+          ]
+        }
+      ],
+      "joint_boundaries": "all actual rooms and public cells independently variable",
+      "grid": {
+        "pitch_m": 7.5,
+        "anchor": "buildable inset + 0.4m"
+      },
+      "soft_sizes": "existing room min/target/cap; public centres task-defined minima",
+      "outdoor_reserved": [],
+      "outdoor_note": "no declared courtyard or forecourt in this fixed task; do not infer blank areas as reservations",
+      "interlock_preference": {
+        "groups": [
+          "A",
+          "B"
+        ],
+        "status": "soft geometry preference, no door permission"
+      },
+      "cell_complex": {
+        "line_index_radius": 1,
+        "line_radius_dm": 35
+      }
+    },
+    "warm_start_sha": "01d29d5052db789778ac045cbc1534dd4e3fa71b146a3fed23f3be1f12caf484",
+    "id": "chain27_v5_s42",
+    "shape": "chain",
+    "ref": "v5chain",
+    "seed": 42,
+    "radius": 35,
+    "ir": 1,
+    "coverage_min_pct": 75,
+    "gap_weight": 12,
+    "route_weight": 3,
+    "interface_reward": 40,
+    "gross_target": 780,
+    "gross_cap": 800,
+    "mode_name": "chain"
+  },
+  "reference_plan": {
+    "boxes": {
+      "A0": [
+        2.4,
+        14.2,
+        15.8,
+        17.4
+      ],
+      "A1": [
+        2.4,
+        17.4,
+        5.6,
+        23.2
+      ],
+      "A2": [
+        5.6,
+        17.4,
+        8.8,
+        23.2
+      ],
+      "A3": [
+        7.1,
+        10.3,
+        11.4,
+        14.2
+      ],
+      "A4": [
+        8.8,
+        17.4,
+        12.2,
+        22.3
+      ],
+      "A5": [
+        11.4,
+        10.3,
+        15.8,
+        14.2
+      ],
+      "A6": [
+        12.2,
+        17.4,
+        15.8,
+        23.3
+      ],
+      "F1": [
+        2.4,
+        10.3,
+        7.1,
+        14.2
+      ],
+      "B0": [
+        2.4,
+        29.5,
+        12.2,
+        33.0
+      ],
+      "B1": [
+        10.0,
+        33.0,
+        15.8,
+        37.5
+      ],
+      "B2": [
+        8.8,
+        22.3,
+        12.2,
+        29.5
+      ],
+      "B3": [
+        5.6,
+        23.2,
+        8.8,
+        29.5
+      ],
+      "B4": [
+        5.6,
+        33.0,
+        10.0,
+        37.5
+      ],
+      "B5": [
+        2.4,
+        23.2,
+        5.6,
+        29.5
+      ],
+      "B6": [
+        2.4,
+        33.0,
+        5.6,
+        37.5
+      ],
+      "C0": [
+        19.4,
+        27.8,
+        32.2,
+        31.9
+      ],
+      "C1": [
+        22.6,
+        31.9,
+        25.8,
+        37.5
+      ],
+      "C2": [
+        19.4,
+        23.2,
+        25.0,
+        27.8
+      ],
+      "C3": [
+        25.8,
+        31.9,
+        29.0,
+        37.5
+      ],
+      "C4": [
+        29.0,
+        23.2,
+        32.2,
+        27.8
+      ],
+      "C5": [
+        25.0,
+        23.2,
+        29.0,
+        27.8
+      ],
+      "C6": [
+        29.0,
+        31.9,
+        32.2,
+        37.5
+      ],
+      "F2": [
+        19.0,
+        31.9,
+        22.6,
+        37.5
+      ],
+      "PUB": [
+        19.4,
+        14.8,
+        32.2,
+        18.6
+      ],
+      "P1": [
+        22.6,
+        18.6,
+        25.8,
+        23.2
+      ],
+      "P2": [
+        25.8,
+        18.6,
+        28.4,
+        23.2
+      ],
+      "P3": [
+        28.4,
+        18.6,
+        32.2,
+        23.2
+      ],
+      "P4": [
+        19.4,
+        18.6,
+        22.6,
+        23.2
+      ],
+      "$hall": [
+        15.8,
+        10.3,
+        24.9,
+        14.8
+      ],
+      "H1": [
+        15.8,
+        14.8,
+        19.4,
+        31.9
+      ],
+      "H2": [
+        12.2,
+        23.3,
+        15.8,
+        33.0
+      ]
+    },
+    "names": {
+      "A0": "门诊候诊",
+      "A1": "门诊诊室1",
+      "A2": "门诊诊室2",
+      "A3": "门诊诊室3",
+      "A4": "门诊治疗室4",
+      "A5": "门诊检查室5",
+      "A6": "门诊辅助用房",
+      "F1": "共享检查室",
+      "B0": "医技候诊",
+      "B1": "医技影像检查1",
+      "B2": "医技影像检查2",
+      "B3": "医技检查室3",
+      "B4": "医技检验室4",
+      "B5": "医技准备室5",
+      "B6": "医技辅助用房",
+      "C0": "治疗护理候诊",
+      "C1": "治疗护理治疗室1",
+      "C2": "治疗护理观察室2",
+      "C3": "治疗护理护士站3",
+      "C4": "治疗护理配药间4",
+      "C5": "治疗护理康复室5",
+      "C6": "治疗护理辅助用房",
+      "F2": "共享治疗室",
+      "PUB": "PUB",
+      "P1": "分诊咨询",
+      "P2": "公共卫生间",
+      "P3": "挂号收费",
+      "P4": "患者服务",
+      "$hall": "入口大厅",
+      "H1": "共享公共交通中心1",
+      "H2": "共享公共交通中心2"
+    },
+    "kinds": {
+      "A0": "public",
+      "A1": "room",
+      "A2": "room",
+      "A3": "room",
+      "A4": "room",
+      "A5": "room",
+      "A6": "room",
+      "F1": "room",
+      "B0": "public",
+      "B1": "room",
+      "B2": "room",
+      "B3": "room",
+      "B4": "room",
+      "B5": "room",
+      "B6": "room",
+      "C0": "public",
+      "C1": "room",
+      "C2": "room",
+      "C3": "room",
+      "C4": "room",
+      "C5": "room",
+      "C6": "room",
+      "F2": "room",
+      "PUB": "public",
+      "P1": "room",
+      "P2": "room",
+      "P3": "room",
+      "P4": "room",
+      "$hall": "public",
+      "H1": "public",
+      "H2": "public"
+    },
+    "groups": {
+      "A0": "A",
+      "A1": "A",
+      "A2": "A",
+      "A3": "A",
+      "A4": "A",
+      "A5": "A",
+      "A6": "A",
+      "F1": "A",
+      "B0": "B",
+      "B1": "B",
+      "B2": "B",
+      "B3": "B",
+      "B4": "B",
+      "B5": "B",
+      "B6": "B",
+      "C0": "C",
+      "C1": "C",
+      "C2": "C",
+      "C3": "C",
+      "C4": "C",
+      "C5": "C",
+      "C6": "C",
+      "F2": "C",
+      "PUB": "P",
+      "P1": "P",
+      "P2": "P",
+      "P3": "P",
+      "P4": "P"
+    },
+    "access": {
+      "A1": "A0",
+      "A2": "A0",
+      "A3": "A0",
+      "A4": "A0",
+      "A5": "A0",
+      "A6": "A0",
+      "F1": "A0",
+      "B1": "B0",
+      "B2": "B0",
+      "B3": "B0",
+      "B4": "B0",
+      "B5": "B0",
+      "B6": "B0",
+      "C1": "C0",
+      "C2": "C0",
+      "C3": "C0",
+      "C4": "C0",
+      "C5": "C0",
+      "C6": "C0",
+      "F2": "C0",
+      "P1": "PUB",
+      "P2": "PUB",
+      "P3": "PUB",
+      "P4": "PUB"
+    },
+    "parts": [
+      {
+        "group": "A",
+        "owners": {
+          "A1": "A0",
+          "A2": "A0",
+          "A3": "A0",
+          "A4": "A0",
+          "A5": "A0",
+          "A6": "A0",
+          "F1": "A0"
+        }
+      },
+      {
+        "group": "B",
+        "owners": {
+          "B1": "B0",
+          "B2": "B0",
+          "B3": "B0",
+          "B4": "B0",
+          "B5": "B0",
+          "B6": "B0"
+        }
+      },
+      {
+        "group": "C",
+        "owners": {
+          "C1": "C0",
+          "C2": "C0",
+          "C3": "C0",
+          "C4": "C0",
+          "C5": "C0",
+          "C6": "C0",
+          "F2": "C0"
+        }
+      },
+      {
+        "group": "P",
+        "owners": {
+          "P1": "PUB",
+          "P2": "PUB",
+          "P3": "PUB",
+          "P4": "PUB"
+        }
+      }
+    ],
+    "assembly": true,
+    "skeleton": true,
+    "court": [],
+    "pitch": 7.5,
+    "grid": [
+      [
+        2.4,
+        9.9,
+        17.4,
+        24.9,
+        32.4,
+        39.9,
+        47.4,
+        54.9,
+        62.4,
+        69.9
+      ],
+      [
+        2.4,
+        9.9,
+        17.4,
+        24.9,
+        32.4,
+        39.9,
+        47.4,
+        54.9
+      ]
+    ],
+    "columns": [
+      [
+        2.4,
+        17.4
+      ],
+      [
+        2.4,
+        24.9
+      ],
+      [
+        2.4,
+        32.4
+      ],
+      [
+        9.9,
+        17.4
+      ],
+      [
+        9.9,
+        24.9
+      ],
+      [
+        9.9,
+        32.4
+      ],
+      [
+        17.4,
+        17.4
+      ],
+      [
+        17.4,
+        24.9
+      ],
+      [
+        24.9,
+        17.4
+      ],
+      [
+        24.9,
+        24.9
+      ],
+      [
+        24.9,
+        32.4
+      ]
+    ],
+    "doors": [
+      {
+        "a": "A1",
+        "b": "A0",
+        "point": [
+          4.0,
+          17.4
+        ],
+        "axis": 1,
+        "width": 1.1,
+        "kind": "public"
+      },
+      {
+        "a": "A2",
+        "b": "A0",
+        "point": [
+          7.2,
+          17.4
+        ],
+        "axis": 1,
+        "width": 1.1,
+        "kind": "public"
+      },
+      {
+        "a": "A3",
+        "b": "A0",
+        "point": [
+          9.25,
+          14.2
+        ],
+        "axis": 1,
+        "width": 1.1,
+        "kind": "public"
+      },
+      {
+        "a": "A4",
+        "b": "A0",
+        "point": [
+          10.8,
+          17.4
+        ],
+        "axis": 1,
+        "width": 1.1,
+        "kind": "public"
+      },
+      {
+        "a": "A5",
+        "b": "A0",
+        "point": [
+          13.6,
+          14.2
+        ],
+        "axis": 1,
+        "width": 1.1,
+        "kind": "public"
+      },
+      {
+        "a": "A6",
+        "b": "A0",
+        "point": [
+          14.0,
+          17.4
+        ],
+        "axis": 1,
+        "width": 1.1,
+        "kind": "public"
+      },
+      {
+        "a": "F1",
+        "b": "A0",
+        "point": [
+          4.75,
+          14.2
+        ],
+        "axis": 1,
+        "width": 1.1,
+        "kind": "public"
+      },
+      {
+        "a": "B1",
+        "b": "B0",
+        "point": [
+          11.1,
+          33.0
+        ],
+        "axis": 1,
+        "width": 1.1,
+        "kind": "public"
+      },
+      {
+        "a": "B2",
+        "b": "B0",
+        "point": [
+          10.5,
+          29.5
+        ],
+        "axis": 1,
+        "width": 1.1,
+        "kind": "public"
+      },
+      {
+        "a": "B3",
+        "b": "B0",
+        "point": [
+          7.2,
+          29.5
+        ],
+        "axis": 1,
+        "width": 1.1,
+        "kind": "public"
+      },
+      {
+        "a": "B4",
+        "b": "B0",
+        "point": [
+          7.8,
+          33.0
+        ],
+        "axis": 1,
+        "width": 1.1,
+        "kind": "staff"
+      },
+      {
+        "a": "B5",
+        "b": "B0",
+        "point": [
+          4.0,
+          29.5
+        ],
+        "axis": 1,
+        "width": 1.1,
+        "kind": "public"
+      },
+      {
+        "a": "B6",
+        "b": "B0",
+        "point": [
+          4.0,
+          33.0
+        ],
+        "axis": 1,
+        "width": 1.1,
+        "kind": "public"
+      },
+      {
+        "a": "C1",
+        "b": "C0",
+        "point": [
+          24.0,
+          31.9
+        ],
+        "axis": 1,
+        "width": 1.1,
+        "kind": "public"
+      },
+      {
+        "a": "C2",
+        "b": "C0",
+        "point": [
+          22.2,
+          27.8
+        ],
+        "axis": 1,
+        "width": 1.1,
+        "kind": "public"
+      },
+      {
+        "a": "C3",
+        "b": "C0",
+        "point": [
+          27.4,
+          31.9
+        ],
+        "axis": 1,
+        "width": 1.1,
+        "kind": "public"
+      },
+      {
+        "a": "C4",
+        "b": "C0",
+        "point": [
+          30.6,
+          27.8
+        ],
+        "axis": 1,
+        "width": 1.1,
+        "kind": "public"
+      },
+      {
+        "a": "C5",
+        "b": "C0",
+        "point": [
+          27.0,
+          27.8
+        ],
+        "axis": 1,
+        "width": 1.1,
+        "kind": "public"
+      },
+      {
+        "a": "C6",
+        "b": "C0",
+        "point": [
+          30.6,
+          31.9
+        ],
+        "axis": 1,
+        "width": 1.1,
+        "kind": "public"
+      },
+      {
+        "a": "F2",
+        "b": "C0",
+        "point": [
+          21.0,
+          31.9
+        ],
+        "axis": 1,
+        "width": 1.1,
+        "kind": "public"
+      },
+      {
+        "a": "P1",
+        "b": "PUB",
+        "point": [
+          24.2,
+          18.6
+        ],
+        "axis": 1,
+        "width": 1.1,
+        "kind": "public"
+      },
+      {
+        "a": "P2",
+        "b": "PUB",
+        "point": [
+          27.1,
+          18.6
+        ],
+        "axis": 1,
+        "width": 1.1,
+        "kind": "public"
+      },
+      {
+        "a": "P3",
+        "b": "PUB",
+        "point": [
+          29.35,
+          18.6
+        ],
+        "axis": 1,
+        "width": 1.1,
+        "kind": "window"
+      },
+      {
+        "a": "P3",
+        "b": "PUB",
+        "point": [
+          31.25,
+          18.6
+        ],
+        "axis": 1,
+        "width": 1.0,
+        "kind": "staff"
+      },
+      {
+        "a": "P4",
+        "b": "PUB",
+        "point": [
+          21.0,
+          18.6
+        ],
+        "axis": 1,
+        "width": 1.1,
+        "kind": "public"
+      },
+      {
+        "a": "A0",
+        "b": "H1",
+        "point": [
+          15.8,
+          16.1
+        ],
+        "axis": 0,
+        "width": 1.8,
+        "kind": "open"
+      },
+      {
+        "a": "B0",
+        "b": "H2",
+        "point": [
+          12.2,
+          31.25
+        ],
+        "axis": 0,
+        "width": 2.4,
+        "kind": "open"
+      },
+      {
+        "a": "C0",
+        "b": "H1",
+        "point": [
+          19.4,
+          29.85
+        ],
+        "axis": 0,
+        "width": 2.4,
+        "kind": "open"
+      },
+      {
+        "a": "PUB",
+        "b": "$hall",
+        "point": [
+          22.15,
+          14.8
+        ],
+        "axis": 1,
+        "width": 2.4,
+        "kind": "open"
+      },
+      {
+        "a": "$hall",
+        "b": "H1",
+        "point": [
+          17.6,
+          14.8
+        ],
+        "axis": 1,
+        "width": 2.4,
+        "kind": "open"
+      },
+      {
+        "a": "H1",
+        "b": "H2",
+        "point": [
+          15.8,
+          27.6
+        ],
+        "axis": 0,
+        "width": 2.4,
+        "kind": "open"
+      },
+      {
+        "a": "$hall",
+        "b": "@main",
+        "point": [
+          20.35,
+          10.3
+        ],
+        "axis": 1,
+        "width": 2.2,
+        "kind": "entry",
+        "anchor": "main",
+        "path": [
+          [
+            38,
+            0
+          ],
+          [
+            20.35,
+            9.700000000000001
+          ],
+          [
+            20.35,
+            10.3
+          ]
+        ]
+      },
+      {
+        "a": "C0",
+        "b": "@staff",
+        "point": [
+          32.2,
+          29.85
+        ],
+        "axis": 0,
+        "width": 1.3,
+        "kind": "entry",
+        "anchor": "staff",
+        "path": [
+          [
+            76,
+            39
+          ],
+          [
+            32.800000000000004,
+            29.85
+          ],
+          [
+            32.2,
+            29.85
+          ]
+        ]
+      },
+      {
+        "a": "H1",
+        "b": "@waste",
+        "point": [
+          17.4,
+          31.9
+        ],
+        "axis": 1,
+        "width": 1.3,
+        "kind": "entry",
+        "anchor": "waste",
+        "path": [
+          [
+            0,
+            39
+          ],
+          [
+            16.400000000000002,
+            38.1
+          ],
+          [
+            17.4,
+            32.5
+          ],
+          [
+            17.4,
+            31.9
+          ]
+        ]
+      }
+    ],
+    "entries": {
+      "main": {
+        "anchor": "main",
+        "space": "$hall",
+        "target": "$hall"
+      },
+      "staff": {
+        "anchor": "staff",
+        "space": "C0",
+        "target": "C0"
+      },
+      "waste": {
+        "anchor": "waste",
+        "space": "H1",
+        "target": "B0"
+      }
+    },
+    "exterior": "wall_and_column_clearance"
+  },
+  "reference_file": "local-prior-v5\\chain_complex_adaptive.json",
+  "seconds": 65,
+  "topology": {
+    "engine": "independent",
+    "sources": {
+      "project": 1,
+      "design_brief": 1
+    },
+    "intent": {
+      "allow": [],
+      "forbid": [],
+      "work_doors": {},
+      "direct": [],
+      "main": "main",
+      "staff": "staff",
+      "waste": "waste",
+      "entries": {},
+      "staff_at": "C0",
+      "waste_at": "B0",
+      "centres": [
+        {
+          "id": "FOY",
+          "title": "入口大厅",
+          "use": "hall",
+          "area": 35
+        },
+        {
+          "id": "H1",
+          "title": "共享公共交通中心1",
+          "use": "street",
+          "area": 32
+        },
+        {
+          "id": "H2",
+          "title": "共享公共交通中心2",
+          "use": "street",
+          "area": 32
+        }
+      ],
+      "links": [
+        [
+          "FOY",
+          "H1"
+        ],
+        [
+          "H1",
+          "H2"
+        ]
+      ],
+      "court_at": "",
+      "adopt": [],
+      "reject": [],
+      "secondary": [],
+      "near": [],
+      "attach": {
+        "A0": "H1",
+        "B0": "H2",
+        "C0": "H1",
+        "PUB": "FOY"
+      },
+      "first": "P",
+      "groups": [
+        {
+          "name": "A",
+          "hubs": [
+            {
+              "name": "A0",
+              "rooms": [
+                "A1",
+                "A2",
+                "A3",
+                "A4",
+                "A5",
+                "A6",
+                "F1"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "B",
+          "hubs": [
+            {
+              "name": "B0",
+              "rooms": [
+                "B1",
+                "B2",
+                "B3",
+                "B4",
+                "B5",
+                "B6"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "C",
+          "hubs": [
+            {
+              "name": "C0",
+              "rooms": [
+                "C1",
+                "C2",
+                "C3",
+                "C4",
+                "C5",
+                "C6",
+                "F2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "P",
+          "hubs": [
+            {
+              "name": "PUB",
+              "rooms": [
+                "P1",
+                "P2",
+                "P3",
+                "P4"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "projections": {
+      "A0": [
+        13.7,
+        12.8
+      ],
+      "B0": [
+        13.1,
+        12.2
+      ],
+      "C0": [
+        14.5,
+        12.5
+      ],
+      "PUB": [
+        6.5,
+        12.2
+      ]
+    },
+    "decision": "unchanged topology; joint mutable cells"
+  },
+  "study": {
+    "engine": "independent",
+    "sources": {
+      "project": 1,
+      "design_brief": 1,
+      "ground_organization": 1
+    },
+    "intent": {
+      "allow": [],
+      "forbid": [],
+      "work_doors": {},
+      "direct": [],
+      "main": "main",
+      "staff": "staff",
+      "waste": "waste",
+      "entries": {},
+      "staff_at": "C0",
+      "waste_at": "B0",
+      "centres": [
+        {
+          "id": "FOY",
+          "title": "入口大厅",
+          "use": "hall",
+          "area": 35
+        },
+        {
+          "id": "H1",
+          "title": "共享公共交通中心1",
+          "use": "street",
+          "area": 32
+        },
+        {
+          "id": "H2",
+          "title": "共享公共交通中心2",
+          "use": "street",
+          "area": 32
+        }
+      ],
+      "links": [
+        [
+          "FOY",
+          "H1"
+        ],
+        [
+          "H1",
+          "H2"
+        ]
+      ],
+      "court_at": "",
+      "adopt": [],
+      "reject": [],
+      "secondary": [],
+      "near": [],
+      "attach": {
+        "A0": "H1",
+        "B0": "H2",
+        "C0": "H1",
+        "PUB": "FOY"
+      },
+      "first": "P",
+      "groups": [
+        {
+          "name": "A",
+          "hubs": [
+            {
+              "name": "A0",
+              "rooms": [
+                "A1",
+                "A2",
+                "A3",
+                "A4",
+                "A5",
+                "A6",
+                "F1"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "B",
+          "hubs": [
+            {
+              "name": "B0",
+              "rooms": [
+                "B1",
+                "B2",
+                "B3",
+                "B4",
+                "B5",
+                "B6"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "C",
+          "hubs": [
+            {
+              "name": "C0",
+              "rooms": [
+                "C1",
+                "C2",
+                "C3",
+                "C4",
+                "C5",
+                "C6",
+                "F2"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "P",
+          "hubs": [
+            {
+              "name": "PUB",
+              "rooms": [
+                "P1",
+                "P2",
+                "P3",
+                "P4"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "decision": "all room/public shape and exterior partition jointly variable",
+    "trials": [
+      {
+        "control": {
+          "axes": {},
+          "bias": {},
+          "depth": 4.5,
+          "pitch": 7.5,
+          "clearance": 3.6,
+          "court": 6,
+          "seed": 42
+        },
+        "trace": [
+          {
+            "engine": "room_partition_CP-SAT",
+            "style": "v8_budget",
+            "hint_status": "INFEASIBLE",
+            "full_hint": false,
+            "variables": 18363,
+            "constraints": 41469,
+            "seconds_limit": 65,
+            "locked": null,
+            "status": "UNKNOWN",
+            "solutions": 0,
+            "elapsed": 65.609
+          }
+        ],
+        "errors": [
+          "budget exhausted; feasibility unknown: "
+        ]
+      }
+    ],
+    "base": 0,
+    "edit": 0,
+    "editable": null
+  },
+  "errors": [
+    "RuntimeError: ['budget exhausted; feasibility unknown: ']"
+  ]
+}

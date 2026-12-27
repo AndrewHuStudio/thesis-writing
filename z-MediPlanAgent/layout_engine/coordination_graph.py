@@ -138,6 +138,12 @@ def shrink_contact_core(model, ids, metadata, *, budget=1.0, seed=0):
     return core,dict(trace=trace,deterministic_budget=budget,remaining=max(remaining,0),
                      minimality="bounded deletion tests; UNKNOWN does not prove minimality")
 
+def sparse_pairs(count):
+    pairs = count * (count - 1) // 2
+    params = cp.CpSolver().parameters
+    return pairs > getattr(params, "max_pairs_pairwise_reasoning_in_no_overlap_2d", pairs)
+
+
 def coordinate(
     p,
     g,
@@ -169,10 +175,21 @@ def coordinate(
     pose_domains=None,
     pose_pairs=(),
     gate_anchor_tolerance=None,
+    initial_pitch=None,
+    receiver_network=None,
 ):
     start = perf_counter()
     fronts = None
-    if exact and gate_anchor_tolerance is not None and not diagnose_contacts:
+    initial = initial_pitch is not None
+    if initial:
+        if offers or not exact or diagnose_contacts or gate_anchor_tolerance is not None:
+            raise ValueError("joint start requires unobstructed room variables and hard contacts")
+        from .floor_policy import allowance, axis_area
+        from .receiver_fronts import ReceiverFronts, max_span
+        areas = []
+        capacity = ReceiverFronts()
+        neighbours = {k: set() for k in g["nodes"]}
+    elif exact and gate_anchor_tolerance is not None and not diagnose_contacts:
         from .receiver_fronts import ReceiverFronts, max_span
 
         fronts = ReceiverFronts()
@@ -215,16 +232,25 @@ def coordinate(
         traffic=k in p.get("traffic_design",{}).get("nodes",())
         effective=spec if traffic else spec | dict(area=spec["area"] + 1)
         slack = dimensions(m, k, effective, w, h)
+        if initial:
+            areas.append(axis_area(effective, slack, w, h))
         if optimize_traffic:
             from .traffic_refit import objective
             net_costs.append(objective(m,k,effective,slack,traffic))
-        if fronts:
+        if fronts or (initial and frontage_probe):
             limit = max_span(spec)
             m.add(w <= limit)
             m.add(h <= limit)
         if ledger:
             ledger.cell(k, spec, slack, w, h)
-        regions[k] = rects[k] = [x, y, x + w, y + h]
+        if initial:
+            # Expose both ends to precedence propagation across contact cycles.
+            u, v = var("u"), var("v")
+            m.add(u == x + w)
+            m.add(v == y + h)
+            regions[k] = rects[k] = [x, y, u, v]
+        else:
+            regions[k] = rects[k] = [x, y, x + w, y + h]
         reserve(k, rects[k])
     if reservation_minima is not None:
         if offers or set(reservation_minima) - public:
@@ -380,6 +406,8 @@ def coordinate(
                     clause=m.add(u >= v + 40 if order else v >= u + 40)
                     if flag is not None:
                         clause.only_enforce_if([flag,gate_flags[k]])
+            if initial and frontage_probe:
+                capacity.gate(a,i,b,margin)
             if fronts:
                 fronts.gate(a, i, b, margin)
             gates[e["id"]] = (u, a, i)
@@ -394,6 +422,10 @@ def coordinate(
             continue
         flag=assume(e)
         q, centre, width = contact(m, e, rects, {}, [U, V], {}, [], 1 if flag is None else flag)
+        if initial:
+            neighbours[a].add(b)
+            neighbours[b].add(a)
+            capacity.link(m, e, q, centre, width, public)
         if fronts:
             fronts.link(m, e, q, centre, width, public)
         for end in (a, b):
@@ -414,7 +446,23 @@ def coordinate(
                 ledger.apply(m)
     if constrain is not None:
         constrain(m, regions)
-    if net_costs and not m.has_objective():
+    if initial:
+        from .traffic_refit import grid
+        # NoOverlap2D always covers every room. Once the solver's pairwise
+        # reasoning budget is exceeded, duplicate only the disjunctions for
+        # neighbours competing for the same receiver, never restrict poses.
+        sparse = sparse_pairs(len(regions))
+        for a,b in combinations(regions, 2):
+            if b not in neighbours[a] and (not sparse or neighbours[a] & neighbours[b]):
+                separate(m, [regions[i][j+2] <= regions[k][j]
+                             for i,k in ((a,b),(b,a)) for j in (0,1)])
+        capacity.apply(m, {k: [x[2]-x[0], x[3]-x[1]] for k,x in regions.items()})
+        axes = grid(m, None, regions, regions, 0, initial_pitch, [], parcel=(X,Y,U,V))
+        allowance(m, areas, p)
+        if receiver_network is not None:
+            from .contact_growth import propagate
+            propagate(m, regions, sizes, capacity, receiver_network)
+    elif net_costs and not m.has_objective():
         # In dm², charge surplus traffic and lost programme fit together.
         m.minimize(sum(net_costs))
     if reserve_search:
@@ -429,8 +477,12 @@ def coordinate(
         solver.parameters.max_deterministic_time = budget
         solver.parameters.random_seed = seed
         solver.parameters.num_search_workers = workers
-        if frontage_probe:
+        if frontage_probe or (initial and not sparse):
             solver.parameters.linearization_level = 0
+        if initial and not sparse and hasattr(solver.parameters, "no_overlap_2d_boolean_relations_limit"):
+            # All pairs already have explicit face or separation literals.
+            # Keep the global propagator without a second Boolean encoding.
+            solver.parameters.no_overlap_2d_boolean_relations_limit = 0
         status = solver.solve(m)
     elapsed = sum(p["deterministic"] for p in phases) if reserve_search else solver.response_proto.deterministic_time
     if ledger:
@@ -459,6 +511,11 @@ def coordinate(
         result["phases"] = phases + (account.get("separation", []) if ledger else [])
     if reserve_search or report_time or ledger:
         result["deterministic"] = elapsed
+    if initial:
+        result["frontage_probe"] = frontage_probe
+        result["propagation"] = dict(shared_receivers_only=sparse, cells=len(regions),
+                                     variables=len(m.proto.variables), constraints=len(m.proto.constraints),
+                                     branches=solver.num_branches, conflicts=solver.num_conflicts)
     if diagnose_contacts:
         result["assumption_diagnostic"]=dict(total=len(assumptions),all_enabled=True,
              scope="CP contact/gate assumptions; baseline physical geometry and safety constraints retained")
@@ -487,6 +544,9 @@ def coordinate(
             placed[k] = [(v + record[key][j % 2]) / 10 for j, v in enumerate(r)]
     if fronts:
         result["landing_intervals"] = fronts.witness(val, placed)
+    if initial:
+        result["reference_grid"] = [sorted({val(x)/10 for x in axis}) for axis in axes]
+        result["area_cost_m2"] = val(sum(net_costs))/100
     return result | dict(
         boxes=placed,
         gates={k: [val(v) / 10, i] for k, (v, _, i) in gates.items()},

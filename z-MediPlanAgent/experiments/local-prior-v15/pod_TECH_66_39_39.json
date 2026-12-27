@@ -1,0 +1,91 @@
+{
+  "kind": "TECH",
+  "seed": 66,
+  "domain": [
+    11.7,
+    11.7
+  ],
+  "status": "OPTIMAL",
+  "seconds": 0.31451260000000003,
+  "hub": "service_hub",
+  "specs": [
+    {
+      "key": "service_hub",
+      "kind": "traffic",
+      "target": 18,
+      "low": 10,
+      "high": 70,
+      "short": 3.0
+    },
+    {
+      "key": "service_hub_alt",
+      "kind": "traffic",
+      "target": 22,
+      "low": 10,
+      "high": 80,
+      "short": 3.0
+    },
+    {
+      "key": "s12:1",
+      "kind": "imaging",
+      "target": 38.0,
+      "low": 36,
+      "high": 60,
+      "short": 4.2
+    },
+    {
+      "key": "s112:1",
+      "kind": "laboratory",
+      "target": 29.5,
+      "low": 26,
+      "high": 54,
+      "short": 3.3
+    }
+  ],
+  "additional_hubs": [
+    "service_hub_alt"
+  ],
+  "boxes": {
+    "service_hub": [
+      4.5,
+      0.0,
+      11.7,
+      3.3
+    ],
+    "service_hub_alt": [
+      4.5,
+      3.3,
+      7.8,
+      11.7
+    ],
+    "s12:1": [
+      0.0,
+      0.0,
+      4.5,
+      11.7
+    ],
+    "s112:1": [
+      7.8,
+      3.3,
+      11.7,
+      11.7
+    ]
+  },
+  "contacts": [
+    {
+      "a": "service_hub_alt",
+      "b": "service_hub",
+      "face": 1
+    },
+    {
+      "a": "s12:1",
+      "b": "service_hub",
+      "face": 2
+    },
+    {
+      "a": "s112:1",
+      "b": "service_hub_alt",
+      "face": 0
+    }
+  ]
+}

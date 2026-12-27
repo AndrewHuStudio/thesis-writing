@@ -130,10 +130,18 @@ def revise(p, g, s, base, gaps, budget, seed, radius=40, extra=(), pitch=9, *, c
         u = bounds[k] = [lines[groups[k], i % 2, x] for i, x in enumerate(r)]
         limits.contain(m, u)
         spec = s[k] | dict(area=min(s[k]["cap"], s[k]["area"] + 0.4))
+        if target and target["pose"] == "contact_hint":
+            # Match the initial solve's net area reserve before re-opening every face.
+            traffic = k in p["traffic_design"]["nodes"]
+            spec = dict(s[k]) if traffic else s[k] | dict(area=s[k]["area"] + 1)
         if joint and k in base.get("strip_risk",{}):
             spec["short"]=max(spec["short"],base["strip_risk"][k])
         w, h = u[2] - u[0], u[3] - u[1]
         slack = dimensions(m, k, spec, w, h)
+        if target and target["pose"] == "contact_hint":
+            # (net_width - short) * (net_depth - short) >= 0.
+            short = ceil(spec["short"] * 10 - 1e-7)
+            m.add(slack + ceil(spec["area"] * 100 - 1e-7) >= short * (w + h - 4 - short))
         if joint:
             metrics.append(objective(m,k,spec,slack,g["nodes"][k]["kind"]=="traffic"))
         if target:

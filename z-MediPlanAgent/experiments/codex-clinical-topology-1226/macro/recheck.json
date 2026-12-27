@@ -1,0 +1,1474 @@
+{
+  "source": "workspace\\acceptance\\codex-cleanup-1226\\08\\registered\\80.json",
+  "input": {
+    "input_sha256": "55e5e9a1cda3639bf82a57701a39172a610316aae3bca40f48b0afd21fb6c2bc",
+    "model": "Frequency",
+    "topology": "c0a952cbd3c7287e5a8b4c75f16a0f919a6e9554b07987f1a7af9f8f64effc6d",
+    "seed": 20260407,
+    "source": "system-integration-20261226-064519\\stage4b-80-Frequency-occupied-cells",
+    "seconds": 116.755,
+    "errors": [
+      "no verified layout"
+    ],
+    "floor_errors": [
+      "no verified layout"
+    ],
+    "plan": false
+  },
+  "turn": 1,
+  "seed": 20260408,
+  "control": {
+    "seed": 20260407,
+    "local": 0.32,
+    "rounds": 5,
+    "stretch": 1,
+    "clearance": 3.2,
+    "pitch": 8,
+    "macro": 4,
+    "global": 4,
+    "solver_mode": "site-capacity/1",
+    "diagnose_contacts": true,
+    "conflict_neighborhood": true,
+    "core_minimize_budget": 0.4,
+    "wall_repair": true,
+    "estimate_groups": false
+  },
+  "members": {
+    "RX02": {
+      "name": "取药等候",
+      "group": "_dispense_0",
+      "kind": "waiting",
+      "transit": true,
+      "distribution": false
+    },
+    "RX01": {
+      "name": "取药",
+      "group": "_dispense_0",
+      "kind": "room",
+      "transit": false,
+      "distribution": false
+    },
+    "RX03": {
+      "name": "调剂",
+      "group": "_dispense_0",
+      "kind": "room",
+      "transit": false,
+      "distribution": false
+    },
+    "RX04": {
+      "name": "药库",
+      "group": "_dispense_0",
+      "kind": "room",
+      "transit": false,
+      "distribution": false
+    },
+    "WRX": {
+      "kind": "traffic",
+      "group": "public",
+      "name": "药房窗口与药事咨询区（候药、取药窗口、药事咨询）",
+      "transit": true
+    },
+    "BK_LOG": {
+      "kind": "traffic",
+      "group": "back",
+      "name": "南侧后勤补给通道（后勤入口、医疗物资、药库、清洁物资与设备保障；独立于污物段）",
+      "transit": true
+    },
+    "_dispense": {
+      "kind": "traffic",
+      "group": "_dispense_0",
+      "name": "药事工作廊",
+      "transit": true
+    }
+  },
+  "sizes": {
+    "RX02": {
+      "service": "RX",
+      "zone": "Z05",
+      "kind": "hall",
+      "activity": "取药等候",
+      "places": 12,
+      "area": 16.56,
+      "range_m2": [
+        30.0,
+        40.0
+      ],
+      "cap": 2500,
+      "short": 2.4,
+      "name": "取药等候",
+      "programme_target": 35.0
+    },
+    "RX01": {
+      "service": "RX",
+      "zone": "Z05",
+      "kind": "pharmacy_counter",
+      "activity": "取药",
+      "places": 4,
+      "area": 16,
+      "range_m2": [
+        50.0,
+        62.0
+      ],
+      "cap": 2500,
+      "short": 2.4,
+      "name": "取药",
+      "programme_target": 56.0
+    },
+    "RX03": {
+      "service": "RX",
+      "zone": "Z05",
+      "kind": "pharmacy",
+      "activity": "调剂",
+      "places": 6,
+      "area": 18.0,
+      "range_m2": [
+        50.0,
+        62.0
+      ],
+      "cap": 2500,
+      "short": 2.4,
+      "name": "调剂",
+      "programme_target": 56.0
+    },
+    "RX04": {
+      "service": "RX",
+      "zone": "Z05",
+      "kind": "storage",
+      "activity": "药库",
+      "places": 2,
+      "area": 6.0,
+      "range_m2": [
+        30.0,
+        40.0
+      ],
+      "cap": 2500,
+      "short": 2.4,
+      "name": "药库",
+      "programme_target": 35.0
+    },
+    "WRX": {
+      "area": 9,
+      "cap": 2500,
+      "short": 3,
+      "aspect": 20,
+      "programme_target": 12
+    },
+    "BK_LOG": {
+      "area": 5.76,
+      "cap": 2500,
+      "short": 2.4,
+      "aspect": 20,
+      "programme_target": 10
+    },
+    "_dispense": {
+      "area": 5.76,
+      "cap": 2500,
+      "short": 2.4,
+      "aspect": 20,
+      "programme_target": 12
+    }
+  },
+  "relations": [
+    {
+      "id": "L12/BK_LOG",
+      "a": "WRX",
+      "b": "BK_LOG",
+      "type": "door",
+      "level": "must",
+      "roles": [
+        "staff"
+      ],
+      "source": "topology",
+      "basis": "医护受控接入"
+    },
+    {
+      "id": "L24/_dispense",
+      "a": "BK_LOG",
+      "b": "_dispense",
+      "type": "door",
+      "level": "must",
+      "roles": [
+        "staff",
+        "logistics"
+      ],
+      "source": "topology",
+      "basis": "补给到药事后场"
+    },
+    {
+      "id": "L25/RX02",
+      "a": "WRX",
+      "b": "RX02",
+      "type": "door",
+      "level": "must",
+      "roles": [
+        "patient",
+        "staff"
+      ],
+      "source": "topology",
+      "basis": "患者候药"
+    },
+    {
+      "id": "L26/RX01",
+      "a": "RX02",
+      "b": "RX01",
+      "type": "window",
+      "level": "must",
+      "roles": [
+        "patient"
+      ],
+      "source": "topology",
+      "basis": "仅服务窗"
+    },
+    {
+      "id": "L27/RX01",
+      "a": "_dispense",
+      "b": "RX01",
+      "type": "door",
+      "level": "must",
+      "roles": [
+        "staff"
+      ],
+      "source": "topology",
+      "basis": "药事内侧"
+    },
+    {
+      "id": "L28/RX03",
+      "a": "_dispense",
+      "b": "RX03",
+      "type": "door",
+      "level": "must",
+      "roles": [
+        "staff"
+      ],
+      "source": "topology",
+      "basis": "药事内侧"
+    },
+    {
+      "id": "L29/RX04",
+      "a": "_dispense",
+      "b": "RX04",
+      "type": "door",
+      "level": "must",
+      "roles": [
+        "staff",
+        "logistics"
+      ],
+      "source": "topology",
+      "basis": "药事内侧"
+    },
+    {
+      "id": "L37/RX03",
+      "a": "RX01",
+      "b": "RX03",
+      "type": "wall",
+      "level": "must",
+      "roles": [],
+      "source": "topology",
+      "basis": "药品交接，共墙不授予通行权"
+    },
+    {
+      "id": "gate/logistics",
+      "a": "BK_LOG",
+      "b": "@logistics",
+      "type": "interface",
+      "level": "must",
+      "face": "S",
+      "width": 1.6,
+      "roles": [
+        "staff",
+        "logistics"
+      ],
+      "source": "brief",
+      "basis": "到达与实验接口"
+    },
+    {
+      "id": "team/7",
+      "type": "near",
+      "a": "RX03",
+      "b": "RX04",
+      "roles": [],
+      "source": "programme",
+      "basis": "药品补给",
+      "level": "prefer",
+      "limit": 8
+    }
+  ],
+  "boundary_hash": "2c09bdebfe7a47617931a63ca0f89bec1d44bfdf41f28e0f6e8a52be3ba5c792",
+  "measured_pitch": 8,
+  "scope": "Local CP only. Original buildable polygon and pharmacy. No other department, full-floor mass budget, or independent floor approval. Deletions are diagnostic only.",
+  "offered": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "excluded": {
+    "1": [
+      {
+        "ports": [
+          "L24/_dispense",
+          "L25/RX02"
+        ],
+        "receivers": [
+          "BK_LOG",
+          "WRX"
+        ],
+        "contact": "L12/BK_LOG",
+        "gap_dm": 120,
+        "axis": 0,
+        "planes_dm": [
+          0,
+          120
+        ]
+      }
+    ],
+    "4": [
+      {
+        "ports": [
+          "L24/_dispense",
+          "L25/RX02"
+        ],
+        "receivers": [
+          "BK_LOG",
+          "WRX"
+        ],
+        "contact": "L12/BK_LOG",
+        "gap_dm": 99,
+        "axis": 0,
+        "planes_dm": [
+          0,
+          99
+        ]
+      }
+    ]
+  },
+  "retained": [
+    0,
+    2,
+    3,
+    5
+  ],
+  "old": 1,
+  "new": 2,
+  "tests": {
+    "0": {
+      "status": "OPTIMAL",
+      "deterministic": 0.005602154776476107
+    },
+    "1": {
+      "status": "INFEASIBLE",
+      "deterministic": 0.007146529386215178
+    },
+    "2": {
+      "status": "OPTIMAL",
+      "deterministic": 0.005497485309461
+    },
+    "3": {
+      "status": "OPTIMAL",
+      "deterministic": 0.005510580809460999
+    },
+    "4": {
+      "status": "INFEASIBLE",
+      "deterministic": 0.008085664813148718
+    },
+    "5": {
+      "status": "OPTIMAL",
+      "deterministic": 0.005286532935299398
+    }
+  },
+  "old_local": {
+    "version": "orthogonal/1",
+    "boxes": {
+      "RX02": [
+        8.0,
+        0.0,
+        12.0,
+        9.1
+      ],
+      "RX01": [
+        2.6,
+        5.7,
+        8.0,
+        9.1
+      ],
+      "RX03": [
+        4.4,
+        0.0,
+        8.0,
+        5.7
+      ],
+      "RX04": [
+        0.0,
+        5.7,
+        2.6,
+        9.1
+      ],
+      "_dispense": [
+        0.0,
+        0.0,
+        4.4,
+        5.7
+      ]
+    },
+    "parts": {
+      "RX02": [
+        "RX02"
+      ],
+      "RX01": [
+        "RX01"
+      ],
+      "RX03": [
+        "RX03"
+      ],
+      "RX04": [
+        "RX04"
+      ],
+      "_dispense": [
+        "_dispense"
+      ]
+    },
+    "doors": [
+      {
+        "id": "L24/_dispense",
+        "a": "_dispense",
+        "b": "@BK_LOG",
+        "kind": "interface",
+        "roles": [
+          "staff",
+          "logistics"
+        ],
+        "point": [
+          0.0,
+          1.7
+        ],
+        "axis": 0,
+        "width": 1.1
+      },
+      {
+        "id": "L25/RX02",
+        "a": "RX02",
+        "b": "@WRX",
+        "kind": "interface",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "point": [
+          12.0,
+          1.7
+        ],
+        "axis": 0,
+        "width": 1.1
+      },
+      {
+        "id": "L26/RX01",
+        "a": "RX02",
+        "b": "RX01",
+        "kind": "window",
+        "roles": [
+          "patient"
+        ],
+        "point": [
+          8.0,
+          6.6
+        ],
+        "axis": 0,
+        "width": 1.1
+      },
+      {
+        "id": "L27/RX01",
+        "a": "_dispense",
+        "b": "RX01",
+        "kind": "door",
+        "roles": [
+          "staff"
+        ],
+        "point": [
+          3.5,
+          5.7
+        ],
+        "axis": 1,
+        "width": 1.1
+      },
+      {
+        "id": "L28/RX03",
+        "a": "_dispense",
+        "b": "RX03",
+        "kind": "door",
+        "roles": [
+          "staff"
+        ],
+        "point": [
+          4.4,
+          1.7
+        ],
+        "axis": 0,
+        "width": 1.1
+      },
+      {
+        "id": "L29/RX04",
+        "a": "_dispense",
+        "b": "RX04",
+        "kind": "door",
+        "roles": [
+          "staff",
+          "logistics"
+        ],
+        "point": [
+          1.7,
+          5.7
+        ],
+        "axis": 1,
+        "width": 1.1
+      }
+    ],
+    "columns": []
+  },
+  "old_all_ports": {
+    "status": "INFEASIBLE",
+    "budget": 0.25,
+    "seed": 20260408,
+    "exact": true,
+    "workers": 1,
+    "wide": [],
+    "clearance": 0,
+    "seconds": 0.07163550000404939,
+    "compact_occupation": {
+      "_dispense_0": {
+        "rooms": 5,
+        "actual_cells": 1,
+        "members": [
+          [
+            "RX01",
+            "RX02",
+            "RX03",
+            "RX04",
+            "_dispense"
+          ]
+        ]
+      }
+    },
+    "deterministic": 0.007146529386215178
+  },
+  "old_without_section": {
+    "status": "INFEASIBLE",
+    "budget": 0.25,
+    "seed": 20260408,
+    "exact": true,
+    "workers": 1,
+    "wide": [],
+    "clearance": 0,
+    "seconds": 0.15183309999702033,
+    "compact_occupation": {
+      "_dispense_0": {
+        "rooms": 5,
+        "actual_cells": 1,
+        "members": [
+          [
+            "RX01",
+            "RX02",
+            "RX03",
+            "RX04",
+            "_dispense"
+          ]
+        ]
+      }
+    },
+    "deterministic": 0.07254874995078167
+  },
+  "single_omission": {
+    "L12/BK_LOG": {
+      "status": "OPTIMAL",
+      "budget": 0.25,
+      "seed": 20260408,
+      "exact": true,
+      "workers": 1,
+      "wide": [],
+      "clearance": 0,
+      "seconds": 0.05196089998935349,
+      "compact_occupation": {
+        "_dispense_0": {
+          "rooms": 5,
+          "actual_cells": 1,
+          "members": [
+            [
+              "RX01",
+              "RX02",
+              "RX03",
+              "RX04",
+              "_dispense"
+            ]
+          ]
+        }
+      },
+      "deterministic": 0.005726657544763798,
+      "landing_intervals": {
+        "L24/_dispense": {
+          "face": "W",
+          "interval_dm": [
+            106,
+            106
+          ],
+          "centre_dm": 106
+        },
+        "L25/RX02": {
+          "face": "E",
+          "interval_dm": [
+            98,
+            112
+          ],
+          "centre_dm": 98
+        }
+      },
+      "boxes": {
+        "BK_LOG": [
+          49.4,
+          8.9,
+          52.5,
+          11.5
+        ],
+        "WRX": [
+          33.8,
+          8.9,
+          37.4,
+          12.1
+        ],
+        "RX02": [
+          37.4,
+          6.3,
+          41.4,
+          15.4
+        ],
+        "RX01": [
+          41.4,
+          6.3,
+          46.8,
+          9.7
+        ],
+        "RX03": [
+          41.4,
+          9.7,
+          45.0,
+          15.4
+        ],
+        "RX04": [
+          46.8,
+          6.3,
+          49.4,
+          9.7
+        ],
+        "_dispense": [
+          45.0,
+          9.7,
+          49.4,
+          15.4
+        ]
+      },
+      "gates": {
+        "gate/logistics": [
+          51.1,
+          1
+        ]
+      },
+      "state": {
+        "BK_LOG": [
+          494,
+          89,
+          525,
+          115
+        ],
+        "WRX": [
+          338,
+          89,
+          374,
+          121
+        ],
+        "_dispense_0": [
+          374,
+          63,
+          494,
+          154,
+          4
+        ]
+      },
+      "chosen": {
+        "_dispense_0": 0
+      }
+    },
+    "L24/_dispense": {
+      "status": "OPTIMAL",
+      "budget": 0.25,
+      "seed": 20260408,
+      "exact": true,
+      "workers": 1,
+      "wide": [],
+      "clearance": 0,
+      "seconds": 0.03616959998907987,
+      "compact_occupation": {
+        "_dispense_0": {
+          "rooms": 5,
+          "actual_cells": 1,
+          "members": [
+            [
+              "RX01",
+              "RX02",
+              "RX03",
+              "RX04",
+              "_dispense"
+            ]
+          ]
+        }
+      },
+      "deterministic": 0.004647365985987545,
+      "landing_intervals": {
+        "L12/BK_LOG": {
+          "face": "W",
+          "interval_dm": [
+            72,
+            80
+          ],
+          "centre_dm": 80
+        },
+        "L25/RX02": {
+          "face": "E",
+          "interval_dm": [
+            72,
+            90
+          ],
+          "centre_dm": 86
+        }
+      },
+      "boxes": {
+        "BK_LOG": [
+          49.4,
+          6.3,
+          52.5,
+          8.9
+        ],
+        "WRX": [
+          52.5,
+          6.3,
+          55.7,
+          9.9
+        ],
+        "RX02": [
+          55.7,
+          6.3,
+          59.7,
+          15.4
+        ],
+        "RX01": [
+          59.7,
+          6.3,
+          65.1,
+          9.7
+        ],
+        "RX03": [
+          59.7,
+          9.7,
+          63.3,
+          15.4
+        ],
+        "RX04": [
+          65.1,
+          6.3,
+          67.7,
+          9.7
+        ],
+        "_dispense": [
+          63.3,
+          9.7,
+          67.7,
+          15.4
+        ]
+      },
+      "gates": {
+        "gate/logistics": [
+          51.1,
+          1
+        ]
+      },
+      "state": {
+        "BK_LOG": [
+          494,
+          63,
+          525,
+          89
+        ],
+        "WRX": [
+          525,
+          63,
+          557,
+          99
+        ],
+        "_dispense_0": [
+          557,
+          63,
+          677,
+          154,
+          4
+        ]
+      },
+      "chosen": {
+        "_dispense_0": 0
+      }
+    },
+    "L25/RX02": {
+      "status": "OPTIMAL",
+      "budget": 0.25,
+      "seed": 20260408,
+      "exact": true,
+      "workers": 1,
+      "wide": [],
+      "clearance": 0,
+      "seconds": 0.03767070001049433,
+      "compact_occupation": {
+        "_dispense_0": {
+          "rooms": 5,
+          "actual_cells": 1,
+          "members": [
+            [
+              "RX01",
+              "RX02",
+              "RX03",
+              "RX04",
+              "_dispense"
+            ]
+          ]
+        }
+      },
+      "deterministic": 0.0048581567191224185,
+      "landing_intervals": {
+        "L12/BK_LOG": {
+          "face": "E",
+          "interval_dm": [
+            72,
+            80
+          ],
+          "centre_dm": 80
+        },
+        "L24/_dispense": {
+          "face": "N",
+          "interval_dm": [
+            503,
+            516
+          ],
+          "centre_dm": 503
+        }
+      },
+      "boxes": {
+        "BK_LOG": [
+          49.4,
+          6.3,
+          52.5,
+          8.9
+        ],
+        "WRX": [
+          46.2,
+          6.3,
+          49.4,
+          9.9
+        ],
+        "RX02": [
+          49.4,
+          16.9,
+          58.5,
+          20.9
+        ],
+        "RX01": [
+          55.1,
+          11.5,
+          58.5,
+          16.9
+        ],
+        "RX03": [
+          49.4,
+          13.3,
+          55.1,
+          16.9
+        ],
+        "RX04": [
+          55.1,
+          8.9,
+          58.5,
+          11.5
+        ],
+        "_dispense": [
+          49.4,
+          8.9,
+          55.1,
+          13.3
+        ]
+      },
+      "gates": {
+        "gate/logistics": [
+          51.1,
+          1
+        ]
+      },
+      "state": {
+        "BK_LOG": [
+          494,
+          63,
+          525,
+          89
+        ],
+        "WRX": [
+          462,
+          63,
+          494,
+          99
+        ],
+        "_dispense_0": [
+          494,
+          89,
+          585,
+          209,
+          3
+        ]
+      },
+      "chosen": {
+        "_dispense_0": 0
+      }
+    }
+  },
+  "new_all_ports": {
+    "status": "OPTIMAL",
+    "budget": 0.25,
+    "seed": 20260408,
+    "exact": true,
+    "workers": 1,
+    "wide": [],
+    "clearance": 0,
+    "seconds": 0.03570860000036191,
+    "compact_occupation": {
+      "_dispense_0": {
+        "rooms": 5,
+        "actual_cells": 1,
+        "members": [
+          [
+            "RX01",
+            "RX02",
+            "RX03",
+            "RX04",
+            "_dispense"
+          ]
+        ]
+      }
+    },
+    "deterministic": 0.005497485309461,
+    "landing_intervals": {
+      "L12/BK_LOG": {
+        "face": "E",
+        "interval_dm": [
+          72,
+          82
+        ],
+        "centre_dm": 80
+      },
+      "L24/_dispense": {
+        "face": "N",
+        "interval_dm": [
+          506,
+          516
+        ],
+        "centre_dm": 506
+      },
+      "L25/RX02": {
+        "face": "E",
+        "interval_dm": [
+          152,
+          152
+        ],
+        "centre_dm": 152
+      }
+    },
+    "boxes": {
+      "BK_LOG": [
+        49.7,
+        6.3,
+        52.5,
+        9.1
+      ],
+      "WRX": [
+        46.5,
+        6.3,
+        49.7,
+        16.1
+      ],
+      "RX02": [
+        49.7,
+        14.3,
+        54.7,
+        18.1
+      ],
+      "RX01": [
+        54.7,
+        14.3,
+        59.5,
+        18.1
+      ],
+      "RX03": [
+        59.5,
+        11.7,
+        62.7,
+        18.1
+      ],
+      "RX04": [
+        59.5,
+        9.1,
+        62.7,
+        11.7
+      ],
+      "_dispense": [
+        49.7,
+        9.1,
+        59.5,
+        14.3
+      ]
+    },
+    "gates": {
+      "gate/logistics": [
+        51.1,
+        1
+      ]
+    },
+    "state": {
+      "BK_LOG": [
+        497,
+        63,
+        525,
+        91
+      ],
+      "WRX": [
+        465,
+        63,
+        497,
+        161
+      ],
+      "_dispense_0": [
+        497,
+        91,
+        627,
+        181,
+        2
+      ]
+    },
+    "chosen": {
+      "_dispense_0": 0
+    }
+  },
+  "local_geometry": {
+    "plan": {
+      "version": "orthogonal/1",
+      "boxes": {
+        "BK_LOG": [
+          49.7,
+          6.3,
+          52.5,
+          9.1
+        ],
+        "WRX": [
+          46.5,
+          6.3,
+          49.7,
+          16.1
+        ],
+        "RX02": [
+          49.7,
+          14.3,
+          54.7,
+          18.1
+        ],
+        "RX01": [
+          54.7,
+          14.3,
+          59.5,
+          18.1
+        ],
+        "RX03": [
+          59.5,
+          11.7,
+          62.7,
+          18.1
+        ],
+        "RX04": [
+          59.5,
+          9.1,
+          62.7,
+          11.7
+        ],
+        "_dispense": [
+          49.7,
+          9.1,
+          59.5,
+          14.3
+        ]
+      },
+      "doors": [
+        {
+          "a": "BK_LOG",
+          "b": "@logistics",
+          "width": 1.6,
+          "roles": [
+            "staff",
+            "logistics"
+          ],
+          "kind": "interface",
+          "id": "gate/logistics",
+          "axis": 1,
+          "anchor": "logistics",
+          "point": [
+            51.1,
+            6.3
+          ],
+          "path": [
+            [
+              59.04,
+              0.0
+            ],
+            [
+              51.1,
+              5.7
+            ],
+            [
+              51.1,
+              6.3
+            ]
+          ]
+        },
+        {
+          "a": "WRX",
+          "b": "RX02",
+          "width": 1.1,
+          "roles": [
+            "patient",
+            "staff"
+          ],
+          "kind": "door",
+          "id": "L25/RX02",
+          "axis": 0,
+          "point": [
+            49.7,
+            15.2
+          ]
+        },
+        {
+          "a": "_dispense",
+          "b": "RX03",
+          "width": 1.1,
+          "roles": [
+            "staff"
+          ],
+          "kind": "door",
+          "id": "L28/RX03",
+          "axis": 0,
+          "point": [
+            59.5,
+            13.0
+          ]
+        },
+        {
+          "a": "_dispense",
+          "b": "RX04",
+          "width": 1.1,
+          "roles": [
+            "staff",
+            "logistics"
+          ],
+          "kind": "door",
+          "id": "L29/RX04",
+          "axis": 0,
+          "point": [
+            59.5,
+            10.4
+          ]
+        },
+        {
+          "a": "WRX",
+          "b": "BK_LOG",
+          "width": 1.1,
+          "roles": [
+            "staff"
+          ],
+          "kind": "door",
+          "id": "L12/BK_LOG",
+          "axis": 0,
+          "point": [
+            49.7,
+            8.0
+          ]
+        },
+        {
+          "a": "BK_LOG",
+          "b": "_dispense",
+          "width": 1.1,
+          "roles": [
+            "staff",
+            "logistics"
+          ],
+          "kind": "door",
+          "id": "L24/_dispense",
+          "axis": 1,
+          "point": [
+            50.6,
+            9.1
+          ]
+        },
+        {
+          "a": "RX02",
+          "b": "RX01",
+          "width": 1.1,
+          "roles": [
+            "patient"
+          ],
+          "kind": "window",
+          "id": "L26/RX01",
+          "axis": 0,
+          "point": [
+            54.7,
+            16.2
+          ]
+        },
+        {
+          "a": "_dispense",
+          "b": "RX01",
+          "width": 1.1,
+          "roles": [
+            "staff"
+          ],
+          "kind": "door",
+          "id": "L27/RX01",
+          "axis": 1,
+          "point": [
+            57.1,
+            14.3
+          ]
+        }
+      ],
+      "parts": {
+        "BK_LOG": [
+          "BK_LOG"
+        ],
+        "WRX": [
+          "WRX"
+        ],
+        "RX02": [
+          "RX02"
+        ],
+        "RX01": [
+          "RX01"
+        ],
+        "RX03": [
+          "RX03"
+        ],
+        "RX04": [
+          "RX04"
+        ],
+        "_dispense": [
+          "_dispense"
+        ]
+      },
+      "pitch": 8,
+      "reference_pitch": 8,
+      "courts": []
+    },
+    "enclosure": {
+      "axis_holes": 0,
+      "wall_cavities_m2": [],
+      "unassigned_m2": 0.0,
+      "other_recesses": [],
+      "voids": [],
+      "short_steps": [],
+      "shared_m": 38.4,
+      "shared": [
+        [
+          "BK_LOG",
+          "WRX",
+          2.8
+        ],
+        [
+          "BK_LOG",
+          "_dispense",
+          2.8
+        ],
+        [
+          "RX01",
+          "RX02",
+          3.8
+        ],
+        [
+          "RX01",
+          "RX03",
+          3.8
+        ],
+        [
+          "RX01",
+          "_dispense",
+          4.8
+        ],
+        [
+          "RX02",
+          "WRX",
+          1.8
+        ],
+        [
+          "RX02",
+          "_dispense",
+          5.0
+        ],
+        [
+          "RX03",
+          "RX04",
+          3.2
+        ],
+        [
+          "RX03",
+          "_dispense",
+          2.6
+        ],
+        [
+          "RX04",
+          "_dispense",
+          2.6
+        ],
+        [
+          "WRX",
+          "_dispense",
+          5.2
+        ]
+      ],
+      "facade_m": 56.0,
+      "axis_m2": 156.2,
+      "shell_m2": 165.262
+    },
+    "gaps": [],
+    "errors": [
+      "gross"
+    ]
+  },
+  "reference_grid": {
+    "seed": 20260408,
+    "status": "INFEASIBLE",
+    "deterministic": 0.0,
+    "conflict": "support study: INFEASIBLE"
+  },
+  "cut_review": {
+    "errors": [],
+    "areas": {
+      "RX02": 17.28,
+      "RX01": 16.56,
+      "RX03": 18.6,
+      "RX04": 7.2,
+      "WRX": 28.8,
+      "BK_LOG": 6.76,
+      "_dispense": 48.0
+    },
+    "verified": [
+      "L12/BK_LOG",
+      "L24/_dispense",
+      "L25/RX02",
+      "L26/RX01",
+      "L27/RX01",
+      "L28/RX03",
+      "L29/RX04",
+      "L37/RX03",
+      "gate/logistics",
+      "team/7"
+    ],
+    "relaxed": [],
+    "service": {},
+    "levels": {
+      "logistics@logistics": {
+        "@logistics": 0,
+        "BK_LOG": 1,
+        "_dispense": 2,
+        "RX04": 3
+      },
+      "staff@logistics": {
+        "@logistics": 0,
+        "BK_LOG": 1,
+        "WRX": 2,
+        "_dispense": 2,
+        "RX02": 3,
+        "RX03": 3,
+        "RX04": 3,
+        "RX01": 3
+      }
+    },
+    "faces": {
+      "gate/logistics": "S",
+      "L25/RX02": "E",
+      "L28/RX03": "E",
+      "L29/RX04": "E",
+      "L12/BK_LOG": "E",
+      "L24/_dispense": "N",
+      "L26/RX01": "E",
+      "L27/RX01": "N"
+    },
+    "branches": {
+      "RX02": [
+        "WRX"
+      ],
+      "WRX": [
+        "RX02"
+      ]
+    },
+    "access": {
+      "logistics": [
+        [
+          "@logistics",
+          "BK_LOG"
+        ],
+        [
+          "BK_LOG",
+          "_dispense"
+        ],
+        [
+          "RX04",
+          "_dispense"
+        ]
+      ],
+      "waste": [],
+      "staff": [
+        [
+          "@logistics",
+          "BK_LOG"
+        ],
+        [
+          "BK_LOG",
+          "WRX"
+        ],
+        [
+          "BK_LOG",
+          "_dispense"
+        ],
+        [
+          "RX01",
+          "_dispense"
+        ],
+        [
+          "RX02",
+          "WRX"
+        ],
+        [
+          "RX03",
+          "_dispense"
+        ],
+        [
+          "RX04",
+          "_dispense"
+        ]
+      ],
+      "escort": [],
+      "patient": [
+        [
+          "RX02",
+          "WRX"
+        ]
+      ]
+    }
+  }
+}

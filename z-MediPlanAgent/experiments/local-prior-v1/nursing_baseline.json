@@ -1,0 +1,838 @@
+{
+  "problem": {
+    "rooms": {
+      "R01": {
+        "name": "护理候诊",
+        "kind": "hall",
+        "area": 26,
+        "short": 2.8,
+        "cap": 42.9,
+        "service": "A"
+      },
+      "R02": {
+        "name": "观察室1",
+        "kind": "observation",
+        "area": 20,
+        "short": 2.8,
+        "cap": 33.0,
+        "service": "A"
+      },
+      "R03": {
+        "name": "护士站",
+        "kind": "nurse_station",
+        "area": 13,
+        "short": 2.8,
+        "cap": 21.45,
+        "service": "A"
+      },
+      "R04": {
+        "name": "治疗室1",
+        "kind": "treatment",
+        "area": 14,
+        "short": 2.8,
+        "cap": 23.099999999999998,
+        "service": "A"
+      },
+      "R05": {
+        "name": "治疗候诊",
+        "kind": "hall",
+        "area": 24,
+        "short": 2.8,
+        "cap": 39.599999999999994,
+        "service": "B"
+      },
+      "R06": {
+        "name": "治疗室2",
+        "kind": "treatment",
+        "area": 14,
+        "short": 2.8,
+        "cap": 23.099999999999998,
+        "service": "B"
+      },
+      "R07": {
+        "name": "观察室2",
+        "kind": "observation",
+        "area": 20,
+        "short": 2.8,
+        "cap": 33.0,
+        "service": "B"
+      },
+      "R08": {
+        "name": "康复室",
+        "kind": "rehabilitation",
+        "area": 18,
+        "short": 2.8,
+        "cap": 29.7,
+        "service": "B"
+      }
+    },
+    "layout_site": {
+      "units": "m",
+      "boundary": {
+        "polygon": {
+          "exterior": [
+            [
+              0,
+              0
+            ],
+            [
+              42,
+              0
+            ],
+            [
+              42,
+              32
+            ],
+            [
+              0,
+              32
+            ]
+          ],
+          "holes": []
+        }
+      },
+      "buildable_areas": [
+        {
+          "polygon": {
+            "exterior": [
+              [
+                1,
+                1
+              ],
+              [
+                41,
+                1
+              ],
+              [
+                41,
+                31
+              ],
+              [
+                1,
+                31
+              ]
+            ],
+            "holes": []
+          }
+        }
+      ],
+      "entrance_anchors": [
+        {
+          "id": "main",
+          "point": [
+            21,
+            0
+          ]
+        },
+        {
+          "id": "staff",
+          "point": [
+            42,
+            16
+          ]
+        },
+        {
+          "id": "waste",
+          "point": [
+            0,
+            16
+          ]
+        }
+      ]
+    },
+    "trips": [
+      {
+        "id": "TR02",
+        "role": "patient",
+        "gate": "main",
+        "stops": [
+          "@",
+          "R01",
+          "R02",
+          "@"
+        ]
+      },
+      {
+        "id": "TR04",
+        "role": "patient",
+        "gate": "main",
+        "stops": [
+          "@",
+          "R01",
+          "R04",
+          "@"
+        ]
+      },
+      {
+        "id": "TR06",
+        "role": "patient",
+        "gate": "main",
+        "stops": [
+          "@",
+          "R05",
+          "R06",
+          "@"
+        ]
+      },
+      {
+        "id": "TR07",
+        "role": "patient",
+        "gate": "main",
+        "stops": [
+          "@",
+          "R05",
+          "R07",
+          "@"
+        ]
+      },
+      {
+        "id": "TR08",
+        "role": "patient",
+        "gate": "main",
+        "stops": [
+          "@",
+          "R05",
+          "R08",
+          "@"
+        ]
+      }
+    ],
+    "services": {
+      "A": {},
+      "B": {}
+    }
+  },
+  "pred": null,
+  "organization": {
+    "groups": [
+      {
+        "name": "local",
+        "hubs": [
+          {
+            "name": "R01",
+            "rooms": [
+              "R02",
+              "R03",
+              "R04"
+            ]
+          },
+          {
+            "name": "R05",
+            "rooms": [
+              "R06",
+              "R07",
+              "R08"
+            ]
+          }
+        ]
+      }
+    ],
+    "direct": [],
+    "near": [],
+    "first": "local",
+    "main": "main",
+    "staff": "staff",
+    "waste": "waste",
+    "entries": {},
+    "secondary": []
+  },
+  "controls": {
+    "order": [
+      "local"
+    ],
+    "breadth": 45,
+    "link": 3.2,
+    "pitch": 7.5,
+    "depth": 4.8,
+    "weight": 2
+  },
+  "topology": {
+    "engine": "independent",
+    "sources": {
+      "project": 1,
+      "design_brief": 1
+    },
+    "intent": {
+      "secondary": [],
+      "groups": [
+        {
+          "name": "local",
+          "hubs": [
+            {
+              "name": "R01",
+              "rooms": [
+                "R02",
+                "R03",
+                "R04"
+              ]
+            },
+            {
+              "name": "R05",
+              "rooms": [
+                "R06",
+                "R07",
+                "R08"
+              ]
+            }
+          ]
+        }
+      ],
+      "direct": [],
+      "near": [],
+      "first": "local",
+      "main": "main",
+      "staff": "staff",
+      "waste": "waste",
+      "entries": {}
+    },
+    "projections": {
+      "local": [
+        12.0,
+        14.0
+      ]
+    },
+    "decision": "offline deterministic response"
+  },
+  "study": {
+    "engine": "independent",
+    "sources": {
+      "project": 1,
+      "design_brief": 1,
+      "ground_organization": 1
+    },
+    "intent": {
+      "secondary": [],
+      "groups": [
+        {
+          "name": "local",
+          "hubs": [
+            {
+              "name": "R01",
+              "rooms": [
+                "R02",
+                "R03",
+                "R04"
+              ]
+            },
+            {
+              "name": "R05",
+              "rooms": [
+                "R06",
+                "R07",
+                "R08"
+              ]
+            }
+          ]
+        }
+      ],
+      "direct": [],
+      "near": [],
+      "first": "local",
+      "main": "main",
+      "staff": "staff",
+      "waste": "waste",
+      "entries": {}
+    },
+    "decision": "offline paired trial",
+    "trials": [
+      {
+        "control": {
+          "order": [
+            "local"
+          ],
+          "breadth": 45,
+          "link": 3.2,
+          "pitch": 7.5,
+          "depth": 4.8,
+          "weight": 2
+        },
+        "plan": {
+          "boxes": {
+            "$hall": [
+              17.5,
+              1.8,
+              24.5,
+              3.9
+            ],
+            "R01": [
+              19.8,
+              3.9,
+              24.5,
+              10.0
+            ],
+            "R05": [
+              19.8,
+              10.0,
+              24.5,
+              15.9
+            ],
+            "R02": [
+              14.4,
+              3.9,
+              19.8,
+              8.1
+            ],
+            "R03": [
+              24.5,
+              3.9,
+              28.4,
+              7.7
+            ],
+            "R04": [
+              24.5,
+              7.7,
+              28.4,
+              11.8
+            ],
+            "R06": [
+              24.5,
+              11.8,
+              28.4,
+              15.9
+            ],
+            "R07": [
+              14.4,
+              8.1,
+              19.8,
+              12.2
+            ],
+            "R08": [
+              14.4,
+              12.2,
+              19.8,
+              15.9
+            ]
+          },
+          "kinds": {
+            "$hall": "public",
+            "R01": "public",
+            "R05": "public",
+            "R02": "room",
+            "R03": "room",
+            "R04": "room",
+            "R06": "room",
+            "R07": "room",
+            "R08": "room"
+          },
+          "names": {
+            "$hall": "共享大厅",
+            "R01": "护理候诊",
+            "R05": "治疗候诊",
+            "R02": "观察室1",
+            "R03": "护士站",
+            "R04": "治疗室1",
+            "R06": "治疗室2",
+            "R07": "观察室2",
+            "R08": "康复室"
+          },
+          "groups": {
+            "R01": "local",
+            "R05": "local",
+            "R02": "local",
+            "R03": "local",
+            "R04": "local",
+            "R06": "local",
+            "R07": "local",
+            "R08": "local"
+          },
+          "access": {
+            "R02": "R01",
+            "R03": "R01",
+            "R04": "R01",
+            "R06": "R05",
+            "R07": "R05",
+            "R08": "R05"
+          },
+          "parts": [
+            {
+              "width": 12.0,
+              "height": 14.0,
+              "owners": {
+                "R02": "R01",
+                "R03": "R01",
+                "R04": "R01",
+                "R06": "R05",
+                "R07": "R05",
+                "R08": "R05"
+              },
+              "boxes": {
+                "R01": [
+                  0.0,
+                  3.9,
+                  6.1,
+                  8.6
+                ],
+                "R05": [
+                  6.1,
+                  3.9,
+                  12.0,
+                  8.6
+                ],
+                "R02": [
+                  0.0,
+                  8.6,
+                  4.2,
+                  14.0
+                ],
+                "R03": [
+                  0.0,
+                  0.0,
+                  3.8,
+                  3.9
+                ],
+                "R04": [
+                  3.8,
+                  0.0,
+                  7.9,
+                  3.9
+                ],
+                "R06": [
+                  7.9,
+                  0.0,
+                  12.0,
+                  3.9
+                ],
+                "R07": [
+                  4.2,
+                  8.6,
+                  8.3,
+                  14.0
+                ],
+                "R08": [
+                  8.3,
+                  8.6,
+                  12.0,
+                  14.0
+                ]
+              },
+              "group": "local",
+              "hubs": [
+                "R01",
+                "R05"
+              ],
+              "method": "contact",
+              "optimal": true
+            }
+          ],
+          "frame": {
+            "stacks": [
+              "$hall",
+              "local"
+            ],
+            "blocks": [
+              {
+                "name": "$hall",
+                "rect": [
+                  0,
+                  0,
+                  70,
+                  21
+                ],
+                "ports": [
+                  [
+                    0,
+                    0,
+                    70,
+                    21
+                  ]
+                ],
+                "rotation": 0
+              },
+              {
+                "name": "local",
+                "rect": [
+                  -31,
+                  21,
+                  109,
+                  141
+                ],
+                "ports": [
+                  [
+                    23,
+                    21,
+                    70,
+                    82
+                  ],
+                  [
+                    23,
+                    82,
+                    70,
+                    141
+                  ]
+                ],
+                "rotation": 1
+              }
+            ]
+          },
+          "assembly": true,
+          "pitch": 7.5,
+          "grid": [
+            [
+              14.4,
+              21.4,
+              28.4
+            ],
+            [
+              1.8,
+              8.1,
+              15.9
+            ]
+          ],
+          "columns": [
+            [
+              14.4,
+              8.1
+            ],
+            [
+              14.4,
+              15.9
+            ],
+            [
+              21.4,
+              1.8
+            ],
+            [
+              21.4,
+              8.1
+            ],
+            [
+              21.4,
+              15.9
+            ],
+            [
+              28.4,
+              8.1
+            ],
+            [
+              28.4,
+              15.9
+            ]
+          ],
+          "doors": [
+            {
+              "a": "R02",
+              "b": "R01",
+              "point": [
+                19.8,
+                6.0
+              ],
+              "axis": 0,
+              "width": 1.1,
+              "kind": "public"
+            },
+            {
+              "a": "R03",
+              "b": "R01",
+              "point": [
+                24.5,
+                5.8
+              ],
+              "axis": 0,
+              "width": 1.1,
+              "kind": "public"
+            },
+            {
+              "a": "R04",
+              "b": "R01",
+              "point": [
+                24.5,
+                8.85
+              ],
+              "axis": 0,
+              "width": 1.1,
+              "kind": "public"
+            },
+            {
+              "a": "R06",
+              "b": "R05",
+              "point": [
+                24.5,
+                13.85
+              ],
+              "axis": 0,
+              "width": 1.1,
+              "kind": "public"
+            },
+            {
+              "a": "R07",
+              "b": "R05",
+              "point": [
+                19.8,
+                11.1
+              ],
+              "axis": 0,
+              "width": 1.1,
+              "kind": "public"
+            },
+            {
+              "a": "R08",
+              "b": "R05",
+              "point": [
+                19.8,
+                14.05
+              ],
+              "axis": 0,
+              "width": 1.1,
+              "kind": "public"
+            },
+            {
+              "a": "$hall",
+              "b": "R01",
+              "point": [
+                22.15,
+                3.9
+              ],
+              "axis": 1,
+              "width": 2.4,
+              "kind": "open"
+            },
+            {
+              "a": "R01",
+              "b": "R05",
+              "point": [
+                22.15,
+                10.0
+              ],
+              "axis": 1,
+              "width": 2.4,
+              "kind": "open"
+            },
+            {
+              "a": "$hall",
+              "b": "@main",
+              "point": [
+                20.0,
+                1.8
+              ],
+              "axis": 1,
+              "width": 2.2,
+              "kind": "entry",
+              "anchor": "main",
+              "path": [
+                [
+                  21,
+                  0
+                ],
+                [
+                  20.0,
+                  1.2000000000000002
+                ],
+                [
+                  20.0,
+                  1.8
+                ]
+              ]
+            },
+            {
+              "a": "$hall",
+              "b": "@staff",
+              "point": [
+                24.5,
+                2.85
+              ],
+              "axis": 0,
+              "width": 1.3,
+              "kind": "entry",
+              "anchor": "staff",
+              "path": [
+                [
+                  42,
+                  16
+                ],
+                [
+                  29.0,
+                  3.3
+                ],
+                [
+                  25.1,
+                  2.85
+                ],
+                [
+                  24.5,
+                  2.85
+                ]
+              ]
+            },
+            {
+              "a": "$hall",
+              "b": "@waste",
+              "point": [
+                17.5,
+                2.85
+              ],
+              "axis": 0,
+              "width": 1.3,
+              "kind": "entry",
+              "anchor": "waste",
+              "path": [
+                [
+                  0,
+                  16
+                ],
+                [
+                  13.8,
+                  3.3
+                ],
+                [
+                  16.9,
+                  2.8500000000000005
+                ],
+                [
+                  17.5,
+                  2.85
+                ]
+              ]
+            }
+          ],
+          "entries": {
+            "main": {
+              "anchor": "main",
+              "space": "$hall"
+            },
+            "staff": {
+              "anchor": "staff",
+              "space": "$hall"
+            },
+            "waste": {
+              "anchor": "waste",
+              "space": "$hall"
+            }
+          },
+          "exterior": "wall_and_column_clearance"
+        },
+        "metrics": {
+          "net": 153.447,
+          "traffic_ratio": 0.08046,
+          "footprint": 191.794,
+          "reachable": 5,
+          "plan_id": "d1483d6f27fa5758758959e90e51b7cb23d722e7f5979693da4861492ae0022f"
+        },
+        "errors": []
+      }
+    ],
+    "base": 0,
+    "edit": 0,
+    "editable": null
+  },
+  "readback": {
+    "errors": [],
+    "plan_id": "d1483d6f27fa5758758959e90e51b7cb23d722e7f5979693da4861492ae0022f",
+    "net": 153.447,
+    "clear": {
+      "$hall": 12.8912,
+      "R01": 26.4204,
+      "R05": 25.6212,
+      "R02": 20.7936,
+      "R03": 13.32,
+      "R04": 14.4012,
+      "R06": 14.4236,
+      "R07": 20.2736,
+      "R08": 18.1936
+    },
+    "footprint": 191.794,
+    "axis_area": 182.7,
+    "traffic": 14.7,
+    "traffic_ratio": 0.08046,
+    "reachable": 5
+  }
+}

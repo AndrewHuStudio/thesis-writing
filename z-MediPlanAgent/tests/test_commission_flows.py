@@ -203,3 +203,83 @@ def test_patient_can_pass_their_waiting_room_without_giving_staff_the_same_bypas
     assert not flow_errors(c,g,verified)
     c["flow_requirements"][0]["role"]="staff"
     assert flow_errors(c,g,verified)
+
+
+def test_initial_commission_coordinates_include_programme_walls_and_moving_grid(monkeypatch):
+    from layout_engine.openings import common
+    monkeypatch.setenv("MEDIPLAN_LAYOUT_SOLVER","occupied-cells/1")
+    p,a=example()
+    result=publish(p,a)
+    trial=result["geometry_trial"]
+    graph=result["compiled"]["graph"]
+    event=trial["search"]["events"][0]
+    position=event["initial"]
+    assert position["budget"]==trial["control"]["macro"]
+    assert event["position"]["reference_grid"]
+    assert set(position["boxes"])==set(graph["nodes"])
+    assert not position["chosen"]
+    assert set(position["gates"])=={e["id"] for e in graph["relations"] if e["type"]=="interface"}
+    for e in graph["relations"]:
+        if e["type"] in ("door","open"):
+            _,_,lo,hi=common(*(position["boxes"][e[k]] for k in ("a","b")))
+            assert hi-lo>=e.get("width",1.8 if e["type"]=="open" else 1.1)-1e-6
+    for j in (0,1):
+        ticks=position["reference_grid"][j]
+        assert ticks[0]==min(b[j] for b in position["boxes"].values())
+        assert ticks[-1]==max(b[j+2] for b in position["boxes"].values())
+        assert all(4.2-1e-6<=v-u<=8+1e-6 for u,v in zip(ticks,ticks[1:]))
+    assert trial["search"]["skeleton_seed"] is None
+    assert "role_id_geometry_compiler" in result["trials"][0]["errors"]
+
+
+def test_initial_contact_conflict_preserves_the_diagnostic_and_blocks_a_plan():
+    from layout_engine.layer_search import solve
+    p,a=example()
+    d=publish(p,a)["compiled"]
+    edge=next(e for e in d["graph"]["relations"] if e["type"]=="door")
+    edge["width"]=50  # wider than the entire site
+    ctl=dict(solver_mode="occupied-cells/1",commission_id_contract=True,skeleton_seed=True,
+             skeleton_share=1,macro=.25,diagnose_contacts=True,seed=17,rounds=1,**{"global":.25})
+    trial=solve(d["problem"],d,ctl)
+    event=trial["search"]["events"][0]
+    assert event["initial"]["status"]=="INFEASIBLE"
+    assert edge["id"] in {e["id"] for e in event["position"]["assumption_diagnostic"]["core"]}
+    assert trial["errors"] and "plan" not in trial and "boxes" not in event["position"]
+
+
+def test_joint_start_does_not_split_other_contracts_or_legacy_units():
+    from layout_engine.commission_start import eligible
+    p,a=example()
+    d=publish(p,a)["compiled"]
+    problem,g=d["problem"],d["graph"]
+    ctl=dict(solver_mode="occupied-cells/1",commission_id_contract=True,skeleton_seed=True,skeleton_share=1)
+    assert eligible(problem,g,ctl)
+    assert not eligible(problem,g,ctl | dict(solver_mode="partitioned-cells/1"))
+    assert not eligible(problem,g | dict(explicit_passages=False),ctl)
+    g["nodes"]["room:01"]["group"]=g["nodes"]["office:01"]["group"]
+    assert not eligible(problem,g,ctl)
+
+
+def test_reducing_redundant_pair_clauses_keeps_global_collision_checks(monkeypatch):
+    from ortools.sat.python import cp_model as cp
+    from layout_engine.coordination_graph import coordinate
+
+    solver=cp.CpSolver
+    def limited():
+        instance=solver()
+        instance.parameters.max_pairs_pairwise_reasoning_in_no_overlap_2d=0
+        return instance
+
+    monkeypatch.setattr(cp,"CpSolver",limited)
+    p,_=example()
+    p.update(gross=[10,300])
+    graph=dict(nodes={k:dict(group="back") for k in ("x","y","other")},relations=[
+        dict(id="wall",type="wall",a="x",b="y",width=2.4,level="must",roles=[])])
+    sizes={k:dict(area=8,short=2.5,cap=30) for k in graph["nodes"]}
+    def check(box):
+        return coordinate(p,graph,sizes,{},exact=True,initial_pitch=7.4,
+                          retain=dict(x=[10,10,60,60],y=[60,10,110,60],other=box))
+    ok=check([10,60,60,110])
+    assert ok["propagation"]["shared_receivers_only"] and set(ok["boxes"])==set(graph["nodes"])
+    conflict=check([10,59,60,109])
+    assert conflict["status"]=="INFEASIBLE" and "boxes" not in conflict

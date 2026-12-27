@@ -1,0 +1,368 @@
+{
+  "purpose": "只核对设计前房表、入口和行程投影，使用统一委托接口验证。既有设计成果、预测边和坐标均未载入。",
+  "limits": "只允许离线接口预检。46 和 80 由原各自的 layers06、brief09 转换，委托编译器另推门厅和总量，不能证明与原几何或角色权限等价。不得用于生成。193 无临床行程。",
+  "role_check": "原行程各角色目的地与 commission/1 派生到达义务逐项核对，患者服务窗另算。缺项不等于禁止通行，也不证明实体可达。无行程记 null。",
+  "probe": "手工规定本测试只用入口角色及患者行程相继到访的组，构成可撤销测试图。未被行程访问的组按原入口范围占位，保留所有原入口。不代表必须直连、设计采纳或真实模型判断。",
+  "adapter_sha256": "a4a5a752a43217e81e2b26c6e6ffc1b5b82aecd51f0c6a2cc8352f6dafc09746",
+  "tasks": [
+    {
+      "rooms": 46,
+      "sources": [
+        {
+          "path": "workspace/acceptance/06-1223/medium/input.json",
+          "sha256": "7d92364fa9e72dedbcefe30a459238b22d0c9481329f51e4fce0504f32d4cbcc",
+          "basis": "file"
+        },
+        {
+          "path": "workspace/acceptance/query-path-bridge-20261226/request46.json",
+          "sha256": "b7b7188fec9648cddd732744cd9e7687b44486df731e2f11e891245dc755ecba",
+          "basis": "file"
+        }
+      ],
+      "contract_sha256": "7186b86057e8ccf73b6150dffd2645c6b709e634c681f071b0ee366031878010",
+      "project_sha256": "0fafa598e005c3bb81aeab951f7e5d48de701a7a0b8eb2d61ba2c995f8875314",
+      "classification_counts": {
+        "triage": 1,
+        "registration": 1,
+        "service": 2,
+        "toilet": 2,
+        "hall": 6,
+        "consultation": 6,
+        "treatment": 4,
+        "staff_support": 6,
+        "observation": 2,
+        "examination": 3,
+        "laboratory": 2,
+        "pharmacy_counter": 1,
+        "pharmacy": 1,
+        "storage": 1,
+        "medication_preparation": 1,
+        "nurse_station": 1,
+        "hospital_logistics": 2,
+        "waste_handling": 2,
+        "building_services": 2
+      },
+      "service_sizes": {
+        "A": 6,
+        "B": 5,
+        "C": 5,
+        "D": 6,
+        "G": 3,
+        "H": 4,
+        "J": 4,
+        "K": 4,
+        "U": 2,
+        "W": 5,
+        "Y": 2
+      },
+      "room_net_programme": 1405,
+      "gross_range": [
+        1450,
+        2550
+      ],
+      "gross_target": null,
+      "lobby_input": 69,
+      "beds": null,
+      "peak_hour": 165,
+      "eligibility": {
+        "original_site_and_gate_fields_preserved": true,
+        "scheme_coordinates": false,
+        "observed_connections": false,
+        "geometry_authorized": false
+      },
+      "gate_roles": {
+        "main": "patient",
+        "staff": "staff",
+        "logistics": "logistics",
+        "waste": "waste"
+      },
+      "room_id_map": "source ID + :01, reversible",
+      "journeys": {
+        "patient": 7,
+        "staff": 2,
+        "logistics": 1,
+        "waste": 1
+      },
+      "required_contacts": 0,
+      "legacy_service_register": {
+        "path": "workspace/acceptance/06-1223/medium/repair/project.sqlite3",
+        "sha256": "4dc6cd890a98673b90e7b95110add622efa54c232a9ef87365ebc962987ed2ba",
+        "basis": "design_brief r1 clinical.requirements [level, mode, a, b] in source order",
+        "obligations": [
+          [
+            "must",
+            "serves",
+            "B01",
+            "B02"
+          ],
+          [
+            "must",
+            "serves",
+            "B01",
+            "B03"
+          ],
+          [
+            "must",
+            "serves",
+            "C01",
+            "C02"
+          ],
+          [
+            "must",
+            "serves",
+            "C01",
+            "C03"
+          ],
+          [
+            "must",
+            "serves",
+            "D01",
+            "D02"
+          ],
+          [
+            "must",
+            "serves",
+            "D01",
+            "D03"
+          ],
+          [
+            "must",
+            "serves",
+            "J01",
+            "J02"
+          ],
+          [
+            "must",
+            "serves",
+            "H01",
+            "H02"
+          ],
+          [
+            "prefer",
+            "serves",
+            "G01",
+            "G06"
+          ]
+        ],
+        "limitation": "原 Analyst 服务义务单独保留。commission/1 只接收共墙要求，未验证服务义务。不可转写为人员通道、共墙或判定已经落实。"
+      },
+      "journey_destinations_without_explicit_role": {
+        "patient": [
+          "A05:01",
+          "A09:01",
+          "A10:01",
+          "D07:01",
+          "H02:01",
+          "K06:01"
+        ],
+        "logistics": [
+          "W01:01",
+          "W02:01"
+        ],
+        "waste": [
+          "H02:01",
+          "K02:01"
+        ]
+      },
+      "screening_conflicts": [],
+      "probe": {
+        "sha256": "970adc3c57a85c2dc6aafdc858bf83660bd1e3fdef8309205899dd5f606bec74",
+        "public_links": 16,
+        "nodes": 12,
+        "groups_without_patient_visit": 3
+      },
+      "limitations": "附加类型来自同任务推理前清单，原通用 clinical 标签不能直接推理。原净面积下限亦填作名义值。患者行程角色名按原入口归并，逐项保留原名。门厅净面积下限和全层区间不可丢弃。"
+    },
+    {
+      "rooms": 80,
+      "sources": [
+        {
+          "path": "workspace/acceptance/14H-1225/current80/study.sqlite3",
+          "sha256": "b866eb8635cfdb444552c7170de8ba77cfa48f2a90773339e607af2f3a9724db",
+          "basis": "r1 selected SQL tuple, compact UTF-8 JSON"
+        }
+      ],
+      "contract_sha256": "1de78255b97aaa5a83ece76b5d42a18f854b44bf97928fc6c7ab99622c9f0f9e",
+      "project_sha256": "e739f5d72e86e2cdd610392883835362a165e6309c9291cfde7f1ef5ca6bac40",
+      "classification_counts": {
+        "registration": 2,
+        "service": 6,
+        "retail_service": 1,
+        "triage": 2,
+        "nurse_station": 1,
+        "hall": 9,
+        "consultation": 5,
+        "treatment": 10,
+        "examination": 7,
+        "staff_support": 6,
+        "observation": 1,
+        "medication_preparation": 1,
+        "laboratory": 2,
+        "imaging": 2,
+        "service_work_area": 4,
+        "pharmacy_counter": 1,
+        "pharmacy": 1,
+        "storage": 3,
+        "toilet": 3,
+        "office": 1,
+        "conference": 1,
+        "waste_handling": 2,
+        "vertical_core": 6,
+        "building_services": 2,
+        "building_control": 1
+      },
+      "service_sizes": {
+        "PUB": 14,
+        "CARE": 8,
+        "IM": 7,
+        "SU": 7,
+        "ENT": 6,
+        "LAB": 5,
+        "DX": 9,
+        "RX": 5,
+        "TEAM": 5,
+        "OPS": 4,
+        "CORE": 7,
+        "MEP": 3
+      },
+      "room_net_programme": 2120.0,
+      "gross_range": [
+        1500,
+        2500
+      ],
+      "gross_target": null,
+      "lobby_input": 110,
+      "beds": 300,
+      "peak_hour": 22,
+      "eligibility": {
+        "original_site_and_gate_fields_preserved": true,
+        "scheme_coordinates": false,
+        "observed_connections": false,
+        "geometry_authorized": false
+      },
+      "gate_roles": {
+        "main": "patient",
+        "staff": "staff",
+        "logistics": "logistics",
+        "waste": "waste"
+      },
+      "room_id_map": "source ID + :01, reversible",
+      "journeys": {
+        "patient": 5,
+        "staff": 4,
+        "logistics": 1,
+        "waste": 1
+      },
+      "required_contacts": 0,
+      "legacy_service_register": null,
+      "journey_destinations_without_explicit_role": {
+        "patient": [
+          "CARE06:01"
+        ],
+        "waste": [
+          "CARE05:01",
+          "CORE01:01",
+          "LAB02:01"
+        ]
+      },
+      "screening_conflicts": [
+        {
+          "room": "CARE07",
+          "target_upper": 50.0,
+          "screening_minimum": 52.0
+        },
+        {
+          "room": "LAB02",
+          "target_upper": 38.0,
+          "screening_minimum": 48.64
+        }
+      ],
+      "probe": {
+        "sha256": "fa8259a35d448b18fc2e0a7a57a96fc11e97c092a9cd9d5e6ab56b3b0fabfdc1",
+        "public_links": 14,
+        "nodes": 12,
+        "groups_without_patient_visit": 4
+      },
+      "limitations": "使用已发布的设计前需求推导房表，非原委托逐间指定。保留策划区间，原 cap 另存。两处原筛查下界超出区间上限，不能将区间直接当成几何硬约束。"
+    },
+    {
+      "rooms": 193,
+      "sources": [
+        {
+          "path": "workspace/acceptance/system-integration-20261226-064519/contract193-planning3-branch-Frequency/project.sqlite3",
+          "sha256": "7776da34114714d4997fc490be001243d398e7d3cd74b6badd136f4e95f962eb",
+          "basis": "r1 selected SQL tuple, compact UTF-8 JSON"
+        }
+      ],
+      "contract_sha256": "d2b53869d0475a7ad05c3f85ba3d54ff2f3ba62e1cfb71b0deb5ba64b35b57d5",
+      "project_sha256": "7ec231fd9b588f301a518a8dc45a5ad7b521060e4fed8be913d6b055041bd40e",
+      "classification_counts": {
+        "registration": 3,
+        "pharmacy_counter": 3,
+        "pharmacy": 1,
+        "vertical_core": 4,
+        "hall": 10,
+        "consultation": 80,
+        "triage": 10,
+        "treatment": 10,
+        "toilet": 10,
+        "examination": 10,
+        "imaging": 1,
+        "waste_handling": 10,
+        "staff_support": 10,
+        "sterile_supply": 10,
+        "office": 10,
+        "storage": 10,
+        "laboratory": 1
+      },
+      "service_sizes": {
+        "综合服务": 5,
+        "内科": 18,
+        "共享医技": 2,
+        "眼科": 18,
+        "儿科": 18,
+        "外科": 18,
+        "骨科": 18,
+        "全科": 18,
+        "皮肤科": 18,
+        "神经内科": 18,
+        "口腔科": 18,
+        "耳鼻喉科": 18,
+        "区域1": 3,
+        "区域2": 3
+      },
+      "room_net_programme": 3500.0,
+      "gross_range": null,
+      "gross_target": 6267.97,
+      "lobby_input": null,
+      "beds": null,
+      "peak_hour": null,
+      "eligibility": {
+        "original_site_and_gate_fields_preserved": true,
+        "scheme_coordinates": false,
+        "observed_connections": false,
+        "geometry_authorized": false
+      },
+      "gate_roles": {
+        "main": "patient",
+        "staff": "staff",
+        "in": "logistics",
+        "out": "waste",
+        "side": "patient"
+      },
+      "room_id_map": "unchanged",
+      "journeys": {},
+      "required_contacts": 1,
+      "legacy_service_register": null,
+      "journey_destinations_without_explicit_role": null,
+      "screening_conflicts": [],
+      "probe": {
+        "sha256": "363efe8b66460308d5324b0ae4746a3ef25e04a3c5626b1eefaf715cf3e65b90",
+        "public_links": 1,
+        "nodes": 5,
+        "groups_without_patient_visit": 14
+      },
+      "limitations": "沿用原 project 的 demand-derived 委托。房间米制策划范围由正式入口估算。无行程，两个公共入口仅以一条抽象边试验发布。保留限定服务组及共墙要求。"
+    }
+  ]
+}

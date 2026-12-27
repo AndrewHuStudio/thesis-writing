@@ -1,0 +1,6829 @@
+{
+  "seed": 3046,
+  "nodes": 23,
+  "graph": {
+    "version": "traffic/1",
+    "nodes": {
+      "M01:01": {
+        "name": "内科诊室1",
+        "group": "内科",
+        "kind": "room",
+        "transit": false,
+        "distribution": false
+      },
+      "M01:02": {
+        "name": "内科诊室2",
+        "group": "内科",
+        "kind": "room",
+        "transit": false,
+        "distribution": false
+      },
+      "M01:03": {
+        "name": "内科诊室3",
+        "group": "内科",
+        "kind": "room",
+        "transit": false,
+        "distribution": false
+      },
+      "M01:04": {
+        "name": "内科诊室4",
+        "group": "内科",
+        "kind": "room",
+        "transit": false,
+        "distribution": false
+      },
+      "M01:05": {
+        "name": "内科诊室5",
+        "group": "内科",
+        "kind": "room",
+        "transit": false,
+        "distribution": false
+      },
+      "M01:06": {
+        "name": "内科诊室6",
+        "group": "内科",
+        "kind": "room",
+        "transit": false,
+        "distribution": false
+      },
+      "M04:01": {
+        "name": "分诊服务点",
+        "group": "内科",
+        "kind": "room",
+        "transit": false,
+        "distribution": false
+      },
+      "M05:01": {
+        "name": "诊区候诊区",
+        "group": "内科",
+        "kind": "waiting",
+        "transit": true,
+        "distribution": false
+      },
+      "M06:01": {
+        "name": "治疗处置室",
+        "group": "内科",
+        "kind": "room",
+        "transit": false,
+        "distribution": false
+      },
+      "M08:01": {
+        "name": "医护工作室",
+        "group": "内科",
+        "kind": "room",
+        "transit": false,
+        "distribution": false
+      },
+      "M09:01": {
+        "name": "清洁物品间",
+        "group": "内科",
+        "kind": "room",
+        "transit": false,
+        "distribution": false
+      },
+      "M10:01": {
+        "name": "污物间",
+        "group": "内科",
+        "kind": "room",
+        "transit": false,
+        "distribution": false
+      },
+      "I01:01": {
+        "name": "DR 检查室",
+        "group": "影像",
+        "kind": "room",
+        "transit": false,
+        "distribution": false
+      },
+      "I03:01": {
+        "name": "控制室",
+        "group": "影像",
+        "kind": "room",
+        "transit": false,
+        "distribution": false
+      },
+      "I06:01": {
+        "name": "门诊候检区",
+        "group": "影像",
+        "kind": "waiting",
+        "transit": true,
+        "distribution": false
+      },
+      "I09:01": {
+        "name": "影像登记区",
+        "group": "影像",
+        "kind": "room",
+        "transit": false,
+        "distribution": false
+      },
+      "arrival_main": {
+        "kind": "traffic",
+        "group": "public",
+        "name": "arrival_main",
+        "transit": true
+      },
+      "arrival_side": {
+        "kind": "traffic",
+        "group": "public",
+        "name": "arrival_side",
+        "transit": true
+      },
+      "arrival_team": {
+        "kind": "traffic",
+        "group": "back",
+        "name": "arrival_team",
+        "transit": true
+      },
+      "arrival_clean": {
+        "kind": "traffic",
+        "group": "back",
+        "name": "arrival_clean",
+        "transit": true
+      },
+      "arrival_return": {
+        "kind": "traffic",
+        "group": "back",
+        "name": "arrival_return",
+        "transit": true
+      },
+      "branch21": {
+        "name": "诊疗分配",
+        "transit": true,
+        "kind": "traffic",
+        "group": "内科"
+      },
+      "branch22": {
+        "name": "诊疗分配",
+        "transit": true,
+        "kind": "traffic",
+        "group": "内科"
+      }
+    },
+    "relations": [
+      {
+        "id": "gate/main",
+        "a": "arrival_main",
+        "b": "@main",
+        "type": "interface",
+        "level": "must",
+        "face": "S",
+        "width": 3,
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "source": "brief",
+        "basis": "到达与实验接口",
+        "entrance_role": "patient",
+        "primary": true
+      },
+      {
+        "id": "gate/side",
+        "a": "arrival_side",
+        "b": "@side",
+        "type": "interface",
+        "level": "must",
+        "face": "E",
+        "width": 2.4,
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "source": "brief",
+        "basis": "到达与实验接口",
+        "entrance_role": "patient",
+        "primary": false
+      },
+      {
+        "id": "gate/team",
+        "a": "arrival_team",
+        "b": "@team",
+        "type": "interface",
+        "level": "must",
+        "face": "N",
+        "width": 1.6,
+        "roles": [
+          "staff"
+        ],
+        "source": "brief",
+        "basis": "到达与实验接口",
+        "entrance_role": "staff",
+        "primary": false
+      },
+      {
+        "id": "gate/clean",
+        "a": "arrival_clean",
+        "b": "@clean",
+        "type": "interface",
+        "level": "must",
+        "face": "N",
+        "width": 1.6,
+        "roles": [
+          "staff",
+          "logistics"
+        ],
+        "source": "brief",
+        "basis": "到达与实验接口",
+        "entrance_role": "logistics",
+        "primary": false
+      },
+      {
+        "id": "gate/return",
+        "a": "arrival_return",
+        "b": "@return",
+        "type": "interface",
+        "level": "must",
+        "face": "N",
+        "width": 1.6,
+        "roles": [
+          "staff",
+          "waste"
+        ],
+        "source": "brief",
+        "basis": "到达与实验接口",
+        "entrance_role": "waste",
+        "primary": false
+      },
+      {
+        "id": "brief/shared_wall/0",
+        "a": "M08:01",
+        "b": "M06:01",
+        "type": "wall",
+        "level": "must",
+        "width": 1.2,
+        "roles": [],
+        "source": "brief",
+        "basis": "original design schedule required pair; legacy contact_audit requires 1.2m common wall"
+      },
+      {
+        "id": "brief/shared_wall/1",
+        "a": "I03:01",
+        "b": "I01:01",
+        "type": "wall",
+        "level": "must",
+        "width": 1.2,
+        "roles": [],
+        "source": "brief",
+        "basis": "original design schedule required pair; legacy contact_audit requires 1.2m common wall"
+      },
+      {
+        "id": "brief/shared_wall/2",
+        "a": "M04:01",
+        "b": "M05:01",
+        "type": "wall",
+        "level": "must",
+        "width": 1.2,
+        "roles": [],
+        "source": "brief",
+        "basis": "original design schedule required pair; legacy contact_audit requires 1.2m common wall"
+      },
+      {
+        "id": "brief/shared_wall/3",
+        "a": "I09:01",
+        "b": "I06:01",
+        "type": "wall",
+        "level": "must",
+        "width": 1.2,
+        "roles": [],
+        "source": "brief",
+        "basis": "original design schedule required pair; legacy contact_audit requires 1.2m common wall"
+      },
+      {
+        "id": "clinical/route/M01:01",
+        "a": "M08:01",
+        "b": "M01:01",
+        "type": "reachable",
+        "roles": [
+          "staff"
+        ],
+        "level": "must",
+        "basis": "医护从受控后场接入诊疗分配空间，不穿越候诊。",
+        "source": "topology",
+        "clinical_route": {
+          "waiting": "M05:01",
+          "mode": "shared"
+        }
+      },
+      {
+        "id": "clinical/route/M01:02",
+        "a": "M08:01",
+        "b": "M01:02",
+        "type": "reachable",
+        "roles": [
+          "staff"
+        ],
+        "level": "must",
+        "basis": "医护从受控后场接入诊疗分配空间，不穿越候诊。",
+        "source": "topology",
+        "clinical_route": {
+          "waiting": "M05:01",
+          "mode": "shared"
+        }
+      },
+      {
+        "id": "clinical/route/M01:03",
+        "a": "M08:01",
+        "b": "M01:03",
+        "type": "reachable",
+        "roles": [
+          "staff"
+        ],
+        "level": "must",
+        "basis": "医护从受控后场接入诊疗分配空间，不穿越候诊。",
+        "source": "topology",
+        "clinical_route": {
+          "waiting": "M05:01",
+          "mode": "shared"
+        }
+      },
+      {
+        "id": "clinical/route/M01:04",
+        "a": "M08:01",
+        "b": "M01:04",
+        "type": "reachable",
+        "roles": [
+          "staff"
+        ],
+        "level": "must",
+        "basis": "医护从受控后场接入诊疗分配空间，不穿越候诊。",
+        "source": "topology",
+        "clinical_route": {
+          "waiting": "M05:01",
+          "mode": "shared"
+        }
+      },
+      {
+        "id": "clinical/route/M01:05",
+        "a": "M08:01",
+        "b": "M01:05",
+        "type": "reachable",
+        "roles": [
+          "staff"
+        ],
+        "level": "must",
+        "basis": "医护从受控后场接入诊疗分配空间，不穿越候诊。",
+        "source": "topology",
+        "clinical_route": {
+          "waiting": "M05:01",
+          "mode": "shared"
+        }
+      },
+      {
+        "id": "clinical/route/M01:06",
+        "a": "M08:01",
+        "b": "M01:06",
+        "type": "reachable",
+        "roles": [
+          "staff"
+        ],
+        "level": "must",
+        "basis": "医护从受控后场接入诊疗分配空间，不穿越候诊。",
+        "source": "topology",
+        "clinical_route": {
+          "waiting": "M05:01",
+          "mode": "shared"
+        }
+      },
+      {
+        "id": "access/arrival_main/arrival_side",
+        "a": "arrival_main",
+        "b": "arrival_side",
+        "type": "open",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "width": 2.4,
+        "level": "must",
+        "source": "local trial",
+        "basis": "委托公共网络"
+      },
+      {
+        "id": "access/M08:01/M06:01",
+        "a": "M08:01",
+        "b": "M06:01",
+        "type": "door",
+        "roles": [
+          "staff"
+        ],
+        "width": 1.2,
+        "level": "must",
+        "source": "local trial",
+        "basis": "独立受控工作开口，非共墙推定"
+      },
+      {
+        "id": "access/I03:01/I01:01",
+        "a": "I03:01",
+        "b": "I01:01",
+        "type": "door",
+        "roles": [
+          "staff"
+        ],
+        "width": 1.2,
+        "level": "must",
+        "source": "local trial",
+        "basis": "独立受控工作开口，非共墙推定"
+      },
+      {
+        "id": "access/arrival_team/arrival_return",
+        "a": "arrival_team",
+        "b": "arrival_return",
+        "type": "door",
+        "roles": [
+          "staff"
+        ],
+        "width": 1.2,
+        "level": "must",
+        "source": "local trial",
+        "basis": "后勤交接区仅医护可进入工作区"
+      },
+      {
+        "id": "access/arrival_team/arrival_clean",
+        "a": "arrival_team",
+        "b": "arrival_clean",
+        "type": "door",
+        "roles": [
+          "staff"
+        ],
+        "width": 1.2,
+        "level": "must",
+        "source": "local trial",
+        "basis": "后勤交接区仅医护可进入工作区"
+      },
+      {
+        "id": "access/M05:01/branch21",
+        "a": "M05:01",
+        "b": "branch21",
+        "type": "open",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "width": 2.4,
+        "level": "must",
+        "source": "local trial",
+        "basis": "医护从受控后场接入诊疗分配空间，不穿越候诊。"
+      },
+      {
+        "id": "access/arrival_team/branch21",
+        "a": "arrival_team",
+        "b": "branch21",
+        "type": "door",
+        "roles": [
+          "staff"
+        ],
+        "width": 1.2,
+        "level": "must",
+        "source": "local trial",
+        "basis": "医护绕开候诊接入诊疗段"
+      },
+      {
+        "id": "access/branch21/M01:02",
+        "a": "branch21",
+        "b": "M01:02",
+        "type": "door",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "width": 1.2,
+        "level": "must",
+        "source": "local trial",
+        "basis": "诊室独立患者门"
+      },
+      {
+        "id": "access/M05:01/branch22",
+        "a": "M05:01",
+        "b": "branch22",
+        "type": "open",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "width": 2.4,
+        "level": "must",
+        "source": "local trial",
+        "basis": "医护从受控后场接入诊疗分配空间，不穿越候诊。"
+      },
+      {
+        "id": "access/arrival_team/branch22",
+        "a": "arrival_team",
+        "b": "branch22",
+        "type": "door",
+        "roles": [
+          "staff"
+        ],
+        "width": 1.2,
+        "level": "must",
+        "source": "local trial",
+        "basis": "医护绕开候诊接入诊疗段"
+      },
+      {
+        "id": "access/branch22/M01:04",
+        "a": "branch22",
+        "b": "M01:04",
+        "type": "door",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "width": 1.2,
+        "level": "must",
+        "source": "local trial",
+        "basis": "诊室独立患者门"
+      },
+      {
+        "id": "access/branch22/M01:05",
+        "a": "branch22",
+        "b": "M01:05",
+        "type": "door",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "width": 1.2,
+        "level": "must",
+        "source": "local trial",
+        "basis": "诊室独立患者门"
+      },
+      {
+        "id": "access/branch22/M01:06",
+        "a": "branch22",
+        "b": "M01:06",
+        "type": "door",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "width": 1.2,
+        "level": "must",
+        "source": "local trial",
+        "basis": "诊室独立患者门"
+      },
+      {
+        "id": "access/branch22/M01:03",
+        "a": "branch22",
+        "b": "M01:03",
+        "type": "door",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "width": 1.2,
+        "level": "must",
+        "source": "local trial",
+        "basis": "诊室独立患者门"
+      },
+      {
+        "id": "access/branch22/M01:01",
+        "a": "branch22",
+        "b": "M01:01",
+        "type": "door",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "width": 1.2,
+        "level": "must",
+        "source": "local trial",
+        "basis": "诊室独立患者门"
+      },
+      {
+        "id": "access/arrival_main/M05:01",
+        "a": "arrival_main",
+        "b": "M05:01",
+        "type": "open",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "width": 2.4,
+        "level": "must",
+        "source": "local trial",
+        "basis": "服务范围对应的到达与候诊"
+      },
+      {
+        "id": "access/arrival_side/I06:01",
+        "a": "arrival_side",
+        "b": "I06:01",
+        "type": "open",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "width": 2.4,
+        "level": "must",
+        "source": "local trial",
+        "basis": "服务范围对应的到达与候诊"
+      },
+      {
+        "id": "access/branch22/M04:01",
+        "a": "branch22",
+        "b": "M04:01",
+        "type": "door",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "width": 1.2,
+        "level": "must",
+        "source": "local trial",
+        "basis": "同组授权接入"
+      },
+      {
+        "id": "access/branch22/M06:01",
+        "a": "branch22",
+        "b": "M06:01",
+        "type": "door",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "width": 1.2,
+        "level": "must",
+        "source": "local trial",
+        "basis": "同组授权接入"
+      },
+      {
+        "id": "access/arrival_team/M08:01",
+        "a": "arrival_team",
+        "b": "M08:01",
+        "type": "door",
+        "roles": [
+          "staff"
+        ],
+        "width": 1.2,
+        "level": "must",
+        "source": "local trial",
+        "basis": "工作间受控接入"
+      },
+      {
+        "id": "access/arrival_clean/M09:01",
+        "a": "arrival_clean",
+        "b": "M09:01",
+        "type": "door",
+        "roles": [
+          "staff",
+          "logistics"
+        ],
+        "width": 1.2,
+        "level": "must",
+        "source": "local trial",
+        "basis": "清洁物资交接"
+      },
+      {
+        "id": "access/arrival_return/M10:01",
+        "a": "arrival_return",
+        "b": "M10:01",
+        "type": "door",
+        "roles": [
+          "staff",
+          "waste"
+        ],
+        "width": 1.2,
+        "level": "must",
+        "source": "local trial",
+        "basis": "污物交接"
+      },
+      {
+        "id": "access/I06:01/I01:01",
+        "a": "I06:01",
+        "b": "I01:01",
+        "type": "door",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "width": 1.2,
+        "level": "must",
+        "source": "local trial",
+        "basis": "同组授权接入"
+      },
+      {
+        "id": "access/arrival_side/I03:01",
+        "a": "arrival_side",
+        "b": "I03:01",
+        "type": "door",
+        "roles": [
+          "staff"
+        ],
+        "width": 1.2,
+        "level": "must",
+        "source": "local trial",
+        "basis": "工作间受控接入"
+      },
+      {
+        "id": "access/arrival_side/I09:01",
+        "a": "arrival_side",
+        "b": "I09:01",
+        "type": "door",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "width": 1.2,
+        "level": "must",
+        "source": "local trial",
+        "basis": "同组授权接入"
+      },
+      {
+        "id": "transfer/M05:01/arrival_side",
+        "a": "M05:01",
+        "b": "arrival_side",
+        "type": "open",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "level": "must",
+        "source": "local trial",
+        "basis": "缩短委托复诊转检或同一团队诊疗段之间的绕行",
+        "width": 2.4
+      },
+      {
+        "id": "transfer/branch21/branch22",
+        "a": "branch21",
+        "b": "branch22",
+        "type": "open",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "level": "must",
+        "source": "local trial",
+        "basis": "缩短委托复诊转检或同一团队诊疗段之间的绕行",
+        "width": 2.4
+      }
+    ]
+  },
+  "sizes": {
+    "M01:01": {
+      "id": "M01:01",
+      "name": "内科诊室1",
+      "kind": "consultation",
+      "service": "内科",
+      "source_row": "M01",
+      "places": null,
+      "area": 14.08,
+      "min_area": 14.08,
+      "max_area": 17.92,
+      "mindim": 3,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      },
+      "cap": 17.92,
+      "short": 3,
+      "programme_target": 16.0
+    },
+    "M01:02": {
+      "id": "M01:02",
+      "name": "内科诊室2",
+      "kind": "consultation",
+      "service": "内科",
+      "source_row": "M01",
+      "places": null,
+      "area": 14.08,
+      "min_area": 14.08,
+      "max_area": 17.92,
+      "mindim": 3,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      },
+      "cap": 17.92,
+      "short": 3,
+      "programme_target": 16.0
+    },
+    "M01:03": {
+      "id": "M01:03",
+      "name": "内科诊室3",
+      "kind": "consultation",
+      "service": "内科",
+      "source_row": "M01",
+      "places": null,
+      "area": 14.08,
+      "min_area": 14.08,
+      "max_area": 17.92,
+      "mindim": 3,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      },
+      "cap": 17.92,
+      "short": 3,
+      "programme_target": 16.0
+    },
+    "M01:04": {
+      "id": "M01:04",
+      "name": "内科诊室4",
+      "kind": "consultation",
+      "service": "内科",
+      "source_row": "M01",
+      "places": null,
+      "area": 14.08,
+      "min_area": 14.08,
+      "max_area": 17.92,
+      "mindim": 3,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      },
+      "cap": 17.92,
+      "short": 3,
+      "programme_target": 16.0
+    },
+    "M01:05": {
+      "id": "M01:05",
+      "name": "内科诊室5",
+      "kind": "consultation",
+      "service": "内科",
+      "source_row": "M01",
+      "places": null,
+      "area": 14.08,
+      "min_area": 14.08,
+      "max_area": 17.92,
+      "mindim": 3,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      },
+      "cap": 17.92,
+      "short": 3,
+      "programme_target": 16.0
+    },
+    "M01:06": {
+      "id": "M01:06",
+      "name": "内科诊室6",
+      "kind": "consultation",
+      "service": "内科",
+      "source_row": "M01",
+      "places": null,
+      "area": 14.08,
+      "min_area": 14.08,
+      "max_area": 17.92,
+      "mindim": 3,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      },
+      "cap": 17.92,
+      "short": 3,
+      "programme_target": 16.0
+    },
+    "M04:01": {
+      "id": "M04:01",
+      "name": "分诊服务点",
+      "kind": "triage",
+      "service": "内科",
+      "source_row": "M04",
+      "places": null,
+      "area": 10.56,
+      "min_area": 10.56,
+      "max_area": 13.44,
+      "mindim": 2.5,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      },
+      "cap": 13.44,
+      "short": 2.5,
+      "programme_target": 12.0
+    },
+    "M05:01": {
+      "id": "M05:01",
+      "name": "诊区候诊区",
+      "kind": "hall",
+      "service": "内科",
+      "source_row": "M05",
+      "places": null,
+      "area": 52.8,
+      "min_area": 52.8,
+      "max_area": 67.2,
+      "mindim": 4,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      },
+      "cap": 67.2,
+      "short": 4,
+      "programme_target": 60.0
+    },
+    "M06:01": {
+      "id": "M06:01",
+      "name": "治疗处置室",
+      "kind": "treatment",
+      "service": "内科",
+      "source_row": "M06",
+      "places": null,
+      "area": 17.6,
+      "min_area": 17.6,
+      "max_area": 22.4,
+      "mindim": 3.2,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      },
+      "cap": 22.4,
+      "short": 3.2,
+      "programme_target": 20.0
+    },
+    "M08:01": {
+      "id": "M08:01",
+      "name": "医护工作室",
+      "kind": "office",
+      "service": "内科",
+      "source_row": "M08",
+      "places": null,
+      "area": 15.84,
+      "min_area": 15.84,
+      "max_area": 20.16,
+      "mindim": 2.8,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      },
+      "cap": 20.16,
+      "short": 2.8,
+      "programme_target": 18.0
+    },
+    "M09:01": {
+      "id": "M09:01",
+      "name": "清洁物品间",
+      "kind": "sterile_supply",
+      "service": "内科",
+      "source_row": "M09",
+      "places": null,
+      "area": 8.8,
+      "min_area": 8.8,
+      "max_area": 11.2,
+      "mindim": 2.3,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      },
+      "cap": 11.2,
+      "short": 2.3,
+      "programme_target": 10.0
+    },
+    "M10:01": {
+      "id": "M10:01",
+      "name": "污物间",
+      "kind": "waste_handling",
+      "service": "内科",
+      "source_row": "M10",
+      "places": null,
+      "area": 8.8,
+      "min_area": 8.8,
+      "max_area": 11.2,
+      "mindim": 2.3,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      },
+      "cap": 11.2,
+      "short": 2.3,
+      "programme_target": 10.0
+    },
+    "I01:01": {
+      "id": "I01:01",
+      "name": "DR 检查室",
+      "kind": "imaging",
+      "service": "影像",
+      "source_row": "I01",
+      "places": null,
+      "area": 35.2,
+      "min_area": 35.2,
+      "max_area": 44.8,
+      "mindim": 4.2,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      },
+      "cap": 44.8,
+      "short": 4.2,
+      "programme_target": 40.0
+    },
+    "I03:01": {
+      "id": "I03:01",
+      "name": "控制室",
+      "kind": "staff_support",
+      "service": "影像",
+      "source_row": "I03",
+      "places": null,
+      "area": 10.56,
+      "min_area": 10.56,
+      "max_area": 13.44,
+      "mindim": 2.5,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      },
+      "cap": 13.44,
+      "short": 2.5,
+      "programme_target": 12.0
+    },
+    "I06:01": {
+      "id": "I06:01",
+      "name": "门诊候检区",
+      "kind": "hall",
+      "service": "影像",
+      "source_row": "I06",
+      "places": null,
+      "area": 56.32,
+      "min_area": 56.32,
+      "max_area": 71.68,
+      "mindim": 4,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      },
+      "cap": 71.68,
+      "short": 4,
+      "programme_target": 64.0
+    },
+    "I09:01": {
+      "id": "I09:01",
+      "name": "影像登记区",
+      "kind": "registration",
+      "service": "影像",
+      "source_row": "I09",
+      "places": null,
+      "area": 10.56,
+      "min_area": 10.56,
+      "max_area": 13.44,
+      "mindim": 2.5,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      },
+      "cap": 13.44,
+      "short": 2.5,
+      "programme_target": 12.0
+    },
+    "arrival_main": {
+      "area": 38.4,
+      "cap": 78.4,
+      "short": 4.21380588067367,
+      "aspect": 20
+    },
+    "arrival_side": {
+      "area": 23.2,
+      "cap": 60,
+      "short": 3.275313725431505,
+      "aspect": 20
+    },
+    "arrival_team": {
+      "area": 15,
+      "cap": 150,
+      "short": 2.4,
+      "aspect": 20
+    },
+    "arrival_clean": {
+      "area": 15,
+      "cap": 150,
+      "short": 2.4,
+      "aspect": 20
+    },
+    "arrival_return": {
+      "area": 15,
+      "cap": 150,
+      "short": 2.4,
+      "aspect": 20
+    },
+    "branch21": {
+      "area": 10,
+      "cap": 705.09375,
+      "short": 2.4,
+      "aspect": 20
+    },
+    "branch22": {
+      "area": 10,
+      "cap": 705.09375,
+      "short": 2.4,
+      "aspect": 20
+    }
+  },
+  "events": [
+    {
+      "status": "FEASIBLE",
+      "time": 0.4016042142822709,
+      "branches": 374600,
+      "detail": false,
+      "objective": 53517.0,
+      "gaps": 25.0,
+      "rects": {
+        "M04:01": [
+          106.8,
+          60.5,
+          111.3,
+          63.5
+        ],
+        "M05:01": [
+          98.8,
+          55.0,
+          106.8,
+          63.5
+        ],
+        "M06:01": [
+          106.8,
+          69.0,
+          112.8,
+          72.5
+        ],
+        "M08:01": [
+          103.8,
+          69.0,
+          106.8,
+          75.0
+        ],
+        "I01:01": [
+          92.8,
+          40.5,
+          101.3,
+          45.0
+        ],
+        "I03:01": [
+          101.3,
+          40.5,
+          104.3,
+          45.0
+        ],
+        "I06:01": [
+          90.3,
+          45.0,
+          101.3,
+          50.5
+        ],
+        "I09:01": [
+          98.3,
+          50.5,
+          101.3,
+          55.0
+        ],
+        "arrival_main": [
+          106.8,
+          49.5,
+          111.8,
+          58.0
+        ],
+        "arrival_side": [
+          101.3,
+          45.0,
+          106.8,
+          52.5
+        ],
+        "arrival_team": [
+          92.8,
+          66.5,
+          103.8,
+          80.5
+        ],
+        "arrival_clean": [
+          95.3,
+          80.5,
+          101.3,
+          83.5
+        ],
+        "arrival_return": [
+          86.8,
+          75.0,
+          92.8,
+          78.0
+        ],
+        "branch21": [
+          99.3,
+          63.5,
+          103.8,
+          66.5
+        ],
+        "branch22": [
+          103.8,
+          63.5,
+          113.3,
+          69.0
+        ]
+      }
+    },
+    {
+      "status": "FEASIBLE",
+      "time": 0.7000516197319654,
+      "branches": 487220,
+      "detail": true,
+      "objective": 50842.0,
+      "gaps": 22.5,
+      "rects": {
+        "M04:01": [
+          102.5,
+          61.2,
+          107.0,
+          64.2
+        ],
+        "M05:01": [
+          92.0,
+          58.2,
+          102.5,
+          64.2
+        ],
+        "M06:01": [
+          102.5,
+          69.2,
+          108.5,
+          72.7
+        ],
+        "M08:01": [
+          97.0,
+          69.2,
+          102.5,
+          72.7
+        ],
+        "I01:01": [
+          88.5,
+          45.2,
+          97.0,
+          49.7
+        ],
+        "I03:01": [
+          97.0,
+          46.7,
+          101.5,
+          49.7
+        ],
+        "I06:01": [
+          85.0,
+          49.7,
+          97.0,
+          55.2
+        ],
+        "I09:01": [
+          92.5,
+          55.2,
+          97.0,
+          58.2
+        ],
+        "arrival_main": [
+          102.5,
+          53.7,
+          108.0,
+          61.2
+        ],
+        "arrival_side": [
+          97.0,
+          49.7,
+          102.5,
+          58.2
+        ],
+        "arrival_team": [
+          88.5,
+          67.2,
+          97.0,
+          75.7
+        ],
+        "arrival_clean": [
+          91.0,
+          75.7,
+          97.0,
+          78.7
+        ],
+        "arrival_return": [
+          82.5,
+          72.7,
+          88.5,
+          75.7
+        ],
+        "branch21": [
+          92.0,
+          64.2,
+          97.0,
+          67.2
+        ],
+        "branch22": [
+          97.0,
+          64.2,
+          114.0,
+          69.2
+        ],
+        "M01:01": [
+          108.5,
+          59.2,
+          112.0,
+          64.2
+        ],
+        "M01:02": [
+          87.0,
+          62.7,
+          92.0,
+          66.2
+        ],
+        "M01:03": [
+          108.5,
+          69.2,
+          112.0,
+          74.2
+        ],
+        "M01:04": [
+          112.0,
+          69.2,
+          115.5,
+          74.2
+        ],
+        "M01:05": [
+          112.0,
+          60.7,
+          117.0,
+          64.2
+        ],
+        "M01:06": [
+          114.0,
+          64.2,
+          117.5,
+          69.2
+        ],
+        "M09:01": [
+          97.0,
+          75.7,
+          101.5,
+          78.2
+        ],
+        "M10:01": [
+          82.5,
+          68.2,
+          85.0,
+          72.7
+        ]
+      },
+      "metric": [
+        {
+          "status": "FEASIBLE",
+          "time": 0.10001610679549487,
+          "gaps": 32.65,
+          "rects": {
+            "M04:01": [
+              101.4,
+              60.2,
+              104.8,
+              64.2
+            ],
+            "M05:01": [
+              92.0,
+              57.1,
+              101.4,
+              64.2
+            ],
+            "M06:01": [
+              102.5,
+              69.2,
+              108.5,
+              72.8
+            ],
+            "M08:01": [
+              97.0,
+              69.2,
+              102.5,
+              72.7
+            ],
+            "I01:01": [
+              88.5,
+              44.1,
+              97.0,
+              49.0
+            ],
+            "I03:01": [
+              97.0,
+              46.1,
+              101.6,
+              49.0
+            ],
+            "I06:01": [
+              85.1,
+              49.0,
+              97.5,
+              54.4
+            ],
+            "I09:01": [
+              92.5,
+              54.4,
+              97.5,
+              57.1
+            ],
+            "arrival_main": [
+              101.4,
+              53.7,
+              108.5,
+              60.2
+            ],
+            "arrival_side": [
+              97.5,
+              49.0,
+              101.4,
+              57.1
+            ],
+            "arrival_team": [
+              88.5,
+              66.8,
+              97.0,
+              75.7
+            ],
+            "arrival_clean": [
+              91.0,
+              75.7,
+              97.0,
+              78.7
+            ],
+            "arrival_return": [
+              82.5,
+              72.7,
+              88.5,
+              75.7
+            ],
+            "branch21": [
+              92.0,
+              64.2,
+              97.0,
+              66.8
+            ],
+            "branch22": [
+              97.0,
+              64.2,
+              114.0,
+              69.2
+            ],
+            "M01:01": [
+              108.5,
+              59.2,
+              112.0,
+              64.2
+            ],
+            "M01:02": [
+              87.0,
+              62.9,
+              92.0,
+              66.8
+            ],
+            "M01:03": [
+              108.5,
+              69.2,
+              112.0,
+              74.2
+            ],
+            "M01:04": [
+              112.0,
+              69.2,
+              115.5,
+              74.2
+            ],
+            "M01:05": [
+              112.0,
+              61.0,
+              117.0,
+              64.2
+            ],
+            "M01:06": [
+              114.0,
+              64.2,
+              117.5,
+              69.2
+            ],
+            "M09:01": [
+              97.0,
+              76.7,
+              101.5,
+              79.2
+            ],
+            "M10:01": [
+              82.5,
+              68.2,
+              85.0,
+              72.7
+            ]
+          }
+        },
+        {
+          "status": "FEASIBLE",
+          "time": 0.10093873575096414,
+          "gaps": 24.0,
+          "rects": {
+            "M04:01": [
+              101.0,
+              59.9,
+              103.7,
+              64.9
+            ],
+            "M05:01": [
+              92.3,
+              56.8,
+              101.0,
+              64.9
+            ],
+            "M06:01": [
+              101.4,
+              69.6,
+              108.5,
+              73.0
+            ],
+            "M08:01": [
+              97.0,
+              69.6,
+              101.4,
+              74.6
+            ],
+            "I01:01": [
+              88.5,
+              43.6,
+              97.0,
+              48.7
+            ],
+            "I03:01": [
+              97.0,
+              45.8,
+              101.6,
+              48.7
+            ],
+            "I06:01": [
+              85.1,
+              48.7,
+              97.5,
+              54.1
+            ],
+            "I09:01": [
+              92.5,
+              54.1,
+              97.5,
+              56.8
+            ],
+            "arrival_main": [
+              101.0,
+              53.7,
+              108.0,
+              59.9
+            ],
+            "arrival_side": [
+              97.5,
+              48.7,
+              101.0,
+              56.8
+            ],
+            "arrival_team": [
+              87.5,
+              67.5,
+              97.0,
+              74.6
+            ],
+            "arrival_clean": [
+              91.0,
+              74.6,
+              97.0,
+              78.7
+            ],
+            "arrival_return": [
+              81.8,
+              72.7,
+              87.5,
+              75.7
+            ],
+            "branch21": [
+              92.3,
+              64.9,
+              97.0,
+              67.5
+            ],
+            "branch22": [
+              97.0,
+              64.9,
+              114.0,
+              69.6
+            ],
+            "M01:01": [
+              108.5,
+              59.9,
+              112.0,
+              64.9
+            ],
+            "M01:02": [
+              87.5,
+              63.6,
+              92.3,
+              67.5
+            ],
+            "M01:03": [
+              108.5,
+              69.6,
+              112.0,
+              74.2
+            ],
+            "M01:04": [
+              112.0,
+              69.6,
+              115.5,
+              74.2
+            ],
+            "M01:05": [
+              112.0,
+              61.0,
+              117.0,
+              64.9
+            ],
+            "M01:06": [
+              114.0,
+              64.9,
+              117.7,
+              69.6
+            ],
+            "M09:01": [
+              97.0,
+              74.6,
+              101.5,
+              77.4
+            ],
+            "M10:01": [
+              82.5,
+              70.2,
+              87.5,
+              72.7
+            ]
+          }
+        },
+        {
+          "status": "INFEASIBLE",
+          "time": 0.0006768509999999977
+        }
+      ],
+      "closed": [],
+      "refined": [
+        [
+          "M04:01",
+          "M01:01",
+          0
+        ],
+        [
+          "M04:01",
+          "M01:05",
+          0
+        ],
+        [
+          "M05:01",
+          "M01:01",
+          0
+        ],
+        [
+          "M08:01",
+          "M09:01",
+          1
+        ],
+        [
+          "arrival_main",
+          "branch22",
+          1
+        ],
+        [
+          "arrival_main",
+          "M01:01",
+          0
+        ],
+        [
+          "arrival_main",
+          "M01:05",
+          0
+        ],
+        [
+          "arrival_team",
+          "M01:02",
+          1
+        ],
+        [
+          "branch22",
+          "M09:01",
+          1
+        ]
+      ]
+    },
+    {
+      "status": "FEASIBLE",
+      "time": 0.59682765811098,
+      "branches": 108300,
+      "detail": true,
+      "objective": 50862.0,
+      "gaps": 0.0,
+      "rects": {
+        "M04:01": [
+          102.8,
+          60.8,
+          106.8,
+          64.3
+        ],
+        "M05:01": [
+          93.3,
+          57.8,
+          102.8,
+          64.3
+        ],
+        "M06:01": [
+          102.8,
+          69.3,
+          108.3,
+          73.3
+        ],
+        "M08:01": [
+          98.3,
+          69.3,
+          102.8,
+          73.3
+        ],
+        "I01:01": [
+          89.8,
+          44.8,
+          98.3,
+          49.3
+        ],
+        "I03:01": [
+          98.3,
+          46.3,
+          102.8,
+          49.3
+        ],
+        "I06:01": [
+          86.3,
+          49.3,
+          98.3,
+          54.8
+        ],
+        "I09:01": [
+          93.8,
+          54.8,
+          98.3,
+          57.8
+        ],
+        "arrival_main": [
+          102.8,
+          54.8,
+          109.8,
+          60.8
+        ],
+        "arrival_side": [
+          98.3,
+          49.3,
+          102.8,
+          57.8
+        ],
+        "arrival_team": [
+          89.8,
+          67.3,
+          98.3,
+          76.3
+        ],
+        "arrival_clean": [
+          92.3,
+          76.3,
+          98.3,
+          79.3
+        ],
+        "arrival_return": [
+          82.8,
+          73.3,
+          89.8,
+          76.3
+        ],
+        "branch21": [
+          93.3,
+          64.3,
+          98.3,
+          67.3
+        ],
+        "branch22": [
+          98.3,
+          64.3,
+          113.8,
+          69.3
+        ],
+        "M01:01": [
+          108.3,
+          69.3,
+          111.8,
+          74.3
+        ],
+        "M01:02": [
+          88.3,
+          63.8,
+          93.3,
+          67.3
+        ],
+        "M01:03": [
+          111.8,
+          60.8,
+          116.8,
+          64.3
+        ],
+        "M01:04": [
+          106.8,
+          60.8,
+          111.8,
+          64.3
+        ],
+        "M01:05": [
+          111.8,
+          69.3,
+          115.3,
+          74.3
+        ],
+        "M01:06": [
+          113.8,
+          64.3,
+          117.3,
+          69.3
+        ],
+        "M09:01": [
+          98.3,
+          76.8,
+          102.8,
+          79.3
+        ],
+        "M10:01": [
+          82.8,
+          68.8,
+          85.3,
+          73.3
+        ]
+      }
+    }
+  ],
+  "rooms": {
+    "M01:01": {
+      "id": "M01:01",
+      "name": "内科诊室1",
+      "kind": "consultation",
+      "service": "内科",
+      "source_row": "M01",
+      "places": null,
+      "area": 16.0,
+      "min_area": 14.08,
+      "max_area": 17.92,
+      "mindim": 3,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      }
+    },
+    "M01:02": {
+      "id": "M01:02",
+      "name": "内科诊室2",
+      "kind": "consultation",
+      "service": "内科",
+      "source_row": "M01",
+      "places": null,
+      "area": 16.0,
+      "min_area": 14.08,
+      "max_area": 17.92,
+      "mindim": 3,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      }
+    },
+    "M01:03": {
+      "id": "M01:03",
+      "name": "内科诊室3",
+      "kind": "consultation",
+      "service": "内科",
+      "source_row": "M01",
+      "places": null,
+      "area": 16.0,
+      "min_area": 14.08,
+      "max_area": 17.92,
+      "mindim": 3,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      }
+    },
+    "M01:04": {
+      "id": "M01:04",
+      "name": "内科诊室4",
+      "kind": "consultation",
+      "service": "内科",
+      "source_row": "M01",
+      "places": null,
+      "area": 16.0,
+      "min_area": 14.08,
+      "max_area": 17.92,
+      "mindim": 3,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      }
+    },
+    "M01:05": {
+      "id": "M01:05",
+      "name": "内科诊室5",
+      "kind": "consultation",
+      "service": "内科",
+      "source_row": "M01",
+      "places": null,
+      "area": 16.0,
+      "min_area": 14.08,
+      "max_area": 17.92,
+      "mindim": 3,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      }
+    },
+    "M01:06": {
+      "id": "M01:06",
+      "name": "内科诊室6",
+      "kind": "consultation",
+      "service": "内科",
+      "source_row": "M01",
+      "places": null,
+      "area": 16.0,
+      "min_area": 14.08,
+      "max_area": 17.92,
+      "mindim": 3,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      }
+    },
+    "M04:01": {
+      "id": "M04:01",
+      "name": "分诊服务点",
+      "kind": "triage",
+      "service": "内科",
+      "source_row": "M04",
+      "places": null,
+      "area": 12.0,
+      "min_area": 10.56,
+      "max_area": 13.44,
+      "mindim": 2.5,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      }
+    },
+    "M05:01": {
+      "id": "M05:01",
+      "name": "诊区候诊区",
+      "kind": "hall",
+      "service": "内科",
+      "source_row": "M05",
+      "places": null,
+      "area": 60.0,
+      "min_area": 52.8,
+      "max_area": 67.2,
+      "mindim": 4,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      }
+    },
+    "M06:01": {
+      "id": "M06:01",
+      "name": "治疗处置室",
+      "kind": "treatment",
+      "service": "内科",
+      "source_row": "M06",
+      "places": null,
+      "area": 20.0,
+      "min_area": 17.6,
+      "max_area": 22.4,
+      "mindim": 3.2,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      }
+    },
+    "M08:01": {
+      "id": "M08:01",
+      "name": "医护工作室",
+      "kind": "office",
+      "service": "内科",
+      "source_row": "M08",
+      "places": null,
+      "area": 18.0,
+      "min_area": 15.84,
+      "max_area": 20.16,
+      "mindim": 2.8,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      }
+    },
+    "M09:01": {
+      "id": "M09:01",
+      "name": "清洁物品间",
+      "kind": "sterile_supply",
+      "service": "内科",
+      "source_row": "M09",
+      "places": null,
+      "area": 10.0,
+      "min_area": 8.8,
+      "max_area": 11.2,
+      "mindim": 2.3,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      }
+    },
+    "M10:01": {
+      "id": "M10:01",
+      "name": "污物间",
+      "kind": "waste_handling",
+      "service": "内科",
+      "source_row": "M10",
+      "places": null,
+      "area": 10.0,
+      "min_area": 8.8,
+      "max_area": 11.2,
+      "mindim": 2.3,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      }
+    },
+    "I01:01": {
+      "id": "I01:01",
+      "name": "DR 检查室",
+      "kind": "imaging",
+      "service": "影像",
+      "source_row": "I01",
+      "places": null,
+      "area": 40.0,
+      "min_area": 35.2,
+      "max_area": 44.8,
+      "mindim": 4.2,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      }
+    },
+    "I03:01": {
+      "id": "I03:01",
+      "name": "控制室",
+      "kind": "staff_support",
+      "service": "影像",
+      "source_row": "I03",
+      "places": null,
+      "area": 12.0,
+      "min_area": 10.56,
+      "max_area": 13.44,
+      "mindim": 2.5,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      }
+    },
+    "I06:01": {
+      "id": "I06:01",
+      "name": "门诊候检区",
+      "kind": "hall",
+      "service": "影像",
+      "source_row": "I06",
+      "places": null,
+      "area": 64.0,
+      "min_area": 56.32,
+      "max_area": 71.68,
+      "mindim": 4,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      }
+    },
+    "I09:01": {
+      "id": "I09:01",
+      "name": "影像登记区",
+      "kind": "registration",
+      "service": "影像",
+      "source_row": "I09",
+      "places": null,
+      "area": 12.0,
+      "min_area": 10.56,
+      "max_area": 13.44,
+      "mindim": 2.5,
+      "planning_basis": {
+        "source": "design-time metric prototype profiles; no target geometry",
+        "supplied": [
+          "area",
+          "min_area",
+          "max_area",
+          "mindim"
+        ],
+        "inferred": [],
+        "seats": null,
+        "area_policy": "soft target/adjustable band; technical clearances individually verified",
+        "uncertainty": "planning estimate, not a statutory minimum or measured real plan"
+      }
+    }
+  },
+  "source": "44eaec452fa0b1e3f43c4e302158bd7a77e696fb88932ad37744df5a6c69b041",
+  "binding": "de2f263ba294eeb6edeb47b39ca4d0825ca4247c310f9573aa9126180f02e979",
+  "plan": {
+    "version": "orthogonal/1",
+    "boxes": {
+      "M04:01": [
+        102.8,
+        60.8,
+        106.8,
+        64.3
+      ],
+      "M05:01": [
+        93.3,
+        57.8,
+        102.8,
+        64.3
+      ],
+      "M06:01": [
+        102.8,
+        69.3,
+        108.3,
+        73.3
+      ],
+      "M08:01": [
+        98.3,
+        69.3,
+        102.8,
+        73.3
+      ],
+      "I01:01": [
+        89.8,
+        44.8,
+        98.3,
+        49.3
+      ],
+      "I03:01": [
+        98.3,
+        46.3,
+        102.8,
+        49.3
+      ],
+      "I06:01": [
+        86.3,
+        49.3,
+        98.3,
+        54.8
+      ],
+      "I09:01": [
+        93.8,
+        54.8,
+        98.3,
+        57.8
+      ],
+      "arrival_main": [
+        102.8,
+        54.8,
+        109.8,
+        60.8
+      ],
+      "arrival_side": [
+        98.3,
+        49.3,
+        102.8,
+        57.8
+      ],
+      "arrival_team": [
+        89.8,
+        67.3,
+        98.3,
+        76.3
+      ],
+      "arrival_clean": [
+        92.3,
+        76.3,
+        98.3,
+        79.3
+      ],
+      "arrival_return": [
+        82.8,
+        73.3,
+        89.8,
+        76.3
+      ],
+      "branch21": [
+        93.3,
+        64.3,
+        98.3,
+        67.3
+      ],
+      "branch22": [
+        98.3,
+        64.3,
+        113.8,
+        69.3
+      ],
+      "M01:01": [
+        108.3,
+        69.3,
+        111.8,
+        74.3
+      ],
+      "M01:02": [
+        88.3,
+        63.8,
+        93.3,
+        67.3
+      ],
+      "M01:03": [
+        111.8,
+        60.8,
+        116.8,
+        64.3
+      ],
+      "M01:04": [
+        106.8,
+        60.8,
+        111.8,
+        64.3
+      ],
+      "M01:05": [
+        111.8,
+        69.3,
+        115.3,
+        74.3
+      ],
+      "M01:06": [
+        113.8,
+        64.3,
+        117.3,
+        69.3
+      ],
+      "M09:01": [
+        98.3,
+        76.8,
+        102.8,
+        79.3
+      ],
+      "M10:01": [
+        82.8,
+        68.8,
+        85.3,
+        73.3
+      ]
+    },
+    "doors": [
+      {
+        "a": "arrival_main",
+        "b": "@main",
+        "width": 3,
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "kind": "interface",
+        "id": "gate/main",
+        "axis": 1,
+        "anchor": "main",
+        "point": [
+          106.3,
+          54.8
+        ],
+        "path": [
+          [
+            100,
+            0
+          ],
+          [
+            106.3,
+            54.199999999999996
+          ],
+          [
+            106.3,
+            54.8
+          ]
+        ]
+      },
+      {
+        "a": "arrival_side",
+        "b": "@side",
+        "width": 2.4,
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "kind": "interface",
+        "id": "gate/side",
+        "axis": 0,
+        "anchor": "side",
+        "point": [
+          102.8,
+          53.2
+        ],
+        "path": [
+          [
+            200,
+            60
+          ],
+          [
+            103.39999999999999,
+            53.2
+          ],
+          [
+            102.8,
+            53.2
+          ]
+        ]
+      },
+      {
+        "a": "arrival_team",
+        "b": "@team",
+        "width": 1.6,
+        "roles": [
+          "staff"
+        ],
+        "kind": "interface",
+        "id": "gate/team",
+        "axis": 1,
+        "anchor": "team",
+        "point": [
+          91.1,
+          76.3
+        ],
+        "path": [
+          [
+            94,
+            120
+          ],
+          [
+            91.1,
+            76.89999999999999
+          ],
+          [
+            91.1,
+            76.3
+          ]
+        ]
+      },
+      {
+        "a": "arrival_clean",
+        "b": "@clean",
+        "width": 1.6,
+        "roles": [
+          "staff",
+          "logistics"
+        ],
+        "kind": "interface",
+        "id": "gate/clean",
+        "axis": 1,
+        "anchor": "clean",
+        "point": [
+          95.3,
+          79.3
+        ],
+        "path": [
+          [
+            45,
+            120
+          ],
+          [
+            95.3,
+            79.89999999999999
+          ],
+          [
+            95.3,
+            79.3
+          ]
+        ]
+      },
+      {
+        "a": "arrival_return",
+        "b": "@return",
+        "width": 1.6,
+        "roles": [
+          "staff",
+          "waste"
+        ],
+        "kind": "interface",
+        "id": "gate/return",
+        "axis": 1,
+        "anchor": "return",
+        "point": [
+          86.3,
+          76.3
+        ],
+        "path": [
+          [
+            54,
+            120
+          ],
+          [
+            86.3,
+            76.89999999999999
+          ],
+          [
+            86.3,
+            76.3
+          ]
+        ]
+      },
+      {
+        "a": "arrival_main",
+        "b": "arrival_side",
+        "width": 2.4,
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "kind": "open",
+        "id": "access/arrival_main/arrival_side",
+        "axis": 0,
+        "point": [
+          102.8,
+          56.3
+        ]
+      },
+      {
+        "a": "arrival_main",
+        "b": "M05:01",
+        "width": 2.4,
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "kind": "open",
+        "id": "access/arrival_main/M05:01",
+        "axis": 0,
+        "point": [
+          102.8,
+          59.3
+        ]
+      },
+      {
+        "a": "arrival_team",
+        "b": "branch22",
+        "width": 1.2,
+        "roles": [
+          "staff"
+        ],
+        "kind": "door",
+        "id": "access/arrival_team/branch22",
+        "axis": 0,
+        "point": [
+          98.3,
+          68.3
+        ]
+      },
+      {
+        "a": "branch22",
+        "b": "M01:05",
+        "width": 1.2,
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "kind": "door",
+        "id": "access/branch22/M01:05",
+        "axis": 1,
+        "point": [
+          112.8,
+          69.3
+        ]
+      },
+      {
+        "a": "branch22",
+        "b": "M01:03",
+        "width": 1.2,
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "kind": "door",
+        "id": "access/branch22/M01:03",
+        "axis": 1,
+        "point": [
+          112.8,
+          64.3
+        ]
+      },
+      {
+        "a": "arrival_clean",
+        "b": "M09:01",
+        "width": 1.2,
+        "roles": [
+          "staff",
+          "logistics"
+        ],
+        "kind": "door",
+        "id": "access/arrival_clean/M09:01",
+        "axis": 0,
+        "point": [
+          98.3,
+          78.0
+        ]
+      },
+      {
+        "a": "arrival_return",
+        "b": "M10:01",
+        "width": 1.2,
+        "roles": [
+          "staff",
+          "waste"
+        ],
+        "kind": "door",
+        "id": "access/arrival_return/M10:01",
+        "axis": 1,
+        "point": [
+          84.0,
+          73.3
+        ]
+      },
+      {
+        "a": "I03:01",
+        "b": "I01:01",
+        "width": 1.2,
+        "roles": [
+          "staff"
+        ],
+        "kind": "door",
+        "id": "access/I03:01/I01:01",
+        "axis": 0,
+        "point": [
+          98.3,
+          47.8
+        ]
+      },
+      {
+        "a": "arrival_team",
+        "b": "arrival_return",
+        "width": 1.2,
+        "roles": [
+          "staff"
+        ],
+        "kind": "door",
+        "id": "access/arrival_team/arrival_return",
+        "axis": 0,
+        "point": [
+          89.8,
+          74.8
+        ]
+      },
+      {
+        "a": "branch21",
+        "b": "M01:02",
+        "width": 1.2,
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "kind": "door",
+        "id": "access/branch21/M01:02",
+        "axis": 0,
+        "point": [
+          93.3,
+          65.8
+        ]
+      },
+      {
+        "a": "arrival_side",
+        "b": "I09:01",
+        "width": 1.2,
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "kind": "door",
+        "id": "access/arrival_side/I09:01",
+        "axis": 0,
+        "point": [
+          98.3,
+          56.3
+        ]
+      },
+      {
+        "a": "M05:01",
+        "b": "branch22",
+        "width": 2.4,
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "kind": "open",
+        "id": "access/M05:01/branch22",
+        "axis": 1,
+        "point": [
+          100.5,
+          64.3
+        ]
+      },
+      {
+        "a": "branch22",
+        "b": "M01:01",
+        "width": 1.2,
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "kind": "door",
+        "id": "access/branch22/M01:01",
+        "axis": 1,
+        "point": [
+          110.0,
+          69.3
+        ]
+      },
+      {
+        "a": "M05:01",
+        "b": "branch21",
+        "width": 2.4,
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "kind": "open",
+        "id": "access/M05:01/branch21",
+        "axis": 1,
+        "point": [
+          95.8,
+          64.3
+        ]
+      },
+      {
+        "a": "M08:01",
+        "b": "M06:01",
+        "width": 1.2,
+        "roles": [
+          "staff"
+        ],
+        "kind": "door",
+        "id": "access/M08:01/M06:01",
+        "axis": 0,
+        "point": [
+          102.8,
+          71.3
+        ]
+      },
+      {
+        "a": "branch22",
+        "b": "M04:01",
+        "width": 1.2,
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "kind": "door",
+        "id": "access/branch22/M04:01",
+        "axis": 1,
+        "point": [
+          104.8,
+          64.3
+        ]
+      },
+      {
+        "a": "arrival_team",
+        "b": "M08:01",
+        "width": 1.2,
+        "roles": [
+          "staff"
+        ],
+        "kind": "door",
+        "id": "access/arrival_team/M08:01",
+        "axis": 0,
+        "point": [
+          98.3,
+          71.3
+        ]
+      },
+      {
+        "a": "arrival_side",
+        "b": "I06:01",
+        "width": 2.4,
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "kind": "open",
+        "id": "access/arrival_side/I06:01",
+        "axis": 0,
+        "point": [
+          98.3,
+          52.0
+        ]
+      },
+      {
+        "a": "arrival_side",
+        "b": "I03:01",
+        "width": 1.2,
+        "roles": [
+          "staff"
+        ],
+        "kind": "door",
+        "id": "access/arrival_side/I03:01",
+        "axis": 1,
+        "point": [
+          100.5,
+          49.3
+        ]
+      },
+      {
+        "a": "arrival_team",
+        "b": "branch21",
+        "width": 1.2,
+        "roles": [
+          "staff"
+        ],
+        "kind": "door",
+        "id": "access/arrival_team/branch21",
+        "axis": 1,
+        "point": [
+          95.8,
+          67.3
+        ]
+      },
+      {
+        "a": "branch22",
+        "b": "M01:04",
+        "width": 1.2,
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "kind": "door",
+        "id": "access/branch22/M01:04",
+        "axis": 1,
+        "point": [
+          109.3,
+          64.3
+        ]
+      },
+      {
+        "a": "branch22",
+        "b": "M01:06",
+        "width": 1.2,
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "kind": "door",
+        "id": "access/branch22/M01:06",
+        "axis": 0,
+        "point": [
+          113.8,
+          66.8
+        ]
+      },
+      {
+        "a": "branch22",
+        "b": "M06:01",
+        "width": 1.2,
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "kind": "door",
+        "id": "access/branch22/M06:01",
+        "axis": 1,
+        "point": [
+          105.5,
+          69.3
+        ]
+      },
+      {
+        "a": "arrival_team",
+        "b": "arrival_clean",
+        "width": 1.2,
+        "roles": [
+          "staff"
+        ],
+        "kind": "door",
+        "id": "access/arrival_team/arrival_clean",
+        "axis": 1,
+        "point": [
+          95.3,
+          76.3
+        ]
+      },
+      {
+        "a": "I06:01",
+        "b": "I01:01",
+        "width": 1.2,
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "kind": "door",
+        "id": "access/I06:01/I01:01",
+        "axis": 1,
+        "point": [
+          94.0,
+          49.3
+        ]
+      },
+      {
+        "id": "transfer/M05:01/arrival_side",
+        "a": "M05:01",
+        "b": "arrival_side",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "width": 2.4,
+        "kind": "open",
+        "axis": 1,
+        "point": [
+          100.5,
+          57.8
+        ]
+      },
+      {
+        "id": "transfer/branch21/branch22",
+        "a": "branch21",
+        "b": "branch22",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "width": 2.4,
+        "kind": "open",
+        "axis": 0,
+        "point": [
+          98.3,
+          65.8
+        ]
+      }
+    ],
+    "parts": {
+      "M04:01": [
+        "M04:01"
+      ],
+      "M05:01": [
+        "M05:01"
+      ],
+      "M06:01": [
+        "M06:01"
+      ],
+      "M08:01": [
+        "M08:01"
+      ],
+      "I01:01": [
+        "I01:01"
+      ],
+      "I03:01": [
+        "I03:01"
+      ],
+      "I06:01": [
+        "I06:01"
+      ],
+      "I09:01": [
+        "I09:01"
+      ],
+      "arrival_main": [
+        "arrival_main"
+      ],
+      "arrival_side": [
+        "arrival_side"
+      ],
+      "arrival_team": [
+        "arrival_team"
+      ],
+      "arrival_clean": [
+        "arrival_clean"
+      ],
+      "arrival_return": [
+        "arrival_return"
+      ],
+      "branch21": [
+        "branch21"
+      ],
+      "branch22": [
+        "branch22"
+      ],
+      "M01:01": [
+        "M01:01"
+      ],
+      "M01:02": [
+        "M01:02"
+      ],
+      "M01:03": [
+        "M01:03"
+      ],
+      "M01:04": [
+        "M01:04"
+      ],
+      "M01:05": [
+        "M01:05"
+      ],
+      "M01:06": [
+        "M01:06"
+      ],
+      "M09:01": [
+        "M09:01"
+      ],
+      "M10:01": [
+        "M10:01"
+      ]
+    },
+    "pitch": 7.8,
+    "reference_pitch": 7.8,
+    "courts": [],
+    "columns": [
+      [
+        82.8,
+        72.4
+      ],
+      [
+        90.2,
+        49.3
+      ],
+      [
+        89.7,
+        63.8
+      ],
+      [
+        96.6,
+        44.8
+      ],
+      [
+        98.3,
+        50.2
+      ],
+      [
+        96.6,
+        57.8
+      ],
+      [
+        97.6,
+        64.3
+      ],
+      [
+        98.3,
+        72.4
+      ],
+      [
+        96.6,
+        79.3
+      ],
+      [
+        102.5,
+        57.8
+      ],
+      [
+        103.5,
+        64.3
+      ],
+      [
+        102.8,
+        72.4
+      ],
+      [
+        110.4,
+        64.3
+      ],
+      [
+        108.3,
+        72.4
+      ],
+      [
+        117.3,
+        65.5
+      ]
+    ],
+    "grid": [
+      [
+        82.8,
+        89.7,
+        96.6,
+        103.5,
+        110.4,
+        117.3
+      ],
+      [
+        44.8,
+        51.7,
+        58.6,
+        65.5,
+        72.4,
+        79.3
+      ]
+    ],
+    "bays": [
+      [
+        1,
+        4
+      ],
+      [
+        3,
+        4
+      ],
+      [
+        4,
+        5
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        5,
+        6
+      ],
+      [
+        6,
+        7
+      ],
+      [
+        7,
+        8
+      ],
+      [
+        5,
+        9
+      ],
+      [
+        6,
+        10
+      ],
+      [
+        9,
+        10
+      ],
+      [
+        7,
+        11
+      ],
+      [
+        10,
+        11
+      ],
+      [
+        10,
+        12
+      ],
+      [
+        11,
+        13
+      ],
+      [
+        12,
+        13
+      ],
+      [
+        12,
+        14
+      ]
+    ],
+    "shift_limit": 3.9
+  },
+  "enclosure": {
+    "axis_holes": 0,
+    "wall_cavities_m2": [],
+    "unassigned_m2": 0.0,
+    "other_recesses": [
+      {
+        "bounds": [
+          98.3,
+          73.3,
+          102.8,
+          76.8
+        ],
+        "area_m2": 15.75,
+        "mouth_m": 3.5,
+        "condition": "shallow"
+      },
+      {
+        "bounds": [
+          93.3,
+          54.8,
+          93.8,
+          57.8
+        ],
+        "area_m2": 1.5,
+        "mouth_m": 3.0,
+        "condition": "shallow"
+      },
+      {
+        "bounds": [
+          85.3,
+          67.3,
+          89.8,
+          73.3
+        ],
+        "area_m2": 22.5,
+        "mouth_m": 4.5,
+        "condition": "shallow"
+      },
+      {
+        "bounds": [
+          98.3,
+          73.3,
+          108.3,
+          76.8
+        ],
+        "area_m2": 21.25,
+        "mouth_m": 8.0,
+        "condition": "shallow"
+      }
+    ],
+    "voids": [],
+    "short_steps": [
+      {
+        "pair": [
+          "I09:01",
+          "M05:01"
+        ],
+        "edge": 0,
+        "offset_m": 0.5
+      },
+      {
+        "pair": [
+          "M01:02",
+          "branch21"
+        ],
+        "edge": 1,
+        "offset_m": 0.5
+      },
+      {
+        "pair": [
+          "M01:03",
+          "M01:06"
+        ],
+        "edge": 2,
+        "offset_m": 0.5
+      },
+      {
+        "pair": [
+          "M09:01",
+          "arrival_clean"
+        ],
+        "edge": 1,
+        "offset_m": 0.5
+      }
+    ],
+    "shared_m": 155.0,
+    "shared": [
+      [
+        "I01:01",
+        "I03:01",
+        3.0
+      ],
+      [
+        "I01:01",
+        "I06:01",
+        8.5
+      ],
+      [
+        "I03:01",
+        "arrival_side",
+        4.5
+      ],
+      [
+        "I06:01",
+        "I09:01",
+        4.5
+      ],
+      [
+        "I06:01",
+        "arrival_side",
+        5.5
+      ],
+      [
+        "I09:01",
+        "M05:01",
+        4.5
+      ],
+      [
+        "I09:01",
+        "arrival_side",
+        3.0
+      ],
+      [
+        "M01:01",
+        "M01:05",
+        5.0
+      ],
+      [
+        "M01:01",
+        "M06:01",
+        4.0
+      ],
+      [
+        "M01:01",
+        "branch22",
+        3.5
+      ],
+      [
+        "M01:02",
+        "M05:01",
+        0.5
+      ],
+      [
+        "M01:02",
+        "arrival_team",
+        3.5
+      ],
+      [
+        "M01:02",
+        "branch21",
+        3.0
+      ],
+      [
+        "M01:03",
+        "M01:04",
+        3.5
+      ],
+      [
+        "M01:03",
+        "M01:06",
+        3.0
+      ],
+      [
+        "M01:03",
+        "branch22",
+        2.0
+      ],
+      [
+        "M01:04",
+        "M04:01",
+        3.5
+      ],
+      [
+        "M01:04",
+        "arrival_main",
+        3.0
+      ],
+      [
+        "M01:04",
+        "branch22",
+        5.0
+      ],
+      [
+        "M01:05",
+        "M01:06",
+        1.5
+      ],
+      [
+        "M01:05",
+        "branch22",
+        2.0
+      ],
+      [
+        "M01:06",
+        "branch22",
+        5.0
+      ],
+      [
+        "M04:01",
+        "M05:01",
+        3.5
+      ],
+      [
+        "M04:01",
+        "arrival_main",
+        4.0
+      ],
+      [
+        "M04:01",
+        "branch22",
+        4.0
+      ],
+      [
+        "M05:01",
+        "arrival_main",
+        3.0
+      ],
+      [
+        "M05:01",
+        "arrival_side",
+        4.5
+      ],
+      [
+        "M05:01",
+        "branch21",
+        5.0
+      ],
+      [
+        "M05:01",
+        "branch22",
+        4.5
+      ],
+      [
+        "M06:01",
+        "M08:01",
+        4.0
+      ],
+      [
+        "M06:01",
+        "branch22",
+        5.5
+      ],
+      [
+        "M08:01",
+        "arrival_team",
+        4.0
+      ],
+      [
+        "M08:01",
+        "branch22",
+        4.5
+      ],
+      [
+        "M09:01",
+        "arrival_clean",
+        2.5
+      ],
+      [
+        "M10:01",
+        "arrival_return",
+        2.5
+      ],
+      [
+        "arrival_clean",
+        "arrival_team",
+        6.0
+      ],
+      [
+        "arrival_main",
+        "arrival_side",
+        3.0
+      ],
+      [
+        "arrival_return",
+        "arrival_team",
+        3.0
+      ],
+      [
+        "arrival_team",
+        "branch21",
+        5.0
+      ],
+      [
+        "arrival_team",
+        "branch22",
+        2.0
+      ],
+      [
+        "branch21",
+        "branch22",
+        3.0
+      ]
+    ],
+    "facade_m": 176.0,
+    "axis_m2": 662.75,
+    "shell_m2": 691.012
+  },
+  "gaps": [],
+  "grids": [
+    {
+      "extra": null,
+      "seed": 3046,
+      "budget": 1,
+      "workers": 1,
+      "status": "INFEASIBLE",
+      "deterministic": 0.0,
+      "errors": [
+        "support study: INFEASIBLE"
+      ]
+    },
+    {
+      "extra": 0,
+      "seed": 3047,
+      "budget": 1,
+      "workers": 1,
+      "status": "OPTIMAL",
+      "deterministic": 0.025198503252232933,
+      "protected_strips": {
+        "I06:01": {
+          "axis": 1,
+          "start": 50.38,
+          "width": 4
+        },
+        "M05:01": {
+          "axis": 1,
+          "start": 57.98,
+          "width": 4
+        },
+        "arrival_clean": {
+          "axis": 1,
+          "start": 76.39999999999999,
+          "width": 2.4
+        },
+        "arrival_main": {
+          "axis": 1,
+          "start": 54.9,
+          "width": 4.21380588067367
+        },
+        "arrival_return": {
+          "axis": 1,
+          "start": 73.58000000000001,
+          "width": 2.4
+        },
+        "arrival_side": {
+          "axis": 0,
+          "start": 98.48,
+          "width": 3.275313725431505
+        },
+        "arrival_team": {
+          "axis": 0,
+          "start": 92.88000000000001,
+          "width": 2.4
+        },
+        "branch21": {
+          "axis": 1,
+          "start": 64.68,
+          "width": 2.4
+        },
+        "branch22": {
+          "axis": 1,
+          "start": 65.68,
+          "width": 2.4
+        }
+      },
+      "errors": []
+    }
+  ],
+  "errors": [],
+  "seconds": 8.077,
+  "audit": {
+    "errors": [],
+    "areas": {
+      "M01:01": 15.8112,
+      "M01:02": 15.8112,
+      "M01:03": 15.84,
+      "M01:04": 15.8112,
+      "M01:05": 15.84,
+      "M01:06": 15.8112,
+      "M04:01": 12.5112,
+      "M05:01": 58.5036,
+      "M06:01": 20.0824,
+      "M08:01": 16.2824,
+      "M09:01": 9.89,
+      "M10:01": 9.8612,
+      "I01:01": 35.6324,
+      "I03:01": 12.04,
+      "I06:01": 62.4824,
+      "I09:01": 12.0112,
+      "arrival_main": 39.44,
+      "arrival_side": 35.6324,
+      "arrival_team": 73.0112,
+      "arrival_clean": 16.2112,
+      "arrival_return": 19.04,
+      "branch21": 13.4112,
+      "branch22": 73.3824
+    },
+    "verified": [
+      "access/I03:01/I01:01",
+      "access/I06:01/I01:01",
+      "access/M05:01/branch21",
+      "access/M05:01/branch22",
+      "access/M08:01/M06:01",
+      "access/arrival_clean/M09:01",
+      "access/arrival_main/M05:01",
+      "access/arrival_main/arrival_side",
+      "access/arrival_return/M10:01",
+      "access/arrival_side/I03:01",
+      "access/arrival_side/I06:01",
+      "access/arrival_side/I09:01",
+      "access/arrival_team/M08:01",
+      "access/arrival_team/arrival_clean",
+      "access/arrival_team/arrival_return",
+      "access/arrival_team/branch21",
+      "access/arrival_team/branch22",
+      "access/branch21/M01:02",
+      "access/branch22/M01:01",
+      "access/branch22/M01:03",
+      "access/branch22/M01:04",
+      "access/branch22/M01:05",
+      "access/branch22/M01:06",
+      "access/branch22/M04:01",
+      "access/branch22/M06:01",
+      "brief/shared_wall/0",
+      "brief/shared_wall/1",
+      "brief/shared_wall/2",
+      "brief/shared_wall/3",
+      "clinical/route/M01:01",
+      "clinical/route/M01:02",
+      "clinical/route/M01:03",
+      "clinical/route/M01:04",
+      "clinical/route/M01:05",
+      "clinical/route/M01:06",
+      "gate/clean",
+      "gate/main",
+      "gate/return",
+      "gate/side",
+      "gate/team",
+      "transfer/M05:01/arrival_side",
+      "transfer/branch21/branch22"
+    ],
+    "relaxed": [],
+    "service": {},
+    "levels": {
+      "patient@main": {
+        "@main": 0,
+        "arrival_main": 1,
+        "arrival_side": 2,
+        "M05:01": 2,
+        "I06:01": 3,
+        "branch22": 3,
+        "branch21": 3,
+        "@side": 3,
+        "I09:01": 3,
+        "I01:01": 4,
+        "M01:05": 4,
+        "M01:03": 4,
+        "M01:01": 4,
+        "M04:01": 4,
+        "M01:04": 4,
+        "M01:06": 4,
+        "M06:01": 4,
+        "M01:02": 4
+      },
+      "patient@side": {
+        "@side": 0,
+        "arrival_side": 1,
+        "arrival_main": 2,
+        "I06:01": 2,
+        "M05:01": 2,
+        "branch22": 3,
+        "branch21": 3,
+        "I09:01": 2,
+        "@main": 3,
+        "I01:01": 3,
+        "M01:05": 4,
+        "M01:03": 4,
+        "M01:01": 4,
+        "M04:01": 4,
+        "M01:04": 4,
+        "M01:06": 4,
+        "M06:01": 4,
+        "M01:02": 4
+      },
+      "logistics@clean": {
+        "@clean": 0,
+        "arrival_clean": 1,
+        "M09:01": 2
+      },
+      "waste@return": {
+        "@return": 0,
+        "arrival_return": 1,
+        "M10:01": 2
+      },
+      "staff@clean": {
+        "@clean": 0,
+        "arrival_clean": 1,
+        "arrival_team": 2,
+        "branch22": 3,
+        "arrival_return": 3,
+        "branch21": 3,
+        "M05:01": 4,
+        "arrival_main": 5,
+        "arrival_side": 5,
+        "I06:01": 6,
+        "M09:01": 2,
+        "@team": 3,
+        "M08:01": 3,
+        "M01:05": 4,
+        "M01:03": 4,
+        "M01:01": 4,
+        "M04:01": 4,
+        "M01:04": 4,
+        "M01:06": 4,
+        "M06:01": 4,
+        "@return": 4,
+        "M10:01": 4,
+        "M01:02": 4,
+        "@main": 6,
+        "@side": 6,
+        "I09:01": 6,
+        "I03:01": 6,
+        "I01:01": 7
+      },
+      "staff@main": {
+        "@main": 0,
+        "arrival_main": 1,
+        "arrival_side": 2,
+        "M05:01": 2,
+        "I06:01": 3,
+        "branch22": 3,
+        "branch21": 3,
+        "arrival_team": 4,
+        "arrival_return": 5,
+        "arrival_clean": 5,
+        "@side": 3,
+        "I09:01": 3,
+        "I03:01": 3,
+        "I01:01": 4,
+        "M01:05": 4,
+        "M01:03": 4,
+        "M01:01": 4,
+        "M04:01": 4,
+        "M01:04": 4,
+        "M01:06": 4,
+        "M06:01": 4,
+        "M01:02": 4,
+        "@team": 5,
+        "M08:01": 5,
+        "@return": 6,
+        "M10:01": 6,
+        "@clean": 6,
+        "M09:01": 6
+      },
+      "staff@return": {
+        "@return": 0,
+        "arrival_return": 1,
+        "arrival_team": 2,
+        "branch22": 3,
+        "branch21": 3,
+        "arrival_clean": 3,
+        "M05:01": 4,
+        "arrival_main": 5,
+        "arrival_side": 5,
+        "I06:01": 6,
+        "M10:01": 2,
+        "@team": 3,
+        "M08:01": 3,
+        "M01:05": 4,
+        "M01:03": 4,
+        "M01:01": 4,
+        "M04:01": 4,
+        "M01:04": 4,
+        "M01:06": 4,
+        "M06:01": 4,
+        "M01:02": 4,
+        "@clean": 4,
+        "M09:01": 4,
+        "@main": 6,
+        "@side": 6,
+        "I09:01": 6,
+        "I03:01": 6,
+        "I01:01": 7
+      },
+      "staff@side": {
+        "@side": 0,
+        "arrival_side": 1,
+        "arrival_main": 2,
+        "I06:01": 2,
+        "M05:01": 2,
+        "branch22": 3,
+        "branch21": 3,
+        "arrival_team": 4,
+        "arrival_return": 5,
+        "arrival_clean": 5,
+        "I09:01": 2,
+        "I03:01": 2,
+        "@main": 3,
+        "I01:01": 3,
+        "M01:05": 4,
+        "M01:03": 4,
+        "M01:01": 4,
+        "M04:01": 4,
+        "M01:04": 4,
+        "M01:06": 4,
+        "M06:01": 4,
+        "M01:02": 4,
+        "@team": 5,
+        "M08:01": 5,
+        "@return": 6,
+        "M10:01": 6,
+        "@clean": 6,
+        "M09:01": 6
+      },
+      "staff@team": {
+        "@team": 0,
+        "arrival_team": 1,
+        "branch22": 2,
+        "arrival_return": 2,
+        "branch21": 2,
+        "arrival_clean": 2,
+        "M05:01": 3,
+        "arrival_main": 4,
+        "arrival_side": 4,
+        "I06:01": 5,
+        "M08:01": 2,
+        "M01:05": 3,
+        "M01:03": 3,
+        "M01:01": 3,
+        "M04:01": 3,
+        "M01:04": 3,
+        "M01:06": 3,
+        "M06:01": 3,
+        "@return": 3,
+        "M10:01": 3,
+        "M01:02": 3,
+        "@clean": 3,
+        "M09:01": 3,
+        "@main": 5,
+        "@side": 5,
+        "I09:01": 5,
+        "I03:01": 5,
+        "I01:01": 6
+      }
+    },
+    "faces": {
+      "gate/main": "S",
+      "gate/side": "E",
+      "gate/team": "N",
+      "gate/clean": "N",
+      "gate/return": "N",
+      "access/arrival_main/arrival_side": "W",
+      "access/arrival_main/M05:01": "W",
+      "access/arrival_team/branch22": "E",
+      "access/branch22/M01:05": "N",
+      "access/branch22/M01:03": "S",
+      "access/arrival_clean/M09:01": "E",
+      "access/arrival_return/M10:01": "S",
+      "access/I03:01/I01:01": "W",
+      "access/arrival_team/arrival_return": "W",
+      "access/branch21/M01:02": "W",
+      "access/arrival_side/I09:01": "W",
+      "access/M05:01/branch22": "N",
+      "access/branch22/M01:01": "N",
+      "access/M05:01/branch21": "N",
+      "access/M08:01/M06:01": "E",
+      "access/branch22/M04:01": "S",
+      "access/arrival_team/M08:01": "E",
+      "access/arrival_side/I06:01": "W",
+      "access/arrival_side/I03:01": "S",
+      "access/arrival_team/branch21": "S",
+      "access/branch22/M01:04": "S",
+      "access/branch22/M01:06": "E",
+      "access/branch22/M06:01": "N",
+      "access/arrival_team/arrival_clean": "N",
+      "access/I06:01/I01:01": "S",
+      "transfer/M05:01/arrival_side": "S",
+      "transfer/branch21/branch22": "E"
+    },
+    "branches": {
+      "I06:01": [
+        "I01:01",
+        "arrival_side"
+      ],
+      "branch21": [
+        "M01:02",
+        "M05:01",
+        "branch22"
+      ],
+      "arrival_main": [
+        "M05:01",
+        "arrival_side"
+      ],
+      "branch22": [
+        "M01:01",
+        "M01:03",
+        "M01:04",
+        "M01:05",
+        "M01:06",
+        "M04:01",
+        "M05:01",
+        "M06:01",
+        "branch21"
+      ],
+      "M05:01": [
+        "arrival_main",
+        "arrival_side",
+        "branch21",
+        "branch22"
+      ],
+      "arrival_side": [
+        "I06:01",
+        "I09:01",
+        "M05:01",
+        "arrival_main"
+      ]
+    },
+    "access": {
+      "patient": [
+        [
+          "@main",
+          "arrival_main"
+        ],
+        [
+          "@side",
+          "arrival_side"
+        ],
+        [
+          "I01:01",
+          "I06:01"
+        ],
+        [
+          "I06:01",
+          "arrival_side"
+        ],
+        [
+          "I09:01",
+          "arrival_side"
+        ],
+        [
+          "M01:01",
+          "branch22"
+        ],
+        [
+          "M01:02",
+          "branch21"
+        ],
+        [
+          "M01:03",
+          "branch22"
+        ],
+        [
+          "M01:04",
+          "branch22"
+        ],
+        [
+          "M01:05",
+          "branch22"
+        ],
+        [
+          "M01:06",
+          "branch22"
+        ],
+        [
+          "M04:01",
+          "branch22"
+        ],
+        [
+          "M05:01",
+          "arrival_main"
+        ],
+        [
+          "M05:01",
+          "arrival_side"
+        ],
+        [
+          "M05:01",
+          "branch21"
+        ],
+        [
+          "M05:01",
+          "branch22"
+        ],
+        [
+          "M06:01",
+          "branch22"
+        ],
+        [
+          "arrival_main",
+          "arrival_side"
+        ],
+        [
+          "branch21",
+          "branch22"
+        ]
+      ],
+      "logistics": [
+        [
+          "@clean",
+          "arrival_clean"
+        ],
+        [
+          "M09:01",
+          "arrival_clean"
+        ]
+      ],
+      "waste": [
+        [
+          "@return",
+          "arrival_return"
+        ],
+        [
+          "M10:01",
+          "arrival_return"
+        ]
+      ],
+      "escort": [],
+      "staff": [
+        [
+          "@clean",
+          "arrival_clean"
+        ],
+        [
+          "@main",
+          "arrival_main"
+        ],
+        [
+          "@return",
+          "arrival_return"
+        ],
+        [
+          "@side",
+          "arrival_side"
+        ],
+        [
+          "@team",
+          "arrival_team"
+        ],
+        [
+          "I01:01",
+          "I03:01"
+        ],
+        [
+          "I01:01",
+          "I06:01"
+        ],
+        [
+          "I03:01",
+          "arrival_side"
+        ],
+        [
+          "I06:01",
+          "arrival_side"
+        ],
+        [
+          "I09:01",
+          "arrival_side"
+        ],
+        [
+          "M01:01",
+          "branch22"
+        ],
+        [
+          "M01:02",
+          "branch21"
+        ],
+        [
+          "M01:03",
+          "branch22"
+        ],
+        [
+          "M01:04",
+          "branch22"
+        ],
+        [
+          "M01:05",
+          "branch22"
+        ],
+        [
+          "M01:06",
+          "branch22"
+        ],
+        [
+          "M04:01",
+          "branch22"
+        ],
+        [
+          "M05:01",
+          "arrival_main"
+        ],
+        [
+          "M05:01",
+          "arrival_side"
+        ],
+        [
+          "M05:01",
+          "branch21"
+        ],
+        [
+          "M05:01",
+          "branch22"
+        ],
+        [
+          "M06:01",
+          "M08:01"
+        ],
+        [
+          "M06:01",
+          "branch22"
+        ],
+        [
+          "M08:01",
+          "arrival_team"
+        ],
+        [
+          "M09:01",
+          "arrival_clean"
+        ],
+        [
+          "M10:01",
+          "arrival_return"
+        ],
+        [
+          "arrival_clean",
+          "arrival_team"
+        ],
+        [
+          "arrival_main",
+          "arrival_side"
+        ],
+        [
+          "arrival_return",
+          "arrival_team"
+        ],
+        [
+          "arrival_team",
+          "branch21"
+        ],
+        [
+          "arrival_team",
+          "branch22"
+        ],
+        [
+          "branch21",
+          "branch22"
+        ]
+      ]
+    },
+    "staff_transit": [
+      "@team",
+      "I06:01",
+      "M05:01",
+      "arrival_clean",
+      "arrival_main",
+      "arrival_return",
+      "arrival_side",
+      "arrival_team",
+      "branch21",
+      "branch22"
+    ],
+    "enclosure": {
+      "axis_holes": 0,
+      "wall_cavities_m2": [],
+      "unassigned_m2": 0.0,
+      "other_recesses": [
+        {
+          "bounds": [
+            98.3,
+            73.3,
+            102.8,
+            76.8
+          ],
+          "area_m2": 15.75,
+          "mouth_m": 3.5,
+          "condition": "shallow"
+        },
+        {
+          "bounds": [
+            93.3,
+            54.8,
+            93.8,
+            57.8
+          ],
+          "area_m2": 1.5,
+          "mouth_m": 3.0,
+          "condition": "shallow"
+        },
+        {
+          "bounds": [
+            85.3,
+            67.3,
+            89.8,
+            73.3
+          ],
+          "area_m2": 22.5,
+          "mouth_m": 4.5,
+          "condition": "shallow"
+        },
+        {
+          "bounds": [
+            98.3,
+            73.3,
+            108.3,
+            76.8
+          ],
+          "area_m2": 21.25,
+          "mouth_m": 8.0,
+          "condition": "shallow"
+        }
+      ],
+      "voids": [],
+      "short_steps": [
+        {
+          "pair": [
+            "I09:01",
+            "M05:01"
+          ],
+          "edge": 0,
+          "offset_m": 0.5
+        },
+        {
+          "pair": [
+            "M01:02",
+            "branch21"
+          ],
+          "edge": 1,
+          "offset_m": 0.5
+        },
+        {
+          "pair": [
+            "M01:03",
+            "M01:06"
+          ],
+          "edge": 2,
+          "offset_m": 0.5
+        },
+        {
+          "pair": [
+            "M09:01",
+            "arrival_clean"
+          ],
+          "edge": 1,
+          "offset_m": 0.5
+        }
+      ],
+      "shared_m": 155.0,
+      "shared": [
+        [
+          "I01:01",
+          "I03:01",
+          3.0
+        ],
+        [
+          "I01:01",
+          "I06:01",
+          8.5
+        ],
+        [
+          "I03:01",
+          "arrival_side",
+          4.5
+        ],
+        [
+          "I06:01",
+          "I09:01",
+          4.5
+        ],
+        [
+          "I06:01",
+          "arrival_side",
+          5.5
+        ],
+        [
+          "I09:01",
+          "M05:01",
+          4.5
+        ],
+        [
+          "I09:01",
+          "arrival_side",
+          3.0
+        ],
+        [
+          "M01:01",
+          "M01:05",
+          5.0
+        ],
+        [
+          "M01:01",
+          "M06:01",
+          4.0
+        ],
+        [
+          "M01:01",
+          "branch22",
+          3.5
+        ],
+        [
+          "M01:02",
+          "M05:01",
+          0.5
+        ],
+        [
+          "M01:02",
+          "arrival_team",
+          3.5
+        ],
+        [
+          "M01:02",
+          "branch21",
+          3.0
+        ],
+        [
+          "M01:03",
+          "M01:04",
+          3.5
+        ],
+        [
+          "M01:03",
+          "M01:06",
+          3.0
+        ],
+        [
+          "M01:03",
+          "branch22",
+          2.0
+        ],
+        [
+          "M01:04",
+          "M04:01",
+          3.5
+        ],
+        [
+          "M01:04",
+          "arrival_main",
+          3.0
+        ],
+        [
+          "M01:04",
+          "branch22",
+          5.0
+        ],
+        [
+          "M01:05",
+          "M01:06",
+          1.5
+        ],
+        [
+          "M01:05",
+          "branch22",
+          2.0
+        ],
+        [
+          "M01:06",
+          "branch22",
+          5.0
+        ],
+        [
+          "M04:01",
+          "M05:01",
+          3.5
+        ],
+        [
+          "M04:01",
+          "arrival_main",
+          4.0
+        ],
+        [
+          "M04:01",
+          "branch22",
+          4.0
+        ],
+        [
+          "M05:01",
+          "arrival_main",
+          3.0
+        ],
+        [
+          "M05:01",
+          "arrival_side",
+          4.5
+        ],
+        [
+          "M05:01",
+          "branch21",
+          5.0
+        ],
+        [
+          "M05:01",
+          "branch22",
+          4.5
+        ],
+        [
+          "M06:01",
+          "M08:01",
+          4.0
+        ],
+        [
+          "M06:01",
+          "branch22",
+          5.5
+        ],
+        [
+          "M08:01",
+          "arrival_team",
+          4.0
+        ],
+        [
+          "M08:01",
+          "branch22",
+          4.5
+        ],
+        [
+          "M09:01",
+          "arrival_clean",
+          2.5
+        ],
+        [
+          "M10:01",
+          "arrival_return",
+          2.5
+        ],
+        [
+          "arrival_clean",
+          "arrival_team",
+          6.0
+        ],
+        [
+          "arrival_main",
+          "arrival_side",
+          3.0
+        ],
+        [
+          "arrival_return",
+          "arrival_team",
+          3.0
+        ],
+        [
+          "arrival_team",
+          "branch21",
+          5.0
+        ],
+        [
+          "arrival_team",
+          "branch22",
+          2.0
+        ],
+        [
+          "branch21",
+          "branch22",
+          3.0
+        ]
+      ],
+      "facade_m": 176.0,
+      "axis_m2": 662.75,
+      "shell_m2": 691.012
+    },
+    "posts": {
+      "door_hits": [],
+      "free_posts": 0,
+      "count": 15,
+      "max_shift": 2.451530134426258,
+      "max_bay": 8.367795408588822,
+      "bays": 16
+    },
+    "legs": {
+      "consult": [
+        [
+          "@main",
+          "arrival_main",
+          "M05:01",
+          "branch22",
+          "M04:01"
+        ],
+        [
+          "M04:01",
+          "branch22",
+          "M05:01"
+        ],
+        [
+          "M05:01",
+          "branch22",
+          "M01:01"
+        ],
+        [
+          "M01:01",
+          "branch22",
+          "M06:01"
+        ],
+        [
+          "M06:01",
+          "branch22",
+          "M05:01",
+          "arrival_main",
+          "@main"
+        ]
+      ],
+      "refer": [
+        [
+          "@main",
+          "arrival_main",
+          "M05:01"
+        ],
+        [
+          "M05:01",
+          "branch22",
+          "M01:01"
+        ],
+        [
+          "M01:01",
+          "branch22",
+          "M05:01",
+          "arrival_side",
+          "I09:01"
+        ],
+        [
+          "I09:01",
+          "arrival_side",
+          "I06:01"
+        ],
+        [
+          "I06:01",
+          "I01:01"
+        ],
+        [
+          "I01:01",
+          "I06:01",
+          "arrival_side",
+          "M05:01",
+          "branch22",
+          "M01:01"
+        ],
+        [
+          "M01:01",
+          "branch22",
+          "M05:01",
+          "arrival_main",
+          "@main"
+        ]
+      ],
+      "walkin": [
+        [
+          "@side",
+          "arrival_side",
+          "I09:01"
+        ],
+        [
+          "I09:01",
+          "arrival_side",
+          "I06:01"
+        ],
+        [
+          "I06:01",
+          "I01:01"
+        ],
+        [
+          "I01:01",
+          "I06:01",
+          "arrival_side",
+          "@side"
+        ]
+      ],
+      "team": [
+        [
+          "@team",
+          "arrival_team",
+          "M08:01"
+        ],
+        [
+          "M08:01",
+          "M06:01"
+        ]
+      ],
+      "control": [
+        [
+          "@team",
+          "arrival_team",
+          "branch21",
+          "M05:01",
+          "arrival_side",
+          "I03:01"
+        ],
+        [
+          "I03:01",
+          "I01:01"
+        ]
+      ],
+      "supply": [
+        [
+          "@clean",
+          "arrival_clean",
+          "M09:01"
+        ]
+      ],
+      "return": [
+        [
+          "M10:01",
+          "arrival_return",
+          "@return"
+        ]
+      ]
+    },
+    "public": [
+      [
+        "@main",
+        "arrival_main"
+      ],
+      [
+        "@side",
+        "arrival_side"
+      ],
+      [
+        "arrival_main",
+        "arrival_side"
+      ]
+    ],
+    "engine_errors": [],
+    "passage_errors": [],
+    "clear_widths_m": {
+      "M04:01": 3.22,
+      "M05:01": 6.14,
+      "M06:01": 2.82,
+      "M08:01": 2.82,
+      "I01:01": 4.14,
+      "I03:01": 2.8,
+      "I06:01": 4.32,
+      "I09:01": 2.72,
+      "arrival_main": 5.8,
+      "arrival_side": 3.84,
+      "arrival_team": 8.22,
+      "arrival_clean": 2.72,
+      "arrival_return": 2.8,
+      "branch21": 2.72,
+      "branch22": 4.72,
+      "M01:01": 3.22,
+      "M01:02": 3.22,
+      "M01:03": 3.3,
+      "M01:04": 3.22,
+      "M01:05": 3.3,
+      "M01:06": 3.22,
+      "M09:01": 2.3,
+      "M10:01": 2.22
+    },
+    "area_deviation": {
+      "M01:01": {
+        "net_m2": 15.8112,
+        "target_m2": 16.0,
+        "delta_m2": -0.1888,
+        "fraction": -0.0118
+      },
+      "M01:02": {
+        "net_m2": 15.8112,
+        "target_m2": 16.0,
+        "delta_m2": -0.1888,
+        "fraction": -0.0118
+      },
+      "M01:03": {
+        "net_m2": 15.84,
+        "target_m2": 16.0,
+        "delta_m2": -0.16,
+        "fraction": -0.01
+      },
+      "M01:04": {
+        "net_m2": 15.8112,
+        "target_m2": 16.0,
+        "delta_m2": -0.1888,
+        "fraction": -0.0118
+      },
+      "M01:05": {
+        "net_m2": 15.84,
+        "target_m2": 16.0,
+        "delta_m2": -0.16,
+        "fraction": -0.01
+      },
+      "M01:06": {
+        "net_m2": 15.8112,
+        "target_m2": 16.0,
+        "delta_m2": -0.1888,
+        "fraction": -0.0118
+      },
+      "M04:01": {
+        "net_m2": 12.5112,
+        "target_m2": 12.0,
+        "delta_m2": 0.5112,
+        "fraction": 0.0426
+      },
+      "M05:01": {
+        "net_m2": 58.5036,
+        "target_m2": 60.0,
+        "delta_m2": -1.4964,
+        "fraction": -0.02494
+      },
+      "M06:01": {
+        "net_m2": 20.0824,
+        "target_m2": 20.0,
+        "delta_m2": 0.0824,
+        "fraction": 0.00412
+      },
+      "M08:01": {
+        "net_m2": 16.2824,
+        "target_m2": 18.0,
+        "delta_m2": -1.7176,
+        "fraction": -0.095422
+      },
+      "M09:01": {
+        "net_m2": 9.89,
+        "target_m2": 10.0,
+        "delta_m2": -0.11,
+        "fraction": -0.011
+      },
+      "M10:01": {
+        "net_m2": 9.8612,
+        "target_m2": 10.0,
+        "delta_m2": -0.1388,
+        "fraction": -0.01388
+      },
+      "I01:01": {
+        "net_m2": 35.6324,
+        "target_m2": 40.0,
+        "delta_m2": -4.3676,
+        "fraction": -0.10919
+      },
+      "I03:01": {
+        "net_m2": 12.04,
+        "target_m2": 12.0,
+        "delta_m2": 0.04,
+        "fraction": 0.003333
+      },
+      "I06:01": {
+        "net_m2": 62.4824,
+        "target_m2": 64.0,
+        "delta_m2": -1.5176,
+        "fraction": -0.023713
+      },
+      "I09:01": {
+        "net_m2": 12.0112,
+        "target_m2": 12.0,
+        "delta_m2": 0.0112,
+        "fraction": 0.000933
+      }
+    },
+    "openings": {
+      "gate/main": {
+        "clear_m": 3.0,
+        "cut_m": 3,
+        "wall_m": 7.0,
+        "verified": true
+      },
+      "gate/side": {
+        "clear_m": 2.4,
+        "cut_m": 2.4,
+        "wall_m": 8.5,
+        "verified": true
+      },
+      "gate/team": {
+        "clear_m": 1.6,
+        "cut_m": 1.6,
+        "wall_m": 8.5,
+        "verified": true
+      },
+      "gate/clean": {
+        "clear_m": 1.6,
+        "cut_m": 1.6,
+        "wall_m": 6.0,
+        "verified": true
+      },
+      "gate/return": {
+        "clear_m": 1.6,
+        "cut_m": 1.6,
+        "wall_m": 7.0,
+        "verified": true
+      },
+      "access/arrival_main/arrival_side": {
+        "clear_m": 2.4,
+        "cut_m": 2.4,
+        "wall_m": 3.0,
+        "verified": true
+      },
+      "access/arrival_main/M05:01": {
+        "clear_m": 2.4,
+        "cut_m": 2.4,
+        "wall_m": 3.0,
+        "verified": true
+      },
+      "access/arrival_team/branch22": {
+        "clear_m": 1.2,
+        "cut_m": 1.2,
+        "wall_m": 2.0,
+        "verified": true
+      },
+      "access/branch22/M01:05": {
+        "clear_m": 1.2,
+        "cut_m": 1.2,
+        "wall_m": 2.0,
+        "verified": true
+      },
+      "access/branch22/M01:03": {
+        "clear_m": 1.2,
+        "cut_m": 1.2,
+        "wall_m": 2.0,
+        "verified": true
+      },
+      "access/arrival_clean/M09:01": {
+        "clear_m": 1.2,
+        "cut_m": 1.2,
+        "wall_m": 2.5,
+        "verified": true
+      },
+      "access/arrival_return/M10:01": {
+        "clear_m": 1.2,
+        "cut_m": 1.2,
+        "wall_m": 2.5,
+        "verified": true
+      },
+      "access/I03:01/I01:01": {
+        "clear_m": 1.2,
+        "cut_m": 1.2,
+        "wall_m": 3.0,
+        "verified": true
+      },
+      "access/arrival_team/arrival_return": {
+        "clear_m": 1.2,
+        "cut_m": 1.2,
+        "wall_m": 3.0,
+        "verified": true
+      },
+      "access/branch21/M01:02": {
+        "clear_m": 1.2,
+        "cut_m": 1.2,
+        "wall_m": 3.0,
+        "verified": true
+      },
+      "access/arrival_side/I09:01": {
+        "clear_m": 1.2,
+        "cut_m": 1.2,
+        "wall_m": 3.0,
+        "verified": true
+      },
+      "access/M05:01/branch22": {
+        "clear_m": 2.4,
+        "cut_m": 2.4,
+        "wall_m": 4.5,
+        "verified": true
+      },
+      "access/branch22/M01:01": {
+        "clear_m": 1.2,
+        "cut_m": 1.2,
+        "wall_m": 3.5,
+        "verified": true
+      },
+      "access/M05:01/branch21": {
+        "clear_m": 2.4,
+        "cut_m": 2.4,
+        "wall_m": 5.0,
+        "verified": true
+      },
+      "access/M08:01/M06:01": {
+        "clear_m": 1.2,
+        "cut_m": 1.2,
+        "wall_m": 4.0,
+        "verified": true
+      },
+      "access/branch22/M04:01": {
+        "clear_m": 1.2,
+        "cut_m": 1.2,
+        "wall_m": 4.0,
+        "verified": true
+      },
+      "access/arrival_team/M08:01": {
+        "clear_m": 1.2,
+        "cut_m": 1.2,
+        "wall_m": 4.0,
+        "verified": true
+      },
+      "access/arrival_side/I06:01": {
+        "clear_m": 2.4,
+        "cut_m": 2.4,
+        "wall_m": 5.5,
+        "verified": true
+      },
+      "access/arrival_side/I03:01": {
+        "clear_m": 1.2,
+        "cut_m": 1.2,
+        "wall_m": 4.5,
+        "verified": true
+      },
+      "access/arrival_team/branch21": {
+        "clear_m": 1.2,
+        "cut_m": 1.2,
+        "wall_m": 5.0,
+        "verified": true
+      },
+      "access/branch22/M01:04": {
+        "clear_m": 1.2,
+        "cut_m": 1.2,
+        "wall_m": 5.0,
+        "verified": true
+      },
+      "access/branch22/M01:06": {
+        "clear_m": 1.2,
+        "cut_m": 1.2,
+        "wall_m": 5.0,
+        "verified": true
+      },
+      "access/branch22/M06:01": {
+        "clear_m": 1.2,
+        "cut_m": 1.2,
+        "wall_m": 5.5,
+        "verified": true
+      },
+      "access/arrival_team/arrival_clean": {
+        "clear_m": 1.2,
+        "cut_m": 1.2,
+        "wall_m": 6.0,
+        "verified": true
+      },
+      "access/I06:01/I01:01": {
+        "clear_m": 1.2,
+        "cut_m": 1.2,
+        "wall_m": 8.5,
+        "verified": true
+      },
+      "transfer/M05:01/arrival_side": {
+        "clear_m": 2.4,
+        "cut_m": 2.4,
+        "wall_m": 4.5,
+        "verified": true
+      },
+      "transfer/branch21/branch22": {
+        "clear_m": 2.4,
+        "cut_m": 2.4,
+        "wall_m": 3.0,
+        "verified": true
+      }
+    },
+    "shared_walls_m": {
+      "brief/shared_wall/0": 4.0,
+      "brief/shared_wall/1": 3.0,
+      "brief/shared_wall/2": 3.5,
+      "brief/shared_wall/3": 4.5
+    },
+    "clinical_witnesses": {
+      "clinical/route/M01:01": {
+        "arrival": [
+          "@team",
+          "arrival_team",
+          "M08:01"
+        ],
+        "patient_arrival": [
+          "@main",
+          "arrival_main",
+          "M05:01"
+        ],
+        "staff": [
+          "M08:01",
+          "arrival_team",
+          "branch22",
+          "M01:01"
+        ],
+        "patient": [
+          "M05:01",
+          "branch22",
+          "M01:01"
+        ]
+      },
+      "clinical/route/M01:02": {
+        "arrival": [
+          "@team",
+          "arrival_team",
+          "M08:01"
+        ],
+        "patient_arrival": [
+          "@main",
+          "arrival_main",
+          "M05:01"
+        ],
+        "staff": [
+          "M08:01",
+          "arrival_team",
+          "branch21",
+          "M01:02"
+        ],
+        "patient": [
+          "M05:01",
+          "branch21",
+          "M01:02"
+        ]
+      },
+      "clinical/route/M01:03": {
+        "arrival": [
+          "@team",
+          "arrival_team",
+          "M08:01"
+        ],
+        "patient_arrival": [
+          "@main",
+          "arrival_main",
+          "M05:01"
+        ],
+        "staff": [
+          "M08:01",
+          "arrival_team",
+          "branch22",
+          "M01:03"
+        ],
+        "patient": [
+          "M05:01",
+          "branch22",
+          "M01:03"
+        ]
+      },
+      "clinical/route/M01:04": {
+        "arrival": [
+          "@team",
+          "arrival_team",
+          "M08:01"
+        ],
+        "patient_arrival": [
+          "@main",
+          "arrival_main",
+          "M05:01"
+        ],
+        "staff": [
+          "M08:01",
+          "arrival_team",
+          "branch22",
+          "M01:04"
+        ],
+        "patient": [
+          "M05:01",
+          "branch22",
+          "M01:04"
+        ]
+      },
+      "clinical/route/M01:05": {
+        "arrival": [
+          "@team",
+          "arrival_team",
+          "M08:01"
+        ],
+        "patient_arrival": [
+          "@main",
+          "arrival_main",
+          "M05:01"
+        ],
+        "staff": [
+          "M08:01",
+          "arrival_team",
+          "branch22",
+          "M01:05"
+        ],
+        "patient": [
+          "M05:01",
+          "branch22",
+          "M01:05"
+        ]
+      },
+      "clinical/route/M01:06": {
+        "arrival": [
+          "@team",
+          "arrival_team",
+          "M08:01"
+        ],
+        "patient_arrival": [
+          "@main",
+          "arrival_main",
+          "M05:01"
+        ],
+        "staff": [
+          "M08:01",
+          "arrival_team",
+          "branch22",
+          "M01:06"
+        ],
+        "patient": [
+          "M05:01",
+          "branch22",
+          "M01:06"
+        ]
+      }
+    },
+    "routes": {
+      "consult": {
+        "role": "patient",
+        "stops": [
+          "@main",
+          "M04:01",
+          "M05:01",
+          "M01:01",
+          "M06:01",
+          "@main"
+        ],
+        "legs": [
+          {
+            "start": "@main",
+            "end": "M04:01",
+            "spaces": [
+              "@main",
+              "arrival_main",
+              "M05:01",
+              "branch22",
+              "M04:01"
+            ],
+            "doors": [
+              "gate/main",
+              "access/arrival_main/M05:01",
+              "access/M05:01/branch22",
+              "access/branch22/M04:01"
+            ],
+            "points_m": [
+              [
+                106.3,
+                54.8
+              ],
+              [
+                106.3,
+                55.199999999999996
+              ],
+              [
+                103.2,
+                59.3
+              ],
+              [
+                102.8,
+                59.3
+              ],
+              [
+                102.39999999999999,
+                59.3
+              ],
+              [
+                100.5,
+                63.9
+              ],
+              [
+                100.5,
+                64.3
+              ],
+              [
+                100.5,
+                64.7
+              ],
+              [
+                104.8,
+                64.7
+              ],
+              [
+                104.8,
+                64.3
+              ],
+              [
+                104.8,
+                63.9
+              ],
+              [
+                104.8,
+                62.55
+              ]
+            ],
+            "indoor_m": 18.567,
+            "to_last_door_m": 16.817,
+            "door_to_door_m": 16.817
+          },
+          {
+            "start": "M04:01",
+            "end": "M05:01",
+            "spaces": [
+              "M04:01",
+              "branch22",
+              "M05:01"
+            ],
+            "doors": [
+              "access/branch22/M04:01",
+              "access/M05:01/branch22"
+            ],
+            "points_m": [
+              [
+                104.8,
+                62.55
+              ],
+              [
+                104.8,
+                63.9
+              ],
+              [
+                104.8,
+                64.3
+              ],
+              [
+                104.8,
+                64.7
+              ],
+              [
+                100.5,
+                64.7
+              ],
+              [
+                100.5,
+                64.3
+              ],
+              [
+                100.5,
+                63.9
+              ],
+              [
+                98.05,
+                61.05
+              ]
+            ],
+            "indoor_m": 11.008,
+            "to_last_door_m": 6.85,
+            "door_to_door_m": 5.1
+          },
+          {
+            "start": "M05:01",
+            "end": "M01:01",
+            "spaces": [
+              "M05:01",
+              "branch22",
+              "M01:01"
+            ],
+            "doors": [
+              "access/M05:01/branch22",
+              "access/branch22/M01:01"
+            ],
+            "points_m": [
+              [
+                98.05,
+                61.05
+              ],
+              [
+                100.5,
+                63.9
+              ],
+              [
+                100.5,
+                64.3
+              ],
+              [
+                100.5,
+                64.7
+              ],
+              [
+                110.0,
+                68.89999999999999
+              ],
+              [
+                110.0,
+                69.3
+              ],
+              [
+                110.0,
+                69.7
+              ],
+              [
+                110.05,
+                71.8
+              ]
+            ],
+            "indoor_m": 17.846,
+            "to_last_door_m": 15.345,
+            "door_to_door_m": 11.187
+          },
+          {
+            "start": "M01:01",
+            "end": "M06:01",
+            "spaces": [
+              "M01:01",
+              "branch22",
+              "M06:01"
+            ],
+            "doors": [
+              "access/branch22/M01:01",
+              "access/branch22/M06:01"
+            ],
+            "points_m": [
+              [
+                110.05,
+                71.8
+              ],
+              [
+                110.0,
+                69.7
+              ],
+              [
+                110.0,
+                69.3
+              ],
+              [
+                110.0,
+                68.89999999999999
+              ],
+              [
+                105.5,
+                68.89999999999999
+              ],
+              [
+                105.5,
+                69.3
+              ],
+              [
+                105.5,
+                69.7
+              ],
+              [
+                105.55,
+                71.3
+              ]
+            ],
+            "indoor_m": 9.801,
+            "to_last_door_m": 7.801,
+            "door_to_door_m": 5.3
+          },
+          {
+            "start": "M06:01",
+            "end": "@main",
+            "spaces": [
+              "M06:01",
+              "branch22",
+              "M05:01",
+              "arrival_main",
+              "@main"
+            ],
+            "doors": [
+              "access/branch22/M06:01",
+              "access/M05:01/branch22",
+              "access/arrival_main/M05:01",
+              "gate/main"
+            ],
+            "points_m": [
+              [
+                105.55,
+                71.3
+              ],
+              [
+                105.5,
+                69.7
+              ],
+              [
+                105.5,
+                69.3
+              ],
+              [
+                105.5,
+                68.89999999999999
+              ],
+              [
+                100.5,
+                64.7
+              ],
+              [
+                100.5,
+                64.3
+              ],
+              [
+                100.5,
+                63.9
+              ],
+              [
+                102.39999999999999,
+                59.3
+              ],
+              [
+                102.8,
+                59.3
+              ],
+              [
+                103.2,
+                59.3
+              ],
+              [
+                106.3,
+                55.199999999999996
+              ],
+              [
+                106.3,
+                54.8
+              ]
+            ],
+            "indoor_m": 21.048,
+            "to_last_door_m": 21.048,
+            "door_to_door_m": 19.047
+          }
+        ],
+        "indoor_m": 78.27
+      },
+      "refer": {
+        "role": "patient",
+        "stops": [
+          "@main",
+          "M05:01",
+          "M01:01",
+          "I09:01",
+          "I06:01",
+          "I01:01",
+          "M01:01",
+          "@main"
+        ],
+        "legs": [
+          {
+            "start": "@main",
+            "end": "M05:01",
+            "spaces": [
+              "@main",
+              "arrival_main",
+              "M05:01"
+            ],
+            "doors": [
+              "gate/main",
+              "access/arrival_main/M05:01"
+            ],
+            "points_m": [
+              [
+                106.3,
+                54.8
+              ],
+              [
+                106.3,
+                55.199999999999996
+              ],
+              [
+                103.2,
+                59.3
+              ],
+              [
+                102.8,
+                59.3
+              ],
+              [
+                102.39999999999999,
+                59.3
+              ],
+              [
+                98.05,
+                61.05
+              ]
+            ],
+            "indoor_m": 11.029,
+            "to_last_door_m": 5.94,
+            "door_to_door_m": 5.94
+          },
+          {
+            "start": "M05:01",
+            "end": "M01:01",
+            "spaces": [
+              "M05:01",
+              "branch22",
+              "M01:01"
+            ],
+            "doors": [
+              "access/M05:01/branch22",
+              "access/branch22/M01:01"
+            ],
+            "points_m": [
+              [
+                98.05,
+                61.05
+              ],
+              [
+                100.5,
+                63.9
+              ],
+              [
+                100.5,
+                64.3
+              ],
+              [
+                100.5,
+                64.7
+              ],
+              [
+                110.0,
+                68.89999999999999
+              ],
+              [
+                110.0,
+                69.3
+              ],
+              [
+                110.0,
+                69.7
+              ],
+              [
+                110.05,
+                71.8
+              ]
+            ],
+            "indoor_m": 17.846,
+            "to_last_door_m": 15.345,
+            "door_to_door_m": 11.187
+          },
+          {
+            "start": "M01:01",
+            "end": "I09:01",
+            "spaces": [
+              "M01:01",
+              "branch22",
+              "M05:01",
+              "arrival_side",
+              "I09:01"
+            ],
+            "doors": [
+              "access/branch22/M01:01",
+              "access/M05:01/branch22",
+              "transfer/M05:01/arrival_side",
+              "access/arrival_side/I09:01"
+            ],
+            "points_m": [
+              [
+                110.05,
+                71.8
+              ],
+              [
+                110.0,
+                69.7
+              ],
+              [
+                110.0,
+                69.3
+              ],
+              [
+                110.0,
+                68.89999999999999
+              ],
+              [
+                100.5,
+                64.7
+              ],
+              [
+                100.5,
+                64.3
+              ],
+              [
+                100.5,
+                63.9
+              ],
+              [
+                100.5,
+                58.199999999999996
+              ],
+              [
+                100.5,
+                57.8
+              ],
+              [
+                100.5,
+                57.4
+              ],
+              [
+                98.7,
+                56.3
+              ],
+              [
+                98.3,
+                56.3
+              ],
+              [
+                97.89999999999999,
+                56.3
+              ],
+              [
+                96.05,
+                56.3
+              ]
+            ],
+            "indoor_m": 25.347,
+            "to_last_door_m": 23.097,
+            "door_to_door_m": 20.597
+          },
+          {
+            "start": "I09:01",
+            "end": "I06:01",
+            "spaces": [
+              "I09:01",
+              "arrival_side",
+              "I06:01"
+            ],
+            "doors": [
+              "access/arrival_side/I09:01",
+              "access/arrival_side/I06:01"
+            ],
+            "points_m": [
+              [
+                96.05,
+                56.3
+              ],
+              [
+                97.89999999999999,
+                56.3
+              ],
+              [
+                98.3,
+                56.3
+              ],
+              [
+                98.7,
+                56.3
+              ],
+              [
+                98.7,
+                52.0
+              ],
+              [
+                98.3,
+                52.0
+              ],
+              [
+                97.89999999999999,
+                52.0
+              ],
+              [
+                92.3,
+                52.05
+              ]
+            ],
+            "indoor_m": 13.35,
+            "to_last_door_m": 7.35,
+            "door_to_door_m": 5.1
+          },
+          {
+            "start": "I06:01",
+            "end": "I01:01",
+            "spaces": [
+              "I06:01",
+              "I01:01"
+            ],
+            "doors": [
+              "access/I06:01/I01:01"
+            ],
+            "points_m": [
+              [
+                92.3,
+                52.05
+              ],
+              [
+                94.0,
+                49.699999999999996
+              ],
+              [
+                94.0,
+                49.3
+              ],
+              [
+                94.0,
+                48.9
+              ],
+              [
+                94.05,
+                47.05
+              ]
+            ],
+            "indoor_m": 5.551,
+            "to_last_door_m": 3.3,
+            "door_to_door_m": 0
+          },
+          {
+            "start": "I01:01",
+            "end": "M01:01",
+            "spaces": [
+              "I01:01",
+              "I06:01",
+              "arrival_side",
+              "M05:01",
+              "branch22",
+              "M01:01"
+            ],
+            "doors": [
+              "access/I06:01/I01:01",
+              "access/arrival_side/I06:01",
+              "transfer/M05:01/arrival_side",
+              "access/M05:01/branch22",
+              "access/branch22/M01:01"
+            ],
+            "points_m": [
+              [
+                94.05,
+                47.05
+              ],
+              [
+                94.0,
+                48.9
+              ],
+              [
+                94.0,
+                49.3
+              ],
+              [
+                94.0,
+                49.699999999999996
+              ],
+              [
+                97.89999999999999,
+                52.0
+              ],
+              [
+                98.3,
+                52.0
+              ],
+              [
+                98.7,
+                52.0
+              ],
+              [
+                100.5,
+                57.4
+              ],
+              [
+                100.5,
+                57.8
+              ],
+              [
+                100.5,
+                58.199999999999996
+              ],
+              [
+                100.5,
+                63.9
+              ],
+              [
+                100.5,
+                64.3
+              ],
+              [
+                100.5,
+                64.7
+              ],
+              [
+                110.0,
+                68.89999999999999
+              ],
+              [
+                110.0,
+                69.3
+              ],
+              [
+                110.0,
+                69.7
+              ],
+              [
+                110.05,
+                71.8
+              ]
+            ],
+            "indoor_m": 34.258,
+            "to_last_door_m": 31.757,
+            "door_to_door_m": 29.507
+          },
+          {
+            "start": "M01:01",
+            "end": "@main",
+            "spaces": [
+              "M01:01",
+              "branch22",
+              "M05:01",
+              "arrival_main",
+              "@main"
+            ],
+            "doors": [
+              "access/branch22/M01:01",
+              "access/M05:01/branch22",
+              "access/arrival_main/M05:01",
+              "gate/main"
+            ],
+            "points_m": [
+              [
+                110.05,
+                71.8
+              ],
+              [
+                110.0,
+                69.7
+              ],
+              [
+                110.0,
+                69.3
+              ],
+              [
+                110.0,
+                68.89999999999999
+              ],
+              [
+                100.5,
+                64.7
+              ],
+              [
+                100.5,
+                64.3
+              ],
+              [
+                100.5,
+                63.9
+              ],
+              [
+                102.39999999999999,
+                59.3
+              ],
+              [
+                102.8,
+                59.3
+              ],
+              [
+                103.2,
+                59.3
+              ],
+              [
+                106.3,
+                55.199999999999996
+              ],
+              [
+                106.3,
+                54.8
+              ]
+            ],
+            "indoor_m": 25.405,
+            "to_last_door_m": 25.405,
+            "door_to_door_m": 22.904
+          }
+        ],
+        "indoor_m": 132.786
+      },
+      "walkin": {
+        "role": "patient",
+        "stops": [
+          "@side",
+          "I09:01",
+          "I06:01",
+          "I01:01",
+          "@side"
+        ],
+        "legs": [
+          {
+            "start": "@side",
+            "end": "I09:01",
+            "spaces": [
+              "@side",
+              "arrival_side",
+              "I09:01"
+            ],
+            "doors": [
+              "gate/side",
+              "access/arrival_side/I09:01"
+            ],
+            "points_m": [
+              [
+                102.8,
+                53.2
+              ],
+              [
+                102.39999999999999,
+                53.2
+              ],
+              [
+                98.7,
+                56.3
+              ],
+              [
+                98.3,
+                56.3
+              ],
+              [
+                97.89999999999999,
+                56.3
+              ],
+              [
+                96.05,
+                56.3
+              ]
+            ],
+            "indoor_m": 7.877,
+            "to_last_door_m": 5.627,
+            "door_to_door_m": 5.627
+          },
+          {
+            "start": "I09:01",
+            "end": "I06:01",
+            "spaces": [
+              "I09:01",
+              "arrival_side",
+              "I06:01"
+            ],
+            "doors": [
+              "access/arrival_side/I09:01",
+              "access/arrival_side/I06:01"
+            ],
+            "points_m": [
+              [
+                96.05,
+                56.3
+              ],
+              [
+                97.89999999999999,
+                56.3
+              ],
+              [
+                98.3,
+                56.3
+              ],
+              [
+                98.7,
+                56.3
+              ],
+              [
+                98.7,
+                52.0
+              ],
+              [
+                98.3,
+                52.0
+              ],
+              [
+                97.89999999999999,
+                52.0
+              ],
+              [
+                92.3,
+                52.05
+              ]
+            ],
+            "indoor_m": 13.35,
+            "to_last_door_m": 7.35,
+            "door_to_door_m": 5.1
+          },
+          {
+            "start": "I06:01",
+            "end": "I01:01",
+            "spaces": [
+              "I06:01",
+              "I01:01"
+            ],
+            "doors": [
+              "access/I06:01/I01:01"
+            ],
+            "points_m": [
+              [
+                92.3,
+                52.05
+              ],
+              [
+                94.0,
+                49.699999999999996
+              ],
+              [
+                94.0,
+                49.3
+              ],
+              [
+                94.0,
+                48.9
+              ],
+              [
+                94.05,
+                47.05
+              ]
+            ],
+            "indoor_m": 5.551,
+            "to_last_door_m": 3.3,
+            "door_to_door_m": 0
+          },
+          {
+            "start": "I01:01",
+            "end": "@side",
+            "spaces": [
+              "I01:01",
+              "I06:01",
+              "arrival_side",
+              "@side"
+            ],
+            "doors": [
+              "access/I06:01/I01:01",
+              "access/arrival_side/I06:01",
+              "gate/side"
+            ],
+            "points_m": [
+              [
+                94.05,
+                47.05
+              ],
+              [
+                94.0,
+                48.9
+              ],
+              [
+                94.0,
+                49.3
+              ],
+              [
+                94.0,
+                49.699999999999996
+              ],
+              [
+                97.89999999999999,
+                52.0
+              ],
+              [
+                98.3,
+                52.0
+              ],
+              [
+                98.7,
+                52.0
+              ],
+              [
+                102.39999999999999,
+                53.2
+              ],
+              [
+                102.8,
+                53.2
+              ]
+            ],
+            "indoor_m": 12.268,
+            "to_last_door_m": 12.268,
+            "door_to_door_m": 10.017
+          }
+        ],
+        "indoor_m": 39.046
+      },
+      "team": {
+        "role": "staff",
+        "stops": [
+          "@team",
+          "M08:01",
+          "M06:01"
+        ],
+        "legs": [
+          {
+            "start": "@team",
+            "end": "M08:01",
+            "spaces": [
+              "@team",
+              "arrival_team",
+              "M08:01"
+            ],
+            "doors": [
+              "gate/team",
+              "access/arrival_team/M08:01"
+            ],
+            "points_m": [
+              [
+                91.1,
+                76.3
+              ],
+              [
+                91.1,
+                75.89999999999999
+              ],
+              [
+                97.89999999999999,
+                71.3
+              ],
+              [
+                98.3,
+                71.3
+              ],
+              [
+                98.7,
+                71.3
+              ],
+              [
+                100.55,
+                71.3
+              ]
+            ],
+            "indoor_m": 11.26,
+            "to_last_door_m": 9.01,
+            "door_to_door_m": 9.01
+          },
+          {
+            "start": "M08:01",
+            "end": "M06:01",
+            "spaces": [
+              "M08:01",
+              "M06:01"
+            ],
+            "doors": [
+              "access/M08:01/M06:01"
+            ],
+            "points_m": [
+              [
+                100.55,
+                71.3
+              ],
+              [
+                102.39999999999999,
+                71.3
+              ],
+              [
+                102.8,
+                71.3
+              ],
+              [
+                103.2,
+                71.3
+              ],
+              [
+                105.55,
+                71.3
+              ]
+            ],
+            "indoor_m": 5.0,
+            "to_last_door_m": 2.25,
+            "door_to_door_m": 0
+          }
+        ],
+        "indoor_m": 16.26
+      },
+      "control": {
+        "role": "staff",
+        "stops": [
+          "@team",
+          "I03:01",
+          "I01:01"
+        ],
+        "legs": [
+          {
+            "start": "@team",
+            "end": "I03:01",
+            "spaces": [
+              "@team",
+              "arrival_team",
+              "branch21",
+              "M05:01",
+              "arrival_side",
+              "I03:01"
+            ],
+            "doors": [
+              "gate/team",
+              "access/arrival_team/branch21",
+              "access/M05:01/branch21",
+              "transfer/M05:01/arrival_side",
+              "access/arrival_side/I03:01"
+            ],
+            "points_m": [
+              [
+                91.1,
+                76.3
+              ],
+              [
+                91.1,
+                75.89999999999999
+              ],
+              [
+                95.8,
+                67.7
+              ],
+              [
+                95.8,
+                67.3
+              ],
+              [
+                95.8,
+                66.89999999999999
+              ],
+              [
+                95.8,
+                64.7
+              ],
+              [
+                95.8,
+                64.3
+              ],
+              [
+                95.8,
+                63.9
+              ],
+              [
+                100.5,
+                58.199999999999996
+              ],
+              [
+                100.5,
+                57.8
+              ],
+              [
+                100.5,
+                57.4
+              ],
+              [
+                100.5,
+                49.699999999999996
+              ],
+              [
+                100.5,
+                49.3
+              ],
+              [
+                100.5,
+                48.9
+              ],
+              [
+                100.55,
+                47.8
+              ]
+            ],
+            "indoor_m": 31.44,
+            "to_last_door_m": 29.939,
+            "door_to_door_m": 29.939
+          },
+          {
+            "start": "I03:01",
+            "end": "I01:01",
+            "spaces": [
+              "I03:01",
+              "I01:01"
+            ],
+            "doors": [
+              "access/I03:01/I01:01"
+            ],
+            "points_m": [
+              [
+                100.55,
+                47.8
+              ],
+              [
+                98.7,
+                47.8
+              ],
+              [
+                98.3,
+                47.8
+              ],
+              [
+                97.89999999999999,
+                47.8
+              ],
+              [
+                94.05,
+                47.05
+              ]
+            ],
+            "indoor_m": 6.572,
+            "to_last_door_m": 2.25,
+            "door_to_door_m": 0
+          }
+        ],
+        "indoor_m": 38.013
+      },
+      "supply": {
+        "role": "logistics",
+        "stops": [
+          "@clean",
+          "M09:01"
+        ],
+        "legs": [
+          {
+            "start": "@clean",
+            "end": "M09:01",
+            "spaces": [
+              "@clean",
+              "arrival_clean",
+              "M09:01"
+            ],
+            "doors": [
+              "gate/clean",
+              "access/arrival_clean/M09:01"
+            ],
+            "points_m": [
+              [
+                95.3,
+                79.3
+              ],
+              [
+                95.3,
+                78.89999999999999
+              ],
+              [
+                97.89999999999999,
+                78.0
+              ],
+              [
+                98.3,
+                78.0
+              ],
+              [
+                98.7,
+                78.0
+              ],
+              [
+                100.55,
+                78.05
+              ]
+            ],
+            "indoor_m": 5.802,
+            "to_last_door_m": 3.551,
+            "door_to_door_m": 3.551
+          }
+        ],
+        "indoor_m": 5.802
+      },
+      "return": {
+        "role": "waste",
+        "stops": [
+          "M10:01",
+          "@return"
+        ],
+        "legs": [
+          {
+            "start": "M10:01",
+            "end": "@return",
+            "spaces": [
+              "M10:01",
+              "arrival_return",
+              "@return"
+            ],
+            "doors": [
+              "access/arrival_return/M10:01",
+              "gate/return"
+            ],
+            "points_m": [
+              [
+                84.05,
+                71.05
+              ],
+              [
+                84.0,
+                72.89999999999999
+              ],
+              [
+                84.0,
+                73.3
+              ],
+              [
+                84.0,
+                73.7
+              ],
+              [
+                86.3,
+                75.89999999999999
+              ],
+              [
+                86.3,
+                76.3
+              ]
+            ],
+            "indoor_m": 6.233,
+            "to_last_door_m": 6.233,
+            "door_to_door_m": 3.983
+          }
+        ],
+        "indoor_m": 6.233
+      }
+    },
+    "waiting_to_consult": {
+      "M01:01": {
+        "start": "M05:01",
+        "end": "M01:01",
+        "spaces": [
+          "M05:01",
+          "branch22",
+          "M01:01"
+        ],
+        "doors": [
+          "access/M05:01/branch22",
+          "access/branch22/M01:01"
+        ],
+        "points_m": [
+          [
+            98.05,
+            61.05
+          ],
+          [
+            100.5,
+            63.9
+          ],
+          [
+            100.5,
+            64.3
+          ],
+          [
+            100.5,
+            64.7
+          ],
+          [
+            110.0,
+            68.89999999999999
+          ],
+          [
+            110.0,
+            69.3
+          ],
+          [
+            110.0,
+            69.7
+          ],
+          [
+            110.05,
+            71.8
+          ]
+        ],
+        "indoor_m": 17.846,
+        "to_last_door_m": 15.345,
+        "door_to_door_m": 11.187
+      },
+      "M01:02": {
+        "start": "M05:01",
+        "end": "M01:02",
+        "spaces": [
+          "M05:01",
+          "branch21",
+          "M01:02"
+        ],
+        "doors": [
+          "access/M05:01/branch21",
+          "access/branch21/M01:02"
+        ],
+        "points_m": [
+          [
+            98.05,
+            61.05
+          ],
+          [
+            95.8,
+            63.9
+          ],
+          [
+            95.8,
+            64.3
+          ],
+          [
+            95.8,
+            64.7
+          ],
+          [
+            93.7,
+            65.8
+          ],
+          [
+            93.3,
+            65.8
+          ],
+          [
+            92.89999999999999,
+            65.8
+          ],
+          [
+            90.8,
+            65.55
+          ]
+        ],
+        "indoor_m": 9.717,
+        "to_last_door_m": 7.202,
+        "door_to_door_m": 3.171
+      },
+      "M01:03": {
+        "start": "M05:01",
+        "end": "M01:03",
+        "spaces": [
+          "M05:01",
+          "branch22",
+          "M01:03"
+        ],
+        "doors": [
+          "access/M05:01/branch22",
+          "access/branch22/M01:03"
+        ],
+        "points_m": [
+          [
+            98.05,
+            61.05
+          ],
+          [
+            100.5,
+            63.9
+          ],
+          [
+            100.5,
+            64.3
+          ],
+          [
+            100.5,
+            64.7
+          ],
+          [
+            112.8,
+            64.7
+          ],
+          [
+            112.8,
+            64.3
+          ],
+          [
+            112.8,
+            63.9
+          ],
+          [
+            114.3,
+            62.55
+          ]
+        ],
+        "indoor_m": 19.676,
+        "to_last_door_m": 17.258,
+        "door_to_door_m": 13.1
+      },
+      "M01:04": {
+        "start": "M05:01",
+        "end": "M01:04",
+        "spaces": [
+          "M05:01",
+          "branch22",
+          "M01:04"
+        ],
+        "doors": [
+          "access/M05:01/branch22",
+          "access/branch22/M01:04"
+        ],
+        "points_m": [
+          [
+            98.05,
+            61.05
+          ],
+          [
+            100.5,
+            63.9
+          ],
+          [
+            100.5,
+            64.3
+          ],
+          [
+            100.5,
+            64.7
+          ],
+          [
+            109.3,
+            64.7
+          ],
+          [
+            109.3,
+            64.3
+          ],
+          [
+            109.3,
+            63.9
+          ],
+          [
+            109.3,
+            62.55
+          ]
+        ],
+        "indoor_m": 15.508,
+        "to_last_door_m": 13.758,
+        "door_to_door_m": 9.6
+      },
+      "M01:05": {
+        "start": "M05:01",
+        "end": "M01:05",
+        "spaces": [
+          "M05:01",
+          "branch22",
+          "M01:05"
+        ],
+        "doors": [
+          "access/M05:01/branch22",
+          "access/branch22/M01:05"
+        ],
+        "points_m": [
+          [
+            98.05,
+            61.05
+          ],
+          [
+            100.5,
+            63.9
+          ],
+          [
+            100.5,
+            64.3
+          ],
+          [
+            100.5,
+            64.7
+          ],
+          [
+            112.8,
+            68.89999999999999
+          ],
+          [
+            112.8,
+            69.3
+          ],
+          [
+            112.8,
+            69.7
+          ],
+          [
+            113.55,
+            71.8
+          ]
+        ],
+        "indoor_m": 20.586,
+        "to_last_door_m": 17.956,
+        "door_to_door_m": 13.797
+      },
+      "M01:06": {
+        "start": "M05:01",
+        "end": "M01:06",
+        "spaces": [
+          "M05:01",
+          "branch22",
+          "M01:06"
+        ],
+        "doors": [
+          "access/M05:01/branch22",
+          "access/branch22/M01:06"
+        ],
+        "points_m": [
+          [
+            98.05,
+            61.05
+          ],
+          [
+            100.5,
+            63.9
+          ],
+          [
+            100.5,
+            64.3
+          ],
+          [
+            100.5,
+            64.7
+          ],
+          [
+            113.39999999999999,
+            66.8
+          ],
+          [
+            113.8,
+            66.8
+          ],
+          [
+            114.2,
+            66.8
+          ],
+          [
+            115.55,
+            66.8
+          ]
+        ],
+        "indoor_m": 19.778,
+        "to_last_door_m": 18.028,
+        "door_to_door_m": 13.87
+      }
+    },
+    "max_waiting_to_consult_door_m": 13.87,
+    "max_waiting_centre_to_consult_door_m": 18.028
+  },
+  "parent": "connected/seed19/attempts.json",
+  "crossings": [
+    {
+      "pair": [
+        "M05:01",
+        "arrival_side"
+      ],
+      "wall": 4.5,
+      "shorter": [
+        [
+          "M01:01",
+          "I09:01",
+          5,
+          4
+        ],
+        [
+          "I01:01",
+          "M01:01",
+          6,
+          5
+        ]
+      ],
+      "opened": true
+    },
+    {
+      "pair": [
+        "branch21",
+        "branch22"
+      ],
+      "wall": 3.0,
+      "shorter": [
+        [
+          "branch21",
+          "branch22",
+          2,
+          1
+        ]
+      ],
+      "opened": true
+    }
+  ],
+  "label": "局部验证 3   /   种子 3046"
+}

@@ -1,0 +1,6529 @@
+[
+  {
+    "summary": {
+      "variant": "direct",
+      "organization": "de2f263ba294eeb6edeb47b39ca4d0825ca4247c310f9573aa9126180f02e979",
+      "advisory": {
+        "types": {}
+      },
+      "limited": [
+        "consultation"
+      ],
+      "graph": "03b347f7a787be84ffecca085e67115c487d633d1583a6e48c0e91e8a2d61ff3",
+      "links": 1,
+      "cycle_rank": 0,
+      "nodes": 24,
+      "relations": 40,
+      "negative_test": "history_citation",
+      "floor": 0,
+      "blockers": [
+        "role_id_geometry_compiler"
+      ]
+    },
+    "input": "15820ddf3b032f48757bb92adb01a4ae3e86c33d65148e52e10d5a867258e656",
+    "controller": "manual counterfactual, no LLM",
+    "steps": 16,
+    "budget": 20,
+    "gates": {
+      "main": {
+        "node": "arrival_main",
+        "role": "patient",
+        "point": [
+          100,
+          0
+        ],
+        "groups": []
+      },
+      "side": {
+        "node": "arrival_side",
+        "role": "patient",
+        "point": [
+          200,
+          60
+        ],
+        "groups": [
+          "影像"
+        ]
+      },
+      "team": {
+        "node": "arrival_team",
+        "role": "staff",
+        "point": [
+          94,
+          120
+        ],
+        "groups": []
+      },
+      "clean": {
+        "node": "arrival_clean",
+        "role": "logistics",
+        "point": [
+          45,
+          120
+        ],
+        "groups": []
+      },
+      "return": {
+        "node": "arrival_return",
+        "role": "waste",
+        "point": [
+          54,
+          120
+        ],
+        "groups": []
+      }
+    },
+    "compiled_edges": [
+      {
+        "id": "L1/arrival_side",
+        "a": "arrival_main",
+        "b": "arrival_side",
+        "type": "open",
+        "level": "must",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "source": "topology",
+        "basis": "Topology public organization",
+        "width": 1.8
+      }
+    ],
+    "topical_decisions": [
+      {
+        "id": "He1bf1e861b25877946a0dc59",
+        "metric": "cycle_rank",
+        "entities": [
+          "main",
+          "side"
+        ],
+        "action": "prefer",
+        "reason": "历史厅廊图环秩原始范围[0, 28]。本案有内科往返影像和影像独立到达，保留两条到达责任，比较有环和无环，不按出现频率选案。",
+        "proposal": "保留两处到达节点间的直接接入，核对影像往返。",
+        "binding": "69b70b2139758de3ce71892c0f1d59c32c5827d130cb001b995df54fbe268152",
+        "query": {
+          "topic": "network"
+        },
+        "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+        "basis": "reviewed_graph",
+        "sources": 49,
+        "statistic": {
+          "n": 50,
+          "sources": 49,
+          "raw_range": [
+            0,
+            28
+          ],
+          "source_quantiles": [
+            0,
+            0.0,
+            1.0,
+            2.0,
+            28
+          ]
+        },
+        "advisory_only": true
+      },
+      {
+        "id": "H914e0b72d08dee4327a5bb74",
+        "metric": "direct_consults",
+        "entities": [
+          "内科",
+          "影像"
+        ],
+        "action": "reject",
+        "reason": "候诊厅记录的直连数不能证明服务人数或分诊范围。",
+        "proposal": "拒绝由直连数推定配额，沿用委托的服务归属并单核到访顺序。",
+        "binding": "69b70b2139758de3ce71892c0f1d59c32c5827d130cb001b995df54fbe268152",
+        "query": {
+          "topic": "waiting"
+        },
+        "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+        "basis": "name_and_reviewed_links",
+        "sources": 42,
+        "statistic": {
+          "n": 140,
+          "sources": 42,
+          "raw_range": [
+            0,
+            12
+          ],
+          "source_quantiles": [
+            0.0,
+            0.0,
+            0.0,
+            0.75,
+            12
+          ]
+        },
+        "advisory_only": true
+      }
+    ],
+    "layout_review": [
+      {
+        "id": "H22d4af22c7e117c7310cfc2b",
+        "metric": "to_consult",
+        "entities": [
+          "M05:01",
+          "M01:01"
+        ],
+        "action": "reject",
+        "reason": "历史候诊与同图诊室中位面积之比，来源中位数为2.779615。委托两房名义面积比为3.75，不能以历史中位数改写净面积和临床范围。",
+        "proposal": "保留内科候诊与诊室的任务书面积，复核中转与分配段的穿行冲突。",
+        "binding": "164e1ac2307cec63c00de14e2aa82b9907e91431ec71d68af349b4d3a2c4394a",
+        "query": {
+          "topic": "space",
+          "label": "hall/wait"
+        },
+        "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+        "basis": "original_polygon",
+        "sources": 34,
+        "statistic": {
+          "n": 130,
+          "sources": 34,
+          "raw_range": [
+            0.506198347107438,
+            39.93861317303487
+          ],
+          "source_quantiles": [
+            0.590234,
+            1.761671,
+            2.779615,
+            6.714749,
+            20.039382
+          ]
+        },
+        "advisory_only": true
+      },
+      {
+        "id": "H8bfef68087d741e0e5f25b0f",
+        "metric": "rectangularity",
+        "entities": [
+          "main",
+          "side",
+          "team",
+          "clean",
+          "return"
+        ],
+        "action": "reject",
+        "reason": "标注覆盖并集未必是建筑边界，可建范围也不等于全层轮廓。",
+        "proposal": "请保留不同公共连接方式，不能从覆盖矩形度锁定外形或入口位置。",
+        "binding": "164e1ac2307cec63c00de14e2aa82b9907e91431ec71d68af349b4d3a2c4394a",
+        "query": {
+          "topic": "coverage"
+        },
+        "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+        "basis": "indoor_coverage",
+        "sources": 49,
+        "statistic": {
+          "n": 50,
+          "sources": 49,
+          "raw_range": [
+            0.36791018625233635,
+            0.9893825301204819
+          ],
+          "source_quantiles": [
+            0.36791,
+            0.607615,
+            0.750351,
+            0.859659,
+            0.989383
+          ]
+        },
+        "advisory_only": true
+      },
+      {
+        "id": "H188264cd0fa5b23ac417f8ae",
+        "metric": "aspect",
+        "entities": [
+          "M01:01"
+        ],
+        "action": "prefer",
+        "reason": "另测离散程度与逐房适用性，明确选择一个历史分位用于敏感性检查。",
+        "proposal": "仅提供指定房号的形状参考，不据此修改诊室面积、位置和门的权限。",
+        "aspect_reference": "q1",
+        "binding": "164e1ac2307cec63c00de14e2aa82b9907e91431ec71d68af349b4d3a2c4394a",
+        "query": {
+          "topic": "space",
+          "label": "consultation"
+        },
+        "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+        "basis": "original_polygon",
+        "sources": 38,
+        "statistic": {
+          "n": 455,
+          "sources": 38,
+          "raw_range": [
+            1.0,
+            2.683333333333333
+          ],
+          "source_quantiles": [
+            1.017241,
+            1.25489,
+            1.348887,
+            1.467359,
+            2.271469
+          ]
+        },
+        "advisory_only": true
+      }
+    ],
+    "evidence": [
+      {
+        "tool": "program_ground_floor",
+        "agent": "analyst",
+        "call_id": "offline2",
+        "task_id": "a9bf637b-3513-57a9-b8f3-ced0718e2130",
+        "arguments": {
+          "expected_revision": 0,
+          "decision": "冻结任务书与审批条件不变，脚本仅验证接口。",
+          "project_revision": 1,
+          "contract_sha256": "44eaec452fa0b1e3f43c4e302158bd7a77e696fb88932ad37744df5a6c69b041"
+        },
+        "receipt": {
+          "ok": true,
+          "data": {
+            "key": "design_brief",
+            "revision": 1
+          }
+        },
+        "artifact": {
+          "key": "design_brief",
+          "revision": 1
+        }
+      },
+      {
+        "tool": "consult_access",
+        "agent": "topology",
+        "call_id": "offline5",
+        "task_id": "305cd219-687c-56fe-831d-99b86c54aedd",
+        "arguments": {
+          "brief_revision": 1
+        },
+        "receipt": {
+          "ok": true,
+          "data": {
+            "brief_revision": 1,
+            "model": "none",
+            "status": "disabled",
+            "input_sha256": "0314e863188cd832eef80391e3b8edb9a299cede4c4672b3072dbb490d5baf22",
+            "checkpoint": null,
+            "meaning": "Unconfirmed access candidates and uncalibrated ranking logits. A candidate never grants access or confirms a door. FOY/SPINE, if present, are inference proxies.",
+            "inference_provenance": {
+              "feature_protocol": null,
+              "requested_budget": null,
+              "budget": 0,
+              "requested_model": "none"
+            },
+            "candidates": {}
+          }
+        }
+      },
+      {
+        "tool": "consult_history",
+        "agent": "topology",
+        "call_id": "offline6",
+        "task_id": "305cd219-687c-56fe-831d-99b86c54aedd",
+        "arguments": {
+          "revision": 1,
+          "queries": [
+            {
+              "topic": "network"
+            },
+            {
+              "topic": "waiting"
+            },
+            {
+              "topic": "unit",
+              "label": "svg",
+              "contains": [
+                "consultation"
+              ]
+            }
+          ]
+        },
+        "receipt": {
+          "ok": true,
+          "data": {
+            "binding": "69b70b2139758de3ce71892c0f1d59c32c5827d130cb001b995df54fbe268152",
+            "role": "topology",
+            "revision": 1,
+            "task": {
+              "rooms": 16,
+              "inventory": {
+                "consultation": 6,
+                "triage": 1,
+                "hall": 2,
+                "treatment": 1,
+                "office": 1,
+                "sterile_supply": 1,
+                "waste_handling": 1,
+                "imaging": 1,
+                "staff_support": 1,
+                "registration": 1
+              },
+              "group_counts": {
+                "内科": 12,
+                "影像": 4
+              },
+              "gate_roles": {
+                "main": "patient",
+                "side": "patient",
+                "team": "staff",
+                "clean": "logistics",
+                "return": "waste"
+              },
+              "required_contacts": 4,
+              "journeys_supplied": 7,
+              "buildable_m2": 5400.0
+            },
+            "records": [
+              {
+                "status": "available",
+                "query": {
+                  "topic": "network"
+                },
+                "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+                "basis": "reviewed_graph",
+                "meaning": "厅与走廊诱导图。分支、环、名称可共存。共享按主归属，未记录不等于没有。",
+                "selected_plans": 50,
+                "observations": 50,
+                "cases": [
+                  "02",
+                  "03",
+                  "06",
+                  "07",
+                  "101",
+                  "104",
+                  "106",
+                  "107",
+                  "109",
+                  "110",
+                  "14",
+                  "15",
+                  "16",
+                  "17",
+                  "18",
+                  "21",
+                  "24",
+                  "27",
+                  "29",
+                  "32",
+                  "36",
+                  "37",
+                  "38",
+                  "41",
+                  "43",
+                  "49",
+                  "50",
+                  "51",
+                  "52",
+                  "54",
+                  "58",
+                  "61",
+                  "62",
+                  "66",
+                  "68",
+                  "73",
+                  "75",
+                  "76",
+                  "77",
+                  "78",
+                  "79",
+                  "80",
+                  "83",
+                  "84",
+                  "85",
+                  "87",
+                  "89",
+                  "90",
+                  "93",
+                  "99"
+                ],
+                "sources": 49,
+                "metrics": {
+                  "branches": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      31
+                    ],
+                    "source_quantiles": [
+                      0,
+                      0.0,
+                      1.0,
+                      5.0,
+                      31
+                    ]
+                  },
+                  "components": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      7
+                    ],
+                    "source_quantiles": [
+                      0,
+                      1.0,
+                      2.0,
+                      3.0,
+                      7
+                    ]
+                  },
+                  "cycle_rank": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      28
+                    ],
+                    "source_quantiles": [
+                      0,
+                      0.0,
+                      1.0,
+                      2.0,
+                      28
+                    ]
+                  },
+                  "gates": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      18
+                    ],
+                    "source_quantiles": [
+                      0,
+                      2.0,
+                      4.0,
+                      7.0,
+                      18
+                    ]
+                  },
+                  "halls": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      36
+                    ],
+                    "source_quantiles": [
+                      0,
+                      2.0,
+                      3.0,
+                      7.0,
+                      36
+                    ]
+                  },
+                  "links": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      129
+                    ],
+                    "source_quantiles": [
+                      0,
+                      2.0,
+                      8.0,
+                      17.0,
+                      129
+                    ]
+                  },
+                  "named_street_nodes": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      7
+                    ],
+                    "source_quantiles": [
+                      0,
+                      0.0,
+                      0.0,
+                      0.0,
+                      7
+                    ]
+                  },
+                  "open_courts": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      5
+                    ],
+                    "source_quantiles": [
+                      0,
+                      0.0,
+                      0.0,
+                      0.0,
+                      5
+                    ]
+                  },
+                  "primary_multi": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      1,
+                      74
+                    ],
+                    "source_quantiles": [
+                      1,
+                      4.0,
+                      7.0,
+                      14.0,
+                      74
+                    ]
+                  },
+                  "shared_contacts": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      25
+                    ],
+                    "source_quantiles": [
+                      0,
+                      1.0,
+                      3.0,
+                      9.0,
+                      25
+                    ]
+                  },
+                  "svg_multi": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      16
+                    ],
+                    "source_quantiles": [
+                      0,
+                      0.0,
+                      0.0,
+                      4.0,
+                      16
+                    ]
+                  },
+                  "transit_nodes": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      103
+                    ],
+                    "source_quantiles": [
+                      0,
+                      4.0,
+                      7.0,
+                      20.0,
+                      103
+                    ]
+                  }
+                },
+                "confidence": "证据强弱按来源数、观察层次和条件判断。无校准概率。五数为各来源中位数的最小、四分位、中位、四分位、最大。仅供比较；不得引入尺寸、位置或必需关系。",
+                "label_counts": {
+                  "all": 50
+                },
+                "evidence": "He1bf1e861b25877946a0dc59"
+              },
+              {
+                "status": "available",
+                "query": {
+                  "topic": "waiting"
+                },
+                "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+                "basis": "name_and_reviewed_links",
+                "meaning": "厅名候诊线索，直连或隔一个厅廊的诊室数，不证明服务范围或人数。",
+                "selected_plans": 50,
+                "observations": 140,
+                "cases": [
+                  "02",
+                  "03",
+                  "06",
+                  "07",
+                  "104",
+                  "107",
+                  "109",
+                  "14",
+                  "15",
+                  "16",
+                  "17",
+                  "18",
+                  "21",
+                  "24",
+                  "29",
+                  "32",
+                  "36",
+                  "37",
+                  "38",
+                  "41",
+                  "49",
+                  "50",
+                  "51",
+                  "54",
+                  "58",
+                  "61",
+                  "62",
+                  "68",
+                  "73",
+                  "75",
+                  "76",
+                  "77",
+                  "78",
+                  "79",
+                  "80",
+                  "83",
+                  "84",
+                  "85",
+                  "87",
+                  "89",
+                  "90",
+                  "93",
+                  "99"
+                ],
+                "sources": 42,
+                "metrics": {
+                  "adjacent_support": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0,
+                      9
+                    ],
+                    "source_quantiles": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.5,
+                      6.5
+                    ]
+                  },
+                  "direct_consults": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0,
+                      12
+                    ],
+                    "source_quantiles": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.75,
+                      12
+                    ]
+                  },
+                  "linked_units": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0,
+                      8
+                    ],
+                    "source_quantiles": [
+                      0.0,
+                      1.0,
+                      1.0,
+                      2.0,
+                      7
+                    ]
+                  },
+                  "via_one_traffic_only": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0,
+                      25
+                    ],
+                    "source_quantiles": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0,
+                      10
+                    ]
+                  }
+                },
+                "confidence": "证据强弱按来源数、观察层次和条件判断。无校准概率。五数为各来源中位数的最小、四分位、中位、四分位、最大。仅供比较；不得引入尺寸、位置或必需关系。",
+                "label_counts": {
+                  "all": 140
+                },
+                "evidence": "H914e0b72d08dee4327a5bb74"
+              },
+              {
+                "status": "available",
+                "query": {
+                  "topic": "unit",
+                  "label": "svg",
+                  "contains": [
+                    "consultation"
+                  ]
+                },
+                "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+                "basis": "observed_svg",
+                "meaning": "svg 原观察区与 primary 回顾主归属分查。可指定包含的用途，不代表正式科室。",
+                "selected_plans": 50,
+                "observations": 20,
+                "cases": [
+                  "101",
+                  "106",
+                  "107",
+                  "110",
+                  "41",
+                  "49",
+                  "50",
+                  "51",
+                  "52",
+                  "58",
+                  "61",
+                  "68",
+                  "75"
+                ],
+                "sources": 12,
+                "metrics": {
+                  "consultations": {
+                    "n": 20,
+                    "sources": 12,
+                    "raw_range": [
+                      1,
+                      15
+                    ],
+                    "source_quantiles": [
+                      1,
+                      2.0,
+                      4.25,
+                      8.625,
+                      15
+                    ]
+                  },
+                  "external_targets": {
+                    "n": 20,
+                    "sources": 12,
+                    "raw_range": [
+                      1,
+                      7
+                    ],
+                    "source_quantiles": [
+                      1,
+                      1.375,
+                      1.75,
+                      2.25,
+                      7
+                    ]
+                  },
+                  "functions": {
+                    "n": 20,
+                    "sources": 12,
+                    "raw_range": [
+                      1,
+                      17
+                    ],
+                    "source_quantiles": [
+                      1,
+                      2.375,
+                      4.0,
+                      6.875,
+                      14.0
+                    ]
+                  },
+                  "inside_edges": {
+                    "n": 20,
+                    "sources": 12,
+                    "raw_range": [
+                      0,
+                      41
+                    ],
+                    "source_quantiles": [
+                      0,
+                      1.0,
+                      5.25,
+                      14.25,
+                      29.0
+                    ]
+                  },
+                  "members": {
+                    "n": 20,
+                    "sources": 12,
+                    "raw_range": [
+                      3,
+                      45
+                    ],
+                    "source_quantiles": [
+                      3,
+                      8.125,
+                      11.0,
+                      20.25,
+                      32.0
+                    ]
+                  },
+                  "outside_edges": {
+                    "n": 20,
+                    "sources": 12,
+                    "raw_range": [
+                      1,
+                      15
+                    ],
+                    "source_quantiles": [
+                      1.5,
+                      2.875,
+                      5.5,
+                      8.25,
+                      12
+                    ]
+                  },
+                  "supports": {
+                    "n": 20,
+                    "sources": 12,
+                    "raw_range": [
+                      0,
+                      16
+                    ],
+                    "source_quantiles": [
+                      0,
+                      0.0,
+                      0.0,
+                      1.25,
+                      10.5
+                    ]
+                  },
+                  "waits": {
+                    "n": 20,
+                    "sources": 12,
+                    "raw_range": [
+                      0,
+                      1
+                    ],
+                    "source_quantiles": [
+                      0,
+                      0.0,
+                      0.0,
+                      0.125,
+                      1.0
+                    ]
+                  }
+                },
+                "confidence": "证据强弱按来源数、观察层次和条件判断。无校准概率。五数为各来源中位数的最小、四分位、中位、四分位、最大。仅供比较；不得引入尺寸、位置或必需关系。",
+                "label_counts": {
+                  "svg": 20
+                },
+                "composition": {
+                  "building_services": [
+                    6,
+                    9
+                  ],
+                  "conference": [
+                    2,
+                    4
+                  ],
+                  "consultation": [
+                    20,
+                    108
+                  ],
+                  "corridor": [
+                    12,
+                    21
+                  ],
+                  "equipment_room": [
+                    1,
+                    1
+                  ],
+                  "examination": [
+                    3,
+                    14
+                  ],
+                  "hall": [
+                    9,
+                    13
+                  ],
+                  "imaging": [
+                    4,
+                    8
+                  ],
+                  "isolation": [
+                    2,
+                    2
+                  ],
+                  "laboratory": [
+                    2,
+                    2
+                  ],
+                  "nurse_station": [
+                    2,
+                    5
+                  ],
+                  "observation": [
+                    3,
+                    4
+                  ],
+                  "office": [
+                    4,
+                    13
+                  ],
+                  "patient_preparation": [
+                    1,
+                    1
+                  ],
+                  "pharmacy": [
+                    1,
+                    1
+                  ],
+                  "registration": [
+                    4,
+                    4
+                  ],
+                  "resuscitation": [
+                    1,
+                    1
+                  ],
+                  "retail_service": [
+                    1,
+                    1
+                  ],
+                  "service": [
+                    2,
+                    2
+                  ],
+                  "service_work_area": [
+                    4,
+                    8
+                  ],
+                  "staff_support": [
+                    3,
+                    4
+                  ],
+                  "sterile_supply": [
+                    3,
+                    3
+                  ],
+                  "storage": [
+                    6,
+                    9
+                  ],
+                  "toilet": [
+                    6,
+                    11
+                  ],
+                  "treatment": [
+                    7,
+                    15
+                  ],
+                  "triage": [
+                    2,
+                    2
+                  ],
+                  "unknown": [
+                    10,
+                    41
+                  ],
+                  "vertical_core": [
+                    4,
+                    6
+                  ],
+                  "vestibule": [
+                    1,
+                    1
+                  ],
+                  "waste_handling": [
+                    3,
+                    4
+                  ]
+                },
+                "composition_units": "[出现该用途的单元数，成员总数]。原观察区可重叠。",
+                "evidence": "Hd51f0b36f37f98c5c117000b"
+              }
+            ],
+            "boundary": "本案面积只来自场地和委托。历史几何无量纲，不能设硬约束或替代模型预测。"
+          },
+          "observation_scope": "3e47daf802e0705b"
+        }
+      },
+      {
+        "tool": "organize_ground_floor",
+        "agent": "topology",
+        "call_id": "negative-citation",
+        "task_id": "305cd219-687c-56fe-831d-99b86c54aedd",
+        "arguments": {
+          "expected_revision": 0,
+          "decision": "保留两处到达节点间的直接接入，核对影像往返。",
+          "brief_revision": 1,
+          "nodes": [
+            {
+              "id": "arrival_main",
+              "role": "patient"
+            },
+            {
+              "id": "arrival_side",
+              "role": "patient"
+            },
+            {
+              "id": "arrival_team",
+              "role": "staff"
+            },
+            {
+              "id": "arrival_clean",
+              "role": "logistics"
+            },
+            {
+              "id": "arrival_return",
+              "role": "waste"
+            }
+          ],
+          "groups": {
+            "内科": "arrival_main",
+            "影像": "arrival_side"
+          },
+          "entrances": {
+            "main": "arrival_main",
+            "side": "arrival_side",
+            "team": "arrival_team",
+            "clean": "arrival_clean",
+            "return": "arrival_return"
+          },
+          "public_links": [
+            [
+              "arrival_main",
+              "arrival_side"
+            ]
+          ],
+          "review": [],
+          "clinical_routes": [
+            {
+              "waiting": "M05:01",
+              "office": "M08:01",
+              "clinics": [
+                "M01:01",
+                "M01:02",
+                "M01:03",
+                "M01:04",
+                "M01:05",
+                "M01:06"
+              ],
+              "mode": "shared",
+              "level": "must",
+              "basis": "医护从受控后场接入诊疗分配空间，不穿越候诊。"
+            }
+          ],
+          "history_review": [
+            {
+              "id": "H-not-a-receipt",
+              "metric": "cycle_rank",
+              "entities": [
+                "main",
+                "side"
+              ],
+              "action": "prefer",
+              "reason": "历史厅廊图环秩原始范围[0, 28]。本案有内科往返影像和影像独立到达，保留两条到达责任，比较有环和无环，不按出现频率选案。",
+              "proposal": "保留两处到达节点间的直接接入，核对影像往返。"
+            },
+            {
+              "id": "H914e0b72d08dee4327a5bb74",
+              "metric": "direct_consults",
+              "entities": [
+                "内科",
+                "影像"
+              ],
+              "action": "reject",
+              "reason": "候诊厅记录的直连数不能证明服务人数或分诊范围。",
+              "proposal": "拒绝由直连数推定配额，沿用委托的服务归属并单核到访顺序。"
+            }
+          ]
+        },
+        "receipt": {
+          "ok": false,
+          "error": {
+            "code": "history_citation",
+            "message": "Cite a returned current H identifier and available metric"
+          }
+        }
+      },
+      {
+        "tool": "organize_ground_floor",
+        "agent": "topology",
+        "call_id": "offline7",
+        "task_id": "305cd219-687c-56fe-831d-99b86c54aedd",
+        "arguments": {
+          "expected_revision": 0,
+          "decision": "保留两处到达节点间的直接接入，核对影像往返。",
+          "brief_revision": 1,
+          "nodes": [
+            {
+              "id": "arrival_main",
+              "role": "patient"
+            },
+            {
+              "id": "arrival_side",
+              "role": "patient"
+            },
+            {
+              "id": "arrival_team",
+              "role": "staff"
+            },
+            {
+              "id": "arrival_clean",
+              "role": "logistics"
+            },
+            {
+              "id": "arrival_return",
+              "role": "waste"
+            }
+          ],
+          "groups": {
+            "内科": "arrival_main",
+            "影像": "arrival_side"
+          },
+          "entrances": {
+            "main": "arrival_main",
+            "side": "arrival_side",
+            "team": "arrival_team",
+            "clean": "arrival_clean",
+            "return": "arrival_return"
+          },
+          "public_links": [
+            [
+              "arrival_main",
+              "arrival_side"
+            ]
+          ],
+          "review": [],
+          "clinical_routes": [
+            {
+              "waiting": "M05:01",
+              "office": "M08:01",
+              "clinics": [
+                "M01:01",
+                "M01:02",
+                "M01:03",
+                "M01:04",
+                "M01:05",
+                "M01:06"
+              ],
+              "mode": "shared",
+              "level": "must",
+              "basis": "医护从受控后场接入诊疗分配空间，不穿越候诊。"
+            }
+          ],
+          "history_review": [
+            {
+              "id": "He1bf1e861b25877946a0dc59",
+              "metric": "cycle_rank",
+              "entities": [
+                "main",
+                "side"
+              ],
+              "action": "prefer",
+              "reason": "历史厅廊图环秩原始范围[0, 28]。本案有内科往返影像和影像独立到达，保留两条到达责任，比较有环和无环，不按出现频率选案。",
+              "proposal": "保留两处到达节点间的直接接入，核对影像往返。"
+            },
+            {
+              "id": "H914e0b72d08dee4327a5bb74",
+              "metric": "direct_consults",
+              "entities": [
+                "内科",
+                "影像"
+              ],
+              "action": "reject",
+              "reason": "候诊厅记录的直连数不能证明服务人数或分诊范围。",
+              "proposal": "拒绝由直连数推定配额，沿用委托的服务归属并单核到访顺序。"
+            }
+          ]
+        },
+        "receipt": {
+          "ok": true,
+          "data": {
+            "key": "ground_organization",
+            "revision": 1
+          }
+        },
+        "artifact": {
+          "key": "ground_organization",
+          "revision": 1
+        }
+      },
+      {
+        "tool": "consult_history",
+        "agent": "layout",
+        "call_id": "offline10",
+        "task_id": "c4659fbb-2857-54f2-8c5c-b7dc9113dba1",
+        "arguments": {
+          "revision": 1,
+          "queries": [
+            {
+              "topic": "space",
+              "label": "hall/wait"
+            },
+            {
+              "topic": "coverage"
+            },
+            {
+              "topic": "space",
+              "label": "consultation"
+            }
+          ]
+        },
+        "receipt": {
+          "ok": true,
+          "data": {
+            "binding": "164e1ac2307cec63c00de14e2aa82b9907e91431ec71d68af349b4d3a2c4394a",
+            "role": "layout",
+            "revision": 1,
+            "task": {
+              "rooms": 16,
+              "inventory": {
+                "consultation": 6,
+                "triage": 1,
+                "hall": 2,
+                "treatment": 1,
+                "office": 1,
+                "sterile_supply": 1,
+                "waste_handling": 1,
+                "imaging": 1,
+                "staff_support": 1,
+                "registration": 1
+              },
+              "group_counts": {
+                "内科": 12,
+                "影像": 4
+              },
+              "gate_roles": {
+                "main": "patient",
+                "side": "patient",
+                "team": "staff",
+                "clean": "logistics",
+                "return": "waste"
+              },
+              "required_contacts": 4,
+              "journeys_supplied": 7,
+              "buildable_m2": 5400.0,
+              "intent": {
+                "groups": {
+                  "内科": "arrival_main",
+                  "影像": "arrival_side"
+                },
+                "public_links": [
+                  [
+                    "arrival_main",
+                    "arrival_side"
+                  ]
+                ],
+                "gate_nodes": {
+                  "main": "arrival_main",
+                  "side": "arrival_side",
+                  "team": "arrival_team",
+                  "clean": "arrival_clean",
+                  "return": "arrival_return"
+                },
+                "clinical_routes": [
+                  {
+                    "waiting": "M05:01",
+                    "office": "M08:01",
+                    "clinics": [
+                      "M01:01",
+                      "M01:02",
+                      "M01:03",
+                      "M01:04",
+                      "M01:05",
+                      "M01:06"
+                    ],
+                    "mode": "shared",
+                    "level": "must",
+                    "basis": "医护从受控后场接入诊疗分配空间，不穿越候诊。"
+                  }
+                ]
+              }
+            },
+            "records": [
+              {
+                "status": "available",
+                "query": {
+                  "topic": "space",
+                  "label": "hall/wait"
+                },
+                "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+                "basis": "original_polygon",
+                "meaning": "用原类型或 hall/wait、hall/arrival。面积比参照同图；质心分数按标注包围盒，非朝向。",
+                "selected_plans": 50,
+                "observations": 140,
+                "cases": [
+                  "02",
+                  "03",
+                  "06",
+                  "07",
+                  "104",
+                  "107",
+                  "109",
+                  "14",
+                  "15",
+                  "16",
+                  "17",
+                  "18",
+                  "21",
+                  "24",
+                  "29",
+                  "32",
+                  "36",
+                  "37",
+                  "38",
+                  "41",
+                  "49",
+                  "50",
+                  "51",
+                  "54",
+                  "58",
+                  "61",
+                  "62",
+                  "68",
+                  "73",
+                  "75",
+                  "76",
+                  "77",
+                  "78",
+                  "79",
+                  "80",
+                  "83",
+                  "84",
+                  "85",
+                  "87",
+                  "89",
+                  "90",
+                  "93",
+                  "99"
+                ],
+                "sources": 42,
+                "metrics": {
+                  "aspect": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      1.0004549590536842,
+                      11.432835820895523
+                    ],
+                    "source_quantiles": [
+                      1.000455,
+                      1.405068,
+                      1.839034,
+                      2.45558,
+                      5.557143
+                    ]
+                  },
+                  "centroid_offset": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0.018177278940814914,
+                      0.448545254198467
+                    ],
+                    "source_quantiles": [
+                      0.071105,
+                      0.162754,
+                      0.196483,
+                      0.255229,
+                      0.342494
+                    ]
+                  },
+                  "compactness": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0.07047927639669434,
+                      0.791012275699445
+                    ],
+                    "source_quantiles": [
+                      0.185423,
+                      0.406056,
+                      0.573637,
+                      0.665692,
+                      0.791012
+                    ]
+                  },
+                  "convex_fill": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0.23301665799062987,
+                      1.0000000000000002
+                    ],
+                    "source_quantiles": [
+                      0.498194,
+                      0.78048,
+                      0.910795,
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rectangularity": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0.1472769963583612,
+                      1.0000000000000007
+                    ],
+                    "source_quantiles": [
+                      0.318521,
+                      0.669589,
+                      0.859772,
+                      0.987916,
+                      1.0
+                    ]
+                  },
+                  "share": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0.0006541247334101021,
+                      0.3185328098450834
+                    ],
+                    "source_quantiles": [
+                      0.001084,
+                      0.013343,
+                      0.042876,
+                      0.104796,
+                      0.318533
+                    ]
+                  },
+                  "to_consult": {
+                    "n": 130,
+                    "sources": 34,
+                    "raw_range": [
+                      0.506198347107438,
+                      39.93861317303487
+                    ],
+                    "source_quantiles": [
+                      0.590234,
+                      1.761671,
+                      2.779615,
+                      6.714749,
+                      20.039382
+                    ]
+                  },
+                  "to_median": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0.5113636363636364,
+                      45.980540795991054
+                    ],
+                    "source_quantiles": [
+                      0.966907,
+                      2.418128,
+                      3.839261,
+                      6.067771,
+                      45.980541
+                    ]
+                  },
+                  "x_fraction": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0.07169811320754717,
+                      0.9604115225623506
+                    ],
+                    "source_quantiles": [
+                      0.133494,
+                      0.334926,
+                      0.490986,
+                      0.604058,
+                      0.833531
+                    ]
+                  },
+                  "y_fraction": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0.04801200300075019,
+                      0.9785771582122819
+                    ],
+                    "source_quantiles": [
+                      0.195718,
+                      0.36468,
+                      0.484626,
+                      0.59047,
+                      0.849541
+                    ]
+                  }
+                },
+                "confidence": "证据强弱按来源数、观察层次和条件判断。无校准概率。五数为各来源中位数的最小、四分位、中位、四分位、最大。仅供比较；不得引入尺寸、位置或必需关系。",
+                "label_counts": {
+                  "hall/wait": 140
+                },
+                "evidence": "H22d4af22c7e117c7310cfc2b"
+              },
+              {
+                "status": "available",
+                "query": {
+                  "topic": "coverage"
+                },
+                "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+                "basis": "indoor_coverage",
+                "meaning": "室内标注并集，非建筑外墙。交通含所有厅和走廊，含候诊。",
+                "selected_plans": 50,
+                "observations": 50,
+                "cases": [
+                  "02",
+                  "03",
+                  "06",
+                  "07",
+                  "101",
+                  "104",
+                  "106",
+                  "107",
+                  "109",
+                  "110",
+                  "14",
+                  "15",
+                  "16",
+                  "17",
+                  "18",
+                  "21",
+                  "24",
+                  "27",
+                  "29",
+                  "32",
+                  "36",
+                  "37",
+                  "38",
+                  "41",
+                  "43",
+                  "49",
+                  "50",
+                  "51",
+                  "52",
+                  "54",
+                  "58",
+                  "61",
+                  "62",
+                  "66",
+                  "68",
+                  "73",
+                  "75",
+                  "76",
+                  "77",
+                  "78",
+                  "79",
+                  "80",
+                  "83",
+                  "84",
+                  "85",
+                  "87",
+                  "89",
+                  "90",
+                  "93",
+                  "99"
+                ],
+                "sources": 49,
+                "metrics": {
+                  "aspect": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      1.024974515800204,
+                      4.906991260923845
+                    ],
+                    "source_quantiles": [
+                      1.024975,
+                      1.254176,
+                      1.468373,
+                      1.981395,
+                      4.906991
+                    ]
+                  },
+                  "compactness": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0.0017223613189385155,
+                      0.7490812011786452
+                    ],
+                    "source_quantiles": [
+                      0.001722,
+                      0.017809,
+                      0.107894,
+                      0.271572,
+                      0.749081
+                    ]
+                  },
+                  "consult_share": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0.0,
+                      0.3124326038417987
+                    ],
+                    "source_quantiles": [
+                      0.0,
+                      0.00904,
+                      0.047992,
+                      0.107202,
+                      0.312433
+                    ]
+                  },
+                  "convex_fill": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0.46285286174250384,
+                      0.9946629319807714
+                    ],
+                    "source_quantiles": [
+                      0.462853,
+                      0.712582,
+                      0.84005,
+                      0.905621,
+                      0.994663
+                    ]
+                  },
+                  "coverage_over_sum": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0.9999989690245712,
+                      1.0000000000000002
+                    ],
+                    "source_quantiles": [
+                      0.999999,
+                      1.0,
+                      1.0,
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "hall_share": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0.0,
+                      0.5925494443381213
+                    ],
+                    "source_quantiles": [
+                      0.0,
+                      0.153633,
+                      0.210887,
+                      0.286433,
+                      0.592549
+                    ]
+                  },
+                  "rectangularity": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0.36791018625233635,
+                      0.9893825301204819
+                    ],
+                    "source_quantiles": [
+                      0.36791,
+                      0.607615,
+                      0.750351,
+                      0.859659,
+                      0.989383
+                    ]
+                  },
+                  "traffic_share": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0.0,
+                      0.6534246529556488
+                    ],
+                    "source_quantiles": [
+                      0.0,
+                      0.291589,
+                      0.39118,
+                      0.468825,
+                      0.653425
+                    ]
+                  },
+                  "wait_share": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0.0,
+                      0.5693689464198769
+                    ],
+                    "source_quantiles": [
+                      0.0,
+                      0.019134,
+                      0.082794,
+                      0.182918,
+                      0.569369
+                    ]
+                  },
+                  "waiting_to_consults": {
+                    "n": 35,
+                    "sources": 34,
+                    "raw_range": [
+                      0.09584508549817286,
+                      16.329713255180135
+                    ],
+                    "source_quantiles": [
+                      0.095845,
+                      0.833019,
+                      1.405621,
+                      2.714833,
+                      16.329713
+                    ]
+                  }
+                },
+                "confidence": "证据强弱按来源数、观察层次和条件判断。无校准概率。五数为各来源中位数的最小、四分位、中位、四分位、最大。仅供比较；不得引入尺寸、位置或必需关系。",
+                "label_counts": {
+                  "all": 50
+                },
+                "evidence": "H8bfef68087d741e0e5f25b0f"
+              },
+              {
+                "status": "available",
+                "query": {
+                  "topic": "space",
+                  "label": "consultation"
+                },
+                "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+                "basis": "original_polygon",
+                "meaning": "用原类型或 hall/wait、hall/arrival。面积比参照同图；质心分数按标注包围盒，非朝向。",
+                "selected_plans": 50,
+                "observations": 455,
+                "cases": [
+                  "02",
+                  "03",
+                  "06",
+                  "07",
+                  "101",
+                  "104",
+                  "106",
+                  "107",
+                  "110",
+                  "14",
+                  "15",
+                  "16",
+                  "17",
+                  "18",
+                  "21",
+                  "29",
+                  "32",
+                  "41",
+                  "49",
+                  "50",
+                  "51",
+                  "52",
+                  "54",
+                  "58",
+                  "61",
+                  "62",
+                  "68",
+                  "73",
+                  "75",
+                  "77",
+                  "78",
+                  "79",
+                  "80",
+                  "83",
+                  "84",
+                  "85",
+                  "87",
+                  "89",
+                  "99"
+                ],
+                "sources": 38,
+                "metrics": {
+                  "aspect": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      1.0,
+                      2.683333333333333
+                    ],
+                    "source_quantiles": [
+                      1.017241,
+                      1.25489,
+                      1.348887,
+                      1.467359,
+                      2.271469
+                    ]
+                  },
+                  "centroid_offset": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      0.02495190927940118,
+                      0.4616850609433762
+                    ],
+                    "source_quantiles": [
+                      0.077779,
+                      0.176752,
+                      0.220141,
+                      0.304372,
+                      0.389615
+                    ]
+                  },
+                  "compactness": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      0.3861769390829512,
+                      0.8081762404755847
+                    ],
+                    "source_quantiles": [
+                      0.429913,
+                      0.746999,
+                      0.766349,
+                      0.770293,
+                      0.785341
+                    ]
+                  },
+                  "convex_fill": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      0.6699266503667481,
+                      1.0000000000000002
+                    ],
+                    "source_quantiles": [
+                      0.749731,
+                      1.0,
+                      1.0,
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rectangularity": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      0.5036764705882353,
+                      1.000000000000412
+                    ],
+                    "source_quantiles": [
+                      0.617901,
+                      1.0,
+                      1.0,
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "share": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      0.0002668819372049974,
+                      0.13729240073454912
+                    ],
+                    "source_quantiles": [
+                      0.000678,
+                      0.002959,
+                      0.011832,
+                      0.048336,
+                      0.137292
+                    ]
+                  },
+                  "to_consult": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      0.19632519506670024,
+                      20.01165632637714
+                    ],
+                    "source_quantiles": [
+                      1.0,
+                      1.0,
+                      1.0,
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "to_median": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      0.23799817041754512,
+                      11.673831980697521
+                    ],
+                    "source_quantiles": [
+                      0.289735,
+                      0.854917,
+                      1.000322,
+                      1.301411,
+                      5.269231
+                    ]
+                  },
+                  "x_fraction": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      0.011007338225483656,
+                      0.9644444444444444
+                    ],
+                    "source_quantiles": [
+                      0.11284,
+                      0.306092,
+                      0.464906,
+                      0.642487,
+                      0.869273
+                    ]
+                  },
+                  "y_fraction": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      0.025367612770852112,
+                      0.9848087021755438
+                    ],
+                    "source_quantiles": [
+                      0.099678,
+                      0.312392,
+                      0.476779,
+                      0.734294,
+                      0.936984
+                    ]
+                  }
+                },
+                "confidence": "证据强弱按来源数、观察层次和条件判断。无校准概率。五数为各来源中位数的最小、四分位、中位、四分位、最大。仅供比较；不得引入尺寸、位置或必需关系。",
+                "label_counts": {
+                  "consultation": 455
+                },
+                "evidence": "H188264cd0fa5b23ac417f8ae"
+              }
+            ],
+            "boundary": "本案面积只来自场地和委托。历史几何无量纲，不能设硬约束或替代模型预测。"
+          },
+          "observation_scope": "7cc3edeae53fbe81"
+        }
+      },
+      {
+        "tool": "study_ground_floor",
+        "agent": "layout",
+        "call_id": "offline11",
+        "task_id": "c4659fbb-2857-54f2-8c5c-b7dc9113dba1",
+        "arguments": {
+          "expected_revision": 0,
+          "decision": "核验本版组织，保留已声明的面积和医护接入；不求解。",
+          "organization_revision": 1,
+          "history_review": [
+            {
+              "id": "H22d4af22c7e117c7310cfc2b",
+              "metric": "to_consult",
+              "entities": [
+                "M05:01",
+                "M01:01"
+              ],
+              "action": "reject",
+              "reason": "历史候诊与同图诊室中位面积之比，来源中位数为2.779615。委托两房名义面积比为3.75，不能以历史中位数改写净面积和临床范围。",
+              "proposal": "保留内科候诊与诊室的任务书面积，复核中转与分配段的穿行冲突。"
+            },
+            {
+              "id": "H8bfef68087d741e0e5f25b0f",
+              "metric": "rectangularity",
+              "entities": [
+                "main",
+                "side",
+                "team",
+                "clean",
+                "return"
+              ],
+              "action": "reject",
+              "reason": "标注覆盖并集未必是建筑边界，可建范围也不等于全层轮廓。",
+              "proposal": "请保留不同公共连接方式，不能从覆盖矩形度锁定外形或入口位置。"
+            },
+            {
+              "id": "H188264cd0fa5b23ac417f8ae",
+              "metric": "aspect",
+              "entities": [
+                "M01:01"
+              ],
+              "action": "prefer",
+              "reason": "另测离散程度与逐房适用性，明确选择一个历史分位用于敏感性检查。",
+              "proposal": "仅提供指定房号的形状参考，不据此修改诊室面积、位置和门的权限。",
+              "aspect_reference": "q1"
+            }
+          ]
+        },
+        "receipt": {
+          "ok": true,
+          "data": {
+            "key": "ground_study",
+            "revision": 1
+          }
+        },
+        "artifact": {
+          "key": "ground_study",
+          "revision": 1
+        }
+      }
+    ],
+    "feedback": {
+      "study_revision": 1,
+      "to": "topology",
+      "organization_revision": 1,
+      "blockers": [
+        "role_id_geometry_compiler"
+      ],
+      "decisions": [
+        {
+          "id": "H22d4af22c7e117c7310cfc2b",
+          "action": "reject",
+          "entities": [
+            "M05:01",
+            "M01:01"
+          ],
+          "reason": "历史候诊与同图诊室中位面积之比，来源中位数为2.779615。委托两房名义面积比为3.75，不能以历史中位数改写净面积和临床范围。",
+          "proposal": "保留内科候诊与诊室的任务书面积，复核中转与分配段的穿行冲突。"
+        },
+        {
+          "id": "H8bfef68087d741e0e5f25b0f",
+          "action": "reject",
+          "entities": [
+            "main",
+            "side",
+            "team",
+            "clean",
+            "return"
+          ],
+          "reason": "标注覆盖并集未必是建筑边界，可建范围也不等于全层轮廓。",
+          "proposal": "请保留不同公共连接方式，不能从覆盖矩形度锁定外形或入口位置。"
+        },
+        {
+          "id": "H188264cd0fa5b23ac417f8ae",
+          "action": "prefer",
+          "entities": [
+            "M01:01"
+          ],
+          "reason": "另测离散程度与逐房适用性，明确选择一个历史分位用于敏感性检查。",
+          "proposal": "仅提供指定房号的形状参考，不据此修改诊室面积、位置和门的权限。"
+        }
+      ],
+      "unrepresentable_type_scope": [
+        "consultation"
+      ]
+    },
+    "advice": {
+      "rooms": {
+        "M01:01": {
+          "evidence": "H188264cd0fa5b23ac417f8ae",
+          "reference": "q1",
+          "use": "consultation",
+          "aspect": 1.25489
+        }
+      },
+      "limited": [
+        "consultation"
+      ],
+      "consumer": {
+        "types": {}
+      },
+      "applied": false
+    }
+  },
+  {
+    "summary": {
+      "variant": "intermediate",
+      "organization": "98874f42d3bc7a745f941f3aac218fe7890a836ff4ceccbc06ec813394524f0e",
+      "advisory": {
+        "types": {
+          "consultation": {
+            "aspect": 1.25489
+          }
+        }
+      },
+      "limited": [],
+      "graph": "b0b78b10d29dd4ecd28f5645e92408527f09fb5f7567a9d0ab88cb357628bab7",
+      "links": 2,
+      "cycle_rank": 0,
+      "nodes": 25,
+      "relations": 41,
+      "negative_test": "history_citation",
+      "floor": 0,
+      "blockers": [
+        "role_id_geometry_compiler"
+      ]
+    },
+    "input": "15820ddf3b032f48757bb92adb01a4ae3e86c33d65148e52e10d5a867258e656",
+    "controller": "manual counterfactual, no LLM",
+    "steps": 16,
+    "budget": 20,
+    "gates": {
+      "main": {
+        "node": "arrival_main",
+        "role": "patient",
+        "point": [
+          100,
+          0
+        ],
+        "groups": []
+      },
+      "side": {
+        "node": "arrival_side",
+        "role": "patient",
+        "point": [
+          200,
+          60
+        ],
+        "groups": [
+          "影像"
+        ]
+      },
+      "team": {
+        "node": "arrival_team",
+        "role": "staff",
+        "point": [
+          94,
+          120
+        ],
+        "groups": []
+      },
+      "clean": {
+        "node": "arrival_clean",
+        "role": "logistics",
+        "point": [
+          45,
+          120
+        ],
+        "groups": []
+      },
+      "return": {
+        "node": "arrival_return",
+        "role": "waste",
+        "point": [
+          54,
+          120
+        ],
+        "groups": []
+      }
+    },
+    "compiled_edges": [
+      {
+        "id": "L1/transfer",
+        "a": "arrival_main",
+        "b": "transfer",
+        "type": "open",
+        "level": "must",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "source": "topology",
+        "basis": "Topology public organization",
+        "width": 1.8
+      },
+      {
+        "id": "L2/arrival_side",
+        "a": "transfer",
+        "b": "arrival_side",
+        "type": "open",
+        "level": "must",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "source": "topology",
+        "basis": "Topology public organization",
+        "width": 1.8
+      }
+    ],
+    "topical_decisions": [
+      {
+        "id": "He1bf1e861b25877946a0dc59",
+        "metric": "cycle_rank",
+        "entities": [
+          "main",
+          "side"
+        ],
+        "action": "prefer",
+        "reason": "历史厅廊图环秩原始范围[0, 28]。本案有内科往返影像和影像独立到达，保留两条到达责任，比较有环和无环，不按出现频率选案。",
+        "proposal": "保留两处到达节点，在其间设一处可共享的中转点，核对分流。",
+        "binding": "69b70b2139758de3ce71892c0f1d59c32c5827d130cb001b995df54fbe268152",
+        "query": {
+          "topic": "network"
+        },
+        "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+        "basis": "reviewed_graph",
+        "sources": 49,
+        "statistic": {
+          "n": 50,
+          "sources": 49,
+          "raw_range": [
+            0,
+            28
+          ],
+          "source_quantiles": [
+            0,
+            0.0,
+            1.0,
+            2.0,
+            28
+          ]
+        },
+        "advisory_only": true
+      },
+      {
+        "id": "H914e0b72d08dee4327a5bb74",
+        "metric": "direct_consults",
+        "entities": [
+          "内科",
+          "影像"
+        ],
+        "action": "reject",
+        "reason": "候诊厅记录的直连数不能证明服务人数或分诊范围。",
+        "proposal": "拒绝由直连数推定配额，沿用委托的服务归属并单核到访顺序。",
+        "binding": "69b70b2139758de3ce71892c0f1d59c32c5827d130cb001b995df54fbe268152",
+        "query": {
+          "topic": "waiting"
+        },
+        "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+        "basis": "name_and_reviewed_links",
+        "sources": 42,
+        "statistic": {
+          "n": 140,
+          "sources": 42,
+          "raw_range": [
+            0,
+            12
+          ],
+          "source_quantiles": [
+            0.0,
+            0.0,
+            0.0,
+            0.75,
+            12
+          ]
+        },
+        "advisory_only": true
+      }
+    ],
+    "layout_review": [
+      {
+        "id": "H22d4af22c7e117c7310cfc2b",
+        "metric": "to_consult",
+        "entities": [
+          "M05:01",
+          "M01:01"
+        ],
+        "action": "reject",
+        "reason": "历史候诊与同图诊室中位面积之比，来源中位数为2.779615。委托两房名义面积比为3.75，不能以历史中位数改写净面积和临床范围。",
+        "proposal": "保留内科候诊与诊室的任务书面积，复核中转与分配段的穿行冲突。",
+        "binding": "878f053c86a726a4414ddca1b697306688794f048a6c701a4bbc5b7b003e61e2",
+        "query": {
+          "topic": "space",
+          "label": "hall/wait"
+        },
+        "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+        "basis": "original_polygon",
+        "sources": 34,
+        "statistic": {
+          "n": 130,
+          "sources": 34,
+          "raw_range": [
+            0.506198347107438,
+            39.93861317303487
+          ],
+          "source_quantiles": [
+            0.590234,
+            1.761671,
+            2.779615,
+            6.714749,
+            20.039382
+          ]
+        },
+        "advisory_only": true
+      },
+      {
+        "id": "H8bfef68087d741e0e5f25b0f",
+        "metric": "rectangularity",
+        "entities": [
+          "main",
+          "side",
+          "team",
+          "clean",
+          "return"
+        ],
+        "action": "reject",
+        "reason": "标注覆盖并集未必是建筑边界，可建范围也不等于全层轮廓。",
+        "proposal": "请保留不同公共连接方式，不能从覆盖矩形度锁定外形或入口位置。",
+        "binding": "878f053c86a726a4414ddca1b697306688794f048a6c701a4bbc5b7b003e61e2",
+        "query": {
+          "topic": "coverage"
+        },
+        "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+        "basis": "indoor_coverage",
+        "sources": 49,
+        "statistic": {
+          "n": 50,
+          "sources": 49,
+          "raw_range": [
+            0.36791018625233635,
+            0.9893825301204819
+          ],
+          "source_quantiles": [
+            0.36791,
+            0.607615,
+            0.750351,
+            0.859659,
+            0.989383
+          ]
+        },
+        "advisory_only": true
+      },
+      {
+        "id": "H188264cd0fa5b23ac417f8ae",
+        "metric": "aspect",
+        "entities": [
+          "M01:01",
+          "M01:02",
+          "M01:03",
+          "M01:04",
+          "M01:05",
+          "M01:06"
+        ],
+        "action": "prefer",
+        "reason": "另测离散程度与逐房适用性，明确选择一个历史分位用于敏感性检查。",
+        "proposal": "仅提供指定房号的形状参考，不据此修改诊室面积、位置和门的权限。",
+        "aspect_reference": "q1",
+        "binding": "878f053c86a726a4414ddca1b697306688794f048a6c701a4bbc5b7b003e61e2",
+        "query": {
+          "topic": "space",
+          "label": "consultation"
+        },
+        "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+        "basis": "original_polygon",
+        "sources": 38,
+        "statistic": {
+          "n": 455,
+          "sources": 38,
+          "raw_range": [
+            1.0,
+            2.683333333333333
+          ],
+          "source_quantiles": [
+            1.017241,
+            1.25489,
+            1.348887,
+            1.467359,
+            2.271469
+          ]
+        },
+        "advisory_only": true
+      }
+    ],
+    "evidence": [
+      {
+        "tool": "program_ground_floor",
+        "agent": "analyst",
+        "call_id": "offline2",
+        "task_id": "7dd79170-83d8-5e9b-8517-b24f1560fe68",
+        "arguments": {
+          "expected_revision": 0,
+          "decision": "冻结任务书与审批条件不变，脚本仅验证接口。",
+          "project_revision": 1,
+          "contract_sha256": "44eaec452fa0b1e3f43c4e302158bd7a77e696fb88932ad37744df5a6c69b041"
+        },
+        "receipt": {
+          "ok": true,
+          "data": {
+            "key": "design_brief",
+            "revision": 1
+          }
+        },
+        "artifact": {
+          "key": "design_brief",
+          "revision": 1
+        }
+      },
+      {
+        "tool": "consult_access",
+        "agent": "topology",
+        "call_id": "offline5",
+        "task_id": "511c6ddc-7708-58f6-9f18-47147794c075",
+        "arguments": {
+          "brief_revision": 1
+        },
+        "receipt": {
+          "ok": true,
+          "data": {
+            "brief_revision": 1,
+            "model": "none",
+            "status": "disabled",
+            "input_sha256": "0314e863188cd832eef80391e3b8edb9a299cede4c4672b3072dbb490d5baf22",
+            "checkpoint": null,
+            "meaning": "Unconfirmed access candidates and uncalibrated ranking logits. A candidate never grants access or confirms a door. FOY/SPINE, if present, are inference proxies.",
+            "inference_provenance": {
+              "feature_protocol": null,
+              "requested_budget": null,
+              "budget": 0,
+              "requested_model": "none"
+            },
+            "candidates": {}
+          }
+        }
+      },
+      {
+        "tool": "consult_history",
+        "agent": "topology",
+        "call_id": "offline6",
+        "task_id": "511c6ddc-7708-58f6-9f18-47147794c075",
+        "arguments": {
+          "revision": 1,
+          "queries": [
+            {
+              "topic": "network"
+            },
+            {
+              "topic": "waiting"
+            },
+            {
+              "topic": "unit",
+              "label": "svg",
+              "contains": [
+                "consultation"
+              ]
+            }
+          ]
+        },
+        "receipt": {
+          "ok": true,
+          "data": {
+            "binding": "69b70b2139758de3ce71892c0f1d59c32c5827d130cb001b995df54fbe268152",
+            "role": "topology",
+            "revision": 1,
+            "task": {
+              "rooms": 16,
+              "inventory": {
+                "consultation": 6,
+                "triage": 1,
+                "hall": 2,
+                "treatment": 1,
+                "office": 1,
+                "sterile_supply": 1,
+                "waste_handling": 1,
+                "imaging": 1,
+                "staff_support": 1,
+                "registration": 1
+              },
+              "group_counts": {
+                "内科": 12,
+                "影像": 4
+              },
+              "gate_roles": {
+                "main": "patient",
+                "side": "patient",
+                "team": "staff",
+                "clean": "logistics",
+                "return": "waste"
+              },
+              "required_contacts": 4,
+              "journeys_supplied": 7,
+              "buildable_m2": 5400.0
+            },
+            "records": [
+              {
+                "status": "available",
+                "query": {
+                  "topic": "network"
+                },
+                "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+                "basis": "reviewed_graph",
+                "meaning": "厅与走廊诱导图。分支、环、名称可共存。共享按主归属，未记录不等于没有。",
+                "selected_plans": 50,
+                "observations": 50,
+                "cases": [
+                  "02",
+                  "03",
+                  "06",
+                  "07",
+                  "101",
+                  "104",
+                  "106",
+                  "107",
+                  "109",
+                  "110",
+                  "14",
+                  "15",
+                  "16",
+                  "17",
+                  "18",
+                  "21",
+                  "24",
+                  "27",
+                  "29",
+                  "32",
+                  "36",
+                  "37",
+                  "38",
+                  "41",
+                  "43",
+                  "49",
+                  "50",
+                  "51",
+                  "52",
+                  "54",
+                  "58",
+                  "61",
+                  "62",
+                  "66",
+                  "68",
+                  "73",
+                  "75",
+                  "76",
+                  "77",
+                  "78",
+                  "79",
+                  "80",
+                  "83",
+                  "84",
+                  "85",
+                  "87",
+                  "89",
+                  "90",
+                  "93",
+                  "99"
+                ],
+                "sources": 49,
+                "metrics": {
+                  "branches": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      31
+                    ],
+                    "source_quantiles": [
+                      0,
+                      0.0,
+                      1.0,
+                      5.0,
+                      31
+                    ]
+                  },
+                  "components": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      7
+                    ],
+                    "source_quantiles": [
+                      0,
+                      1.0,
+                      2.0,
+                      3.0,
+                      7
+                    ]
+                  },
+                  "cycle_rank": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      28
+                    ],
+                    "source_quantiles": [
+                      0,
+                      0.0,
+                      1.0,
+                      2.0,
+                      28
+                    ]
+                  },
+                  "gates": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      18
+                    ],
+                    "source_quantiles": [
+                      0,
+                      2.0,
+                      4.0,
+                      7.0,
+                      18
+                    ]
+                  },
+                  "halls": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      36
+                    ],
+                    "source_quantiles": [
+                      0,
+                      2.0,
+                      3.0,
+                      7.0,
+                      36
+                    ]
+                  },
+                  "links": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      129
+                    ],
+                    "source_quantiles": [
+                      0,
+                      2.0,
+                      8.0,
+                      17.0,
+                      129
+                    ]
+                  },
+                  "named_street_nodes": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      7
+                    ],
+                    "source_quantiles": [
+                      0,
+                      0.0,
+                      0.0,
+                      0.0,
+                      7
+                    ]
+                  },
+                  "open_courts": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      5
+                    ],
+                    "source_quantiles": [
+                      0,
+                      0.0,
+                      0.0,
+                      0.0,
+                      5
+                    ]
+                  },
+                  "primary_multi": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      1,
+                      74
+                    ],
+                    "source_quantiles": [
+                      1,
+                      4.0,
+                      7.0,
+                      14.0,
+                      74
+                    ]
+                  },
+                  "shared_contacts": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      25
+                    ],
+                    "source_quantiles": [
+                      0,
+                      1.0,
+                      3.0,
+                      9.0,
+                      25
+                    ]
+                  },
+                  "svg_multi": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      16
+                    ],
+                    "source_quantiles": [
+                      0,
+                      0.0,
+                      0.0,
+                      4.0,
+                      16
+                    ]
+                  },
+                  "transit_nodes": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      103
+                    ],
+                    "source_quantiles": [
+                      0,
+                      4.0,
+                      7.0,
+                      20.0,
+                      103
+                    ]
+                  }
+                },
+                "confidence": "证据强弱按来源数、观察层次和条件判断。无校准概率。五数为各来源中位数的最小、四分位、中位、四分位、最大。仅供比较；不得引入尺寸、位置或必需关系。",
+                "label_counts": {
+                  "all": 50
+                },
+                "evidence": "He1bf1e861b25877946a0dc59"
+              },
+              {
+                "status": "available",
+                "query": {
+                  "topic": "waiting"
+                },
+                "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+                "basis": "name_and_reviewed_links",
+                "meaning": "厅名候诊线索，直连或隔一个厅廊的诊室数，不证明服务范围或人数。",
+                "selected_plans": 50,
+                "observations": 140,
+                "cases": [
+                  "02",
+                  "03",
+                  "06",
+                  "07",
+                  "104",
+                  "107",
+                  "109",
+                  "14",
+                  "15",
+                  "16",
+                  "17",
+                  "18",
+                  "21",
+                  "24",
+                  "29",
+                  "32",
+                  "36",
+                  "37",
+                  "38",
+                  "41",
+                  "49",
+                  "50",
+                  "51",
+                  "54",
+                  "58",
+                  "61",
+                  "62",
+                  "68",
+                  "73",
+                  "75",
+                  "76",
+                  "77",
+                  "78",
+                  "79",
+                  "80",
+                  "83",
+                  "84",
+                  "85",
+                  "87",
+                  "89",
+                  "90",
+                  "93",
+                  "99"
+                ],
+                "sources": 42,
+                "metrics": {
+                  "adjacent_support": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0,
+                      9
+                    ],
+                    "source_quantiles": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.5,
+                      6.5
+                    ]
+                  },
+                  "direct_consults": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0,
+                      12
+                    ],
+                    "source_quantiles": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.75,
+                      12
+                    ]
+                  },
+                  "linked_units": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0,
+                      8
+                    ],
+                    "source_quantiles": [
+                      0.0,
+                      1.0,
+                      1.0,
+                      2.0,
+                      7
+                    ]
+                  },
+                  "via_one_traffic_only": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0,
+                      25
+                    ],
+                    "source_quantiles": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0,
+                      10
+                    ]
+                  }
+                },
+                "confidence": "证据强弱按来源数、观察层次和条件判断。无校准概率。五数为各来源中位数的最小、四分位、中位、四分位、最大。仅供比较；不得引入尺寸、位置或必需关系。",
+                "label_counts": {
+                  "all": 140
+                },
+                "evidence": "H914e0b72d08dee4327a5bb74"
+              },
+              {
+                "status": "available",
+                "query": {
+                  "topic": "unit",
+                  "label": "svg",
+                  "contains": [
+                    "consultation"
+                  ]
+                },
+                "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+                "basis": "observed_svg",
+                "meaning": "svg 原观察区与 primary 回顾主归属分查。可指定包含的用途，不代表正式科室。",
+                "selected_plans": 50,
+                "observations": 20,
+                "cases": [
+                  "101",
+                  "106",
+                  "107",
+                  "110",
+                  "41",
+                  "49",
+                  "50",
+                  "51",
+                  "52",
+                  "58",
+                  "61",
+                  "68",
+                  "75"
+                ],
+                "sources": 12,
+                "metrics": {
+                  "consultations": {
+                    "n": 20,
+                    "sources": 12,
+                    "raw_range": [
+                      1,
+                      15
+                    ],
+                    "source_quantiles": [
+                      1,
+                      2.0,
+                      4.25,
+                      8.625,
+                      15
+                    ]
+                  },
+                  "external_targets": {
+                    "n": 20,
+                    "sources": 12,
+                    "raw_range": [
+                      1,
+                      7
+                    ],
+                    "source_quantiles": [
+                      1,
+                      1.375,
+                      1.75,
+                      2.25,
+                      7
+                    ]
+                  },
+                  "functions": {
+                    "n": 20,
+                    "sources": 12,
+                    "raw_range": [
+                      1,
+                      17
+                    ],
+                    "source_quantiles": [
+                      1,
+                      2.375,
+                      4.0,
+                      6.875,
+                      14.0
+                    ]
+                  },
+                  "inside_edges": {
+                    "n": 20,
+                    "sources": 12,
+                    "raw_range": [
+                      0,
+                      41
+                    ],
+                    "source_quantiles": [
+                      0,
+                      1.0,
+                      5.25,
+                      14.25,
+                      29.0
+                    ]
+                  },
+                  "members": {
+                    "n": 20,
+                    "sources": 12,
+                    "raw_range": [
+                      3,
+                      45
+                    ],
+                    "source_quantiles": [
+                      3,
+                      8.125,
+                      11.0,
+                      20.25,
+                      32.0
+                    ]
+                  },
+                  "outside_edges": {
+                    "n": 20,
+                    "sources": 12,
+                    "raw_range": [
+                      1,
+                      15
+                    ],
+                    "source_quantiles": [
+                      1.5,
+                      2.875,
+                      5.5,
+                      8.25,
+                      12
+                    ]
+                  },
+                  "supports": {
+                    "n": 20,
+                    "sources": 12,
+                    "raw_range": [
+                      0,
+                      16
+                    ],
+                    "source_quantiles": [
+                      0,
+                      0.0,
+                      0.0,
+                      1.25,
+                      10.5
+                    ]
+                  },
+                  "waits": {
+                    "n": 20,
+                    "sources": 12,
+                    "raw_range": [
+                      0,
+                      1
+                    ],
+                    "source_quantiles": [
+                      0,
+                      0.0,
+                      0.0,
+                      0.125,
+                      1.0
+                    ]
+                  }
+                },
+                "confidence": "证据强弱按来源数、观察层次和条件判断。无校准概率。五数为各来源中位数的最小、四分位、中位、四分位、最大。仅供比较；不得引入尺寸、位置或必需关系。",
+                "label_counts": {
+                  "svg": 20
+                },
+                "composition": {
+                  "building_services": [
+                    6,
+                    9
+                  ],
+                  "conference": [
+                    2,
+                    4
+                  ],
+                  "consultation": [
+                    20,
+                    108
+                  ],
+                  "corridor": [
+                    12,
+                    21
+                  ],
+                  "equipment_room": [
+                    1,
+                    1
+                  ],
+                  "examination": [
+                    3,
+                    14
+                  ],
+                  "hall": [
+                    9,
+                    13
+                  ],
+                  "imaging": [
+                    4,
+                    8
+                  ],
+                  "isolation": [
+                    2,
+                    2
+                  ],
+                  "laboratory": [
+                    2,
+                    2
+                  ],
+                  "nurse_station": [
+                    2,
+                    5
+                  ],
+                  "observation": [
+                    3,
+                    4
+                  ],
+                  "office": [
+                    4,
+                    13
+                  ],
+                  "patient_preparation": [
+                    1,
+                    1
+                  ],
+                  "pharmacy": [
+                    1,
+                    1
+                  ],
+                  "registration": [
+                    4,
+                    4
+                  ],
+                  "resuscitation": [
+                    1,
+                    1
+                  ],
+                  "retail_service": [
+                    1,
+                    1
+                  ],
+                  "service": [
+                    2,
+                    2
+                  ],
+                  "service_work_area": [
+                    4,
+                    8
+                  ],
+                  "staff_support": [
+                    3,
+                    4
+                  ],
+                  "sterile_supply": [
+                    3,
+                    3
+                  ],
+                  "storage": [
+                    6,
+                    9
+                  ],
+                  "toilet": [
+                    6,
+                    11
+                  ],
+                  "treatment": [
+                    7,
+                    15
+                  ],
+                  "triage": [
+                    2,
+                    2
+                  ],
+                  "unknown": [
+                    10,
+                    41
+                  ],
+                  "vertical_core": [
+                    4,
+                    6
+                  ],
+                  "vestibule": [
+                    1,
+                    1
+                  ],
+                  "waste_handling": [
+                    3,
+                    4
+                  ]
+                },
+                "composition_units": "[出现该用途的单元数，成员总数]。原观察区可重叠。",
+                "evidence": "Hd51f0b36f37f98c5c117000b"
+              }
+            ],
+            "boundary": "本案面积只来自场地和委托。历史几何无量纲，不能设硬约束或替代模型预测。"
+          },
+          "observation_scope": "829557fdd1dfa157"
+        }
+      },
+      {
+        "tool": "organize_ground_floor",
+        "agent": "topology",
+        "call_id": "negative-citation",
+        "task_id": "511c6ddc-7708-58f6-9f18-47147794c075",
+        "arguments": {
+          "expected_revision": 0,
+          "decision": "保留两处到达节点，在其间设一处可共享的中转点，核对分流。",
+          "brief_revision": 1,
+          "nodes": [
+            {
+              "id": "arrival_main",
+              "role": "patient"
+            },
+            {
+              "id": "arrival_side",
+              "role": "patient"
+            },
+            {
+              "id": "arrival_team",
+              "role": "staff"
+            },
+            {
+              "id": "arrival_clean",
+              "role": "logistics"
+            },
+            {
+              "id": "arrival_return",
+              "role": "waste"
+            },
+            {
+              "id": "transfer",
+              "role": "patient"
+            }
+          ],
+          "groups": {
+            "内科": "arrival_main",
+            "影像": "arrival_side"
+          },
+          "entrances": {
+            "main": "arrival_main",
+            "side": "arrival_side",
+            "team": "arrival_team",
+            "clean": "arrival_clean",
+            "return": "arrival_return"
+          },
+          "public_links": [
+            [
+              "arrival_main",
+              "transfer"
+            ],
+            [
+              "transfer",
+              "arrival_side"
+            ]
+          ],
+          "review": [],
+          "clinical_routes": [
+            {
+              "waiting": "M05:01",
+              "office": "M08:01",
+              "clinics": [
+                "M01:01",
+                "M01:02",
+                "M01:03",
+                "M01:04",
+                "M01:05",
+                "M01:06"
+              ],
+              "mode": "shared",
+              "level": "must",
+              "basis": "医护从受控后场接入诊疗分配空间，不穿越候诊。"
+            }
+          ],
+          "history_review": [
+            {
+              "id": "H-not-a-receipt",
+              "metric": "cycle_rank",
+              "entities": [
+                "main",
+                "side"
+              ],
+              "action": "prefer",
+              "reason": "历史厅廊图环秩原始范围[0, 28]。本案有内科往返影像和影像独立到达，保留两条到达责任，比较有环和无环，不按出现频率选案。",
+              "proposal": "保留两处到达节点，在其间设一处可共享的中转点，核对分流。"
+            },
+            {
+              "id": "H914e0b72d08dee4327a5bb74",
+              "metric": "direct_consults",
+              "entities": [
+                "内科",
+                "影像"
+              ],
+              "action": "reject",
+              "reason": "候诊厅记录的直连数不能证明服务人数或分诊范围。",
+              "proposal": "拒绝由直连数推定配额，沿用委托的服务归属并单核到访顺序。"
+            }
+          ]
+        },
+        "receipt": {
+          "ok": false,
+          "error": {
+            "code": "history_citation",
+            "message": "Cite a returned current H identifier and available metric"
+          }
+        }
+      },
+      {
+        "tool": "organize_ground_floor",
+        "agent": "topology",
+        "call_id": "offline7",
+        "task_id": "511c6ddc-7708-58f6-9f18-47147794c075",
+        "arguments": {
+          "expected_revision": 0,
+          "decision": "保留两处到达节点，在其间设一处可共享的中转点，核对分流。",
+          "brief_revision": 1,
+          "nodes": [
+            {
+              "id": "arrival_main",
+              "role": "patient"
+            },
+            {
+              "id": "arrival_side",
+              "role": "patient"
+            },
+            {
+              "id": "arrival_team",
+              "role": "staff"
+            },
+            {
+              "id": "arrival_clean",
+              "role": "logistics"
+            },
+            {
+              "id": "arrival_return",
+              "role": "waste"
+            },
+            {
+              "id": "transfer",
+              "role": "patient"
+            }
+          ],
+          "groups": {
+            "内科": "arrival_main",
+            "影像": "arrival_side"
+          },
+          "entrances": {
+            "main": "arrival_main",
+            "side": "arrival_side",
+            "team": "arrival_team",
+            "clean": "arrival_clean",
+            "return": "arrival_return"
+          },
+          "public_links": [
+            [
+              "arrival_main",
+              "transfer"
+            ],
+            [
+              "transfer",
+              "arrival_side"
+            ]
+          ],
+          "review": [],
+          "clinical_routes": [
+            {
+              "waiting": "M05:01",
+              "office": "M08:01",
+              "clinics": [
+                "M01:01",
+                "M01:02",
+                "M01:03",
+                "M01:04",
+                "M01:05",
+                "M01:06"
+              ],
+              "mode": "shared",
+              "level": "must",
+              "basis": "医护从受控后场接入诊疗分配空间，不穿越候诊。"
+            }
+          ],
+          "history_review": [
+            {
+              "id": "He1bf1e861b25877946a0dc59",
+              "metric": "cycle_rank",
+              "entities": [
+                "main",
+                "side"
+              ],
+              "action": "prefer",
+              "reason": "历史厅廊图环秩原始范围[0, 28]。本案有内科往返影像和影像独立到达，保留两条到达责任，比较有环和无环，不按出现频率选案。",
+              "proposal": "保留两处到达节点，在其间设一处可共享的中转点，核对分流。"
+            },
+            {
+              "id": "H914e0b72d08dee4327a5bb74",
+              "metric": "direct_consults",
+              "entities": [
+                "内科",
+                "影像"
+              ],
+              "action": "reject",
+              "reason": "候诊厅记录的直连数不能证明服务人数或分诊范围。",
+              "proposal": "拒绝由直连数推定配额，沿用委托的服务归属并单核到访顺序。"
+            }
+          ]
+        },
+        "receipt": {
+          "ok": true,
+          "data": {
+            "key": "ground_organization",
+            "revision": 1
+          }
+        },
+        "artifact": {
+          "key": "ground_organization",
+          "revision": 1
+        }
+      },
+      {
+        "tool": "consult_history",
+        "agent": "layout",
+        "call_id": "offline10",
+        "task_id": "fdab1e38-658f-535f-8be5-26f306bddb2c",
+        "arguments": {
+          "revision": 1,
+          "queries": [
+            {
+              "topic": "space",
+              "label": "hall/wait"
+            },
+            {
+              "topic": "coverage"
+            },
+            {
+              "topic": "space",
+              "label": "consultation"
+            }
+          ]
+        },
+        "receipt": {
+          "ok": true,
+          "data": {
+            "binding": "878f053c86a726a4414ddca1b697306688794f048a6c701a4bbc5b7b003e61e2",
+            "role": "layout",
+            "revision": 1,
+            "task": {
+              "rooms": 16,
+              "inventory": {
+                "consultation": 6,
+                "triage": 1,
+                "hall": 2,
+                "treatment": 1,
+                "office": 1,
+                "sterile_supply": 1,
+                "waste_handling": 1,
+                "imaging": 1,
+                "staff_support": 1,
+                "registration": 1
+              },
+              "group_counts": {
+                "内科": 12,
+                "影像": 4
+              },
+              "gate_roles": {
+                "main": "patient",
+                "side": "patient",
+                "team": "staff",
+                "clean": "logistics",
+                "return": "waste"
+              },
+              "required_contacts": 4,
+              "journeys_supplied": 7,
+              "buildable_m2": 5400.0,
+              "intent": {
+                "groups": {
+                  "内科": "arrival_main",
+                  "影像": "arrival_side"
+                },
+                "public_links": [
+                  [
+                    "arrival_main",
+                    "transfer"
+                  ],
+                  [
+                    "transfer",
+                    "arrival_side"
+                  ]
+                ],
+                "gate_nodes": {
+                  "main": "arrival_main",
+                  "side": "arrival_side",
+                  "team": "arrival_team",
+                  "clean": "arrival_clean",
+                  "return": "arrival_return"
+                },
+                "clinical_routes": [
+                  {
+                    "waiting": "M05:01",
+                    "office": "M08:01",
+                    "clinics": [
+                      "M01:01",
+                      "M01:02",
+                      "M01:03",
+                      "M01:04",
+                      "M01:05",
+                      "M01:06"
+                    ],
+                    "mode": "shared",
+                    "level": "must",
+                    "basis": "医护从受控后场接入诊疗分配空间，不穿越候诊。"
+                  }
+                ]
+              }
+            },
+            "records": [
+              {
+                "status": "available",
+                "query": {
+                  "topic": "space",
+                  "label": "hall/wait"
+                },
+                "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+                "basis": "original_polygon",
+                "meaning": "用原类型或 hall/wait、hall/arrival。面积比参照同图；质心分数按标注包围盒，非朝向。",
+                "selected_plans": 50,
+                "observations": 140,
+                "cases": [
+                  "02",
+                  "03",
+                  "06",
+                  "07",
+                  "104",
+                  "107",
+                  "109",
+                  "14",
+                  "15",
+                  "16",
+                  "17",
+                  "18",
+                  "21",
+                  "24",
+                  "29",
+                  "32",
+                  "36",
+                  "37",
+                  "38",
+                  "41",
+                  "49",
+                  "50",
+                  "51",
+                  "54",
+                  "58",
+                  "61",
+                  "62",
+                  "68",
+                  "73",
+                  "75",
+                  "76",
+                  "77",
+                  "78",
+                  "79",
+                  "80",
+                  "83",
+                  "84",
+                  "85",
+                  "87",
+                  "89",
+                  "90",
+                  "93",
+                  "99"
+                ],
+                "sources": 42,
+                "metrics": {
+                  "aspect": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      1.0004549590536842,
+                      11.432835820895523
+                    ],
+                    "source_quantiles": [
+                      1.000455,
+                      1.405068,
+                      1.839034,
+                      2.45558,
+                      5.557143
+                    ]
+                  },
+                  "centroid_offset": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0.018177278940814914,
+                      0.448545254198467
+                    ],
+                    "source_quantiles": [
+                      0.071105,
+                      0.162754,
+                      0.196483,
+                      0.255229,
+                      0.342494
+                    ]
+                  },
+                  "compactness": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0.07047927639669434,
+                      0.791012275699445
+                    ],
+                    "source_quantiles": [
+                      0.185423,
+                      0.406056,
+                      0.573637,
+                      0.665692,
+                      0.791012
+                    ]
+                  },
+                  "convex_fill": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0.23301665799062987,
+                      1.0000000000000002
+                    ],
+                    "source_quantiles": [
+                      0.498194,
+                      0.78048,
+                      0.910795,
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rectangularity": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0.1472769963583612,
+                      1.0000000000000007
+                    ],
+                    "source_quantiles": [
+                      0.318521,
+                      0.669589,
+                      0.859772,
+                      0.987916,
+                      1.0
+                    ]
+                  },
+                  "share": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0.0006541247334101021,
+                      0.3185328098450834
+                    ],
+                    "source_quantiles": [
+                      0.001084,
+                      0.013343,
+                      0.042876,
+                      0.104796,
+                      0.318533
+                    ]
+                  },
+                  "to_consult": {
+                    "n": 130,
+                    "sources": 34,
+                    "raw_range": [
+                      0.506198347107438,
+                      39.93861317303487
+                    ],
+                    "source_quantiles": [
+                      0.590234,
+                      1.761671,
+                      2.779615,
+                      6.714749,
+                      20.039382
+                    ]
+                  },
+                  "to_median": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0.5113636363636364,
+                      45.980540795991054
+                    ],
+                    "source_quantiles": [
+                      0.966907,
+                      2.418128,
+                      3.839261,
+                      6.067771,
+                      45.980541
+                    ]
+                  },
+                  "x_fraction": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0.07169811320754717,
+                      0.9604115225623506
+                    ],
+                    "source_quantiles": [
+                      0.133494,
+                      0.334926,
+                      0.490986,
+                      0.604058,
+                      0.833531
+                    ]
+                  },
+                  "y_fraction": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0.04801200300075019,
+                      0.9785771582122819
+                    ],
+                    "source_quantiles": [
+                      0.195718,
+                      0.36468,
+                      0.484626,
+                      0.59047,
+                      0.849541
+                    ]
+                  }
+                },
+                "confidence": "证据强弱按来源数、观察层次和条件判断。无校准概率。五数为各来源中位数的最小、四分位、中位、四分位、最大。仅供比较；不得引入尺寸、位置或必需关系。",
+                "label_counts": {
+                  "hall/wait": 140
+                },
+                "evidence": "H22d4af22c7e117c7310cfc2b"
+              },
+              {
+                "status": "available",
+                "query": {
+                  "topic": "coverage"
+                },
+                "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+                "basis": "indoor_coverage",
+                "meaning": "室内标注并集，非建筑外墙。交通含所有厅和走廊，含候诊。",
+                "selected_plans": 50,
+                "observations": 50,
+                "cases": [
+                  "02",
+                  "03",
+                  "06",
+                  "07",
+                  "101",
+                  "104",
+                  "106",
+                  "107",
+                  "109",
+                  "110",
+                  "14",
+                  "15",
+                  "16",
+                  "17",
+                  "18",
+                  "21",
+                  "24",
+                  "27",
+                  "29",
+                  "32",
+                  "36",
+                  "37",
+                  "38",
+                  "41",
+                  "43",
+                  "49",
+                  "50",
+                  "51",
+                  "52",
+                  "54",
+                  "58",
+                  "61",
+                  "62",
+                  "66",
+                  "68",
+                  "73",
+                  "75",
+                  "76",
+                  "77",
+                  "78",
+                  "79",
+                  "80",
+                  "83",
+                  "84",
+                  "85",
+                  "87",
+                  "89",
+                  "90",
+                  "93",
+                  "99"
+                ],
+                "sources": 49,
+                "metrics": {
+                  "aspect": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      1.024974515800204,
+                      4.906991260923845
+                    ],
+                    "source_quantiles": [
+                      1.024975,
+                      1.254176,
+                      1.468373,
+                      1.981395,
+                      4.906991
+                    ]
+                  },
+                  "compactness": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0.0017223613189385155,
+                      0.7490812011786452
+                    ],
+                    "source_quantiles": [
+                      0.001722,
+                      0.017809,
+                      0.107894,
+                      0.271572,
+                      0.749081
+                    ]
+                  },
+                  "consult_share": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0.0,
+                      0.3124326038417987
+                    ],
+                    "source_quantiles": [
+                      0.0,
+                      0.00904,
+                      0.047992,
+                      0.107202,
+                      0.312433
+                    ]
+                  },
+                  "convex_fill": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0.46285286174250384,
+                      0.9946629319807714
+                    ],
+                    "source_quantiles": [
+                      0.462853,
+                      0.712582,
+                      0.84005,
+                      0.905621,
+                      0.994663
+                    ]
+                  },
+                  "coverage_over_sum": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0.9999989690245712,
+                      1.0000000000000002
+                    ],
+                    "source_quantiles": [
+                      0.999999,
+                      1.0,
+                      1.0,
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "hall_share": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0.0,
+                      0.5925494443381213
+                    ],
+                    "source_quantiles": [
+                      0.0,
+                      0.153633,
+                      0.210887,
+                      0.286433,
+                      0.592549
+                    ]
+                  },
+                  "rectangularity": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0.36791018625233635,
+                      0.9893825301204819
+                    ],
+                    "source_quantiles": [
+                      0.36791,
+                      0.607615,
+                      0.750351,
+                      0.859659,
+                      0.989383
+                    ]
+                  },
+                  "traffic_share": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0.0,
+                      0.6534246529556488
+                    ],
+                    "source_quantiles": [
+                      0.0,
+                      0.291589,
+                      0.39118,
+                      0.468825,
+                      0.653425
+                    ]
+                  },
+                  "wait_share": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0.0,
+                      0.5693689464198769
+                    ],
+                    "source_quantiles": [
+                      0.0,
+                      0.019134,
+                      0.082794,
+                      0.182918,
+                      0.569369
+                    ]
+                  },
+                  "waiting_to_consults": {
+                    "n": 35,
+                    "sources": 34,
+                    "raw_range": [
+                      0.09584508549817286,
+                      16.329713255180135
+                    ],
+                    "source_quantiles": [
+                      0.095845,
+                      0.833019,
+                      1.405621,
+                      2.714833,
+                      16.329713
+                    ]
+                  }
+                },
+                "confidence": "证据强弱按来源数、观察层次和条件判断。无校准概率。五数为各来源中位数的最小、四分位、中位、四分位、最大。仅供比较；不得引入尺寸、位置或必需关系。",
+                "label_counts": {
+                  "all": 50
+                },
+                "evidence": "H8bfef68087d741e0e5f25b0f"
+              },
+              {
+                "status": "available",
+                "query": {
+                  "topic": "space",
+                  "label": "consultation"
+                },
+                "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+                "basis": "original_polygon",
+                "meaning": "用原类型或 hall/wait、hall/arrival。面积比参照同图；质心分数按标注包围盒，非朝向。",
+                "selected_plans": 50,
+                "observations": 455,
+                "cases": [
+                  "02",
+                  "03",
+                  "06",
+                  "07",
+                  "101",
+                  "104",
+                  "106",
+                  "107",
+                  "110",
+                  "14",
+                  "15",
+                  "16",
+                  "17",
+                  "18",
+                  "21",
+                  "29",
+                  "32",
+                  "41",
+                  "49",
+                  "50",
+                  "51",
+                  "52",
+                  "54",
+                  "58",
+                  "61",
+                  "62",
+                  "68",
+                  "73",
+                  "75",
+                  "77",
+                  "78",
+                  "79",
+                  "80",
+                  "83",
+                  "84",
+                  "85",
+                  "87",
+                  "89",
+                  "99"
+                ],
+                "sources": 38,
+                "metrics": {
+                  "aspect": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      1.0,
+                      2.683333333333333
+                    ],
+                    "source_quantiles": [
+                      1.017241,
+                      1.25489,
+                      1.348887,
+                      1.467359,
+                      2.271469
+                    ]
+                  },
+                  "centroid_offset": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      0.02495190927940118,
+                      0.4616850609433762
+                    ],
+                    "source_quantiles": [
+                      0.077779,
+                      0.176752,
+                      0.220141,
+                      0.304372,
+                      0.389615
+                    ]
+                  },
+                  "compactness": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      0.3861769390829512,
+                      0.8081762404755847
+                    ],
+                    "source_quantiles": [
+                      0.429913,
+                      0.746999,
+                      0.766349,
+                      0.770293,
+                      0.785341
+                    ]
+                  },
+                  "convex_fill": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      0.6699266503667481,
+                      1.0000000000000002
+                    ],
+                    "source_quantiles": [
+                      0.749731,
+                      1.0,
+                      1.0,
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rectangularity": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      0.5036764705882353,
+                      1.000000000000412
+                    ],
+                    "source_quantiles": [
+                      0.617901,
+                      1.0,
+                      1.0,
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "share": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      0.0002668819372049974,
+                      0.13729240073454912
+                    ],
+                    "source_quantiles": [
+                      0.000678,
+                      0.002959,
+                      0.011832,
+                      0.048336,
+                      0.137292
+                    ]
+                  },
+                  "to_consult": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      0.19632519506670024,
+                      20.01165632637714
+                    ],
+                    "source_quantiles": [
+                      1.0,
+                      1.0,
+                      1.0,
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "to_median": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      0.23799817041754512,
+                      11.673831980697521
+                    ],
+                    "source_quantiles": [
+                      0.289735,
+                      0.854917,
+                      1.000322,
+                      1.301411,
+                      5.269231
+                    ]
+                  },
+                  "x_fraction": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      0.011007338225483656,
+                      0.9644444444444444
+                    ],
+                    "source_quantiles": [
+                      0.11284,
+                      0.306092,
+                      0.464906,
+                      0.642487,
+                      0.869273
+                    ]
+                  },
+                  "y_fraction": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      0.025367612770852112,
+                      0.9848087021755438
+                    ],
+                    "source_quantiles": [
+                      0.099678,
+                      0.312392,
+                      0.476779,
+                      0.734294,
+                      0.936984
+                    ]
+                  }
+                },
+                "confidence": "证据强弱按来源数、观察层次和条件判断。无校准概率。五数为各来源中位数的最小、四分位、中位、四分位、最大。仅供比较；不得引入尺寸、位置或必需关系。",
+                "label_counts": {
+                  "consultation": 455
+                },
+                "evidence": "H188264cd0fa5b23ac417f8ae"
+              }
+            ],
+            "boundary": "本案面积只来自场地和委托。历史几何无量纲，不能设硬约束或替代模型预测。"
+          },
+          "observation_scope": "b9c52600788d8fa0"
+        }
+      },
+      {
+        "tool": "study_ground_floor",
+        "agent": "layout",
+        "call_id": "offline11",
+        "task_id": "fdab1e38-658f-535f-8be5-26f306bddb2c",
+        "arguments": {
+          "expected_revision": 0,
+          "decision": "核验本版组织，保留已声明的面积和医护接入；不求解。",
+          "organization_revision": 1,
+          "history_review": [
+            {
+              "id": "H22d4af22c7e117c7310cfc2b",
+              "metric": "to_consult",
+              "entities": [
+                "M05:01",
+                "M01:01"
+              ],
+              "action": "reject",
+              "reason": "历史候诊与同图诊室中位面积之比，来源中位数为2.779615。委托两房名义面积比为3.75，不能以历史中位数改写净面积和临床范围。",
+              "proposal": "保留内科候诊与诊室的任务书面积，复核中转与分配段的穿行冲突。"
+            },
+            {
+              "id": "H8bfef68087d741e0e5f25b0f",
+              "metric": "rectangularity",
+              "entities": [
+                "main",
+                "side",
+                "team",
+                "clean",
+                "return"
+              ],
+              "action": "reject",
+              "reason": "标注覆盖并集未必是建筑边界，可建范围也不等于全层轮廓。",
+              "proposal": "请保留不同公共连接方式，不能从覆盖矩形度锁定外形或入口位置。"
+            },
+            {
+              "id": "H188264cd0fa5b23ac417f8ae",
+              "metric": "aspect",
+              "entities": [
+                "M01:01",
+                "M01:02",
+                "M01:03",
+                "M01:04",
+                "M01:05",
+                "M01:06"
+              ],
+              "action": "prefer",
+              "reason": "另测离散程度与逐房适用性，明确选择一个历史分位用于敏感性检查。",
+              "proposal": "仅提供指定房号的形状参考，不据此修改诊室面积、位置和门的权限。",
+              "aspect_reference": "q1"
+            }
+          ]
+        },
+        "receipt": {
+          "ok": true,
+          "data": {
+            "key": "ground_study",
+            "revision": 1
+          }
+        },
+        "artifact": {
+          "key": "ground_study",
+          "revision": 1
+        }
+      }
+    ],
+    "feedback": {
+      "study_revision": 1,
+      "to": "topology",
+      "organization_revision": 1,
+      "blockers": [
+        "role_id_geometry_compiler"
+      ],
+      "decisions": [
+        {
+          "id": "H22d4af22c7e117c7310cfc2b",
+          "action": "reject",
+          "entities": [
+            "M05:01",
+            "M01:01"
+          ],
+          "reason": "历史候诊与同图诊室中位面积之比，来源中位数为2.779615。委托两房名义面积比为3.75，不能以历史中位数改写净面积和临床范围。",
+          "proposal": "保留内科候诊与诊室的任务书面积，复核中转与分配段的穿行冲突。"
+        },
+        {
+          "id": "H8bfef68087d741e0e5f25b0f",
+          "action": "reject",
+          "entities": [
+            "main",
+            "side",
+            "team",
+            "clean",
+            "return"
+          ],
+          "reason": "标注覆盖并集未必是建筑边界，可建范围也不等于全层轮廓。",
+          "proposal": "请保留不同公共连接方式，不能从覆盖矩形度锁定外形或入口位置。"
+        },
+        {
+          "id": "H188264cd0fa5b23ac417f8ae",
+          "action": "prefer",
+          "entities": [
+            "M01:01",
+            "M01:02",
+            "M01:03",
+            "M01:04",
+            "M01:05",
+            "M01:06"
+          ],
+          "reason": "另测离散程度与逐房适用性，明确选择一个历史分位用于敏感性检查。",
+          "proposal": "仅提供指定房号的形状参考，不据此修改诊室面积、位置和门的权限。"
+        }
+      ],
+      "unrepresentable_type_scope": []
+    },
+    "advice": {
+      "rooms": {
+        "M01:01": {
+          "evidence": "H188264cd0fa5b23ac417f8ae",
+          "reference": "q1",
+          "use": "consultation",
+          "aspect": 1.25489
+        },
+        "M01:02": {
+          "evidence": "H188264cd0fa5b23ac417f8ae",
+          "reference": "q1",
+          "use": "consultation",
+          "aspect": 1.25489
+        },
+        "M01:03": {
+          "evidence": "H188264cd0fa5b23ac417f8ae",
+          "reference": "q1",
+          "use": "consultation",
+          "aspect": 1.25489
+        },
+        "M01:04": {
+          "evidence": "H188264cd0fa5b23ac417f8ae",
+          "reference": "q1",
+          "use": "consultation",
+          "aspect": 1.25489
+        },
+        "M01:05": {
+          "evidence": "H188264cd0fa5b23ac417f8ae",
+          "reference": "q1",
+          "use": "consultation",
+          "aspect": 1.25489
+        },
+        "M01:06": {
+          "evidence": "H188264cd0fa5b23ac417f8ae",
+          "reference": "q1",
+          "use": "consultation",
+          "aspect": 1.25489
+        }
+      },
+      "limited": [],
+      "consumer": {
+        "types": {
+          "consultation": {
+            "aspect": 1.25489
+          }
+        }
+      },
+      "applied": false
+    }
+  },
+  {
+    "summary": {
+      "variant": "cycle",
+      "organization": "e1dcf0392803a0c24eade0c3dfdda349f7ebe5f4b8ad944d45f2917488580f24",
+      "advisory": {
+        "types": {
+          "consultation": {
+            "aspect": 1.467359
+          }
+        }
+      },
+      "limited": [],
+      "graph": "1fdf755b8bd7babb2bf8d54a53053ba675d26c5b1538a18d92284863d824756f",
+      "links": 3,
+      "cycle_rank": 1,
+      "nodes": 25,
+      "relations": 42,
+      "negative_test": "history_citation",
+      "floor": 0,
+      "blockers": [
+        "role_id_geometry_compiler"
+      ]
+    },
+    "input": "15820ddf3b032f48757bb92adb01a4ae3e86c33d65148e52e10d5a867258e656",
+    "controller": "manual counterfactual, no LLM",
+    "steps": 16,
+    "budget": 20,
+    "gates": {
+      "main": {
+        "node": "arrival_main",
+        "role": "patient",
+        "point": [
+          100,
+          0
+        ],
+        "groups": []
+      },
+      "side": {
+        "node": "arrival_side",
+        "role": "patient",
+        "point": [
+          200,
+          60
+        ],
+        "groups": [
+          "影像"
+        ]
+      },
+      "team": {
+        "node": "arrival_team",
+        "role": "staff",
+        "point": [
+          94,
+          120
+        ],
+        "groups": []
+      },
+      "clean": {
+        "node": "arrival_clean",
+        "role": "logistics",
+        "point": [
+          45,
+          120
+        ],
+        "groups": []
+      },
+      "return": {
+        "node": "arrival_return",
+        "role": "waste",
+        "point": [
+          54,
+          120
+        ],
+        "groups": []
+      }
+    },
+    "compiled_edges": [
+      {
+        "id": "L1/transfer",
+        "a": "arrival_main",
+        "b": "transfer",
+        "type": "open",
+        "level": "must",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "source": "topology",
+        "basis": "Topology public organization",
+        "width": 1.8
+      },
+      {
+        "id": "L2/arrival_side",
+        "a": "transfer",
+        "b": "arrival_side",
+        "type": "open",
+        "level": "must",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "source": "topology",
+        "basis": "Topology public organization",
+        "width": 1.8
+      },
+      {
+        "id": "L3/arrival_side",
+        "a": "arrival_main",
+        "b": "arrival_side",
+        "type": "open",
+        "level": "must",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "source": "topology",
+        "basis": "Topology public organization",
+        "width": 1.8
+      }
+    ],
+    "topical_decisions": [
+      {
+        "id": "He1bf1e861b25877946a0dc59",
+        "metric": "cycle_rank",
+        "entities": [
+          "main",
+          "side"
+        ],
+        "action": "prefer",
+        "reason": "历史厅廊图环秩原始范围[0, 28]。本案有内科往返影像和影像独立到达，保留两条到达责任，比较有环和无环，不按出现频率选案。",
+        "proposal": "比较经中转节点和直达两种走法。保留直达边，核对回诊与初诊是否可以分流。",
+        "binding": "69b70b2139758de3ce71892c0f1d59c32c5827d130cb001b995df54fbe268152",
+        "query": {
+          "topic": "network"
+        },
+        "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+        "basis": "reviewed_graph",
+        "sources": 49,
+        "statistic": {
+          "n": 50,
+          "sources": 49,
+          "raw_range": [
+            0,
+            28
+          ],
+          "source_quantiles": [
+            0,
+            0.0,
+            1.0,
+            2.0,
+            28
+          ]
+        },
+        "advisory_only": true
+      },
+      {
+        "id": "H914e0b72d08dee4327a5bb74",
+        "metric": "direct_consults",
+        "entities": [
+          "内科",
+          "影像"
+        ],
+        "action": "reject",
+        "reason": "候诊厅记录的直连数不能证明服务人数或分诊范围。",
+        "proposal": "拒绝由直连数推定配额，沿用委托的服务归属并单核到访顺序。",
+        "binding": "69b70b2139758de3ce71892c0f1d59c32c5827d130cb001b995df54fbe268152",
+        "query": {
+          "topic": "waiting"
+        },
+        "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+        "basis": "name_and_reviewed_links",
+        "sources": 42,
+        "statistic": {
+          "n": 140,
+          "sources": 42,
+          "raw_range": [
+            0,
+            12
+          ],
+          "source_quantiles": [
+            0.0,
+            0.0,
+            0.0,
+            0.75,
+            12
+          ]
+        },
+        "advisory_only": true
+      }
+    ],
+    "layout_review": [
+      {
+        "id": "H22d4af22c7e117c7310cfc2b",
+        "metric": "to_consult",
+        "entities": [
+          "M05:01",
+          "M01:01"
+        ],
+        "action": "reject",
+        "reason": "历史候诊与同图诊室中位面积之比，来源中位数为2.779615。委托两房名义面积比为3.75，不能以历史中位数改写净面积和临床范围。",
+        "proposal": "保留内科候诊与诊室的任务书面积，复核中转与分配段的穿行冲突。",
+        "binding": "a6c53193f8c731a787a8e95d9d9165e1ee8706a81b524c1967fb56606666d66b",
+        "query": {
+          "topic": "space",
+          "label": "hall/wait"
+        },
+        "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+        "basis": "original_polygon",
+        "sources": 34,
+        "statistic": {
+          "n": 130,
+          "sources": 34,
+          "raw_range": [
+            0.506198347107438,
+            39.93861317303487
+          ],
+          "source_quantiles": [
+            0.590234,
+            1.761671,
+            2.779615,
+            6.714749,
+            20.039382
+          ]
+        },
+        "advisory_only": true
+      },
+      {
+        "id": "H8bfef68087d741e0e5f25b0f",
+        "metric": "rectangularity",
+        "entities": [
+          "main",
+          "side",
+          "team",
+          "clean",
+          "return"
+        ],
+        "action": "reject",
+        "reason": "标注覆盖并集未必是建筑边界，可建范围也不等于全层轮廓。",
+        "proposal": "请保留不同公共连接方式，不能从覆盖矩形度锁定外形或入口位置。",
+        "binding": "a6c53193f8c731a787a8e95d9d9165e1ee8706a81b524c1967fb56606666d66b",
+        "query": {
+          "topic": "coverage"
+        },
+        "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+        "basis": "indoor_coverage",
+        "sources": 49,
+        "statistic": {
+          "n": 50,
+          "sources": 49,
+          "raw_range": [
+            0.36791018625233635,
+            0.9893825301204819
+          ],
+          "source_quantiles": [
+            0.36791,
+            0.607615,
+            0.750351,
+            0.859659,
+            0.989383
+          ]
+        },
+        "advisory_only": true
+      },
+      {
+        "id": "H188264cd0fa5b23ac417f8ae",
+        "metric": "aspect",
+        "entities": [
+          "M01:01",
+          "M01:02",
+          "M01:03",
+          "M01:04",
+          "M01:05",
+          "M01:06"
+        ],
+        "action": "prefer",
+        "reason": "另测离散程度与逐房适用性，明确选择一个历史分位用于敏感性检查。",
+        "proposal": "仅提供指定房号的形状参考，不据此修改诊室面积、位置和门的权限。",
+        "aspect_reference": "q3",
+        "binding": "a6c53193f8c731a787a8e95d9d9165e1ee8706a81b524c1967fb56606666d66b",
+        "query": {
+          "topic": "space",
+          "label": "consultation"
+        },
+        "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+        "basis": "original_polygon",
+        "sources": 38,
+        "statistic": {
+          "n": 455,
+          "sources": 38,
+          "raw_range": [
+            1.0,
+            2.683333333333333
+          ],
+          "source_quantiles": [
+            1.017241,
+            1.25489,
+            1.348887,
+            1.467359,
+            2.271469
+          ]
+        },
+        "advisory_only": true
+      }
+    ],
+    "evidence": [
+      {
+        "tool": "program_ground_floor",
+        "agent": "analyst",
+        "call_id": "offline2",
+        "task_id": "7f8782bc-365a-5bc6-8da8-f66a1ca0845b",
+        "arguments": {
+          "expected_revision": 0,
+          "decision": "冻结任务书与审批条件不变，脚本仅验证接口。",
+          "project_revision": 1,
+          "contract_sha256": "44eaec452fa0b1e3f43c4e302158bd7a77e696fb88932ad37744df5a6c69b041"
+        },
+        "receipt": {
+          "ok": true,
+          "data": {
+            "key": "design_brief",
+            "revision": 1
+          }
+        },
+        "artifact": {
+          "key": "design_brief",
+          "revision": 1
+        }
+      },
+      {
+        "tool": "consult_access",
+        "agent": "topology",
+        "call_id": "offline5",
+        "task_id": "6b20d68a-6902-58ef-a583-edfd105c4994",
+        "arguments": {
+          "brief_revision": 1
+        },
+        "receipt": {
+          "ok": true,
+          "data": {
+            "brief_revision": 1,
+            "model": "none",
+            "status": "disabled",
+            "input_sha256": "0314e863188cd832eef80391e3b8edb9a299cede4c4672b3072dbb490d5baf22",
+            "checkpoint": null,
+            "meaning": "Unconfirmed access candidates and uncalibrated ranking logits. A candidate never grants access or confirms a door. FOY/SPINE, if present, are inference proxies.",
+            "inference_provenance": {
+              "feature_protocol": null,
+              "requested_budget": null,
+              "budget": 0,
+              "requested_model": "none"
+            },
+            "candidates": {}
+          }
+        }
+      },
+      {
+        "tool": "consult_history",
+        "agent": "topology",
+        "call_id": "offline6",
+        "task_id": "6b20d68a-6902-58ef-a583-edfd105c4994",
+        "arguments": {
+          "revision": 1,
+          "queries": [
+            {
+              "topic": "network"
+            },
+            {
+              "topic": "waiting"
+            },
+            {
+              "topic": "unit",
+              "label": "svg",
+              "contains": [
+                "consultation"
+              ]
+            }
+          ]
+        },
+        "receipt": {
+          "ok": true,
+          "data": {
+            "binding": "69b70b2139758de3ce71892c0f1d59c32c5827d130cb001b995df54fbe268152",
+            "role": "topology",
+            "revision": 1,
+            "task": {
+              "rooms": 16,
+              "inventory": {
+                "consultation": 6,
+                "triage": 1,
+                "hall": 2,
+                "treatment": 1,
+                "office": 1,
+                "sterile_supply": 1,
+                "waste_handling": 1,
+                "imaging": 1,
+                "staff_support": 1,
+                "registration": 1
+              },
+              "group_counts": {
+                "内科": 12,
+                "影像": 4
+              },
+              "gate_roles": {
+                "main": "patient",
+                "side": "patient",
+                "team": "staff",
+                "clean": "logistics",
+                "return": "waste"
+              },
+              "required_contacts": 4,
+              "journeys_supplied": 7,
+              "buildable_m2": 5400.0
+            },
+            "records": [
+              {
+                "status": "available",
+                "query": {
+                  "topic": "network"
+                },
+                "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+                "basis": "reviewed_graph",
+                "meaning": "厅与走廊诱导图。分支、环、名称可共存。共享按主归属，未记录不等于没有。",
+                "selected_plans": 50,
+                "observations": 50,
+                "cases": [
+                  "02",
+                  "03",
+                  "06",
+                  "07",
+                  "101",
+                  "104",
+                  "106",
+                  "107",
+                  "109",
+                  "110",
+                  "14",
+                  "15",
+                  "16",
+                  "17",
+                  "18",
+                  "21",
+                  "24",
+                  "27",
+                  "29",
+                  "32",
+                  "36",
+                  "37",
+                  "38",
+                  "41",
+                  "43",
+                  "49",
+                  "50",
+                  "51",
+                  "52",
+                  "54",
+                  "58",
+                  "61",
+                  "62",
+                  "66",
+                  "68",
+                  "73",
+                  "75",
+                  "76",
+                  "77",
+                  "78",
+                  "79",
+                  "80",
+                  "83",
+                  "84",
+                  "85",
+                  "87",
+                  "89",
+                  "90",
+                  "93",
+                  "99"
+                ],
+                "sources": 49,
+                "metrics": {
+                  "branches": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      31
+                    ],
+                    "source_quantiles": [
+                      0,
+                      0.0,
+                      1.0,
+                      5.0,
+                      31
+                    ]
+                  },
+                  "components": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      7
+                    ],
+                    "source_quantiles": [
+                      0,
+                      1.0,
+                      2.0,
+                      3.0,
+                      7
+                    ]
+                  },
+                  "cycle_rank": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      28
+                    ],
+                    "source_quantiles": [
+                      0,
+                      0.0,
+                      1.0,
+                      2.0,
+                      28
+                    ]
+                  },
+                  "gates": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      18
+                    ],
+                    "source_quantiles": [
+                      0,
+                      2.0,
+                      4.0,
+                      7.0,
+                      18
+                    ]
+                  },
+                  "halls": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      36
+                    ],
+                    "source_quantiles": [
+                      0,
+                      2.0,
+                      3.0,
+                      7.0,
+                      36
+                    ]
+                  },
+                  "links": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      129
+                    ],
+                    "source_quantiles": [
+                      0,
+                      2.0,
+                      8.0,
+                      17.0,
+                      129
+                    ]
+                  },
+                  "named_street_nodes": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      7
+                    ],
+                    "source_quantiles": [
+                      0,
+                      0.0,
+                      0.0,
+                      0.0,
+                      7
+                    ]
+                  },
+                  "open_courts": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      5
+                    ],
+                    "source_quantiles": [
+                      0,
+                      0.0,
+                      0.0,
+                      0.0,
+                      5
+                    ]
+                  },
+                  "primary_multi": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      1,
+                      74
+                    ],
+                    "source_quantiles": [
+                      1,
+                      4.0,
+                      7.0,
+                      14.0,
+                      74
+                    ]
+                  },
+                  "shared_contacts": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      25
+                    ],
+                    "source_quantiles": [
+                      0,
+                      1.0,
+                      3.0,
+                      9.0,
+                      25
+                    ]
+                  },
+                  "svg_multi": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      16
+                    ],
+                    "source_quantiles": [
+                      0,
+                      0.0,
+                      0.0,
+                      4.0,
+                      16
+                    ]
+                  },
+                  "transit_nodes": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0,
+                      103
+                    ],
+                    "source_quantiles": [
+                      0,
+                      4.0,
+                      7.0,
+                      20.0,
+                      103
+                    ]
+                  }
+                },
+                "confidence": "证据强弱按来源数、观察层次和条件判断。无校准概率。五数为各来源中位数的最小、四分位、中位、四分位、最大。仅供比较；不得引入尺寸、位置或必需关系。",
+                "label_counts": {
+                  "all": 50
+                },
+                "evidence": "He1bf1e861b25877946a0dc59"
+              },
+              {
+                "status": "available",
+                "query": {
+                  "topic": "waiting"
+                },
+                "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+                "basis": "name_and_reviewed_links",
+                "meaning": "厅名候诊线索，直连或隔一个厅廊的诊室数，不证明服务范围或人数。",
+                "selected_plans": 50,
+                "observations": 140,
+                "cases": [
+                  "02",
+                  "03",
+                  "06",
+                  "07",
+                  "104",
+                  "107",
+                  "109",
+                  "14",
+                  "15",
+                  "16",
+                  "17",
+                  "18",
+                  "21",
+                  "24",
+                  "29",
+                  "32",
+                  "36",
+                  "37",
+                  "38",
+                  "41",
+                  "49",
+                  "50",
+                  "51",
+                  "54",
+                  "58",
+                  "61",
+                  "62",
+                  "68",
+                  "73",
+                  "75",
+                  "76",
+                  "77",
+                  "78",
+                  "79",
+                  "80",
+                  "83",
+                  "84",
+                  "85",
+                  "87",
+                  "89",
+                  "90",
+                  "93",
+                  "99"
+                ],
+                "sources": 42,
+                "metrics": {
+                  "adjacent_support": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0,
+                      9
+                    ],
+                    "source_quantiles": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.5,
+                      6.5
+                    ]
+                  },
+                  "direct_consults": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0,
+                      12
+                    ],
+                    "source_quantiles": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      0.75,
+                      12
+                    ]
+                  },
+                  "linked_units": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0,
+                      8
+                    ],
+                    "source_quantiles": [
+                      0.0,
+                      1.0,
+                      1.0,
+                      2.0,
+                      7
+                    ]
+                  },
+                  "via_one_traffic_only": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0,
+                      25
+                    ],
+                    "source_quantiles": [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0,
+                      10
+                    ]
+                  }
+                },
+                "confidence": "证据强弱按来源数、观察层次和条件判断。无校准概率。五数为各来源中位数的最小、四分位、中位、四分位、最大。仅供比较；不得引入尺寸、位置或必需关系。",
+                "label_counts": {
+                  "all": 140
+                },
+                "evidence": "H914e0b72d08dee4327a5bb74"
+              },
+              {
+                "status": "available",
+                "query": {
+                  "topic": "unit",
+                  "label": "svg",
+                  "contains": [
+                    "consultation"
+                  ]
+                },
+                "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+                "basis": "observed_svg",
+                "meaning": "svg 原观察区与 primary 回顾主归属分查。可指定包含的用途，不代表正式科室。",
+                "selected_plans": 50,
+                "observations": 20,
+                "cases": [
+                  "101",
+                  "106",
+                  "107",
+                  "110",
+                  "41",
+                  "49",
+                  "50",
+                  "51",
+                  "52",
+                  "58",
+                  "61",
+                  "68",
+                  "75"
+                ],
+                "sources": 12,
+                "metrics": {
+                  "consultations": {
+                    "n": 20,
+                    "sources": 12,
+                    "raw_range": [
+                      1,
+                      15
+                    ],
+                    "source_quantiles": [
+                      1,
+                      2.0,
+                      4.25,
+                      8.625,
+                      15
+                    ]
+                  },
+                  "external_targets": {
+                    "n": 20,
+                    "sources": 12,
+                    "raw_range": [
+                      1,
+                      7
+                    ],
+                    "source_quantiles": [
+                      1,
+                      1.375,
+                      1.75,
+                      2.25,
+                      7
+                    ]
+                  },
+                  "functions": {
+                    "n": 20,
+                    "sources": 12,
+                    "raw_range": [
+                      1,
+                      17
+                    ],
+                    "source_quantiles": [
+                      1,
+                      2.375,
+                      4.0,
+                      6.875,
+                      14.0
+                    ]
+                  },
+                  "inside_edges": {
+                    "n": 20,
+                    "sources": 12,
+                    "raw_range": [
+                      0,
+                      41
+                    ],
+                    "source_quantiles": [
+                      0,
+                      1.0,
+                      5.25,
+                      14.25,
+                      29.0
+                    ]
+                  },
+                  "members": {
+                    "n": 20,
+                    "sources": 12,
+                    "raw_range": [
+                      3,
+                      45
+                    ],
+                    "source_quantiles": [
+                      3,
+                      8.125,
+                      11.0,
+                      20.25,
+                      32.0
+                    ]
+                  },
+                  "outside_edges": {
+                    "n": 20,
+                    "sources": 12,
+                    "raw_range": [
+                      1,
+                      15
+                    ],
+                    "source_quantiles": [
+                      1.5,
+                      2.875,
+                      5.5,
+                      8.25,
+                      12
+                    ]
+                  },
+                  "supports": {
+                    "n": 20,
+                    "sources": 12,
+                    "raw_range": [
+                      0,
+                      16
+                    ],
+                    "source_quantiles": [
+                      0,
+                      0.0,
+                      0.0,
+                      1.25,
+                      10.5
+                    ]
+                  },
+                  "waits": {
+                    "n": 20,
+                    "sources": 12,
+                    "raw_range": [
+                      0,
+                      1
+                    ],
+                    "source_quantiles": [
+                      0,
+                      0.0,
+                      0.0,
+                      0.125,
+                      1.0
+                    ]
+                  }
+                },
+                "confidence": "证据强弱按来源数、观察层次和条件判断。无校准概率。五数为各来源中位数的最小、四分位、中位、四分位、最大。仅供比较；不得引入尺寸、位置或必需关系。",
+                "label_counts": {
+                  "svg": 20
+                },
+                "composition": {
+                  "building_services": [
+                    6,
+                    9
+                  ],
+                  "conference": [
+                    2,
+                    4
+                  ],
+                  "consultation": [
+                    20,
+                    108
+                  ],
+                  "corridor": [
+                    12,
+                    21
+                  ],
+                  "equipment_room": [
+                    1,
+                    1
+                  ],
+                  "examination": [
+                    3,
+                    14
+                  ],
+                  "hall": [
+                    9,
+                    13
+                  ],
+                  "imaging": [
+                    4,
+                    8
+                  ],
+                  "isolation": [
+                    2,
+                    2
+                  ],
+                  "laboratory": [
+                    2,
+                    2
+                  ],
+                  "nurse_station": [
+                    2,
+                    5
+                  ],
+                  "observation": [
+                    3,
+                    4
+                  ],
+                  "office": [
+                    4,
+                    13
+                  ],
+                  "patient_preparation": [
+                    1,
+                    1
+                  ],
+                  "pharmacy": [
+                    1,
+                    1
+                  ],
+                  "registration": [
+                    4,
+                    4
+                  ],
+                  "resuscitation": [
+                    1,
+                    1
+                  ],
+                  "retail_service": [
+                    1,
+                    1
+                  ],
+                  "service": [
+                    2,
+                    2
+                  ],
+                  "service_work_area": [
+                    4,
+                    8
+                  ],
+                  "staff_support": [
+                    3,
+                    4
+                  ],
+                  "sterile_supply": [
+                    3,
+                    3
+                  ],
+                  "storage": [
+                    6,
+                    9
+                  ],
+                  "toilet": [
+                    6,
+                    11
+                  ],
+                  "treatment": [
+                    7,
+                    15
+                  ],
+                  "triage": [
+                    2,
+                    2
+                  ],
+                  "unknown": [
+                    10,
+                    41
+                  ],
+                  "vertical_core": [
+                    4,
+                    6
+                  ],
+                  "vestibule": [
+                    1,
+                    1
+                  ],
+                  "waste_handling": [
+                    3,
+                    4
+                  ]
+                },
+                "composition_units": "[出现该用途的单元数，成员总数]。原观察区可重叠。",
+                "evidence": "Hd51f0b36f37f98c5c117000b"
+              }
+            ],
+            "boundary": "本案面积只来自场地和委托。历史几何无量纲，不能设硬约束或替代模型预测。"
+          },
+          "observation_scope": "c51d485e6bbfb551"
+        }
+      },
+      {
+        "tool": "organize_ground_floor",
+        "agent": "topology",
+        "call_id": "negative-citation",
+        "task_id": "6b20d68a-6902-58ef-a583-edfd105c4994",
+        "arguments": {
+          "expected_revision": 0,
+          "decision": "比较经中转节点和直达两种走法。保留直达边，核对回诊与初诊是否可以分流。",
+          "brief_revision": 1,
+          "nodes": [
+            {
+              "id": "arrival_main",
+              "role": "patient"
+            },
+            {
+              "id": "arrival_side",
+              "role": "patient"
+            },
+            {
+              "id": "arrival_team",
+              "role": "staff"
+            },
+            {
+              "id": "arrival_clean",
+              "role": "logistics"
+            },
+            {
+              "id": "arrival_return",
+              "role": "waste"
+            },
+            {
+              "id": "transfer",
+              "role": "patient"
+            }
+          ],
+          "groups": {
+            "内科": "arrival_main",
+            "影像": "arrival_side"
+          },
+          "entrances": {
+            "main": "arrival_main",
+            "side": "arrival_side",
+            "team": "arrival_team",
+            "clean": "arrival_clean",
+            "return": "arrival_return"
+          },
+          "public_links": [
+            [
+              "arrival_main",
+              "transfer"
+            ],
+            [
+              "transfer",
+              "arrival_side"
+            ],
+            [
+              "arrival_main",
+              "arrival_side"
+            ]
+          ],
+          "review": [],
+          "clinical_routes": [
+            {
+              "waiting": "M05:01",
+              "office": "M08:01",
+              "clinics": [
+                "M01:01",
+                "M01:02",
+                "M01:03",
+                "M01:04",
+                "M01:05",
+                "M01:06"
+              ],
+              "mode": "shared",
+              "level": "must",
+              "basis": "医护从受控后场接入诊疗分配空间，不穿越候诊。"
+            }
+          ],
+          "history_review": [
+            {
+              "id": "H-not-a-receipt",
+              "metric": "cycle_rank",
+              "entities": [
+                "main",
+                "side"
+              ],
+              "action": "prefer",
+              "reason": "历史厅廊图环秩原始范围[0, 28]。本案有内科往返影像和影像独立到达，保留两条到达责任，比较有环和无环，不按出现频率选案。",
+              "proposal": "比较经中转节点和直达两种走法。保留直达边，核对回诊与初诊是否可以分流。"
+            },
+            {
+              "id": "H914e0b72d08dee4327a5bb74",
+              "metric": "direct_consults",
+              "entities": [
+                "内科",
+                "影像"
+              ],
+              "action": "reject",
+              "reason": "候诊厅记录的直连数不能证明服务人数或分诊范围。",
+              "proposal": "拒绝由直连数推定配额，沿用委托的服务归属并单核到访顺序。"
+            }
+          ]
+        },
+        "receipt": {
+          "ok": false,
+          "error": {
+            "code": "history_citation",
+            "message": "Cite a returned current H identifier and available metric"
+          }
+        }
+      },
+      {
+        "tool": "organize_ground_floor",
+        "agent": "topology",
+        "call_id": "offline7",
+        "task_id": "6b20d68a-6902-58ef-a583-edfd105c4994",
+        "arguments": {
+          "expected_revision": 0,
+          "decision": "比较经中转节点和直达两种走法。保留直达边，核对回诊与初诊是否可以分流。",
+          "brief_revision": 1,
+          "nodes": [
+            {
+              "id": "arrival_main",
+              "role": "patient"
+            },
+            {
+              "id": "arrival_side",
+              "role": "patient"
+            },
+            {
+              "id": "arrival_team",
+              "role": "staff"
+            },
+            {
+              "id": "arrival_clean",
+              "role": "logistics"
+            },
+            {
+              "id": "arrival_return",
+              "role": "waste"
+            },
+            {
+              "id": "transfer",
+              "role": "patient"
+            }
+          ],
+          "groups": {
+            "内科": "arrival_main",
+            "影像": "arrival_side"
+          },
+          "entrances": {
+            "main": "arrival_main",
+            "side": "arrival_side",
+            "team": "arrival_team",
+            "clean": "arrival_clean",
+            "return": "arrival_return"
+          },
+          "public_links": [
+            [
+              "arrival_main",
+              "transfer"
+            ],
+            [
+              "transfer",
+              "arrival_side"
+            ],
+            [
+              "arrival_main",
+              "arrival_side"
+            ]
+          ],
+          "review": [],
+          "clinical_routes": [
+            {
+              "waiting": "M05:01",
+              "office": "M08:01",
+              "clinics": [
+                "M01:01",
+                "M01:02",
+                "M01:03",
+                "M01:04",
+                "M01:05",
+                "M01:06"
+              ],
+              "mode": "shared",
+              "level": "must",
+              "basis": "医护从受控后场接入诊疗分配空间，不穿越候诊。"
+            }
+          ],
+          "history_review": [
+            {
+              "id": "He1bf1e861b25877946a0dc59",
+              "metric": "cycle_rank",
+              "entities": [
+                "main",
+                "side"
+              ],
+              "action": "prefer",
+              "reason": "历史厅廊图环秩原始范围[0, 28]。本案有内科往返影像和影像独立到达，保留两条到达责任，比较有环和无环，不按出现频率选案。",
+              "proposal": "比较经中转节点和直达两种走法。保留直达边，核对回诊与初诊是否可以分流。"
+            },
+            {
+              "id": "H914e0b72d08dee4327a5bb74",
+              "metric": "direct_consults",
+              "entities": [
+                "内科",
+                "影像"
+              ],
+              "action": "reject",
+              "reason": "候诊厅记录的直连数不能证明服务人数或分诊范围。",
+              "proposal": "拒绝由直连数推定配额，沿用委托的服务归属并单核到访顺序。"
+            }
+          ]
+        },
+        "receipt": {
+          "ok": true,
+          "data": {
+            "key": "ground_organization",
+            "revision": 1
+          }
+        },
+        "artifact": {
+          "key": "ground_organization",
+          "revision": 1
+        }
+      },
+      {
+        "tool": "consult_history",
+        "agent": "layout",
+        "call_id": "offline10",
+        "task_id": "bc90d380-3631-52ad-92fe-a657c5a4d7e0",
+        "arguments": {
+          "revision": 1,
+          "queries": [
+            {
+              "topic": "space",
+              "label": "hall/wait"
+            },
+            {
+              "topic": "coverage"
+            },
+            {
+              "topic": "space",
+              "label": "consultation"
+            }
+          ]
+        },
+        "receipt": {
+          "ok": true,
+          "data": {
+            "binding": "a6c53193f8c731a787a8e95d9d9165e1ee8706a81b524c1967fb56606666d66b",
+            "role": "layout",
+            "revision": 1,
+            "task": {
+              "rooms": 16,
+              "inventory": {
+                "consultation": 6,
+                "triage": 1,
+                "hall": 2,
+                "treatment": 1,
+                "office": 1,
+                "sterile_supply": 1,
+                "waste_handling": 1,
+                "imaging": 1,
+                "staff_support": 1,
+                "registration": 1
+              },
+              "group_counts": {
+                "内科": 12,
+                "影像": 4
+              },
+              "gate_roles": {
+                "main": "patient",
+                "side": "patient",
+                "team": "staff",
+                "clean": "logistics",
+                "return": "waste"
+              },
+              "required_contacts": 4,
+              "journeys_supplied": 7,
+              "buildable_m2": 5400.0,
+              "intent": {
+                "groups": {
+                  "内科": "arrival_main",
+                  "影像": "arrival_side"
+                },
+                "public_links": [
+                  [
+                    "arrival_main",
+                    "transfer"
+                  ],
+                  [
+                    "transfer",
+                    "arrival_side"
+                  ],
+                  [
+                    "arrival_main",
+                    "arrival_side"
+                  ]
+                ],
+                "gate_nodes": {
+                  "main": "arrival_main",
+                  "side": "arrival_side",
+                  "team": "arrival_team",
+                  "clean": "arrival_clean",
+                  "return": "arrival_return"
+                },
+                "clinical_routes": [
+                  {
+                    "waiting": "M05:01",
+                    "office": "M08:01",
+                    "clinics": [
+                      "M01:01",
+                      "M01:02",
+                      "M01:03",
+                      "M01:04",
+                      "M01:05",
+                      "M01:06"
+                    ],
+                    "mode": "shared",
+                    "level": "must",
+                    "basis": "医护从受控后场接入诊疗分配空间，不穿越候诊。"
+                  }
+                ]
+              }
+            },
+            "records": [
+              {
+                "status": "available",
+                "query": {
+                  "topic": "space",
+                  "label": "hall/wait"
+                },
+                "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+                "basis": "original_polygon",
+                "meaning": "用原类型或 hall/wait、hall/arrival。面积比参照同图；质心分数按标注包围盒，非朝向。",
+                "selected_plans": 50,
+                "observations": 140,
+                "cases": [
+                  "02",
+                  "03",
+                  "06",
+                  "07",
+                  "104",
+                  "107",
+                  "109",
+                  "14",
+                  "15",
+                  "16",
+                  "17",
+                  "18",
+                  "21",
+                  "24",
+                  "29",
+                  "32",
+                  "36",
+                  "37",
+                  "38",
+                  "41",
+                  "49",
+                  "50",
+                  "51",
+                  "54",
+                  "58",
+                  "61",
+                  "62",
+                  "68",
+                  "73",
+                  "75",
+                  "76",
+                  "77",
+                  "78",
+                  "79",
+                  "80",
+                  "83",
+                  "84",
+                  "85",
+                  "87",
+                  "89",
+                  "90",
+                  "93",
+                  "99"
+                ],
+                "sources": 42,
+                "metrics": {
+                  "aspect": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      1.0004549590536842,
+                      11.432835820895523
+                    ],
+                    "source_quantiles": [
+                      1.000455,
+                      1.405068,
+                      1.839034,
+                      2.45558,
+                      5.557143
+                    ]
+                  },
+                  "centroid_offset": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0.018177278940814914,
+                      0.448545254198467
+                    ],
+                    "source_quantiles": [
+                      0.071105,
+                      0.162754,
+                      0.196483,
+                      0.255229,
+                      0.342494
+                    ]
+                  },
+                  "compactness": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0.07047927639669434,
+                      0.791012275699445
+                    ],
+                    "source_quantiles": [
+                      0.185423,
+                      0.406056,
+                      0.573637,
+                      0.665692,
+                      0.791012
+                    ]
+                  },
+                  "convex_fill": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0.23301665799062987,
+                      1.0000000000000002
+                    ],
+                    "source_quantiles": [
+                      0.498194,
+                      0.78048,
+                      0.910795,
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rectangularity": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0.1472769963583612,
+                      1.0000000000000007
+                    ],
+                    "source_quantiles": [
+                      0.318521,
+                      0.669589,
+                      0.859772,
+                      0.987916,
+                      1.0
+                    ]
+                  },
+                  "share": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0.0006541247334101021,
+                      0.3185328098450834
+                    ],
+                    "source_quantiles": [
+                      0.001084,
+                      0.013343,
+                      0.042876,
+                      0.104796,
+                      0.318533
+                    ]
+                  },
+                  "to_consult": {
+                    "n": 130,
+                    "sources": 34,
+                    "raw_range": [
+                      0.506198347107438,
+                      39.93861317303487
+                    ],
+                    "source_quantiles": [
+                      0.590234,
+                      1.761671,
+                      2.779615,
+                      6.714749,
+                      20.039382
+                    ]
+                  },
+                  "to_median": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0.5113636363636364,
+                      45.980540795991054
+                    ],
+                    "source_quantiles": [
+                      0.966907,
+                      2.418128,
+                      3.839261,
+                      6.067771,
+                      45.980541
+                    ]
+                  },
+                  "x_fraction": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0.07169811320754717,
+                      0.9604115225623506
+                    ],
+                    "source_quantiles": [
+                      0.133494,
+                      0.334926,
+                      0.490986,
+                      0.604058,
+                      0.833531
+                    ]
+                  },
+                  "y_fraction": {
+                    "n": 140,
+                    "sources": 42,
+                    "raw_range": [
+                      0.04801200300075019,
+                      0.9785771582122819
+                    ],
+                    "source_quantiles": [
+                      0.195718,
+                      0.36468,
+                      0.484626,
+                      0.59047,
+                      0.849541
+                    ]
+                  }
+                },
+                "confidence": "证据强弱按来源数、观察层次和条件判断。无校准概率。五数为各来源中位数的最小、四分位、中位、四分位、最大。仅供比较；不得引入尺寸、位置或必需关系。",
+                "label_counts": {
+                  "hall/wait": 140
+                },
+                "evidence": "H22d4af22c7e117c7310cfc2b"
+              },
+              {
+                "status": "available",
+                "query": {
+                  "topic": "coverage"
+                },
+                "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+                "basis": "indoor_coverage",
+                "meaning": "室内标注并集，非建筑外墙。交通含所有厅和走廊，含候诊。",
+                "selected_plans": 50,
+                "observations": 50,
+                "cases": [
+                  "02",
+                  "03",
+                  "06",
+                  "07",
+                  "101",
+                  "104",
+                  "106",
+                  "107",
+                  "109",
+                  "110",
+                  "14",
+                  "15",
+                  "16",
+                  "17",
+                  "18",
+                  "21",
+                  "24",
+                  "27",
+                  "29",
+                  "32",
+                  "36",
+                  "37",
+                  "38",
+                  "41",
+                  "43",
+                  "49",
+                  "50",
+                  "51",
+                  "52",
+                  "54",
+                  "58",
+                  "61",
+                  "62",
+                  "66",
+                  "68",
+                  "73",
+                  "75",
+                  "76",
+                  "77",
+                  "78",
+                  "79",
+                  "80",
+                  "83",
+                  "84",
+                  "85",
+                  "87",
+                  "89",
+                  "90",
+                  "93",
+                  "99"
+                ],
+                "sources": 49,
+                "metrics": {
+                  "aspect": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      1.024974515800204,
+                      4.906991260923845
+                    ],
+                    "source_quantiles": [
+                      1.024975,
+                      1.254176,
+                      1.468373,
+                      1.981395,
+                      4.906991
+                    ]
+                  },
+                  "compactness": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0.0017223613189385155,
+                      0.7490812011786452
+                    ],
+                    "source_quantiles": [
+                      0.001722,
+                      0.017809,
+                      0.107894,
+                      0.271572,
+                      0.749081
+                    ]
+                  },
+                  "consult_share": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0.0,
+                      0.3124326038417987
+                    ],
+                    "source_quantiles": [
+                      0.0,
+                      0.00904,
+                      0.047992,
+                      0.107202,
+                      0.312433
+                    ]
+                  },
+                  "convex_fill": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0.46285286174250384,
+                      0.9946629319807714
+                    ],
+                    "source_quantiles": [
+                      0.462853,
+                      0.712582,
+                      0.84005,
+                      0.905621,
+                      0.994663
+                    ]
+                  },
+                  "coverage_over_sum": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0.9999989690245712,
+                      1.0000000000000002
+                    ],
+                    "source_quantiles": [
+                      0.999999,
+                      1.0,
+                      1.0,
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "hall_share": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0.0,
+                      0.5925494443381213
+                    ],
+                    "source_quantiles": [
+                      0.0,
+                      0.153633,
+                      0.210887,
+                      0.286433,
+                      0.592549
+                    ]
+                  },
+                  "rectangularity": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0.36791018625233635,
+                      0.9893825301204819
+                    ],
+                    "source_quantiles": [
+                      0.36791,
+                      0.607615,
+                      0.750351,
+                      0.859659,
+                      0.989383
+                    ]
+                  },
+                  "traffic_share": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0.0,
+                      0.6534246529556488
+                    ],
+                    "source_quantiles": [
+                      0.0,
+                      0.291589,
+                      0.39118,
+                      0.468825,
+                      0.653425
+                    ]
+                  },
+                  "wait_share": {
+                    "n": 50,
+                    "sources": 49,
+                    "raw_range": [
+                      0.0,
+                      0.5693689464198769
+                    ],
+                    "source_quantiles": [
+                      0.0,
+                      0.019134,
+                      0.082794,
+                      0.182918,
+                      0.569369
+                    ]
+                  },
+                  "waiting_to_consults": {
+                    "n": 35,
+                    "sources": 34,
+                    "raw_range": [
+                      0.09584508549817286,
+                      16.329713255180135
+                    ],
+                    "source_quantiles": [
+                      0.095845,
+                      0.833019,
+                      1.405621,
+                      2.714833,
+                      16.329713
+                    ]
+                  }
+                },
+                "confidence": "证据强弱按来源数、观察层次和条件判断。无校准概率。五数为各来源中位数的最小、四分位、中位、四分位、最大。仅供比较；不得引入尺寸、位置或必需关系。",
+                "label_counts": {
+                  "all": 50
+                },
+                "evidence": "H8bfef68087d741e0e5f25b0f"
+              },
+              {
+                "status": "available",
+                "query": {
+                  "topic": "space",
+                  "label": "consultation"
+                },
+                "archive": "95e7fe22c311ffe8ac99e751308c4db439bf19066c9a52d55a81356c8b4ed01d",
+                "basis": "original_polygon",
+                "meaning": "用原类型或 hall/wait、hall/arrival。面积比参照同图；质心分数按标注包围盒，非朝向。",
+                "selected_plans": 50,
+                "observations": 455,
+                "cases": [
+                  "02",
+                  "03",
+                  "06",
+                  "07",
+                  "101",
+                  "104",
+                  "106",
+                  "107",
+                  "110",
+                  "14",
+                  "15",
+                  "16",
+                  "17",
+                  "18",
+                  "21",
+                  "29",
+                  "32",
+                  "41",
+                  "49",
+                  "50",
+                  "51",
+                  "52",
+                  "54",
+                  "58",
+                  "61",
+                  "62",
+                  "68",
+                  "73",
+                  "75",
+                  "77",
+                  "78",
+                  "79",
+                  "80",
+                  "83",
+                  "84",
+                  "85",
+                  "87",
+                  "89",
+                  "99"
+                ],
+                "sources": 38,
+                "metrics": {
+                  "aspect": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      1.0,
+                      2.683333333333333
+                    ],
+                    "source_quantiles": [
+                      1.017241,
+                      1.25489,
+                      1.348887,
+                      1.467359,
+                      2.271469
+                    ]
+                  },
+                  "centroid_offset": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      0.02495190927940118,
+                      0.4616850609433762
+                    ],
+                    "source_quantiles": [
+                      0.077779,
+                      0.176752,
+                      0.220141,
+                      0.304372,
+                      0.389615
+                    ]
+                  },
+                  "compactness": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      0.3861769390829512,
+                      0.8081762404755847
+                    ],
+                    "source_quantiles": [
+                      0.429913,
+                      0.746999,
+                      0.766349,
+                      0.770293,
+                      0.785341
+                    ]
+                  },
+                  "convex_fill": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      0.6699266503667481,
+                      1.0000000000000002
+                    ],
+                    "source_quantiles": [
+                      0.749731,
+                      1.0,
+                      1.0,
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "rectangularity": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      0.5036764705882353,
+                      1.000000000000412
+                    ],
+                    "source_quantiles": [
+                      0.617901,
+                      1.0,
+                      1.0,
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "share": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      0.0002668819372049974,
+                      0.13729240073454912
+                    ],
+                    "source_quantiles": [
+                      0.000678,
+                      0.002959,
+                      0.011832,
+                      0.048336,
+                      0.137292
+                    ]
+                  },
+                  "to_consult": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      0.19632519506670024,
+                      20.01165632637714
+                    ],
+                    "source_quantiles": [
+                      1.0,
+                      1.0,
+                      1.0,
+                      1.0,
+                      1.0
+                    ]
+                  },
+                  "to_median": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      0.23799817041754512,
+                      11.673831980697521
+                    ],
+                    "source_quantiles": [
+                      0.289735,
+                      0.854917,
+                      1.000322,
+                      1.301411,
+                      5.269231
+                    ]
+                  },
+                  "x_fraction": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      0.011007338225483656,
+                      0.9644444444444444
+                    ],
+                    "source_quantiles": [
+                      0.11284,
+                      0.306092,
+                      0.464906,
+                      0.642487,
+                      0.869273
+                    ]
+                  },
+                  "y_fraction": {
+                    "n": 455,
+                    "sources": 38,
+                    "raw_range": [
+                      0.025367612770852112,
+                      0.9848087021755438
+                    ],
+                    "source_quantiles": [
+                      0.099678,
+                      0.312392,
+                      0.476779,
+                      0.734294,
+                      0.936984
+                    ]
+                  }
+                },
+                "confidence": "证据强弱按来源数、观察层次和条件判断。无校准概率。五数为各来源中位数的最小、四分位、中位、四分位、最大。仅供比较；不得引入尺寸、位置或必需关系。",
+                "label_counts": {
+                  "consultation": 455
+                },
+                "evidence": "H188264cd0fa5b23ac417f8ae"
+              }
+            ],
+            "boundary": "本案面积只来自场地和委托。历史几何无量纲，不能设硬约束或替代模型预测。"
+          },
+          "observation_scope": "90ab7d5ff431e420"
+        }
+      },
+      {
+        "tool": "study_ground_floor",
+        "agent": "layout",
+        "call_id": "offline11",
+        "task_id": "bc90d380-3631-52ad-92fe-a657c5a4d7e0",
+        "arguments": {
+          "expected_revision": 0,
+          "decision": "核验本版组织，保留已声明的面积和医护接入；不求解。",
+          "organization_revision": 1,
+          "history_review": [
+            {
+              "id": "H22d4af22c7e117c7310cfc2b",
+              "metric": "to_consult",
+              "entities": [
+                "M05:01",
+                "M01:01"
+              ],
+              "action": "reject",
+              "reason": "历史候诊与同图诊室中位面积之比，来源中位数为2.779615。委托两房名义面积比为3.75，不能以历史中位数改写净面积和临床范围。",
+              "proposal": "保留内科候诊与诊室的任务书面积，复核中转与分配段的穿行冲突。"
+            },
+            {
+              "id": "H8bfef68087d741e0e5f25b0f",
+              "metric": "rectangularity",
+              "entities": [
+                "main",
+                "side",
+                "team",
+                "clean",
+                "return"
+              ],
+              "action": "reject",
+              "reason": "标注覆盖并集未必是建筑边界，可建范围也不等于全层轮廓。",
+              "proposal": "请保留不同公共连接方式，不能从覆盖矩形度锁定外形或入口位置。"
+            },
+            {
+              "id": "H188264cd0fa5b23ac417f8ae",
+              "metric": "aspect",
+              "entities": [
+                "M01:01",
+                "M01:02",
+                "M01:03",
+                "M01:04",
+                "M01:05",
+                "M01:06"
+              ],
+              "action": "prefer",
+              "reason": "另测离散程度与逐房适用性，明确选择一个历史分位用于敏感性检查。",
+              "proposal": "仅提供指定房号的形状参考，不据此修改诊室面积、位置和门的权限。",
+              "aspect_reference": "q3"
+            }
+          ]
+        },
+        "receipt": {
+          "ok": true,
+          "data": {
+            "key": "ground_study",
+            "revision": 1
+          }
+        },
+        "artifact": {
+          "key": "ground_study",
+          "revision": 1
+        }
+      }
+    ],
+    "feedback": {
+      "study_revision": 1,
+      "to": "topology",
+      "organization_revision": 1,
+      "blockers": [
+        "role_id_geometry_compiler"
+      ],
+      "decisions": [
+        {
+          "id": "H22d4af22c7e117c7310cfc2b",
+          "action": "reject",
+          "entities": [
+            "M05:01",
+            "M01:01"
+          ],
+          "reason": "历史候诊与同图诊室中位面积之比，来源中位数为2.779615。委托两房名义面积比为3.75，不能以历史中位数改写净面积和临床范围。",
+          "proposal": "保留内科候诊与诊室的任务书面积，复核中转与分配段的穿行冲突。"
+        },
+        {
+          "id": "H8bfef68087d741e0e5f25b0f",
+          "action": "reject",
+          "entities": [
+            "main",
+            "side",
+            "team",
+            "clean",
+            "return"
+          ],
+          "reason": "标注覆盖并集未必是建筑边界，可建范围也不等于全层轮廓。",
+          "proposal": "请保留不同公共连接方式，不能从覆盖矩形度锁定外形或入口位置。"
+        },
+        {
+          "id": "H188264cd0fa5b23ac417f8ae",
+          "action": "prefer",
+          "entities": [
+            "M01:01",
+            "M01:02",
+            "M01:03",
+            "M01:04",
+            "M01:05",
+            "M01:06"
+          ],
+          "reason": "另测离散程度与逐房适用性，明确选择一个历史分位用于敏感性检查。",
+          "proposal": "仅提供指定房号的形状参考，不据此修改诊室面积、位置和门的权限。"
+        }
+      ],
+      "unrepresentable_type_scope": []
+    },
+    "advice": {
+      "rooms": {
+        "M01:01": {
+          "evidence": "H188264cd0fa5b23ac417f8ae",
+          "reference": "q3",
+          "use": "consultation",
+          "aspect": 1.467359
+        },
+        "M01:02": {
+          "evidence": "H188264cd0fa5b23ac417f8ae",
+          "reference": "q3",
+          "use": "consultation",
+          "aspect": 1.467359
+        },
+        "M01:03": {
+          "evidence": "H188264cd0fa5b23ac417f8ae",
+          "reference": "q3",
+          "use": "consultation",
+          "aspect": 1.467359
+        },
+        "M01:04": {
+          "evidence": "H188264cd0fa5b23ac417f8ae",
+          "reference": "q3",
+          "use": "consultation",
+          "aspect": 1.467359
+        },
+        "M01:05": {
+          "evidence": "H188264cd0fa5b23ac417f8ae",
+          "reference": "q3",
+          "use": "consultation",
+          "aspect": 1.467359
+        },
+        "M01:06": {
+          "evidence": "H188264cd0fa5b23ac417f8ae",
+          "reference": "q3",
+          "use": "consultation",
+          "aspect": 1.467359
+        }
+      },
+      "limited": [],
+      "consumer": {
+        "types": {
+          "consultation": {
+            "aspect": 1.467359
+          }
+        }
+      },
+      "applied": false
+    }
+  }
+]

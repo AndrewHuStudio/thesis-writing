@@ -1,0 +1,1387 @@
+{
+  "input": {
+    "file": "m-MediGraph/experiments/codex-gcn-design-relations-1226/briefs/Topology-brief-116.json",
+    "sha256": "09219a8f440cd5c72e325508a9d0c8cc2f795700464e51dc61ba47bfcc41edf5"
+  },
+  "source": {
+    "kind": "teaching_commission",
+    "file": "b-任务书/片区综合医院建筑设计任务书.docx",
+    "sha256": "a5a2f1f49145dc21faed1b9bcfb6782005d2f776bf5ffb4594d002f350ce5bd0"
+  },
+  "paired_as_built": false,
+  "inventory": {
+    "P": 9,
+    "M": 25,
+    "C": 15,
+    "E": 21,
+    "I": 17,
+    "L": 10,
+    "D": 7,
+    "S": 12
+  },
+  "departments": {
+    "P": "公共服务",
+    "M": "普通门诊",
+    "C": "儿科门诊",
+    "E": "急诊急救",
+    "I": "影像诊断",
+    "L": "采血与检验",
+    "D": "门急诊药房",
+    "S": "医护与后勤支持"
+  },
+  "role_counts": {
+    "reception": 4,
+    "unknown": 8,
+    "support": 2,
+    "toilet": 11,
+    "consultation": 20,
+    "triage": 4,
+    "waiting": 9,
+    "treatment": 7,
+    "staff": 13,
+    "clean": 6,
+    "waste": 7,
+    "transfer": 1,
+    "resuscitation": 1,
+    "observation": 3,
+    "storage": 5,
+    "examination": 4,
+    "controlled_work": 4,
+    "equipment": 1,
+    "specimen": 3,
+    "preparation": 1,
+    "counter": 2
+  },
+  "unknown_users": 24,
+  "role_basis": "brief_graph proposals only",
+  "exchanges": [
+    [
+      "brief:P06:1",
+      "brief:P06:2"
+    ],
+    [
+      "brief:P07:1",
+      "brief:P07:2"
+    ],
+    [
+      "brief:M01:1",
+      "brief:M01:2",
+      "brief:M01:3",
+      "brief:M01:4",
+      "brief:M01:5",
+      "brief:M01:6"
+    ],
+    [
+      "brief:M02:1",
+      "brief:M02:2",
+      "brief:M02:3",
+      "brief:M02:4"
+    ],
+    [
+      "brief:M03:1",
+      "brief:M03:2"
+    ],
+    [
+      "brief:M04:1",
+      "brief:M04:2"
+    ],
+    [
+      "brief:M05:1",
+      "brief:M05:2"
+    ],
+    [
+      "brief:M06:1",
+      "brief:M06:2"
+    ],
+    [
+      "brief:M08:1",
+      "brief:M08:2"
+    ],
+    [
+      "brief:M09:1",
+      "brief:M09:2"
+    ],
+    [
+      "brief:M10:1",
+      "brief:M10:2"
+    ],
+    [
+      "brief:C01:1",
+      "brief:C01:2",
+      "brief:C01:3"
+    ],
+    [
+      "brief:E03:1",
+      "brief:E03:2",
+      "brief:E03:3"
+    ],
+    [
+      "brief:E06:1",
+      "brief:E06:2"
+    ],
+    [
+      "brief:E13:1",
+      "brief:E13:2"
+    ],
+    [
+      "brief:I01:1",
+      "brief:I01:2"
+    ],
+    [
+      "brief:I03:1",
+      "brief:I03:2",
+      "brief:I03:3"
+    ],
+    [
+      "brief:I07:1",
+      "brief:I07:2",
+      "brief:I07:3"
+    ],
+    [
+      "brief:S05:1",
+      "brief:S05:2"
+    ],
+    [
+      "brief:S06:1",
+      "brief:S06:2"
+    ],
+    [
+      "brief:S07:1",
+      "brief:S07:2"
+    ]
+  ],
+  "scopes": [
+    {
+      "service": "M",
+      "clinics": [
+        "brief:M01:1",
+        "brief:M01:2",
+        "brief:M01:3",
+        "brief:M01:4",
+        "brief:M01:5",
+        "brief:M01:6",
+        "brief:M02:1",
+        "brief:M02:2",
+        "brief:M02:3",
+        "brief:M02:4",
+        "brief:M03:1",
+        "brief:M03:2"
+      ],
+      "waiting": [
+        "brief:M05:1",
+        "brief:M05:2"
+      ],
+      "office": [
+        "brief:M08:1",
+        "brief:M08:2"
+      ],
+      "exchangeable": [
+        [
+          "brief:M01:1",
+          "brief:M01:2",
+          "brief:M01:3",
+          "brief:M01:4",
+          "brief:M01:5",
+          "brief:M01:6"
+        ],
+        [
+          "brief:M02:1",
+          "brief:M02:2",
+          "brief:M02:3",
+          "brief:M02:4"
+        ],
+        [
+          "brief:M03:1",
+          "brief:M03:2"
+        ]
+      ],
+      "basis": [
+        "R010",
+        "R014"
+      ],
+      "waiting_count": 2,
+      "office_count": null
+    }
+  ],
+  "requirements": {
+    "R001": {
+      "action": "membership",
+      "priority": "必需",
+      "status": "brief",
+      "endpoint_status": "brief",
+      "source": [
+        "T4R2"
+      ],
+      "demand": {
+        "count": 9,
+        "unit": "members"
+      }
+    },
+    "R002": {
+      "action": "membership",
+      "priority": "必需",
+      "status": "brief",
+      "endpoint_status": "brief",
+      "source": [
+        "T4R3"
+      ],
+      "demand": {
+        "count": 25,
+        "unit": "members"
+      }
+    },
+    "R003": {
+      "action": "membership",
+      "priority": "必需",
+      "status": "brief",
+      "endpoint_status": "brief",
+      "source": [
+        "T4R4"
+      ],
+      "demand": {
+        "count": 15,
+        "unit": "members"
+      }
+    },
+    "R004": {
+      "action": "membership",
+      "priority": "必需",
+      "status": "brief",
+      "endpoint_status": "brief",
+      "source": [
+        "T4R5"
+      ],
+      "demand": {
+        "count": 21,
+        "unit": "members"
+      }
+    },
+    "R005": {
+      "action": "membership",
+      "priority": "必需",
+      "status": "brief",
+      "endpoint_status": "brief",
+      "source": [
+        "T4R6"
+      ],
+      "demand": {
+        "count": 17,
+        "unit": "members"
+      }
+    },
+    "R006": {
+      "action": "membership",
+      "priority": "必需",
+      "status": "brief",
+      "endpoint_status": "brief",
+      "source": [
+        "T4R7"
+      ],
+      "demand": {
+        "count": 10,
+        "unit": "members"
+      }
+    },
+    "R007": {
+      "action": "membership",
+      "priority": "必需",
+      "status": "brief",
+      "endpoint_status": "brief",
+      "source": [
+        "T4R8"
+      ],
+      "demand": {
+        "count": 7,
+        "unit": "members"
+      }
+    },
+    "R008": {
+      "action": "membership",
+      "priority": "必需",
+      "status": "brief",
+      "endpoint_status": "brief",
+      "source": [
+        "T4R9"
+      ],
+      "demand": {
+        "count": 12,
+        "unit": "members"
+      }
+    },
+    "R009": {
+      "action": "triage_scope",
+      "priority": "必需",
+      "status": "brief",
+      "endpoint_status": "brief",
+      "source": [
+        "T4R3"
+      ],
+      "demand": {
+        "count": 2,
+        "unit": "triage_points"
+      }
+    },
+    "R010": {
+      "action": "waiting_scope",
+      "priority": "必需",
+      "status": "brief",
+      "endpoint_status": "brief",
+      "source": [
+        "P28",
+        "T4R3",
+        "T13R3"
+      ],
+      "demand": {
+        "count": 2,
+        "unit": "waiting_scopes"
+      }
+    },
+    "R011": {
+      "action": "prefer_near",
+      "priority": "建议",
+      "status": "brief",
+      "endpoint_status": "brief",
+      "source": [
+        "T13R3"
+      ],
+      "demand": {
+        "count": null,
+        "unit": "assigned_distance"
+      }
+    },
+    "R012": {
+      "action": "independent_entry",
+      "priority": "必需",
+      "status": "brief",
+      "endpoint_status": "brief",
+      "source": [
+        "T13R3"
+      ],
+      "demand": {
+        "count": 12,
+        "unit": "clinic_entries"
+      }
+    },
+    "R013": {
+      "action": "staff_door_on_common_wall",
+      "priority": "必需",
+      "status": "brief",
+      "endpoint_status": "brief",
+      "source": [
+        "T13R2"
+      ],
+      "demand": {
+        "count": 1,
+        "unit": "minimum_pairs"
+      }
+    },
+    "R014": {
+      "action": "staff_team",
+      "priority": "建议",
+      "status": "proposal",
+      "endpoint_status": "proposal",
+      "source": [
+        "T6R5",
+        "T4R3"
+      ],
+      "demand": {
+        "count": null,
+        "unit": "staff_scope"
+      }
+    },
+    "R015": {
+      "action": "pediatric_branches",
+      "priority": "必需",
+      "status": "brief",
+      "endpoint_status": "brief",
+      "source": [
+        "P28",
+        "P61"
+      ],
+      "demand": {
+        "count": 2,
+        "unit": "branches"
+      }
+    },
+    "R016": {
+      "action": "pediatric_consult",
+      "priority": "建议",
+      "status": "proposal",
+      "endpoint_status": "proposal",
+      "source": [
+        "P61",
+        "T4R4"
+      ],
+      "demand": {
+        "count": null,
+        "unit": "waiting_scope"
+      }
+    },
+    "R017": {
+      "action": "pediatric_consult",
+      "priority": "建议",
+      "status": "proposal",
+      "endpoint_status": "proposal",
+      "source": [
+        "P61",
+        "T4R4"
+      ],
+      "demand": {
+        "count": null,
+        "unit": "waiting_scope"
+      }
+    },
+    "R018": {
+      "action": "separate_intake",
+      "priority": "互斥",
+      "status": "brief",
+      "endpoint_status": "brief",
+      "source": [
+        "T3R5",
+        "T4R5"
+      ],
+      "demand": {
+        "count": 0,
+        "unit": "merged_intakes"
+      }
+    },
+    "R019": {
+      "action": "separate_wait",
+      "priority": "互斥",
+      "status": "brief",
+      "endpoint_status": "brief",
+      "source": [
+        "T4R6",
+        "P38"
+      ],
+      "demand": {
+        "count": 0,
+        "unit": "merged_waits"
+      }
+    },
+    "R020": {
+      "action": "stretcher_route",
+      "priority": "必需",
+      "status": "brief",
+      "endpoint_status": "brief",
+      "source": [
+        "T13R5",
+        "P62"
+      ],
+      "demand": {
+        "count": 1,
+        "unit": "continuous_routes"
+      }
+    },
+    "R021": {
+      "action": "route_exclusion",
+      "priority": "互斥",
+      "status": "brief",
+      "endpoint_status": "brief",
+      "source": [
+        "T13R5"
+      ],
+      "demand": {
+        "count": 0,
+        "unit": "crossings"
+      }
+    },
+    "R022": {
+      "action": "specimen_window",
+      "priority": "必需",
+      "status": "brief",
+      "endpoint_status": "brief",
+      "source": [
+        "T13R4",
+        "P47"
+      ],
+      "demand": {
+        "count": 1,
+        "unit": "common_wall_windows"
+      }
+    },
+    "R023": {
+      "action": "staff_route",
+      "priority": "必需",
+      "status": "brief",
+      "endpoint_status": "brief",
+      "source": [
+        "T13R4",
+        "P47"
+      ],
+      "demand": {
+        "count": null,
+        "unit": "work_route"
+      }
+    },
+    "R024": {
+      "action": "dispensing_face",
+      "priority": "必需",
+      "status": "brief",
+      "endpoint_status": "brief",
+      "source": [
+        "T13R6",
+        "P47"
+      ],
+      "demand": {
+        "count": 1,
+        "unit": "service_faces"
+      }
+    },
+    "R025": {
+      "action": "night_service",
+      "priority": "必需",
+      "status": "brief",
+      "endpoint_status": "brief",
+      "source": [
+        "T13R6",
+        "P38"
+      ],
+      "demand": {
+        "count": 1,
+        "unit": "service_faces"
+      }
+    },
+    "R026": {
+      "action": "dispensing_supply",
+      "priority": "必需",
+      "status": "brief",
+      "endpoint_status": "brief",
+      "source": [
+        "T4R8",
+        "T13R6"
+      ],
+      "demand": {
+        "count": 2,
+        "unit": "faces_supplied"
+      }
+    },
+    "R027": {
+      "action": "shared_service",
+      "priority": "必需",
+      "status": "brief",
+      "endpoint_status": "proposal",
+      "source": [
+        "P20"
+      ],
+      "demand": {
+        "count": 2,
+        "unit": "client_groups"
+      }
+    },
+    "R028": {
+      "action": "shared_service",
+      "priority": "必需",
+      "status": "brief",
+      "endpoint_status": "proposal",
+      "source": [
+        "P20"
+      ],
+      "demand": {
+        "count": 2,
+        "unit": "client_groups"
+      }
+    },
+    "R029": {
+      "action": "shared_service",
+      "priority": "必需",
+      "status": "brief",
+      "endpoint_status": "proposal",
+      "source": [
+        "P20"
+      ],
+      "demand": {
+        "count": 2,
+        "unit": "client_groups"
+      }
+    },
+    "R030": {
+      "action": "separate_handoffs",
+      "priority": "互斥",
+      "status": "brief",
+      "endpoint_status": "brief",
+      "source": [
+        "T3R6",
+        "P63"
+      ],
+      "demand": {
+        "count": 0,
+        "unit": "merged_handoffs"
+      }
+    },
+    "R031": {
+      "action": "same_clinic_return",
+      "priority": "必需",
+      "status": "brief",
+      "endpoint_status": "brief",
+      "source": [
+        "P60"
+      ],
+      "demand": {
+        "count": 1,
+        "unit": "round_trip_scenario"
+      }
+    },
+    "R032": {
+      "action": "payment_then_dispensing",
+      "priority": "必需",
+      "status": "brief",
+      "endpoint_status": "proposal",
+      "source": [
+        "P60",
+        "T13R6"
+      ],
+      "demand": {
+        "count": 1,
+        "unit": "continuation"
+      }
+    },
+    "R033": {
+      "action": "visitor_route",
+      "priority": "必需",
+      "status": "brief",
+      "endpoint_status": "brief",
+      "source": [
+        "P20"
+      ],
+      "demand": {
+        "count": 1,
+        "unit": "visitor_scenario"
+      }
+    },
+    "R034": {
+      "action": "bed_lift_transfer",
+      "priority": "必需",
+      "status": "brief",
+      "endpoint_status": "proposal",
+      "source": [
+        "T13R5",
+        "P62"
+      ],
+      "demand": {
+        "count": 1,
+        "unit": "transfer_scenario"
+      }
+    },
+    "R035": {
+      "action": "clean_supply",
+      "priority": "必需",
+      "status": "brief",
+      "endpoint_status": "proposal",
+      "source": [
+        "P63",
+        "T3R6"
+      ],
+      "demand": {
+        "count": 1,
+        "unit": "supply_scenario"
+      }
+    },
+    "R036": {
+      "action": "used_goods_return",
+      "priority": "必需",
+      "status": "brief",
+      "endpoint_status": "proposal",
+      "source": [
+        "P63",
+        "T3R6"
+      ],
+      "demand": {
+        "count": 1,
+        "unit": "recovery_scenario"
+      }
+    }
+  },
+  "status": "Research group allocation only. No approval of geometric compliance or observed access.",
+  "decisions": {
+    "waiting": "R010",
+    "required_coverage": 12,
+    "assumption": "One primary waiting point per clinic; both used. No capacity or proximity test.",
+    "columns": [
+      [
+        "brief:M01:1",
+        "brief:M01:2",
+        "brief:M01:3",
+        "brief:M01:4",
+        "brief:M01:5",
+        "brief:M01:6"
+      ],
+      [
+        "brief:M02:1",
+        "brief:M02:2",
+        "brief:M02:3",
+        "brief:M02:4"
+      ],
+      [
+        "brief:M03:1",
+        "brief:M03:2"
+      ]
+    ],
+    "two_waiting_count_options": [
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          6,
+          4,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          0,
+          2
+        ],
+        [
+          6,
+          4,
+          0
+        ]
+      ],
+      [
+        [
+          0,
+          1,
+          0
+        ],
+        [
+          6,
+          3,
+          2
+        ]
+      ],
+      [
+        [
+          0,
+          1,
+          1
+        ],
+        [
+          6,
+          3,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          6,
+          3,
+          0
+        ]
+      ],
+      [
+        [
+          0,
+          2,
+          0
+        ],
+        [
+          6,
+          2,
+          2
+        ]
+      ],
+      [
+        [
+          0,
+          2,
+          1
+        ],
+        [
+          6,
+          2,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          2,
+          2
+        ],
+        [
+          6,
+          2,
+          0
+        ]
+      ],
+      [
+        [
+          0,
+          3,
+          0
+        ],
+        [
+          6,
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          0,
+          3,
+          1
+        ],
+        [
+          6,
+          1,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          3,
+          2
+        ],
+        [
+          6,
+          1,
+          0
+        ]
+      ],
+      [
+        [
+          0,
+          4,
+          0
+        ],
+        [
+          6,
+          0,
+          2
+        ]
+      ],
+      [
+        [
+          0,
+          4,
+          1
+        ],
+        [
+          6,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          0,
+          4,
+          2
+        ],
+        [
+          6,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          1,
+          0,
+          0
+        ],
+        [
+          5,
+          4,
+          2
+        ]
+      ],
+      [
+        [
+          1,
+          0,
+          1
+        ],
+        [
+          5,
+          4,
+          1
+        ]
+      ],
+      [
+        [
+          1,
+          0,
+          2
+        ],
+        [
+          5,
+          4,
+          0
+        ]
+      ],
+      [
+        [
+          1,
+          1,
+          0
+        ],
+        [
+          5,
+          3,
+          2
+        ]
+      ],
+      [
+        [
+          1,
+          1,
+          1
+        ],
+        [
+          5,
+          3,
+          1
+        ]
+      ],
+      [
+        [
+          1,
+          1,
+          2
+        ],
+        [
+          5,
+          3,
+          0
+        ]
+      ],
+      [
+        [
+          1,
+          2,
+          0
+        ],
+        [
+          5,
+          2,
+          2
+        ]
+      ],
+      [
+        [
+          1,
+          2,
+          1
+        ],
+        [
+          5,
+          2,
+          1
+        ]
+      ],
+      [
+        [
+          1,
+          2,
+          2
+        ],
+        [
+          5,
+          2,
+          0
+        ]
+      ],
+      [
+        [
+          1,
+          3,
+          0
+        ],
+        [
+          5,
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          1,
+          3,
+          1
+        ],
+        [
+          5,
+          1,
+          1
+        ]
+      ],
+      [
+        [
+          1,
+          3,
+          2
+        ],
+        [
+          5,
+          1,
+          0
+        ]
+      ],
+      [
+        [
+          1,
+          4,
+          0
+        ],
+        [
+          5,
+          0,
+          2
+        ]
+      ],
+      [
+        [
+          1,
+          4,
+          1
+        ],
+        [
+          5,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          1,
+          4,
+          2
+        ],
+        [
+          5,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          2,
+          0,
+          0
+        ],
+        [
+          4,
+          4,
+          2
+        ]
+      ],
+      [
+        [
+          2,
+          0,
+          1
+        ],
+        [
+          4,
+          4,
+          1
+        ]
+      ],
+      [
+        [
+          2,
+          0,
+          2
+        ],
+        [
+          4,
+          4,
+          0
+        ]
+      ],
+      [
+        [
+          2,
+          1,
+          0
+        ],
+        [
+          4,
+          3,
+          2
+        ]
+      ],
+      [
+        [
+          2,
+          1,
+          1
+        ],
+        [
+          4,
+          3,
+          1
+        ]
+      ],
+      [
+        [
+          2,
+          1,
+          2
+        ],
+        [
+          4,
+          3,
+          0
+        ]
+      ],
+      [
+        [
+          2,
+          2,
+          0
+        ],
+        [
+          4,
+          2,
+          2
+        ]
+      ],
+      [
+        [
+          2,
+          2,
+          1
+        ],
+        [
+          4,
+          2,
+          1
+        ]
+      ],
+      [
+        [
+          2,
+          2,
+          2
+        ],
+        [
+          4,
+          2,
+          0
+        ]
+      ],
+      [
+        [
+          2,
+          3,
+          0
+        ],
+        [
+          4,
+          1,
+          2
+        ]
+      ],
+      [
+        [
+          2,
+          3,
+          1
+        ],
+        [
+          4,
+          1,
+          1
+        ]
+      ],
+      [
+        [
+          2,
+          3,
+          2
+        ],
+        [
+          4,
+          1,
+          0
+        ]
+      ],
+      [
+        [
+          2,
+          4,
+          0
+        ],
+        [
+          4,
+          0,
+          2
+        ]
+      ],
+      [
+        [
+          2,
+          4,
+          1
+        ],
+        [
+          4,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          2,
+          4,
+          2
+        ],
+        [
+          4,
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          3,
+          0,
+          0
+        ],
+        [
+          3,
+          4,
+          2
+        ]
+      ],
+      [
+        [
+          3,
+          0,
+          1
+        ],
+        [
+          3,
+          4,
+          1
+        ]
+      ],
+      [
+        [
+          3,
+          0,
+          2
+        ],
+        [
+          3,
+          4,
+          0
+        ]
+      ],
+      [
+        [
+          3,
+          1,
+          0
+        ],
+        [
+          3,
+          3,
+          2
+        ]
+      ],
+      [
+        [
+          3,
+          1,
+          1
+        ],
+        [
+          3,
+          3,
+          1
+        ]
+      ],
+      [
+        [
+          3,
+          1,
+          2
+        ],
+        [
+          3,
+          3,
+          0
+        ]
+      ],
+      [
+        [
+          3,
+          2,
+          0
+        ],
+        [
+          3,
+          2,
+          2
+        ]
+      ],
+      [
+        [
+          3,
+          2,
+          1
+        ],
+        [
+          3,
+          2,
+          1
+        ]
+      ]
+    ],
+    "selected_partition": null,
+    "public_entries": 12,
+    "public_target": "public_circulation",
+    "staff_door": {
+      "record": "R013",
+      "from_set": [
+        "brief:M08:1",
+        "brief:M08:2"
+      ],
+      "to_set": [
+        "brief:M06:1",
+        "brief:M06:2"
+      ],
+      "valid_options": 4,
+      "minimum": 1,
+      "selected": [],
+      "controlled_for": "staff",
+      "separate_patient_entry": true,
+      "check": "requirements + requirement_type + matches_requirement, per alternative"
+    },
+    "nonwalkable": [
+      "R022",
+      "R024"
+    ],
+    "stretcher": {
+      "records": [
+        "R020",
+        "R021"
+      ],
+      "avoid": [
+        "brief:I06:1"
+      ],
+      "check": "route exclusion, no direct-door rule"
+    },
+    "pediatric": [
+      "R015",
+      "R016",
+      "R017"
+    ],
+    "remaining": "Topology selects the staff pair, separate patient entry and waiting partition. No approved staff team split. Physical routes, interfaces and capacity unknown."
+  }
+}

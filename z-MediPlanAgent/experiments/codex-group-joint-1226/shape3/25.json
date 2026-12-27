@@ -1,0 +1,3433 @@
+{
+  "source": "4467245d31c0cf2bcc5533e2b4e5fa81b4ce6c70db67f0b7f5421194b7711a52",
+  "graph": "93f6581e06b33d16fd2066308ac48b41dd4c936292f11cc02587b3943f6b5e86",
+  "seed": 27,
+  "budget": 0.32727272727272727,
+  "region": {
+    "id": "region/25",
+    "units": [
+      "pod9_public_0",
+      "pod9_public_1",
+      "pod9_public_2",
+      "pod9_public_wait",
+      "pod9_staff"
+    ],
+    "receivers": [
+      "staff_node",
+      "west"
+    ],
+    "members": [
+      "local9_public_0",
+      "local9_public_1",
+      "local9_public_2",
+      "local9_staff",
+      "s84:01",
+      "s85:01",
+      "s85:02",
+      "s85:03",
+      "s85:04",
+      "s85:05",
+      "s85:06",
+      "s85:07",
+      "s85:08",
+      "s86:01",
+      "s87:01",
+      "s88:01",
+      "s89:01",
+      "s91:01",
+      "s93:01"
+    ],
+    "ports": [
+      {
+        "id": "L177/s84:01",
+        "receiver": "west",
+        "kind": "open",
+        "width": 1.8
+      },
+      {
+        "id": "L192/local9_staff",
+        "receiver": "staff_node",
+        "kind": "door",
+        "width": 1.1
+      }
+    ],
+    "reference_pitch": 7.8
+  },
+  "motif": {
+    "wait": "s84:01",
+    "work": "local9_staff",
+    "office": "s93:01",
+    "branches": [
+      "local9_public_0",
+      "local9_public_1"
+    ],
+    "aux": "local9_public_2",
+    "leaves": {
+      "local9_public_0": [
+        "s85:01",
+        "s85:02",
+        "s85:03",
+        "s85:04"
+      ],
+      "local9_public_1": [
+        "s85:05",
+        "s85:06",
+        "s85:07",
+        "s85:08"
+      ],
+      "local9_public_2": [
+        "s86:01",
+        "s87:01",
+        "s89:01"
+      ],
+      "local9_staff": [
+        "s88:01",
+        "s91:01",
+        "s93:01"
+      ]
+    },
+    "patient": "west",
+    "staff": "staff_node",
+    "clinics": [
+      "s85:01",
+      "s85:02",
+      "s85:03",
+      "s85:04",
+      "s85:05",
+      "s85:06",
+      "s85:07",
+      "s85:08"
+    ]
+  },
+  "candidates": [
+    {
+      "mode": 0,
+      "cp": {
+        "status": "FEASIBLE",
+        "budget": 0.12272727272727273,
+        "seed": 27,
+        "exact": true,
+        "workers": 1,
+        "wide": [],
+        "clearance": 0,
+        "seconds": 0.6437680999952136,
+        "deterministic": 0.12326108346125658,
+        "boxes": {
+          "local9_public_0": [
+            17.3,
+            16.6,
+            20.7,
+            29.4
+          ],
+          "local9_public_1": [
+            20.7,
+            16.6,
+            24.1,
+            29.4
+          ],
+          "local9_public_2": [
+            24.1,
+            5.5,
+            27.5,
+            11.3
+          ],
+          "local9_staff": [
+            11.7,
+            29.4,
+            24.1,
+            32.2
+          ],
+          "s84:01": [
+            11.7,
+            8.9,
+            24.1,
+            16.6
+          ],
+          "s85:01": [
+            11.7,
+            16.6,
+            17.3,
+            19.8
+          ],
+          "s85:02": [
+            11.7,
+            19.8,
+            17.3,
+            23.0
+          ],
+          "s85:03": [
+            11.7,
+            23.0,
+            17.3,
+            26.2
+          ],
+          "s85:04": [
+            11.7,
+            26.2,
+            17.3,
+            29.4
+          ],
+          "s85:05": [
+            24.1,
+            16.6,
+            29.7,
+            19.8
+          ],
+          "s85:06": [
+            24.1,
+            19.8,
+            29.7,
+            23.0
+          ],
+          "s85:07": [
+            24.1,
+            23.0,
+            29.7,
+            26.2
+          ],
+          "s85:08": [
+            24.1,
+            26.2,
+            29.7,
+            29.4
+          ],
+          "s86:01": [
+            27.5,
+            5.3,
+            32.5,
+            8.0
+          ],
+          "s87:01": [
+            27.5,
+            8.0,
+            34.5,
+            11.3
+          ],
+          "s88:01": [
+            7.2,
+            32.2,
+            13.5,
+            35.0
+          ],
+          "s89:01": [
+            24.1,
+            11.3,
+            30.9,
+            14.7
+          ],
+          "s91:01": [
+            24.1,
+            29.4,
+            27.0,
+            35.2
+          ],
+          "s93:01": [
+            13.5,
+            32.2,
+            16.4,
+            37.6
+          ],
+          "staff_node": [
+            5.3,
+            29.4,
+            11.7,
+            32.2
+          ],
+          "west": [
+            5.3,
+            5.3,
+            24.1,
+            8.9
+          ]
+        },
+        "gates": {
+          "gate/staff": [
+            30.8,
+            0
+          ]
+        },
+        "state": {
+          "local9_public_0": [
+            173,
+            166,
+            207,
+            294
+          ],
+          "local9_public_1": [
+            207,
+            166,
+            241,
+            294
+          ],
+          "local9_public_2": [
+            241,
+            55,
+            275,
+            113
+          ],
+          "local9_staff": [
+            117,
+            294,
+            241,
+            322
+          ],
+          "s84:01": [
+            117,
+            89,
+            241,
+            166
+          ],
+          "s85:01": [
+            117,
+            166,
+            173,
+            198
+          ],
+          "s85:02": [
+            117,
+            198,
+            173,
+            230
+          ],
+          "s85:03": [
+            117,
+            230,
+            173,
+            262
+          ],
+          "s85:04": [
+            117,
+            262,
+            173,
+            294
+          ],
+          "s85:05": [
+            241,
+            166,
+            297,
+            198
+          ],
+          "s85:06": [
+            241,
+            198,
+            297,
+            230
+          ],
+          "s85:07": [
+            241,
+            230,
+            297,
+            262
+          ],
+          "s85:08": [
+            241,
+            262,
+            297,
+            294
+          ],
+          "s86:01": [
+            275,
+            53,
+            325,
+            80
+          ],
+          "s87:01": [
+            275,
+            80,
+            345,
+            113
+          ],
+          "s88:01": [
+            72,
+            322,
+            135,
+            350
+          ],
+          "s89:01": [
+            241,
+            113,
+            309,
+            147
+          ],
+          "s91:01": [
+            241,
+            294,
+            270,
+            352
+          ],
+          "s93:01": [
+            135,
+            322,
+            164,
+            376
+          ],
+          "staff_node": [
+            53,
+            294,
+            117,
+            322
+          ],
+          "west": [
+            53,
+            53,
+            241,
+            89
+          ]
+        },
+        "chosen": {}
+      },
+      "result": {
+        "status": "checked",
+        "errors": [
+          "enclosure"
+        ],
+        "grid": {
+          "budget": 0.04037528017510705,
+          "seed": 27,
+          "status": "OPTIMAL",
+          "deterministic": 0.0401831835000001,
+          "protected_strips": {
+            "local9_public_0": {
+              "axis": 0,
+              "start": 17.400000000000002,
+              "width": 3.0
+            },
+            "local9_public_1": {
+              "axis": 0,
+              "start": 20.88,
+              "width": 3.0
+            },
+            "local9_public_2": {
+              "axis": 0,
+              "start": 24.200000000000003,
+              "width": 3.0
+            },
+            "local9_staff": {
+              "axis": 1,
+              "start": 29.58,
+              "width": 2.4
+            },
+            "s84:01": {
+              "axis": 1,
+              "start": 9.08,
+              "width": 3.9
+            },
+            "staff_node": {
+              "axis": 1,
+              "start": 29.58,
+              "width": 2.4
+            },
+            "west": {
+              "axis": 1,
+              "start": 5.4799999999999995,
+              "width": 3.2
+            }
+          }
+        },
+        "accepted": false,
+        "plan": {
+          "boxes": {
+            "local9_public_0": [
+              17.3,
+              16.6,
+              20.7,
+              29.4
+            ],
+            "local9_public_1": [
+              20.7,
+              16.6,
+              24.1,
+              29.4
+            ],
+            "local9_public_2": [
+              24.1,
+              5.5,
+              27.5,
+              11.3
+            ],
+            "local9_staff": [
+              11.7,
+              29.4,
+              24.1,
+              32.2
+            ],
+            "s84:01": [
+              11.7,
+              8.9,
+              24.1,
+              16.6
+            ],
+            "s85:01": [
+              11.7,
+              16.6,
+              17.3,
+              19.8
+            ],
+            "s85:02": [
+              11.7,
+              19.8,
+              17.3,
+              23.0
+            ],
+            "s85:03": [
+              11.7,
+              23.0,
+              17.3,
+              26.2
+            ],
+            "s85:04": [
+              11.7,
+              26.2,
+              17.3,
+              29.4
+            ],
+            "s85:05": [
+              24.1,
+              16.6,
+              29.7,
+              19.8
+            ],
+            "s85:06": [
+              24.1,
+              19.8,
+              29.7,
+              23.0
+            ],
+            "s85:07": [
+              24.1,
+              23.0,
+              29.7,
+              26.2
+            ],
+            "s85:08": [
+              24.1,
+              26.2,
+              29.7,
+              29.4
+            ],
+            "s86:01": [
+              27.5,
+              5.3,
+              32.5,
+              8.0
+            ],
+            "s87:01": [
+              27.5,
+              8.0,
+              34.5,
+              11.3
+            ],
+            "s88:01": [
+              7.2,
+              32.2,
+              13.5,
+              35.0
+            ],
+            "s89:01": [
+              24.1,
+              11.3,
+              30.9,
+              14.7
+            ],
+            "s91:01": [
+              24.1,
+              29.4,
+              27.0,
+              35.2
+            ],
+            "s93:01": [
+              13.5,
+              32.2,
+              16.4,
+              37.6
+            ],
+            "staff_node": [
+              5.3,
+              29.4,
+              11.7,
+              32.2
+            ],
+            "west": [
+              5.3,
+              5.3,
+              24.1,
+              8.9
+            ]
+          },
+          "doors": [
+            {
+              "a": "staff_node",
+              "b": "@staff",
+              "width": 1.6,
+              "roles": [
+                "staff"
+              ],
+              "kind": "interface",
+              "id": "gate/staff",
+              "axis": 0,
+              "anchor": "staff",
+              "point": [
+                5.3,
+                30.8
+              ]
+            },
+            {
+              "a": "s84:01",
+              "b": "local9_public_2",
+              "width": 1.8,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "open",
+              "id": "L188/local9_public_2",
+              "axis": 0,
+              "point": [
+                24.1,
+                10.1
+              ]
+            },
+            {
+              "a": "local9_staff",
+              "b": "s88:01",
+              "width": 1.1,
+              "roles": [
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L193/s88:01",
+              "axis": 1,
+              "point": [
+                12.6,
+                32.2
+              ]
+            },
+            {
+              "a": "local9_public_2",
+              "b": "s86:01",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L189/s86:01",
+              "axis": 0,
+              "point": [
+                27.5,
+                6.7
+              ]
+            },
+            {
+              "a": "s84:01",
+              "b": "local9_public_0",
+              "width": 1.8,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "open",
+              "id": "L178/local9_public_0",
+              "axis": 1,
+              "point": [
+                19.0,
+                16.6
+              ]
+            },
+            {
+              "a": "s84:01",
+              "b": "local9_public_1",
+              "width": 1.8,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "open",
+              "id": "L183/local9_public_1",
+              "axis": 1,
+              "point": [
+                22.4,
+                16.6
+              ]
+            },
+            {
+              "a": "staff_node",
+              "b": "local9_staff",
+              "width": 1.1,
+              "roles": [
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L192/local9_staff",
+              "axis": 0,
+              "point": [
+                11.7,
+                30.8
+              ]
+            },
+            {
+              "a": "local9_staff",
+              "b": "s91:01",
+              "width": 1.1,
+              "roles": [
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L194/s91:01",
+              "axis": 0,
+              "point": [
+                24.1,
+                30.8
+              ]
+            },
+            {
+              "a": "local9_staff",
+              "b": "s93:01",
+              "width": 1.1,
+              "roles": [
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L195/s93:01",
+              "axis": 1,
+              "point": [
+                14.9,
+                32.2
+              ]
+            },
+            {
+              "a": "local9_public_0",
+              "b": "s85:01",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L179/s85:01",
+              "axis": 0,
+              "point": [
+                17.3,
+                18.2
+              ]
+            },
+            {
+              "a": "local9_public_0",
+              "b": "s85:02",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L180/s85:02",
+              "axis": 0,
+              "point": [
+                17.3,
+                21.4
+              ]
+            },
+            {
+              "a": "local9_public_0",
+              "b": "s85:03",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L181/s85:03",
+              "axis": 0,
+              "point": [
+                17.3,
+                24.6
+              ]
+            },
+            {
+              "a": "local9_public_0",
+              "b": "s85:04",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L182/s85:04",
+              "axis": 0,
+              "point": [
+                17.3,
+                27.8
+              ]
+            },
+            {
+              "a": "local9_public_1",
+              "b": "s85:05",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L184/s85:05",
+              "axis": 0,
+              "point": [
+                24.1,
+                18.2
+              ]
+            },
+            {
+              "a": "local9_public_1",
+              "b": "s85:06",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L185/s85:06",
+              "axis": 0,
+              "point": [
+                24.1,
+                21.4
+              ]
+            },
+            {
+              "a": "local9_public_1",
+              "b": "s85:07",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L186/s85:07",
+              "axis": 0,
+              "point": [
+                24.1,
+                24.6
+              ]
+            },
+            {
+              "a": "local9_public_1",
+              "b": "s85:08",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L187/s85:08",
+              "axis": 0,
+              "point": [
+                24.1,
+                27.8
+              ]
+            },
+            {
+              "a": "local9_public_2",
+              "b": "s87:01",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L190/s87:01",
+              "axis": 0,
+              "point": [
+                27.5,
+                9.7
+              ]
+            },
+            {
+              "a": "local9_public_2",
+              "b": "s89:01",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L191/s89:01",
+              "axis": 1,
+              "point": [
+                25.8,
+                11.3
+              ]
+            },
+            {
+              "a": "local9_staff",
+              "b": "local9_public_0",
+              "width": 1.1,
+              "roles": [
+                "staff"
+              ],
+              "kind": "door",
+              "id": "clinical/door/local9_staff/local9_public_0",
+              "axis": 1,
+              "point": [
+                19.0,
+                29.4
+              ]
+            },
+            {
+              "a": "local9_staff",
+              "b": "local9_public_1",
+              "width": 1.1,
+              "roles": [
+                "staff"
+              ],
+              "kind": "door",
+              "id": "clinical/door/local9_staff/local9_public_1",
+              "axis": 1,
+              "point": [
+                22.4,
+                29.4
+              ]
+            },
+            {
+              "a": "west",
+              "b": "s84:01",
+              "width": 1.8,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "open",
+              "id": "L177/s84:01",
+              "axis": 1,
+              "point": [
+                17.9,
+                8.9
+              ]
+            }
+          ],
+          "pitch": 7.8,
+          "reference_pitch": 7.8,
+          "courts": [],
+          "parts": {
+            "local9_public_0": [
+              "local9_public_0"
+            ],
+            "local9_public_1": [
+              "local9_public_1"
+            ],
+            "local9_public_2": [
+              "local9_public_2"
+            ],
+            "local9_staff": [
+              "local9_staff"
+            ],
+            "s84:01": [
+              "s84:01"
+            ],
+            "s85:01": [
+              "s85:01"
+            ],
+            "s85:02": [
+              "s85:02"
+            ],
+            "s85:03": [
+              "s85:03"
+            ],
+            "s85:04": [
+              "s85:04"
+            ],
+            "s85:05": [
+              "s85:05"
+            ],
+            "s85:06": [
+              "s85:06"
+            ],
+            "s85:07": [
+              "s85:07"
+            ],
+            "s85:08": [
+              "s85:08"
+            ],
+            "s86:01": [
+              "s86:01"
+            ],
+            "s87:01": [
+              "s87:01"
+            ],
+            "s88:01": [
+              "s88:01"
+            ],
+            "s89:01": [
+              "s89:01"
+            ],
+            "s91:01": [
+              "s91:01"
+            ],
+            "s93:01": [
+              "s93:01"
+            ],
+            "staff_node": [
+              "staff_node"
+            ],
+            "west": [
+              "west"
+            ]
+          },
+          "columns": [
+            [
+              5.3,
+              5.3
+            ],
+            [
+              5.3,
+              29.4
+            ],
+            [
+              12.5,
+              8.9
+            ],
+            [
+              13.5,
+              16.6
+            ],
+            [
+              13.5,
+              23.0
+            ],
+            [
+              13.5,
+              29.4
+            ],
+            [
+              13.5,
+              37.6
+            ],
+            [
+              20.7,
+              8.9
+            ],
+            [
+              20.7,
+              16.6
+            ],
+            [
+              20.7,
+              21.367
+            ],
+            [
+              20.7,
+              29.4
+            ],
+            [
+              27.5,
+              7.8
+            ],
+            [
+              27.5,
+              14.7
+            ],
+            [
+              27.5,
+              23.0
+            ],
+            [
+              27.5,
+              29.4
+            ]
+          ],
+          "grid": [
+            [
+              5.3,
+              13.5,
+              20.7,
+              27.5,
+              34.5
+            ],
+            [
+              5.3,
+              13.3333,
+              21.3667,
+              29.4,
+              37.6
+            ]
+          ],
+          "bays": [
+            [
+              0,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              3,
+              4
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              2,
+              7
+            ],
+            [
+              3,
+              8
+            ],
+            [
+              7,
+              8
+            ],
+            [
+              4,
+              9
+            ],
+            [
+              8,
+              9
+            ],
+            [
+              5,
+              10
+            ],
+            [
+              9,
+              10
+            ],
+            [
+              7,
+              11
+            ],
+            [
+              8,
+              12
+            ],
+            [
+              11,
+              12
+            ],
+            [
+              9,
+              13
+            ],
+            [
+              12,
+              13
+            ],
+            [
+              10,
+              14
+            ],
+            [
+              13,
+              14
+            ]
+          ],
+          "shift_limit": 3.9
+        },
+        "enclosure": {
+          "axis_holes": 0,
+          "wall_cavities_m2": [],
+          "unassigned_m2": 10.64,
+          "other_recesses": [
+            {
+              "bounds": [
+                24.1,
+                5.3,
+                27.5,
+                5.5
+              ],
+              "area_m2": 0.68,
+              "mouth_m": 3.4,
+              "condition": "shallow"
+            },
+            {
+              "bounds": [
+                16.4,
+                32.2,
+                24.1,
+                35.2
+              ],
+              "area_m2": 23.1,
+              "mouth_m": 7.7,
+              "condition": "shallow"
+            }
+          ],
+          "voids": [
+            {
+              "spaces": [
+                "s84:01",
+                "s85:05",
+                "s89:01"
+              ],
+              "axis_m2": 10.64,
+              "bounds": [
+                24.1,
+                14.7,
+                29.7,
+                16.6
+              ],
+              "outline": [
+                [
+                  24.1,
+                  14.7
+                ],
+                [
+                  24.1,
+                  16.6
+                ],
+                [
+                  29.7,
+                  16.6
+                ],
+                [
+                  29.7,
+                  14.7
+                ],
+                [
+                  24.1,
+                  14.7
+                ]
+              ],
+              "holes": []
+            }
+          ],
+          "short_steps": [
+            {
+              "pair": [
+                "local9_public_2",
+                "s86:01"
+              ],
+              "edge": 1,
+              "offset_m": 0.2
+            },
+            {
+              "pair": [
+                "local9_public_2",
+                "west"
+              ],
+              "edge": 1,
+              "offset_m": 0.2
+            }
+          ],
+          "shared_m": 156.5,
+          "shared": [
+            [
+              "local9_public_0",
+              "local9_public_1",
+              12.8
+            ],
+            [
+              "local9_public_0",
+              "local9_staff",
+              3.4
+            ],
+            [
+              "local9_public_0",
+              "s84:01",
+              3.4
+            ],
+            [
+              "local9_public_0",
+              "s85:01",
+              3.2
+            ],
+            [
+              "local9_public_0",
+              "s85:02",
+              3.2
+            ],
+            [
+              "local9_public_0",
+              "s85:03",
+              3.2
+            ],
+            [
+              "local9_public_0",
+              "s85:04",
+              3.2
+            ],
+            [
+              "local9_public_1",
+              "local9_staff",
+              3.4
+            ],
+            [
+              "local9_public_1",
+              "s84:01",
+              3.4
+            ],
+            [
+              "local9_public_1",
+              "s85:05",
+              3.2
+            ],
+            [
+              "local9_public_1",
+              "s85:06",
+              3.2
+            ],
+            [
+              "local9_public_1",
+              "s85:07",
+              3.2
+            ],
+            [
+              "local9_public_1",
+              "s85:08",
+              3.2
+            ],
+            [
+              "local9_public_2",
+              "s84:01",
+              2.4
+            ],
+            [
+              "local9_public_2",
+              "s86:01",
+              2.5
+            ],
+            [
+              "local9_public_2",
+              "s87:01",
+              3.3
+            ],
+            [
+              "local9_public_2",
+              "s89:01",
+              3.4
+            ],
+            [
+              "local9_public_2",
+              "west",
+              3.4
+            ],
+            [
+              "local9_staff",
+              "s85:04",
+              5.6
+            ],
+            [
+              "local9_staff",
+              "s88:01",
+              1.8
+            ],
+            [
+              "local9_staff",
+              "s91:01",
+              2.8
+            ],
+            [
+              "local9_staff",
+              "s93:01",
+              2.9
+            ],
+            [
+              "local9_staff",
+              "staff_node",
+              2.8
+            ],
+            [
+              "s84:01",
+              "s85:01",
+              5.6
+            ],
+            [
+              "s84:01",
+              "s89:01",
+              3.4
+            ],
+            [
+              "s84:01",
+              "west",
+              12.4
+            ],
+            [
+              "s85:01",
+              "s85:02",
+              5.6
+            ],
+            [
+              "s85:02",
+              "s85:03",
+              5.6
+            ],
+            [
+              "s85:03",
+              "s85:04",
+              5.6
+            ],
+            [
+              "s85:05",
+              "s85:06",
+              5.6
+            ],
+            [
+              "s85:06",
+              "s85:07",
+              5.6
+            ],
+            [
+              "s85:07",
+              "s85:08",
+              5.6
+            ],
+            [
+              "s85:08",
+              "s91:01",
+              2.9
+            ],
+            [
+              "s86:01",
+              "s87:01",
+              5.0
+            ],
+            [
+              "s87:01",
+              "s89:01",
+              3.4
+            ],
+            [
+              "s88:01",
+              "s93:01",
+              2.8
+            ],
+            [
+              "s88:01",
+              "staff_node",
+              4.5
+            ]
+          ],
+          "facade_m": 153.4,
+          "axis_m2": 575.76,
+          "shell_m2": 600.406
+        },
+        "posts": {
+          "door_hits": [],
+          "free_posts": 0,
+          "count": 15,
+          "max_shift": 3.7363083384538816,
+          "max_bay": 8.3,
+          "bays": 20
+        },
+        "review": {
+          "errors": [
+            "clinical/route/s85:01 reachable s93:01 s85:01",
+            "clinical/route/s85:02 reachable s93:01 s85:02",
+            "clinical/route/s85:03 reachable s93:01 s85:03",
+            "clinical/route/s85:04 reachable s93:01 s85:04",
+            "clinical/route/s85:05 reachable s93:01 s85:05",
+            "clinical/route/s85:06 reachable s93:01 s85:06",
+            "clinical/route/s85:07 reachable s93:01 s85:07",
+            "clinical/route/s85:08 reachable s93:01 s85:08"
+          ],
+          "areas": {
+            "s84:01": 91.3848,
+            "s89:01": 21.0912,
+            "s87:01": 21.08,
+            "s85:06": 16.1712,
+            "s91:01": 15.12,
+            "s85:02": 16.1712,
+            "local9_public_1": 40.2784,
+            "s88:01": 15.86,
+            "local9_public_0": 40.2784,
+            "local9_public_2": 17.8912,
+            "west": 63.176,
+            "s85:05": 16.2,
+            "s85:03": 16.1712,
+            "staff_node": 16.1136,
+            "s86:01": 11.9776,
+            "s85:08": 16.1712,
+            "local9_staff": 31.6624,
+            "s85:01": 16.1712,
+            "s93:01": 14.0336,
+            "s85:07": 16.1712,
+            "s85:04": 16.1712
+          },
+          "verified": [
+            "L177/s84:01",
+            "L178/local9_public_0",
+            "L179/s85:01",
+            "L180/s85:02",
+            "L181/s85:03",
+            "L182/s85:04",
+            "L183/local9_public_1",
+            "L184/s85:05",
+            "L185/s85:06",
+            "L186/s85:07",
+            "L187/s85:08",
+            "L188/local9_public_2",
+            "L189/s86:01",
+            "L190/s87:01",
+            "L191/s89:01",
+            "L192/local9_staff",
+            "L193/s88:01",
+            "L194/s91:01",
+            "L195/s93:01",
+            "clinical/door/local9_staff/local9_public_0",
+            "clinical/door/local9_staff/local9_public_1",
+            "gate/staff"
+          ],
+          "relaxed": [],
+          "service": {},
+          "levels": {
+            "staff@staff": {
+              "@staff": 0,
+              "staff_node": 1,
+              "local9_staff": 2,
+              "local9_public_0": 3,
+              "local9_public_1": 3,
+              "s84:01": 4,
+              "local9_public_2": 5,
+              "west": 5,
+              "s88:01": 3,
+              "s91:01": 3,
+              "s93:01": 3,
+              "s85:01": 4,
+              "s85:02": 4,
+              "s85:03": 4,
+              "s85:04": 4,
+              "s85:05": 4,
+              "s85:06": 4,
+              "s85:07": 4,
+              "s85:08": 4,
+              "s86:01": 6,
+              "s87:01": 6,
+              "s89:01": 6
+            }
+          },
+          "faces": {
+            "gate/staff": "W",
+            "L188/local9_public_2": "E",
+            "L193/s88:01": "N",
+            "L189/s86:01": "E",
+            "L178/local9_public_0": "N",
+            "L183/local9_public_1": "N",
+            "L192/local9_staff": "E",
+            "L194/s91:01": "E",
+            "L195/s93:01": "N",
+            "L179/s85:01": "W",
+            "L180/s85:02": "W",
+            "L181/s85:03": "W",
+            "L182/s85:04": "W",
+            "L184/s85:05": "E",
+            "L185/s85:06": "E",
+            "L186/s85:07": "E",
+            "L187/s85:08": "E",
+            "L190/s87:01": "E",
+            "L191/s89:01": "N",
+            "clinical/door/local9_staff/local9_public_0": "S",
+            "clinical/door/local9_staff/local9_public_1": "S",
+            "L177/s84:01": "N"
+          },
+          "branches": {
+            "s84:01": [
+              "local9_public_0",
+              "local9_public_1",
+              "local9_public_2",
+              "west"
+            ],
+            "local9_public_2": [
+              "s84:01",
+              "s86:01",
+              "s87:01",
+              "s89:01"
+            ],
+            "local9_public_1": [
+              "s84:01",
+              "s85:05",
+              "s85:06",
+              "s85:07",
+              "s85:08"
+            ],
+            "local9_public_0": [
+              "s84:01",
+              "s85:01",
+              "s85:02",
+              "s85:03",
+              "s85:04"
+            ],
+            "west": [
+              "s84:01"
+            ]
+          },
+          "access": {
+            "patient": [
+              [
+                "local9_public_0",
+                "s84:01"
+              ],
+              [
+                "local9_public_0",
+                "s85:01"
+              ],
+              [
+                "local9_public_0",
+                "s85:02"
+              ],
+              [
+                "local9_public_0",
+                "s85:03"
+              ],
+              [
+                "local9_public_0",
+                "s85:04"
+              ],
+              [
+                "local9_public_1",
+                "s84:01"
+              ],
+              [
+                "local9_public_1",
+                "s85:05"
+              ],
+              [
+                "local9_public_1",
+                "s85:06"
+              ],
+              [
+                "local9_public_1",
+                "s85:07"
+              ],
+              [
+                "local9_public_1",
+                "s85:08"
+              ],
+              [
+                "local9_public_2",
+                "s84:01"
+              ],
+              [
+                "local9_public_2",
+                "s86:01"
+              ],
+              [
+                "local9_public_2",
+                "s87:01"
+              ],
+              [
+                "local9_public_2",
+                "s89:01"
+              ],
+              [
+                "s84:01",
+                "west"
+              ]
+            ],
+            "escort": [],
+            "waste": [],
+            "staff": [
+              [
+                "@staff",
+                "staff_node"
+              ],
+              [
+                "local9_public_0",
+                "local9_staff"
+              ],
+              [
+                "local9_public_0",
+                "s84:01"
+              ],
+              [
+                "local9_public_0",
+                "s85:01"
+              ],
+              [
+                "local9_public_0",
+                "s85:02"
+              ],
+              [
+                "local9_public_0",
+                "s85:03"
+              ],
+              [
+                "local9_public_0",
+                "s85:04"
+              ],
+              [
+                "local9_public_1",
+                "local9_staff"
+              ],
+              [
+                "local9_public_1",
+                "s84:01"
+              ],
+              [
+                "local9_public_1",
+                "s85:05"
+              ],
+              [
+                "local9_public_1",
+                "s85:06"
+              ],
+              [
+                "local9_public_1",
+                "s85:07"
+              ],
+              [
+                "local9_public_1",
+                "s85:08"
+              ],
+              [
+                "local9_public_2",
+                "s84:01"
+              ],
+              [
+                "local9_public_2",
+                "s86:01"
+              ],
+              [
+                "local9_public_2",
+                "s87:01"
+              ],
+              [
+                "local9_public_2",
+                "s89:01"
+              ],
+              [
+                "local9_staff",
+                "s88:01"
+              ],
+              [
+                "local9_staff",
+                "s91:01"
+              ],
+              [
+                "local9_staff",
+                "s93:01"
+              ],
+              [
+                "local9_staff",
+                "staff_node"
+              ],
+              [
+                "s84:01",
+                "west"
+              ]
+            ],
+            "logistics": []
+          }
+        },
+        "verified": 22,
+        "required": 22,
+        "pending_entrances": [
+          "clinical/route/s85:01 reachable s93:01 s85:01",
+          "clinical/route/s85:02 reachable s93:01 s85:02",
+          "clinical/route/s85:03 reachable s93:01 s85:03",
+          "clinical/route/s85:04 reachable s93:01 s85:04",
+          "clinical/route/s85:05 reachable s93:01 s85:05",
+          "clinical/route/s85:06 reachable s93:01 s85:06",
+          "clinical/route/s85:07 reachable s93:01 s85:07",
+          "clinical/route/s85:08 reachable s93:01 s85:08"
+        ]
+      },
+      "budget": 0.16363636363636364,
+      "deterministic": 0.1634442669612567
+    },
+    {
+      "mode": 1,
+      "cp": {
+        "status": "FEASIBLE",
+        "budget": 0.12272727272727273,
+        "seed": 27,
+        "exact": true,
+        "workers": 1,
+        "wide": [],
+        "clearance": 0,
+        "seconds": 0.6073969999997644,
+        "deterministic": 0.12273609680060768,
+        "boxes": {
+          "local9_public_0": [
+            15.6,
+            13.1,
+            19.0,
+            25.9
+          ],
+          "local9_public_1": [
+            19.0,
+            13.1,
+            22.4,
+            25.9
+          ],
+          "local9_public_2": [
+            22.4,
+            5.3,
+            27.7,
+            9.0
+          ],
+          "local9_staff": [
+            9.0,
+            25.9,
+            22.4,
+            28.7
+          ],
+          "s84:01": [
+            9.0,
+            5.3,
+            22.4,
+            13.1
+          ],
+          "s85:01": [
+            9.0,
+            13.1,
+            15.6,
+            16.3
+          ],
+          "s85:02": [
+            9.0,
+            16.3,
+            15.6,
+            19.5
+          ],
+          "s85:03": [
+            9.0,
+            19.5,
+            15.6,
+            22.7
+          ],
+          "s85:04": [
+            9.0,
+            22.7,
+            15.6,
+            25.9
+          ],
+          "s85:05": [
+            22.4,
+            13.1,
+            28.0,
+            16.3
+          ],
+          "s85:06": [
+            22.4,
+            16.3,
+            28.0,
+            19.5
+          ],
+          "s85:07": [
+            22.4,
+            19.5,
+            28.0,
+            22.7
+          ],
+          "s85:08": [
+            22.4,
+            22.7,
+            28.0,
+            25.9
+          ],
+          "s86:01": [
+            22.4,
+            9.0,
+            25.7,
+            13.1
+          ],
+          "s87:01": [
+            25.7,
+            9.0,
+            32.5,
+            12.4
+          ],
+          "s88:01": [
+            5.3,
+            28.7,
+            10.8,
+            31.2
+          ],
+          "s89:01": [
+            27.7,
+            5.3,
+            34.3,
+            8.8
+          ],
+          "s91:01": [
+            10.8,
+            28.7,
+            13.7,
+            34.5
+          ],
+          "s93:01": [
+            22.4,
+            25.9,
+            25.3,
+            31.3
+          ],
+          "staff_node": [
+            5.3,
+            23.9,
+            9.0,
+            28.7
+          ],
+          "west": [
+            5.3,
+            5.3,
+            9.0,
+            19.7
+          ]
+        },
+        "gates": {
+          "gate/staff": [
+            27.3,
+            0
+          ]
+        },
+        "state": {
+          "local9_public_0": [
+            156,
+            131,
+            190,
+            259
+          ],
+          "local9_public_1": [
+            190,
+            131,
+            224,
+            259
+          ],
+          "local9_public_2": [
+            224,
+            53,
+            277,
+            90
+          ],
+          "local9_staff": [
+            90,
+            259,
+            224,
+            287
+          ],
+          "s84:01": [
+            90,
+            53,
+            224,
+            131
+          ],
+          "s85:01": [
+            90,
+            131,
+            156,
+            163
+          ],
+          "s85:02": [
+            90,
+            163,
+            156,
+            195
+          ],
+          "s85:03": [
+            90,
+            195,
+            156,
+            227
+          ],
+          "s85:04": [
+            90,
+            227,
+            156,
+            259
+          ],
+          "s85:05": [
+            224,
+            131,
+            280,
+            163
+          ],
+          "s85:06": [
+            224,
+            163,
+            280,
+            195
+          ],
+          "s85:07": [
+            224,
+            195,
+            280,
+            227
+          ],
+          "s85:08": [
+            224,
+            227,
+            280,
+            259
+          ],
+          "s86:01": [
+            224,
+            90,
+            257,
+            131
+          ],
+          "s87:01": [
+            257,
+            90,
+            325,
+            124
+          ],
+          "s88:01": [
+            53,
+            287,
+            108,
+            312
+          ],
+          "s89:01": [
+            277,
+            53,
+            343,
+            88
+          ],
+          "s91:01": [
+            108,
+            287,
+            137,
+            345
+          ],
+          "s93:01": [
+            224,
+            259,
+            253,
+            313
+          ],
+          "staff_node": [
+            53,
+            239,
+            90,
+            287
+          ],
+          "west": [
+            53,
+            53,
+            90,
+            197
+          ]
+        },
+        "chosen": {}
+      },
+      "result": {
+        "status": "checked",
+        "errors": [
+          "enclosure"
+        ],
+        "grid": {
+          "budget": 0.040900266835755955,
+          "seed": 27,
+          "status": "FEASIBLE",
+          "deterministic": 0.04340533548107184,
+          "protected_strips": {
+            "local9_public_0": {
+              "axis": 0,
+              "start": 15.7,
+              "width": 3.0
+            },
+            "local9_public_1": {
+              "axis": 0,
+              "start": 19.18,
+              "width": 3.0
+            },
+            "local9_public_2": {
+              "axis": 1,
+              "start": 5.4799999999999995,
+              "width": 3.0
+            },
+            "local9_staff": {
+              "axis": 1,
+              "start": 26.08,
+              "width": 2.4
+            },
+            "s84:01": {
+              "axis": 1,
+              "start": 5.4799999999999995,
+              "width": 3.9
+            },
+            "staff_node": {
+              "axis": 0,
+              "start": 5.3999999999999995,
+              "width": 2.4
+            },
+            "west": {
+              "axis": 0,
+              "start": 5.4799999999999995,
+              "width": 3.2
+            }
+          }
+        },
+        "accepted": false,
+        "plan": {
+          "boxes": {
+            "local9_public_0": [
+              15.6,
+              13.1,
+              19.0,
+              25.9
+            ],
+            "local9_public_1": [
+              19.0,
+              13.1,
+              22.4,
+              25.9
+            ],
+            "local9_public_2": [
+              22.4,
+              5.3,
+              27.7,
+              9.0
+            ],
+            "local9_staff": [
+              9.0,
+              25.9,
+              22.4,
+              28.7
+            ],
+            "s84:01": [
+              9.0,
+              5.3,
+              22.4,
+              13.1
+            ],
+            "s85:01": [
+              9.0,
+              13.1,
+              15.6,
+              16.3
+            ],
+            "s85:02": [
+              9.0,
+              16.3,
+              15.6,
+              19.5
+            ],
+            "s85:03": [
+              9.0,
+              19.5,
+              15.6,
+              22.7
+            ],
+            "s85:04": [
+              9.0,
+              22.7,
+              15.6,
+              25.9
+            ],
+            "s85:05": [
+              22.4,
+              13.1,
+              28.0,
+              16.3
+            ],
+            "s85:06": [
+              22.4,
+              16.3,
+              28.0,
+              19.5
+            ],
+            "s85:07": [
+              22.4,
+              19.5,
+              28.0,
+              22.7
+            ],
+            "s85:08": [
+              22.4,
+              22.7,
+              28.0,
+              25.9
+            ],
+            "s86:01": [
+              22.4,
+              9.0,
+              25.7,
+              13.1
+            ],
+            "s87:01": [
+              25.7,
+              9.0,
+              32.5,
+              12.4
+            ],
+            "s88:01": [
+              5.3,
+              28.7,
+              10.8,
+              31.2
+            ],
+            "s89:01": [
+              27.7,
+              5.3,
+              34.3,
+              8.8
+            ],
+            "s91:01": [
+              10.8,
+              28.7,
+              13.7,
+              34.5
+            ],
+            "s93:01": [
+              22.4,
+              25.9,
+              25.3,
+              31.3
+            ],
+            "staff_node": [
+              5.3,
+              23.9,
+              9.0,
+              28.7
+            ],
+            "west": [
+              5.3,
+              5.3,
+              9.0,
+              19.7
+            ]
+          },
+          "doors": [
+            {
+              "a": "staff_node",
+              "b": "@staff",
+              "width": 1.6,
+              "roles": [
+                "staff"
+              ],
+              "kind": "interface",
+              "id": "gate/staff",
+              "axis": 0,
+              "anchor": "staff",
+              "point": [
+                5.3,
+                27.3
+              ]
+            },
+            {
+              "a": "local9_staff",
+              "b": "s88:01",
+              "width": 1.1,
+              "roles": [
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L193/s88:01",
+              "axis": 1,
+              "point": [
+                9.9,
+                28.7
+              ]
+            },
+            {
+              "a": "local9_public_2",
+              "b": "s87:01",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L190/s87:01",
+              "axis": 1,
+              "point": [
+                26.7,
+                9.0
+              ]
+            },
+            {
+              "a": "s84:01",
+              "b": "local9_public_0",
+              "width": 1.8,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "open",
+              "id": "L178/local9_public_0",
+              "axis": 1,
+              "point": [
+                17.3,
+                13.1
+              ]
+            },
+            {
+              "a": "s84:01",
+              "b": "local9_public_1",
+              "width": 1.8,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "open",
+              "id": "L183/local9_public_1",
+              "axis": 1,
+              "point": [
+                20.7,
+                13.1
+              ]
+            },
+            {
+              "a": "staff_node",
+              "b": "local9_staff",
+              "width": 1.1,
+              "roles": [
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L192/local9_staff",
+              "axis": 0,
+              "point": [
+                9.0,
+                27.3
+              ]
+            },
+            {
+              "a": "local9_staff",
+              "b": "s93:01",
+              "width": 1.1,
+              "roles": [
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L195/s93:01",
+              "axis": 0,
+              "point": [
+                22.4,
+                27.3
+              ]
+            },
+            {
+              "a": "s84:01",
+              "b": "local9_public_2",
+              "width": 1.8,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "open",
+              "id": "L188/local9_public_2",
+              "axis": 0,
+              "point": [
+                22.4,
+                7.2
+              ]
+            },
+            {
+              "a": "local9_staff",
+              "b": "s91:01",
+              "width": 1.1,
+              "roles": [
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L194/s91:01",
+              "axis": 1,
+              "point": [
+                12.2,
+                28.7
+              ]
+            },
+            {
+              "a": "local9_public_0",
+              "b": "s85:01",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L179/s85:01",
+              "axis": 0,
+              "point": [
+                15.6,
+                14.7
+              ]
+            },
+            {
+              "a": "local9_public_0",
+              "b": "s85:02",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L180/s85:02",
+              "axis": 0,
+              "point": [
+                15.6,
+                17.9
+              ]
+            },
+            {
+              "a": "local9_public_0",
+              "b": "s85:03",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L181/s85:03",
+              "axis": 0,
+              "point": [
+                15.6,
+                21.1
+              ]
+            },
+            {
+              "a": "local9_public_0",
+              "b": "s85:04",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L182/s85:04",
+              "axis": 0,
+              "point": [
+                15.6,
+                24.3
+              ]
+            },
+            {
+              "a": "local9_public_1",
+              "b": "s85:05",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L184/s85:05",
+              "axis": 0,
+              "point": [
+                22.4,
+                14.7
+              ]
+            },
+            {
+              "a": "local9_public_1",
+              "b": "s85:06",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L185/s85:06",
+              "axis": 0,
+              "point": [
+                22.4,
+                17.9
+              ]
+            },
+            {
+              "a": "local9_public_1",
+              "b": "s85:07",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L186/s85:07",
+              "axis": 0,
+              "point": [
+                22.4,
+                21.1
+              ]
+            },
+            {
+              "a": "local9_public_1",
+              "b": "s85:08",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L187/s85:08",
+              "axis": 0,
+              "point": [
+                22.4,
+                24.3
+              ]
+            },
+            {
+              "a": "local9_public_2",
+              "b": "s86:01",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L189/s86:01",
+              "axis": 1,
+              "point": [
+                24.0,
+                9.0
+              ]
+            },
+            {
+              "a": "local9_staff",
+              "b": "local9_public_0",
+              "width": 1.1,
+              "roles": [
+                "staff"
+              ],
+              "kind": "door",
+              "id": "clinical/door/local9_staff/local9_public_0",
+              "axis": 1,
+              "point": [
+                17.3,
+                25.9
+              ]
+            },
+            {
+              "a": "local9_staff",
+              "b": "local9_public_1",
+              "width": 1.1,
+              "roles": [
+                "staff"
+              ],
+              "kind": "door",
+              "id": "clinical/door/local9_staff/local9_public_1",
+              "axis": 1,
+              "point": [
+                20.7,
+                25.9
+              ]
+            },
+            {
+              "a": "local9_public_2",
+              "b": "s89:01",
+              "width": 1.1,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "door",
+              "id": "L191/s89:01",
+              "axis": 0,
+              "point": [
+                27.7,
+                7.1
+              ]
+            },
+            {
+              "a": "west",
+              "b": "s84:01",
+              "width": 1.8,
+              "roles": [
+                "patient",
+                "staff"
+              ],
+              "kind": "open",
+              "id": "L177/s84:01",
+              "axis": 0,
+              "point": [
+                9.0,
+                9.2
+              ]
+            }
+          ],
+          "pitch": 7.8,
+          "reference_pitch": 7.8,
+          "courts": [],
+          "parts": {
+            "local9_public_0": [
+              "local9_public_0"
+            ],
+            "local9_public_1": [
+              "local9_public_1"
+            ],
+            "local9_public_2": [
+              "local9_public_2"
+            ],
+            "local9_staff": [
+              "local9_staff"
+            ],
+            "s84:01": [
+              "s84:01"
+            ],
+            "s85:01": [
+              "s85:01"
+            ],
+            "s85:02": [
+              "s85:02"
+            ],
+            "s85:03": [
+              "s85:03"
+            ],
+            "s85:04": [
+              "s85:04"
+            ],
+            "s85:05": [
+              "s85:05"
+            ],
+            "s85:06": [
+              "s85:06"
+            ],
+            "s85:07": [
+              "s85:07"
+            ],
+            "s85:08": [
+              "s85:08"
+            ],
+            "s86:01": [
+              "s86:01"
+            ],
+            "s87:01": [
+              "s87:01"
+            ],
+            "s88:01": [
+              "s88:01"
+            ],
+            "s89:01": [
+              "s89:01"
+            ],
+            "s91:01": [
+              "s91:01"
+            ],
+            "s93:01": [
+              "s93:01"
+            ],
+            "staff_node": [
+              "staff_node"
+            ],
+            "west": [
+              "west"
+            ]
+          },
+          "columns": [
+            [
+              5.3,
+              5.3
+            ],
+            [
+              9.0,
+              12.4
+            ],
+            [
+              9.0,
+              20.7
+            ],
+            [
+              8.3,
+              28.7
+            ],
+            [
+              13.7,
+              5.3
+            ],
+            [
+              14.2,
+              13.1
+            ],
+            [
+              14.2,
+              19.5
+            ],
+            [
+              13.7,
+              25.9
+            ],
+            [
+              13.7,
+              34.0
+            ],
+            [
+              20.7,
+              5.3
+            ],
+            [
+              22.4,
+              12.4
+            ],
+            [
+              22.4,
+              19.7
+            ],
+            [
+              19.0,
+              25.9
+            ],
+            [
+              27.7,
+              5.3
+            ],
+            [
+              27.7,
+              12.4
+            ],
+            [
+              27.7,
+              19.5
+            ],
+            [
+              34.3,
+              5.3
+            ]
+          ],
+          "grid": [
+            [
+              5.3,
+              13.7,
+              20.7,
+              27.7,
+              34.3
+            ],
+            [
+              5.3,
+              12.4,
+              19.7,
+              27.1,
+              34.5
+            ]
+          ],
+          "bays": [
+            [
+              0,
+              1
+            ],
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              0,
+              4
+            ],
+            [
+              1,
+              5
+            ],
+            [
+              4,
+              5
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              5,
+              6
+            ],
+            [
+              3,
+              7
+            ],
+            [
+              6,
+              7
+            ],
+            [
+              7,
+              8
+            ],
+            [
+              4,
+              9
+            ],
+            [
+              5,
+              10
+            ],
+            [
+              9,
+              10
+            ],
+            [
+              6,
+              11
+            ],
+            [
+              10,
+              11
+            ],
+            [
+              7,
+              12
+            ],
+            [
+              11,
+              12
+            ],
+            [
+              9,
+              13
+            ],
+            [
+              10,
+              14
+            ],
+            [
+              13,
+              14
+            ],
+            [
+              11,
+              15
+            ],
+            [
+              14,
+              15
+            ],
+            [
+              13,
+              16
+            ]
+          ],
+          "shift_limit": 3.9
+        },
+        "enclosure": {
+          "axis_holes": 0,
+          "wall_cavities_m2": [],
+          "unassigned_m2": 2.57,
+          "other_recesses": [
+            {
+              "bounds": [
+                5.3,
+                19.7,
+                9.0,
+                23.9
+              ],
+              "area_m2": 15.54,
+              "mouth_m": 4.2,
+              "condition": "shallow"
+            }
+          ],
+          "voids": [
+            {
+              "spaces": [
+                "s85:05",
+                "s86:01",
+                "s87:01"
+              ],
+              "axis_m2": 1.61,
+              "bounds": [
+                25.7,
+                12.4,
+                28.0,
+                13.1
+              ],
+              "outline": [
+                [
+                  25.7,
+                  13.1
+                ],
+                [
+                  28.0,
+                  13.1
+                ],
+                [
+                  28.0,
+                  12.4
+                ],
+                [
+                  25.7,
+                  12.4
+                ],
+                [
+                  25.7,
+                  13.1
+                ]
+              ],
+              "holes": []
+            },
+            {
+              "spaces": [
+                "local9_public_2",
+                "s87:01",
+                "s89:01"
+              ],
+              "axis_m2": 0.96,
+              "bounds": [
+                27.7,
+                8.8,
+                32.5,
+                9.0
+              ],
+              "outline": [
+                [
+                  27.7,
+                  9.0
+                ],
+                [
+                  32.5,
+                  9.0
+                ],
+                [
+                  32.5,
+                  8.8
+                ],
+                [
+                  27.7,
+                  8.8
+                ],
+                [
+                  27.7,
+                  9.0
+                ]
+              ],
+              "holes": []
+            }
+          ],
+          "short_steps": [
+            {
+              "pair": [
+                "local9_public_2",
+                "s89:01"
+              ],
+              "edge": 3,
+              "offset_m": 0.2
+            },
+            {
+              "pair": [
+                "s85:02",
+                "west"
+              ],
+              "edge": 3,
+              "offset_m": 0.2
+            }
+          ],
+          "shared_m": 160.9,
+          "shared": [
+            [
+              "local9_public_0",
+              "local9_public_1",
+              12.8
+            ],
+            [
+              "local9_public_0",
+              "local9_staff",
+              3.4
+            ],
+            [
+              "local9_public_0",
+              "s84:01",
+              3.4
+            ],
+            [
+              "local9_public_0",
+              "s85:01",
+              3.2
+            ],
+            [
+              "local9_public_0",
+              "s85:02",
+              3.2
+            ],
+            [
+              "local9_public_0",
+              "s85:03",
+              3.2
+            ],
+            [
+              "local9_public_0",
+              "s85:04",
+              3.2
+            ],
+            [
+              "local9_public_1",
+              "local9_staff",
+              3.4
+            ],
+            [
+              "local9_public_1",
+              "s84:01",
+              3.4
+            ],
+            [
+              "local9_public_1",
+              "s85:05",
+              3.2
+            ],
+            [
+              "local9_public_1",
+              "s85:06",
+              3.2
+            ],
+            [
+              "local9_public_1",
+              "s85:07",
+              3.2
+            ],
+            [
+              "local9_public_1",
+              "s85:08",
+              3.2
+            ],
+            [
+              "local9_public_2",
+              "s84:01",
+              3.7
+            ],
+            [
+              "local9_public_2",
+              "s86:01",
+              3.3
+            ],
+            [
+              "local9_public_2",
+              "s87:01",
+              2.0
+            ],
+            [
+              "local9_public_2",
+              "s89:01",
+              3.5
+            ],
+            [
+              "local9_staff",
+              "s85:04",
+              6.6
+            ],
+            [
+              "local9_staff",
+              "s88:01",
+              1.8
+            ],
+            [
+              "local9_staff",
+              "s91:01",
+              2.9
+            ],
+            [
+              "local9_staff",
+              "s93:01",
+              2.8
+            ],
+            [
+              "local9_staff",
+              "staff_node",
+              2.8
+            ],
+            [
+              "s84:01",
+              "s85:01",
+              6.6
+            ],
+            [
+              "s84:01",
+              "s86:01",
+              4.1
+            ],
+            [
+              "s84:01",
+              "west",
+              7.8
+            ],
+            [
+              "s85:01",
+              "s85:02",
+              6.6
+            ],
+            [
+              "s85:01",
+              "west",
+              3.2
+            ],
+            [
+              "s85:02",
+              "s85:03",
+              6.6
+            ],
+            [
+              "s85:02",
+              "west",
+              3.2
+            ],
+            [
+              "s85:03",
+              "s85:04",
+              6.6
+            ],
+            [
+              "s85:03",
+              "west",
+              0.2
+            ],
+            [
+              "s85:04",
+              "staff_node",
+              2.0
+            ],
+            [
+              "s85:05",
+              "s85:06",
+              5.6
+            ],
+            [
+              "s85:05",
+              "s86:01",
+              3.3
+            ],
+            [
+              "s85:06",
+              "s85:07",
+              5.6
+            ],
+            [
+              "s85:07",
+              "s85:08",
+              5.6
+            ],
+            [
+              "s85:08",
+              "s93:01",
+              2.9
+            ],
+            [
+              "s86:01",
+              "s87:01",
+              3.4
+            ],
+            [
+              "s88:01",
+              "s91:01",
+              2.5
+            ],
+            [
+              "s88:01",
+              "staff_node",
+              3.7
+            ]
+          ],
+          "facade_m": 143.2,
+          "axis_m2": 581.87,
+          "shell_m2": 604.308
+        },
+        "posts": {
+          "door_hits": [],
+          "free_posts": 0,
+          "count": 17,
+          "max_shift": 3.83275357934736,
+          "max_bay": 8.399999999999999,
+          "bays": 24
+        },
+        "review": {
+          "errors": [
+            "clinical/route/s85:01 reachable s93:01 s85:01",
+            "clinical/route/s85:02 reachable s93:01 s85:02",
+            "clinical/route/s85:03 reachable s93:01 s85:03",
+            "clinical/route/s85:04 reachable s93:01 s85:04",
+            "clinical/route/s85:05 reachable s93:01 s85:05",
+            "clinical/route/s85:06 reachable s93:01 s85:06",
+            "clinical/route/s85:07 reachable s93:01 s85:07",
+            "clinical/route/s85:08 reachable s93:01 s85:08"
+          ],
+          "areas": {
+            "s84:01": 100.176,
+            "s89:01": 21.1072,
+            "s87:01": 21.0912,
+            "s85:06": 16.1712,
+            "s91:01": 15.0912,
+            "s85:02": 19.1712,
+            "local9_public_1": 40.2848,
+            "s88:01": 12.1612,
+            "local9_public_0": 40.3136,
+            "local9_public_2": 17.8436,
+            "west": 49.6648,
+            "s85:05": 16.2,
+            "s85:03": 19.1424,
+            "staff_node": 16.0712,
+            "s86:01": 12.0612,
+            "s85:08": 16.2,
+            "local9_staff": 34.2624,
+            "s85:01": 19.1712,
+            "s93:01": 14.04,
+            "s85:07": 16.1488,
+            "s85:04": 19.1712
+          },
+          "verified": [
+            "L177/s84:01",
+            "L178/local9_public_0",
+            "L179/s85:01",
+            "L180/s85:02",
+            "L181/s85:03",
+            "L182/s85:04",
+            "L183/local9_public_1",
+            "L184/s85:05",
+            "L185/s85:06",
+            "L186/s85:07",
+            "L187/s85:08",
+            "L188/local9_public_2",
+            "L189/s86:01",
+            "L190/s87:01",
+            "L191/s89:01",
+            "L192/local9_staff",
+            "L193/s88:01",
+            "L194/s91:01",
+            "L195/s93:01",
+            "clinical/door/local9_staff/local9_public_0",
+            "clinical/door/local9_staff/local9_public_1",
+            "gate/staff"
+          ],
+          "relaxed": [],
+          "service": {},
+          "levels": {
+            "staff@staff": {
+              "@staff": 0,
+              "staff_node": 1,
+              "local9_staff": 2,
+              "local9_public_0": 3,
+              "local9_public_1": 3,
+              "s84:01": 4,
+              "local9_public_2": 5,
+              "west": 5,
+              "s88:01": 3,
+              "s93:01": 3,
+              "s91:01": 3,
+              "s85:01": 4,
+              "s85:02": 4,
+              "s85:03": 4,
+              "s85:04": 4,
+              "s85:05": 4,
+              "s85:06": 4,
+              "s85:07": 4,
+              "s85:08": 4,
+              "s87:01": 6,
+              "s86:01": 6,
+              "s89:01": 6
+            }
+          },
+          "faces": {
+            "gate/staff": "W",
+            "L193/s88:01": "N",
+            "L190/s87:01": "N",
+            "L178/local9_public_0": "N",
+            "L183/local9_public_1": "N",
+            "L192/local9_staff": "E",
+            "L195/s93:01": "E",
+            "L188/local9_public_2": "E",
+            "L194/s91:01": "N",
+            "L179/s85:01": "W",
+            "L180/s85:02": "W",
+            "L181/s85:03": "W",
+            "L182/s85:04": "W",
+            "L184/s85:05": "E",
+            "L185/s85:06": "E",
+            "L186/s85:07": "E",
+            "L187/s85:08": "E",
+            "L189/s86:01": "N",
+            "clinical/door/local9_staff/local9_public_0": "S",
+            "clinical/door/local9_staff/local9_public_1": "S",
+            "L191/s89:01": "E",
+            "L177/s84:01": "E"
+          },
+          "branches": {
+            "s84:01": [
+              "local9_public_0",
+              "local9_public_1",
+              "local9_public_2",
+              "west"
+            ],
+            "local9_public_2": [
+              "s84:01",
+              "s86:01",
+              "s87:01",
+              "s89:01"
+            ],
+            "local9_public_1": [
+              "s84:01",
+              "s85:05",
+              "s85:06",
+              "s85:07",
+              "s85:08"
+            ],
+            "local9_public_0": [
+              "s84:01",
+              "s85:01",
+              "s85:02",
+              "s85:03",
+              "s85:04"
+            ],
+            "west": [
+              "s84:01"
+            ]
+          },
+          "access": {
+            "patient": [
+              [
+                "local9_public_0",
+                "s84:01"
+              ],
+              [
+                "local9_public_0",
+                "s85:01"
+              ],
+              [
+                "local9_public_0",
+                "s85:02"
+              ],
+              [
+                "local9_public_0",
+                "s85:03"
+              ],
+              [
+                "local9_public_0",
+                "s85:04"
+              ],
+              [
+                "local9_public_1",
+                "s84:01"
+              ],
+              [
+                "local9_public_1",
+                "s85:05"
+              ],
+              [
+                "local9_public_1",
+                "s85:06"
+              ],
+              [
+                "local9_public_1",
+                "s85:07"
+              ],
+              [
+                "local9_public_1",
+                "s85:08"
+              ],
+              [
+                "local9_public_2",
+                "s84:01"
+              ],
+              [
+                "local9_public_2",
+                "s86:01"
+              ],
+              [
+                "local9_public_2",
+                "s87:01"
+              ],
+              [
+                "local9_public_2",
+                "s89:01"
+              ],
+              [
+                "s84:01",
+                "west"
+              ]
+            ],
+            "escort": [],
+            "waste": [],
+            "staff": [
+              [
+                "@staff",
+                "staff_node"
+              ],
+              [
+                "local9_public_0",
+                "local9_staff"
+              ],
+              [
+                "local9_public_0",
+                "s84:01"
+              ],
+              [
+                "local9_public_0",
+                "s85:01"
+              ],
+              [
+                "local9_public_0",
+                "s85:02"
+              ],
+              [
+                "local9_public_0",
+                "s85:03"
+              ],
+              [
+                "local9_public_0",
+                "s85:04"
+              ],
+              [
+                "local9_public_1",
+                "local9_staff"
+              ],
+              [
+                "local9_public_1",
+                "s84:01"
+              ],
+              [
+                "local9_public_1",
+                "s85:05"
+              ],
+              [
+                "local9_public_1",
+                "s85:06"
+              ],
+              [
+                "local9_public_1",
+                "s85:07"
+              ],
+              [
+                "local9_public_1",
+                "s85:08"
+              ],
+              [
+                "local9_public_2",
+                "s84:01"
+              ],
+              [
+                "local9_public_2",
+                "s86:01"
+              ],
+              [
+                "local9_public_2",
+                "s87:01"
+              ],
+              [
+                "local9_public_2",
+                "s89:01"
+              ],
+              [
+                "local9_staff",
+                "s88:01"
+              ],
+              [
+                "local9_staff",
+                "s91:01"
+              ],
+              [
+                "local9_staff",
+                "s93:01"
+              ],
+              [
+                "local9_staff",
+                "staff_node"
+              ],
+              [
+                "s84:01",
+                "west"
+              ]
+            ],
+            "logistics": []
+          }
+        },
+        "verified": 22,
+        "required": 22,
+        "pending_entrances": [
+          "clinical/route/s85:01 reachable s93:01 s85:01",
+          "clinical/route/s85:02 reachable s93:01 s85:02",
+          "clinical/route/s85:03 reachable s93:01 s85:03",
+          "clinical/route/s85:04 reachable s93:01 s85:04",
+          "clinical/route/s85:05 reachable s93:01 s85:05",
+          "clinical/route/s85:06 reachable s93:01 s85:06",
+          "clinical/route/s85:07 reachable s93:01 s85:07",
+          "clinical/route/s85:08 reachable s93:01 s85:08"
+        ]
+      },
+      "budget": 0.16363636363636364,
+      "deterministic": 0.16614143228167952
+    }
+  ]
+}

@@ -1,0 +1,243 @@
+{
+  "scope": "Five contacts only. All rigid rotations and reflections. No merged cells, pinning or optimization. Slots use measured offers from regions.py.",
+  "graph_hash": "93f6581e06b33d16fd2066308ac48b41dd4c936292f11cc02587b3943f6b5e86",
+  "input_hash": "4467245d31c0cf2bcc5533e2b4e5fa81b4ce6c70db67f0b7f5421194b7711a52",
+  "contacts": [
+    {
+      "id": "L178/local9_public_0",
+      "a": "s84:01",
+      "b": "local9_public_0",
+      "type": "open",
+      "level": "must",
+      "roles": [
+        "patient",
+        "staff"
+      ],
+      "source": "topology",
+      "basis": "Frontage-budget derived local public distribution",
+      "width": 1.8
+    },
+    {
+      "id": "L183/local9_public_1",
+      "a": "s84:01",
+      "b": "local9_public_1",
+      "type": "open",
+      "level": "must",
+      "roles": [
+        "patient",
+        "staff"
+      ],
+      "source": "topology",
+      "basis": "Frontage-budget derived local public distribution",
+      "width": 1.8
+    },
+    {
+      "id": "L192/local9_staff",
+      "a": "staff_node",
+      "b": "local9_staff",
+      "type": "door",
+      "level": "must",
+      "roles": [
+        "staff"
+      ],
+      "source": "topology",
+      "basis": "Grouped controlled distribution"
+    },
+    {
+      "id": "clinical/door/local9_staff/local9_public_0",
+      "a": "local9_staff",
+      "b": "local9_public_0",
+      "type": "door",
+      "roles": [
+        "staff"
+      ],
+      "level": "must",
+      "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。",
+      "source": "topology"
+    },
+    {
+      "id": "clinical/door/local9_staff/local9_public_1",
+      "a": "local9_staff",
+      "b": "local9_public_1",
+      "type": "door",
+      "roles": [
+        "staff"
+      ],
+      "level": "must",
+      "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。",
+      "source": "topology"
+    }
+  ],
+  "keys": [
+    "pod9_public_0",
+    "pod9_public_1",
+    "pod9_staff"
+  ],
+  "members": [
+    "local9_public_0",
+    "local9_public_1",
+    "local9_staff",
+    "s84:01",
+    "s85:01",
+    "s85:02",
+    "s85:03",
+    "s85:04",
+    "s85:05",
+    "s85:06",
+    "s85:07",
+    "s85:08",
+    "s88:01",
+    "s91:01",
+    "s93:01",
+    "staff_node"
+  ],
+  "seed": 27,
+  "budget": 0.32727272727272727,
+  "trials": [
+    {
+      "slots": {
+        "pod9_public_0": 3,
+        "pod9_public_1": 3,
+        "pod9_staff": 5
+      },
+      "witness": {
+        "status": "UNKNOWN",
+        "budget": 0.32727272727272727,
+        "seed": 27,
+        "exact": true,
+        "workers": 1,
+        "wide": [],
+        "clearance": 0,
+        "seconds": 1.0319922000053339,
+        "deterministic": 0.32731394037608685
+      }
+    },
+    {
+      "slots": {
+        "pod9_public_0": 3,
+        "pod9_public_1": 3,
+        "pod9_staff": 12
+      },
+      "witness": {
+        "status": "UNKNOWN",
+        "budget": 0.32727272727272727,
+        "seed": 27,
+        "exact": true,
+        "workers": 1,
+        "wide": [],
+        "clearance": 0,
+        "seconds": 1.1798604000068735,
+        "deterministic": 0.32728176487917016
+      }
+    },
+    {
+      "slots": {
+        "pod9_public_0": 3,
+        "pod9_public_1": 5,
+        "pod9_staff": 5
+      },
+      "witness": {
+        "status": "UNKNOWN",
+        "budget": 0.32727272727272727,
+        "seed": 27,
+        "exact": true,
+        "workers": 1,
+        "wide": [],
+        "clearance": 0,
+        "seconds": 1.139949100004742,
+        "deterministic": 0.32728496201170837
+      }
+    },
+    {
+      "slots": {
+        "pod9_public_0": 3,
+        "pod9_public_1": 5,
+        "pod9_staff": 12
+      },
+      "witness": {
+        "status": "INFEASIBLE",
+        "budget": 0.32727272727272727,
+        "seed": 27,
+        "exact": true,
+        "workers": 1,
+        "wide": [],
+        "clearance": 0,
+        "seconds": 0.0982833999878494,
+        "deterministic": 0.01849921116187946
+      }
+    },
+    {
+      "slots": {
+        "pod9_public_0": 5,
+        "pod9_public_1": 3,
+        "pod9_staff": 5
+      },
+      "witness": {
+        "status": "UNKNOWN",
+        "budget": 0.32727272727272727,
+        "seed": 27,
+        "exact": true,
+        "workers": 1,
+        "wide": [],
+        "clearance": 0,
+        "seconds": 1.511483299997053,
+        "deterministic": 0.3273152171392502
+      }
+    },
+    {
+      "slots": {
+        "pod9_public_0": 5,
+        "pod9_public_1": 3,
+        "pod9_staff": 12
+      },
+      "witness": {
+        "status": "INFEASIBLE",
+        "budget": 0.32727272727272727,
+        "seed": 27,
+        "exact": true,
+        "workers": 1,
+        "wide": [],
+        "clearance": 0,
+        "seconds": 0.11462310000206344,
+        "deterministic": 0.01865105508175753
+      }
+    },
+    {
+      "slots": {
+        "pod9_public_0": 5,
+        "pod9_public_1": 5,
+        "pod9_staff": 5
+      },
+      "witness": {
+        "status": "UNKNOWN",
+        "budget": 0.32727272727272727,
+        "seed": 27,
+        "exact": true,
+        "workers": 1,
+        "wide": [],
+        "clearance": 0,
+        "seconds": 1.463377700012643,
+        "deterministic": 0.3273512450361849
+      }
+    },
+    {
+      "slots": {
+        "pod9_public_0": 5,
+        "pod9_public_1": 5,
+        "pod9_staff": 12
+      },
+      "witness": {
+        "status": "UNKNOWN",
+        "budget": 0.32727272727272727,
+        "seed": 27,
+        "exact": true,
+        "workers": 1,
+        "wide": [],
+        "clearance": 0,
+        "seconds": 1.1043912000022829,
+        "deterministic": 0.3272897989365331
+      }
+    }
+  ],
+  "all_rejected": false
+}

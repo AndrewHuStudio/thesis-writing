@@ -8,6 +8,8 @@ from .traffic import validate_graph
 from .edge_refit import revise
 from .floor_check import assemble
 
+REFIT_STEPS = 6
+
 
 def linked_units(g, gaps):
     def owner(k):
@@ -41,7 +43,7 @@ def refit(p, g, s, position, first, control, seed, *, constrain=None, evaluate=a
         base = base | dict(boxes=first["plan"]["boxes"], gates=schedule(first["plan"]))
     records = []
     touched = set()
-    for step in range(6):
+    for step in range(REFIT_STEPS):
         gaps = best.get("gaps", [])
         if not gaps and not (joint and best.get("plan")):
             break

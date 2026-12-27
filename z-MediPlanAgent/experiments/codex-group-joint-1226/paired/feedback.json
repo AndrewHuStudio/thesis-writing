@@ -1,0 +1,472 @@
+{
+  "24": {
+    "waiting": "s51:01",
+    "office": "s60:01",
+    "work": "local6_staff",
+    "staff_root": "staff_node",
+    "service": "骨科",
+    "branches": [
+      "local6_public_0",
+      "local6_public_1"
+    ],
+    "clinics": {
+      "local6_public_0": [
+        "s52:01",
+        "s52:02",
+        "s52:03",
+        "s52:04"
+      ],
+      "local6_public_1": [
+        "s52:05",
+        "s52:06",
+        "s52:07",
+        "s52:08"
+      ]
+    },
+    "contacts": [
+      {
+        "id": "L109/local6_public_0",
+        "a": "s51:01",
+        "b": "local6_public_0",
+        "type": "open",
+        "level": "must",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "source": "topology",
+        "basis": "Frontage-budget derived local public distribution",
+        "width": 1.8
+      },
+      {
+        "id": "L114/local6_public_1",
+        "a": "s51:01",
+        "b": "local6_public_1",
+        "type": "open",
+        "level": "must",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "source": "topology",
+        "basis": "Frontage-budget derived local public distribution",
+        "width": 1.8
+      },
+      {
+        "id": "clinical/door/local6_staff/local6_public_0",
+        "a": "local6_staff",
+        "b": "local6_public_0",
+        "type": "door",
+        "roles": [
+          "staff"
+        ],
+        "level": "must",
+        "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。",
+        "source": "topology"
+      },
+      {
+        "id": "clinical/door/local6_staff/local6_public_1",
+        "a": "local6_staff",
+        "b": "local6_public_1",
+        "type": "door",
+        "roles": [
+          "staff"
+        ],
+        "level": "must",
+        "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。",
+        "source": "topology"
+      },
+      {
+        "id": "L123/local6_staff",
+        "a": "staff_node",
+        "b": "local6_staff",
+        "type": "door",
+        "level": "must",
+        "roles": [
+          "staff"
+        ],
+        "source": "topology",
+        "basis": "Grouped controlled distribution"
+      }
+    ],
+    "options": [
+      {
+        "faces": {
+          "L109/local6_public_0": 3,
+          "L114/local6_public_1": 3,
+          "clinical/door/local6_staff/local6_public_0": 1,
+          "clinical/door/local6_staff/local6_public_1": 1,
+          "L123/local6_staff": 2
+        },
+        "reason": "side_entry"
+      },
+      {
+        "faces": {
+          "L109/local6_public_0": 0,
+          "L114/local6_public_1": 0,
+          "clinical/door/local6_staff/local6_public_0": 2,
+          "clinical/door/local6_staff/local6_public_1": 2,
+          "L123/local6_staff": 3
+        },
+        "reason": "side_entry"
+      },
+      {
+        "faces": {
+          "L109/local6_public_0": 1,
+          "L114/local6_public_1": 1,
+          "clinical/door/local6_staff/local6_public_0": 3,
+          "clinical/door/local6_staff/local6_public_1": 3,
+          "L123/local6_staff": 0
+        },
+        "reason": "side_entry"
+      },
+      {
+        "faces": {
+          "L109/local6_public_0": 2,
+          "L114/local6_public_1": 2,
+          "clinical/door/local6_staff/local6_public_0": 0,
+          "clinical/door/local6_staff/local6_public_1": 0,
+          "L123/local6_staff": 1
+        },
+        "reason": "side_entry"
+      },
+      {
+        "faces": {
+          "L109/local6_public_0": 3,
+          "L114/local6_public_1": 3,
+          "clinical/door/local6_staff/local6_public_0": 1,
+          "clinical/door/local6_staff/local6_public_1": 1,
+          "L123/local6_staff": 0
+        },
+        "reason": "side_entry"
+      },
+      {
+        "faces": {
+          "L109/local6_public_0": 0,
+          "L114/local6_public_1": 0,
+          "clinical/door/local6_staff/local6_public_0": 2,
+          "clinical/door/local6_staff/local6_public_1": 2,
+          "L123/local6_staff": 1
+        },
+        "reason": "side_entry"
+      },
+      {
+        "faces": {
+          "L109/local6_public_0": 1,
+          "L114/local6_public_1": 1,
+          "clinical/door/local6_staff/local6_public_0": 3,
+          "clinical/door/local6_staff/local6_public_1": 3,
+          "L123/local6_staff": 2
+        },
+        "reason": "side_entry"
+      },
+      {
+        "faces": {
+          "L109/local6_public_0": 2,
+          "L114/local6_public_1": 2,
+          "clinical/door/local6_staff/local6_public_0": 0,
+          "clinical/door/local6_staff/local6_public_1": 0,
+          "L123/local6_staff": 3
+        },
+        "reason": "side_entry"
+      },
+      {
+        "faces": {
+          "L109/local6_public_0": 3,
+          "L114/local6_public_1": 3,
+          "clinical/door/local6_staff/local6_public_0": 1,
+          "clinical/door/local6_staff/local6_public_1": 1,
+          "L123/local6_staff": 1
+        },
+        "reason": "end_entry"
+      },
+      {
+        "faces": {
+          "L109/local6_public_0": 0,
+          "L114/local6_public_1": 0,
+          "clinical/door/local6_staff/local6_public_0": 2,
+          "clinical/door/local6_staff/local6_public_1": 2,
+          "L123/local6_staff": 2
+        },
+        "reason": "end_entry"
+      },
+      {
+        "faces": {
+          "L109/local6_public_0": 1,
+          "L114/local6_public_1": 1,
+          "clinical/door/local6_staff/local6_public_0": 3,
+          "clinical/door/local6_staff/local6_public_1": 3,
+          "L123/local6_staff": 3
+        },
+        "reason": "end_entry"
+      },
+      {
+        "faces": {
+          "L109/local6_public_0": 2,
+          "L114/local6_public_1": 2,
+          "clinical/door/local6_staff/local6_public_0": 0,
+          "clinical/door/local6_staff/local6_public_1": 0,
+          "L123/local6_staff": 0
+        },
+        "reason": "end_entry"
+      }
+    ],
+    "receiver": "region/24",
+    "feedback": "advisory alternative; preserve the complete graph and uncommitted poses",
+    "diagnosis": [
+      "L109/local6_public_0",
+      "L114/local6_public_1",
+      "L123/local6_staff",
+      "clinical/door/local6_staff/local6_public_0",
+      "clinical/door/local6_staff/local6_public_1"
+    ],
+    "source": "red/24.json",
+    "graph_hash": "93f6581e06b33d16fd2066308ac48b41dd4c936292f11cc02587b3943f6b5e86",
+    "old_incident_degrees": {
+      "local6_public_0": [
+        90,
+        0
+      ],
+      "local6_public_1": [
+        90,
+        0
+      ]
+    },
+    "new_incident_degrees": 180
+  },
+  "25": {
+    "waiting": "s84:01",
+    "office": "s93:01",
+    "work": "local9_staff",
+    "staff_root": "staff_node",
+    "service": "神经内科",
+    "branches": [
+      "local9_public_0",
+      "local9_public_1"
+    ],
+    "clinics": {
+      "local9_public_0": [
+        "s85:01",
+        "s85:02",
+        "s85:03",
+        "s85:04"
+      ],
+      "local9_public_1": [
+        "s85:05",
+        "s85:06",
+        "s85:07",
+        "s85:08"
+      ]
+    },
+    "contacts": [
+      {
+        "id": "L178/local9_public_0",
+        "a": "s84:01",
+        "b": "local9_public_0",
+        "type": "open",
+        "level": "must",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "source": "topology",
+        "basis": "Frontage-budget derived local public distribution",
+        "width": 1.8
+      },
+      {
+        "id": "L183/local9_public_1",
+        "a": "s84:01",
+        "b": "local9_public_1",
+        "type": "open",
+        "level": "must",
+        "roles": [
+          "patient",
+          "staff"
+        ],
+        "source": "topology",
+        "basis": "Frontage-budget derived local public distribution",
+        "width": 1.8
+      },
+      {
+        "id": "clinical/door/local9_staff/local9_public_0",
+        "a": "local9_staff",
+        "b": "local9_public_0",
+        "type": "door",
+        "roles": [
+          "staff"
+        ],
+        "level": "must",
+        "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。",
+        "source": "topology"
+      },
+      {
+        "id": "clinical/door/local9_staff/local9_public_1",
+        "a": "local9_staff",
+        "b": "local9_public_1",
+        "type": "door",
+        "roles": [
+          "staff"
+        ],
+        "level": "must",
+        "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。",
+        "source": "topology"
+      },
+      {
+        "id": "L192/local9_staff",
+        "a": "staff_node",
+        "b": "local9_staff",
+        "type": "door",
+        "level": "must",
+        "roles": [
+          "staff"
+        ],
+        "source": "topology",
+        "basis": "Grouped controlled distribution"
+      }
+    ],
+    "options": [
+      {
+        "faces": {
+          "L178/local9_public_0": 3,
+          "L183/local9_public_1": 3,
+          "clinical/door/local9_staff/local9_public_0": 1,
+          "clinical/door/local9_staff/local9_public_1": 1,
+          "L192/local9_staff": 2
+        },
+        "reason": "side_entry"
+      },
+      {
+        "faces": {
+          "L178/local9_public_0": 0,
+          "L183/local9_public_1": 0,
+          "clinical/door/local9_staff/local9_public_0": 2,
+          "clinical/door/local9_staff/local9_public_1": 2,
+          "L192/local9_staff": 3
+        },
+        "reason": "side_entry"
+      },
+      {
+        "faces": {
+          "L178/local9_public_0": 1,
+          "L183/local9_public_1": 1,
+          "clinical/door/local9_staff/local9_public_0": 3,
+          "clinical/door/local9_staff/local9_public_1": 3,
+          "L192/local9_staff": 0
+        },
+        "reason": "side_entry"
+      },
+      {
+        "faces": {
+          "L178/local9_public_0": 2,
+          "L183/local9_public_1": 2,
+          "clinical/door/local9_staff/local9_public_0": 0,
+          "clinical/door/local9_staff/local9_public_1": 0,
+          "L192/local9_staff": 1
+        },
+        "reason": "side_entry"
+      },
+      {
+        "faces": {
+          "L178/local9_public_0": 3,
+          "L183/local9_public_1": 3,
+          "clinical/door/local9_staff/local9_public_0": 1,
+          "clinical/door/local9_staff/local9_public_1": 1,
+          "L192/local9_staff": 0
+        },
+        "reason": "side_entry"
+      },
+      {
+        "faces": {
+          "L178/local9_public_0": 0,
+          "L183/local9_public_1": 0,
+          "clinical/door/local9_staff/local9_public_0": 2,
+          "clinical/door/local9_staff/local9_public_1": 2,
+          "L192/local9_staff": 1
+        },
+        "reason": "side_entry"
+      },
+      {
+        "faces": {
+          "L178/local9_public_0": 1,
+          "L183/local9_public_1": 1,
+          "clinical/door/local9_staff/local9_public_0": 3,
+          "clinical/door/local9_staff/local9_public_1": 3,
+          "L192/local9_staff": 2
+        },
+        "reason": "side_entry"
+      },
+      {
+        "faces": {
+          "L178/local9_public_0": 2,
+          "L183/local9_public_1": 2,
+          "clinical/door/local9_staff/local9_public_0": 0,
+          "clinical/door/local9_staff/local9_public_1": 0,
+          "L192/local9_staff": 3
+        },
+        "reason": "side_entry"
+      },
+      {
+        "faces": {
+          "L178/local9_public_0": 3,
+          "L183/local9_public_1": 3,
+          "clinical/door/local9_staff/local9_public_0": 1,
+          "clinical/door/local9_staff/local9_public_1": 1,
+          "L192/local9_staff": 1
+        },
+        "reason": "end_entry"
+      },
+      {
+        "faces": {
+          "L178/local9_public_0": 0,
+          "L183/local9_public_1": 0,
+          "clinical/door/local9_staff/local9_public_0": 2,
+          "clinical/door/local9_staff/local9_public_1": 2,
+          "L192/local9_staff": 2
+        },
+        "reason": "end_entry"
+      },
+      {
+        "faces": {
+          "L178/local9_public_0": 1,
+          "L183/local9_public_1": 1,
+          "clinical/door/local9_staff/local9_public_0": 3,
+          "clinical/door/local9_staff/local9_public_1": 3,
+          "L192/local9_staff": 3
+        },
+        "reason": "end_entry"
+      },
+      {
+        "faces": {
+          "L178/local9_public_0": 2,
+          "L183/local9_public_1": 2,
+          "clinical/door/local9_staff/local9_public_0": 0,
+          "clinical/door/local9_staff/local9_public_1": 0,
+          "L192/local9_staff": 0
+        },
+        "reason": "end_entry"
+      }
+    ],
+    "receiver": "region/25",
+    "feedback": "advisory alternative; preserve the complete graph and uncommitted poses",
+    "diagnosis": [
+      "L178/local9_public_0",
+      "L183/local9_public_1",
+      "L192/local9_staff",
+      "clinical/door/local9_staff/local9_public_0",
+      "clinical/door/local9_staff/local9_public_1"
+    ],
+    "source": "red/25.json",
+    "graph_hash": "93f6581e06b33d16fd2066308ac48b41dd4c936292f11cc02587b3943f6b5e86",
+    "old_incident_degrees": {
+      "local9_public_0": [
+        90,
+        0
+      ],
+      "local9_public_1": [
+        90,
+        0
+      ]
+    },
+    "new_incident_degrees": 180
+  }
+}

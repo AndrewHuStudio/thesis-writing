@@ -52,7 +52,7 @@ def objective(m, k, spec, slack, traffic):
     return 0
 
 
-def grid(m, fixed, bounds, nodes, radius, pitch, costs):
+def grid(m, fixed, bounds, nodes, radius, pitch, costs, *, parcel=None):
     """Jointly move reference axes and walls. A bay may split or disappear.
 
     Only the existing structural spacing range applies to active bays. Reference
@@ -60,14 +60,19 @@ def grid(m, fixed, bounds, nodes, radius, pitch, costs):
     """
     axes=[]
     for j in (0,1):
-        faces=[(fixed[k][i],bounds[k][i]) for k in nodes for i in (j,j+2)]
-        low=min(x for x,_ in faces)-radius
-        high=max(x for x,_ in faces)+radius
+        faces=[(fixed[k][i] if fixed else None,bounds[k][i]) for k in nodes for i in (j,j+2)]
+        if parcel is None:
+            low=min(x for x,_ in faces)-radius
+            high=max(x for x,_ in faces)+radius
+            reference=axis([x/10 for x,_ in faces],pitch)
+        else:
+            # No pre-existing wall or grid on a fresh commission.
+            low,high=parcel[j::2]
+            reference=[]
         start=m.new_int_var(low,high,"extent")
         stop=m.new_int_var(low,high,"extent")
         m.add_min_equality(start,[v for _,v in faces])
         m.add_max_equality(stop,[v for _,v in faces])
-        reference=axis([x/10 for x,_ in faces],pitch)
         ticks=[start]
         # Trailing repeated end ticks have no columns and are removed at readback.
         for i in range(1,(high-low)//42+1):

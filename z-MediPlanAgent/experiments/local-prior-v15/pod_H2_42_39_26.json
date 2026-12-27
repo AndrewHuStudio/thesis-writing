@@ -1,0 +1,99 @@
+{
+  "kind": "H2",
+  "seed": 42,
+  "domain": [
+    11.7,
+    7.8
+  ],
+  "status": "OPTIMAL",
+  "seconds": 0.0980742,
+  "hub": "service_hub",
+  "specs": [
+    {
+      "key": "service_hub",
+      "kind": "traffic",
+      "target": 22,
+      "low": 10,
+      "high": 130,
+      "short": 3,
+      "seats": 0
+    },
+    {
+      "key": "zone2_registration:1",
+      "kind": "registration",
+      "target": 21.5,
+      "low": 17,
+      "high": 36,
+      "short": 3.0,
+      "seats": 0,
+      "task_key": "zone2_registration"
+    },
+    {
+      "key": "zone2_pharmacy_counter:1",
+      "kind": "pharmacy_counter",
+      "target": 18.0,
+      "low": 16,
+      "high": 30,
+      "short": 3.0,
+      "seats": 0,
+      "task_key": "zone2_pharmacy_counter"
+    },
+    {
+      "key": "zone2_vertical_core:1",
+      "kind": "vertical_core",
+      "target": 29.0,
+      "low": 22,
+      "high": 40,
+      "short": 3.05,
+      "seats": 0,
+      "task_key": "zone2_vertical_core"
+    }
+  ],
+  "boxes": {
+    "service_hub": [
+      0.0,
+      4.2,
+      6.6,
+      7.8
+    ],
+    "zone2_registration:1": [
+      0.0,
+      0.0,
+      4.5,
+      4.2
+    ],
+    "zone2_pharmacy_counter:1": [
+      6.6,
+      4.2,
+      11.7,
+      7.8
+    ],
+    "zone2_vertical_core:1": [
+      4.5,
+      0.0,
+      11.7,
+      4.2
+    ]
+  },
+  "contacts": [
+    {
+      "a": "zone2_registration:1",
+      "b": "service_hub",
+      "face": 3
+    },
+    {
+      "a": "zone2_pharmacy_counter:1",
+      "b": "service_hub",
+      "face": 0
+    },
+    {
+      "a": "zone2_vertical_core:1",
+      "b": "service_hub",
+      "face": 3
+    }
+  ],
+  "hub_faces": [
+    3
+  ],
+  "objective": 688.0
+}

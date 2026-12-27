@@ -221,7 +221,11 @@ def solve(p, d, ctl):
     exact = ctl.get("solver_mode") in ("occupied-cells/1", "partitioned-cells/1", "site-capacity/1")
     skeleton=None
     reserve_ctl=ctl
-    if exact and not partitioned and ctl.get("skeleton_seed"):
+    from . import commission_start
+    joint_start=commission_start.eligible(p,g,ctl)
+    if joint_start:
+        reserve_ctl=ctl|dict(macro=0)
+    elif exact and not partitioned and ctl.get("skeleton_seed"):
         # Reallocate, not increase, the original coarse budget.
         public={k:v for k,v in g["nodes"].items() if v["group"] in ("public","back")}
         links=[e for e in g["relations"]if e["a"] in public and(e["b"]in public or e["type"]=="interface")]
@@ -237,7 +241,8 @@ def solve(p, d, ctl):
         coarse, units = reserve(p,g,sizes,c,reserve_ctl)
     else:
         _,_,units=compile_mass(g,sizes,c)
-        coarse=dict(status="guide_budget_reallocated",deterministic=0,reason="same coarse budget entirely assigned to actual public/controlled skeleton")
+        coarse=dict(status="guide_budget_reallocated",deterministic=0,
+                    reason="full room and grid search" if joint_start else "same coarse budget entirely assigned to actual public/controlled skeleton")
     report = dict(coarse=coarse, events=[], workers=4, solver_mode=ctl.get("solver_mode", "envelope/1"),
                   macro_guide_only=exact, skeleton_seed=skeleton)
 
@@ -393,7 +398,7 @@ def solve(p, d, ctl):
         stage = "screen" if branch in ("screen", "project") and turn == 2 else "direct"
         if branch:
             event["stage"] = stage
-        if baseline and turn % 3:
+        if baseline and turn % 3 and not joint_start:
             base, gaps, old = baseline
             focus = {owner(g, k) for gap in gaps for k in gap["spaces"]}
             scope = focus if turn % 3 == 1 else linked_units(g, gaps)
@@ -456,6 +461,13 @@ def solve(p, d, ctl):
         if measured and not frozen and reprice and turn:
             search["measured"] = measured
             event["wall_projection"] = dict(source=measured["pose"], wall_m2=measured["wall_m2"])
+        q=None
+        if joint_start:
+            q=commission_start.start(p,g,working,sizes,c,ctl,turn,guards,event)
+            if turn==0:
+                macro=event["contact_growth"] if "contact_growth" in event and "reopened" not in event else event["initial"]
+                coarse["deterministic"]=macro["deterministic"]
+                joint_start=bool(q and "state" in q)
         if partitioned:
             from .regional_portfolio import solve_portfolios
             # Actual regional occupancy witnesses are independent of any fixed floor
@@ -463,7 +475,7 @@ def solve(p, d, ctl):
             q=solve_portfolios(p,g,sizes,units,pool,singles,ctl,guards,seed=seed+turn,concept=c,budget=ctl["global"],
                        skeleton_budget=ctl["macro"]/ctl["rounds"])
             event["partitioned"]={"macro_budget":ctl["macro"]/ctl["rounds"],"global_budget":ctl["global"]}
-        else:
+        elif q is None:
             q = coordinate(
             p,
             working,

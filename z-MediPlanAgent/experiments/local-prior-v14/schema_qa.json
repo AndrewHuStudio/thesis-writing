@@ -1,0 +1,266 @@
+{
+  "schema": "design-organization/1",
+  "relations": [
+    {
+      "a": "group:lab",
+      "b": "room:lab",
+      "kind": "CONTAINS",
+      "role": "membership",
+      "source_locator": "Campus brief schedule / shared medical technical",
+      "evidence_status": "explicit",
+      "available_at_brief": true,
+      "approval": "not_required"
+    },
+    {
+      "a": "group:diagnostic",
+      "b": "group:lab",
+      "kind": "ADJACENT_TO",
+      "role": "clinical_support",
+      "source_locator": "AusHFG HPU155 2.3.2-2.3.3 (soft planning adjacency; parent-verified reference)",
+      "evidence_status": "inferred",
+      "available_at_brief": true,
+      "approval": "pending"
+    },
+    {
+      "a": "room:specimen",
+      "b": "room:lab",
+      "kind": "ITEM_TRANSFER",
+      "role": "specimen",
+      "source_locator": "approved research microfixture; specimen only",
+      "evidence_status": "explicit",
+      "available_at_brief": true,
+      "approval": "approved"
+    },
+    {
+      "a": "room:consult",
+      "b": "room:hall",
+      "kind": "HUMAN_ACCESS_REQUIRED",
+      "role": "patient",
+      "source_locator": "approved research microfixture",
+      "evidence_status": "explicit",
+      "available_at_brief": true,
+      "approval": "approved"
+    },
+    {
+      "a": "room:x",
+      "b": "room:y",
+      "kind": "TARGET_ACCESS_LABEL",
+      "role": "patient",
+      "source_locator": "held-out drawing only",
+      "evidence_status": "explicit",
+      "available_at_brief": false,
+      "approval": "not_required"
+    },
+    {
+      "a": "room:a",
+      "b": "room:b",
+      "kind": "SUPPORTS",
+      "role": "staff",
+      "source_locator": "unknown brief",
+      "evidence_status": "unknown",
+      "available_at_brief": true,
+      "approval": "pending"
+    }
+  ],
+  "passing": {
+    "valid_two_indoor_paths": true,
+    "paths": [
+      [
+        "A",
+        "NW",
+        "NE",
+        "B"
+      ],
+      [
+        "A",
+        "SW",
+        "SE",
+        "B"
+      ]
+    ],
+    "blocked": null,
+    "room_level_graph_edges": [
+      [
+        "corridor",
+        "courtyard"
+      ]
+    ]
+  },
+  "blocked_counterexample": {
+    "valid_two_indoor_paths": false,
+    "paths": [
+      [
+        "A",
+        "SW",
+        "SE",
+        "B"
+      ]
+    ],
+    "blocked": [
+      "NW",
+      "NE"
+    ],
+    "room_level_graph_edges": [
+      [
+        "corridor",
+        "courtyard"
+      ]
+    ]
+  },
+  "junctions": {
+    "A": [
+      1.5,
+      6
+    ],
+    "B": [
+      10.5,
+      6
+    ],
+    "NW": [
+      1.5,
+      10.5
+    ],
+    "NE": [
+      10.5,
+      10.5
+    ],
+    "SW": [
+      1.5,
+      1.5
+    ],
+    "SE": [
+      10.5,
+      1.5
+    ]
+  },
+  "public_spaces": {
+    "west": [
+      0.0,
+      0.0,
+      3.0,
+      12.0
+    ],
+    "east": [
+      9.0,
+      0.0,
+      12.0,
+      12.0
+    ],
+    "north": [
+      3.0,
+      9.0,
+      9.0,
+      12.0
+    ],
+    "south": [
+      3.0,
+      0.0,
+      9.0,
+      3.0
+    ]
+  },
+  "protected_exterior": [
+    3.0,
+    3.0,
+    9.0,
+    9.0
+  ],
+  "public_portals": [
+    {
+      "a": "NW",
+      "b": "NE",
+      "space": [
+        "west",
+        "north",
+        "east"
+      ],
+      "points": [
+        [
+          1.5,
+          10.5
+        ],
+        [
+          3,
+          10.5
+        ],
+        [
+          9,
+          10.5
+        ],
+        [
+          10.5,
+          10.5
+        ]
+      ],
+      "actual_opening_width": 2.4
+    },
+    {
+      "a": "SW",
+      "b": "SE",
+      "space": [
+        "west",
+        "south",
+        "east"
+      ],
+      "points": [
+        [
+          1.5,
+          1.5
+        ],
+        [
+          3,
+          1.5
+        ],
+        [
+          9,
+          1.5
+        ],
+        [
+          10.5,
+          1.5
+        ]
+      ],
+      "actual_opening_width": 2.4
+    }
+  ],
+  "source107": {
+    "sample": "107",
+    "edge": {
+      "id": "R113",
+      "source": "S112",
+      "target": "S111",
+      "type": "access",
+      "openings": [
+        {
+          "id": "P108",
+          "kind": "door",
+          "position_px": [
+            3040.79,
+            1350.33
+          ]
+        },
+        {
+          "id": "P109",
+          "kind": "door",
+          "position_px": [
+            3210.86,
+            1564.61
+          ]
+        },
+        {
+          "id": "P110",
+          "kind": "door",
+          "position_px": [
+            2846.92,
+            1670.05
+          ]
+        }
+      ]
+    },
+    "source": {
+      "path": "p-平面标注与数据处理/标注试样/107_库斯湾科奎尔健康中心_Ko-Kwel Wellness Center/annotation.json",
+      "sha256": "fdb0c231f459dded02f5caea40d34b14c293e31f8cf901107c0ae5b34bd5d86d"
+    },
+    "interpretation": "three physical doors in one room-level relation, courtyard not treated as indoor passage; example graph cannot establish two indoor alternatives"
+  }
+}

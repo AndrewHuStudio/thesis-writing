@@ -1,0 +1,315 @@
+{
+  "approved": false,
+  "sent": false,
+  "example_only": true,
+  "case": {
+    "buildable_m2": 5400.0,
+    "spaces": {
+      "R01": {
+        "use": "consultation",
+        "unit": "U01",
+        "area_band_m2": [
+          14.08,
+          17.92
+        ],
+        "min_short_m": 3
+      },
+      "R02": {
+        "use": "consultation",
+        "unit": "U01",
+        "area_band_m2": [
+          14.08,
+          17.92
+        ],
+        "min_short_m": 3
+      },
+      "R03": {
+        "use": "consultation",
+        "unit": "U01",
+        "area_band_m2": [
+          14.08,
+          17.92
+        ],
+        "min_short_m": 3
+      },
+      "R04": {
+        "use": "consultation",
+        "unit": "U01",
+        "area_band_m2": [
+          14.08,
+          17.92
+        ],
+        "min_short_m": 3
+      },
+      "R05": {
+        "use": "consultation",
+        "unit": "U01",
+        "area_band_m2": [
+          14.08,
+          17.92
+        ],
+        "min_short_m": 3
+      },
+      "R06": {
+        "use": "consultation",
+        "unit": "U01",
+        "area_band_m2": [
+          14.08,
+          17.92
+        ],
+        "min_short_m": 3
+      },
+      "R07": {
+        "use": "triage",
+        "unit": "U01",
+        "area_band_m2": [
+          10.56,
+          13.44
+        ],
+        "min_short_m": 2.5
+      },
+      "R08": {
+        "use": "hall",
+        "unit": "U01",
+        "area_band_m2": [
+          52.8,
+          67.2
+        ],
+        "min_short_m": 4
+      },
+      "R09": {
+        "use": "treatment",
+        "unit": "U01",
+        "area_band_m2": [
+          17.6,
+          22.4
+        ],
+        "min_short_m": 3.2
+      },
+      "R10": {
+        "use": "office",
+        "unit": "U01",
+        "area_band_m2": [
+          15.84,
+          20.16
+        ],
+        "min_short_m": 2.8
+      },
+      "R11": {
+        "use": "sterile_supply",
+        "unit": "U01",
+        "area_band_m2": [
+          8.8,
+          11.2
+        ],
+        "min_short_m": 2.3
+      },
+      "R12": {
+        "use": "waste_handling",
+        "unit": "U01",
+        "area_band_m2": [
+          8.8,
+          11.2
+        ],
+        "min_short_m": 2.3
+      },
+      "R13": {
+        "use": "imaging",
+        "unit": "U02",
+        "area_band_m2": [
+          35.2,
+          44.8
+        ],
+        "min_short_m": 4.2
+      },
+      "R14": {
+        "use": "staff_support",
+        "unit": "U02",
+        "area_band_m2": [
+          10.56,
+          13.44
+        ],
+        "min_short_m": 2.5
+      },
+      "R15": {
+        "use": "hall",
+        "unit": "U02",
+        "area_band_m2": [
+          56.32,
+          71.68
+        ],
+        "min_short_m": 4
+      },
+      "R16": {
+        "use": "registration",
+        "unit": "U02",
+        "area_band_m2": [
+          10.56,
+          13.44
+        ],
+        "min_short_m": 2.5
+      }
+    },
+    "entrances": {
+      "G01": {
+        "role": "patient",
+        "main": true,
+        "specified_units": []
+      },
+      "G02": {
+        "role": "patient",
+        "main": false,
+        "specified_units": [
+          "U02"
+        ]
+      },
+      "G03": {
+        "role": "staff",
+        "main": false,
+        "specified_units": []
+      },
+      "G04": {
+        "role": "logistics",
+        "main": false,
+        "specified_units": []
+      },
+      "G05": {
+        "role": "waste",
+        "main": false,
+        "specified_units": []
+      }
+    },
+    "required_walls": [
+      [
+        "R10",
+        "R09"
+      ],
+      [
+        "R14",
+        "R13"
+      ],
+      [
+        "R07",
+        "R08"
+      ],
+      [
+        "R16",
+        "R15"
+      ]
+    ],
+    "controlled_work_doors": [
+      [
+        "R10",
+        "R09"
+      ],
+      [
+        "R14",
+        "R13"
+      ]
+    ],
+    "planned_journeys": [
+      {
+        "entrance": "G01",
+        "role": "patient",
+        "sequence": [
+          "@",
+          "R07",
+          "R08",
+          "R01",
+          "R09",
+          "@"
+        ]
+      },
+      {
+        "entrance": "G01",
+        "role": "patient",
+        "sequence": [
+          "@",
+          "R08",
+          "R01",
+          "R16",
+          "R15",
+          "R13",
+          "R01",
+          "@"
+        ]
+      },
+      {
+        "entrance": "G02",
+        "role": "patient",
+        "sequence": [
+          "@",
+          "R16",
+          "R15",
+          "R13",
+          "@"
+        ]
+      },
+      {
+        "entrance": "G03",
+        "role": "staff",
+        "sequence": [
+          "@",
+          "R10",
+          "R09"
+        ]
+      },
+      {
+        "entrance": "G03",
+        "role": "staff",
+        "sequence": [
+          "@",
+          "R14",
+          "R13"
+        ]
+      },
+      {
+        "entrance": "G04",
+        "role": "logistics",
+        "sequence": [
+          "@",
+          "R11"
+        ]
+      },
+      {
+        "entrance": "G05",
+        "role": "waste",
+        "sequence": [
+          "R12",
+          "@"
+        ]
+      }
+    ]
+  },
+  "examples_if_requested": [
+    {
+      "alias": "H01",
+      "query": {
+        "topic": "network"
+      },
+      "metric": "cycle_rank",
+      "n": 50,
+      "source_count": 49,
+      "q1_q2_q3": [
+        0.0,
+        1.0,
+        2.0
+      ]
+    },
+    {
+      "alias": "H02",
+      "query": {
+        "topic": "space",
+        "label": "hall"
+      },
+      "metric": "aspect",
+      "n": 302,
+      "source_count": 48,
+      "q1_q2_q3": [
+        1.403169,
+        1.695165,
+        2.149193
+      ]
+    }
+  ]
+}

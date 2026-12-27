@@ -1,0 +1,2010 @@
+{
+  "organization": {
+    "engine": "independent",
+    "sources": {
+      "project": 1,
+      "design_brief": 1
+    },
+    "intent": {
+      "version": "hierarchy/1",
+      "project": "89370211970ecdcb9541db5161d0f8532a75be7896c8e732e2a954609ab5a58a",
+      "building": {
+        "back": [
+          {
+            "gates": [
+              "staff"
+            ],
+            "id": "staffN",
+            "name": "北向受控医护段：接三科工作房、护士站及治疗配液，不借患者诊室",
+            "parent": "arrive"
+          },
+          {
+            "gates": [
+              "logistics"
+            ],
+            "id": "logS",
+            "name": "南向后勤接收段：接清洁接收、医材库、药库清洁入口，与污物分设",
+            "parent": "arrive"
+          },
+          {
+            "gates": [
+              "waste"
+            ],
+            "id": "wasteS",
+            "name": "南向污物独立段：接污物暂存、污洗及采血治疗污物交接",
+            "parent": "arrive"
+          }
+        ],
+        "near": [
+          [
+            "A",
+            "J"
+          ],
+          [
+            "A",
+            "H"
+          ],
+          [
+            "A",
+            "B"
+          ],
+          [
+            "H",
+            "K"
+          ],
+          [
+            "G",
+            "B"
+          ],
+          [
+            "G",
+            "C"
+          ],
+          [
+            "D",
+            "A"
+          ],
+          [
+            "J",
+            "C"
+          ]
+        ],
+        "outline": "axial",
+        "pitch": 7.8,
+        "public": [
+          {
+            "id": "arrive",
+            "name": "西向主入口到达厅（69㎡大厅容量、唯一到达空间，A组分诊挂号自助界面）",
+            "parent": "main",
+            "services": [
+              "A"
+            ],
+            "shape": "hall"
+          },
+          {
+            "id": "west",
+            "name": "西翼门诊组团：内科候诊诊室（B）",
+            "parent": "arrive",
+            "services": [
+              "B"
+            ],
+            "shape": "hall"
+          },
+          {
+            "id": "east",
+            "name": "东翼组团：外科候诊诊室换药（C）与药房候药（J）",
+            "parent": "arrive",
+            "services": [
+              "C",
+              "J"
+            ],
+            "shape": "hall"
+          },
+          {
+            "id": "south",
+            "name": "南翼共享检查组团：影像候诊（G）与采血候诊（H）",
+            "parent": "arrive",
+            "services": [
+              "G",
+              "H"
+            ],
+            "shape": "hall"
+          },
+          {
+            "id": "ped",
+            "name": "儿科独立组团：儿科候诊诊室、儿童处置D06与儿童观察D07",
+            "parent": "arrive",
+            "services": [
+              "D"
+            ],
+            "shape": "hall"
+          },
+          {
+            "id": "treat",
+            "name": "治疗观察翼：护士站治疗配液及观察（K）",
+            "parent": "arrive",
+            "services": [
+              "K"
+            ],
+            "shape": "hall"
+          }
+        ],
+        "waiting": "distribute"
+      },
+      "assignments": {
+        "A": "arrive",
+        "B": "west",
+        "C": "east",
+        "J": "east",
+        "G": "south",
+        "H": "south",
+        "D": "ped",
+        "K": "treat"
+      },
+      "gates": {
+        "main": "arrive",
+        "staff": "staffN",
+        "logistics": "logS",
+        "waste": "wasteS"
+      },
+      "parents": {
+        "west": "arrive",
+        "east": "arrive",
+        "south": "arrive",
+        "ped": "arrive",
+        "treat": "arrive",
+        "staffN": "arrive",
+        "logS": "arrive",
+        "wasteS": "arrive"
+      },
+      "review": [],
+      "typology_review": {
+        "groups": "组团层面：west=B；east=C+J；south=G+H；ped=D；treat=K。",
+        "inside": "科内层面：候诊distribute到本科既有候诊区，B01服务B02/B03，C01服务C02/C03，D01服务D02/D03，H01服务H02，J01服务J02，G01服务G06/G08；D06/D07保留于儿科。",
+        "pattern": "junction",
+        "reason": "公共枢纽加翼状支路：共享检查/服务组团优先同时满足共用G/H/J、儿科隔离与N/S/S来向分离。",
+        "whole": "整楼层面：西向主入口进入到达厅arrive（69㎡大厅容量）紧接A组；arrive为公共根联络五翼，轴向+翼状放射，pitch7.8统一柱网。"
+      },
+      "prior_receipt": "76300f7a7b8c41c9e53daf1e3a6ae9e6bb00ac499d50974454205543e2a4d4e4",
+      "prediction_input": "c1cd2f634cab5b412c7775e8098237190e0f05a364c153a6fbe426ccbe55e371",
+      "scopes": {
+        "A": {
+          "rooms": [
+            "A01",
+            "A03",
+            "A05",
+            "A07",
+            "A09",
+            "A10"
+          ],
+          "patient": "arrive",
+          "staff": "staffN",
+          "controlled": {}
+        },
+        "B": {
+          "rooms": [
+            "B01",
+            "B02",
+            "B03",
+            "B07",
+            "B08"
+          ],
+          "patient": "west",
+          "staff": "staffN",
+          "controlled": {}
+        },
+        "C": {
+          "rooms": [
+            "C01",
+            "C02",
+            "C03",
+            "C06",
+            "C08"
+          ],
+          "patient": "east",
+          "staff": "staffN",
+          "controlled": {}
+        },
+        "D": {
+          "rooms": [
+            "D01",
+            "D02",
+            "D03",
+            "D06",
+            "D07",
+            "D08"
+          ],
+          "patient": "ped",
+          "staff": "staffN",
+          "controlled": {}
+        },
+        "G": {
+          "rooms": [
+            "G01",
+            "G06",
+            "G08"
+          ],
+          "patient": "south",
+          "staff": "staffN",
+          "controlled": {}
+        },
+        "H": {
+          "rooms": [
+            "H01",
+            "H02",
+            "H04",
+            "H06"
+          ],
+          "patient": "south",
+          "staff": "staffN",
+          "controlled": {
+            "H02": [
+              "waste"
+            ]
+          }
+        },
+        "J": {
+          "rooms": [
+            "J01",
+            "J02",
+            "J03",
+            "J04"
+          ],
+          "patient": "east",
+          "staff": "staffN",
+          "controlled": {
+            "J04": [
+              "logistics"
+            ]
+          }
+        },
+        "K": {
+          "rooms": [
+            "K02",
+            "K04",
+            "K05",
+            "K06"
+          ],
+          "patient": "treat",
+          "staff": "staffN",
+          "controlled": {
+            "K02": [
+              "waste"
+            ]
+          }
+        },
+        "U": {
+          "rooms": [
+            "U01",
+            "U03"
+          ],
+          "patient": null,
+          "staff": "staffN",
+          "controlled": {}
+        },
+        "W": {
+          "rooms": [
+            "W01",
+            "W02",
+            "W04",
+            "W05",
+            "W06"
+          ],
+          "patient": null,
+          "staff": "staffN",
+          "controlled": {
+            "W01": [
+              "logistics"
+            ],
+            "W02": [
+              "logistics"
+            ],
+            "W05": [
+              "waste"
+            ],
+            "W06": [
+              "waste"
+            ]
+          }
+        },
+        "Y": {
+          "rooms": [
+            "Y01",
+            "Y02"
+          ],
+          "patient": null,
+          "staff": "staffN",
+          "controlled": {}
+        }
+      },
+      "clinical_routes": [
+        {
+          "waiting": "B01",
+          "office": "B08",
+          "clinics": [
+            "B02",
+            "B03"
+          ],
+          "mode": "shared",
+          "level": "must",
+          "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。"
+        },
+        {
+          "waiting": "C01",
+          "office": "C08",
+          "clinics": [
+            "C02",
+            "C03"
+          ],
+          "mode": "shared",
+          "level": "must",
+          "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。"
+        },
+        {
+          "waiting": "D01",
+          "office": "D08",
+          "clinics": [
+            "D02",
+            "D03"
+          ],
+          "mode": "shared",
+          "level": "must",
+          "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。"
+        }
+      ],
+      "binding": "79b0cdd7c7df4246e9584d4d10afbfd95934b907b05ad2417235d45f8513e6e8"
+    },
+    "decision": "独立比较两类本地先验。甲“分科首诊组团优先”：内外科相邻贴近先诊后治，但共享检查G/H与取药J行程拉长，儿科难隔离。乙“共用检查/服务组团优先”（采信）：唯一到达空间arrive（main下）为公共根，其下挂五翼：west=B、east=C+J、south=G+H、ped=D、treat=K；三受控段亦接arrive。取乙：三科到共享检查与取药路径最短，儿科陪诊可隔离，W/S/S三向来向设独立受控段staffN/logS/wasteS。容量优先：46房、1405㎡净下限、69㎡大厅与座席床位工位均不作让步，pitch统一7.8；采光朝向后续优化。A01/A03/A05/J02/H02/K05为柜台界面，患者不入内部。不输出逐房门位与坐标。"
+  },
+  "args": {
+    "brief_revision": 1,
+    "concept": {
+      "back": [
+        {
+          "gates": [
+            "staff"
+          ],
+          "id": "staffN",
+          "name": "北向受控医护段：接三科工作房、护士站及治疗配液，不借患者诊室",
+          "parent": "arrive"
+        },
+        {
+          "gates": [
+            "logistics"
+          ],
+          "id": "logS",
+          "name": "南向后勤接收段：接清洁接收、医材库、药库清洁入口，与污物分设",
+          "parent": "arrive"
+        },
+        {
+          "gates": [
+            "waste"
+          ],
+          "id": "wasteS",
+          "name": "南向污物独立段：接污物暂存、污洗及采血治疗污物交接",
+          "parent": "arrive"
+        }
+      ],
+      "near": [
+        [
+          "A",
+          "J"
+        ],
+        [
+          "A",
+          "H"
+        ],
+        [
+          "A",
+          "B"
+        ],
+        [
+          "H",
+          "K"
+        ],
+        [
+          "G",
+          "B"
+        ],
+        [
+          "G",
+          "C"
+        ],
+        [
+          "D",
+          "A"
+        ],
+        [
+          "J",
+          "C"
+        ]
+      ],
+      "outline": "axial",
+      "pitch": 7.8,
+      "public": [
+        {
+          "id": "arrive",
+          "name": "西向主入口到达厅（69㎡大厅容量、唯一到达空间，A组分诊挂号自助界面）",
+          "parent": "main",
+          "services": [
+            "A"
+          ],
+          "shape": "hall"
+        },
+        {
+          "id": "west",
+          "name": "西翼门诊组团：内科候诊诊室（B）",
+          "parent": "arrive",
+          "services": [
+            "B"
+          ],
+          "shape": "hall"
+        },
+        {
+          "id": "east",
+          "name": "东翼组团：外科候诊诊室换药（C）与药房候药（J）",
+          "parent": "arrive",
+          "services": [
+            "C",
+            "J"
+          ],
+          "shape": "hall"
+        },
+        {
+          "id": "south",
+          "name": "南翼共享检查组团：影像候诊（G）与采血候诊（H）",
+          "parent": "arrive",
+          "services": [
+            "G",
+            "H"
+          ],
+          "shape": "hall"
+        },
+        {
+          "id": "ped",
+          "name": "儿科独立组团：儿科候诊诊室、儿童处置D06与儿童观察D07",
+          "parent": "arrive",
+          "services": [
+            "D"
+          ],
+          "shape": "hall"
+        },
+        {
+          "id": "treat",
+          "name": "治疗观察翼：护士站治疗配液及观察（K）",
+          "parent": "arrive",
+          "services": [
+            "K"
+          ],
+          "shape": "hall"
+        }
+      ],
+      "waiting": "distribute"
+    },
+    "decision": "独立比较两类本地先验。甲“分科首诊组团优先”：内外科相邻贴近先诊后治，但共享检查G/H与取药J行程拉长，儿科难隔离。乙“共用检查/服务组团优先”（采信）：唯一到达空间arrive（main下）为公共根，其下挂五翼：west=B、east=C+J、south=G+H、ped=D、treat=K；三受控段亦接arrive。取乙：三科到共享检查与取药路径最短，儿科陪诊可隔离，W/S/S三向来向设独立受控段staffN/logS/wasteS。容量优先：46房、1405㎡净下限、69㎡大厅与座席床位工位均不作让步，pitch统一7.8；采光朝向后续优化。A01/A03/A05/J02/H02/K05为柜台界面，患者不入内部。不输出逐房门位与坐标。",
+    "expected_revision": 0,
+    "review": [],
+    "typology_review": {
+      "groups": "组团层面：west=B；east=C+J；south=G+H；ped=D；treat=K。",
+      "inside": "科内层面：候诊distribute到本科既有候诊区，B01服务B02/B03，C01服务C02/C03，D01服务D02/D03，H01服务H02，J01服务J02，G01服务G06/G08；D06/D07保留于儿科。",
+      "pattern": "junction",
+      "reason": "公共枢纽加翼状支路：共享检查/服务组团优先同时满足共用G/H/J、儿科隔离与N/S/S来向分离。",
+      "whole": "整楼层面：西向主入口进入到达厅arrive（69㎡大厅容量）紧接A组；arrive为公共根联络五翼，轴向+翼状放射，pitch7.8统一柱网。"
+    },
+    "clinical_routes": [
+      {
+        "waiting": "B01",
+        "office": "B08",
+        "clinics": [
+          "B02",
+          "B03"
+        ],
+        "mode": "shared",
+        "level": "must",
+        "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。"
+      },
+      {
+        "waiting": "C01",
+        "office": "C08",
+        "clinics": [
+          "C02",
+          "C03"
+        ],
+        "mode": "shared",
+        "level": "must",
+        "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。"
+      },
+      {
+        "waiting": "D01",
+        "office": "D08",
+        "clinics": [
+          "D02",
+          "D03"
+        ],
+        "mode": "shared",
+        "level": "must",
+        "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。"
+      }
+    ]
+  },
+  "source_hash": "60b267562993e9f29dfc8ce0c81c7743643d6e8bea35f8d36b2b15a91a6a227f",
+  "input_sha256": "c0eb07570a2cf667309c2ae4bfe214140e6295250afff415ef9a8b7f5e11d23c",
+  "variants": {
+    "0": {
+      "graph_id": "4b6cb718138dbc48995018bdfeb97bbaf1ebb413466b667c53e16804fe08e970",
+      "counts": {
+        "patient_via_wait": 6,
+        "staff_via_office": 6,
+        "staff_office_to_clinic_no_wait": 6,
+        "staff_rear_via_office": 0,
+        "clinics": 6,
+        "staff_from_gate": 6,
+        "staff_gate_no_wait": 2
+      },
+      "roles": {
+        "patient": {
+          "trips": 7,
+          "connected_trips": 7,
+          "obligations": 0,
+          "reached": 0
+        },
+        "staff": {
+          "trips": 2,
+          "connected_trips": 2,
+          "obligations": 0,
+          "reached": 0
+        },
+        "logistics": {
+          "trips": 1,
+          "connected_trips": 1,
+          "obligations": 0,
+          "reached": 0
+        },
+        "waste": {
+          "trips": 1,
+          "connected_trips": 1,
+          "obligations": 0,
+          "reached": 0
+        }
+      },
+      "exposure": [],
+      "rooms": 46,
+      "gross": [
+        1450,
+        2550
+      ],
+      "nodes": 63,
+      "site_hash": "e125699cbe840f5baa41535b15a295454db7211a3fc0a4bd06c2004417f9b6c0",
+      "room_hash": "b89566746c13964bf161fefa938a7ec08768ae30c07649094c743a1ae6f04601"
+    },
+    "1": {
+      "graph_id": "be984e7de71f27ef914117e739e3d3d2bac8b52fa4b68b54b48b1dd67093a8cf",
+      "counts": {
+        "patient_via_wait": 6,
+        "staff_via_office": 6,
+        "staff_office_to_clinic_no_wait": 6,
+        "staff_rear_via_office": 0,
+        "clinics": 6,
+        "staff_from_gate": 6,
+        "staff_gate_no_wait": 2
+      },
+      "roles": {
+        "patient": {
+          "trips": 7,
+          "connected_trips": 7,
+          "obligations": 0,
+          "reached": 0
+        },
+        "staff": {
+          "trips": 2,
+          "connected_trips": 2,
+          "obligations": 0,
+          "reached": 0
+        },
+        "logistics": {
+          "trips": 1,
+          "connected_trips": 1,
+          "obligations": 0,
+          "reached": 0
+        },
+        "waste": {
+          "trips": 1,
+          "connected_trips": 1,
+          "obligations": 0,
+          "reached": 0
+        }
+      },
+      "exposure": [],
+      "rooms": 46,
+      "gross": [
+        1450,
+        2550
+      ],
+      "nodes": 63,
+      "site_hash": "e125699cbe840f5baa41535b15a295454db7211a3fc0a4bd06c2004417f9b6c0",
+      "room_hash": "b89566746c13964bf161fefa938a7ec08768ae30c07649094c743a1ae6f04601"
+    }
+  },
+  "clinical_scope": {
+    "scope": "Partial clinical inventory only",
+    "rooms": [
+      {
+        "id": "A01",
+        "group_id": "A",
+        "name": "分诊",
+        "role": "triage",
+        "kind": "triage",
+        "visits": [
+          [
+            "T01",
+            1
+          ],
+          [
+            "T03",
+            1
+          ],
+          [
+            "T05",
+            1
+          ]
+        ],
+        "signature": "96d85a68202044fb9f4aec6fa20a18df4d893d8dd90e29fae6ecca2dc95e2c21"
+      },
+      {
+        "id": "A03",
+        "group_id": "A",
+        "name": "挂号收费",
+        "role": "registration",
+        "kind": "registration",
+        "visits": [
+          [
+            "T01",
+            2
+          ],
+          [
+            "T03",
+            2
+          ],
+          [
+            "T05",
+            2
+          ]
+        ],
+        "signature": "c9482443c2b82f506256e3a513a5df940572773b6f2993748edc51644ccfd714"
+      },
+      {
+        "id": "A05",
+        "group_id": "A",
+        "name": "自助服务",
+        "role": "service",
+        "kind": "service",
+        "visits": [
+          [
+            "T07",
+            1
+          ]
+        ],
+        "signature": "673cc3beb3092e0324fd1a907481d00c74b4d543e6a12c03199eabac71155165"
+      },
+      {
+        "id": "A07",
+        "group_id": "A",
+        "name": "公共卫生间",
+        "role": "toilet",
+        "kind": "toilet",
+        "visits": [],
+        "signature": "c2e36d20b405e48f26a7097daa82a4bbe92f24d6795e8542ac7228c08ea2d954"
+      },
+      {
+        "id": "A09",
+        "group_id": "A",
+        "name": "无障碍卫生间",
+        "role": "toilet",
+        "kind": "toilet",
+        "visits": [
+          [
+            "T06",
+            4
+          ]
+        ],
+        "signature": "5eef06814d66be1eb748c7f146e38cc6348b3a41d89748a4d155bd99b4b40502"
+      },
+      {
+        "id": "A10",
+        "group_id": "A",
+        "name": "母婴室",
+        "role": "service",
+        "kind": "service",
+        "visits": [
+          [
+            "T06",
+            1
+          ]
+        ],
+        "signature": "4a139e9c6582013177bb9ae6a82a992bc6bd64ae85c64dd52347291057717bd2"
+      },
+      {
+        "id": "B01",
+        "group_id": "B",
+        "name": "内科候诊",
+        "role": "waiting",
+        "kind": "hall",
+        "visits": [
+          [
+            "T01",
+            3
+          ],
+          [
+            "T02",
+            1
+          ],
+          [
+            "T07",
+            2
+          ]
+        ],
+        "signature": "87e88ffc9ca6701f9719b15ca7d9bf91520ccd209b3fca1c5e78d533977947a4"
+      },
+      {
+        "id": "B02",
+        "group_id": "B",
+        "name": "内科诊室",
+        "role": "consultation",
+        "kind": "consultation",
+        "visits": [
+          [
+            "T01",
+            4
+          ],
+          [
+            "T01",
+            6
+          ],
+          [
+            "T07",
+            3
+          ],
+          [
+            "T08",
+            3
+          ]
+        ],
+        "signature": "64384a35fa5008aaedbaf789a65cfaaf258501e7f579e87ab771cd8e5a9e9e58"
+      },
+      {
+        "id": "B03",
+        "group_id": "B",
+        "name": "内科诊室",
+        "role": "consultation",
+        "kind": "consultation",
+        "visits": [
+          [
+            "T02",
+            2
+          ],
+          [
+            "T02",
+            4
+          ]
+        ],
+        "signature": "bf96a5c55f61b0173cfc4fc6a1cb956737fc2876022b5fa56933f562229aa561"
+      },
+      {
+        "id": "B07",
+        "group_id": "B",
+        "name": "内科处置",
+        "role": "treatment",
+        "kind": "treatment",
+        "visits": [
+          [
+            "T02",
+            5
+          ]
+        ],
+        "signature": "f7f4be8527750662d2cf4af7a2fdec2aff689418c5bdd4bfb093f095cec9c57b"
+      },
+      {
+        "id": "B08",
+        "group_id": "B",
+        "name": "内科工作",
+        "role": "staff",
+        "kind": "staff_support",
+        "visits": [
+          [
+            "T08",
+            2
+          ]
+        ],
+        "signature": "c24955cb1ae7c470d427084314a72a0c32095eb409f091973233cb616ecca687"
+      },
+      {
+        "id": "C01",
+        "group_id": "C",
+        "name": "外科候诊",
+        "role": "waiting",
+        "kind": "hall",
+        "visits": [
+          [
+            "T03",
+            3
+          ],
+          [
+            "T04",
+            1
+          ]
+        ],
+        "signature": "da9f683e5c5a204fc10f195cc420780e858c773bf2529c22b855144173b2c9b6"
+      },
+      {
+        "id": "C02",
+        "group_id": "C",
+        "name": "外科诊室",
+        "role": "consultation",
+        "kind": "consultation",
+        "visits": [
+          [
+            "T03",
+            4
+          ],
+          [
+            "T03",
+            6
+          ]
+        ],
+        "signature": "b642e5ae1fb9fe8e4bb97646a088ac476a4194ea25cfe09759de1790043062c7"
+      },
+      {
+        "id": "C03",
+        "group_id": "C",
+        "name": "外科诊室",
+        "role": "consultation",
+        "kind": "consultation",
+        "visits": [
+          [
+            "T04",
+            2
+          ]
+        ],
+        "signature": "16f2fa642097f5ad3c54d0b9b2b44a59350aa039e0abd47d855f960ba420a851"
+      },
+      {
+        "id": "C06",
+        "group_id": "C",
+        "name": "换药",
+        "role": "treatment",
+        "kind": "treatment",
+        "visits": [
+          [
+            "T04",
+            3
+          ],
+          [
+            "T09",
+            3
+          ]
+        ],
+        "signature": "54f911663b2402ad96056dd564c95d6a6dd181dec232f02c733e08762185af43"
+      },
+      {
+        "id": "C08",
+        "group_id": "C",
+        "name": "外科工作",
+        "role": "staff",
+        "kind": "staff_support",
+        "visits": [
+          [
+            "T09",
+            2
+          ]
+        ],
+        "signature": "bb39c93d5ca581c78e63b45465e2fbbf5fc320ccf30aac87b87552b8dae15ce1"
+      },
+      {
+        "id": "D01",
+        "group_id": "D",
+        "name": "儿科候诊",
+        "role": "waiting",
+        "kind": "hall",
+        "visits": [
+          [
+            "T05",
+            3
+          ],
+          [
+            "T06",
+            2
+          ]
+        ],
+        "signature": "fefd865d83fec859903c35a1f8658f0f3e9a68e877150d041afa6bdacfbfe4ee"
+      },
+      {
+        "id": "D02",
+        "group_id": "D",
+        "name": "儿科诊室",
+        "role": "consultation",
+        "kind": "consultation",
+        "visits": [
+          [
+            "T05",
+            4
+          ],
+          [
+            "T05",
+            6
+          ]
+        ],
+        "signature": "89cc4d58e56419f5ec62e8db2606bbf18ce9d15779aae8c15cd4a04bf8b6b0b8"
+      },
+      {
+        "id": "D03",
+        "group_id": "D",
+        "name": "儿科诊室",
+        "role": "consultation",
+        "kind": "consultation",
+        "visits": [
+          [
+            "T06",
+            3
+          ]
+        ],
+        "signature": "9e10c8d0f83f4fc67a3ba954f2bacef06d118378f4d1b0aec080575c3dd8cee5"
+      },
+      {
+        "id": "D06",
+        "group_id": "D",
+        "name": "儿科处置",
+        "role": "treatment",
+        "kind": "treatment",
+        "visits": [
+          [
+            "T05",
+            7
+          ]
+        ],
+        "signature": "7506b8b39f546f463e3110370e274c4d03a2fffade93c4d17bfdc69b8c0db537"
+      },
+      {
+        "id": "D07",
+        "group_id": "D",
+        "name": "儿童观察",
+        "role": "observation",
+        "kind": "observation",
+        "visits": [
+          [
+            "T05",
+            8
+          ],
+          [
+            "T09",
+            5
+          ]
+        ],
+        "signature": "eb6a49eefa910b63a499577b0680aa9e38dd2df9dfac5639992912ead8af1bbc"
+      },
+      {
+        "id": "D08",
+        "group_id": "D",
+        "name": "儿科工作",
+        "role": "staff",
+        "kind": "staff_support",
+        "visits": [
+          [
+            "T09",
+            4
+          ]
+        ],
+        "signature": "0644b8efaf3043d052e0e81fb3d64550a42a9b99b1b630d6f163bc4f2f39b3bf"
+      },
+      {
+        "id": "G01",
+        "group_id": "G",
+        "name": "影像候诊",
+        "role": "waiting",
+        "kind": "hall",
+        "visits": [],
+        "signature": "cc9c36e8eef114b5236823422776937fa86d8641c9dbb35a417afabd0ad4d4c2"
+      },
+      {
+        "id": "G06",
+        "group_id": "G",
+        "name": "超声",
+        "role": "examination",
+        "kind": "examination",
+        "visits": [
+          [
+            "T03",
+            5
+          ],
+          [
+            "T05",
+            5
+          ]
+        ],
+        "signature": "688e9c1b7fa0fc6920d78d948736dd77278593cf9bb0620f58bbf74be3e1e6ac"
+      },
+      {
+        "id": "G08",
+        "group_id": "G",
+        "name": "心电",
+        "role": "examination",
+        "kind": "examination",
+        "visits": [
+          [
+            "T02",
+            3
+          ]
+        ],
+        "signature": "cd29a8a40168dd57444ac6616c71faa17303d44d66956ffb6bd45de09ca30f74"
+      },
+      {
+        "id": "H01",
+        "group_id": "H",
+        "name": "采血候诊",
+        "role": "waiting",
+        "kind": "hall",
+        "visits": [],
+        "signature": "7129f1c03e88bf179d01cfc87e3730dfbf9ba48c5503a9423e7cebe8f6088401"
+      },
+      {
+        "id": "H02",
+        "group_id": "H",
+        "name": "采血",
+        "role": "laboratory",
+        "kind": "laboratory",
+        "visits": [
+          [
+            "T01",
+            5
+          ],
+          [
+            "T11",
+            1
+          ]
+        ],
+        "signature": "a3eb20e10213b3325ba8c6c418858c7888f10bbc1920407d10aa54033f49c652"
+      },
+      {
+        "id": "H04",
+        "group_id": "H",
+        "name": "生化检验",
+        "role": "laboratory",
+        "kind": "laboratory",
+        "visits": [],
+        "signature": "57ad7fa73e32ff01f93b0c3b6b06d4462d48c83c5344a5c58fa85f0afc5eff60"
+      },
+      {
+        "id": "H06",
+        "group_id": "H",
+        "name": "标本接收",
+        "role": "examination",
+        "kind": "examination",
+        "visits": [],
+        "signature": "95fc59ff5212e3971ad313c3080081aae37cf7696c640e9083ce216ceac9adab"
+      },
+      {
+        "id": "J01",
+        "group_id": "J",
+        "name": "取药等候",
+        "role": "waiting",
+        "kind": "hall",
+        "visits": [],
+        "signature": "6a9df518ebd1065b6a5bc56f59e3ab44f84fecf9335098331e9428b998279a14"
+      },
+      {
+        "id": "J02",
+        "group_id": "J",
+        "name": "取药",
+        "role": "pharmacy_counter",
+        "kind": "pharmacy_counter",
+        "visits": [
+          [
+            "T01",
+            7
+          ],
+          [
+            "T02",
+            6
+          ],
+          [
+            "T03",
+            7
+          ],
+          [
+            "T04",
+            4
+          ],
+          [
+            "T05",
+            9
+          ],
+          [
+            "T07",
+            6
+          ]
+        ],
+        "signature": "146b965fbdb6cf0355ff3d22a8399528fb71b762dd30ff77743460c8b662d82e"
+      },
+      {
+        "id": "J03",
+        "group_id": "J",
+        "name": "调剂",
+        "role": "pharmacy",
+        "kind": "pharmacy",
+        "visits": [],
+        "signature": "0adaae5df67ea0d7f0aae62cade8d9e203da77c34648b30ce970125779e64a43"
+      },
+      {
+        "id": "J04",
+        "group_id": "J",
+        "name": "药库",
+        "role": "storage",
+        "kind": "storage",
+        "visits": [
+          [
+            "T10",
+            3
+          ]
+        ],
+        "signature": "220b26899ca209f1e78d72c9f9c4a9433b87ab392663f00123d87a7ba8ad17cf"
+      },
+      {
+        "id": "K02",
+        "group_id": "K",
+        "name": "治疗",
+        "role": "treatment",
+        "kind": "treatment",
+        "visits": [
+          [
+            "T07",
+            4
+          ],
+          [
+            "T08",
+            5
+          ],
+          [
+            "T11",
+            2
+          ]
+        ],
+        "signature": "51eb368283334aa0bd1271adee42a90245758a91c1c9e863cb5e9edc2e407208"
+      },
+      {
+        "id": "K04",
+        "group_id": "K",
+        "name": "配液",
+        "role": "medication_preparation",
+        "kind": "medication_preparation",
+        "visits": [],
+        "signature": "d4149d60fd4599a128de37346e47b516a85b67b03b8f4a98fe4b602b0c96e249"
+      },
+      {
+        "id": "K05",
+        "group_id": "K",
+        "name": "护士站",
+        "role": "nurse_station",
+        "kind": "nurse_station",
+        "visits": [
+          [
+            "T08",
+            4
+          ]
+        ],
+        "signature": "7e62a827dcbc9b66ea19d739c7b69f66e03bcbdfab20639f897941211f1efcbb"
+      },
+      {
+        "id": "K06",
+        "group_id": "K",
+        "name": "观察",
+        "role": "observation",
+        "kind": "observation",
+        "visits": [
+          [
+            "T07",
+            5
+          ]
+        ],
+        "signature": "72671cfd76d713c5f90dfa0172a5ac538e3b5fcf686bc5fc84c60b089bae0579"
+      },
+      {
+        "id": "U01",
+        "group_id": "U",
+        "name": "医护更衣",
+        "role": "staff",
+        "kind": "staff_support",
+        "visits": [
+          [
+            "T08",
+            1
+          ],
+          [
+            "T09",
+            1
+          ]
+        ],
+        "signature": "817050e89659e92ff00e417c93d1cec45fb8d8d55d9e37410eb6faf6a4162c78"
+      },
+      {
+        "id": "U03",
+        "group_id": "U",
+        "name": "医护休息",
+        "role": "staff",
+        "kind": "staff_support",
+        "visits": [],
+        "signature": "2842f139e8f3464c6d8734d9f3c784d1ed3df4736cf48b1aa9bed320d599ec60"
+      },
+      {
+        "id": "W01",
+        "group_id": "W",
+        "name": "清洁接收",
+        "role": "hospital_logistics",
+        "kind": "hospital_logistics",
+        "visits": [
+          [
+            "T10",
+            1
+          ]
+        ],
+        "signature": "1968708bca527fb33cf50dea7e97ec4839bfeb165b28af703cb6ce6315b16b53"
+      },
+      {
+        "id": "W02",
+        "group_id": "W",
+        "name": "医材库",
+        "role": "hospital_logistics",
+        "kind": "hospital_logistics",
+        "visits": [
+          [
+            "T10",
+            2
+          ]
+        ],
+        "signature": "8110ba9504a6fc0714ee456c6583add1422baa39d26a0e53a317b817c788f997"
+      },
+      {
+        "id": "W04",
+        "group_id": "W",
+        "name": "保洁",
+        "role": "staff",
+        "kind": "staff_support",
+        "visits": [],
+        "signature": "665f193715d44072ccd03728360ef456d5161b3d2d92ac17456dc2c6f9749809"
+      },
+      {
+        "id": "W05",
+        "group_id": "W",
+        "name": "污物暂存",
+        "role": "waste_handling",
+        "kind": "waste_handling",
+        "visits": [
+          [
+            "T11",
+            3
+          ]
+        ],
+        "signature": "49b1d12ef0506fa64964192be34766f1f3439bbcbdfedad848321e9d5d11d843"
+      },
+      {
+        "id": "W06",
+        "group_id": "W",
+        "name": "污洗",
+        "role": "waste_handling",
+        "kind": "waste_handling",
+        "visits": [
+          [
+            "T11",
+            4
+          ]
+        ],
+        "signature": "c5f77d0cecc23ced3d51384761686214183fc31de4e469a0680b106b01ad0b63"
+      },
+      {
+        "id": "Y01",
+        "group_id": "Y",
+        "name": "设备机房",
+        "role": "building_services",
+        "kind": "building_services",
+        "visits": [],
+        "signature": "e7867e501bc3a3db981d24efa286dedaed83b95b1a82655d6c4fefb70e2c3f20"
+      },
+      {
+        "id": "Y02",
+        "group_id": "Y",
+        "name": "配电",
+        "role": "building_services",
+        "kind": "building_services",
+        "visits": [],
+        "signature": "d4149d60fd4599a128de37346e47b516a85b67b03b8f4a98fe4b602b0c96e249"
+      }
+    ],
+    "relations": [
+      {
+        "id": "R001",
+        "relation": "服务归属",
+        "priority": "必需",
+        "action": "membership",
+        "from_ids": [
+          "A01",
+          "A03",
+          "A05",
+          "A07",
+          "A09",
+          "A10"
+        ],
+        "to_ids": [],
+        "source": [
+          "services"
+        ],
+        "status": "brief",
+        "confidence": "high",
+        "demand": {
+          "count": 6,
+          "unit": "members"
+        },
+        "note": "按任务清单归属，不规定物理相邻。",
+        "to_group": "A",
+        "endpoint_status": "brief"
+      },
+      {
+        "id": "R002",
+        "relation": "服务归属",
+        "priority": "必需",
+        "action": "membership",
+        "from_ids": [
+          "B01",
+          "B02",
+          "B03",
+          "B07",
+          "B08"
+        ],
+        "to_ids": [],
+        "source": [
+          "services"
+        ],
+        "status": "brief",
+        "confidence": "high",
+        "demand": {
+          "count": 5,
+          "unit": "members"
+        },
+        "note": "按任务清单归属，不规定物理相邻。",
+        "to_group": "B",
+        "endpoint_status": "brief"
+      },
+      {
+        "id": "R003",
+        "relation": "服务归属",
+        "priority": "必需",
+        "action": "membership",
+        "from_ids": [
+          "C01",
+          "C02",
+          "C03",
+          "C06",
+          "C08"
+        ],
+        "to_ids": [],
+        "source": [
+          "services"
+        ],
+        "status": "brief",
+        "confidence": "high",
+        "demand": {
+          "count": 5,
+          "unit": "members"
+        },
+        "note": "按任务清单归属，不规定物理相邻。",
+        "to_group": "C",
+        "endpoint_status": "brief"
+      },
+      {
+        "id": "R004",
+        "relation": "服务归属",
+        "priority": "必需",
+        "action": "membership",
+        "from_ids": [
+          "D01",
+          "D02",
+          "D03",
+          "D06",
+          "D07",
+          "D08"
+        ],
+        "to_ids": [],
+        "source": [
+          "services"
+        ],
+        "status": "brief",
+        "confidence": "high",
+        "demand": {
+          "count": 6,
+          "unit": "members"
+        },
+        "note": "按任务清单归属，不规定物理相邻。",
+        "to_group": "D",
+        "endpoint_status": "brief"
+      },
+      {
+        "id": "R005",
+        "relation": "服务归属",
+        "priority": "必需",
+        "action": "membership",
+        "from_ids": [
+          "G01",
+          "G06",
+          "G08"
+        ],
+        "to_ids": [],
+        "source": [
+          "services"
+        ],
+        "status": "brief",
+        "confidence": "high",
+        "demand": {
+          "count": 3,
+          "unit": "members"
+        },
+        "note": "按任务清单归属，不规定物理相邻。",
+        "to_group": "G",
+        "endpoint_status": "brief"
+      },
+      {
+        "id": "R006",
+        "relation": "服务归属",
+        "priority": "必需",
+        "action": "membership",
+        "from_ids": [
+          "H01",
+          "H02",
+          "H04",
+          "H06"
+        ],
+        "to_ids": [],
+        "source": [
+          "services"
+        ],
+        "status": "brief",
+        "confidence": "high",
+        "demand": {
+          "count": 4,
+          "unit": "members"
+        },
+        "note": "按任务清单归属，不规定物理相邻。",
+        "to_group": "H",
+        "endpoint_status": "brief"
+      },
+      {
+        "id": "R007",
+        "relation": "服务归属",
+        "priority": "必需",
+        "action": "membership",
+        "from_ids": [
+          "J01",
+          "J02",
+          "J03",
+          "J04"
+        ],
+        "to_ids": [],
+        "source": [
+          "services"
+        ],
+        "status": "brief",
+        "confidence": "high",
+        "demand": {
+          "count": 4,
+          "unit": "members"
+        },
+        "note": "按任务清单归属，不规定物理相邻。",
+        "to_group": "J",
+        "endpoint_status": "brief"
+      },
+      {
+        "id": "R008",
+        "relation": "服务归属",
+        "priority": "必需",
+        "action": "membership",
+        "from_ids": [
+          "K02",
+          "K04",
+          "K05",
+          "K06"
+        ],
+        "to_ids": [],
+        "source": [
+          "services"
+        ],
+        "status": "brief",
+        "confidence": "high",
+        "demand": {
+          "count": 4,
+          "unit": "members"
+        },
+        "note": "按任务清单归属，不规定物理相邻。",
+        "to_group": "K",
+        "endpoint_status": "brief"
+      },
+      {
+        "id": "R009",
+        "relation": "服务归属",
+        "priority": "必需",
+        "action": "membership",
+        "from_ids": [
+          "U01",
+          "U03"
+        ],
+        "to_ids": [],
+        "source": [
+          "services"
+        ],
+        "status": "brief",
+        "confidence": "high",
+        "demand": {
+          "count": 2,
+          "unit": "members"
+        },
+        "note": "按任务清单归属，不规定物理相邻。",
+        "to_group": "U",
+        "endpoint_status": "brief"
+      },
+      {
+        "id": "R010",
+        "relation": "服务归属",
+        "priority": "必需",
+        "action": "membership",
+        "from_ids": [
+          "W01",
+          "W02",
+          "W04",
+          "W05",
+          "W06"
+        ],
+        "to_ids": [],
+        "source": [
+          "services"
+        ],
+        "status": "brief",
+        "confidence": "high",
+        "demand": {
+          "count": 5,
+          "unit": "members"
+        },
+        "note": "按任务清单归属，不规定物理相邻。",
+        "to_group": "W",
+        "endpoint_status": "brief"
+      },
+      {
+        "id": "R011",
+        "relation": "服务归属",
+        "priority": "必需",
+        "action": "membership",
+        "from_ids": [
+          "Y01",
+          "Y02"
+        ],
+        "to_ids": [],
+        "source": [
+          "services"
+        ],
+        "status": "brief",
+        "confidence": "high",
+        "demand": {
+          "count": 2,
+          "unit": "members"
+        },
+        "note": "按任务清单归属，不规定物理相邻。",
+        "to_group": "Y",
+        "endpoint_status": "brief"
+      },
+      {
+        "id": "R012",
+        "relation": "同业务",
+        "priority": "建议",
+        "action": "waiting_scope",
+        "from_ids": [
+          "B01"
+        ],
+        "to_ids": [
+          "B02",
+          "B03"
+        ],
+        "source": [
+          "services",
+          "clinical",
+          "sharing"
+        ],
+        "status": "proposal",
+        "confidence": "medium",
+        "demand": {
+          "count": 1,
+          "unit": "waiting_scopes"
+        },
+        "note": "沿用同科候诊服务假设，非实建门位。",
+        "endpoint_status": "proposal"
+      },
+      {
+        "id": "R013",
+        "relation": "同业务",
+        "priority": "建议",
+        "action": "staff_team",
+        "from_ids": [
+          "B08"
+        ],
+        "to_ids": [
+          "B02",
+          "B03"
+        ],
+        "source": [
+          "services",
+          "clinical",
+          "prior_policy"
+        ],
+        "status": "proposal",
+        "confidence": "medium",
+        "demand": {
+          "count": 1,
+          "unit": "staff_scope"
+        },
+        "note": "同科办公，未另设医办者取同科工作间。",
+        "endpoint_status": "proposal"
+      },
+      {
+        "id": "R014",
+        "relation": "同业务",
+        "priority": "建议",
+        "action": "waiting_scope",
+        "from_ids": [
+          "C01"
+        ],
+        "to_ids": [
+          "C02",
+          "C03"
+        ],
+        "source": [
+          "services",
+          "clinical",
+          "sharing"
+        ],
+        "status": "proposal",
+        "confidence": "medium",
+        "demand": {
+          "count": 1,
+          "unit": "waiting_scopes"
+        },
+        "note": "沿用同科候诊服务假设，非实建门位。",
+        "endpoint_status": "proposal"
+      },
+      {
+        "id": "R015",
+        "relation": "同业务",
+        "priority": "建议",
+        "action": "staff_team",
+        "from_ids": [
+          "C08"
+        ],
+        "to_ids": [
+          "C02",
+          "C03"
+        ],
+        "source": [
+          "services",
+          "clinical",
+          "prior_policy"
+        ],
+        "status": "proposal",
+        "confidence": "medium",
+        "demand": {
+          "count": 1,
+          "unit": "staff_scope"
+        },
+        "note": "同科办公，未另设医办者取同科工作间。",
+        "endpoint_status": "proposal"
+      },
+      {
+        "id": "R016",
+        "relation": "同业务",
+        "priority": "建议",
+        "action": "waiting_scope",
+        "from_ids": [
+          "D01"
+        ],
+        "to_ids": [
+          "D02",
+          "D03"
+        ],
+        "source": [
+          "services",
+          "clinical",
+          "sharing"
+        ],
+        "status": "proposal",
+        "confidence": "medium",
+        "demand": {
+          "count": 1,
+          "unit": "waiting_scopes"
+        },
+        "note": "沿用同科候诊服务假设，非实建门位。",
+        "endpoint_status": "proposal"
+      },
+      {
+        "id": "R017",
+        "relation": "同业务",
+        "priority": "建议",
+        "action": "staff_team",
+        "from_ids": [
+          "D08"
+        ],
+        "to_ids": [
+          "D02",
+          "D03"
+        ],
+        "source": [
+          "services",
+          "clinical",
+          "prior_policy"
+        ],
+        "status": "proposal",
+        "confidence": "medium",
+        "demand": {
+          "count": 1,
+          "unit": "staff_scope"
+        },
+        "note": "同科办公，未另设医办者取同科工作间。",
+        "endpoint_status": "proposal"
+      }
+    ],
+    "departments": {
+      "A": null,
+      "B": null,
+      "C": null,
+      "D": null,
+      "G": null,
+      "H": null,
+      "J": null,
+      "K": null,
+      "U": null,
+      "W": null,
+      "Y": null
+    },
+    "refs": {
+      "services": "design_brief.problem.rooms[*].service",
+      "clinical": "design_brief.clinical.rooms[*].kind or problem.rooms[*].kind",
+      "sharing": "三个专科分室候诊，取药、检查及采血分别安排等候。初诊分诊与挂号，预约可直接候诊。儿童陪诊避免与换药患者相互干扰。清洁补给和污物收集有各自来向，不借用患者诊室。",
+      "prior_policy": "codex-clinical-topology-1226/cases.py:choose"
+    }
+  },
+  "allocated": [
+    {
+      "service": "B",
+      "clinics": [
+        "B02",
+        "B03"
+      ],
+      "waiting": [
+        "B01"
+      ],
+      "office": [
+        "B08"
+      ],
+      "exchangeable": [],
+      "basis": [
+        "R012",
+        "R013"
+      ],
+      "waiting_count": 1,
+      "office_count": 1,
+      "coverage": {
+        "patient": 2,
+        "staff": 2
+      },
+      "review_only": [
+        "hall",
+        "staff_support"
+      ]
+    },
+    {
+      "service": "C",
+      "clinics": [
+        "C02",
+        "C03"
+      ],
+      "waiting": [
+        "C01"
+      ],
+      "office": [
+        "C08"
+      ],
+      "exchangeable": [],
+      "basis": [
+        "R014",
+        "R015"
+      ],
+      "waiting_count": 1,
+      "office_count": 1,
+      "coverage": {
+        "patient": 2,
+        "staff": 2
+      },
+      "review_only": [
+        "hall",
+        "staff_support"
+      ]
+    },
+    {
+      "service": "D",
+      "clinics": [
+        "D02",
+        "D03"
+      ],
+      "waiting": [
+        "D01"
+      ],
+      "office": [
+        "D08"
+      ],
+      "exchangeable": [],
+      "basis": [
+        "R016",
+        "R017"
+      ],
+      "waiting_count": 1,
+      "office_count": 1,
+      "coverage": {
+        "patient": 2,
+        "staff": 2
+      },
+      "review_only": [
+        "hall",
+        "staff_support"
+      ]
+    }
+  ],
+  "fixed_policy": {
+    "B": {
+      "mode": "shared",
+      "level": "must",
+      "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。"
+    },
+    "C": {
+      "mode": "shared",
+      "level": "must",
+      "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。"
+    },
+    "D": {
+      "mode": "shared",
+      "level": "must",
+      "basis": "本科多间诊室共用候诊之后的诊疗分配段，工作侧设门禁，患者不得进入办公区。"
+    }
+  },
+  "historical_counts_only": [
+    {
+      "source": "run01/audit/group0.json",
+      "sha256": "b38e515f56f45268efaa4fda0d3136e0c23c50f37ebf0df657ace347c951c610",
+      "estimates": [
+        {
+          "types": [
+            "consultation",
+            "hall"
+          ],
+          "opportunities": 36,
+          "count": 2.9746290681521033,
+          "sources": 50,
+          "positive_sources": 34
+        },
+        {
+          "types": [
+            "consultation",
+            "staff_support"
+          ],
+          "opportunities": 36,
+          "count": 0.0,
+          "sources": 39,
+          "positive_sources": 0
+        }
+      ]
+    },
+    {
+      "source": "run01/audit/group1.json",
+      "sha256": "4706c663db65a7820dfc952e16a6e69ab50a02933c7a627740b33bcc9f7240c8",
+      "estimates": [
+        {
+          "types": [
+            "consultation",
+            "hall"
+          ],
+          "opportunities": 36,
+          "count": 2.569435599447368,
+          "sources": 48,
+          "positive_sources": 28
+        },
+        {
+          "types": [
+            "consultation",
+            "staff_support"
+          ],
+          "opportunities": 36,
+          "count": 0.12121830534626529,
+          "sources": 35,
+          "positive_sources": 1
+        }
+      ]
+    },
+    {
+      "source": "run01/audit/group2.json",
+      "sha256": "2bd0972044a943a9fa0f9a1fc1268594838284b7f5b023d58684055d70246c0a",
+      "estimates": [
+        {
+          "types": [
+            "consultation",
+            "hall"
+          ],
+          "opportunities": 36,
+          "count": 2.361558239648819,
+          "sources": 47,
+          "positive_sources": 28
+        },
+        {
+          "types": [
+            "consultation",
+            "staff_support"
+          ],
+          "opportunities": 36,
+          "count": 0.1654809721600643,
+          "sources": 35,
+          "positive_sources": 2
+        }
+      ]
+    },
+    {
+      "source": "run01/audit/group3.json",
+      "sha256": "72cfb083719e7e50dc5af8408355264525519d4d2259c8544c0f14444c6b17a1",
+      "estimates": [
+        {
+          "types": [
+            "consultation",
+            "hall"
+          ],
+          "opportunities": 36,
+          "count": 2.984716726170191,
+          "sources": 51,
+          "positive_sources": 30
+        },
+        {
+          "types": [
+            "consultation",
+            "staff_support"
+          ],
+          "opportunities": 36,
+          "count": 0.14479585064005626,
+          "sources": 40,
+          "positive_sources": 2
+        }
+      ]
+    },
+    {
+      "source": "run01/audit/group4.json",
+      "sha256": "4331a644c8dfd4ffb30006425a5a484eb8cfc57ab6533027f1ad1a6612773c84",
+      "estimates": [
+        {
+          "types": [
+            "consultation",
+            "hall"
+          ],
+          "opportunities": 36,
+          "count": 3.108352980577834,
+          "sources": 56,
+          "positive_sources": 36
+        },
+        {
+          "types": [
+            "consultation",
+            "staff_support"
+          ],
+          "opportunities": 36,
+          "count": 0.03367811605397754,
+          "sources": 46,
+          "positive_sources": 1
+        }
+      ]
+    }
+  ]
+}
