@@ -6,7 +6,7 @@ from .site import domain
 from shapely.geometry import box
 
 def overlap(a,b):
-    return all(min(a[i+2],b[i+2])>max(a[i],b[i])for i in (0,1))
+    return a[0]<b[2] and b[0]<a[2] and a[1]<b[3] and b[1]<a[3]
 
 def connected_seeds(p,g,pool,state,*,singletons=None,sizes=None,max_groups=128):
     """Infer tentative CP hints from current skeleton and actual verified local poses.
@@ -47,8 +47,10 @@ def connected_seeds(p,g,pool,state,*,singletons=None,sizes=None,max_groups=128):
                 yield i,cells,faces
                 i+=1
     progress=[]
+    blocked=set()
     while pending and len(progress)<max_groups:
-        units=sorted(pending,key=lambda u:(-sum(side(u,e)[1]in known for e in incident[u]),u))
+        units=sorted(pending-blocked,key=lambda u:(-sum(side(u,e)[1]in known for e in incident[u]),u))
+        if not units:break
         if not any(side(units[0],e)[1]in known for e in incident[units[0]]):break
         placed=False
         for u in units:
@@ -92,6 +94,10 @@ def connected_seeds(p,g,pool,state,*,singletons=None,sizes=None,max_groups=128):
                 progress.append(dict(unit=u,contacts=score[0],pose=pose,continuous_single=(u in singletons)))
                 placed=True
                 break
+            # All anchors known and immobile within this call. Additional
+            # occupants can only remove shifts. A new projection resets this.
+            if len(links)==len(incident[u]):
+                blocked.add(u)
         if not placed:break
     return hint,dict(seed_skeleton_nodes=len(state),placed=progress,remaining=sorted(pending),
                      semantics="Only search hints from same-run non-overlapping partial placement; not admitted geometry")
