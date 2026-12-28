@@ -1,0 +1,193 @@
+"""Merge only named planning rows, then audit the whole current program."""
+from collections import Counter
+
+from app.requirements import bind
+from core.contracts import Result
+from tools.records import issues_for_ids, require_current
+from .balance import audit
+
+
+def stations(rooms):
+    result = {}
+    for room in rooms:
+        for actor in room["access"]:
+            result.setdefault(actor, []).append(room["id"])
+    return result
+
+
+def _issue(path, code, **detail):
+    return dict(path=path, code=code, **detail)
+
+
+def _difference(path, expected, actual):
+    return _issue(path, "total_mismatch", expected=expected, actual=actual,
+                  difference=actual - expected)
+
+
+def _invalid(issues):
+    return Result({"owner": "Analyst", "issues": issues}, error="unbalanced_program")
+
+
+def _group(item):
+    return item["department"], item["function"]
+
+
+def _basis_update(old, new, errors):
+    # A revision identifies rows by service pool or by (department, function).
+    # Omitting a previously declared target never removes it.
+    basis = {**old, **new}
+    for field, key in (("departments", lambda item: item["department"]), ("scope", _group)):
+        if field not in new:
+            continue
+        rows = {key(row): row for row in old.get(field, [])}
+        seen = set()
+        for i, row in enumerate(new[field]):
+            name = key(row)
+            if name in seen:
+                errors.append(_issue(f"basis.{field}[{i}].department", "duplicate"))
+            seen.add(name)
+            previous = rows.get(name, {})
+            if field == "scope" and row["count"] < previous.get("count", 0):
+                errors.append(_difference(f"basis.scope[{i}].count", previous["count"], row["count"]))
+            rows[name] = {**previous, **row}
+        basis[field] = list(rows.values())
+    return basis
+
+
+def _room_update(old, args, errors):
+    incoming = args.get("rooms", [])
+    errors.extend(issues_for_ids(incoming, "rooms"))
+    by_id = {row["id"]: row for row in old}
+    targets = args.get("replace_ids")
+    if targets is not None:
+        if len(targets) != len(incoming):
+            errors.append(_difference("replace_ids", len(incoming), len(targets)))
+            return old
+        seen = set()
+        for i, (target, row) in enumerate(zip(targets, incoming)):
+            if target not in by_id:
+                errors.append(_issue(f"replace_ids[{i}]", "missing"))
+            elif target in seen or (row["id"] != target and row["id"] in by_id):
+                errors.append(_issue(f"replace_ids[{i}]", "duplicate"))
+            else:
+                by_id[target] = row
+            seen.add(target)
+    else:
+        for i, row in enumerate(incoming):
+            if row["id"] in by_id and row != by_id[row["id"]]:
+                errors.append(_issue(f"rooms[{i}].id", "duplicate"))
+            else:
+                by_id[row["id"]] = row
+    return list(by_id.values())
+
+
+def _assemble(args, work):
+    problem = require_current(work, project=args["project_version"])
+    if problem:
+        return problem
+    old = work.data.get("draft")
+    if "draft_version" not in args:
+        proposal = dict(project_version=args["project_version"], basis=args["basis"],
+                        assumptions=args["assumptions"], rooms=args.get("rooms", []))
+        if old and any(old[k] != v for k, v in proposal.items()):
+            return require_current(work, draft=0)
+        return proposal
+
+    problem = require_current(work, draft=args["draft_version"])
+    if problem:
+        return problem
+    if old["project_version"] != args["project_version"]:
+        return require_current(work, project=old["project_version"])
+    errors = []
+    basis = _basis_update(old["basis"], args.get("basis", {}), errors)
+    rooms = _room_update(old["rooms"], args, errors)
+    if errors:
+        return _invalid(errors)
+    return dict(project_version=args["project_version"], basis=basis, rooms=rooms,
+                assumptions=args.get("assumptions", old["assumptions"]))
+
+
+def _coverage(basis, rooms, commission, errors):
+    """Count against the Analyst's explicit scope, including non-service rooms."""
+    if "scope" not in basis:
+        # Existing complete submissions declare the room schedule in one operation.
+        if not rooms:
+            errors.append(_issue("basis.scope", "missing"))
+        return [], set()
+    counts = Counter(map(_group, rooms))
+    known = set()
+    gaps = []
+    unfinished = set()
+    for i, item in enumerate(basis["scope"]):
+        path = f"basis.scope[{i}]."
+        group = _group(item)
+        if group in known:
+            errors.append(_issue(path + "function", "duplicate"))
+        known.add(group)
+        if item["source"] not in commission:
+            errors.append(_issue(path + "source", "missing_evidence"))
+        expected, actual = item["count"], counts[group]
+        if expected > actual:
+            gaps.append(_difference(path + "count", expected, actual))
+            unfinished.add(item["department"])
+        elif expected < actual:
+            errors.append(_difference(path + "count", expected, actual))
+    for i, room in enumerate(rooms):
+        if _group(room) not in known:
+            errors.append(_issue(f"rooms[{i}].function", "missing"))
+    departments = {dept for dept, _ in known}
+    for i, row in enumerate(basis["departments"]):
+        if row["department"] not in departments:
+            errors.append(_issue(f"basis.departments[{i}].department", "missing"))
+    return gaps, unfinished
+
+
+def review(draft, project, *, allow_partial=False):
+    basis, rooms = draft["basis"], draft["rooms"]
+    report = audit(basis, rooms)
+    errors = report["issues"]
+    for issue in errors:
+        if not issue["path"].startswith("rooms"):
+            issue["path"] = "basis." + issue["path"]
+    commission = project["commission"]
+    if not basis["source"].strip():
+        errors.append(_issue("basis.source", "missing_evidence"))
+    if not draft["assumptions"] and any(item["source"] not in commission
+                                       for item in [basis, *basis["departments"]]):
+        errors.append(_issue("assumptions", "missing_evidence"))
+    errors.extend(issues_for_ids(rooms, "rooms"))
+    for i, item in enumerate(rooms):
+        if item["min_area"] > item["max_area"]:
+            errors.append(_issue(f"rooms[{i}].max_area", "inverted_area"))
+        if len(set(item["access"])) != len(item["access"]):
+            errors.append(_issue(f"rooms[{i}].access", "duplicate_access"))
+    gaps, unfinished = _coverage(basis, rooms, commission, errors)
+    # A missing waiting area cannot explain a finished service pool's shortage.
+    pending = allow_partial and all(issue["code"] in ("hourly_shortage", "daily_shortage")
+                                    and issue["department"] in unfinished for issue in errors)
+    errors.extend(gaps)
+    if errors and not pending:
+        return Result({"owner": "Analyst", **report}, error="unbalanced_program")
+    return report
+
+
+def save(args, work):
+    draft = _assemble(args, work)
+    if isinstance(draft, Result):
+        return draft
+    report = review(draft, work.data["project"], allow_partial=True)
+    if isinstance(report, Result):
+        return report
+    output = {"audit": report, "stations": {} if report["issues"] else stations(draft["rooms"])}
+    old = work.data.get("draft")
+    # A revision addressed elsewhere cannot invalidate that role's own evidence.
+    revision = work.versions.get("revision", 0)
+    if old and all(old[k] == v for k, v in draft.items()):
+        request = work.data.get("revision")
+        if (not request or request.get("target") not in (None, work.role)
+                or old["audit"].get("revision_version", 0) == revision):
+            return Result(output)
+    # Local evidence only. The external projection of a draft excludes audit.
+    draft["audit"] = dict(report, revision_version=revision,
+                          requirements=bind(work.data["project"], work.versions["project"]))
+    return Result(output, publish={"draft": draft})
