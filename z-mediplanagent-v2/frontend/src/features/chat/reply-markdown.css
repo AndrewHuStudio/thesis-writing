@@ -1,0 +1,23 @@
+.reply-markdown { line-height: 1.72 }
+.reply-markdown :is(p, ul, ol, blockquote, pre, table, h1, h2, h3, h4, h5, h6) { margin: 0 }
+.reply-markdown > * + *, .reply-markdown :is(li, blockquote) > p + p { margin-block-start: .75em }
+.reply-markdown > * + :is(h1, h2, h3, h4, h5, h6) { margin-block-start: 1.2em }
+.reply-markdown > :is(h1, h2, h3, h4, h5, h6) + * { margin-block-start: .35em }
+.reply-markdown :is(h1, h2, h3, h4, h5, h6) { font-size: 1.08em; font-weight: 650; line-height: 1.45 }
+.reply-markdown h1 { font-size: 1.26em }
+.reply-markdown h2 { font-size: 1.17em }
+.reply-markdown :is(ul, ol) { padding-inline-start: 1.6em }
+.reply-markdown li + li { margin-block-start: .3em }
+.reply-markdown strong { font-weight: 700 }
+.reply-markdown blockquote { border-inline-start: 3px solid #d2d2d2; padding-inline-start: .8em; color: #525252 }
+.reply-markdown code { font: .92em/1.55 Consolas, "Microsoft YaHei UI", monospace; background: #f3f3f3; border-radius: 4px; padding: 1px 4px }
+.reply-markdown pre { white-space: pre-wrap; padding: .65em .8em; background: #f5f5f5; border-radius: 8px }
+.reply-markdown pre code { background: transparent; padding: 0 }
+.reply-markdown .table-scroll { max-width: 100%; overflow-x: auto }
+.reply-markdown table { width: 100%; border-collapse: collapse; font-size: .95em }
+.reply-markdown :is(td, th) { min-inline-size: 7em; text-align: start; vertical-align: top; border: 1px solid #ddd; padding: .35em .55em }
+.reply-markdown th { background: #f5f5f5 }
+.reply-markdown a { color: #303030; text-underline-offset: .16em }
+@media (prefers-reduced-motion: reduce) {
+  .reply-markdown [data-sd-animate], .reply-markdown [data-sd-animate-marker]::marker { animation: none }
+}

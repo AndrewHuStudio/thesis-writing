@@ -1,0 +1,58 @@
+.intake-receipt {
+  --accepted: #216956;
+  --pending: #875611;
+  --blocked: #a33827;
+  --tone: var(--accepted);
+  padding: clamp(14px, 2.3vw, 21px);
+  border: 1px solid #dedede;
+  border-radius: 16px;
+  background: #fff;
+  font-size: var(--font-size-control);
+  color: #535758;
+  overflow-wrap: anywhere;
+}
+.intake-receipt[data-state="blocked"] { --tone: var(--blocked); }
+.intake-receipt[data-state="pending"] { --tone: var(--pending); }
+.intake-receipt h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--tone);
+  font-size: 1rem;
+  font-weight: 650;
+  margin: 0;
+}
+.intake-receipt h2::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.intake-receipt p { margin: 6px 0 0; line-height: 1.65; }
+.intake-source { border-top: 1px solid #eceeed; padding-top: 12px; margin-top: 12px; }
+.intake-row { display: flex; gap: 9px; align-items: baseline; }
+.intake-row strong { color: #252828; font-weight: 550; flex: 1; min-width: 0; }
+.intake-kind {
+  border-radius: 5px;
+  padding: 2px 7px;
+  background: #f2f4f4;
+  font-size: var(--font-size-caption);
+}
+.intake-state { font-size: var(--font-size-caption); }
+[data-state="read"] .intake-state { color: var(--accepted); }
+[data-state="blocked"].intake-source .intake-state { color: var(--blocked); }
+.intake-receipt summary { cursor: pointer; width: fit-content; color: #596466; font-size: var(--font-size-caption); }
+.intake-receipt details { margin-top: 6px; }
+.intake-receipt details p, .intake-receipt dl {
+  background: #f7f8f8;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: var(--font-size-caption);
+  margin-bottom: 0;
+}
+.intake-receipt dd { font-family: monospace; margin: 0 0 6px; }
+.intake-preview { min-width: 0; margin: 14px 0 18px; }
+.intake-preview > span { display: block; font-size: var(--font-size-caption); color: #676d72; margin-bottom: 8px; }
+.intake-preview .ui-acrc { padding: 12px 0; border-radius: 10px; background: #f8f9fa; }
+.intake-receipt .intake-trace { border-top: 1px solid #eceeed; padding-top: 12px; margin-top: 14px; }
