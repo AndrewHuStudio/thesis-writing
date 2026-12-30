@@ -8,6 +8,7 @@ SPATIAL_ISSUES = {"minimum_exceeds_buildable", "journey_no_door_path", "indirect
                   "arrival_not_authorized", "journey_avoidance", "waiting_service_missing",
                   "waiting_service_no_path", "waiting_service_mismatch"}
 ISSUES = SPATIAL_ISSUES | {
+    "unknown_department", "already_specified",
     "numeric_range", "positive_number", "nonnegative_number", "missing", "nonnegative_integer",
     "missing_or_duplicate_department", "missing_evidence", "share_above_one", "share_mismatch",
     "reciprocal_mismatch", "hourly_shortage", "outside_one_day", "daily_shortage",

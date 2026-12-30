@@ -93,7 +93,7 @@ def delegate_frame(roles, prompts, session, permissions, parent, args):
     """Authorize against the actual parent turn before creating the receiving task."""
     require(parent.role == "Lead" and parent.parent_id is None, "invalid_delegation")
     current = prepare_turn(roles, prompts, session, permissions, parent.role, parent.objective,
-                           parent.task_id)
+                           parent.task_id, decode(parent.messages[1]["content"]).get("receipts", ()))
     require(parent.turn == current.turn, "stale_turn")
     require(encode(parent.definitions) == encode(current.definitions), "tool_denied")
     schemas = {d["function"]["name"]: d["function"]["parameters"] for d in current.definitions}
@@ -169,7 +169,8 @@ def actions(response, definitions, permissions, role, task_id, *, observe):
     observe([name for name in names if name in schemas])
     permissions.check(role, names)
     require(len(names) == 1 or not set(names).intersection(LEAD_END), "mixed_terminal")
-    require(len(names) == 1 or not {"discuss", "report_planning_gaps"}.intersection(names), "mixed_terminal")
+    require(len(names) == 1 or not {"discuss", "report_planning_gaps", "wait_for_supplement"}.intersection(names),
+            "mixed_terminal")
     parsed = []
     ids = set()
     for call in calls:
@@ -302,8 +303,11 @@ def collaborate(roles, prompts, goal, session, permissions, guard, complete):
 
     evidence = sorted(permissions.evidence)
     tools = {role: sorted(names) for role, names in permissions.tools.items()}
-    grant_key = fingerprint([goal, tools, permissions.parallel, permissions.diagnostic_scope,
-                             evidence, permissions.stop_after, permissions.repair, permissions.autonomous])
+    grant = [goal, tools, permissions.parallel, permissions.diagnostic_scope,
+             evidence, permissions.stop_after, permissions.repair, permissions.autonomous]
+    if permissions.project_view is not None:
+        grant.append(permissions.project_view)
+    grant_key = fingerprint(grant)
     saved = session.continuation(grant_key)
     lead, waiting = Task("Lead"), []
     if saved:
@@ -381,6 +385,9 @@ def collaborate(roles, prompts, goal, session, permissions, guard, complete):
                         session.record(sequence, outcome="finished")
                         if session.exhausted(session.status()["attempts"]):
                             session.publish(session.snapshot((), ()), {}, terminal="limit_reached")
+                        return
+                    if calls[0][0] == "wait_for_supplement":
+                        session.wait_for_supplement(frame, sequence, permissions)
                         return
                     if calls[0][0] == "discuss":
                         try:

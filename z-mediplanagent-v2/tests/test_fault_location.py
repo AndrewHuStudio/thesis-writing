@@ -7,8 +7,11 @@ from core.authority import Permissions, validate
 from core.budget import PauseRequested
 from core.data import Denied, encode
 from core.store import Journal
+from test_agents_integration import organization
+from test_core_feedback import capacity, trip
+from test_tools_medigraph import semantics
 from test_core_outbound import specimen
-from test_core_resume import ProtocolCase, call
+from test_core_resume import ProtocolCase, call, missing_draft
 
 
 class FaultLocation(ProtocolCase):
@@ -16,7 +19,7 @@ class FaultLocation(ProtocolCase):
         super().setUp()
         self.project = specimen()
         self.goal = self.project["commission"]
-        self.grant = Permissions({"Lead": ("delegate", "report_blocked"), "Layout": ("solve_layout",)},
+        self.grant = Permissions({"Lead": ("delegate", "report_blocked"), "Layout": ("read_commission", "solve_layout")},
                                  False, "role_context_tools_same_role_validation", autonomous=True)
 
     def usage(self):
@@ -34,16 +37,22 @@ class FaultLocation(ProtocolCase):
                 validate(host, scope | change, "run", "project", "build", self.catalog)
 
     def test_sensitive_tool_argument_is_localized_without_recording_it(self):
+        self.grant = Permissions({"Lead": ("delegate",), "Analyst": ("audit_program", "publish_brief"),
+                                  "Topology": ("predict_access", "publish_topology"), "Layout": ("solve_layout",)},
+                                 False, "role_context_tools_same_role_validation", autonomous=True)
         secret = "contact@example.invalid"
         with self.assertRaisesRegex(Denied, "disclosure_denied"):
-            self.run_round(None, [self.delegate("Layout")],
+            self.run_round(None, [self.delegate()], [call("audit_program", **capacity(2))],
+                           [call("publish_brief", **trip("l", "r"))], [self.delegate("Topology")],
+                           [call("predict_access", brief_version=1, method="Frequency", spaces=semantics())],
+                           [call("publish_topology", **organization())], [self.delegate("Layout")],
                            [call("solve_layout", brief_version=1, topology_version=1, rationale=secret)])
         usage = self.usage()
         self.assertEqual(usage["steps"][-1]["diagnostic"], dict(
             category="disclosure", stage="tool_arguments", field="rationale", kind="restricted"))
         terminal = Journal(self.path).read_terminal("job")
-        self.assertEqual(terminal["versions"], {"project": 1})
-        self.assertEqual((usage["terminal"], usage["attempts"]), ("blocked", 2))
+        self.assertEqual(terminal["versions"], dict(project=1, draft=1, brief=1, predictions=1, topology=1))
+        self.assertEqual((usage["terminal"], usage["attempts"]), ("blocked", 8))
         self.assertNotIn(secret.encode(), encode([usage, terminal]))
 
     def test_denied_tool_never_appears_as_a_schema_error_or_leaks_its_name(self):
@@ -55,8 +64,8 @@ class FaultLocation(ProtocolCase):
         self.assertNotIn("private_unlisted_tool", str(self.usage()))
 
     def test_publication_before_dependencies_cannot_reveal_nested_fields(self):
-        from test_agents_integration import organization
-        self.grant = Permissions({"Lead": ("delegate",), "Topology": ("read_predictions", "publish_topology")},
+        self.grant = Permissions({"Lead": ("delegate",),
+                                  "Topology": ("read_commission", "read_predictions", "publish_topology")},
                                  False, "role_context_tools_same_role_validation", autonomous=True)
         proposal = organization()
         proposal["links"][0]["reason"] = "private@example.invalid"
@@ -70,9 +79,6 @@ class FaultLocation(ProtocolCase):
         self.assertNotIn("private@example.invalid", str(Journal(self.path).read_terminal("job")))
 
     def test_nested_tool_rejection_identifies_only_the_declared_member(self):
-        from test_agents_integration import organization
-        from test_core_feedback import capacity, trip
-        from test_tools_medigraph import semantics
         self.grant = Permissions({"Lead": ("delegate",), "Analyst": ("audit_program", "publish_brief"),
                                   "Topology": ("predict_access", "publish_topology")},
                                  False, "role_context_tools_same_role_validation", autonomous=True)
@@ -93,13 +99,14 @@ class FaultLocation(ProtocolCase):
         self.assertNotIn("private@example.invalid", str(Journal(self.path).read_terminal("job")))
 
     def test_schema_error_and_business_rejection_are_separate(self):
+        self.grant = Permissions({"Lead": ("delegate",), "Analyst": ("audit_program",)},
+                                 False, "role_context_tools_same_role_validation", autonomous=True)
+        invalid = call("audit_program", **dict(capacity(2), project_version="invalid"))
         with self.assertRaisesRegex(PauseRequested, "limit_reached"):
-            self.run_round(3, [self.delegate("Layout")],
-                           [call("solve_layout", brief_version="invalid", topology_version=1, rationale="复核")],
-                           [call("solve_layout", brief_version=1, topology_version=1, rationale="复核")])
+            self.run_round(3, [self.delegate()], [invalid], [missing_draft()])
         _, schema, business = self.usage()["steps"]
         self.assertEqual(schema["diagnostic"], dict(category="arguments", stage="tool_arguments",
-                                                    field="brief_version", kind="type"))
+                                                    field="project_version", kind="type"))
         self.assertEqual(business["diagnostic"], dict(category="business", stage="tool_result"))
         self.assertEqual(business["reason"], "missing_dependency")
 

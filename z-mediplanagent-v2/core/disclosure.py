@@ -1,23 +1,22 @@
 """Closed, per-role projection of the current turn at the last JSON boundary."""
 from dataclasses import dataclass
-from hashlib import sha256
 import math
 import re
-import unicodedata
 
 from .authority import Permissions
 from .contracts import ROLES, Role
 from .data import Denied, decode, encode, fingerprint, require
-from .diagnostics import ISSUES, SPATIAL_ISSUES, RestrictedArgument
+from .diagnostics import ISSUES, SPATIAL_ISSUES
 from .dialogue import participants
 from .engine import CORRECTABLE, turn_tools
 from .handoff import ReadState, delegation_goals
 from .monitor import BREAKS
 from .program_projection import checked_comparison, organization_document, program_document
-from shared.spatial.site import check_boundaries
+from .project_view import (PRIVATE, allow, clean_strings, commissioning, exact, subset, text,
+                           text_issue, verified_view)
 from shared.medigraph import METHODS, RELATION, SCORE_MEANINGS
 from shared.requirements import bind
-from .supplements import original, validate_history
+from shared.spatial_program import planning_context
 from .validation import CATEGORIES, SENSITIVE, validate_call
 
 READS = {
@@ -31,58 +30,8 @@ CHECKS = {"room_set", "area_bounds", "site_boundary", "no_overlap", "interfaces"
 PENDING = {"structure_and_spans", "opening_dimensions_and_clearances",
            "turning_and_equipment_access", "professional_code_review", "gross_area_review", "circulation_review",
            "outdoor_use_review"}
-PRIVATE = re.compile(
-    r"[\x00-\x08\x0b-\x1f\\@{}]|https?:|file:|www\.|://|[A-Za-z]:/|(?:^|\s)/\w|"
-    r"\.(?:dwg|dxf|3dm|pdf|sqlite|db|json|env|png|jpg)\b|"
-    r"langsmith|traceback|stacktrace|bearer|password|secret|token|api[_ -]?key|cookie|"
-    r"latitude|longitude|GPS|定位(?!置)|地理位置|位置(?:坐标|分享|链接|信息)|经纬度?|经度|纬度|坐标系|"
-    r"地址|街道|路\d+号|省.{0,12}市|市.{0,12}区|"
-    r"身份证|住址|病历号|手机号?|联系方式|联系人|姓名|电话|邮箱|患者名|微信|"
-    r"(?:\d[\s-]*){7}|[+-]?\d+\.\d{4,}\s*[,，]\s*[+-]?\d+\.\d{4,}|"
-    r"\[\s*[-\d.]+\s*[,，]\s*[-\d.]+|[a-z0-9+/]{80,}", re.I)
 HASH = re.compile("[0-9a-f]{64}")
 TASK = re.compile("[0-9a-f]{32}")
-
-
-def allow(condition):
-    require(condition, "disclosure_denied")
-
-
-def exact(obj, fields):
-    allow(type(obj) is dict and obj.keys() == set(fields.split()))
-
-
-def subset(obj, fields):
-    allow(type(obj) is dict and obj.keys() <= set(fields.split()))
-
-
-def text_issue(value):
-    if type(value) is not str or not value.strip():
-        return "blank"
-    if len(value) > 8000:
-        return "length"
-    normalized = unicodedata.normalize("NFKC", value)
-    if PRIVATE.search(normalized) or any(unicodedata.category(c) == "Cf" for c in value):
-        return "restricted"
-    return None
-
-
-def text(value):
-    allow(text_issue(value) is None)
-
-
-def clean_strings(value, *, field=None):
-    if type(value) is str:
-        issue = text_issue(value)
-        if issue and field:
-            raise RestrictedArgument(field, issue)
-        allow(issue is None)
-    elif type(value) is list:
-        for item in value:
-            clean_strings(item, field=field + "[]" if field else None)
-    elif type(value) is dict:
-        for key, item in value.items():
-            clean_strings(item, field=f"{field}.{key}" if field else None)
 
 
 def evidence_fields(original, *, searching=False, received=None):
@@ -115,45 +64,6 @@ def knowledge_projection(name, output, approved):
     active = read_many(keys)
     visible = [evidence_fields(active[r["id"]], searching=searching, received=r) for r in rows]
     return dict(status=output["status"], hits=visible) if searching else dict(evidence=visible[0])
-
-
-def coordinates(pair):
-    allow(type(pair) is list and len(pair) == 2
-          and all(type(v) in (int, float) and abs(v) < 10000 for v in pair))
-
-
-def commissioning(project):
-    if "supplements" in project:
-        items = project["supplements"]
-        validate_history(items)
-        visible = [row | {"text": row["text"].replace("\r\n", "\n")} for row in items]
-        clean_strings(visible)
-        return commissioning(original(project)) | {"supplements": visible}
-    if "source_sha256" in project:
-        exact(project, "commission source_sha256" + (" layout_site" if "layout_site" in project else ""))
-        allow(project["source_sha256"] == sha256(project["commission"].encode()).hexdigest())
-        # Preserve raw file identity locally. Only canonical text enters the existing privacy gate.
-        project = project | {"commission": project["commission"].replace("\r\n", "\n")}
-        text(project["commission"])
-        if "layout_site" not in project:
-            return project
-    else:
-        exact(project, "commission layout_site")
-    text(project["commission"])
-    site = project["layout_site"]
-    exact(site, "units redline buildable entrances")
-    allow(site["units"] == "m")
-    for ring in (site["redline"], site["buildable"]):
-        require(type(ring) is list and len(ring) == 7, "seven_points_required")
-        for point in ring:
-            coordinates(point)
-        require(ring[-1] == ring[0], "closure_required")
-    check_boundaries(site)
-    for entry in site["entrances"]:
-        coordinates(entry["point"])
-        text(entry["id"])
-        text(entry["role"])
-    return project
 
 
 def candidate(item):
@@ -288,6 +198,11 @@ def correction(category, output):
         exact(output, "owner issues precheck")
         allow(output["owner"] == "Topology")
         result["issues"] = issue_codes(output["issues"], spatial=True)
+    elif category == "invalid_proposal" and "issues" in output:
+        exact(output, "owner issues")
+        allow(output["owner"] == "Analyst")
+        result["issues"] = issue_codes(output["issues"])
+        allow(set(result["issues"]) <= {"unknown_department", "already_specified", "duplicate", "missing_evidence"})
     elif category in {"invalid_input", "invalid_journey", "invalid_organization", "unbalanced_program"}:
         subset(output, "owner issues departments daily first_peak")
         result["issues"] = issue_codes(output["issues"])
@@ -327,7 +242,7 @@ class Disclosure:
         allow(key in READS[self.role.name] and key in self.role.reads)
         if key == "project":
             allow(fingerprint(data) == self.project)
-            return commissioning(data)
+            return verified_view(data, self.permissions.project_view)
         if key == "layout":
             exact(data, "brief_version topology_version rationale status candidates conflicts measurements "
                   "project_version task_id blocked summary")
@@ -442,7 +357,9 @@ class Disclosure:
         elif name == "plan_demand":
             allow(self.role.name == "Analyst" and self.reads is not None and not result["published"]
                   and self.reads.matches("Analyst", task, versions, name, result, self.permissions))
-            exact(output, "project_version departments unresolved open_categories")
+            expected = planning_context(self.requirements)
+            exact(output, "project_version departments unresolved open_categories " + " ".join(expected))
+            allow(all(encode(output[k]) == encode(v) for k, v in expected.items()))
             allow(output["project_version"] == versions["project"])
             clean_strings(output)
             brief["planning"] = output
@@ -510,14 +427,14 @@ class Disclosure:
             source = decode(messages[1]["content"])
             subset(source, "goal data versions task validation receipts discussion recovery")
             original = source["data"]["project"]
-            if "source_sha256" in original and source["goal"] == original["commission"]:
-                source["goal"] = source["goal"].replace("\r\n", "\n")
-            text(source["goal"])
             allow(TASK.fullmatch(source["task"]) and "project" in source["data"])
             data = {key: self.document(key, item, source=source["data"]) for key, item in source["data"].items()}
             if self.role.name == "Lead":
-                allow(source["goal"] == data["project"]["commission"])
-            else:
+                allow(source["goal"] == original["commission"])
+            if "source_sha256" in original and source["goal"] == original["commission"]:
+                source["goal"] = data["project"]["commission"]
+            text(source["goal"])
+            if self.role.name != "Lead":
                 # A gap check has exactly one delegated goal, even in offline preview.
                 allow(source["goal"] in self.goals or
                       (self.reads is None and not self.permissions.gap_stage
@@ -589,7 +506,15 @@ def policies(roles, prompts, permissions, project, *, reads=None):
     goals = delegation_goals(roles["Lead"], permissions.tools, replying=participants(permissions.tools))
     clean_strings(goals)
     # All projections in this session share the same immutable project and supplement history.
-    contract = bind(project, 1 + len(project.get("supplements", ())))
+    version = 1 + len(project.get("supplements", ()))
+    contract = bind(project, version)
+    if permissions.project_view is not None:
+        visible = commissioning(project, survey=True)
+        if visible != project:
+            # A redaction must never change a fact or reappear via a derived receipt.
+            projected = bind(visible, version)
+            projected["project"] = contract["project"]
+            allow(encode(projected) == encode(contract))
     return {name: Disclosure(roles[name], prompts[name], permissions, fingerprint(project), schemas,
                              writes, reads, tuple(goals.get(name, ())), contract)
             for name in permissions.tools}

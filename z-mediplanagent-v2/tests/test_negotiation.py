@@ -86,7 +86,7 @@ class Negotiation(ProtocolCase):
 
     def test_counter_is_not_a_free_text_channel_or_room_reassignment(self):
         with self.assertRaisesRegex(Denied, "invalid_discussion"):
-            self.run_round(None, *self.start(), [self.delegate("Layout")],
+            self.run_round(None, *self.start(), self.reply("Layout"),
                            self.message("Topology", "counter", 5, option="wall", basis="interface",
                                         room_indices=[1, 0]))
         self.assertEqual(Journal(self.path).usage("job")["coordination"]["pending"], [5])

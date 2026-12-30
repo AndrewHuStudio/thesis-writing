@@ -55,6 +55,7 @@ class Permissions:
     expires: int | None = None
     supplements: str | None = None
     autonomous: bool = False
+    project_view: str | None = None
 
     @property
     def gap_stage(self):
@@ -70,7 +71,7 @@ def validate(host, scope, action, project, build, catalog, *, supplements=None):
     fields = {"job", "decision", "action", "revision", "project", "build", "subject", "disclosure",
               "endpoint", "model", "expires", "limit", "tools", "parallel"}
     require(type(scope) is dict and fields <= scope.keys() <= fields | {
-        "evidence", "stop_after", "repair", "supplements", "task_limit", "token_pause", "autonomous"}, "invalid_scope")
+        "evidence", "stop_after", "repair", "supplements", "task_limit", "token_pause", "autonomous", "project_view"}, "invalid_scope")
     if supplements is None:
         require("supplements" not in scope, "wrong_supplements")
     else:
@@ -103,10 +104,20 @@ def wait_review(evidence, catalog, *, planning=False):
     return scope, _permissions(scope, catalog)
 
 
-def design_review(catalog):
+def _design_tools(project_view):
+    tools = {role: list(names) for role, names in DESIGN_TOOLS.items()}
+    if project_view is not None:
+        tools["Analyst"].append("plan_demand")
+        tools["Lead"].append("wait_for_supplement")
+    return tools
+
+
+def design_review(catalog, *, project_view=None):
     """Unsigned design profile. Keep the two-role wait grant independent."""
     scope = dict(disclosure="role_context_tools_same_role_validation", parallel=False, repair=True,
-                 tools={role: list(tools) for role, tools in DESIGN_TOOLS.items()}, evidence=[])
+                 tools=_design_tools(project_view), evidence=[])
+    if project_view is not None:
+        scope["project_view"] = project_view
     return scope, _permissions(scope, catalog)
 
 
@@ -119,7 +130,9 @@ def _permissions(scope, catalog):
             and "Lead" in allowed and allowed.keys() <= set(ROLES), "invalid_permissions")
     for role, tools in allowed.items():
         require(type(tools) is list and all(type(name) is str and (
-                name in catalog[role] or (name == "discuss" and role != "Lead")) for name in tools)
+                name in catalog[role] or (name == "discuss" and role != "Lead")
+                or (name == "wait_for_supplement" and role == "Lead" and "project_view" in scope))
+                for name in tools)
                 and len(set(tools)) == len(tools), "invalid_permissions")
     peers = participants(allowed)
     if peers:
@@ -148,5 +161,11 @@ def _permissions(scope, catalog):
         require("delegate" in allowed["Lead"] and "publish_" + stop in allowed.get(owner, ())
                 and "Layout" not in allowed
                 and (stop != "brief" or "Topology" not in allowed), "invalid_permissions")
+    view = scope.get("project_view")
+    if "project_view" in scope:
+        require(type(view) is str and re.fullmatch("[a-f0-9]{64}", view)
+                and not (stop or evidence or scope["parallel"]) and repair
+                and scope["disclosure"] == "role_context_tools_same_role_validation"
+                and allowed == _design_tools(view), "invalid_scope")
     return Permissions({k: tuple(v) for k, v in allowed.items()}, scope["parallel"], scope["disclosure"],
-                       tuple(evidence), stop, repair, scope.get("expires"), scope.get("supplements"), autonomous)
+                       tuple(evidence), stop, repair, scope.get("expires"), scope.get("supplements"), autonomous, view)

@@ -40,10 +40,10 @@ class NativeTurns(unittest.TestCase):
         self.parent = prepare_turn(self.roles, self.prompts, self.session, self.access,
                                    "Lead", project["commission"], uuid4().hex)
 
-    def child(self, role):
+    def child(self, role, *, commission_review=False):
         goals = delegation_goals(self.roles["Lead"], self.access.tools)
         return delegate_frame(self.roles, self.prompts, self.session, self.access, self.parent,
-                              {"role": role, "goal": goals[role][0]})
+                              {"role": role, "goal": goals[role][-1 if commission_review else 0]})
 
     def current(self, frame, *records, feedback=None):
         return prepare_turn(self.roles, self.prompts, self.session, self.access, frame.role, frame.objective,
@@ -59,7 +59,7 @@ class NativeTurns(unittest.TestCase):
         context = decode(user["content"])
         self.assertEqual(context["task"], frame.task_id)
         self.assertEqual(encode(context["data"]["project"]), encode(self.project))
-        return context, {t["function"]["name"]: t["function"]["parameters"] for t in packet["tools"]}
+        return context, {t["function"]["name"]: t["function"]["parameters"] for t in packet.get("tools", ())}
 
     def call(self, frame, name, args, *, sequence=None):
         result = use_tool(self.session, self.access, self.roles[frame.role], name, args, frame.turn,
@@ -72,7 +72,7 @@ class CommissionTurns(NativeTurns):
         self.start(parse(decode(EXAMPLE.read_bytes())))
         for role in ("Analyst", "Topology", "Layout"):
             with self.subTest(role=role):
-                first = self.child(role)
+                first = self.child(role, commission_review=True)
                 initial, tools = self.visible(first)
                 self.assertEqual(fingerprint(initial["data"]), PROJECT)
                 self.assertIn("read_commission", tools)
@@ -87,7 +87,7 @@ class CommissionTurns(NativeTurns):
                 self.assertEqual(self.visible(self.current(current))[1], remaining)
                 with self.assertRaisesRegex(Denied, "tool_denied"):
                     self.call(current, "read_commission", {})
-                self.assertEqual(self.visible(self.child(role))[1], tools)
+                self.assertEqual(self.visible(self.child(role, commission_review=True))[1], tools)
         self.assertEqual(self.session.status(), {"revision": 1, "attempts": 0, "versions": {"project": 1}})
 
     def test_same_effective_analyst_request_still_stops_before_the_fourth_debit(self):
@@ -126,7 +126,7 @@ class CommissionTurns(NativeTurns):
 
     def test_dictionary_choices_are_transient_and_can_be_queried_again(self):
         self.start(specimen())
-        child = self.child("Topology")
+        child = self.child("Topology", commission_review=True)
         queried = self.current(child, self.call(child, "prediction_dictionary", {}))
         choices = self.visible(queried)[0]["receipts"][0]["choices"]
         self.assertEqual(set(choices), {"type", "level", "known", "scope", "functional_zone"})
@@ -156,7 +156,7 @@ class CommissionTurns(NativeTurns):
                              dict(path="basis.departments[0].first_peak", code="hourly_shortage", shortfall=4)])])
         self.assertEqual(context["data"], {"project": self.project})
         self.assertEqual(context["versions"]["draft"], 0)
-        self.assertEqual(actions.keys(), {"audit_program", "journey_stations", "publish_brief"})
+        self.assertEqual(actions.keys(), {"audit_program"})
 
     def test_changed_commission_correction_draft_and_brief_have_distinct_evidence(self):
         self.start(specimen())
@@ -164,7 +164,7 @@ class CommissionTurns(NativeTurns):
         record = self.call(child, "read_commission", {})
         current = self.current(child, record)
         context, tools = self.visible(current)
-        self.assertEqual(tools.keys(), {"audit_program", "journey_stations", "publish_brief"})
+        self.assertEqual(tools.keys(), {"audit_program"})
         for field in tools["audit_program"]["required"]:
             self.assertIn(field, self.prompts["Analyst"])
         args = program() | {"project_version": context["versions"]["project"]}
@@ -179,7 +179,8 @@ class CommissionTurns(NativeTurns):
         draft = self.call(corrected, "audit_program", args)
         audited = self.current(corrected, draft)
         visible, remaining = self.visible(audited)
-        self.assertEqual(remaining, tools)
+        self.assertEqual(remaining.keys(), {"audit_program", "journey_stations", "publish_brief"})
+        self.assertEqual(remaining["audit_program"], tools["audit_program"])
         self.assertEqual(visible["data"]["draft"], args)
         self.assertEqual(visible["receipts"][0]["published"], {"draft": 1})
         self.assertEqual(visible["versions"]["brief"], 0)
@@ -188,7 +189,7 @@ class CommissionTurns(NativeTurns):
         stops = self.call(audited, "journey_stations", {"draft_version": version})
         stations = self.current(audited, stops)
         station_view, actions = self.visible(stations)
-        self.assertEqual(actions, tools)
+        self.assertEqual(actions, remaining)
         self.assertEqual(station_view["receipts"][0]["stations"], visible["receipts"][0]["stations"])
         brief = self.call(stations, "publish_brief", dict(draft_version=version, journeys=[
             dict(id="visit", actor="patient", stops=["l", "r"])]))

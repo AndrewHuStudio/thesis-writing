@@ -7,6 +7,7 @@ import math
 import os
 from pathlib import Path
 import subprocess
+import sys
 
 ASSET = Path(__file__).resolve().parent / "assets" / "frequency.json"
 ASSET_HASH = "6d7c7f043de555ef1f8c3a4a6d97493074cd8e889f5a01f027178001da1d582f"
@@ -80,7 +81,8 @@ class Frequency:
 def _frozen(method, spaces, data):
     """Isolate Torch and its imports from V2. Never pass the operator's key to the worker."""
     project = REPOSITORY / "m-MediGraph"
-    python = REPOSITORY / ".venv/gcn-win/Scripts/python.exe"
+    # The local macOS research environment already contains CPU Torch.
+    python = Path(sys.executable) if sys.platform == "darwin" else REPOSITORY / ".venv/gcn-win/Scripts/python.exe"
     entry = project / "training/predict_access.py"
     directory = project / "experiments/phase09-independent/frozen/20261207"
     if not python.is_file() or not entry.is_file():

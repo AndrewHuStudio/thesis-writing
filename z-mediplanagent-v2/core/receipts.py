@@ -39,6 +39,21 @@ def selected_slot(docs, versions):
     return slot
 
 
+def design_feedback(steps, versions):
+    confirmation = steps[-1]
+    index = confirmation.get("confirmed_gap")
+    require(confirmation["tools"] == ["wait_for_supplement"] and type(index) is int
+            and 0 < index < len(steps), "invalid_gap_receipt")
+    report = steps[index - 1]
+    require(report["sequence"] == index and report["role"] == "Analyst"
+            and report["tools"] == ["report_planning_gaps"] and report.get("gaps")
+            and report["outcome"] == "read_only"
+            and all(versions.get(k, 0) == v for k, v in report["versions"].items())
+            and all(s["role"] == "Lead" and s["outcome"] == "validation" for s in steps[index:-1]),
+            "invalid_gap_receipt")
+    return dict(role="Analyst", confirmed_by="Lead", source_sequence=index, gaps=report["gaps"])
+
+
 def evidence(db, path, job, decision, *, waiting=False):
     row = db.execute("""SELECT j.origin,j.project,j.revision,j.terminal,j.documents,a.allowance
         FROM jobs j JOIN admissions a ON a.job=j.job WHERE j.job=? AND a.decision=?""",
@@ -59,11 +74,15 @@ def evidence(db, path, job, decision, *, waiting=False):
     if waiting or terminal == "gaps_reported":
         step = details["steps"][-1]
         require(step["outcome"] == "gaps_reported" and step["sequence"] == len(attempts)
-                and step["role"] == "Analyst" and step["tools"] == ["report_planning_gaps"]
-                and step["versions"]["project"] == versions["project"] and step["gaps"],
-                "invalid_gap_receipt")
-        record["feedback"] = dict(role="Analyst", status="no_publication", published={}, gaps=step["gaps"])
-        if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='planning_feedback'").fetchone():
+                and step["versions"]["project"] == versions["project"], "invalid_gap_receipt")
+        if step["role"] == "Lead":
+            record["feedback"] = design_feedback(details["steps"], versions)
+        else:
+            require(step["role"] == "Analyst" and step["tools"] == ["report_planning_gaps"] and step["gaps"],
+                    "invalid_gap_receipt")
+            record["feedback"] = dict(role="Analyst", status="no_publication", published={}, gaps=step["gaps"])
+        if step["role"] == "Analyst" and db.execute(
+                "SELECT 1 FROM sqlite_master WHERE type='table' AND name='planning_feedback'").fetchone():
             row = db.execute("SELECT payload FROM planning_feedback WHERE job=? AND sequence=?",
                              (job, step["sequence"])).fetchone()
             if row:

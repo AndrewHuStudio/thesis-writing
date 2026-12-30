@@ -19,6 +19,11 @@ def call(name, **args):
     return {"type": "function", "function": {"name": name, "arguments": encode(args).decode()}}
 
 
+def missing_draft():
+    from test_core_feedback import capacity
+    return call("audit_program", project_version=1, draft_version=1, rooms=capacity(2)["rooms"])
+
+
 class ProtocolCase(unittest.TestCase):
     def setUp(self):
         root = Path(__file__).resolve().parents[1] / "workspace/temp"
@@ -36,7 +41,8 @@ class ProtocolCase(unittest.TestCase):
 
     def delegate(self, role="Analyst"):
         goals = delegation_goals(self.roles["Lead"], self.grant.tools)
-        return call("delegate", role=role, goal=goals[role][-1])
+        index = -1 if "read_commission" in self.grant.tools[role] else 0
+        return call("delegate", role=role, goal=goals[role][index])
 
     def run_round(self, limit, *responses, supplements=None, token_pause=None, usage=None, pause_file=None):
         self.round += 1
@@ -149,14 +155,14 @@ class Resume(ProtocolCase):
         self.assertEqual(Journal(self.path).usage("job")["attempts"], 4)
 
     def test_issue_still_visible_after_read_and_resume(self):
-        self.grant = Permissions({"Lead": ("delegate",), "Layout": ("read_commission", "solve_layout")},
+        self.grant = Permissions({"Lead": ("delegate",), "Analyst": ("read_commission", "audit_program")},
                                  False, "role_context_tools_same_role_validation")
-        solve = call("solve_layout", brief_version=1, topology_version=1, rationale="检查前置版本")
+        update = missing_draft()
         with self.assertRaisesRegex(Denied, "limit_reached"):
-            self.run_round(3, [self.delegate("Layout")], [solve], [call("read_commission")])
+            self.run_round(3, [self.delegate()], [update], [call("read_commission")])
         self.run_round(2, [], [])
         issue, = self.inputs[2][1]["receipts"]
-        self.assertEqual(issue["key"], "brief")
+        self.assertEqual(issue["key"], "draft")
         self.assertEqual(self.inputs[3][1]["receipts"][1:], [issue])
 
     def test_validation_correction_cannot_be_claimed_twice(self):
@@ -200,16 +206,39 @@ class Resume(ProtocolCase):
         self.run_round(2, [], [])
         self.assertEqual(self.inputs[1][0], "Analyst")
 
-    def test_repeated_input_is_still_blocked_before_another_debit(self):
-        self.grant = Permissions({"Lead": ("delegate",), "Layout": ("solve_layout",)}, False)
-        solve = call("solve_layout", brief_version=1, topology_version=1, rationale="检查前置版本")
+    def test_resume_cannot_drop_or_replace_the_reviewed_project_view(self):
+        from dataclasses import replace
+        from core.authority import design_review
+        from core.data import fingerprint
+        from core.project_view import commissioning
+        from test_source_view import survey
+
+        self.project = survey()
+        self.goal = self.project["commission"]
+        digest = fingerprint(commissioning(self.project, survey=True))
+        _, original = design_review(self.catalog, project_view=digest)
+        self.grant = original
         with self.assertRaisesRegex(Denied, "limit_reached"):
-            self.run_round(3, [self.delegate("Layout")], [solve], [solve])
+            self.run_round(1, [self.delegate()])
+        for view in (None, "0"*64):
+            self.grant = replace(original, project_view=view)
+            with self.subTest(view=view), self.assertRaisesRegex(Denied, "resume_scope_changed"):
+                self.run_round(2)
+            self.assertEqual(Journal(self.path).usage("job")["attempts"], 1)
+        self.grant = original
+        self.run_round(2, [], [])
+        self.assertEqual(self.inputs[1][0], "Analyst")
+
+    def test_repeated_input_is_still_blocked_before_another_debit(self):
+        self.grant = Permissions({"Lead": ("delegate",), "Analyst": ("audit_program",)}, False)
+        update = missing_draft()
+        with self.assertRaisesRegex(Denied, "limit_reached"):
+            self.run_round(3, [self.delegate()], [update], [update])
         with self.assertRaisesRegex(Denied, "no_progress"):
             self.run_round(2)
         receipt = Journal(self.path).read_terminal("job")
         self.assertEqual(receipt["attempts"], 3)
-        self.assertEqual(receipt["stop"], dict(reason="no_progress", role="Layout",
+        self.assertEqual(receipt["stop"], dict(reason="no_progress", role="Analyst",
                                                same_as=3, refused_sequence=4))
 
     def test_explicit_task_cap_never_creates_a_resumable_pause(self):

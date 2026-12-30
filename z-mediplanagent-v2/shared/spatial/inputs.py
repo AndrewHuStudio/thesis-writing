@@ -8,7 +8,7 @@ import json
 
 from .geometry import box_test, contains, inside, simple
 from ..spatial_program import derive, group_interfaces
-from ..journeys import required_avoidance
+from ..journeys import required_avoidance, scenario_issues
 
 ACTORS = frozenset(("patient", "staff", "clean", "dirty", "specimen", "medicine"))
 DOORS = frozenset(("door", "controlled_door"))
@@ -222,7 +222,7 @@ def read(site, brief, topology):
 
     journeys = keyed(brief, "journeys", empty=True)
     for jid, trip in journeys.items():
-        supported(trip, {"id", "actor", "stops"}, f"journeys.{jid}")
+        supported(trip, {"id", "actor", "stops", "scenario_source"}, f"journeys.{jid}")
         actor = label(trip.get("actor"), f"journeys.{jid}.actor")
         stops = trip.get("stops")
         require(isinstance(stops, list) and len(stops) >= 2 and
@@ -272,6 +272,12 @@ def read(site, brief, topology):
         require(type(contract) is dict and type(brief.get("basis")) is dict, "brief.audit")
         expected = derive(contract, brief["basis"], brief["rooms"])
         require(digest(program) == digest(expected), "brief.spatial_program")
+    scenarios = (program or {}).get("scenarios", ())
+    if scenarios:
+        version = brief.get("project_version")
+        require(type(version) is int and version > 0 and type(contract.get("version")) is int
+                and contract["version"] == version, "scenario_source.version")
+    require(not any(scenario_issues(scenarios, journeys.values())), "scenario_source")
     interfaces = group_interfaces(brief, topology)
     require(digest(topology.get("group_interfaces", [])) == digest(interfaces), "topology.group_interfaces")
     outdoor = tuple(program["outdoor"]["spaces"]) if program else ()

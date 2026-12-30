@@ -1,6 +1,6 @@
 # MediPlan V2
 
-**Windows 个人研究安装支持缺项委派和四角色完整设计两种独立授权。** 见[个人研究安装](#windows-个人研究安装)。开发目录默认离线。已安装的任务继续使用各自审核时的构建和权限。
+**Windows 和 macOS 均支持缺项委派及四角色完整设计。** 两种任务分别授权。见[个人研究安装](#个人研究安装)。开发目录默认离线。已安装的任务继续使用各自审核时的构建和权限。
 
 ## Core 与 Shared 如何分工
 
@@ -17,17 +17,29 @@
 
 ### 从任务书到空间组织
 
-Topology 的 `predict_access` 默认采用 MLP。显式传入 `method` 可改用 GCN 或 Frequency。前两者调用仓库内 MediGraph 的冻结推理入口，使用 `.venv/gcn-win/Scripts/python.exe`、CPU 和 `experiments/phase09-independent/frozen/20261207/` 中的相应权重。启动前核对入口和运行记录，推理端核对冻结权重、词典和先验。缺少依赖或核验不通过时停止本次预测，不切换模型。单独复制 V2 时，神经网络推理仍需配套研究环境。
+Topology 的 `predict_access` 默认采用 MLP。显式传入 `method` 可改用 GCN 或 Frequency。前两者调用仓库内 MediGraph 的冻结推理入口，在 Windows 使用 `.venv/gcn-win/Scripts/python.exe`，在 macOS 使用启动 V2 的 Python 环境及其中的 Torch。两端均使用 CPU 和 `experiments/phase09-independent/frozen/20261207/` 中的相应权重。启动前核对入口和运行记录，推理端核对冻结权重、词典和先验。缺少依赖或核验不通过时停止本次预测，不切换模型。单独复制 V2 时，神经网络推理仍需配套研究环境。
 
 MLP、GCN 返回冻结入口按全局排名选出的候选，`ranking_logit` 是原始排序分，可为负数或大于 1。Frequency 保留已核验的全对平滑频率与样本支持数。两种分数不能直接比较。原始模型摘要、版本与分数含义随预测成果留在本机。候选不决定门位和通行权限。Topology 评议后发布组织，Layout 对照实际几何和行程检查，Lead 根据证据决定退修和验收。
 
 ## 从原始任务书开始
 
-在 V2 根目录用 Python 3.12 执行。下面四条只读命令分别核对委托、另附工程试验场地、检查已导入的本地资料、定位一条证据。均不启动模型。
+在 V2 根目录用 Python 3.12 执行。前端也可直接调用 [app.commission.intake](app/commission.py) 和 [app.launch.launch](app/launch.py)，共用同一个 `project`。签发授权、读取服务凭据及执行正式任务归本机操作端，前端只传文件、已核输入和任务标识。以下 macOS 示例只在本机检查，不调用模型。
+
+```sh
+mkdir -p workspace/temp/intake
+python -I -B -X utf8 . intake --brief "$brief" --site "$site" > workspace/temp/intake/project.json
+python -I -B -X utf8 . view --stdin < workspace/temp/intake/project.json
+python -I -B -X utf8 . check --design --stdin < workspace/temp/intake/project.json
+python -I -B -X utf8 deployment verify --stdin < workspace/temp/intake/project.json
+```
+
+先将 `brief` 和 `site` 设为待审原件路径。最后一条在独立临时副本实际签名、验签，并核对四角色请求摘要。它不安装服务、不访问正式账本或发送凭据。
+
+Windows 也可以单独检查文本、另附工程试验场地、检查已导入的本地资料或定位证据。
 
 ```powershell
 $python = 'C:/ProgramData/anaconda3/python.exe'
-$brief = '../docs/任务书/02-中型综合医院门诊.md'
+$brief = Read-Host '本机委托文件路径'
 & $python -I -B -X utf8 . check --brief $brief
 & $python -I -B -X utf8 . check --brief $brief --site examples/site_engineering_only.json
 & $python -I -B -X utf8 . knowledge status
@@ -38,7 +50,10 @@ $brief = '../docs/任务书/02-中型综合医院门诊.md'
 
 首次从获准的本地数据包执行 `knowledge import 数据包目录`。包内应有 `documents/` 下的 PDF、`processed/metadata/inventory.json` 及其 products.chunks 指向的 `processed/chunks/.../units.jsonl`。仅处理通过质量检查的活动版本，核对 PDF 摘要、文档标识、批次和物理页，拒绝目录跳转。导入保留原件和转录索引于已忽略的 `workspace/knowledge/`，全包成功才切换活动清单。缺少某一原件时不要用空文件补齐。更新、撤回用重新审核的数据包导入，旧文件仍可留存，只有活动清单提供检索与引用。运行时不加载原库代码、数据库或加工环境。校验不能替代资料版权、转录质量和规范效力核准。
 
-`intake --brief FILE [--site JSON]` 输出 UTF-8 项目 JSON，含未经改写的委托和原始字节 SHA-256。支持 UTF-8 Markdown 或文本。场地 JSON 直接给出米制坐标、红线、可建环及有编号和服务对象的接驳点，独立于委托文件。原件、场地任一改变均须重新核准项目。Windows 换行只在出站视图统一为 LF，仍需通过原披露校验。无场地的 `check` 可预览角色装配，正式执行须明确选择缺项即停或任务书发布即停。示例场地只作工程检查，不是任一任务书的真实场地。附加柱网参数仍限本地，现有正式出站检查要求两环各七点含闭合点。
+- `intake` 接受 UTF-8 Markdown、文本或 DOCX。Word 仅抽取正文和表格，保留单元格与段落边界，不解析内嵌图纸。`source_sha256` 对应读入的 UTF-8 正文字节，Word 的哈希对象是抽取结果。场地可用米制 JSON，或包含唯一闭合 `SITE`、`OP-LIMIT` 和可辨认 `ENTRANCE` 三角标记的米制 ASCII DXF。靠近设计边界的箭头记为 `suggested`，实际门位仍需设计和核验。图层、单位和边界不明确时停止。
+- `view` 显示可送审的委托与场地。地名、标准编号和换行处理仅影响模型可见文本。必须核对这份内容，特别是仍可能识别项目的线索。如处理前后业务事实有差异，设计预检拒绝发送。`check --design` 将 `project_view` 摘要纳入新授权。每次发送同时核对原始项目和送审视图。此范围支持各有 3 至 256 个顶点的闭环，不补点。旧授权沿用各七点含闭合点的限制。额外柱网参数仅限本地检查。
+- 缺场地时可先用 `check` 做策划检查。正式执行应选缺项即停或任务书发布即停。项目摘要、审核视图或构建改变后，应按新的授权范围复核。
+- 表格按列提取用途、参考数量、分层客流及行程场景。Analyst 可用 `plan_demand` 的空提案读取用途短引和来源。服务负荷取 `service=true` 时独立核工位，不重复计入到访总量。场景行程须以 `scenario_source` 关联，分支按主体及站序核对。覆盖数不能证明不同科室可共享、路径无交叉或门位合规。
 
 只核需求与知识时，签名范围须明确指定 `stop_after=wait_for_user`（准备继续）或 `stop_after=gaps`（最终封存）、`parallel=false` 和可披露的片段 ID。Lead 仅有 `delegate`，Analyst 仅有 `read_commission`、`search_knowledge`、`read_evidence`、`report_planning_gaps`。不授予发布或其他角色工具。预检核对资料和披露条件，不产生授权。无标题的段落以经过原件版本和内容核对的 ID、物理页与段偏移定位。检索和读段均省略空标题，正文仍需通过隐私检查。
 
@@ -262,7 +277,7 @@ $python = 'C:/ProgramData/anaconda3/python.exe'
 - `test` 在本地发现 `tests/test*.py`。关键证据见[原题保真与场地反例](tests/test_app_original.py)、[独立副本与资产拒绝](tests/test_app_entry.py)、[宿主拒绝](tests/test_app_host.py)、[排他与预算](tests/test_core_admission.py)、[出站字节和选案回读](tests/test_core_outbound.py)、[工具集成](tests/test_agents_integration.py)和[出图回读](tests/test_drawing_journal.py)。临时库与正式库隔离，数学六边形仅用于测试工具结果，测试不签发授权或生成模型答复。
 - `check --stdin` 接收 UTF-8 JSON，顶层为 `project` 和可选的 `supplements`。其中 `commission` 是委托文本，`layout_site` 含 `units="m"`、`redline`、`buildable` 和 `entrances`。每处接驳含 `id`、`role`、`point`，室内行程另从实际建筑门位起算。入口允许本地检查附加 `column_grid` 参数，当前披露范围不允许它们出站。可序列化时，`outbound` 仅列每个角色初始请求的长度和 SHA-256。检查使用确定性的匿名编号，实际每次委派另建匿名号。
 
-## Windows 个人研究安装
+## 个人研究安装
 
 本机操作入口为 [deployment](deployment/__main__.py)。每项安装绑定审核时的缺项或设计权限。开发目录的 `python -I -B -X utf8 . check` 仍会报告 `untrusted_host`。用下面的只读命令查看已安装项目，均不调用模型。
 
@@ -271,13 +286,13 @@ python -I -B -X utf8 deployment usage
 python -I -B -X utf8 deployment --project 7383608556a509b7df244776f3322c7c57e263a7a175083bfcaabfbd396c7827 usage
 ```
 
-第一条查看此电脑首次安装的 02 号项目，第二条查看仓库内置的五专科模拟委托。其他项目使用 `add` 返回的完整项目摘要。首先核对 `state`、`revision`、`attempts` 和 `steps` 中的工具、HTTP 状态、送达情况与用量。模型返回的 token 计数不能直接换算为账单。仅已封存任务可将 `usage` 换成 `receipt`。
+第一条查看这台电脑首次安装的项目。第二条仅适用于已另行登记内置五专科模拟委托的电脑。其他项目使用 `add` 返回的完整项目摘要。首先核对 `state`、`revision`、`attempts` 和 `steps` 中的工具、HTTP 状态、送达情况与用量。模型返回的 token 计数不能直接换算为账单。仅已封存任务可将 `usage` 换成 `receipt`。
 
 ### 为新委托准备安装
 
 1. 使用项目的 Python 3.12 环境。Windows 操作端另需 pywin32，本机已安装。仓库根目录的 `.env` 使用独立的 `BaseURL`、`AGENT_MODEL`、`API_KEY` 三行。仅支持当前核准服务的 HTTPS `/v1` 地址和固定模型。操作端使用 `/chat/completions`，不加载其他配置，不开启追踪。不要将密钥写入命令行、报告或 Git。
 2. 缺项委派用 [`check --wait-evidence`](#联网前核对首次缺项委派) 生成 UTF-8 检查结果，保存在本机 `workspace`。确认委托、片段和模型均可用于本次调用。首次安装执行 `python -I -B -X utf8 deployment install --review 审核文件路径`。已有安装时，对独立新委托执行 `deployment add --review 审核文件路径`，复用同一发行公钥、状态目录和请求账本。完整设计按[四角色审核步骤](#审核完整设计委托)操作。不能重新登记同一项目。
-3. 操作端将审核过的程序复制到 `workspace/local-host/` 的私有目录。绑定清单摘要、本机知识库和 MediGraph 研究仓库位置，仍从活动索引核对证据。操作端独立持有本机签名密钥，使用 Windows 当前用户 DPAPI 加密保存，目录权限限当前账户。应用副本只包含发行公钥。变更应用副本或清单会拒绝启动。保留整个目录和原 Windows 用户配置，禁止用删除目录、替换密钥或换库重开已封存任务。
+3. 操作端将审核过的程序复制到 `workspace/local-host/` 的私有目录。绑定清单摘要、本机知识库和 MediGraph 研究仓库位置，仍从活动索引核对证据。操作端独立持有本机签名密钥，Windows 用当前用户 DPAPI 保护本地记录，macOS 用当前用户钥匙串中的随机密钥加密本地记录。目录权限限当前账户。应用副本只包含发行公钥。变更应用副本或清单会拒绝启动。保留整个目录和原用户的 DPAPI 配置或钥匙串条目，禁止用删除目录、替换密钥或换库重开已封存任务。
 
 ### 审核完整设计委托
 
@@ -295,6 +310,8 @@ $json | ConvertFrom-Json | ConvertTo-Json -Depth 8
 
 核对原委托、场地、项目和构建摘要、模型、`requirements`、`scope_preview` 和四个 `outbound` 摘要。预览不签名。未解决的条款应在运行前核实。预览通过不保证任务书能够发布。
 
+- Lead 依据当前可读成果委派。只有原委托时先给 Analyst。有效任务书开放 Topology 预测，任务书与有效组织同时具备才开放 Layout 求解。上游换版或退修未完成时，旧版成果不能继续用于下游。
+- 新签准的 `project_view` 设计任务可由 Lead 根据 Analyst 当次缺项回执调用 `wait_for_supplement`。此时 `usage` 显示 `waiting_user`、原缺项序号和确认方。补充须按当前版本追加，再用已签准的原任务恢复。已封存任务不能走这条路径。
 - Lead 正式委派、决定重大变更、按冲突退修并评议候选。Analyst 核算、发布任务书或报告缺项。Topology 自主调用统一预测并决定关系。Layout 求解并交回候选或冲突。
 - 三个专业角色可用 `discuss` 直接澄清和协商。每轮已提供同版委托和可见退修意见，设计权限不再提供 `read_commission`。每次只允许调用一个工具。原角色可在同一任务中接收受限参数纠错。完整设计不授权外发知识片段，不能叠加 `--wait-evidence` 或 `--plan-demand`。
 - 审核通过后，新增项目用 `python -I -B -X utf8 deployment add --design --review $review`。仅首次建库用 `install` 替换 `add`。操作端按[独立授权清单](core/authority.py)复核，缺项与设计审核文件不能互换。后续执行沿用已安装范围，不接受临时追加角色或工具。
@@ -315,6 +332,8 @@ Get-Content -Raw -Encoding UTF8 -LiteralPath $payload | python -I -B -X utf8 dep
 ### 监控自主任务与处理熔断
 
 运行中或结束后执行 `python -I -B -X utf8 deployment --project $project usage`。此命令只读，不唤醒角色。查看 `monitor` 的当前角色、步骤、工具、输入版本、最后进展和服务端实报用量。`objective_first_seen` 是该角色在当前委托下首次收到同一目标的步骤号。`elapsed_ms` 合计已记录的请求耗时，不含本地求解与暂停等待。`unreported` 统计尚无用量的步骤。发送中暂时显示 `delivery=unknown` 时不要另发请求。
+
+前端须先查看返回的 `status` 和 `state`。已准入、经账本及终态回执交叉确认的网络失败会返回 `blocked`、`sealed` 和原 `receipt_id`，同时给出角色、请求序号、发送阶段、送达状态及是否可恢复。命令成功输出这一结果只表示已取回阻断记录。若 `delivery=unknown`，即使没有收到响应头，也不能据此判断服务端未执行或未计费。旧安装遇到 `refused/timeout` 时，用同一安装的 `deployment usage` 和 `deployment receipt` 核对，不重新发起原请求。准入失败仍按原约定返回拒绝。
 
 Core 在下一次预扣前比较角色目标、实际可见成果、工具权限、反馈和证据。单纯增加版本号不会消除重复，新的冲突证据、不同候选和有实质变化的修订可以继续。检查依据是结构化内容，不能替代 Lead 的建筑判断。若任务暂停，先核对 `pause`、`monitor.trigger` 和 `monitor.interruptions`，再决定是否重新授权。
 
@@ -407,7 +426,7 @@ Core 先接续尚未完成的委派。已完成的并行任务保留回执。检
 
 ## 发送和终态边界
 
-[出站检查](core/disclosure.py)在[唯一发送点](core/provider.py)序列化时核对角色、提示词、工具声明、版本和当前允许字段。范围包括获准的脱敏委托、项目版本、提供的场地接驳和两组各七对米制局部点、当轮假设与策划、房间面积和工位、候诊与行程、关系和开口接点、必要纠正和复核摘要、匿名任务号。知识读取还要核对当前原件、签准的片段 ID 和同任务工具回执。Analyst 每次仅读一段，最多 480 字符。下游任务书携带采纳和拒绝依据，不附转录原文。布局只取经核对的 `layout.summary`。不回送模型原文、原始参数、错误路径、原图、数据库、完整几何、选案回执或追踪数据。未授权字段和可识别的隐私标记在扣次前拒绝。签名明确允许时，参数错误只给原角色原任务一次受限字段纠正机会。
+[出站检查](core/disclosure.py)在[唯一发送点](core/provider.py)序列化时核对角色、提示词、工具声明、版本和当前允许字段。范围包括获准的脱敏委托、项目版本、提供的场地接驳和两组按授权核准的米制局部点、当轮假设与策划、房间面积和工位、候诊与行程、关系和开口接点、必要纠正和复核摘要、匿名任务号。知识读取还要核对当前原件、签准的片段 ID 和同任务工具回执。Analyst 每次仅读一段，最多 480 字符。下游任务书携带采纳和拒绝依据，不附转录原文。布局只取经核对的 `layout.summary`。不回送模型原文、原始参数、错误路径、原图、数据库、完整几何、选案回执或追踪数据。未授权字段和可识别的隐私标记在扣次前拒绝。签名明确允许时，参数错误只给原角色原任务一次受限字段纠正机会。
 
 [状态库](core/store.py)位于受信根的 `state/v2.sqlite3`。同库同时只允许一项任务，同一项目换任务号不能重领额度。四角色共享已签准的请求预算，失败、纠正和重试均占用次数。扣次提交并回读后才可发送，失败不退款，不自动重发或跟随重定向。异常遗留活动任务时停止，禁止删库、换根重启。受信根下的 `STOP` 可阻断执行。
 

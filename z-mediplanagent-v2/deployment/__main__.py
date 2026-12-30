@@ -1,4 +1,4 @@
-"""Explicit Windows operator commands. The normal V2 CLI cannot provision or sign."""
+"""Explicit local operator commands. The normal V2 CLI cannot provision or sign."""
 import argparse
 from pathlib import Path
 import sys
@@ -9,6 +9,12 @@ from core.diagnostics import ADMISSION, before_request
 from deployment.operator_host import HOME, add_project, install, invoke, open_install, project_directory, request, settings
 
 
+def read_payload():
+    data = sys.stdin.buffer.read(200001)
+    require(len(data) <= 200000, "input_too_large")
+    return decode(data)
+
+
 def main():
     parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--project", help="project digest returned by add, omit for the initial installation")
@@ -17,6 +23,8 @@ def main():
         command = commands.add_parser(name, allow_abbrev=False)
         command.add_argument("--review", required=True, type=Path)
         command.add_argument("--design", action="store_true", help="only accept the reviewed four-role design scope")
+    verification = commands.add_parser("verify", help="isolated signed design preflight, without installation or transport")
+    verification.add_argument("--stdin", action="store_true", required=True)
     for name in ("usage", "receipt"):
         commands.add_parser(name)
     for name in ("preflight", "run", "resume"):
@@ -30,7 +38,11 @@ def main():
         command.add_argument("--revision", required=name == "resume", type=int, default=0)
     args = parser.parse_args()
     require(sys.flags.isolated and sys.dont_write_bytecode, "isolated_python_required")
-    require(sys.platform == "win32", "windows_required")
+    if args.action == "verify":
+        from deployment.operator_host import verify
+        require(args.project is None, "invalid_project")
+        return verify(read_payload())
+    require(sys.platform in ("win32", "darwin"), "unsupported_platform")
     if args.action in ("install", "add"):
         require(args.project is None, "invalid_project")
         settings()
@@ -41,9 +53,7 @@ def main():
     target = HOME if args.project is None else project_directory(HOME, args.project)
     if args.action in ("usage", "receipt"):
         return invoke(target, args.action, {"job_id": open_install(target)["job"]})
-    data = sys.stdin.buffer.read(200001)
-    require(len(data) <= 200000, "input_too_large")
-    return request(target, args.action, decode(data), args.revision, args.limit,
+    return request(target, args.action, read_payload(), args.revision, args.limit,
                    task_limit=args.task_limit, token_pause=args.token_pause, autonomous=args.autonomous)
 
 

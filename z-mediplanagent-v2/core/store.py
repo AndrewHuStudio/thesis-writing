@@ -137,6 +137,11 @@ class Journal(ReadOnlyJournal):
             return
         require(supplements is not None, "waiting_user")
         require(len(supplements) == version and supplements[:-1] == prior, "stale_supplements")
+        if waiting["feedback"].get("confirmed_by") == "Lead":
+            from .project_view import verified_view
+            permissions.check("Lead", ["wait_for_supplement"])
+            require(permissions.project_view is not None, "invalid_permissions")
+            verified_view(current(initial["project"], supplements), permissions.project_view)
         permissions.check("Lead", ["delegate"])
         permissions.check("Analyst", [])
         require({"read_commission", "audit_program"}.intersection(permissions.tools["Analyst"]),
@@ -313,6 +318,25 @@ class Session:
             attempts.update(db, self.job, sequence, scope, outcome="discussed",
                             discussion=dict(args, revision=revision))
 
+    def wait_for_supplement(self, frame, sequence, permissions):
+        """Record the Lead decision and its exact Analyst feedback in one transaction."""
+        permissions.check("Lead", ["wait_for_supplement"])
+        scope = self._scopes.get(sequence)
+        require(permissions.project_view and not permissions.parallel and frame.role == "Lead"
+                and frame.parent_id is None and scope and scope.role == frame.role
+                and scope.task == frame.task_id and scope.versions == frame.turn.versions
+                and "wait_for_supplement" in scope.approved, "invalid_gap_receipt")
+        records = decode(frame.messages[1]["content"]).get("receipts", ())
+        source = self.reads.confirmed_gap(frame.task_id, records, scope.versions)
+        require(source is not None, "invalid_gap_receipt")
+        with self.journal.transaction() as db:
+            _, raw, _ = self._active(db)
+            require(frame.turn.decision == self.decision and self._counts(db)[0] == sequence
+                    and attempts.versions_match(decode(raw), scope.versions), "stale_turn")
+            require(permissions.expires is None or time() < permissions.expires, "expired")
+            attempts.update(db, self.job, sequence, scope, outcome="gaps_reported", confirmed_gap=source)
+            self._store_gap(db, not self.exhausted(sequence), expected=records[0]["result"]["gaps"])
+
     def _evidence_steps(self, permissions):
         """Keep ordered evidence references separate from writable, current-admission attempts."""
         evidence = sorted(permissions.evidence)
@@ -375,13 +399,17 @@ class Session:
                                    (self.job, sequence - 1)).fetchone()
                 require(prior and decode(prior[0])["tools"] == ["plan_demand"], "invalid_gap_receipt")
                 db.execute("INSERT INTO planning_feedback VALUES(?,?,?)", (self.job, sequence, encode(planning)))
-            if permissions.stop_after == "wait_for_user" and not self.exhausted(sequence):
-                record, _, _ = receipt_evidence(db, self.journal.path, self.job, self.decision, waiting=True)
-                db.execute("INSERT INTO user_waits VALUES(?,?,?)",
-                           (self.job, self.decision, record["receipt_id"]))
-            else:
-                db.execute("UPDATE jobs SET terminal='gaps_reported' WHERE job=?", (self.job,))
-                seal(db, self.journal.path, self.job, self.decision)
+            self._store_gap(db, permissions.stop_after == "wait_for_user" and not self.exhausted(sequence))
+
+    def _store_gap(self, db, wait, *, expected=None):
+        if wait or expected is not None:
+            record, _, _ = receipt_evidence(db, self.journal.path, self.job, self.decision, waiting=True)
+            require(expected is None or record["feedback"]["gaps"] == expected, "invalid_gap_receipt")
+        if wait:
+            db.execute("INSERT INTO user_waits VALUES(?,?,?)", (self.job, self.decision, record["receipt_id"]))
+        else:
+            db.execute("UPDATE jobs SET terminal='gaps_reported' WHERE job=?", (self.job,))
+            seal(db, self.journal.path, self.job, self.decision)
 
     def status(self):
         with self.journal.transaction() as db:

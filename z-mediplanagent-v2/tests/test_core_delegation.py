@@ -91,7 +91,10 @@ class DelegatedGoals(unittest.TestCase):
                 self.assertEqual(fingerprint(context["data"]), PROJECT)
                 self.assertEqual(context["versions"], {k: parent.turn.versions[k] for k in child.turn.versions})
                 accepted.add(goal)
-            self.assertGreaterEqual(len(accepted), 2)
+            expected = {"Analyst": {("audit_program", "publish_brief"), ("audit_program",), ("read_commission",)},
+                        "Topology": {("read_commission",)}, "Layout": {("read_commission",)}}
+            self.assertEqual({item.tools for item in self.roles["Lead"].delegations if item.goal in accepted},
+                             expected[target])
             self.assertNotEqual(accepted, set(fields["goal"]["enum"]))
 
     def test_declared_goal_cannot_be_replaced_with_an_unlisted_child_instruction(self):

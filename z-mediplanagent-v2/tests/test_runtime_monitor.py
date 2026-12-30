@@ -14,7 +14,7 @@ from core.runtime import delegate_frame, prepare_turn
 from test_agents_batches import staged
 from test_core_feedback import capacity, trip
 from test_core_outbound import specimen
-from test_core_resume import ProtocolCase, call
+from test_core_resume import ProtocolCase, call, missing_draft
 
 
 def resize(version, area):
@@ -122,10 +122,10 @@ class Convergence(ProtocolCase):
         self.assertEqual(len(resumed["monitor"]["interruptions"]), 2)
         self.assertEqual(resumed["monitor"]["last_progress"]["sequence"], 3)
 
-    def layout_without_inputs(self):
+    def update_without_draft(self):
         self.grant = replace(self.grant, tools={"Lead": ("delegate", "report_blocked"),
-                                               "Layout": ("solve_layout",)})
-        return [call("solve_layout", brief_version=1, topology_version=1, rationale="尚无任务书")]
+                                               "Analyst": ("audit_program",)})
+        return [missing_draft()]
 
     def test_new_assignment_id_cannot_restart_the_same_specialist_input(self):
         db = Journal(self.path)
@@ -157,27 +157,27 @@ class Convergence(ProtocolCase):
                             signature("Topology", plan("r", "l"), [], []))
 
     def test_repeated_failed_tool_stops_before_new_debit_even_across_pauses(self):
-        solve = self.layout_without_inputs()
+        update = self.update_without_draft()
         with self.assertRaisesRegex(PauseRequested, "limit_reached"):
-            self.run_round(3, [self.delegate("Layout")], solve, solve)
+            self.run_round(3, [self.delegate()], update, update)
         with self.assertRaisesRegex(PauseRequested, "no_progress"):
             self.run_round(None)
         report = Journal(self.path).usage("job")
         self.assertEqual((report["attempts"], report["pause"]), (3, "no_progress"))
         self.assertEqual(report["monitor"]["trigger"]["same_as"], 3)
         self.assertEqual(report["monitor"]["trigger"]["sequence"], 4)
-        self.run_round(None, [], [call("report_blocked", reason="缺任务书")])
+        self.run_round(None, [], [call("report_blocked", reason="缺草稿")])
         self.assertEqual(self.inputs[3][1]["recovery"], "no_progress")
         self.assertEqual(self.inputs[3][1]["task"], self.inputs[2][1]["task"])
         self.assertNotIn("recovery", self.inputs[4][1])
         self.assertEqual(Journal(self.path).read_terminal("job")["terminal"], "blocked")
 
     def test_expensive_repeated_correction_identifies_the_same_outstanding_problem(self):
-        solve = self.layout_without_inputs()
+        update = self.update_without_draft()
         with self.assertRaisesRegex(PauseRequested, "limit_reached"):
-            self.run_round(2, [self.delegate("Layout")], solve, usage={"total_tokens": 150})
+            self.run_round(2, [self.delegate()], update, usage={"total_tokens": 150})
         with self.assertRaisesRegex(PauseRequested, "usage_anomaly"):
-            self.run_round(None, solve, usage={"total_tokens": 1800})
+            self.run_round(None, update, usage={"total_tokens": 1800})
         monitor = Journal(self.path).usage("job")["monitor"]
         self.assertEqual(monitor["trigger"]["signal"], "costlier_same_failure")
         self.assertEqual(monitor["total_tokens"], 2100)

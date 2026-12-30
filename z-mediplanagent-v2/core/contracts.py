@@ -60,10 +60,11 @@ class Tool:
 
 @dataclass(frozen=True)
 class Delegation:
-    """An exact child objective and the tools needed to offer it."""
+    """Tools authorize the whole task. Inputs are needed only to start it."""
     role: str
     goal: str
     tools: tuple[str, ...]
+    inputs: tuple[str, ...] = ("project",)
 
 
 @dataclass(frozen=True)

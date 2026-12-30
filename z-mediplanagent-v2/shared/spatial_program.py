@@ -1,6 +1,7 @@
 """Derive one planning summary from the current room schedule and source-bound facts."""
 from collections import defaultdict
 from fractions import Fraction
+from .commission_tables import table_functions
 from .journeys import room_uses
 
 
@@ -49,6 +50,21 @@ def _area_review(area, target):
     if high < lower:
         return dict(status="above", gap_m2=float(lower - high))
     return dict(status="overlap", gap_m2=0)
+
+
+def planning_context(contract, *, include_functions=True):
+    """Project source-bound planning fields. Only Analyst receives the table checklist."""
+    spatial = contract.get("spatial", {})
+    result = {}
+    if include_functions and spatial.get("function_sources"):
+        result["functions"] = list(table_functions(contract))
+    if "demand" in spatial:
+        fields = ("source", "scope", "metric", "value", "estimated")
+        result["demand"] = [{key: row[key] for key in fields} for row in spatial["demand"]]
+    if "scenarios" in spatial:
+        fields = ("source", "review_sources", "actors", "count")
+        result["scenarios"] = [{key: row[key] for key in fields} for row in spatial["scenarios"]]
+    return result
 
 
 def derive(contract, basis, rooms):
@@ -104,6 +120,7 @@ def derive(contract, basis, rooms):
     outdoor = dict(spaces=spatial.get("outdoor", []), area_references=spatial.get("outdoor_areas", []))
     result = dict(hospital=hospital, floor=floor, departments=departments, outdoor=outdoor,
                   unassigned_targets=list(requested.values()))
+    result.update(planning_context(contract, include_functions=False))
     if restrictions or spatial.get("waiting") or spatial.get("circulation_review"):
         review = set(spatial.get("circulation_review", ()))
         avoidance = []

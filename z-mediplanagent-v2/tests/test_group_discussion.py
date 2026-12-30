@@ -81,6 +81,9 @@ class GroupDiscussion(ProtocolCase):
         self.assertNotIn("room_indices", state["messages"][0])
 
     def test_reordered_traffic_members_do_not_reopen_the_same_issue(self):
+        # A fresh inquiry must use an authorized consultation, not an unavailable solve.
+        tools = self.grant.tools
+        self.grant = replace(self.grant, tools=tools | {"Layout": (*tools["Layout"], "read_commission")})
         self.question.update(topic="public_circulation", basis="journey")
         repeat = self.question | dict(to="Topology", room_indices=[0, 2, 1])
         with self.assertRaisesRegex(PauseRequested, "repeated_discussion"):

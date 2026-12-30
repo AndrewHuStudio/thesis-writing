@@ -1,6 +1,7 @@
 """Merge only named planning rows, then audit the whole current program."""
 from collections import Counter
 
+from shared.commission_tables import compact, table_functions
 from shared.requirements import bind, clauses
 from shared.spatial_program import derive, excluded_rooms
 from core.contracts import Result
@@ -193,11 +194,22 @@ def _scope_names(basis, requirements, commission):
     """An explicit count in the cited clause identifies the use before it becomes a merge key."""
     uses = {item["source"]: item["name"] for item in requirements["hard"]
             if item["kind"] == "function" and "count" in item}
-    if not uses:
+    quotes = {}
+    for item in table_functions(requirements):
+        name, quote = item["name"], item["quote"]
+        quotes.setdefault(name, set()).add(quote)
+        if name in quote:
+            quotes[name].add(name)
+        quotes.setdefault(compact(quote), set()).add(quote)
+    if not uses and not quotes:
         return
     lines = clauses(commission)
     for i, row in enumerate(basis.get("scope", ())):
         source = row["source"]
+        allowed = quotes.get(row["function"])
+        if allowed and source not in allowed:
+            yield _issue(f"basis.scope[{i}].source", "source_function_mismatch")
+            continue
         parts = clauses(source)
         if source not in commission or len(parts) != 1:
             continue

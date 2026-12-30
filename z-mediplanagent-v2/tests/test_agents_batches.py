@@ -242,7 +242,7 @@ class Batches(NativeTurns):
         provisional = self.visible(self.parent)[0]
         self.assertEqual(provisional["data"]["draft"], initial | {"rooms": []})
         self.assertNotIn("brief", provisional["data"])
-        premature = self.visible(self.child("Topology"))[0]
+        premature = self.visible(self.child("Topology", commission_review=True))[0]
         self.assertEqual(premature["data"], {"project": self.project})
         self.assertEqual(premature["versions"]["brief"], 0)
         self.submit(dict(project_version=1, draft_version=1, rooms=rooms[:1]))
@@ -266,7 +266,7 @@ class Batches(NativeTurns):
         self.submit(dict(project_version=1, draft_version=3, replace_ids=["r"],
                          rooms=[rooms[0] | {"name": "复核诊室"}]))
         self.parent = self.current(self.parent)
-        for current in (self.parent, self.child("Topology")):
+        for current in (self.parent, self.child("Topology", commission_review=True)):
             self.assertNotIn("brief", self.visible(current)[0]["data"])
 
     def test_medium_and_large_batches_keep_every_row_and_reduce_largest_action(self):

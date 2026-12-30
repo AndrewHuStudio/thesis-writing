@@ -2,7 +2,7 @@
 from collections import Counter
 
 from shared.requirements import bind
-from shared.journeys import matches, room_uses
+from shared.journeys import matches, room_uses, scenario_issues
 from shared.spatial_program import derive
 from core.contracts import Result
 from core.data import encode
@@ -108,5 +108,6 @@ def rejection(work, report, journeys):
     if issues:
         return Result(dict(owner="Analyst", issues=issues), error="unbalanced_program")
     issues = list(_journeys(hard, functions, journeys))
+    issues.extend(scenario_issues((program or {}).get("scenarios", ()), journeys))
     if issues:
         return Result(dict(owner="Analyst", issues=issues), error="invalid_journey")

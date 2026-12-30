@@ -129,7 +129,7 @@ class FeedbackTurns(NativeTurns):
         read = self.call(bad, "read_commission", {})
         current = self.current(bad, read)
         self.assertEqual(self.visible(current)[0]["receipts"][1:], [original])
-        for frame in (self.child("Analyst"), self.parent, self.child("Topology")):
+        for frame in (self.child("Analyst"), self.parent, self.child("Topology", commission_review=True)):
             with self.assertRaises(Denied):
                 self.raw(self.current(frame, read))
         for injected in (record, original):
@@ -231,7 +231,7 @@ class FeedbackTurns(NativeTurns):
         seq = self.reserve(after)
         with self.assertRaises(InvalidArguments):
             with runtime.guarded_turn(self.session, RLock()), runtime.processing(self.session, seq):
-                check(after, "publish_brief", {}, seq)
+                check(after, "audit_program", {"project_version": 0}, seq)
         end = self.db.read_terminal("local")
         self.assertEqual((end["attempts"], end["terminal"]), (3, "blocked"))
         self.assertEqual([s["outcome"] for s in end["steps"]], ["validation", "read_only", "failed"])
@@ -313,7 +313,7 @@ class FeedbackTurns(NativeTurns):
         self.assertEqual(brief["remaining"], 2)
         for field in ("owner", "department", "rooms", "required_positions", "expected", "actual", "basis"):
             self.assertNotIn(f'"{field}":', encode(brief).decode())
-        for frame in (self.child("Analyst"), self.parent, self.child("Topology")):
+        for frame in (self.child("Analyst"), self.parent, self.child("Topology", commission_review=True)):
             with self.assertRaises(Denied):
                 self.raw(self.current(frame, record))
         for change in (dict(path="secret.token"), dict(path="basis.free"), dict(code="anything"),

@@ -8,14 +8,16 @@ import sys
 from app.cli import ROOT
 from app.commission import parse
 from shared.requirements import bind
-from core.attempts import DOCUMENTS
+from core.attempts import DOCUMENTS, IO_STAGES, TRANSPORT_ERRORS
 from core.authority import Permissions, authenticate, design_review, validate, wait_review
 from core.budget import PauseRequested
 from core.data import Denied, decode, fingerprint, require
 from core.host import MODEL, deployment_status, journal_path, trusted_host
 from core.supplements import current
+from core.project_view import commissioning
 
 PACKAGES = ("app", "core", "agents", "shared")
+TRANSPORT_REASONS = {"transport_error", *(code for _, code in TRANSPORT_ERRORS)}
 ORIGINAL_SHA256 = "8e64f734a3ffb81091c7004cf39e4aea46bcaf967cc10c68f4f9465f81855891"
 
 
@@ -64,11 +66,39 @@ def assemble():
     return roles, names, prompts
 
 
+def _sealed_transport_failure(journal, job, reason):
+    """Only attribute a failure to the current admission's last committed request."""
+    usage = journal.usage(job)
+    if (usage.get("terminal") != "blocked" or usage.get("state") != "sealed"
+            or not usage.get("admissions") or not usage["admissions"][-1]["reserved"]
+            or not usage.get("steps")):
+        return None
+    receipt = journal.read_terminal(job)
+    if (receipt.get("job_id") != job or not receipt.get("steps") or "stop" in receipt
+            or any(receipt[key] != usage[key] for key in ("terminal", "attempts", "revision"))):
+        return None
+    step, last = receipt["steps"][-1], usage["steps"][-1]
+    fields = ("sequence", "role", "delivery", "phase", "reason", "outcome")
+    if (step.get("sequence") != receipt["attempts"] or step.get("outcome") != "failed"
+            or step.get("reason") != reason or step.get("phase") not in IO_STAGES | {"pre_request", "close"}
+            or any(key not in step or step[key] != last.get(key) for key in fields)):
+        return None
+    return dict(status="blocked", terminal="blocked", state="sealed", receipt_id=receipt["receipt_id"],
+                attempts=receipt["attempts"], revision=receipt["revision"], role=step["role"],
+                sequence=step["sequence"], reason=reason, phase=step["phase"], delivery=step["delivery"],
+                response_read=step.get("timing", {}).get("response_read", "unknown"),
+                retryable=False, resumable=False)
+
+
 def launch(action, payload, *, wait_evidence=None, planning=False, design=False):
     require(type(payload) is dict, "invalid_input")
     require(wait_evidence is None or action == "check", "invalid_action")
     require(not design or (action == "check" and wait_evidence is None), "invalid_action")
     require(not planning or wait_evidence, "evidence_required")
+    if action == "view":
+        project = parse(payload)
+        require("source_sha256" in project and "layout_site" in project, "survey_required")
+        return commissioning(project, survey=True)
     if action in ("receipt", "usage"):
         from app.results import read_terminal, usage
         require(set(payload) == {"job_id"}, "invalid_identifier")
@@ -100,17 +130,29 @@ def launch(action, payload, *, wait_evidence=None, planning=False, design=False)
                       host=host_status, deployment=deployment_status(), authorized=False,
                       physical_limit=None, attempts=0)
         if design or wait_evidence is not None:
-            fields, permissions = (design_review(catalog) if design else
-                                   wait_review(wait_evidence, catalog, planning=planning))
+            if design:
+                view = None
+                if "source_sha256" in project and "layout_site" in project:
+                    public = commissioning(initial["project"], survey=True)
+                    view = fingerprint(public)
+                    report["source_review"] = dict(
+                        text_changed=public["commission"] != project["commission"],
+                        vertices={k: len(public["layout_site"][k])-1 for k in ("redline", "buildable")})
+                fields, permissions = design_review(catalog, project_view=view)
+            else:
+                fields, permissions = wait_review(wait_evidence, catalog, planning=planning)
             fields.update(build=build, project=report["project"], model=MODEL)
             if supplements:
                 fields["supplements"] = fingerprint(supplements)
             report["scope_preview"] = fields
             report["outbound"] = preview(roles, prompts, permissions, project)
         else:
-            permissions = Permissions(catalog, False)
             report["optional_tools"] = {"discuss": [name for name in roles if name != "Lead"]}
+            permissions = Permissions(catalog, False)
             try:
+                if "source_sha256" in project and "layout_site" in project:
+                    digest = fingerprint(commissioning(initial["project"], survey=True))
+                    permissions = Permissions(catalog, False, project_view=digest)
                 report["outbound"] = preview(roles, prompts, permissions, project)
             except Denied as error:
                 report["outbound"] = {"reason": str(error)}
@@ -153,6 +195,10 @@ def launch(action, payload, *, wait_evidence=None, planning=False, design=False)
             return {**session.status(), "status": "paused", "state": "paused", "pause": pause.reason,
                     **({"trigger": pause.trigger} if pause.trigger else {})}
         except Denied as error:
+            if str(error) in TRANSPORT_REASONS:
+                failure = _sealed_transport_failure(session.journal, session.job, str(error))
+                if failure:
+                    return failure
             if str(error) != "no_progress":
                 raise
             receipt = session.journal.read_terminal(session.job)

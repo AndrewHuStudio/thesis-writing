@@ -63,7 +63,7 @@ def make_role(*, method="rectangle"):
                 "不复写坐标、原始数据、路径或标识串。未决交回 Lead，不自行重复求解。",
                 record(brief_version=VERSION, topology_version=VERSION, rationale=TEXT),
                 lambda args, work: _solve(args, work, method),
-                inputs=("project", "brief", "topology"), history=("revision",)),
+                inputs=("project", "brief", "topology"), history=("revision",), offer_when_ready=True),
     ), ("project", "brief", "topology", "revision"), ("layout",))
 
 

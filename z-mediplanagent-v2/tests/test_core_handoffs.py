@@ -164,7 +164,7 @@ class Handoffs(NativeTurns):
         self.assertEqual(set(context["data"]), {"project", "draft"})
         self.assertNotIn(b"basis.scope", encode(context))
         self.assertNotIn(publish.objective, tools["delegate"]["properties"]["goal"]["enum"])
-        self.assertNotIn("brief", self.visible(self.open_task("Topology"))[0]["data"])
+        self.assertNotIn("brief", self.visible(self.open_task("Topology", -1))[0]["data"])
         room = dict(id="w", department="辅助", function="储藏", name="物资间", access=["staff"],
                     positions=0, min_area=5, max_area=9)
         edit = dict(project_version=1, draft_version=1, rooms=[room])
@@ -196,9 +196,13 @@ class Handoffs(NativeTurns):
         self.assertNotIn(b"details", encode(context["receipts"]))
 
     def test_missing_dependency_after_read_keeps_only_approved_correction(self):
-        layout = self.open_task("Layout")
+        layout = self.open_task("Layout", -1)
+        self.assertNotIn("solve_layout", self.visible(layout)[1])
         args = dict(brief_version=1, topology_version=1, rationale="检查前置版本")
-        failed = self.step(layout, "solve_layout", args, "missing_dependency")
+        # A direct tool call still fails safely below the model-facing gate.
+        result = self.call(layout, "solve_layout", args)
+        self.assertEqual(result["result"]["error"], "missing_dependency")
+        failed = self.current(layout, result)
         correction, = self.visible(failed)[0]["receipts"]
         self.assertEqual(correction["key"], "brief")
         read = self.step(failed, "read_commission", {})
@@ -222,7 +226,7 @@ class Handoffs(NativeTurns):
         self.organized()
         change = dict(target="Analyst", source="topology", source_version=1, reason="仅供本地", affected=["r"])
         self.step(self.current(self.parent), "request_revision", change)
-        old = [self.open_task(role) for role in ("Topology", "Layout")]
+        old = [self.open_task(role, -1) for role in ("Topology", "Layout")]
         before = self.visible(old[1])[0]
         self.assertEqual(set(before["data"]), {"project", "revision", "brief", "topology"})
         self.assertNotIn("reason", before["data"]["revision"])

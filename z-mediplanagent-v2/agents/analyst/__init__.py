@@ -12,8 +12,8 @@ from .availability import waiting_tools
 
 pool = record(department=TEXT, first_peak=NUMBER, other_peak=NUMBER, daily=NUMBER,
               daily_share=NUMBER, minutes=POSITIVE, hourly_per_position=POSITIVE,
-              hours=POSITIVE, source=TEXT,
-              optional=("minutes", "hourly_per_position", "daily", "daily_share"))
+              hours=POSITIVE, source=TEXT, service={"type": "boolean"},
+              optional=("minutes", "hourly_per_position", "daily", "daily_share", "service"))
 scope = record(department=TEXT, function=TEXT, count=VERSION, source=TEXT)
 area_target = record(department=TEXT, group=TEXT, min_area=POSITIVE, max_area=POSITIVE,
                      source=TEXT, optional=("group",))
@@ -24,7 +24,8 @@ room = record(id=TEXT, name=TEXT, department=TEXT, function=TEXT,
               min_area=POSITIVE, max_area=POSITIVE, positions={"type": "integer", "minimum": 0},
               access=array(ACTOR), min_side=POSITIVE, group=TEXT, observation_places={"type": "integer", "minimum": 0},
               optional=("min_side", "group", "observation_places"))
-journey = record(id=TEXT, actor=ACTOR, stops=array(TEXT, 2))
+journey = record(id=TEXT, actor=ACTOR, stops=array(TEXT, 2),
+                 scenario_source={"type": "integer", "minimum": 0}, optional=("scenario_source",))
 
 # Core revalidates the saved document using the same schema as the tool.
 program = record(project_version=VERSION, basis=basis, rooms=array(room, 0),
@@ -100,8 +101,8 @@ role = Role("Analyst", "analyst.md", (
             "修订时 replace_ids 与房表逐项对应。缺项只存草稿，核齐才给站点。",
             program, save, inputs=("project",), history=("draft", "revision")),
     checked("journey_stations", "查询已核算草稿的逐房表和各主体可用站点。",
-            record(draft_version=VERSION), _stations, inputs=("project", "draft")),
+            record(draft_version=VERSION), _stations, inputs=("project", "draft"), offer_when_ready=True),
     checked("publish_brief", "冻结本版房间、供需依据和有序室内行程，站点须有访问权。",
             record(draft_version=VERSION, journeys=array(journey)), _publish,
-            inputs=("project", "draft"), history=("revision",)),
+            inputs=("project", "draft"), history=("revision",), offer_when_ready=True),
 ), ("project", "revision", "draft"), ("draft", "brief"), stage_rules={"wait_for_user": waiting_tools})

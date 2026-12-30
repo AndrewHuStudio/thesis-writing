@@ -61,6 +61,12 @@ def delegate_schema(goals):
 def turn_tools(role, permissions, *, reads=None, context=None):
     """A role can hide authorized calls and narrow argument choices, never add permissions."""
     definitions = describe(role, permissions.tools, reads=reads, context=context)
+    if (role.name == "Lead" and permissions.project_view and "wait_for_supplement" in permissions.tools["Lead"]
+            and reads is not None and reads.confirmed_gap(context["task"], context.get("receipts", ()),
+                                                         context["versions"])):
+        definitions.append({"type": "function", "function": {
+            "name": "wait_for_supplement", "description": "确认本次 Analyst 缺项确需用户补充。保存当前任务并等待，不封存。",
+            "parameters": {"type": "object", "properties": {}, "additionalProperties": False}}})
     rule = role.stage_rules.get(permissions.stop_after)
     if not rule:
         return definitions
@@ -96,6 +102,18 @@ def turn_tools(role, permissions, *, reads=None, context=None):
     return offered
 
 
+def ready_documents(context):
+    """Preview starts with the project. A write counter alone never supplies an input."""
+    if context is None:
+        return {"project"}
+    data, versions = context["data"], context["versions"]
+    ready = {key for key in data if versions.get(key, 0) > 0}
+    revision = data.get("revision")
+    if revision and versions.get(revision["target_key"], 0) <= revision["replace_version"]:
+        ready.discard(revision["target_key"])
+    return ready
+
+
 def describe(role, allowed, *, reads=None, context=None):
     definitions = []
 
@@ -109,12 +127,17 @@ def describe(role, allowed, *, reads=None, context=None):
             "对两房关系有替代方案时用 counter，必须填 option 新关系和 basis 依据类别。"
             "无权变更或分歧无法解决时用 escalate。", answer_schema(role.name, allowed, messages))
         return definitions
+    ready = ready_documents(context)
     layout = (context or {}).get("data", {}).get("layout", {})
     for tool in role.tools:
         if tool.name not in allowed[role.name]:
             continue
-        if tool.offer_when_ready and not set(tool.inputs).issubset((context or {}).get("data", {})):
+        if tool.offer_when_ready and not set(tool.inputs) <= ready:
             continue
+        if tool.name == "request_revision":
+            evidence = [key for key in tool.history if key in ready]
+            if not evidence or layout.get("candidates"):
+                continue
         if tool.name in CANDIDATE_ACTIONS and not layout.get("candidates"):
             continue
         if tool.name == "select_candidate" and blocks_selection(messages):
@@ -125,6 +148,7 @@ def describe(role, allowed, *, reads=None, context=None):
         add(tool.name, tool.description, tool.schema)
         if tool.name == "request_revision":
             fields = definitions[-1]["function"]["parameters"]["properties"]
+            fields["source"]["enum"] = evidence
             options = arbitration_options(messages)
             if options:
                 fields["arbitration"]["enum"] = options
@@ -134,14 +158,14 @@ def describe(role, allowed, *, reads=None, context=None):
         add("discuss", "单独调用后交回 Lead。答复用 reply_to 引用原 id，不反向重开议题。"
             "不传自由文本，不改变委派、成果或约束。", discussion_schema(role.name, allowed))
     if role.name == "Lead" and "delegate" in allowed["Lead"]:
-        goals = delegation_goals(role, allowed, replying={m["to"] for m in pending(messages)})
+        goals = delegation_goals(role, allowed, replying={m["to"] for m in pending(messages)}, available=ready)
         # This solver has no independently selectable strategy. Wait for changed inputs.
         if layout.get("status") == "unknown" and "Layout" in goals:
             solves = {d.goal for d in role.delegations if "solve_layout" in d.tools}
             goals["Layout"] = [goal for goal in goals["Layout"] if goal not in solves]
             if not goals["Layout"]:
                 del goals["Layout"]
-        require(goals or definitions, "missing_delegate_scope")
+        require(goals or definitions or delegation_goals(role, allowed), "missing_delegate_scope")
         if reads is not None:
             goals = reads.available_goals(goals, context, allowed)
         if goals:
@@ -178,6 +202,9 @@ def catalog(roles):
         require(type(option) is Delegation and option.role in ROLES[1:] and option.tools
                 and set(option.tools) <= set(names[option.role]) and type(option.goal) is str
                 and option.goal.strip() and option.goal not in seen, "invalid_delegation")
+        first = next(t for t in roles[option.role].tools if t.name == option.tools[0])
+        require(option.inputs == first.inputs and set(option.inputs) <= set(roles["Lead"].reads),
+                "invalid_delegation")
         seen.add(option.goal)
     return names
 

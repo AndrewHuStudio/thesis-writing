@@ -24,7 +24,7 @@ def main():
         from shared.knowledge import main as knowledge
         return knowledge(sys.argv[2:])
     parser = argparse.ArgumentParser(allow_abbrev=False, epilog="Also available: draw RECEIPT_ID, knowledge --help")
-    parser.add_argument("command", choices=("intake", "check", "preflight", "run", "resume", "receipt",
+    parser.add_argument("command", choices=("intake", "view", "check", "preflight", "run", "resume", "receipt",
                                             "usage", "test"))
     inputs = parser.add_mutually_exclusive_group()
     inputs.add_argument("--stdin", action="store_true")
@@ -45,15 +45,15 @@ def main():
     if args.design and args.command != "check":
         parser.error("--design is available only for offline check")
     if args.brief or args.site or args.command == "intake":
-        if not args.brief or args.command not in ("intake", "check"):
-            parser.error("use intake/check --brief FILE [--site JSON]")
+        if not args.brief or args.command not in ("intake", "view", "check"):
+            parser.error("use intake/view/check --brief FILE [--site JSON_OR_DXF]")
         from app.commission import intake
         from app.launch import launch
         from core.data import Denied, encode
         try:
             payload = intake(args.brief, args.site)
             result = payload if args.command == "intake" else launch(
-                "check", payload, wait_evidence=args.wait_evidence, planning=args.plan_demand, design=args.design)
+                args.command, payload, wait_evidence=args.wait_evidence, planning=args.plan_demand, design=args.design)
             sys.stdout.buffer.write(encode(result) + b"\n")
         except (Denied, OSError, ValueError, RecursionError) as exc:
             reason = str(exc) if isinstance(exc, Denied) else "invalid_source"

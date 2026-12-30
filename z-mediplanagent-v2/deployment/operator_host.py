@@ -1,4 +1,4 @@
-"""Windows operator for private, project-bound research installations.
+"""Local operator for private, project-bound research installations.
 
 This module is never copied into the application release. The installed Core
 uses its ordinary pinned-manifest, signature, disclosure and budget checks.
@@ -9,11 +9,12 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 from time import time
 from uuid import uuid4
 
 from app.cli import ROOT
-from app.launch import assemble, build_sources, version
+from app.launch import assemble, build_sources, launch, version
 from core.authority import design_review, wait_review
 from core.data import Denied, decode, encode, fingerprint, require
 from core.host import MODEL, SERVICE, service
@@ -60,12 +61,16 @@ def settings(*, sending=False):
 
 
 def private_directory(path):
+    if sys.platform != "win32":
+        path.chmod(0o700)
+        require(path.stat().st_uid == os.geteuid() and path.stat().st_mode & 0o777 == 0o700, "unsafe_install")
+        return
     import ntsecuritycon
     import win32api
     import win32security as security
 
-    token = security.OpenProcessToken(win32api.GetCurrentProcess(), security.TOKEN_QUERY)
-    user = security.GetTokenInformation(token, security.TokenUser)[0]
+    token_handle = security.OpenProcessToken(win32api.GetCurrentProcess(), security.TOKEN_QUERY)
+    user = security.GetTokenInformation(token_handle, security.TokenUser)[0]
     acl = security.ACL()
     flags = security.OBJECT_INHERIT_ACE | security.CONTAINER_INHERIT_ACE
     acl.AddAccessAllowedAceEx(security.ACL_REVISION, flags, ntsecuritycon.FILE_ALL_ACCESS, user)
@@ -125,11 +130,8 @@ def add_project(home, review, *, design=False):
     return install(target, review, parent=primary, design=design)
 
 
-def install(target, review, *, parent=None, design=False):
-    """Provision a new project once. Existing keys and ledgers are never replaced."""
-    import win32crypt
-    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-
+def _approved(target, review, design):
+    """Validate the review before creating any host files or external keychain item."""
     require(target.resolve() == target and not target.exists(), "already_installed")
     fields = review.get("scope_preview")
     require(type(fields) is dict, "review_changed")
@@ -138,7 +140,7 @@ def install(target, review, *, parent=None, design=False):
     build = version()
     _, catalog, _ = assemble()
     if design:
-        approved, _ = design_review(catalog)
+        approved, _ = design_review(catalog, project_view=fields.get("project_view"))
         require(review.get("status") == "offline_checked" and review.get("authorized") is False
                 and set(review.get("outbound", {})) == set(approved["tools"]), "review_changed")
     else:
@@ -146,6 +148,14 @@ def install(target, review, *, parent=None, design=False):
         approved, _ = wait_review(fields["evidence"], catalog, planning="plan_demand" in fields["tools"]["Analyst"])
     approved.update(build=build, project=project, model=MODEL)
     require(review["build"] == build and encode(approved) == encode(fields), "review_changed")
+    return approved
+
+
+def _release(target, approved, parent=None):
+    """Build a reviewed private release. The issuer stays out of the application tree."""
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+    build, project = approved["build"], approved["project"]
     if parent is None:
         issuer = Ed25519PrivateKey.generate()
         manifest = dict(publisher=issuer.public_key().public_bytes_raw().hex(), subject=uuid4().hex,
@@ -153,7 +163,7 @@ def install(target, review, *, parent=None, design=False):
     else:
         require(target.parent == Path(parent["root"]) and target.name == project, "invalid_project")
         manifest = decode((target.parent / "release/core/host.json").read_bytes())
-    target.mkdir()
+    target.mkdir(mode=0o700)
     private_directory(target)
     release = target / "release"
     approved["build"] = assemble_release(release, manifest)
@@ -162,24 +172,44 @@ def install(target, review, *, parent=None, design=False):
                   root=str(target), files=digest_tree(release))
     if parent is None:
         record["issuer"] = issuer.private_bytes_raw().hex()
-    protected = win32crypt.CryptProtectData(encode(record), None, None, None, None, 1)
-    # Activate the installation only after verifying and protecting the release.
-    # Renaming an entire directory can fail under Windows with open files.
-    pending = target / "operator.pending"
-    with pending.open("xb") as stream:
-        stream.write(protected)
-        stream.flush()
-        os.fsync(stream.fileno())
-    pending.rename(target / "operator.dpapi")
-    return dict(status="installed", build=approved["build"], job=record["job"], attempts=0)
+    return record
+
+
+def install(target, review, *, parent=None, design=False):
+    """Provision a new project once. Existing keys and ledgers are never replaced."""
+    require(sys.platform in ("win32", "darwin"), "unsupported_platform")
+    approved = _approved(target, review, design)
+    # A fresh checkout does not contain the ignored workspace directory.
+    target.parent.mkdir(mode=0o700, exist_ok=True)
+    if sys.platform == "darwin":
+        from deployment.macos_vault import keychain_key, protect
+        key = keychain_key(target, create=True)
+    record = _release(target, approved, parent)
+    if sys.platform == "darwin":
+        protect(target, encode(record), key)
+    else:
+        import win32crypt
+        protected = win32crypt.CryptProtectData(encode(record), None, None, None, None, 1)
+        # Activate only after flushing the encrypted record. Do not move open Windows directories.
+        pending = target / "operator.pending"
+        with pending.open("xb") as stream:
+            stream.write(protected)
+            stream.flush()
+            os.fsync(stream.fileno())
+        pending.rename(target / "operator.dpapi")
+    return dict(status="installed", build=record["scope"]["build"], job=record["job"], attempts=0)
 
 
 def open_install(target):
-    import win32crypt
-
-    path = target / "operator.dpapi"
-    require(path.resolve() == path and path.is_file() and path.stat().st_nlink == 1, "missing_install")
-    stored = win32crypt.CryptUnprotectData(path.read_bytes(), None, None, None, 1)[1]
+    if sys.platform == "darwin":
+        from deployment.macos_vault import unlock
+        stored = unlock(target)
+    else:
+        require(sys.platform == "win32", "unsupported_platform")
+        import win32crypt
+        path = target / "operator.dpapi"
+        require(path.resolve() == path and path.is_file() and path.stat().st_nlink == 1, "missing_install")
+        stored = win32crypt.CryptUnprotectData(path.read_bytes(), None, None, None, 1)[1]
     record = decode(stored)
     require(record["root"] == str(target) and record["files"] == digest_tree(target / "release"),
             "release_changed")
@@ -208,12 +238,10 @@ def invoke(target, action, data, *, key=None):
     return decode(result.stdout)
 
 
-def request(target, action, payload, revision, limit, *, task_limit=None, token_pause=None, autonomous=False):
+def _signed_preflight(target, record, endpoint, action, payload, revision, limit, *,
+                      task_limit=None, token_pause=None, autonomous=False):
     from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-    require(action in ("preflight", "run", "resume"), "invalid_action")
-    require(not (ROOT / "workspace/STOP").exists() and not (HOME / "STOP").exists(), "stopped")
-    record = open_install(target)
     scope = record["scope"].copy()
     require(type(payload) is dict and set(payload) in ({"project"}, {"project", "supplements"})
             and fingerprint({"project": payload["project"]}) == scope["project"], "wrong_project")
@@ -232,7 +260,6 @@ def request(target, action, payload, revision, limit, *, task_limit=None, token_
     if "supplements" in payload:
         require(operation == "resume", "invalid_start")
         scope["supplements"] = validate_history(payload["supplements"])
-    endpoint, _ = settings()
     scope.update(job=record["job"], decision=uuid4().hex, subject=record["subject"], endpoint=endpoint,
                  expires=int(time()) + 600, action=operation, revision=revision, limit=limit)
     issuer = Ed25519PrivateKey.from_private_bytes(bytes.fromhex(record["issuer"]))
@@ -244,9 +271,35 @@ def request(target, action, payload, revision, limit, *, task_limit=None, token_
             and result.get("autonomous", False) is autonomous
             and result["project"] == scope["project"] and result["action"] == operation
             and set(result["outbound"]) == set(scope["tools"]), "preflight_failed")
+    return result, data
+
+
+def verify(payload):
+    """Sign only an isolated design preflight. Never access the installed issuer, keys or journal."""
+    require(type(payload) is dict and set(payload) == {"project"}, "expected_project")
+    review = launch("check", payload, design=True)
+    scratch = ROOT / "workspace" / "temp"
+    require(scratch.resolve() == scratch, "unsafe_install")
+    scratch.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix="verify-", dir=scratch) as folder:
+        target = Path(folder) / "host"
+        record = _release(target, _approved(target, review, design=True))
+        result, _ = _signed_preflight(target, record, ENDPOINT, "preflight", payload, 0, None, autonomous=True)
+        require(result["outbound"] == review["outbound"] and result["attempts"] == 0
+                and result["admitted"] is False and not (target / "state").exists(), "preflight_failed")
+    return result | {"temporary": True, "source_build": review["build"]}
+
+
+def request(target, action, payload, revision, limit, *, task_limit=None, token_pause=None, autonomous=False):
+    require(action in ("preflight", "run", "resume"), "invalid_action")
+    require(not (ROOT / "workspace/STOP").exists() and not (HOME / "STOP").exists(), "stopped")
+    record = open_install(target)
+    endpoint, _ = settings()
+    result, data = _signed_preflight(target, record, endpoint, action, payload, revision, limit,
+                                     task_limit=task_limit, token_pause=token_pause, autonomous=autonomous)
     if action == "preflight":
         return result
     require(not (ROOT / "workspace/STOP").exists() and not (HOME / "STOP").exists(), "stopped")
     require(digest_tree(target / "release") == record["files"], "release_changed")
     _, key = settings(sending=True)
-    return invoke(target, operation, data, key=key)
+    return invoke(target, action, data, key=key)

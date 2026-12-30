@@ -9,7 +9,7 @@ from unicodedata import normalize
 
 from core.data import fingerprint
 from core.supplements import commission_text
-from . import program_facts
+from . import commission_tables, program_facts
 
 
 ACTORS = {"患者": "patient", "医护": "staff", "医护人员": "staff", "洁物": "clean",
@@ -33,6 +33,36 @@ CONTEXT = re.compile(r"^(?:.{0,20}医院门诊$|模拟设计委托|所属.{0,25}
                      r"各边退线|第\d+边为|[a-zA-Z_-]+为.{0,16}接驳|场地预留)")
 
 
+# A supplementary permission to estimate does not supply a value. Consume
+# only a complete grant and its reporting instructions, never an arbitrary tail.
+TRIAL_GRANT = re.compile(
+    r"(?:委托方|院方|建设单位|业主|我方)?(?:授权|同意|允许)(?:由)?"
+    r"(?:设计团队|设计人员|设计方|设计单位|项目组)?(?:自行|自主|先行)?(?:试算|估算|测算)")
+TRIAL_FIELD = (r"(?:各项|各类|各科|各科室|各服务点的?)?(?:开诊(?:时长|时间|小时数)|"
+               r"服务(?:效率|率|时长)|单工位服务率|每人次(?:服务|接诊)?(?:时长|用时))")
+TRIAL_FIELDS = re.compile(rf"{TRIAL_FIELD}(?:[、与及和,]{TRIAL_FIELD})*")
+TRIAL_NOTE = re.compile(
+    r"[,并及后]?(?:(?:提出|形成|列明|列出|说明|注明|标注|标明|以)(?:可复核的?)?"
+    r"(?:(?:规划|设计|测算)?假设(?:和依据)?|(?:估算|计算|试算)?依据|待核(?:实)?|待确认)"
+    r"|和待(?:核|确认)(?:状态)?|继续(?:完成|推进)?(?:本次|本轮)?(?:设计|方案)(?:交接|工作)?)")
+
+
+def _trial_category(text):
+    grant = TRIAL_GRANT.match(text)
+    if not grant:
+        return None
+    fields = TRIAL_FIELDS.match(text, grant.end())
+    if not fields:
+        return "unresolved"
+    offset = fields.end()
+    while offset < len(text):
+        note = TRIAL_NOTE.match(text, offset)
+        if not note:
+            return "unresolved"
+        offset = note.end()
+    return "assumptions"
+
+
 def clauses(commission):
     return [part.strip() for part in re.split(r"[。；;\n]+", commission) if part.strip()]
 
@@ -41,6 +71,9 @@ def planning_measures(commission):
     """Preserve the stated scope. A single floor has no implied elevation or allocation."""
     measures = []
     for i, original in enumerate(clauses(commission)):
+        cells = original.split("\t")
+        if len(cells) >= 3 and re.fullmatch(r".{0,16}(?:床位|建筑面积|设计范围)", cells[0].strip()):
+            original = "".join(cells[:2])
         text = re.sub(r"\s+", "", normalize("NFKC", original))
         text = re.sub(r"(?<=\d),(?=\d{3}(?:\D|$))", "", text)
         match = re.search(r"(\d+)(?:张住院床位|床)(?=\W|$|(?:综合)?医院)", text)
@@ -51,7 +84,8 @@ def planning_measures(commission):
             area = re.search(r"(\d+(?:\.\d+)?)(?:[–—~至-](\d+(?:\.\d+)?))?m2", fragment)
             if not area or ("面积" not in fragment and "单层" not in fragment) or program_facts.SPACE.search(fragment):
                 continue
-            scope = ("hospital" if "医院总建筑面积" in fragment else
+            scope = ("hospital" if any(t in fragment for t in ("医院总建筑面积", "全院总建筑面积")) else
+                     "outpatient" if "门诊部建筑面积" in fragment else
                      "single_storey" if any(t in fragment for t in ("单层", "本层", "首层")) else "unspecified")
             measures.append(dict(source=i, metric="area", scope=scope, unit="m²",
                                  lower=float(area[1]), upper=float(area[2] or area[1]),
@@ -147,8 +181,19 @@ def bind(project, version):
     exclusions = []
     commission = commission_text(project)
     parts = clauses(commission)
+    original_count = len(clauses(project["commission"])) if project.get("supplements") else len(parts)
+    categories, uses, table_facts = commission_tables.extract(project["commission"], clauses, _functions, _journey)
+    result["hard"].extend(uses)
     for index, clause in enumerate(parts):
+        if index in categories:
+            category = categories[index]
+            if category != "uses":
+                result[category].append(index)
+            continue
         text = re.sub(r"\s+", "", normalize("NFKC", clause))
+        if index >= original_count and (category := _trial_category(text)):
+            result[category].append(index)
+            continue
         if program_facts.standalone(text):
             result["context"].append(index)
             continue
@@ -210,10 +255,16 @@ def bind(project, version):
         else:
             result["hard"].extend(dict(item, source=index) for item in items)
 
+    if uses:
+        result["hard"].sort(key=lambda item: item["source"])
     if exclusions:
         result["exclusions"] = exclusions
         result["conflicts"] = sorted(set(exclusions) & {r.get("name") for r in result["hard"]})
     spatial, conflicts = program_facts.collect(parts)
+    for key, rows in table_facts.items():
+        if key == "circulation_review":
+            rows = sorted(set(rows).union(spatial.get(key, ())))
+        spatial[key] = rows
     if spatial:
         result["spatial"] = spatial
     if conflicts:

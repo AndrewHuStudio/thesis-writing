@@ -8,17 +8,32 @@ from core.data import decode, require
 from shared.spatial.site import check_boundaries
 
 
-def intake(brief, site=None):
-    def read(path, allowed):
-        path = Path(abspath(path))
-        require(path.suffix.lower() in allowed and path.resolve() == path and path.is_file()
-                and path.stat().st_size <= 200_000, "invalid_source")
-        return path.read_bytes()
+def _read(path, limits):
+    path = Path(abspath(path))
+    suffix = path.suffix.lower()
+    require(suffix in limits and path.resolve() == path and path.is_file()
+            and path.stat().st_size <= limits[suffix], "invalid_source")
+    with path.open("rb") as stream:
+        raw = stream.read(limits[suffix] + 1)
+    require(len(raw) <= limits[suffix], "invalid_source")
+    return suffix, raw
 
-    raw = read(brief, {".md", ".txt"})
+
+def intake(brief, site=None):
+    """Shared path-based entry. Keep native Office/CAD files local to this adapter."""
+    suffix, raw = _read(brief, {".md": 200_000, ".txt": 200_000, ".docx": 32_000_000})
+    if suffix == ".docx":
+        from .docx_source import transcription
+        raw = transcription(raw)
+        require(len(raw) <= 200_000, "invalid_source")
     project = dict(commission=raw.decode("utf-8"), source_sha256=sha256(raw).hexdigest())
     if site:
-        project["layout_site"] = decode(read(site, {".json"}))
+        suffix, drawing = _read(site, {".json": 200_000, ".dxf": 16_000_000})
+        if suffix == ".dxf":
+            from .dxf_source import site_from_dxf
+            project["layout_site"] = site_from_dxf(drawing)
+        else:
+            project["layout_site"] = decode(drawing)
     return {"project": parse({"project": project})}
 
 

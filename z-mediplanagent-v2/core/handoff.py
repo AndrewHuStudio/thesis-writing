@@ -12,15 +12,19 @@ if TYPE_CHECKING:
     from .authority import Permissions
 
 
-def delegation_goals(lead, allowed, *, replying=()):
+def delegation_goals(lead, allowed, *, replying=(), available=None):
     goals = {}
     if "delegate" in allowed.get("Lead", ()):
+        authorized = set()
         for option in lead.delegations:
-            if option.role in allowed and set(option.tools) <= set(allowed[option.role]):
+            if option.role not in allowed or not set(option.tools) <= set(allowed[option.role]):
+                continue
+            authorized.add(option.role)
+            if available is None or set(option.inputs) <= available:
                 goals.setdefault(option.role, []).append(option.goal)
         for role in participants(allowed):
-            if role in goals and role in replying:
-                goals[role].append(REPLY_GOALS[role])
+            if role in authorized and role in replying:
+                goals.setdefault(role, []).append(REPLY_GOALS[role])
     return goals
 
 
@@ -38,6 +42,7 @@ class ChildTask:
     finished: bool = False
     gaps: tuple[str, ...] = ()
     last_message: int = 0
+    gap_sequence: int | None = None
 
     def unchanged(self, context, allowed):
         return (self.parent == context["task"] and self.tools == allowed.get(self.role)
@@ -106,7 +111,8 @@ class ReadState:
         with self.lock:
             return {"children": {task: dict(parent=c.parent, role=c.role, goal=c.goal, versions=c.versions,
                                             visible=sorted(c.visible), project=c.project,
-                                            finished=c.finished, gaps=c.gaps, last_message=c.last_message)
+                                            finished=c.finished, gaps=c.gaps, last_message=c.last_message,
+                                            gap_sequence=c.gap_sequence)
                                  for task, c in self._children.items()},
                     "published": [[*key, value] for key, value in self._published.items()],
                     "seen": [[*key, versions] for key, versions in self._seen.items()],
@@ -129,7 +135,7 @@ class ReadState:
                 self._children[task] = ChildTask(
                     parent, name, item["goal"], item["versions"], roles[name].reads,
                     frozenset(item["visible"]), permissions.tools[name], permissions,
-                    project, item["finished"], tuple(item["gaps"]), item["last_message"])
+                    project, item["finished"], tuple(item["gaps"]), item["last_message"], item.get("gap_sequence"))
             self._published = {(role, task): result for role, task, result in state["published"]}
             self._seen = {(role, task, tool): tuple(versions) for role, task, tool, versions in state["seen"]}
             evidence = sorted(permissions.evidence)
@@ -160,6 +166,17 @@ class ReadState:
                     and (not child.gaps or (child.finished and versions is not None
                                             and child.versions.items() <= versions.items()))
                     and self._published.get(key, {}) == result["published"])
+
+    def confirmed_gap(self, parent, records, versions):
+        """Only the current Lead turn can act on its own finished Analyst report."""
+        if len(records) != 1 or records[0].get("name") != "delegate":
+            return None
+        result = records[0].get("result", {})
+        if result.get("role") != "Analyst" or not result.get("gaps"):
+            return None
+        with self.lock:
+            if self.confirms(parent, result, versions):
+                return self._children[result["task"]].gap_sequence
 
     def available_goals(self, goals, context, allowed):
         # Only suppress a completed, unpublished objective whose next child
@@ -259,6 +276,7 @@ class ReadState:
                     and not permissions.gap_stage):
                 self._children[task].gaps = tuple(result["output"]["gaps"])
                 self._children[task].versions = dict(versions)
+                self._children[task].gap_sequence = sequence
             if result["published"]:
                 self._published.setdefault(key, {}).update(result["published"])
             diagnostic = permissions.diagnostic_scope == "role_context_tools_same_role_validation"

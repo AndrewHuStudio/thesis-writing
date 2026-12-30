@@ -196,7 +196,7 @@ def _record_timing(summary, timing, limits):
 
 def update(db, job, sequence, scope, *, delivery=None, usage=None, outcome=None, reason=None, hint=None,
            names=(), executed=None, phase=None, elapsed_ms=None, http_status=None, rejection=None,
-           timing=None, limits=None, gaps=None, discussion=None, issues=(), ruling=None):
+           timing=None, limits=None, gaps=None, discussion=None, issues=(), ruling=None, confirmed_gap=None):
     require(scope is not None, "invalid_attempt")
     row = db.execute("SELECT summary FROM attempt_steps WHERE job=? AND sequence=?",
                      (job, sequence)).fetchone()
@@ -214,6 +214,11 @@ def update(db, job, sequence, scope, *, delivery=None, usage=None, outcome=None,
         require(summary["tools"] == ["discuss"] and summary["outcome"] == "tool_calls"
                 and outcome == "discussed", "invalid_discussion")
         summary["discussion"] = discussion
+    if confirmed_gap is not None:
+        require(scope.role == "Lead" and summary["tools"] == ["wait_for_supplement"]
+                and summary["outcome"] == "tool_calls" and outcome == "gaps_reported"
+                and type(confirmed_gap) is int and 0 < confirmed_gap < sequence, "invalid_gap_receipt")
+        summary["confirmed_gap"] = confirmed_gap
     if gaps is not None:
         require(scope.role == "Analyst" and summary["tools"] == ["report_planning_gaps"]
                 and type(gaps) is list and gaps and all(k in PLANNING_GAPS for k in gaps)

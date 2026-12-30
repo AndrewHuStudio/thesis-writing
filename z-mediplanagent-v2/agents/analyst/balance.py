@@ -43,10 +43,17 @@ def audit(basis, rooms):
         problem("departments", "missing")
         return report
 
+    # Downstream service contacts need independent capacity, not a second
+    # entry into the count of unique visits to this floor.
+    visits = [row for row in rows if not row.get("service")]
+    if not visits:
+        problem("departments", "missing")
+        return report
+
     def target(key):
         if key in basis:
             return number(basis, key, positive=True)
-        parts = [_number(row.get(key)) for row in rows]
+        parts = [_number(row.get(key)) for row in visits]
         if None in parts:
             problem(key, "missing")
             return None
@@ -84,7 +91,7 @@ def audit(basis, rooms):
 
         arrivals = number(row, "first_peak", prefix)
         extra = number(row, "other_peak", prefix) if "other_peak" in row else 0
-        if arrivals is not None:
+        if arrivals is not None and not row.get("service"):
             first_parts.append(arrivals)
 
         allocated = None
@@ -101,7 +108,7 @@ def audit(basis, rooms):
                             actual=_display(allocated))
                 if "daily" not in row:
                     allocated = expected
-        if allocated is not None:
+        if allocated is not None and not row.get("service"):
             daily_parts.append(allocated)
 
         minutes = rate = None
@@ -144,7 +151,7 @@ def audit(basis, rooms):
     for dept in positions.keys() - seen:
         problem("rooms", "unassigned_positions", department=dept, rooms=pools[dept])
     for key, expected, parts in (("daily", daily, daily_parts), ("first_peak", first, first_parts)):
-        if len(parts) == len(rows):
+        if len(parts) == len(visits):
             total = sum(parts)
             report[key] = _display(total)
             if expected is not None and total != expected:
