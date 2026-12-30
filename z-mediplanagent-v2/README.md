@@ -1,5 +1,9 @@
 # MediPlan V2
 
+[React 前端与本机预检](frontend/README.md) · [知识库加工、冻结 MLP 与历史实验](research/README.md) · [研发记录](docs/开发进度.md)
+
+本目录维护唯一的应用后端。浏览器端可以独立演示四角色协作，也可以提交真实文件进行离线检查。演示进度不代表正式任务状态。模型权重与训练仍由同级 [MediGraph](../m-MediGraph/README.md) 管理。
+
 **Windows 和 macOS 均支持缺项委派及四角色完整设计。** 两种任务分别授权。见[个人研究安装](#个人研究安装)。开发目录默认离线。已安装的任务继续使用各自审核时的构建和权限。
 
 ## Core 与 Shared 如何分工
