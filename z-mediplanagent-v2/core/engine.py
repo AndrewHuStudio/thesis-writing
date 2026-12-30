@@ -132,7 +132,11 @@ def describe(role, allowed, *, reads=None, context=None):
     for tool in role.tools:
         if tool.name not in allowed[role.name]:
             continue
+        if tool.required_goal and (context or {}).get("goal") != tool.required_goal:
+            continue
         if tool.offer_when_ready and not set(tool.inputs) <= ready:
+            continue
+        if tool.name == "publish_design_organization" and "predictions" in ready:
             continue
         if tool.name == "request_revision":
             evidence = [key for key in tool.history if key in ready]
@@ -159,7 +163,7 @@ def describe(role, allowed, *, reads=None, context=None):
             "不传自由文本，不改变委派、成果或约束。", discussion_schema(role.name, allowed))
     if role.name == "Lead" and "delegate" in allowed["Lead"]:
         goals = delegation_goals(role, allowed, replying={m["to"] for m in pending(messages)}, available=ready)
-        # This solver has no independently selectable strategy. Wait for changed inputs.
+        # Local alternatives are tried before publishing. Do not repeat a published unknown.
         if layout.get("status") == "unknown" and "Layout" in goals:
             solves = {d.goal for d in role.delegations if "solve_layout" in d.tools}
             goals["Layout"] = [goal for goal in goals["Layout"] if goal not in solves]
@@ -216,6 +220,7 @@ def use_tool(session, permissions, role, name, args, turn, task_id, goal, guard,
     session.reads.check_task(role.name, task_id, goal)
     tool = next((entry for entry in role.tools if entry.name == name), None)
     require(tool and set(tool.inputs + tool.history) <= set(role.reads), "undeclared_tool")
+    require(not tool.required_goal or tool.required_goal == goal, "tool_denied")
     validate_call(tool.schema, args)
     if tool.once_per_version:
         with session.reads.lock:
@@ -248,7 +253,7 @@ def _execute(session, role, tool, args, turn, task_id, goal, guard, sequence, pe
     require(not tool.once_per_version or not result.publish, "invalid_once")
     terminal = terminal_state(role.name, tool.name, result)
     stage = permissions.stop_after
-    if stage and not terminal and tool.name == "publish_" + stage and set(result.publish) == {stage}:
+    if stage in ("brief", "topology") and not terminal and set(result.publish) == {stage}:
         terminal = stage + "_ready"
     observation = None
     if sequence is not None:

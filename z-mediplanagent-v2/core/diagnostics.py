@@ -14,7 +14,7 @@ ISSUES = SPATIAL_ISSUES | {
     "reciprocal_mismatch", "hourly_shortage", "outside_one_day", "daily_shortage",
     "unassigned_positions", "total_mismatch", "duplicate", "inverted_area", "duplicate_access",
     "unavailable_station", "repeated_station", "invalid_pair", "unauthorized_passage",
-    "unknown_or_repeated_candidate", "review_door_disagreement", "entrance_mismatch", "entrance_access",
+    "prediction_review_required", "unknown_or_repeated_candidate", "review_door_disagreement", "entrance_mismatch", "entrance_access",
     "source_function_mismatch", "geometry_input", "unconfirmed_capacity", "observation_mismatch",
     "observation_distribution", "waiting_count_mismatch",
 }

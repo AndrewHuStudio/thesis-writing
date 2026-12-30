@@ -19,6 +19,8 @@ def delegation_goals(lead, allowed, *, replying=(), available=None):
         for option in lead.delegations:
             if option.role not in allowed or not set(option.tools) <= set(allowed[option.role]):
                 continue
+            if available is not None and "predictions" in available and "publish_design_organization" in option.tools:
+                continue
             authorized.add(option.role)
             if available is None or set(option.inputs) <= available:
                 goals.setdefault(option.role, []).append(option.goal)

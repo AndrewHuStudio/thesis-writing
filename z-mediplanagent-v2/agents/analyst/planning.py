@@ -7,6 +7,7 @@ from unicodedata import normalize
 from core.contracts import Result
 from core.data import require
 from core.schema import POSITIVE, TEXT, array, checked, record
+from shared.commission_tables import daily_scope
 from shared.knowledge import read_many
 from shared.requirements import bind
 from shared.spatial_program import planning_context
@@ -56,26 +57,6 @@ def _derive(values):
 
 
 PLANNING_INPUTS = {"daily", "first_peak", "other_peak", "hours", "service_rate"}
-
-
-def _daily_scope(contract):
-    """Count floor visits and named subsets, never an external or repeat service."""
-    floor, estimates, duplicate = set(), {}, set()
-    for row in contract.get("spatial", {}).get("demand", ()):
-        if row["metric"] != "daily":
-            continue
-        if row["scope"] == "single_storey":
-            floor.add(row["value"])
-        elif row["scope"] == "department":
-            name = row["name"]
-            if name in estimates:
-                duplicate.add(name)
-            estimates[name] = row
-    for name in duplicate:
-        del estimates[name]
-    total = next(iter(floor)) if len(floor) == 1 else None
-    balanced = total and not duplicate and sum(row["value"] for row in estimates.values()) == total
-    return total, estimates, balanced
 
 
 def _department(work, name, contract, proposed, conflict, estimate):
@@ -140,7 +121,7 @@ def _proposal_issues(proposals, eligible, contract):
 def assess(args, work):
     version = work.versions["project"]
     contract = bind(work.data["project"], version)
-    floor, estimates, balanced = _daily_scope(contract)
+    floor, estimates, balanced = daily_scope(contract)
     names = [name for name in contract["unprovided"] if name not in ("医院", "全院", "本层", "门诊", "全院门诊")]
     issues = list(_proposal_issues(args["proposals"], set(names) | estimates.keys(), contract))
     if issues:

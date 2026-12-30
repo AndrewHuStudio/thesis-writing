@@ -8,6 +8,7 @@ from core.contracts import Result
 from core.supplements import commission_text
 from core.records import issues_for_ids, require_current
 from .balance import audit
+from .room_batches import add_batches
 from .evidence import check
 
 
@@ -91,11 +92,8 @@ def _assemble(args, work):
         return problem
     old = work.data.get("draft")
     if "draft_version" not in args:
-        proposal = dict(project_version=args["project_version"], basis=args["basis"],
-                        assumptions=args["assumptions"], rooms=args.get("rooms", []))
-        if old and any(old[k] != v for k, v in proposal.items()):
-            return require_current(work, draft=0)
-        return proposal
+        return dict(project_version=args["project_version"], basis=args["basis"],
+                    assumptions=args["assumptions"], rooms=args.get("rooms", []))
 
     problem = require_current(work, draft=args["draft_version"])
     if problem:
@@ -222,6 +220,14 @@ def save(args, work):
     draft = _assemble(args, work)
     if isinstance(draft, Result):
         return draft
+    if "room_batches" in args:
+        issues = add_batches(draft, args["room_batches"])
+        if issues:
+            return _invalid(issues)
+    old = work.data.get("draft")
+    # Compare the complete expansion so only a true replay may omit the version.
+    if old and "draft_version" not in args and any(old[k] != v for k, v in draft.items()):
+        return require_current(work, draft=0)
     project = work.data["project"]
     requirements = bind(project, work.versions["project"])
     issues = list(_scope_names(draft["basis"], requirements, commission_text(project)))
@@ -234,7 +240,6 @@ def save(args, work):
     if isinstance(evidence, Result):
         return evidence
     output = {"audit": report, "stations": {} if report["issues"] else stations(draft["rooms"])}
-    old = work.data.get("draft")
     # A revision addressed elsewhere cannot invalidate that role's own evidence.
     revision = work.versions.get("revision", 0)
     if old and all(old[k] == v for k, v in draft.items()):

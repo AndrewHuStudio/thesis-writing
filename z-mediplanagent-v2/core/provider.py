@@ -165,12 +165,13 @@ def _bounded_io(sock, seconds):
             raise _WindowTimeout() from None
 
 
-def _exchange(session, sequence, guard, expires, open_connection, write):
+def _exchange(session, sequence, guard, expires, open_connection, write, *, autonomous=False):
     """One confirmed debit. Only an observed HTTP response changes unknown to responded."""
     started = monotonic()
     valid_until = started + (expires - time())
-    # Share two original 60 s windows between setup and first response. The
-    # non-streaming provider can spend the unused connection time on generation.
+    # Autonomous tools return a complete JSON document. Generation may delay
+    # even the first header. Share the existing total deadline with body reads;
+    # connection, write, body-idle and signed expiry limits remain in force.
     headers_by = started + 2 * SOCKET_LIMIT
     body_by = headers_by + SOCKET_LIMIT
     phase, delivery, status = "pre_request", "not_sent", None
@@ -219,7 +220,8 @@ def _exchange(session, sequence, guard, expires, open_connection, write):
             write(connection)
             timing["written_ms"] = elapsed()
         phase = "wait_response"
-        with _bounded_io(sock, remaining(headers_by, 2 * SOCKET_LIMIT, stage=phase)):
+        response_by = body_by if autonomous else headers_by
+        with _bounded_io(sock, remaining(response_by, response_by - started, stage=phase)):
             response = _getresponse(connection, timing, elapsed)
             resources.callback(response.close)
             delivery = "responded"
@@ -324,7 +326,8 @@ def execution(envelope, action, initial, build, version, catalog, roles, prompts
 
         try:
             return _exchange(session, sequence, guard, scope["expires"],
-                             lambda seconds: HTTPSConnection(endpoint.hostname, timeout=seconds), write)
+                             lambda seconds: HTTPSConnection(endpoint.hostname, timeout=seconds), write,
+                             autonomous=permissions.autonomous)
         except Denied as error:
             stopped.set()
             if permissions.autonomous and session.safe_service_pause(sequence):

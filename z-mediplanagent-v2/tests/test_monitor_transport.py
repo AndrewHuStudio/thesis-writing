@@ -13,7 +13,7 @@ from core.budget import PauseRequested
 from core.data import Denied, fingerprint
 from core.host import Host, MODEL, journal_path
 from core.receipts import ReadOnlyJournal
-from core.runtime import collaborate
+from core.runtime import collaborate, prepare_turn
 from test_core_outbound import specimen
 from test_core_transport import Offline
 
@@ -31,7 +31,7 @@ class MonitoredTransport(unittest.TestCase):
                                    expires=int(time())+120, endpoint=self.host.endpoint, model=MODEL, limit=None,
                                    autonomous=True)
 
-    def exercise(self, stream, *, resume=False, decision=None):
+    def exercise(self, stream, *, resume=False, decision=None, single=False):
         action = "resume" if resume else "run"
         scope = self.scope | dict(action=action, decision=decision or action, revision=int(resume))
         with (patch.object(provider, "authenticate", return_value=(self.host, scope)),
@@ -40,7 +40,48 @@ class MonitoredTransport(unittest.TestCase):
               patch.dict(os.environ, MEDIPLAN_V2_API_KEY="fixture"),
               provider.execution({}, action, self.initial, lambda: "test", "test",
                                  self.catalog, self.roles, self.prompts) as resources):
-            collaborate(self.roles, self.prompts, self.initial["project"]["commission"], *resources)
+            goal = self.initial["project"]["commission"]
+            if single:
+                session, permissions, _, complete = resources
+                frame = prepare_turn(self.roles, self.prompts, session, permissions, "Lead", goal, "1" * 32)
+                return complete("Lead", fingerprint(1), frame.messages, frame.definitions)
+            collaborate(self.roles, self.prompts, goal, *resources)
+
+    def test_nonstreaming_generation_can_use_the_remaining_total_window_only_once(self):
+        self.scope["expires"] = int(time()) + 300
+        clock = [0.0]
+
+        def headers():
+            if stream.timeout < 150:
+                raise TimeoutError()
+            clock[0] += 150
+            return b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n"
+
+        def body():
+            self.assertLessEqual(stream.timeout, 30)
+            return b"{}"
+
+        stream = Offline((headers, body))
+        with patch.object(provider, "monotonic", side_effect=lambda: clock[0]):
+            self.assertEqual(self.exercise(stream, single=True), (1, {}))
+        self.assertEqual((stream.posts, stream.connections), (1, 1))
+        step, = self.journal.usage("offline")["steps"]
+        self.assertEqual(step["elapsed_ms"], 150000)
+
+    def test_nonstreaming_wait_does_not_give_the_body_a_fresh_full_window(self):
+        self.scope["expires"] = int(time()) + 300
+        clock = [0.0]
+
+        def late_headers():
+            clock[0] += 181
+            return b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\n\r\n"
+
+        stream = Offline((late_headers, b"{}"))
+        with patch.object(provider, "monotonic", side_effect=lambda: clock[0]):
+            with self.assertRaisesRegex(Denied, "timeout"):
+                self.exercise(stream)
+        self.assertEqual((stream.reads, stream.posts), (1, 1))
+        self.assertEqual(self.journal.usage("offline")["terminal"], "blocked")
 
     def test_connection_failure_keeps_checkpoint_and_only_fresh_grant_can_try_again(self):
         offline = Offline(connect=ConnectionRefusedError())

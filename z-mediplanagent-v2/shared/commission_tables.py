@@ -87,7 +87,7 @@ def _scene(label, route, sources):
 def _visits(text, source, metric):
     # A stated whole-department total never becomes a floor total. This also
     # preserves work outside the commission, without making it a new service.
-    for piece in re.split("[,;]", text):
+    for piece in re.split(r"[,;]|(?<=人次)(?=首层|本层|门诊部)", text):
         match = re.search(r"(?:^|其中)(门诊部|首层|本层|[\u4e00-\u9fff]{1,24}?)(约)?(\d+)人次(另计)?", piece)
         if not match:
             continue
@@ -110,7 +110,7 @@ RESTRICTED = re.compile(
     r"|[0-9一二两三四五六七八九十]+(?:间|个房间)|每日\d|日量\d|(?:患者|医护|洁物|污物|标本|药品)从")
 HEADING = re.compile(
     r"(?:[一二三四五六七八九十]+、.{1,32}|[图表]\d+.{1,60}|.{1,50}设计任务书"
-    r"|设计分工|主要设计依据|提交成果|.{1,12}(?:用房估算|接待安排))")
+    r"|〔PDF第[0-9]+页(?:为附图,图面另核)?〕|设计分工|主要设计依据|提交成果|.{1,12}(?:用房估算|接待安排))")
 BACKGROUND = re.compile(
     r"我方拟|设计范围见|请结合场地|.{1,15}人口密集|项目拟选址|根据.{1,25}统计|本项目核心服务人口"
     r"|规模依据|本项目取约|服务人口、|用地.{1,5}角|.{1,10}设计范围由|其余.{1,20}用地|退距均由"
@@ -235,3 +235,23 @@ def extract(commission, clauses, functions, journey):
     spatial = dict(scenarios=scenarios, demand=demand, circulation_review=sorted(review),
                    function_sources=sources)
     return categories, uses, {key: rows for key, rows in spatial.items() if rows}
+
+
+def daily_scope(contract):
+    """Count floor visits and named subsets, never an external or repeat service."""
+    floor, estimates, duplicate = set(), {}, set()
+    for row in contract.get("spatial", {}).get("demand", ()):
+        if row["metric"] != "daily":
+            continue
+        if row["scope"] == "single_storey":
+            floor.add(row["value"])
+        elif row["scope"] == "department":
+            name = row["name"]
+            if name in estimates:
+                duplicate.add(name)
+            estimates[name] = row
+    for name in duplicate:
+        del estimates[name]
+    total = next(iter(floor)) if len(floor) == 1 else None
+    balanced = total and not duplicate and sum(row["value"] for row in estimates.values()) == total
+    return total, estimates, balanced

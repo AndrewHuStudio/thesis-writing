@@ -3,6 +3,9 @@ from core.contracts import Result, Tool
 from core.schema import record
 
 
+INDEPENDENT_ORGANIZATION = "依据当前房表和行程独立设计组织，说明未采用预测的理由并核验接面与入口"
+
+
 def _commission(args, work):
     project = work.data.get("project")
     if not (project and project.get("commission") and (project.get("layout_site") or project.get("source_sha256"))

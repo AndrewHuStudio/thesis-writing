@@ -8,7 +8,7 @@ from .search import can_descend, search as find_witness
 __all__ = ("solve",)
 
 
-def solve(*, site: dict, brief: dict, topology: dict) -> dict:
+def solve(*, site: dict, brief: dict, topology: dict, decisions=()) -> dict:
     """Negative proofs are scoped to area, the declared door graph, or required box contacts."""
     measurements = {}
 
@@ -37,7 +37,7 @@ def solve(*, site: dict, brief: dict, topology: dict) -> dict:
         return reject("unknown", "span_opening_conflict", max_span=problem.max_span / 1000,
                       prototype_door_width=DOOR_WIDTH / 1000, column_size=problem.column_size / 1000)
 
-    geometry = find_witness(problem, measurements)
+    geometry = find_witness(problem, measurements, decisions=decisions)
     measurements["rejected"] = dict(measurements["rejected"])
     if geometry is None:
         if measurements.get("work_exhausted"):

@@ -3,7 +3,7 @@ from core.contracts import Delegation, Result, Role
 from shared import geometry
 from core.schema import TEXT, VERSION, array, checked, record
 from core.records import require_current
-from .._commission import commission
+from .._commission import INDEPENDENT_ORGANIZATION, commission
 
 TARGETS = {"Analyst": "brief", "Topology": "topology", "Layout": "layout"}
 TARGET = {"type": "string", "enum": list(TARGETS)}
@@ -22,6 +22,8 @@ OBJECTIVES = (
     Delegation("Topology", "核对逐房语义并生成本版关系候选", ("predict_access",), inputs=("brief",)),
     Delegation("Topology", "复核本版候选、入口和通行权限，发布组织", ("read_predictions", "publish_topology"),
                inputs=("brief", "predictions")),
+    Delegation("Topology", INDEPENDENT_ORGANIZATION,
+               ("publish_design_organization",), inputs=("project", "brief")),
     Delegation("Topology", "核对任务书的空间关系与待核项", ("read_commission",)),
     Delegation("Layout", "依据本版任务书和通行组织求解，核验候选与冲突", ("solve_layout",),
                inputs=("project", "brief", "topology")),

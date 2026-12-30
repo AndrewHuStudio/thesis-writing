@@ -17,11 +17,12 @@ def array(item, minimum=1):
     return {"type": "array", "items": item, "minItems": minimum}
 
 
-def checked(name, description, schema, run, *, inputs, history=(), offer_when_ready=False):
+def checked(name, description, schema, run, *, inputs, history=(), offer_when_ready=False, required_goal=None):
     def execute(args, work):
         try:
             return run(args, work)
         except OverflowError:
             return Result({"owner": work.role, "issues": [{"path": "$", "code": "numeric_range"}]},
                           error="invalid_input")
-    return Tool(name, description, schema, execute, inputs=inputs, history=history, offer_when_ready=offer_when_ready)
+    return Tool(name, description, schema, execute, inputs=inputs, history=history,
+                offer_when_ready=offer_when_ready, required_goal=required_goal)

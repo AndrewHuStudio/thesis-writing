@@ -23,7 +23,8 @@ from test_core_outbound import specimen
 class NativeTurns(unittest.TestCase):
     def start(self, project, *, evidence=()):
         self.roles, names, self.prompts = assemble()
-        excluded = {"request_revision", "report_planning_gaps", "plan_demand"}
+        excluded = {"request_revision", "report_planning_gaps", "plan_demand",
+                    "publish_design_organization", "trial_layout"}
         if not evidence:
             excluded.update({"search_knowledge", "read_evidence"})
         tools = {r: tuple(t for t in ts if t not in excluded) for r, ts in names.items()}

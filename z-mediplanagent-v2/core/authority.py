@@ -104,8 +104,11 @@ def wait_review(evidence, catalog, *, planning=False):
     return scope, _permissions(scope, catalog)
 
 
-def _design_tools(project_view):
+def _design_tools(project_view, catalog):
     tools = {role: list(names) for role, names in DESIGN_TOOLS.items()}
+    for role, name in (("Layout", "trial_layout"), ("Topology", "publish_design_organization")):
+        if name in catalog[role]:
+            tools[role].append(name)
     if project_view is not None:
         tools["Analyst"].append("plan_demand")
         tools["Lead"].append("wait_for_supplement")
@@ -115,7 +118,7 @@ def _design_tools(project_view):
 def design_review(catalog, *, project_view=None):
     """Unsigned design profile. Keep the two-role wait grant independent."""
     scope = dict(disclosure="role_context_tools_same_role_validation", parallel=False, repair=True,
-                 tools=_design_tools(project_view), evidence=[])
+                 tools=_design_tools(project_view, catalog), evidence=[])
     if project_view is not None:
         scope["project_view"] = project_view
     return scope, _permissions(scope, catalog)
@@ -158,7 +161,8 @@ def _permissions(scope, catalog):
                 "invalid_permissions")
     elif stop:
         owner = "Analyst" if stop == "brief" else "Topology"
-        require("delegate" in allowed["Lead"] and "publish_" + stop in allowed.get(owner, ())
+        publishers = {"publish_brief"} if stop == "brief" else {"publish_topology", "publish_design_organization"}
+        require("delegate" in allowed["Lead"] and publishers.intersection(allowed.get(owner, ()))
                 and "Layout" not in allowed
                 and (stop != "brief" or "Topology" not in allowed), "invalid_permissions")
     view = scope.get("project_view")
@@ -166,6 +170,6 @@ def _permissions(scope, catalog):
         require(type(view) is str and re.fullmatch("[a-f0-9]{64}", view)
                 and not (stop or evidence or scope["parallel"]) and repair
                 and scope["disclosure"] == "role_context_tools_same_role_validation"
-                and allowed == _design_tools(view), "invalid_scope")
+                and allowed == _design_tools(view, catalog), "invalid_scope")
     return Permissions({k: tuple(v) for k, v in allowed.items()}, scope["parallel"], scope["disclosure"],
                        tuple(evidence), stop, repair, scope.get("expires"), scope.get("supplements"), autonomous, view)

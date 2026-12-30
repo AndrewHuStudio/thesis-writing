@@ -6,6 +6,18 @@ from shared.spatial.inputs import Unsupported, read
 from shared.spatial.precheck import check_area, check_organization_graph
 
 
+def expand_links(option):
+    """One compact declaration can authorize several explicit, individually checked pairs."""
+    links, origins = [], []
+    for index, row in enumerate(option["links"]):
+        grouped = isinstance(row["b"], list)
+        path = f"links[{index}]"
+        for j, target in enumerate(row["b"] if grouped else [row["b"]]):
+            links.append(dict(row, b=target))
+            origins.append((path, f"{path}.b[{j}]" if grouped else None))
+    return dict(option, links=links), origins
+
+
 def _identity(problem):
     # Room IDs belong to the same brief. Reverse links, reasons and array order are immaterial.
     links = frozenset((frozenset((r["a"], r["b"])), r["kind"], frozenset(r["actors"])) for r in problem.links)
@@ -45,6 +57,7 @@ def compare(args, work, *, single_box=True):
         return Result(dict(owner="Topology", key="project"), error="missing_dependency")
     results, seen = [], {}
     for option in args["options"]:
+        option, _ = expand_links(option)
         try:
             interfaces = group_interfaces(brief, option)
             problem = read(site, brief, option | {"group_interfaces": interfaces})

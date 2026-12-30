@@ -56,6 +56,7 @@ class Tool:
     history: tuple[str, ...] = ()
     once_per_version: tuple[str, ...] = ()
     offer_when_ready: bool = False
+    required_goal: str | None = None
 
 
 @dataclass(frozen=True)

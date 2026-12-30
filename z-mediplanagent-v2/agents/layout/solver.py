@@ -3,7 +3,7 @@ from core.contracts import Result
 from shared.geometry import failure
 
 
-def solve(problem, *, method="rectangle"):
+def solve(problem, *, method="rectangle", decisions=()):
     try:
         if method == "rectangle":
             from .layout_engine import solve as native_solve
@@ -12,7 +12,10 @@ def solve(problem, *, method="rectangle"):
     except ImportError:
         return failure("missing_dependency")
     try:
-        result = native_solve(**problem) if method == "rectangle" else native_solve(**problem, method=method)
+        if method == "rectangle":
+            result = native_solve(**problem, decisions=decisions)
+        else:
+            result = native_solve(**problem, method=method)
     except (ValueError, TypeError, KeyError, ArithmeticError, OSError, RuntimeError):
         return failure("solver_failed")
     if (not isinstance(result, dict)

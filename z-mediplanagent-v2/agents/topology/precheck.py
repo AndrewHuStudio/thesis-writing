@@ -4,7 +4,7 @@ from shared.spatial.inputs import Problem, Unsupported, read
 from shared.spatial.precheck import check_area, organization_conflict
 
 
-def _locations(problem: Problem, conflict, measurements):
+def _locations(problem: Problem, conflict, measurements, origins):
     code = conflict["code"]
     if code == "minimum_exceeds_buildable":
         gap = measurements["minimum_area"] - measurements["buildable_area"]
@@ -38,11 +38,12 @@ def _locations(problem: Problem, conflict, measurements):
                 continue
         elif link["kind"] == "indirect" or not {a, b}.issubset(conflict["rooms"]):
             continue
-        yield dict(path=f"links[{i}].kind", code=code, kind=link["kind"], actors=link["actors"],
+        path, member = origins[i] if origins is not None else (f"links[{i}]", None)
+        yield dict(path=member or path + ".kind", code=code, kind=link["kind"], actors=link["actors"],
                    room_indices=[indices[a], indices[b]])
 
 
-def check_organization(site, brief, org, *, single_box=True):
+def check_organization(site, brief, org, *, single_box=True, origins=None):
     try:
         problem = read(site, brief, org)
     except Unsupported:
@@ -56,7 +57,9 @@ def check_organization(site, brief, org, *, single_box=True):
     conflict = conflict or organization_conflict(problem, single_box=single_box)
     if not conflict:
         return None
-    proof = {key: org[key] for key in ("project_version", "brief_version", "predictions_version")}
+    proof = {key: org[key] for key in ("project_version", "brief_version")}
+    if "predictions_version" in org:
+        proof["predictions_version"] = org["predictions_version"]
     proof.update(conflict=conflict, measurements=measurements)
-    issues = list(_locations(problem, conflict, measurements))
+    issues = list(_locations(problem, conflict, measurements, origins))
     return Result(dict(owner="Topology", issues=issues, precheck=proof), error="invalid_organization")

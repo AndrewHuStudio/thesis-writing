@@ -7,6 +7,7 @@ from .coverage import rejection
 from .drafts import review, save, stations
 from .evidence import check, decision, knowledge_tools
 from .planning import plan_demand
+from .room_batches import batch_schema
 from .availability import waiting_tools
 
 
@@ -29,11 +30,13 @@ journey = record(id=TEXT, actor=ACTOR, stops=array(TEXT, 2),
 
 # Core revalidates the saved document using the same schema as the tool.
 program = record(project_version=VERSION, basis=basis, rooms=array(room, 0),
-                 assumptions=array(TEXT, 0), draft_version=VERSION, replace_ids=array(TEXT),
-                 optional=("basis", "rooms", "assumptions", "draft_version", "replace_ids"))
+                 room_batches=array(batch_schema(room)), assumptions=array(TEXT, 0),
+                 draft_version=VERSION, replace_ids=array(TEXT),
+                 optional=("basis", "rooms", "room_batches", "assumptions", "draft_version", "replace_ids"))
 program.update({
     "if": {"required": ["draft_version"]},
-    "then": {"anyOf": [{"required": ["rooms"]}, {"required": ["basis"]}],
+    "not": {"required": ["rooms", "room_batches"]},
+    "then": {"anyOf": [{"required": ["rooms"]}, {"required": ["room_batches"]}, {"required": ["basis"]}],
              "properties": {"rooms": {"minItems": 1}}},
     "else": {"required": ["basis", "assumptions"]},
     "dependentRequired": {"replace_ids": ["draft_version", "rooms"]},
@@ -96,7 +99,8 @@ role = Role("Analyst", "analyst.md", (
             record(gaps=array({"enum": list(PLANNING_GAPS)}) | {"uniqueItems": True}),
             lambda args, work: Result({"gaps": args["gaps"]}), inputs=("project",),
             history=("revision", "draft")),
-    checked("audit_program", "先交依据、假设及分组范围，可附整套房表。按当前 draft_version 分批增补 rooms，"
+    checked("audit_program", "首批交 basis、assumptions。用 room_batches 按用途、数量、原文依据和逐房参数生成房表与范围。"
+            "续批只带 project_version、draft_version 和 room_batches。也可用 rooms 逐房提交，"
             "group 是科内组团。area_targets 仅用于科室或组团的使用面积核对。"
             "修订时 replace_ids 与房表逐项对应。缺项只存草稿，核齐才给站点。",
             program, save, inputs=("project",), history=("draft", "revision")),

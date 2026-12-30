@@ -154,7 +154,7 @@ def approach_origin(entry, size, bounds, padding):
                  for k in (0, 1))
 
 
-def search(problem, measurements, *, attempt_limit=ATTEMPTS):
+def search(problem, measurements, *, attempt_limit=ATTEMPTS, decisions=()):
     adjacent = {rid: set() for rid in problem.rooms}
     approaches = Counter(entry["room"] for entry in problem.entries)
     widths = Counter()
@@ -165,6 +165,10 @@ def search(problem, measurements, *, attempt_limit=ATTEMPTS):
             adjacent[b].add(a)
             if link["kind"] != "wall":
                 widths[frozenset((a, b))] += DOOR_WIDTH if link["kind"] in DOORS else WINDOW_WIDTH
+    sides = {rid: [] for rid in problem.rooms}
+    for lower, upper, axis in decisions:
+        sides[lower].append((axis + 2, upper, axis))
+        sides[upper].append((axis, lower, axis + 2))
     xs, ys = zip(*problem.buildable)
     # Inward bounds restrict the grid only. Test every trial against the survey.
     bounds = ceil(min(xs)), ceil(min(ys)), floor(max(xs)), floor(max(ys))
@@ -196,6 +200,7 @@ def search(problem, measurements, *, attempt_limit=ATTEMPTS):
                     -problem.rooms[rid].minimum, rank[rid])
 
         rid = min(problem.rooms.keys() - boxes.keys(), key=priority)
+        fixed = [(edge, boxes[other][opposite]) for edge, other, opposite in sides[rid] if other in boxes]
         required = {}
         for key in sorted(adjacent[rid] & boxes.keys(), key=rank.get):
             width = widths[frozenset((rid, key))]
@@ -228,6 +233,8 @@ def search(problem, measurements, *, attempt_limit=ATTEMPTS):
                     truncated = True
                     return None
                 box = x, y, x + w, y + h
+                if fixed and any(box[edge] != value for edge, value in fixed):
+                    continue
                 if box in seen:
                     continue
                 if len(seen) + empty >= limit:

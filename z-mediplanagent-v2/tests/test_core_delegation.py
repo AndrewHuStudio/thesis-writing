@@ -24,7 +24,8 @@ from test_core_outbound import specimen
 class DelegatedGoals(unittest.TestCase):
     def start(self, project):
         self.roles, names, self.prompts = assemble()
-        tools = {name: tuple(t for t in allowed if t != "request_revision") for name, allowed in names.items()}
+        excluded = {"request_revision", "publish_design_organization", "trial_layout"}
+        tools = {name: tuple(t for t in allowed if t not in excluded) for name, allowed in names.items()}
         self.assertEqual({k: len(v) for k, v in tools.items()},
                          {"Lead": 6, "Analyst": 8, "Topology": 6, "Layout": 2})
         self.access = Permissions(tools, False, "role_context_tools_same_role_validation")

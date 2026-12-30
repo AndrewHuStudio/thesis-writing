@@ -1,4 +1,6 @@
 """Expose only verified planning facts derived from the current project and authorized rooms."""
+from collections import Counter
+
 from shared.commission_tables import table_functions
 from shared.medigraph import METHODS
 from shared.spatial_program import derive, group_interfaces
@@ -59,6 +61,10 @@ def program_document(policy, key, data):
                    if row["name"] not in listed and row["quote"] not in listed]
         clean_strings(pending)
         result["unlisted_functions"] = pending
+        count = Counter((room["department"], room["function"]) for room in data["rooms"])
+        result["room_shortfalls"] = [
+            dict(scope_index=i, missing=missing) for i, row in enumerate(data["basis"].get("scope", ()))
+            if (missing := row["count"] - count[row["department"], row["function"]]) > 0]
     if program is not None:
         if policy.role.name in ("Topology", "Layout"):
             # Derive creates fresh group rows. A singleton's primary data already travels in rooms.
@@ -72,17 +78,27 @@ def program_document(policy, key, data):
 
 
 def organization_document(policy, data, brief):
-    fields = ("brief_version", "predictions_version", "reviews", "strategy", "links", "entrances")
+    independent = data.get("method") == "AI_design"
+    fields = ("brief_version", "strategy", "links", "entrances")
+    if not independent:
+        fields += ("predictions_version", "reviews")
     fields += tuple(k for k in ("journey_routes", "waiting_services") if k in data)
     expected = {*fields, "project_version", "brief_digest", "method"}
+    if independent:
+        require(data.get("reviews") == [], "disclosure_denied")
+        expected.add("reviews")
+    else:
+        require(data.get("method") in METHODS, "disclosure_denied")
+    require(all(type(link["b"]) is str for link in data["links"]), "disclosure_denied")
     interfaces = group_interfaces(brief, data) if brief else []
     if interfaces:
         expected.add("group_interfaces")
         require(encode(data.get("group_interfaces")) == encode(interfaces), "disclosure_denied")
-    require(data.keys() == expected and type(data["project_version"]) is int and data["method"] in METHODS,
-            "disclosure_denied")
+    require(data.keys() == expected and type(data["project_version"]) is int, "disclosure_denied")
     result = {k: data[k] for k in fields}
-    policy.arguments("publish_topology", result)
+    policy.arguments("publish_design_organization" if independent else "publish_topology", result)
+    if independent:
+        result["reviews"] = []
     result.update(project_version=data["project_version"], method=data["method"])
     if interfaces:
         result["group_interfaces"] = interfaces

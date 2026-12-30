@@ -51,6 +51,7 @@ class SourceHandoffs(NativeTurns):
         planning = self.visible(analyst)[0]["receipts"][0]["planning"]
         self.assertEqual([(r["scope"], r["value"]) for r in planning["demand"]],
                          [("outpatient", 64), ("single_storey", 64), ("department", 64)])
+        self.assertEqual(planning["departments_for_proposals"], [{"department": "诊疗", "source": 2}])
         scenario, = planning["scenarios"]
         self.assertEqual(scenario["actors"], ["patient"])
         draft = self.act(analyst, "audit_program", **capacity(2))
@@ -134,3 +135,46 @@ class SourceHandoffs(NativeTurns):
         self.act(analyst, "publish_brief", **dict(response, draft_version=2))
         data = self.handoff(analyst, {"draft": 2, "brief": 1})
         self.assertEqual(len(data["brief"]["rooms"]), 2)
+
+    def test_design_without_predictions_passes_the_current_rooms_and_local_trial_to_layout(self):
+        from core.runtime import delegate_frame
+
+        self.plan()
+        goal = next(o.goal for o in self.roles["Lead"].delegations if o.tools == ("publish_design_organization",))
+        topology = delegate_frame(self.roles, self.prompts, self.session, self.access, self.parent,
+                                  {"role": "Topology", "goal": goal})
+        args = organization()
+        del args["predictions_version"], args["reviews"]
+        args["strategy"] = "依据复诊行程和独立后勤入口直接组织两个房间，未使用预测"
+        self.act(topology, "publish_design_organization", **args)
+        data = self.handoff(topology, {"topology": 1})
+        self.assertNotIn("predictions", data)
+        self.assertNotIn("predictions_version", data["topology"])
+        self.assertEqual(data["topology"]["method"], "AI_design")
+        layout = self.child("Layout")
+        self.assertEqual(self.visible(layout)[0]["data"]["topology"]["strategy"], args["strategy"])
+        attempt = dict(brief_version=1, topology_version=1, placements=[dict(anchor=0, room=1, side="y_max")])
+        trial = self.act(layout, "trial_layout", **attempt)
+        self.assertEqual(trial["result"]["published"], {})
+        layout = self.current(layout, trial)
+        evidence = self.visible(layout)[0]["receipts"][0]["trial"]
+        self.assertEqual(evidence["status"], "feasible")
+        self.assertGreater(evidence["contact_mm"][0], 0)
+        self.assertEqual(evidence["placements"], attempt["placements"])
+        self.act(layout, "solve_layout", **attempt, rationale="候诊在南，北侧接诊可用医护入口")
+        selected = self.handoff(layout, {"layout": 1})
+        self.assertEqual(selected["layout"]["status"], "feasible")
+        self.assertEqual(len(selected["layout"]["candidates"]), 1)
+
+    def test_current_prediction_requires_review_and_disallows_independent_publication(self):
+        self.plan()
+        topology = self.child("Topology")
+        from core.data import Denied
+        self.assertNotIn("publish_design_organization", self.visible(topology)[1])
+        with self.assertRaisesRegex(Denied, "tool_denied"):
+            self.call(topology, "publish_design_organization", {})
+        prediction = self.act(topology, "predict_access", method="Frequency", brief_version=1, spaces=semantics())
+        topology = self.current(topology, prediction)
+        tools = self.visible(topology)[1]
+        self.assertNotIn("publish_design_organization", tools)
+        self.assertIn("publish_topology", tools)

@@ -21,9 +21,12 @@ def _read(path, limits):
 
 def intake(brief, site=None):
     """Shared path-based entry. Keep native Office/CAD files local to this adapter."""
-    suffix, raw = _read(brief, {".md": 200_000, ".txt": 200_000, ".docx": 32_000_000})
-    if suffix == ".docx":
-        from .docx_source import transcription
+    suffix, raw = _read(brief, {".md": 200_000, ".txt": 200_000, ".docx": 32_000_000, ".pdf": 32_000_000})
+    if suffix in (".docx", ".pdf"):
+        if suffix == ".pdf":
+            from .pdf_source import transcription
+        else:
+            from .docx_source import transcription
         raw = transcription(raw)
         require(len(raw) <= 200_000, "invalid_source")
     project = dict(commission=raw.decode("utf-8"), source_sha256=sha256(raw).hexdigest())

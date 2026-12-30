@@ -14,6 +14,7 @@ from .monitor import BREAKS
 from .program_projection import checked_comparison, organization_document, program_document
 from .project_view import (PRIVATE, allow, clean_strings, commissioning, exact, subset, text,
                            text_issue, verified_view)
+from shared.commission_tables import daily_scope
 from shared.medigraph import METHODS, RELATION, SCORE_MEANINGS
 from shared.requirements import bind
 from shared.spatial_program import planning_context
@@ -340,7 +341,7 @@ class Disclosure:
         if result["error"] is not None:
             allow(not result["published"])
             if "precheck" in output:
-                allow(self.role.name == "Topology" and name == "publish_topology"
+                allow(self.role.name == "Topology" and name in ("publish_topology", "publish_design_organization")
                       and result["error"] == "invalid_organization")
             brief.update(correction(result["error"], output))
             if brief.get("issues"):
@@ -349,6 +350,18 @@ class Disclosure:
             return brief
         if name == "solve_layout":
             brief["summary"] = layout_summary(output, self.permissions)
+        elif name == "trial_layout":
+            allow(self.role.name == "Layout" and self.reads is not None and not result["published"]
+                  and self.reads.matches("Layout", task, versions, name, result, self.permissions))
+            exact(output, "brief_version topology_version placements status attempts deepest_placed contact_mm")
+            self.arguments(name, {k: output[k] for k in ("brief_version", "topology_version", "placements")})
+            allow(output["brief_version"] == versions["brief"] and output["topology_version"] == versions["topology"])
+            allow(output["status"] in ("feasible", "unknown", "infeasible")
+                  and all(type(output[k]) is int and output[k] >= 0 for k in ("attempts", "deepest_placed")))
+            lengths = output["contact_mm"]
+            allow(type(lengths) is list and all(type(n) is int and n > 0 for n in lengths)
+                  and len(lengths) == (len(output["placements"]) if output["status"] == "feasible" else 0))
+            brief["trial"] = output
         elif name == "inspect_candidate":
             exact(output, "layout_version candidate_id checks pending")
             allow(type(output["layout_version"]) is int)
@@ -363,6 +376,12 @@ class Disclosure:
             allow(output["project_version"] == versions["project"])
             clean_strings(output)
             brief["planning"] = output
+            if self.permissions.project_view:
+                _, estimates, _ = daily_scope(self.requirements)
+                if estimates:
+                    names = [dict(department=k, source=row["source"]) for k, row in estimates.items()]
+                    clean_strings(names)
+                    brief["planning"] = dict(output, departments_for_proposals=names)
         elif name in ("search_knowledge", "read_evidence"):
             allow(self.role.name == "Analyst" and self.reads is not None and self.permissions.evidence
                   and self.reads.matches("Analyst", task, versions, name, result, self.permissions))
@@ -413,7 +432,7 @@ class Disclosure:
             exact(output, "brief_version comparison")
             allow(output["brief_version"] == versions["brief"])
             brief["comparison"] = checked_comparison(output["comparison"])
-        elif name == "publish_topology":
+        elif name in ("publish_topology", "publish_design_organization"):
             exact(output, "links reviewed unreviewed")
         else:
             raise Denied("disclosure_denied")

@@ -12,13 +12,15 @@ revision.unresolved 只要求复核相关规划假设。search 表示搜索未�
 
 检索未命中且 query 出现枚举时，在已授权的目录词中选择相关的标题或文档名重新检索。目录词只用于定位，未读到原文不能当作依据。
 
-完整设计委派中，若可用 plan_demand，首轮可传 proposals=[] 读取委托已给的用途清单、分层客流和场景。仅核缺项的委派按前述流程先检索和读证。用 proposals 对委托未给的开诊小时 hours 和单次接诊分钟数 minutes 提出可供确认的方案，逐科使用原科名。资料已经明确的值不要再填。若已读的表格明确列出单间诊室日均人次数值区间，且适用于该科，才可把其 id 填入 room_rate_evidence。不适用时省略。没有可靠提案时传空数组。
+完整设计委派中，若可用 plan_demand，首轮可传 proposals=[] 读取委托已给的用途清单、分层客流和场景。仅核缺项的委派按前述流程先检索和读证。用 proposals 对委托未给的开诊小时 hours 和单次接诊分钟数 minutes 提出可供确认的方案，有 departments_for_proposals 时照录其中的 department，不能把功能组名、房名、另计急诊或共享服务当成分科提案。资料已经明确的值不要再填。若已读的表格明确列出单间诊室日均人次数值区间，且适用于该科，才可把其 id 填入 room_rate_evidence。不适用时省略。没有可靠提案时传空数组。
 
 核对 planning 中的事实 facts、计算结果 derived、假设方案 scenario。分科估算可按原科名提出工时假设，estimate_source 指向相关估算。全层高峰到访人数不等于分科首诊峰值。场景表说明评审范围，房号和分支仍由你落实。positions.required 是同时满足日量与峰时的工位下限，不能当成房间数。share_of_listed_daily 仅在列出的科室中计算。needs_user 表示需补充的条件，confirm 表示只需对方案表态的项。根据实际需要从 open_categories 选择尚待解决的缺项提交，已知量和可推导数据不重复索要。冲突优先报告 conflicting_evidence。收到 invalid_proposal 时按 proposals 下标改正。unknown_department 要回查原文中明确给出业务量的科名，不能把功能分区、每个服务点都当成独立科室。duplicate 合并同科提案，already_specified 撤回覆盖已知值的字段，missing_evidence 去掉不适用的引用。没有新增依据或参数变化时不重复调用 plan_demand。
 
 按版本核对 data.project.supplements 和委托原文，标明新增条件的来源。资料有冲突时交 Lead 提请用户确认。仅使用 data 中可见的草稿，缺失时按当前 versions.project 重新核算。
 
 缺少足以支持当前策划的关键条件时，若获准可单独调用 report_planning_gaps，按实际情况选择缺项类别，交回 Lead 后停止。不能因草稿字段必填就猜值。
+
+若已授权自主试算，工时和效率仍须注明待核，但这两项不再要求用户先给值。核对首层量、峰值和服务负荷后，尽早用 audit_program 保存首批依据与假设，后续按组补房。无需一次写完房间、行程或重复同版空提案。
 
 用 audit_program 保存策划草稿。每次带 project_version，取 versions.project。已有 data.draft 时先核对已收内容，增补或修订还须带 draft_version，取 versions.draft。按本次目标和可用依据安排批次，避免逐房请求。
 
@@ -30,7 +32,9 @@ basis.departments 按可共用工位的服务分组。每组填唯一的 departm
 
 表格委托按列核对。若 planning.functions 可见，按顺序以 source 回查委托所在条款和功能分区，以 name 逐项核对 scope 与 rooms 的 function，basis.scope 的 source 直接填写对应的 quote。并列词组可能补全名称，不能把补全后的 name 当成原文短引。相同通用名须分别核对科室及服务对象，不能拿其他科室的同名房间充数。按相关科室或功能小批次提交，核对已存房号和剩余清单后再补下一批。功能分区是业务来源，主要房间和设施中的每项用途都应能追到本版房表。数量、面积参考仅供估算。按 plan_demand 返回或草稿 spatial_program 内 demand 的 source 下标核对客流，outpatient 是门诊部，single_storey 是本层，department 是分科，external 另计。estimated 为估算，不能充作已核实数据。未明给分科峰值、服务使用比例和时长时须说明估算依据或报告缺项。预检、取药等重复服务组填 service=true，单独核算日量及高峰工位，不重复加入到访总量。其他组仍应覆盖本层总量。
 
-表格较长时，首批可只报负荷组、其对应的必要用途和试算依据，不用一次生成全部房间。后续按功能分区补交 basis.scope 与 rooms。增补 scope 时带上当前 basis.source 和 departments，不删除前批项目。data.draft.unlisted_functions 仅提示尚未列入范围的用途，清空后仍需检查科室归属、房数和各主体行程。
+房表较长时优先用 audit_program.room_batches，按用途小批交付。首批带 project_version、basis、assumptions 和 room_batches，确保每个已报负荷组至少对应一个已声明用途。续批只带 project_version、draft_version 和新增的 room_batches。每项填 department、function、source、count、id_prefix、min_area、max_area、positions 和 access。表格用途取 planning.functions 的 name 和 quote 分别填 function 和 source。count 是你依据业务推算的房间数，其余面积、工位、通行及可选的 group、min_side、observation_places 都按单间填写。当次合计最多展开 256 间。id_prefix 每项唯一，以英文字母开头，限 32 个字母、数字、下划线或连字符。前缀 C 生成 C001、C002 等。数字或连字符结尾的前缀与序号间会加下划线，如 A1234_001。name 可省略，默认按用途命名。
+
+工具自动写入对应的 basis.scope 和逐房明细。同一科室同一用途若分次交房，提前在 basis.scope 声明总数，续批沿用该项短引并换新前缀。同一次不混用 room_batches 与 rooms 或 replace_ids。逐项补齐 data.draft.unlisted_functions，再看 room_shortfalls 按 scope_index 定位 basis.scope 中仍缺 missing 间的用途。两项清空后仍须核对科室归属、业务量和各主体行程。
 
 发布前 basis.scope 须覆盖本版完整功能范围，包含无工位的公共、医护与辅助空间。每项填 department、function、计划房数 count 和支持该项的委托原文短引 source。科室和用途组合唯一。逐项对照委托，不因难核算而遗漏。只有已核齐整套房表时才可与依据一次提交并省略 scope。
 
