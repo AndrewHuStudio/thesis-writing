@@ -37,7 +37,7 @@ export function Composer({ draftPrompt, busy, docked, inputRef: input, onSend, o
   busy: boolean
   docked: boolean
   inputRef: RefObject<HTMLTextAreaElement | null>
-  onSend: (message: Message) => void
+  onSend: (message: Message) => boolean
   onStop: () => void
 }) {
   const [draft, setDraft] = useState('')
@@ -112,13 +112,13 @@ export function Composer({ draftPrompt, busy, docked, inputRef: input, onSend, o
   function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!canSend) return
-    onSend({
+    if (!onSend({
       text: draft.trim(),
       attachments: addedOptions.map(({ kind, name }) => {
         const value = attachments[kind]
         return value instanceof File ? value.name : `${name}（模拟）`
       }),
-    })
+    })) return
     setDraft('')
     setAttachments({})
     setExpanded(false)
@@ -200,7 +200,7 @@ export function Composer({ draftPrompt, busy, docked, inputRef: input, onSend, o
       </div>
       <div className="composer-actions">
         {busy ? (
-          <button type="button" className="welcome-send" aria-label="停止模拟执行" onClick={onStop}>
+          <button type="button" className="welcome-send" aria-label="停止执行" onClick={onStop}>
             <span className="composer-stop" aria-hidden="true" />
           </button>
         ) : (

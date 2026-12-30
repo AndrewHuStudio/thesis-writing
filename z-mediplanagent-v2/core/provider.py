@@ -12,10 +12,14 @@ from urllib.parse import urlsplit
 
 from .attempts import RequestScope, fixed_reason
 from .authority import authenticate, validate
+from .budget import PauseRequested
 from .host import MODEL, journal_path, trusted_host
 from .data import Denied, decode, encode, fingerprint, require
-from .disclosure import Disclosure, policies
+from .disclosure import Disclosure, evidence_fields, policies
+from .dialogue import participants
+from .handoff import delegation_goals
 from .store import Journal, Snapshot
+from .supplements import current
 
 SOCKET_LIMIT = 60
 RESPONSE_LIMIT = 1_000_000
@@ -28,6 +32,8 @@ def body(model, messages, tools, *, policy=None):
     payload = {"model": model, "messages": projected, "stream": False}
     if tools:
         payload["tools"] = tools
+        if not policy.permissions.parallel:
+            payload["parallel_tool_calls"] = False
     raw = encode(payload)
     require(len(raw) <= 1_000_000, "request_too_large")
     return raw
@@ -43,12 +49,27 @@ def preview(roles, prompts, permissions, project):
     """Serialize the initial view for each permitted role without opening any resources."""
     from .runtime import first_messages, task_context
     reports = {}
+    require(set(participants(permissions.tools)) <= delegation_goals(roles["Lead"], permissions.tools).keys(),
+            "missing_delegate_scope")
+    if "layout_site" not in project and permissions.diagnostic_scope != "local":
+        require(permissions.stop_after == "brief" or permissions.gap_stage, "site_required")
+    if permissions.evidence:
+        from shared.knowledge import read_many
+        approved = read_many(permissions.evidence)
+        if permissions.gap_stage:
+            for row in approved.values():
+                evidence_fields(row)
     for name, policy in policies(roles, prompts, permissions, project).items():
         role = roles[name]
         versions = {k: int(k == "project") for k in role.reads + role.writes}
+        versions["project"] += len(project.get("supplements", ()))
         view = Snapshot("", {"project": project}, versions, role.writes, {}, {})
         task_id = fingerprint([name, project])[:32]
-        context = task_context(project["commission"], view, name, task_id)
+        goal = project["commission"]
+        if permissions.gap_stage and name == "Analyst":
+            require(len(policy.goals) == 1, "missing_delegate_scope")
+            goal = policy.goals[0]
+        context = task_context(goal, view, name, task_id)
         raw = body(MODEL, first_messages(prompts[name], context), policy.tools, policy=policy)
         reports[name] = {"bytes": len(raw), "sha256": sha256(raw).hexdigest()}
     return reports
@@ -252,11 +273,12 @@ def _exchange(session, sequence, guard, expires, open_connection, write):
 
 
 @contextmanager
-def execution(envelope, action, initial, build, version, catalog, roles, prompts):
+def execution(envelope, action, initial, build, version, catalog, roles, prompts, *, supplements=None):
     host, scope = authenticate(envelope)
     root = host.root
-    permissions = validate(host, scope, action, fingerprint(initial), version, catalog)
-    preview(roles, prompts, permissions, initial["project"])
+    permissions = validate(host, scope, action, fingerprint(initial), version, catalog, supplements=supplements)
+    project = current(initial["project"], supplements)
+    preview(roles, prompts, permissions, project)
     stopped = Event()
 
     def guard():
@@ -269,9 +291,23 @@ def execution(envelope, action, initial, build, version, catalog, roles, prompts
     endpoint = urlsplit(scope["endpoint"])
     path = journal_path(host, action)
     path.parent.mkdir(parents=True, exist_ok=True)
-    session = Journal(path).begin(scope["job"], scope["decision"], action, scope["revision"],
-                                  initial, scope["limit"], build=version)
-    wires = policies(roles, prompts, permissions, initial["project"], reads=session.reads)
+
+    # Obtain the credential only after validating the revision, while admission
+    # can still roll back an input change without consuming the waiting state.
+    def admit():
+        nonlocal key
+        guard()
+        require("MEDIPLAN_V2_API_KEY" in os.environ, "missing_credentials")
+        key = os.environ["MEDIPLAN_V2_API_KEY"]
+        require(key and key.isascii() and key.isprintable() and not any(c.isspace() for c in key),
+                "invalid_credentials")
+
+    key = None
+    journal = Journal(path, pause_file=root / "PAUSE")
+    session = journal.begin(scope["job"], scope["decision"], action, scope["revision"],
+                            initial, scope["limit"], build=version, supplements=supplements,
+                            permissions=permissions, guard=admit, task_limit=scope.get("task_limit"),
+                            token_pause=scope.get("token_pause"))
 
     def complete(role, attempt, messages, tools):
         guard()
@@ -289,15 +325,18 @@ def execution(envelope, action, initial, build, version, catalog, roles, prompts
         try:
             return _exchange(session, sequence, guard, scope["expires"],
                              lambda seconds: HTTPSConnection(endpoint.hostname, timeout=seconds), write)
+        except Denied as error:
+            stopped.set()
+            if permissions.autonomous and session.safe_service_pause(sequence):
+                raise PauseRequested("service_unavailable", trigger=dict(
+                    reason="service_unavailable", sequence=sequence, role=role, signal=str(error))) from None
+            raise
         except BaseException:
             stopped.set()
             raise
 
     try:
-        require("MEDIPLAN_V2_API_KEY" in os.environ, "missing_credentials")
-        key = os.environ["MEDIPLAN_V2_API_KEY"]
-        require(key and key.isascii() and key.isprintable() and not any(c.isspace() for c in key),
-                "invalid_credentials")
+        wires = policies(roles, prompts, permissions, project, reads=session.reads)
         yield session, permissions, guard, complete
     finally:
         stopped.set()

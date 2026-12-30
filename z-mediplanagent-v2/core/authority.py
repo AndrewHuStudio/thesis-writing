@@ -6,8 +6,26 @@ from time import time
 
 from .contracts import ROLES
 from .data import Denied, encode, require
+from .dialogue import participants
 from .host import trusted_host
-from .store import MAX_REQUESTS
+from .budget import validate_limits
+from .supplements import validate_history
+
+GAP_STAGES = ("gaps", "wait_for_user")
+GAP_TOOLS = {"Lead": ("delegate",),
+             "Analyst": ("read_commission", "search_knowledge", "read_evidence", "report_planning_gaps")}
+
+# Every design turn already receives the approved project and current revision.
+# Only named tools enter a new design preview. Older grants remain unchanged.
+DESIGN_TOOLS = {
+    "Lead": ("delegate", "request_revision", "inspect_candidate",
+             "select_candidate", "return_for_revision", "report_blocked"),
+    "Analyst": ("report_planning_gaps", "audit_program",
+                "journey_stations", "publish_brief", "discuss"),
+    "Topology": ("prediction_dictionary", "predict_access",
+                 "read_predictions", "compare_organizations", "publish_topology", "discuss"),
+    "Layout": ("solve_layout", "discuss"),
+}
 
 
 def authenticate(envelope):
@@ -31,6 +49,16 @@ class Permissions:
     tools: dict[str, tuple[str, ...]]
     parallel: bool
     diagnostic_scope: str = "local"
+    evidence: tuple[str, ...] = ()
+    stop_after: str = ""
+    repair: bool = False
+    expires: int | None = None
+    supplements: str | None = None
+    autonomous: bool = False
+
+    @property
+    def gap_stage(self):
+        return self.stop_after in GAP_STAGES
 
     def check(self, role, names):
         require(role in self.tools, "role_denied")
@@ -38,27 +66,87 @@ class Permissions:
         require(all(name in self.tools[role] for name in names), "tool_denied")
 
 
-def validate(host, scope, action, project, build, catalog):
+def validate(host, scope, action, project, build, catalog, *, supplements=None):
     fields = {"job", "decision", "action", "revision", "project", "build", "subject", "disclosure",
               "endpoint", "model", "expires", "limit", "tools", "parallel"}
-    require(type(scope) is dict and set(scope) == fields, "invalid_scope")
+    require(type(scope) is dict and fields <= scope.keys() <= fields | {
+        "evidence", "stop_after", "repair", "supplements", "task_limit", "token_pause", "autonomous"}, "invalid_scope")
+    if supplements is None:
+        require("supplements" not in scope, "wrong_supplements")
+    else:
+        require(action == "resume" and scope.get("supplements") == validate_history(supplements),
+                "wrong_supplements")
     require(all(type(scope[k]) is str and re.fullmatch(r"[A-Za-z0-9_-]{1,96}", scope[k])
                 for k in ("job", "decision")), "invalid_identifier")
     require(scope["action"] == action and action in ("run", "resume")
             and scope["build"] == build and scope["project"] == project
             and type(scope["revision"]) is int and scope["revision"] >= 0
             and (action == "run") == (scope["revision"] == 0), "wrong_scope")
-    require(scope["subject"] == host.subject and scope["disclosure"] in
+    require(scope["subject"] == host.subject, "wrong_scope")
+    require(scope["disclosure"] in
             ("role_context_and_tools", "role_context_tools_same_role_validation"),
             "disclosure_denied")
     require((scope["endpoint"], scope["model"]) == (host.endpoint, host.model),
             "wrong_service")
     require(type(scope["expires"]) is int and time() < scope["expires"], "expired")
-    require(type(scope["limit"]) is int and 0 < scope["limit"] <= MAX_REQUESTS, "invalid_limit")
+    validate_limits(scope["limit"], scope.get("task_limit"), scope.get("token_pause"),
+                    autonomous=scope.get("autonomous", False))
+    return _permissions(scope, catalog)
+
+
+def wait_review(evidence, catalog, *, planning=False):
+    """Unsigned fields for local inspection only. Never supply a job, budget or service authority."""
+    scope = dict(stop_after="wait_for_user", disclosure="role_context_and_tools", parallel=False,
+                 tools={role: list(tools) for role, tools in GAP_TOOLS.items()}, evidence=evidence)
+    if planning:
+        scope["tools"]["Analyst"].append("plan_demand")
+    return scope, _permissions(scope, catalog)
+
+
+def design_review(catalog):
+    """Unsigned design profile. Keep the two-role wait grant independent."""
+    scope = dict(disclosure="role_context_tools_same_role_validation", parallel=False, repair=True,
+                 tools={role: list(tools) for role, tools in DESIGN_TOOLS.items()}, evidence=[])
+    return scope, _permissions(scope, catalog)
+
+
+def _permissions(scope, catalog):
+    """Tool and stage constraints only. Authentication and task binding precede this check."""
     allowed = scope["tools"]
+    autonomous = scope.get("autonomous", False)
+    require(type(autonomous) is bool and not (autonomous and scope["parallel"]), "invalid_scope")
     require(type(scope["parallel"]) is bool and type(allowed) is dict
             and "Lead" in allowed and allowed.keys() <= set(ROLES), "invalid_permissions")
     for role, tools in allowed.items():
-        require(type(tools) is list and all(type(name) is str and name in catalog[role] for name in tools)
+        require(type(tools) is list and all(type(name) is str and (
+                name in catalog[role] or (name == "discuss" and role != "Lead")) for name in tools)
                 and len(set(tools)) == len(tools), "invalid_permissions")
-    return Permissions({k: tuple(v) for k, v in allowed.items()}, scope["parallel"], scope["disclosure"])
+    peers = participants(allowed)
+    if peers:
+        require(len(peers) >= 2 and not scope["parallel"] and "delegate" in allowed["Lead"]
+                and all(len(allowed[name]) > 1 for name in peers), "invalid_permissions")
+    evidence = scope.get("evidence", [])
+    require(type(evidence) is list and len(evidence) <= 64
+            and all(type(k) is str and re.fullmatch("[a-p]{64}", k) for k in evidence)
+            and len(set(evidence)) == len(evidence), "invalid_scope")
+    sources = {"search_knowledge", "read_evidence"} & set(allowed.get("Analyst", ()))
+    require(not sources or evidence, "evidence_required")
+    stop = scope.get("stop_after", "")
+    repair = scope.get("repair", False)
+    require(stop in ("", "brief", "topology", *GAP_STAGES) and type(repair) is bool
+            and (not repair or ("request_revision" in allowed["Lead"] and "Layout" in allowed))
+            and (not (repair or stop or evidence) or not scope["parallel"]), "invalid_scope")
+    if stop in GAP_STAGES:
+        analyst = set(allowed.get("Analyst", ()))
+        if stop == "wait_for_user":
+            analyst.discard("plan_demand")
+        require(allowed.keys() == GAP_TOOLS.keys() and evidence and allowed["Lead"] == ["delegate"]
+                and analyst == set(GAP_TOOLS["Analyst"]),
+                "invalid_permissions")
+    elif stop:
+        owner = "Analyst" if stop == "brief" else "Topology"
+        require("delegate" in allowed["Lead"] and "publish_" + stop in allowed.get(owner, ())
+                and "Layout" not in allowed
+                and (stop != "brief" or "Topology" not in allowed), "invalid_permissions")
+    return Permissions({k: tuple(v) for k, v in allowed.items()}, scope["parallel"], scope["disclosure"],
+                       tuple(evidence), stop, repair, scope.get("expires"), scope.get("supplements"), autonomous)

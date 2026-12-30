@@ -44,11 +44,39 @@ class PublishGate(NativeTurns):
         self.assertEqual(receipt["category"], error)
         return receipt
 
+    def test_counted_room_quote_cannot_seed_a_second_function_under_a_different_label(self):
+        self.prepare("设置接诊1间。设置等候1间。诊疗每日64，首诊峰时8，其他峰时0。患者从等候到接诊。")
+        scope = self.proposal["basis"]["scope"]
+        scope[1].update(function="短时休息", source="设置等候1间。")
+        self.proposal["rooms"][1]["function"] = "短时休息"
+        result = self.submit("audit_program", self.proposal)
+        self.assertEqual(result["published"], {})
+        self.assertNotIn("draft", self.session.status()["versions"])
+        receipt = self.visible(self.frame)[0]["receipts"][0]
+        self.assertEqual(receipt["details"], [{"path": "basis.scope[1].function",
+                                               "code": "source_function_mismatch"}])
+        scope[1]["function"] = self.proposal["rooms"][1]["function"] = "等候"
+        self.save()
+        self.assertEqual(self.submit("publish_brief", self.trip)["published"], {"brief": 1})
+        self.parent = self.current(self.parent)
+        downstream = self.visible(self.child("Topology"))[0]["data"]["brief"]
+        self.assertEqual([r["function"] for r in downstream["basis"]["scope"]], ["接诊", "等候"])
+        self.assertEqual(len(downstream["rooms"]), 2)
+
     def test_missing_use_not_declared_in_either_scope_or_rooms(self):
         self.prepare(BASE + "另设储藏。")
         self.save()
         receipt = self.reject()
         self.assertIn("missing", receipt["issues"])
+
+    def test_operating_facts_constrain_final_publication(self):
+        self.prepare(BASE + "诊疗开诊9小时，每工位每小时4人次。")
+        self.save()
+        self.assertIn("total_mismatch", self.reject()["issues"])
+        basis = deepcopy(self.proposal["basis"])
+        basis["departments"][0]["hours"] = 9
+        self.save(dict(project_version=1, draft_version=1, basis=basis), 2)
+        self.release()
 
     def test_a_use_containing_an_estimate_character_is_still_mandatory(self):
         self.prepare(BASE + "必设预约。")

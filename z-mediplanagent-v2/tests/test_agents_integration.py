@@ -15,7 +15,8 @@ from core.engine import use_tool
 from core.disclosure import policies
 from core.store import Journal
 from core.validation import InvalidArguments
-from tools.geometry import verify, conflict_summary, solve
+from agents.layout.solver import solve
+from shared.geometry import verify, conflict_summary
 from test_agents_program import program
 from test_app_original import EXAMPLE, PROJECT
 from test_tools_medigraph import semantics
@@ -28,6 +29,18 @@ def organization():
                 entrances=[dict(id="south", room="l", actors=["patient"]),
                            dict(id="north", room="r", actors=["staff"])],
                 links=[dict(a="l", b="r", kind="door", actors=["patient"], reason="接诊")])
+
+
+def legacy_topology(args, source, versions):
+    predictions = source["predictions"]
+    return dict(args, project_version=versions["project"], brief_digest=predictions["brief_digest"],
+                method=predictions["method"])
+
+
+def seed_legacy_topology(session, args):
+    """Start downstream tests with a previously published, unchecked organization."""
+    view = session.snapshot(("project", "brief", "predictions"), ("topology",))
+    session.publish(view, {"topology": legacy_topology(args, view.data, view.versions)})
 
 
 class CommissionReadback(unittest.TestCase):
@@ -143,14 +156,31 @@ class BusinessTools(unittest.TestCase):
         self.save("Topology", "publish_topology", organization(), "topology")
 
     def test_unavailable_model_blocks_without_fallback(self):
+        from unittest.mock import patch
+        from shared import medigraph
         self.brief()
         prior = self.session.snapshot(("brief",), ("selection",))
-        result = self.call("Topology", "predict_access", self.prediction | {"method": "MLP"})
+        with patch.object(medigraph, "REPOSITORY", self.db.path.parent):
+            result = self.call("Topology", "predict_access", self.prediction | {"method": "MLP"})
         self.assertEqual(result["error"], "model_unavailable")
         self.assertFalse(result["published"])
         documents = self.assert_sealed("blocked", prior)
         self.assertNotIn("topology", documents)
         self.assertNotIn("predictions", documents)
+
+    def test_default_mlp_flows_through_topology_and_layout(self):
+        self.brief()
+        self.save("Topology", "predict_access", dict(brief_version=1, spaces=semantics()), "predictions")
+        pred = self.session.snapshot(("predictions",), ()).data["predictions"]
+        self.assertEqual(pred["method"], "MLP")
+        self.assertNotIn("actors", pred["candidates"][0])
+        self.save("Topology", "publish_topology", organization(), "topology")
+        visible = self.session.snapshot(("topology",), ()).data["topology"]
+        self.assertEqual(visible["method"], "MLP")
+        self.save("Layout", "solve_layout", dict(brief_version=1, topology_version=1,
+                 rationale="复核已评议关系"), "layout")
+        layout = self.session.snapshot(("layout",), ()).data["layout"]
+        self.assertEqual(layout["status"], "feasible")
 
     def test_stale_prediction_not_readable_after_reissue(self):
         self.predict()
@@ -459,12 +489,17 @@ class BusinessTools(unittest.TestCase):
     def test_infeasible_returns_the_actual_conflict(self):
         self.args["rooms"][0].update(min_area=2000, max_area=2100)
         self.predict()
-        self.save("Topology", "publish_topology", organization(), "topology")
+        denied = self.call("Topology", "publish_topology", organization())
+        self.assertFalse(denied["published"])
+        proof = denied["output"]["precheck"]
+        self.assertEqual(proof["measurements"], dict(minimum_area=2020, buildable_area=1813))
+        seed_legacy_topology(self.session, organization())
         args = dict(brief_version=1, topology_version=1, rationale="核算可建范围")
         result = self.call("Layout", "solve_layout", args)["output"]
         self.assertEqual(result["status"], "infeasible")
         self.assertEqual(result["conflicts"][0]["owner"], "Analyst")
         conflict = self.readback()[3]["layout"][1]["conflicts"][0]
+        self.assertEqual(conflict, proof["conflict"])
         self.assertIn("r", conflict["rooms"])
         self.assertEqual(set(result["conflicts"][0]), {"owner", "code"})
         with self.assertRaisesRegex(Denied, "task_finished"):
@@ -478,3 +513,16 @@ class BusinessTools(unittest.TestCase):
             self.assertFalse(self.call("Topology", "publish_topology", args)["published"])
         self.assertFalse(self.call("Layout", "solve_layout", dict(
             brief_version=1, topology_version=1, rationale="核对"))["published"])
+
+    def test_failed_replacement_keeps_the_current_candidate_and_dependencies(self):
+        _, _, candidate = self.solve()
+        prior = self.readback()
+        args = organization()
+        args["links"].append(dict(args["links"][0], kind="indirect"))
+        rejected = self.call("Topology", "publish_topology", args)
+        self.assertEqual(rejected["error"], "invalid_organization")
+        self.assertFalse(rejected["published"])
+        self.assertEqual(self.readback(), prior)
+        inspected = self.call("Lead", "inspect_candidate", dict(layout_version=1, candidate_id=candidate["id"]))
+        self.assertIsNone(inspected["error"])
+        self.assertEqual(inspected["output"]["checks"], candidate["receipt"]["checks"])

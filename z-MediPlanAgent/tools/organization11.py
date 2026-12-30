@@ -167,8 +167,16 @@ def rank(i, b):
 
     cfg = i["building"]["structure"]
     ordered = preferences(i, b, enabled=cfg["scoring"])
-    selected = ordered[: cfg["limit"]]
-    return selected
+    limit = cfg.get("limit")
+    if cfg["scoring"] and limit and limit < len(ordered):
+        cutoff = ordered[limit]["logit"]
+        if ordered[limit - 1]["logit"] == cutoff:
+            tied = [e["id"] for e in ordered if e["logit"] == cutoff]
+            raise ToolError(
+                "contact_tie", f"接面上限 {limit} 会拆分同分候选 {tied}，请明确取舍或调整上限",
+                affected_entities=tied, retry_unchanged=False,
+            )
+    return ordered[:limit]
 
 
 def receipt(i):

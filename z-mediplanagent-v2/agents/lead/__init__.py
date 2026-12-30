@@ -1,8 +1,8 @@
 """Lead decides whether to keep a candidate, return it, or report a blocker."""
 from core.contracts import Delegation, Result, Role
-from tools import geometry
-from tools.inputs import TEXT, VERSION, array, checked, record
-from tools.records import require_current
+from shared import geometry
+from core.schema import TEXT, VERSION, array, checked, record
+from core.records import require_current
 from .._commission import commission
 
 TARGETS = {"Analyst": "brief", "Topology": "topology", "Layout": "layout"}
@@ -30,10 +30,29 @@ def _revision(args, work):
     problem = require_current(work, **{args["source"]: args["source_version"]})
     if problem:
         return problem
-    if work.data.get("layout", {}).get("candidates"):
+    layout = work.data.get("layout")
+    if layout and layout.get("candidates"):
         return Result({"owner": "Lead"}, error="candidate_requires_return")
     key = TARGETS[args["target"]]
     revision = {**args, "target_key": key, "replace_version": work.versions.get(key, 0)}
+    if layout and layout.get("status") == "infeasible":
+        if (not work.repair or args["source"] != "layout"
+                or args["target"] != layout["summary"]["conflicts"][0]["owner"]):
+            return Result({"target": args["target"]}, error="revision_pending")
+        revision["conflict"] = layout["summary"]["conflicts"][0]
+    elif layout and layout.get("status") == "unknown":
+        rooms = {room["id"] for room in work.data["brief"]["rooms"]}
+        if (not work.autonomous or not work.repair or args["source"] != "layout"
+                or args["target"] not in ("Analyst", "Topology") or layout["blocked"]
+                or not set(args["affected"]) <= rooms):
+            return Result({"target": args["target"]}, error="revision_pending")
+        issue = layout["summary"]["conflicts"][0]
+        if issue["code"] == "wall_capacity":
+            schedule = work.data["brief"]["rooms"]
+            i = issue.get("room_index")
+            if type(i) is not int or not 0 <= i < len(schedule) or schedule[i]["id"] not in args["affected"]:
+                return Result({"target": args["target"]}, error="revision_pending")
+        revision["unresolved"] = issue
     return Result({"target": args["target"], "source_version": args["source_version"]},
                   publish={"revision": revision})
 
@@ -103,9 +122,11 @@ def _block(args, work):
 
 role = Role("Lead", "lead.md", (
     commission,
-    checked("request_revision", "仅在授权允许且尚无候选时，按现行依据提出内部退修。",
+    checked("request_revision", "仅在授权允许且尚无候选时按证据退修。仲裁时只选原讨论中的备选意见，"
+            "target 为 Topology，affected 填该对房号。",
             record(target=TARGET, source={"type": "string", "enum": list(EVIDENCE)},
-                   source_version=VERSION, reason=TEXT, affected=array(TEXT)), _revision,
+                   source_version=VERSION, reason=TEXT, affected=array(TEXT),
+                   arbitration=record(review_id=VERSION, adopt_id=VERSION), optional=("arbitration",)), _revision,
             inputs=("project",), history=EVIDENCE),
     checked("inspect_candidate", "用同版输入重验指定候选，读取硬性检查与专业待审摘要。",
             record(layout_version=VERSION, candidate_id=TEXT), _review, inputs=CURRENT),

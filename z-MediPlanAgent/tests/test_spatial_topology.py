@@ -8,15 +8,13 @@ import unittest
 from unittest.mock import patch
 from uuid import uuid4
 
-from langgraph.checkpoint.memory import InMemorySaver
-from langsmith import tracing_context
-
+from core.model import decode
 from core.artifacts import read_artifact, validate_value
 from core.store import StaleState, Store
 from core.tools import ToolError
-from mediplan import graph_config, mediplan
+from mediplan import mediplan
 from test_requirements import example_brief
-from test_runtime import ScriptedModel, call, finish, reply
+from test_runtime import ToolCheck, call, runtime_for
 from tools.design_brief import BRIEF_KEY
 from tools.publish_topology import PUBLISH_TOPOLOGY
 from tools.spatial_topology import SCHEMA_VERSION, SPATIAL_TOPOLOGY, TOPOLOGY_KEY
@@ -58,13 +56,12 @@ def example_topology():
     }
 
 
-def publication(expected, brief, patch):
-    return reply(call(PUBLISH_TOPOLOGY.name, {"expected_revision": expected, "brief_revision": brief, "patch": patch}))
+class TopologyCheck(ToolCheck):
+    def __init__(self, store, operation="design", **scope):
+        super().__init__(runtime_for(store), "topology", "topology", operation=operation, **scope)
 
-
-def delegate(operation):
-    return reply(call("delegate", {"agent": "topology", "assignment": "根据正式任务书组织拓扑",
-                                   "task_scope": {"operation": operation}}))
+    def publish(self, expected, source, patch):
+        return self.accepted(PUBLISH_TOPOLOGY.name, expected_revision=expected, brief_revision=source, patch=patch)
 
 
 class TopologyTests(unittest.TestCase):
@@ -105,15 +102,6 @@ class TopologyTests(unittest.TestCase):
                                           "priority": "required", "description": "直接通行",
                                           "status": "user_confirmed", "basis": "用户确认"})
 
-    def run_graph(self, responses, task_type, scope):
-        model = ScriptedModel(*responses)
-        config = graph_config(str(uuid4()))
-        with tracing_context(enabled=False):
-            graph = mediplan(model, self.store, checkpointer=InMemorySaver())
-            events = list(graph.stream({"goal": "做空间拓扑", "task_type": task_type, "task_scope": scope},
-                                       config, stream_mode="custom", subgraphs=True, version="v1"))
-            return graph.get_state(config).values, [event for _, event in events]
-
     def publish(self, expected, source, patch, operation=None):
         args = {"expected_revision": expected, "brief_revision": source, "patch": patch}
         return self.store.publish(
@@ -126,26 +114,25 @@ class TopologyTests(unittest.TestCase):
     def test_graph_requires_topology_publication_and_blocks_other_writers(self):
         self.store.seed({BRIEF_KEY: self.brief})
         patch = example_topology()
-        state, events = self.run_graph([
-            publication(0, 1, patch), delegate("design"), finish(),
-            reply(call("publish_design_brief", {"expected_revision": 1, "draft_revision": 1})),
-            reply(call("read_state", {"keys": [BRIEF_KEY, TOPOLOGY_KEY]})),
-            reply(call("read_artifact", {"key": BRIEF_KEY, "revision": 1, "path": ["rooms"]})),
-            reply(call(READ_TAXONOMY.name, {"fields": ["type"]})),
-            publication(0, 1, patch), finish(), finish(),
-        ], "topology", {"operation": "design"})
-        self.assertEqual(state["status"], "completed")
-        self.assertEqual(state["completion_result"]["artifact"], {"key": TOPOLOGY_KEY, "revision": 1})
-        self.assertEqual(state["completion_result"]["brief"], {"key": BRIEF_KEY, "revision": 1})
-        self.assertEqual(state["completion_result"]["instance_count"], 21)
-        self.assertEqual(state["completion_result"]["unresolved_node_count"], 1)
-        self.assertEqual(state["completion_result"]["concept_topology"], "completed")
-        self.assertEqual(state["completion_result"]["geometry_readiness"], "blocked")
-        self.assertIn("unresolved_quantities", state["completion_result"]["geometry_blocker_codes"])
-        self.assertNotIn("geometry_review", state["completion_result"])
-        self.assertEqual([e["receipt"]["error"]["code"] for e in events
-                          if e["kind"] == "tool_result" and not e["receipt"]["ok"]],
-                         ["permission_denied", "completion_unverified", "permission_denied"])
+        topology = TopologyCheck(self.store)
+        lead = ToolCheck(topology.runtime, "lead")
+        lead.rejected("permission_denied", PUBLISH_TOPOLOGY.name, expected_revision=0, brief_revision=1, patch=patch)
+        with self.assertRaises(ToolError):
+            topology.completion()
+        topology.rejected("permission_denied", "publish_design_brief", expected_revision=1, draft_revision=1)
+        topology.accepted("read_state", keys=[BRIEF_KEY, TOPOLOGY_KEY])
+        topology.accepted("read_artifact", key=BRIEF_KEY, revision=1, path=["rooms"])
+        topology.accepted(READ_TAXONOMY.name, fields=["type"])
+        topology.publish(0, 1, patch)
+        result = topology.completion()
+        self.assertEqual(result["artifact"], {"key": TOPOLOGY_KEY, "revision": 1})
+        self.assertEqual(result["brief"], {"key": BRIEF_KEY, "revision": 1})
+        self.assertEqual(result["instance_count"], 21)
+        self.assertEqual(result["unresolved_node_count"], 1)
+        self.assertEqual(result["concept_topology"], "completed")
+        self.assertEqual(result["geometry_readiness"], "blocked")
+        self.assertIn("unresolved_quantities", result["geometry_blocker_codes"])
+        self.assertNotIn("geometry_review", result)
         self.assertEqual(self.store.read_revision(TOPOLOGY_KEY, 1)[2], [{"key": BRIEF_KEY, "revision": 1}])
 
     def instance_handoff_fixture(self):
@@ -170,28 +157,28 @@ class TopologyTests(unittest.TestCase):
     def test_layout_handoff_requires_explicit_instance_connections(self):
         patch, plan = self.instance_handoff_fixture()
         partial_plan = plan | {"relations": plan["relations"][:-1], "via": [], "circulation": plan["circulation"][:-1]}
-        state, _ = self.run_graph([delegate("design"), publication(0, 1, patch | {"instance_plan": partial_plan}),
-                                   finish(), finish()], "topology", {"operation": "design"})
-        self.assertEqual(state["status"], "completed")
-        self.assertEqual(state["completion_result"]["geometry_readiness"], "blocked")
+        topology = TopologyCheck(self.store)
+        topology.publish(0, 1, patch | {"instance_plan": partial_plan})
+        result = topology.completion()
+        self.assertEqual(result["geometry_readiness"], "blocked")
         before = self.store.read_revision(TOPOLOGY_KEY, 1)[0]
         self.assertEqual(before["instance_connectivity"]["unreachable_node_ids"], ["brief:exam:3"])
-        self.assertIn("unmet_confirmed_direct_access", state["completion_result"]["geometry_blocker_codes"])
-        self.assertIn("unrealized_via", state["completion_result"]["geometry_blocker_codes"])
-        self.assertIn("incomplete_circulation_coverage", state["completion_result"]["geometry_blocker_codes"])
+        self.assertIn("unmet_confirmed_direct_access", result["geometry_blocker_codes"])
+        self.assertIn("unrealized_via", result["geometry_blocker_codes"])
+        self.assertIn("incomplete_circulation_coverage", result["geometry_blocker_codes"])
 
-        state, _ = self.run_graph([delegate("revise"), publication(1, 1, {"instance_plan": plan}), finish(),
-                                   reply(call("read_artifact", {"key": TOPOLOGY_KEY, "revision": 2,
-                                                                "path": ["instance_plan", "relations"]})), finish()],
-                                  "topology", {"operation": "revise", "require_geometry_ready": True})
-        self.assertEqual(state["completion_result"]["geometry_readiness"], "ready")
-        self.assertNotIn("geometry_review", state["completion_result"])
+        revision = TopologyCheck(self.store, "revise", require_geometry_ready=True)
+        revision.publish(1, 1, {"instance_plan": plan})
+        result = revision.completion()
+        self.assertEqual(result["geometry_readiness"], "ready")
+        self.assertNotIn("geometry_review", result)
         after = self.store.read_revision(TOPOLOGY_KEY, 2)[0]
         self.assertEqual(after["instances"], before["instances"])
         self.assertEqual(after["instance_connectivity"]["unreachable_node_ids"], [])
         self.assertEqual(after["instance_plan"], plan)
         self.assertEqual(after["schema_version"], SCHEMA_VERSION)
-        layout_input = next(row["receipt"]["data"] for row in state["evidence"] if row["tool"] == "read_artifact")
+        layout_input = revision.accepted("read_artifact", key=TOPOLOGY_KEY, revision=2,
+                                         path=["instance_plan", "relations"])
         self.assertEqual([row["value"] for row in layout_input["items"]], plan["relations"])
 
         self.publish(2, 1, {"open_questions": ["核实走廊宽度"]})
@@ -202,14 +189,10 @@ class TopologyTests(unittest.TestCase):
 
     def test_geometry_required_task_rejects_concept_only_completion(self):
         patch, _ = self.instance_handoff_fixture()
-        state, events = self.run_graph([delegate("design"), publication(0, 1, patch), finish(),
-                                        finish(), finish("blocked")], "topology",
-                                       {"operation": "design", "require_geometry_ready": True})
-        self.assertEqual(state["status"], "blocked")
-        rejected, = [event["receipt"]["error"] for event in events
-                     if event["kind"] == "tool_result" and not event["receipt"]["ok"]]
-        self.assertEqual(rejected["code"], "completion_unverified")
-        self.assertIn("missing_instance_plan", rejected["message"])
+        topology = TopologyCheck(self.store, require_geometry_ready=True)
+        topology.publish(0, 1, patch)
+        with self.assertRaisesRegex(ToolError, "missing_instance_plan"):
+            topology.completion()
 
     def test_connected_rooms_still_need_routes_for_every_flow_endpoint(self):
         patch, plan = self.instance_handoff_fixture()
@@ -320,15 +303,17 @@ class TopologyTests(unittest.TestCase):
     def test_read_only_lead_can_read_but_cannot_delegate_publication(self):
         self.store.seed({BRIEF_KEY: self.brief})
         self.publish(0, 1, example_topology())
-        state, events = self.run_graph([
-            delegate("revise"),
-            reply(call("read_artifact", {"key": TOPOLOGY_KEY, "revision": 1, "path": ["nodes"], "limit": 1})),
-            finish(),
-        ], "read_state", {"keys": [TOPOLOGY_KEY]})
-        self.assertEqual(state["status"], "completed")
-        self.assertIn("permission_denied", [e["receipt"]["error"]["code"] for e in events
-                                           if e["kind"] == "tool_result" and not e["receipt"]["ok"]])
-        self.assertEqual(state["evidence"][-1]["receipt"]["data"]["next_offset"], 1)
+        reader = ToolCheck(runtime_for(self.store), "lead", "read_state", keys=[TOPOLOGY_KEY])
+        request = call("delegate", {"agent": "topology", "assignment": "检查只读范围",
+                                    "task_scope": {"operation": "revise"}})
+        handoff = reader.runtime.handoff(reader.tools()["delegate"], None)
+        state = reader.state | {"messages": [{"role": "assistant", "content": "", "tool_calls": [request]}]}
+        with patch("core.runtime.get_stream_writer", return_value=reader.events.append):
+            result = handoff(state)
+        self.assertEqual(decode(result["messages"][-1]["content"])["error"]["code"], "permission_denied")
+        data = reader.accepted("read_artifact", key=TOPOLOGY_KEY, revision=1, path=["nodes"], limit=1)
+        reader.completion()
+        self.assertEqual(data["next_offset"], 1)
         self.assertEqual(self.store.read([TOPOLOGY_KEY])[TOPOLOGY_KEY][0], 1)
 
     def test_topology_gcn_receipt_is_advisory_and_reports_unavailable_weights(self):
@@ -342,13 +327,9 @@ class TopologyTests(unittest.TestCase):
         self.assertEqual(self.store.read([TOPOLOGY_KEY])[TOPOLOGY_KEY][0], 1)
 
         with patch.dict("os.environ", {"MEDIPLAN_GCN_PYTHON": str(self.store.path / "missing")}):
-            _, events = self.run_graph([
-                reply(call(TOOL_NAME, {"revision": 1})), delegate("revise"),
-                reply(call(TOOL_NAME, {"revision": 1})), finish("blocked"), finish("blocked"),
-            ], "topology", {"operation": "revise"})
-        self.assertEqual([e["receipt"]["error"]["code"] for e in events
-                          if e["kind"] == "tool_result" and e["receipt"]["tool"] == TOOL_NAME],
-                         ["permission_denied", "prediction_unavailable"])
+            topology = TopologyCheck(self.store, "revise")
+            ToolCheck(topology.runtime, "lead").rejected("permission_denied", TOOL_NAME, revision=1)
+            topology.rejected("prediction_unavailable", TOOL_NAME, revision=1)
 
     def test_topology_gcn_withholds_confirmed_separation_across_room_and_group(self):
         topology = {
@@ -375,17 +356,12 @@ class TopologyTests(unittest.TestCase):
     def test_loses_completion_if_upstream_changes_after_publication(self):
         self.store.seed({BRIEF_KEY: self.brief})
 
-        def change_brief_then_finish(_publish):
-            self.store.commit("updated", key=BRIEF_KEY, expected_revision=1,
-                              value=self.brief | {"summary": "修订后任务书"})
-            return finish()
-
-        state, events = self.run_graph([
-            delegate("design"), publication(0, 1, example_topology()), change_brief_then_finish,
-            finish("blocked"), finish(), finish("blocked"),
-        ], "topology", {"operation": "design"})
-        self.assertEqual(state["status"], "blocked")
-        self.assertEqual([e["verified"] for e in events if e["kind"] == "completion_checked"], [False, False])
+        topology = TopologyCheck(self.store)
+        topology.publish(0, 1, example_topology())
+        topology.completion()
+        self.store.commit("updated", key=BRIEF_KEY, expected_revision=1, value=self.brief | {"summary": "Updated"})
+        with self.assertRaises(ToolError):
+            topology.completion()
         self.assertTrue(self.store.describe([TOPOLOGY_KEY])[TOPOLOGY_KEY][2])
 
     def test_publish_partial_revision_replay_conflict_and_rebase(self):

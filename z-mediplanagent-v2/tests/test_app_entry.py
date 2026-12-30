@@ -56,11 +56,11 @@ class EntryTests(unittest.TestCase):
 
         with TemporaryDirectory(dir=ROOT / "tests") as directory:
             clean = Path(directory)
-            asset = Path("tools/assets/frequency.json")
+            asset = Path("shared/assets/frequency.json")
             original = Path("examples/commission_five_specialties.json")
             sources = [ROOT / "__main__.py", ROOT / "requirements.txt",
                        ROOT / "examples/commission.json", ROOT / original, ROOT / asset]
-            for folder in ("core", "app", "agents", "tools", "layout_engine", "prompts"):
+            for folder in ("core", "app", "agents", "shared", "prompts"):
                 sources.extend((ROOT / folder).rglob("*.md" if folder == "prompts" else "*.py"))
             for source in sources:
                 self.assertEqual(source.resolve(), source)

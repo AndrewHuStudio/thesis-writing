@@ -5,14 +5,12 @@ import json
 from math import ceil, floor, dist
 import networkx as nx
 from commission import HERE, save
-from entry import registered
 from layout_engine.openings import common,point
 from layout_engine.traffic_review import valid_cut
 from layout_engine.concept_grid import review_with_grid
 from layout_engine.validation import fingerprint
 from polish import repair
 from verify import audit_row
-from run import delivery
 
 
 def read(path):
@@ -125,8 +123,3 @@ def finalize(p,d,ctl,intent):
                 rows.append(row)
     save("accepted/lineage.json",log)
     return dict(results=rows,errors=[] if rows else ["no complete geometry"])
-
-
-if __name__=="__main__":
-    s=registered("accepted",replacement=finalize,decision="本次试验同合同候选复核，按原预算扣除已用量，检查转检与接诊绕行")
-    delivery("accepted",s["geometry_trial"]["results"])

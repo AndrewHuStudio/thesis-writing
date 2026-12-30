@@ -5,8 +5,10 @@ from http.client import HTTPException, IncompleteRead, RemoteDisconnected
 from socket import gaierror
 from ssl import SSLCertVerificationError, SSLError
 
+from .contracts import PLANNING_GAPS, ROLES
 from .data import Denied, decode, encode, fingerprint, require
 from .engine import CORRECTABLE
+from . import diagnostics, monitor
 
 DOCUMENTS = {"project", "draft", "brief", "predictions", "topology", "layout", "selection", "revision"}
 PHASES = {"pre_request", "connect", "record_request", "write", "wait_response", "record_response",
@@ -32,8 +34,13 @@ REASONS = CORRECTABLE | {
     "stale_input", "stale_turn", "write_refused", "provider_rejected", "response_too_large",
     "stopped", "source_changed", "host_changed", "expired", "transport_error", "tool_failed",
     "execution_failed", "reported_blocked", "candidate_requires_return", "no_eligible_layout",
+    "evidence_denied", "evidence_withdrawn", "knowledge_unavailable", "index_changed",
+    "discussion_pending", "invalid_arbitration",
+    "invalid_gap_receipt", "invalid_evidence", "evidence_unread", "invalid_discussion", "repeated_discussion",
+    "model_unavailable", "model_mismatch", "inference_failed", "invalid_prediction",
 }
-OUTCOMES = {"reserved", "response", "validation", "tool_calls", "delegated", "read_only", "published",
+OUTCOMES = {"brief_ready", "topology_ready", "gaps_reported", "reserved", "response", "validation", "tool_calls",
+            "delegated", "discussed", "read_only", "published",
             "correction", "returned", "selected", "blocked", "finished", "failed"}
 DELIVERY = ("not_sent", "unknown", "responded")
 DELEGATE_KINDS = {"required", "enum", "type", "unknown_field", "invalid",
@@ -69,6 +76,13 @@ class RequestScope:
     role: str
     approved: frozenset
     visible: frozenset
+    task: str
+    hits: frozenset
+    excerpts: frozenset
+    planning: dict | None = None
+    progress: tuple = ()
+    fields: frozenset = frozenset()
+    rulings: tuple = ()
 
     @classmethod
     def projected(cls, role, raw):
@@ -78,25 +92,40 @@ class RequestScope:
         versions = context["versions"]
         require(versions.keys() <= DOCUMENTS and all(type(v) is int and v >= 0
                 for v in versions.values()), "invalid_scope")
-        context.pop("task")
+        task = context.pop("task")
         records = context.pop("receipts", [])
+        # Keep these identifiers in the live session only. The task UUID must
+        # still be excluded from the repeated-input comparison.
+        hits = frozenset(hit["id"] for rec in records if rec.get("name") == "search_knowledge"
+                         for hit in rec.get("hits", ()))
+        excerpts = frozenset(rec["evidence"]["id"] for rec in records
+                             if rec.get("name") == "read_evidence" and "evidence" in rec)
+        planning = next((rec["planning"] for rec in records
+                         if rec.get("name") == "plan_demand" and "planning" in rec), None)
         for record in records:
             record.pop("task", None)
             record.pop("revision", None)  # Global counter, not versions.revision.
             if "issues" in record:
                 record["issues"] = _unique(record["issues"])
         if "validation" in context:
-            diagnostics = context["validation"]
-            diagnostics["issues"] = _unique(diagnostics["issues"])
+            validation = context["validation"]
+            validation["issues"] = _unique(validation["issues"])
         # The granted tool set and delegate targets are effective inputs. Compare
         # the current set, never the number of iterations or accumulated transcript.
         tools = request.get("tools", [])
         approved = frozenset(t["function"]["name"] for t in tools)
-        return cls(versions, fingerprint([role, context, _unique(records), _unique(tools)]),
-                   role, approved, frozenset(context["data"]))
+        fields = frozenset(field for tool in tools
+                           for field in diagnostics.declared_fields(tool["function"]["parameters"]))
+        rulings = tuple(choice for tool in tools if tool["function"]["name"] == "request_revision"
+                        for choice in tool["function"]["parameters"]["properties"].get("arbitration", {}).get("enum", ()))
+        tools = _unique(tools)
+        effective = fingerprint([role, context, _unique(records), tools])
+        return cls(versions, effective, role, approved, frozenset(context["data"]), task, hits, excerpts,
+                   planning, monitor.signature(role, context, records, tools), fields, rulings)
 
 
 def initialize(db):
+    db.execute("CREATE TABLE IF NOT EXISTS pre_send_refusals(job TEXT PRIMARY KEY, role TEXT, reason TEXT)")
     db.execute("""CREATE TABLE IF NOT EXISTS attempt_steps(
         job TEXT, sequence INTEGER, effective TEXT, summary BLOB, refused_sequence INTEGER,
         PRIMARY KEY(job,sequence), UNIQUE(job,effective))""")
@@ -106,14 +135,17 @@ def versions_match(docs, versions):
     return all((docs[k][0] if k in docs else 0) == version for k, version in versions.items())
 
 
-def admit(db, job, sequence, scope, documents):
+def admit(db, job, sequence, scope, documents, *, monitored_decision=None):
     docs = decode(documents)
     # A dependency outside the reader's grant can invalidate a visible document
     # without changing its own version. Recheck the stored links under the debit lock.
     require(versions_match(docs, scope.versions) and all(
         key in docs and versions_match(docs, docs[key][2]) for key in scope.visible), "stale_turn")
+    effective = scope.effective
+    if monitored_decision is not None:
+        effective = monitor.before_send(db, job, monitored_decision, sequence, scope, docs)
     repeated = db.execute("SELECT sequence FROM attempt_steps WHERE job=? AND effective=?",
-                          (job, scope.effective)).fetchone()
+                          (job, effective)).fetchone()
     if repeated:
         db.execute("UPDATE attempt_steps SET refused_sequence=? WHERE job=? AND sequence=?",
                    (sequence, job, repeated[0]))
@@ -121,7 +153,7 @@ def admit(db, job, sequence, scope, documents):
     summary = dict(versions=scope.versions, tools=[], outcome="reserved", reason=None,
                    delivery="not_sent", usage=None)
     db.execute("INSERT INTO attempt_steps VALUES(?,?,?,?,NULL)",
-               (job, sequence, scope.effective, encode(summary)))
+               (job, sequence, effective, encode(summary)))
     return True
 
 
@@ -162,14 +194,31 @@ def _record_timing(summary, timing, limits):
     summary.update(timing=timing, limits=limits)
 
 
-def update(db, job, sequence, scope, *, delivery=None, usage=None, outcome=None, reason=None,
+def update(db, job, sequence, scope, *, delivery=None, usage=None, outcome=None, reason=None, hint=None,
            names=(), executed=None, phase=None, elapsed_ms=None, http_status=None, rejection=None,
-           timing=None, limits=None):
+           timing=None, limits=None, gaps=None, discussion=None, issues=(), ruling=None):
     require(scope is not None, "invalid_attempt")
     row = db.execute("SELECT summary FROM attempt_steps WHERE job=? AND sequence=?",
                      (job, sequence)).fetchone()
     require(row is not None, "invalid_attempt")
     summary = decode(row[0])
+    if ruling is not None:
+        require(scope.role == "Lead" and executed == ("Lead", "request_revision") and outcome == "published"
+                and set(ruling) == {"review_id", "adopt_id", "revision_version", "replace_version"}
+                and all(type(n) is int for n in ruling.values())
+                and dict(review_id=ruling["review_id"], adopt_id=ruling["adopt_id"]) in scope.rulings
+                and ruling["revision_version"] == scope.versions["revision"] + 1
+                and ruling["replace_version"] == scope.versions["topology"], "invalid_arbitration")
+        summary["ruling"] = ruling
+    if discussion is not None:
+        require(summary["tools"] == ["discuss"] and summary["outcome"] == "tool_calls"
+                and outcome == "discussed", "invalid_discussion")
+        summary["discussion"] = discussion
+    if gaps is not None:
+        require(scope.role == "Analyst" and summary["tools"] == ["report_planning_gaps"]
+                and type(gaps) is list and gaps and all(k in PLANNING_GAPS for k in gaps)
+                and len(set(gaps)) == len(gaps), "invalid_scope")
+        summary["gaps"] = gaps
     if delivery is not None:
         require(delivery in DELIVERY and DELIVERY.index(delivery) >= DELIVERY.index(summary["delivery"]),
                 "invalid_delivery")
@@ -214,6 +263,10 @@ def update(db, job, sequence, scope, *, delivery=None, usage=None, outcome=None,
                 and all(type(x) is str for x in rejection) and rejection[0] in ("$", "role", "goal")
                 and rejection[1] in DELEGATE_KINDS, "invalid_rejection")
         summary["rejection"] = dict(field=rejection[0], kind=rejection[1])
+    if reason is not None and outcome in ("failed", "validation", "correction") and phase is None:
+        fault = diagnostics.tool_fault(summary["reason"], outcome, scope.fields, hint or rejection, issues)
+        if fault:
+            summary["diagnostic"] = fault
     db.execute("UPDATE attempt_steps SET summary=? WHERE job=? AND sequence=?",
                (encode(summary), job, sequence))
 
@@ -222,13 +275,21 @@ def terminal_details(db, job):
     # Journals sealed before this feature have no steps. Their evidence stays byte-compatible.
     if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='attempt_steps'").fetchone():
         return {}, []
+    details = {}
+    if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='pre_send_refusals'").fetchone():
+        refusal = db.execute("SELECT role,reason FROM pre_send_refusals WHERE job=?", (job,)).fetchone()
+        if refusal:
+            role, reason = refusal
+            fault = diagnostics.before_request(reason)
+            require(role in ROLES and fault, "invalid_diagnostic")
+            details["stop"] = dict(role=role, reason=reason, diagnostic=fault)
     rows = db.execute("""SELECT s.sequence,d.role,s.summary,s.refused_sequence,s.effective FROM attempt_steps s
                          JOIN debits d ON d.job=s.job AND d.sequence=s.sequence
                          WHERE s.job=? ORDER BY s.sequence""", (job,)).fetchall()
     if not rows:
-        return {}, []
+        return details, []
     steps = []
-    details = {"steps": steps}
+    details["steps"] = steps
     signatures = []
     for sequence, role, summary, refused, effective in rows:
         signatures.append(effective)

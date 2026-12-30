@@ -13,12 +13,15 @@ and recorded for provenance only. Both must be subsets of Role.reads. Only these
 keys are visible to run, plus version numbers for authorized output keys.
 Tool.once_per_version opts a parameterless read into hiding after success while
 its declared inputs and history are still visible at those versions in this task.
+Tool.offer_when_ready hides a call until every active input is visible in this turn.
 """
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
 ROLES = ("Lead", "Analyst", "Topology", "Layout")
+PLANNING_GAPS = ("daily", "first_peak", "other_peak", "hours", "service_rate",
+                 "department_share", "floor_scope", "room_basis", "journey", "conflicting_evidence")
 
 
 @dataclass(frozen=True)
@@ -30,6 +33,10 @@ class Work:
     writes: tuple[str, ...]
     data: dict
     versions: dict[str, int]
+    evidence: tuple[str, ...] = ()
+    consulted: frozenset[str] = frozenset()
+    repair: bool = False
+    autonomous: bool = False
 
 
 @dataclass(frozen=True)
@@ -48,6 +55,7 @@ class Tool:
     inputs: tuple[str, ...] = ()
     history: tuple[str, ...] = ()
     once_per_version: tuple[str, ...] = ()
+    offer_when_ready: bool = False
 
 
 @dataclass(frozen=True)
@@ -59,6 +67,17 @@ class Delegation:
 
 
 @dataclass(frozen=True)
+class TurnOptions:
+    """Read-only facts for narrowing this turn's already authorized tools."""
+    available: frozenset[str]
+    evidence: frozenset[str]
+    hits: frozenset[str]
+    consulted: frozenset[str]
+    last_tool: str | None
+    last_output: dict
+
+
+@dataclass(frozen=True)
 class Role:
     name: str
     prompt: str
@@ -66,3 +85,4 @@ class Role:
     reads: tuple[str, ...]
     writes: tuple[str, ...]
     delegations: tuple[Delegation, ...] = ()
+    stage_rules: dict[str, Callable[[TurnOptions], dict]] = field(default_factory=dict)

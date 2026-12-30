@@ -8,9 +8,10 @@ import json
 from pathlib import Path
 import unittest
 
-import layout_engine
-from layout_engine.geometry import contains, corners, inside, twice_area
-from layout_engine.inputs import read
+from agents.layout import layout_engine
+from shared.spatial.verification import verify
+from shared.spatial.geometry import contains, corners, inside, twice_area
+from shared.spatial.inputs import read
 from test_layout_engine import data, witness
 from test_layout_engine_constraints import resign
 
@@ -81,7 +82,7 @@ class Survey(unittest.TestCase):
             self.assertEqual(c["geometry"], base["geometry"])
             identities.add(c["receipt"]["input_digest"])
             with self.assertRaises(ValueError):
-                layout_engine.verify(candidate=base, **args)
+                verify(candidate=base, **args)
         self.assertEqual(len(identities), 4)
 
     def test_rounded_vertex_would_cross_two_original_setbacks(self):
@@ -148,9 +149,9 @@ class Survey(unittest.TestCase):
             resign(candidate, args)
             if gap < 0:
                 with self.assertRaisesRegex(ValueError, "column_grid"):
-                    layout_engine.verify(candidate=candidate, **args)
+                    verify(candidate=candidate, **args)
             else:
-                self.assertEqual(layout_engine.verify(candidate=candidate, **args), candidate["receipt"])
+                self.assertEqual(verify(candidate=candidate, **args), candidate["receipt"])
             fresh = witness(args)
             right = max(x for x, _ in fresh["geometry"]["column_grid"]["columns"])
             self.assertLessEqual(round(right * 1000) + 150, Fraction(str(east)) * 1000)

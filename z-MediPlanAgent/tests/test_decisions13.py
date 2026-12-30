@@ -106,7 +106,11 @@ def test_explicit_public_graph_does_not_borrow_ownership_or_private_links():
     raw = skeleton()
     auto = network(raw, set("XYZ"))
     assert routes(auto) == ([["x", "y"], ["x", "z"]], [])
-    assert auto["structure"]["scoring"] and auto["structure"]["batch"] == 2
+    assert auto["structure"]["scoring"]
+    assert not {"batch", "limit"} & auto["structure"].keys()
+    raw["geometry"] = dict(batch=2, limit=0)
+    assert network(raw, set("XYZ"))["structure"]["batch"] == 2
+    assert network(raw, set("XYZ"))["structure"]["limit"] == 0
     raw.update(network="explicit", links=[["x", "z"], ["y", "z"]])
     fresh = network(raw, set("XYZ"))
     assert routes(fresh) == (raw["links"], [])

@@ -12,6 +12,21 @@ def read_terminal(job_id: str) -> dict:
     return record
 
 
+def usage(job_id: str) -> dict:
+    host = trusted_host()
+    result = ReadOnlyJournal(journal_path(host, "receipt")).usage(job_id)
+    require(host == trusted_host(), "host_changed")
+    return result
+
+
+def read_brief(receipt_id: str) -> dict:
+    host = trusted_host()
+    build = version()
+    result = ReadOnlyJournal(journal_path(host, "receipt")).read_brief(receipt_id, build)
+    require(host == trusted_host() and build == version(), "source_changed")
+    return result
+
+
 def read_selection(receipt_id: str) -> dict:
     host = trusted_host()
     build = version()

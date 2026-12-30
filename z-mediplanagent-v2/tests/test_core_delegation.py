@@ -26,7 +26,7 @@ class DelegatedGoals(unittest.TestCase):
         self.roles, names, self.prompts = assemble()
         tools = {name: tuple(t for t in allowed if t != "request_revision") for name, allowed in names.items()}
         self.assertEqual({k: len(v) for k, v in tools.items()},
-                         {"Lead": 6, "Analyst": 4, "Topology": 5, "Layout": 2})
+                         {"Lead": 6, "Analyst": 8, "Topology": 6, "Layout": 2})
         self.access = Permissions(tools, False, "role_context_tools_same_role_validation")
         tmp = TemporaryDirectory(dir=Path(__file__).resolve().parent)
         self.addCleanup(tmp.cleanup)

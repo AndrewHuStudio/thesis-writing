@@ -129,6 +129,9 @@ def preferences(i, b, enabled=True):
         )
     if enabled:
         ranked.sort(key=lambda x: -x["logit"])
-    for rank, e in enumerate(ranked):
-        e["frontage_weight"] = 120 + 10 * (6 - rank) if enabled else 120
-    return ranked[:6]
+    for index, e in enumerate(ranked):
+        if not index or e["logit"] != ranked[index - 1]["logit"]:
+            rank = index
+        e["frontage_weight"] = 180 - 10 * rank if enabled else 120
+    # Structured decisions apply their own explicit budget after review.
+    return ranked if "structure" in i.get("building", {}) else ranked[:6]

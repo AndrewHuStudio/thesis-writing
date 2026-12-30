@@ -4,7 +4,7 @@ from itertools import combinations
 from statistics import median,mean
 
 from commission import save,HERE
-from finish import read,registered,fingerprint,review_with_grid,repair,audit_row
+from finish import read,fingerprint,review_with_grid,repair,audit_row
 from compare import draw
 
 SCENARIOS={"free":("仅保留相同基础目标",0,0),"A":("优先拓宽患者到达厅的短边",180,0),
@@ -49,7 +49,7 @@ def history_score(row,stats):
                                         for t in terms.values()) if terms else 0)
 
 
-def run():
+def run(p, d, ctl, intent):
     assert read("accepted/comparison.json")["passed"]
     stats=read("history.json")
     scores={}
@@ -60,7 +60,7 @@ def run():
     assert all(s["on"]["penalty"]>s["off"]["penalty"] for s in scores.values())
     ref=read("accepted/1/plan.json")
     cases={}
-    for code,(decision,a,b) in SCENARIOS.items():
+    for code,(_,a,b) in SCENARIOS.items():
         def refine(p,d,ctl,intent):
             assert intent["binding"]==ref["binding"]
             g,sizes=ref["graph"],ref["sizes"]
@@ -75,7 +75,7 @@ def run():
             row["audit"]=audit_row(row,p["source_contract"])
             row["errors"]=row["audit"]["errors"]
             return row
-        row=registered("counter/"+code,replacement=refine,decision=decision)["geometry_trial"]
+        row=refine(p,d,ctl,intent)
         row["label"]="离线意图对照 "+code
         save("counter/"+code+"/plan.json",row)
         cases[code]=row
@@ -101,7 +101,3 @@ def run():
                           moved_doors=sum(d["point"]!=doors[d["id"]] for d in x["doors"])))
     save("counter/results.json",dict(out=out,pairs=pairs))
     print(out,pairs)
-
-
-if __name__=="__main__":
-    run()

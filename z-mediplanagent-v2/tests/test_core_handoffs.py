@@ -4,7 +4,7 @@ from uuid import uuid4
 
 from core.data import Denied, encode, fingerprint
 from core.disclosure import policies
-from core.engine import delegation_goals
+from core.handoff import delegation_goals
 from core.provider import reserve_request
 from core.runtime import delegate_frame, prepare_turn
 from test_agents_batches import staged

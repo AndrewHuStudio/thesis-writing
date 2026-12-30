@@ -17,6 +17,13 @@ def _display(value):
     return float(value)
 
 
+def position_bounds(daily, peak, hours, rate):
+    """Integer work positions needed to cover both operating windows."""
+    day_count = math.ceil(daily / (hours * rate))
+    peak_count = math.ceil(peak / rate)
+    return dict(daily=day_count, peak=peak_count, required=max(day_count, peak_count))
+
+
 def audit(basis, rooms):
     issues = []
     report = {"issues": issues, "departments": []}
@@ -128,7 +135,7 @@ def audit(basis, rooms):
                 if hours > 24:
                     problem(prefix + "hours", "outside_one_day")
                 item["daily_capacity"] = _display(supply * hours)
-                item["required_positions"] = max(required, math.ceil(allocated / (rate * hours)))
+                item["required_positions"] = position_bounds(allocated, load, hours, rate)["required"]
                 if supply * hours < allocated:
                     problem(prefix + "daily", "daily_shortage", department=dept,
                             shortfall=_display(allocated - supply * hours))

@@ -1,10 +1,15 @@
 """Topology asks for predictions and submits its own design and review."""
+from functools import partial
+
 from core.contracts import Role, Result
 from core.data import fingerprint
-from tools.inputs import ACTOR, TEXT, VERSION, array, checked, record
-from tools.medigraph import PredictionError, predict, taxonomy
-from tools.records import issues_for_ids, require_current
+from core.records import issues_for_ids, require_current
+from core.schema import ACTOR, TEXT, VERSION, array, checked, record
+from shared.medigraph import METHODS, PREFERRED, PredictionError, predict, taxonomy
+from shared.spatial_program import group_interfaces
 from .._commission import commission
+from .precheck import check_organization
+from .options import compare
 
 space = record(id=TEXT, type=TEXT, level=TEXT, known=TEXT, scope=TEXT, functional_zone=TEXT)
 review = record(a=TEXT, b=TEXT, reason=TEXT,
@@ -13,6 +18,13 @@ doors = ("door", "controlled_door")
 link = record(a=TEXT, b=TEXT, reason=TEXT, actors=array(ACTOR, 0),
               kind={"type": "string", "enum": [*doors, "wall", "window", "indirect"]})
 entry = record(id=TEXT, room=TEXT, actors=array(ACTOR))
+members = array(TEXT) | {"uniqueItems": True}
+journey_route = record(journey=TEXT, entrance=TEXT, via=members, avoid=members,
+                       optional=("entrance", "via", "avoid"))
+journey_route.update(minProperties=2, dependentRequired={"via": ["entrance"]})
+waiting_service = record(room=TEXT, serves=members)
+organization_fields = dict(links=array(link, 0), entrances=array(entry), journey_routes=array(journey_route),
+                           waiting_services=array(waiting_service), optional=("journey_routes", "waiting_services"))
 
 
 def _dictionary(args, work):
@@ -28,7 +40,7 @@ def _predict(args, work):
         return problem
     brief = work.data["brief"]
     try:
-        predictions = predict(args["method"], [r["id"] for r in brief["rooms"]], args["spaces"])
+        predictions = predict(args.get("method", PREFERRED), [r["id"] for r in brief["rooms"]], args["spaces"])
     except PredictionError as error:
         return Result({"owner": "Topology", **error.detail}, error=str(error))
     predictions.update(brief_version=args["brief_version"], brief_digest=fingerprint(brief))
@@ -88,12 +100,12 @@ def _validate(brief, site, predictions, args):
             yield dict(path=f"entrances[{i}]", code="entrance_access", room=row["room"])
 
 
-def _publish(args, work):
+def _publish(args, work, *, single_box):
     result = _inspect(args, work)
     if result.error:
         return result
     project = work.data.get("project")
-    if not project:
+    if not project or not project.get("layout_site"):
         return Result({"key": "project"}, error="missing_dependency")
     brief = work.data["brief"]
     problem = require_current(work, project=brief["project_version"])
@@ -104,23 +116,41 @@ def _publish(args, work):
         return Result({"owner": "Topology", "issues": issues}, error="invalid_organization")
     org = {**args, "project_version": work.versions["project"],
            "brief_digest": result.output["brief_digest"], "method": result.output["method"]}
+    if interfaces := group_interfaces(brief, org):
+        org["group_interfaces"] = interfaces
+    problem = check_organization(project["layout_site"], brief, org, single_box=single_box)
+    if problem:
+        return problem
     return Result({"links": len(org["links"]), "reviewed": len(org["reviews"]),
                    "unreviewed": len(result.output["candidates"]) - len(org["reviews"])},
                   publish={"topology": org})
 
 
-role = Role("Topology", "topology.md", (
+prediction_tools = (
     commission,
     checked("prediction_dictionary", "查询已验指纹的 MediGraph 逐房语义词典。",
             record(), _dictionary, inputs=()),
-    checked("predict_access", "按本版房号和显式语义复算全对同层人员直通建议。当前仅支持 Frequency。",
-            record(brief_version=VERSION, method={"type": "string", "enum": ["Frequency", "MLP", "GCN"]},
-                   spaces=array(space)), _predict, inputs=("brief",)),
+    checked("predict_access", "按逐房语义预测同层人员直通候选。省略 method 时使用 MLP。模型不可用即停止。",
+            record(brief_version=VERSION, method={"type": "string", "enum": list(METHODS)},
+                   spaces=array(space), optional=("method",)), _predict, inputs=("brief",), offer_when_ready=True),
     checked("read_predictions", "查阅与本版房表同源的候选、得分和样本数。",
             record(brief_version=VERSION, predictions_version=VERSION), _inspect,
-            inputs=("brief", "predictions")),
-    checked("publish_topology", "评议候选，提交本版组织、接面、通行授权和全部入口。未评议的建议不计作决策。",
-            record(brief_version=VERSION, predictions_version=VERSION, reviews=array(review),
-                   strategy=TEXT, links=array(link, 0), entrances=array(entry)), _publish,
-            inputs=("project", "brief", "predictions"), history=("revision",)),
-), ("project", "brief", "predictions", "revision"), ("predictions", "topology"))
+            inputs=("brief", "predictions"), offer_when_ready=True),
+)
+
+
+def make_role(*, single_box):
+    return Role("Topology", "topology.md", (
+        *prediction_tools,
+        checked("compare_organizations", "同版比较多份组织草案的通路、候诊与必要条件。只读，不选案。",
+                record(brief_version=VERSION, options=array(record(**organization_fields), 2)),
+                partial(compare, single_box=single_box), inputs=("project", "brief"), offer_when_ready=True),
+        checked("publish_topology", "评议候选，提交本版组织、接面、通行授权和全部入口。"
+                "发布前检查面积、通路和接面必要条件。未评议的建议不计作决策。",
+                record(brief_version=VERSION, predictions_version=VERSION, reviews=array(review),
+                       strategy=TEXT, **organization_fields), partial(_publish, single_box=single_box),
+                inputs=("project", "brief", "predictions"), history=("revision",), offer_when_ready=True),
+    ), ("project", "brief", "predictions", "revision"), ("predictions", "topology"))
+
+
+role = make_role(single_box=True)

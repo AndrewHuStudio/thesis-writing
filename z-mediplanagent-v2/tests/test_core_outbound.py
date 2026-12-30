@@ -9,7 +9,7 @@ from app.launch import assemble, launch
 from core.authority import Permissions
 from core.data import Denied, decode, encode
 from core.disclosure import policies
-from core.engine import use_tool
+from core.engine import turn_tools, use_tool
 from core.host import MODEL
 from core.provider import body
 from core.runtime import first_messages, task_context, validate_action
@@ -59,13 +59,15 @@ class Outbound(unittest.TestCase):
     def serialize(self, name, context, wire=None):
         policy = wire or self.wires[name]
         messages = first_messages(self.prompts[name], context)
-        raw = body(MODEL, messages, policy.tools, policy=policy)
+        tools = turn_tools(policy.role, policy.permissions, context=context)
+        raw = body(MODEL, messages, tools, policy=policy)
         request = decode(raw)
         self.assertEqual(raw, encode(request))
-        self.assertEqual(set(request), {"messages", "model", "stream", "tools"})
+        self.assertEqual(set(request), {"messages", "model", "stream", "tools", "parallel_tool_calls"})
+        self.assertIs(request["parallel_tool_calls"], False)
         self.assertEqual(request["model"], MODEL)
         self.assertIs(request["stream"], False)
-        self.assertEqual(request["tools"], policy.tools)
+        self.assertEqual(request["tools"], tools)
         prompt, user = request["messages"]
         self.assertEqual(prompt["content"], self.prompts[name])
         self.assertEqual(user["role"], "user")
@@ -118,6 +120,19 @@ class Outbound(unittest.TestCase):
                     self.assertEqual(len(outgoing["data"]["predictions"]["candidates"]), 1)
                 if name == "Layout":
                     self.assertEqual(outgoing["data"]["topology"]["entrances"], organization()["entrances"])
+
+    def test_lead_deduplicates_only_an_exact_checked_draft_of_this_brief(self):
+        self.solve()
+        context = self.context("Lead")
+        self.assertNotIn("draft", self.serialize("Lead", context)["data"])
+        context["versions"]["draft"] += 1
+        self.assertIn("draft", self.serialize("Lead", context)["data"])
+        context["versions"]["draft"] -= 1
+        context["data"]["draft"]["rooms"][0]["name"] = "另一间诊室"
+        self.assertIn("draft", self.serialize("Lead", context)["data"])
+        context["data"]["draft"]["rooms"][0]["name"] = "联系人 test@example.org"
+        with self.assertRaisesRegex(Denied, "disclosure_denied"):
+            self.serialize("Lead", context)
 
     def test_disallowed_content_never_reaches_wire(self):
         for unsafe in ("联系电话 13800000000", "mail@invalid.example", "某市某区某街道",

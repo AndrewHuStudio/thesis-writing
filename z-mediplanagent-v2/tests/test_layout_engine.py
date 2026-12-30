@@ -4,7 +4,8 @@ import json
 from pathlib import Path
 import unittest
 
-import layout_engine
+from agents.layout import layout_engine
+from shared.spatial.verification import verify
 
 
 def data():
@@ -30,7 +31,7 @@ def witness(inputs):
         raise AssertionError(result)
     candidate = result["candidates"][0]
     restored = json.loads(json.dumps(candidate))
-    receipt = layout_engine.verify(candidate=restored, **inputs)
+    receipt = verify(candidate=restored, **inputs)
     if not receipt["checks"] or not all(receipt["checks"].values()):
         raise AssertionError(receipt)
     if receipt != candidate["receipt"]:
@@ -39,6 +40,22 @@ def witness(inputs):
 
 
 class GeometryContract(unittest.TestCase):
+    def test_declared_min_side_changes_geometry_and_rejects_old_candidate(self):
+        args = data()
+        prior = witness(args)
+        args["brief"]["rooms"][0]["min_side"] = 4
+        with self.assertRaises(ValueError):
+            verify(candidate=prior, **args)
+        current = witness(args)
+        by_id = {r["id"]: r["bounds"] for r in current["geometry"]["rooms"]}
+        x, y, right, top = by_id["a"]
+        self.assertAlmostEqual(right - x, 4)
+        self.assertAlmostEqual(top - y, 4)
+        args["brief"]["rooms"][0]["min_side"] = 4.001
+        result = layout_engine.solve(**args)
+        self.assertEqual(result["candidates"], [])
+        self.assertEqual(result["status"], "unknown")
+
     def test_real_doors_two_site_connections_and_repeatability(self):
         args = data()
         original = deepcopy(args)
@@ -74,7 +91,7 @@ class GeometryContract(unittest.TestCase):
             other = deepcopy(args)
             other[field]["version"] = 2
             with self.assertRaises(ValueError):
-                layout_engine.verify(candidate=candidate, **other)
+                verify(candidate=candidate, **other)
         for field in ("id", "geometry", "receipt"):
             changed = deepcopy(candidate)
             if field == "id":
@@ -84,7 +101,7 @@ class GeometryContract(unittest.TestCase):
             else:
                 changed[field]["checks"]["openings"] = 1
             with self.assertRaises(ValueError):
-                layout_engine.verify(candidate=changed, **args)
+                verify(candidate=changed, **args)
 
     def test_exact_area_bound_and_missing_station(self):
         args = data()

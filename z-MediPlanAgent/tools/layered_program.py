@@ -185,19 +185,33 @@ def expand(intent, b, variant=0):
             from .coordinated_units import assemble
 
         corridors = assemble(intent, b, groups, staff, duties, link, hubs, allocation, waiting, access)
+    assigned = {
+        k: row["waiting"] for row in intent.get("clinical_routes", [])
+        if row["level"] == "must" for k in row["clinics"]
+    }
     # Split clinical areas from controlled work and transport fronts, keeping the service identity.
     for u, keys in groups.items():
         target = intent["assignments"].get(u)
         waits = [k for k in keys if p["rooms"][k]["name"] in WAITING and k not in staff and k not in access]
-        through = waits[0] if waits and given["waiting"] == "distribute" else None
-        if through:
-            waiting.add(through)
+        if given["waiting"] != "distribute":
+            waits = []
+        waiting.update(waits if structured else waits[:1])
         for k in keys:
             if k in access:
                 continue
             routes = []
+            through = None
             if k not in staff or k in windows:
-                via = through if through and k != through and (not duties[k] or variant % 2 == 0) else target
+                if structured and len(waits) > 1:
+                    through = k if k in waits else assigned.get(k)
+                    if through not in waits:
+                        raise ToolError(
+                            "waiting", f"{u} 的 {k} 无唯一候诊分配点 {waits}，请明确本科服务范围或选 quiet",
+                            affected_entities=[k, *waits], retry_unchanged=False,
+                        )
+                elif waits and (structured or k == waits[0] or not duties[k] or variant % 2 == 0):
+                    through = waits[0]
+                via = through if through and k != through else target
                 routes.append((via, "window" if k in windows else "patient"))
             for who in sorted(duties[k]):
                 routes.append((gates[who], "supply" if who == "logistics" else "disposal"))
@@ -206,19 +220,13 @@ def expand(intent, b, variant=0):
             access[k] = routes
             # Rooms with multiple external obligations receive individual perimeter options.
             local = through and (k == through or any(v == through for v, m in routes))
-            owner = u if local else (u + "_" + k if len(routes) > 1 else u + "_" + routes[0][0])
+            if local:
+                owner = u + "_" + through if structured and len(waits) > 1 else u
+            else:
+                owner = u + "_" + (k if len(routes) > 1 else routes[0][0])
             allocation[owner].append(k)
             for v, m in routes:
                 link(v, k, m, "功能组接入策略及角色权限")
-    # Large sets of isolated work rooms overload a single controlled wall.
-    # Group local workstations by their public service catchment, and non-public
-    # support by controlled approach. Each group has its own interior working aisle.
-    pools = defaultdict(list)
-    for u, keys in groups.items():
-        for k in keys:
-            if access[k] == [(gates["staff"], "work")]:
-                pools[intent["assignments"].get(u, "staff")].append(k)
-
 
     def distribute(keys, via, stem, mode, name):
         key = "_" + stem
@@ -248,20 +256,32 @@ def expand(intent, b, variant=0):
         )
         link(via, key, mode, "组内工作或服务界面分配")
 
-    if sum(map(len, pools.values())) > 6:
-        for j, keys in enumerate(pools.values()):
-            for start in range(0, len(keys), 5):
-                subset = keys[start : start + 5]
-                if len(subset) > 1:
-                    distribute(subset, gates["staff"], f"staff{j}_{start}", "work", "工作内廊")
-    for key, members in list(allocation.items()):
-        if len(members) >= 5 and all(access[k] == access[members[0]] for k in members):
-            via, mode = access[members[0]][0]
-            if mode == "patient" and via in public:
-                distribute(list(members), via, "local" + key, mode, "组内分配")
+    if not structured:
+        # Older unstructured tools explore aisle variants. Explicit networks are binding.
+        pools = defaultdict(list)
+        for u, keys in groups.items():
+            for k in keys:
+                if access[k] == [(gates["staff"], "work")]:
+                    pools[intent["assignments"].get(u, "staff")].append(k)
+        if sum(map(len, pools.values())) > 6:
+            for j, keys in enumerate(pools.values()):
+                for start in range(0, len(keys), 5):
+                    subset = keys[start : start + 5]
+                    if len(subset) > 1:
+                        distribute(subset, gates["staff"], f"staff{j}_{start}", "work", "工作内廊")
+        for key, members in list(allocation.items()):
+            if len(members) >= 5 and all(access[k] == access[members[0]] for k in members):
+                via, mode = access[members[0]][0]
+                if mode == "patient" and via in public:
+                    distribute(list(members), via, "local" + key, mode, "组内分配")
     pods = []
     for key, rooms in allocation.items():
-        size = len(rooms) if key in corridors or set(rooms) & waiting else (3 if not variant else 2)
+        size = len(rooms)
+        if key not in corridors and not set(rooms) & waiting:
+            if structured:
+                size = given["structure"].get("batch", size)
+            else:
+                size = 3 if not variant else 2
         for idx in range(0, len(rooms), size):
             members = rooms[idx : idx + size]
             transit = sorted(set(members) & waiting)
@@ -348,6 +368,14 @@ def expand(intent, b, variant=0):
             service = p["rooms"][room]["service"]
             if pod["id"] not in names[service]:
                 names[service].append(pod["id"])
+    if structured:
+        for pair in given["near"]:
+            ambiguous = {s: names[s] for s in pair if len(names[s]) != 1}
+            if ambiguous:
+                raise ToolError(
+                    "near", f"near 无唯一接面组团 {ambiguous}，请核实服务范围或按本版候选评议具体端点",
+                    affected_entities=list(ambiguous), retry_unchanged=False,
+                )
     catchments = {k: [v] for k, v in gates.items()}
     for k, routes in access.items():
         owner = g["nodes"][k]["group"]

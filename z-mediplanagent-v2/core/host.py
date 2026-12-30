@@ -13,6 +13,11 @@ HOST_SHA256: str | None = None
 MANIFEST = Path(__file__).resolve().with_name("host.json")
 
 
+def deployment_status():
+    """Report installation prerequisites without reading untrusted manifest contents."""
+    return dict(manifest_present=MANIFEST.is_file(), digest_pinned=HOST_SHA256 is not None)
+
+
 @dataclass(frozen=True)
 class Host:
     publisher: bytes

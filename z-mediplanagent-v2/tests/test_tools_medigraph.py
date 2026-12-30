@@ -8,8 +8,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from tools import medigraph
-from tools.medigraph import Frequency, load_assets, predict, PredictionError
+from shared import medigraph
+from shared.medigraph import Frequency, load_assets, predict, PredictionError
 
 FROZEN = "a12e4e87cd93320a7deaa37913050bb1af3be2040933d0facf7fd9dac74f5a8b"
 FIELDS = ("type", "level", "known", "scope", "functional_zone")
@@ -132,10 +132,38 @@ class FrozenEvidence(unittest.TestCase):
         self.assertEqual(second["candidates"][0]["b"], "c")
         self.assertAlmostEqual(second["candidates"][0]["score"], 0.9429864078061906)
         self.assertNotEqual(pair["score"], second["candidates"][0]["score"])
-        for method, ids, error in (("MLP", ["r", "c"], "model_unavailable"),
+        for method, ids, error in (("unknown", ["r", "c"], "model_unavailable"),
                                    ("Frequency", ["r", "l"], "space_mismatch")):
             with self.assertRaisesRegex(PredictionError, error):
                 predict(method, ids, args)
         args[0]["scope"] = "wrong"
         with self.assertRaisesRegex(PredictionError, "invalid_semantics"):
             predict("Frequency", ["r", "c"], args)
+
+    def test_frozen_neural_models_use_room_ids_and_ranking_logits(self):
+        from core.disclosure import predictions
+        for method, epoch in (("MLP", 3), ("GCN", 5)):
+            with self.subTest(method=method):
+                result = predict(method, ["r", "l"], semantics())
+                self.assertEqual((result["method"], result["epoch"]), (method, epoch))
+                self.assertEqual(result["run_sha256"], FROZEN)
+                self.assertEqual(result["score_meaning"], "ranking_logit")
+                pair, = result["candidates"]
+                self.assertEqual({pair["a"], pair["b"]}, {"r", "l"})
+                self.assertNotIn("type_support", pair)
+                if method == "MLP":
+                    self.assertAlmostEqual(pair["score"], 5.437906265258789, places=5)
+                outbound = predictions(result | {"brief_version": 1, "brief_digest": "c"*64})
+                self.assertEqual(outbound["score_meaning"], "ranking_logit")
+                self.assertNotIn("checkpoint_sha256", outbound)
+                self.assertNotIn("spaces", outbound)
+
+    def test_prediction_disclosure_rejects_mislabelled_or_nonfinite_scores(self):
+        from core.data import Denied
+        from core.disclosure import predictions
+        data = predict("Frequency", ["r", "l"], semantics()) | {"brief_version": 1}
+        for invalid in (data | {"method": "MLP"}, data | {"score_meaning": "ranking_logit"},
+                        data | {"candidates": [data["candidates"][0] | {"score": math.inf}]},
+                        data | {"candidates": [data["candidates"][0] | {"score": 4.0}]}):
+            with self.assertRaisesRegex(Denied, "disclosure_denied"):
+                predictions(invalid)

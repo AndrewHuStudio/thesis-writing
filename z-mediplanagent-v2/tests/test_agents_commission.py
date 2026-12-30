@@ -9,7 +9,8 @@ from app.launch import assemble
 from core.authority import Permissions
 from core.data import Denied, decode, encode, fingerprint
 from core.disclosure import policies
-from core.engine import delegation_goals, use_tool
+from core.engine import use_tool
+from core.handoff import delegation_goals
 from core.host import MODEL
 from core.provider import body, reserve_request
 from core.runtime import delegate_frame, prepare_turn, validate_action
@@ -20,12 +21,15 @@ from test_core_outbound import specimen
 
 
 class NativeTurns(unittest.TestCase):
-    def start(self, project):
+    def start(self, project, *, evidence=()):
         self.roles, names, self.prompts = assemble()
-        tools = {r: tuple(t for t in ts if t != "request_revision") for r, ts in names.items()}
+        excluded = {"request_revision", "report_planning_gaps", "plan_demand"}
+        if not evidence:
+            excluded.update({"search_knowledge", "read_evidence"})
+        tools = {r: tuple(t for t in ts if t not in excluded) for r, ts in names.items()}
         self.assertEqual({k: len(v) for k, v in tools.items()},
-                         {"Lead": 6, "Analyst": 4, "Topology": 5, "Layout": 2})
-        self.access = Permissions(tools, False, "role_context_tools_same_role_validation")
+                         {"Lead": 6, "Analyst": 6 if evidence else 4, "Topology": 6, "Layout": 2})
+        self.access = Permissions(tools, False, "role_context_tools_same_role_validation", evidence)
         tmp = TemporaryDirectory(dir=Path(__file__).resolve().parent, prefix="test_agents_")
         self.addCleanup(tmp.cleanup)
         self.db = Journal(Path(tmp.name) / "isolated.sqlite")

@@ -25,6 +25,28 @@ class Boundary(unittest.TestCase):
         with self.assertRaisesRegex(Denied, "another_active_job"):
             self.begin("another", "other", {"project": {"commission": "二层门诊"}})
 
+    def test_authorized_budget_values_are_positive_sqlite_integers(self):
+        from core.budget import validate_limits
+        for value in (0, -1, False, 2.5, 2**63):
+            for limits in ((value,), (50, value), (50, 120, value), (None, None, value)):
+                with self.subTest(limits=limits), self.assertRaisesRegex(Denied, "invalid_limit"):
+                    validate_limits(*limits)
+        with self.assertRaisesRegex(Denied, "invalid_limit"):
+            validate_limits(None)
+
+    def test_token_only_resume_never_extends_a_signed_task_budget(self):
+        first = self.db.begin("job", "first", "run", 0, self.initial, 1, task_limit=2)
+        first.reserve("Lead", "a", "first")
+        first.close()
+        with self.assertRaisesRegex(Denied, "task_limit_changed"):
+            self.db.begin("job", "increase", "resume", 1, self.initial, None, token_pause=3000, task_limit=4)
+        second = self.db.begin("job", "second", "resume", 1, self.initial, None, token_pause=3000)
+        self.addCleanup(second.close)
+        second.reserve("Lead", "b", "second")
+        with self.assertRaisesRegex(Denied, "limit_reached"):
+            second.reserve("Lead", "c", "third")
+        self.assertEqual(self.db.usage("job")["attempts"], 2)
+
     def test_distinct_concurrent_jobs_cannot_both_enter(self):
         def claim(n):
             try:
@@ -36,7 +58,7 @@ class Boundary(unittest.TestCase):
         winner.close()
 
     def test_last_debit_is_shared_with_correction_and_retry(self):
-        session = self.begin()
+        session = self.db.begin("project", "first", "run", 0, self.initial, 32, task_limit=32)
         for i in range(30):
             session.reserve(ROLES[i % 4], str(i), fingerprint(i))
         self.assertEqual(session.reserve("Analyst", "correction", fingerprint(30)), 31)

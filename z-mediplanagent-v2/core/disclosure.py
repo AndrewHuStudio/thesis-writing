@@ -1,13 +1,23 @@
 """Closed, per-role projection of the current turn at the last JSON boundary."""
 from dataclasses import dataclass
+from hashlib import sha256
+import math
 import re
 import unicodedata
 
 from .authority import Permissions
 from .contracts import ROLES, Role
 from .data import Denied, decode, encode, fingerprint, require
-from .engine import CORRECTABLE, ReadState, delegation_goals, describe
-from .site import check_boundaries
+from .diagnostics import ISSUES, SPATIAL_ISSUES, RestrictedArgument
+from .dialogue import participants
+from .engine import CORRECTABLE, turn_tools
+from .handoff import ReadState, delegation_goals
+from .monitor import BREAKS
+from .program_projection import checked_comparison, organization_document, program_document
+from shared.spatial.site import check_boundaries
+from shared.medigraph import METHODS, RELATION, SCORE_MEANINGS
+from shared.requirements import bind
+from .supplements import original, validate_history
 from .validation import CATEGORIES, SENSITIVE, validate_call
 
 READS = {
@@ -19,7 +29,8 @@ READS = {
 CHECKS = {"room_set", "area_bounds", "site_boundary", "no_overlap", "interfaces", "openings",
           "entrances", "journeys", "column_grid"}
 PENDING = {"structure_and_spans", "opening_dimensions_and_clearances",
-           "turning_and_equipment_access", "professional_code_review"}
+           "turning_and_equipment_access", "professional_code_review", "gross_area_review", "circulation_review",
+           "outdoor_use_review"}
 PRIVATE = re.compile(
     r"[\x00-\x08\x0b-\x1f\\@{}]|https?:|file:|www\.|://|[A-Za-z]:/|(?:^|\s)/\w|"
     r"\.(?:dwg|dxf|3dm|pdf|sqlite|db|json|env|png|jpg)\b|"
@@ -31,14 +42,6 @@ PRIVATE = re.compile(
     r"\[\s*[-\d.]+\s*[,，]\s*[-\d.]+|[a-z0-9+/]{80,}", re.I)
 HASH = re.compile("[0-9a-f]{64}")
 TASK = re.compile("[0-9a-f]{32}")
-ISSUES = {
-    "numeric_range", "positive_number", "nonnegative_number", "missing", "nonnegative_integer",
-    "missing_or_duplicate_department", "missing_evidence", "share_above_one", "share_mismatch",
-    "reciprocal_mismatch", "hourly_shortage", "outside_one_day", "daily_shortage",
-    "unassigned_positions", "total_mismatch", "duplicate", "inverted_area", "duplicate_access",
-    "unavailable_station", "repeated_station", "invalid_pair", "unauthorized_passage",
-    "unknown_or_repeated_candidate", "review_door_disagreement", "entrance_mismatch", "entrance_access",
-}
 
 
 def allow(condition):
@@ -68,15 +71,50 @@ def text(value):
     allow(text_issue(value) is None)
 
 
-def clean_strings(value):
+def clean_strings(value, *, field=None):
     if type(value) is str:
-        text(value)
+        issue = text_issue(value)
+        if issue and field:
+            raise RestrictedArgument(field, issue)
+        allow(issue is None)
     elif type(value) is list:
         for item in value:
-            clean_strings(item)
+            clean_strings(item, field=field + "[]" if field else None)
     elif type(value) is dict:
-        for item in value.values():
-            clean_strings(item)
+        for key, item in value.items():
+            clean_strings(item, field=f"{field}.{key}" if field else None)
+
+
+def evidence_fields(original, *, searching=False, received=None):
+    from shared.knowledge import excerpt, locator
+    expected = locator(original) if searching else excerpt(original)
+    if received is not None:
+        allow(encode(received) == encode(expected))
+    # Only the verified empty title is omitted. Keep the immutable local row
+    # and ID intact. All remaining strings still pass the same gate.
+    if original["title"] == "":
+        del expected["title"]
+    clean_strings(expected)
+    return expected
+
+
+def knowledge_projection(name, output, approved):
+    from shared.knowledge import read_many
+
+    searching = name == "search_knowledge"
+    if searching:
+        exact(output, "status hits")
+        rows = output["hits"]
+        allow(type(rows) is list and len(rows) <= 5
+              and output["status"] == ("found" if rows else "no_match"))
+    else:
+        exact(output, "evidence")
+        rows = [output["evidence"]]
+    keys = [row["id"] for row in rows]
+    allow(len(keys) == len(set(keys)) and set(keys) <= set(approved))
+    active = read_many(keys)
+    visible = [evidence_fields(active[r["id"]], searching=searching, received=r) for r in rows]
+    return dict(status=output["status"], hits=visible) if searching else dict(evidence=visible[0])
 
 
 def coordinates(pair):
@@ -85,7 +123,22 @@ def coordinates(pair):
 
 
 def commissioning(project):
-    exact(project, "commission layout_site")
+    if "supplements" in project:
+        items = project["supplements"]
+        validate_history(items)
+        visible = [row | {"text": row["text"].replace("\r\n", "\n")} for row in items]
+        clean_strings(visible)
+        return commissioning(original(project)) | {"supplements": visible}
+    if "source_sha256" in project:
+        exact(project, "commission source_sha256" + (" layout_site" if "layout_site" in project else ""))
+        allow(project["source_sha256"] == sha256(project["commission"].encode()).hexdigest())
+        # Preserve raw file identity locally. Only canonical text enters the existing privacy gate.
+        project = project | {"commission": project["commission"].replace("\r\n", "\n")}
+        text(project["commission"])
+        if "layout_site" not in project:
+            return project
+    else:
+        exact(project, "commission layout_site")
     text(project["commission"])
     site = project["layout_site"]
     exact(site, "units redline buildable entrances")
@@ -110,29 +163,46 @@ def candidate(item):
           and type(item["pending"]) is list and set(item["pending"]) <= PENDING)
 
 
-def layout_summary(item):
+def layout_summary(item, permissions):
     exact(item, "project_version brief_version topology_version status blocked candidates conflicts")
-    allow(item["status"] == "feasible" and item["blocked"] is False and item["conflicts"] == []
-          and type(item["candidates"]) is list and item["candidates"])
     for key in ("project_version", "brief_version", "topology_version"):
         allow(type(item[key]) is int and item[key] > 0)
+    if permissions.repair and item["status"] in ("infeasible", "unknown"):
+        from shared.geometry import repair_summary, unresolved_summary
+        allow(item["blocked"] is False and item["candidates"] == [] and len(item["conflicts"]) == 1)
+        conflict = item["conflicts"][0]
+        allow(type(conflict) is dict)
+        if item["status"] == "unknown":
+            allow(permissions.autonomous and unresolved_summary(conflict) == conflict)
+        else:
+            allow(repair_summary(conflict) == conflict)
+        clean_strings(conflict)
+        return item
+    allow(item["status"] == "feasible" and item["blocked"] is False and item["conflicts"] == []
+          and type(item["candidates"]) is list and item["candidates"])
     for row in item["candidates"]:
         candidate(row)
     return item
 
 
 def predictions(data):
-    subset(data, "method implementation run_sha256 seed split_sha256 taxonomy_version training_pairs "
-           "training_plans asset_sha256 relation candidates spaces brief_version brief_digest")
-    allow(data["method"] == "Frequency" and data["relation"] == "same_floor_direct_person_access")
+    allow(data["method"] in METHODS and data["relation"] == RELATION
+          and data["score_meaning"] == SCORE_MEANINGS[data["method"]])
+    baseline = data["score_meaning"] == "smoothed_frequency"
+    metadata = ("training_pairs training_plans asset_sha256" if baseline
+                else "checkpoint_sha256 epoch prior_version scored_pairs budget selection")
+    subset(data, "method implementation run_sha256 seed split_sha256 taxonomy_version "
+           "score_meaning relation candidates spaces brief_version brief_digest " + metadata)
     allow(type(data["candidates"]) is list and type(data["brief_version"]) is int)
     for row in data["candidates"]:
-        exact(row, "a b score type_support signature_support")
+        exact(row, "a b score type_support signature_support" if baseline else "a b score")
         text(row["a"])
         text(row["b"])
-        allow(type(row["score"]) in (int, float) and 0 <= row["score"] <= 1)
-        allow(all(type(row[k]) is int and row[k] >= 0 for k in ("type_support", "signature_support")))
-    return {key: data[key] for key in ("method", "relation", "candidates", "brief_version")}
+        allow(type(row["score"]) in (int, float) and math.isfinite(row["score"]))
+        if baseline:
+            allow(0 <= row["score"] <= 1)
+            allow(all(type(row[k]) is int and row[k] >= 0 for k in ("type_support", "signature_support")))
+    return {key: data[key] for key in ("method", "relation", "score_meaning", "candidates", "brief_version")}
 
 
 def declared_path(path, schema):
@@ -158,25 +228,45 @@ def diagnostics(info, schemas):
               and issue["kind"] in {*CATEGORIES.values(), "invalid"})
 
 
-def issue_codes(issues):
+def issue_codes(issues, *, spatial=False):
     allow(type(issues) is list)
     codes = []
     for issue in issues:
-        subset(issue, "path code owner expected actual difference department rooms required_positions "
-               "shortfall actor room available id a b required")
-        allow(issue["code"] in ISSUES)
+        if spatial:
+            subset(issue, "path code difference room_indices journey_index kind actors")
+            allow(issue["code"] in SPATIAL_ISSUES)
+        else:
+            subset(issue, "path code owner expected actual difference department rooms required_positions "
+                   "shortfall actor room available id a b required")
+            allow(issue["code"] in ISSUES - SPATIAL_ISSUES)
         if issue["code"] not in codes:
             codes.append(issue["code"])
     return codes
 
 
 def issue_details(issues, schema, role):
-    """Only fixed schema positions and bounded deltas from the issuing tool."""
+    """Only verified positions, declared enums and bounded deltas from the issuing tool."""
     rows = {}
     for issue in issues:
         path, code = issue["path"], issue["code"]
         allow(declared_path(path, schema) and issue.get("owner", role) == role)
         row = dict(path=path, code=code)
+        if code in SPATIAL_ISSUES and code != "minimum_exceeds_buildable":
+            indices = issue["room_indices"]
+            allow(type(indices) is list and indices and all(type(i) is int and i >= 0 for i in indices))
+            row["room_indices"] = indices[:8]
+            if "journey_index" in issue:
+                allow(type(issue["journey_index"]) is int and issue["journey_index"] >= 0)
+                row["journey_index"] = issue["journey_index"]
+            link = schema["properties"]["links"]["items"]["properties"]
+            if "kind" in issue:
+                allow(issue["kind"] in link["kind"]["enum"])
+                row["kind"] = issue["kind"]
+            if "actors" in issue:
+                actors = issue["actors"]
+                allow(type(actors) is list and len(set(actors)) == len(actors)
+                      and set(actors) <= set(link["actors"]["items"]["enum"]))
+                row["actors"] = actors
         for key in ("shortfall", "difference"):
             if key in issue:
                 value = issue[key]
@@ -194,7 +284,11 @@ def issue_details(issues, schema, role):
 def correction(category, output):
     allow(category in CORRECTABLE | {"missing_dependency"})
     result = {"category": category}
-    if category in {"invalid_input", "invalid_journey", "invalid_organization", "unbalanced_program"}:
+    if category == "invalid_organization" and "precheck" in output:
+        exact(output, "owner issues precheck")
+        allow(output["owner"] == "Topology")
+        result["issues"] = issue_codes(output["issues"], spatial=True)
+    elif category in {"invalid_input", "invalid_journey", "invalid_organization", "unbalanced_program"}:
         subset(output, "owner issues departments daily first_peak")
         result["issues"] = issue_codes(output["issues"])
     elif category == "pending_not_confirmed":
@@ -223,12 +317,13 @@ class Disclosure:
     writes: dict
     reads: ReadState | None
     goals: tuple[str, ...]
+    requirements: dict
 
     @property
     def tools(self):
-        return describe(self.role, self.permissions.tools)
+        return turn_tools(self.role, self.permissions)
 
-    def document(self, key, data):
+    def document(self, key, data, *, source=None):
         allow(key in READS[self.role.name] and key in self.role.reads)
         if key == "project":
             allow(fingerprint(data) == self.project)
@@ -236,8 +331,16 @@ class Disclosure:
         if key == "layout":
             exact(data, "brief_version topology_version rationale status candidates conflicts measurements "
                   "project_version task_id blocked summary")
-            summary = layout_summary(data["summary"])
-            allow(all(data[k] == summary[k] for k in summary if k != "candidates")
+            summary = layout_summary(data["summary"], self.permissions)
+            if summary["status"] == "unknown":
+                from shared.geometry import unresolved_summary
+                allow([unresolved_summary(c, data["measurements"]) for c in data["conflicts"]] == summary["conflicts"])
+            elif summary["conflicts"]:
+                from shared.geometry import repair_summary
+                allow([repair_summary(c) for c in data["conflicts"]] == summary["conflicts"])
+            else:
+                allow(data["conflicts"] == [])
+            allow(all(data[k] == summary[k] for k in summary if k not in ("candidates", "conflicts"))
                   and [c["id"] for c in data["candidates"]]
                   == [c["candidate_id"] for c in summary["candidates"]])
             for raw, visible in zip(data["candidates"], summary["candidates"]):
@@ -246,25 +349,35 @@ class Disclosure:
         if key == "predictions":
             return predictions(data)
         if key in ("draft", "brief"):
-            fields = "project_version basis rooms assumptions audit"
-            exact(data, fields + (" journeys draft_version" if key == "brief" else ""))
-            result = {k: v for k, v in data.items() if k != "audit"}
-            self.arguments("audit_program", {k: result[k] for k in fields.split()[:-1]})
-            if key == "brief":
-                self.arguments("publish_brief", {k: result[k] for k in ("draft_version", "journeys")})
-            return result
+            return program_document(self, key, data)
         if key == "topology":
-            exact(data, "brief_version predictions_version reviews strategy links entrances "
-                  "project_version brief_digest method")
-            allow(type(data["project_version"]) is int and data["method"] == "Frequency")
-            result = {k: v for k, v in data.items() if k not in ("brief_digest", "method", "project_version")}
-            self.arguments("publish_topology", result)
-            return result | {"project_version": data["project_version"], "method": data["method"]}
+            allow(source is not None)
+            return organization_document(self, data, source.get("brief"))
         if key == "revision":
-            exact(data, "target source source_version reason affected target_key replace_version")
+            fields = "target source source_version reason affected target_key replace_version"
+            if "arbitration" in data:
+                fields += " arbitration"
+            if "unresolved" in data:
+                fields += " unresolved"
+            exact(data, fields + (" conflict" if "conflict" in data else ""))
             self.arguments("request_revision", {k: data[k] for k in (
-                "target", "source", "source_version", "reason", "affected")})
-            return {k: data[k] for k in ("target", "source", "source_version", "affected")}
+                "target", "source", "source_version", "reason", "affected", "arbitration") if k in data})
+            result = {k: data[k] for k in ("target", "source", "source_version", "affected")}
+            if "conflict" in data:
+                from shared.geometry import repair_summary
+                issue = data["conflict"]
+                allow(self.permissions.repair and data["source"] == "layout" and type(issue) is dict
+                      and issue["owner"] == data["target"] and issue == repair_summary(issue))
+                clean_strings(issue)
+                result["conflict"] = issue
+            if "unresolved" in data:
+                from shared.geometry import unresolved_summary
+                issue = data["unresolved"]
+                allow(self.permissions.repair and self.permissions.autonomous and data["source"] == "layout"
+                      and data["target"] in ("Analyst", "Topology") and "conflict" not in data
+                      and type(issue) is dict and unresolved_summary(issue) == issue)
+                result["unresolved"] = issue
+            return result
         raise Denied("disclosure_denied")
 
     def arguments(self, name, args):
@@ -286,14 +399,18 @@ class Disclosure:
         name, result = record["name"], record["result"]
         self.permissions.check(self.role.name, (name,))
         if name == "delegate":
-            exact(result, "role task published")
+            exact(result, "role task published" + (" gaps" if "gaps" in result else ""))
             allow(self.role.name == "Lead" and result["role"] in ROLES[1:] and TASK.fullmatch(result["task"]))
             self.permissions.check(result["role"], ())
             published = result["published"]
             allow(type(published) is dict and published.keys() <= set(self.writes[result["role"]])
                   and published.keys() <= set(self.role.reads)
                   and all(type(v) is int and v > 0 for v in published.values()))
-            allow(self.reads is not None and self.reads.confirms(task, result))
+            if "gaps" in result:
+                allow(result["role"] == "Analyst")
+                self.permissions.check("Analyst", ("report_planning_gaps",))
+                self.arguments("report_planning_gaps", {"gaps": result["gaps"]})
+            allow(self.reads is not None and self.reads.confirms(task, result, versions))
             return {"name": name, "status": "published" if published else "no_publication", **result}
         exact(result, "revision published output error")
         if self.reads is not None:
@@ -307,18 +424,32 @@ class Disclosure:
         allow(type(output) is dict and not output.get("blocked") and "terminal" not in output)
         if result["error"] is not None:
             allow(not result["published"])
+            if "precheck" in output:
+                allow(self.role.name == "Topology" and name == "publish_topology"
+                      and result["error"] == "invalid_organization")
             brief.update(correction(result["error"], output))
             if brief.get("issues"):
                 allow(output.get("owner", self.role.name) == self.role.name)
                 brief.update(self.details(name, result, output["issues"], task, versions))
             return brief
         if name == "solve_layout":
-            brief["summary"] = layout_summary(output)
+            brief["summary"] = layout_summary(output, self.permissions)
         elif name == "inspect_candidate":
             exact(output, "layout_version candidate_id checks pending")
             allow(type(output["layout_version"]) is int)
             candidate({k: v for k, v in output.items() if k != "layout_version"})
             brief["summary"] = output
+        elif name == "plan_demand":
+            allow(self.role.name == "Analyst" and self.reads is not None and not result["published"]
+                  and self.reads.matches("Analyst", task, versions, name, result, self.permissions))
+            exact(output, "project_version departments unresolved open_categories")
+            allow(output["project_version"] == versions["project"])
+            clean_strings(output)
+            brief["planning"] = output
+        elif name in ("search_knowledge", "read_evidence"):
+            allow(self.role.name == "Analyst" and self.reads is not None and self.permissions.evidence
+                  and self.reads.matches("Analyst", task, versions, name, result, self.permissions))
+            brief.update(knowledge_projection(name, output, self.permissions.evidence))
         elif name == "prediction_dictionary":
             exact(output, "fields")
             exact(output["fields"], "type level known scope functional_zone")
@@ -359,6 +490,12 @@ class Disclosure:
             exact(output, "target source_version")
         elif name == "publish_brief":
             exact(output, "draft_version room_count journey_count")
+        elif name == "compare_organizations":
+            allow(self.role.name == "Topology" and self.reads is not None and not result["published"]
+                  and self.reads.matches("Topology", task, versions, name, result, self.permissions))
+            exact(output, "brief_version comparison")
+            allow(output["brief_version"] == versions["brief"])
+            brief["comparison"] = checked_comparison(output["comparison"])
         elif name == "publish_topology":
             exact(output, "links reviewed unreviewed")
         else:
@@ -371,28 +508,60 @@ class Disclosure:
             exact(messages[1], "role content")
             allow(messages[1]["role"] == "user" and type(messages[1]["content"]) is str)
             source = decode(messages[1]["content"])
-            subset(source, "goal data versions task validation receipts")
+            subset(source, "goal data versions task validation receipts discussion recovery")
+            original = source["data"]["project"]
+            if "source_sha256" in original and source["goal"] == original["commission"]:
+                source["goal"] = source["goal"].replace("\r\n", "\n")
             text(source["goal"])
             allow(TASK.fullmatch(source["task"]) and "project" in source["data"])
-            data = {key: self.document(key, item) for key, item in source["data"].items()}
+            data = {key: self.document(key, item, source=source["data"]) for key, item in source["data"].items()}
             if self.role.name == "Lead":
                 allow(source["goal"] == data["project"]["commission"])
             else:
-                # Standalone previews use the approved commission. Live child turns
-                # are bound to the same role-specific choices offered to Lead.
+                # A gap check has exactly one delegated goal, even in offline preview.
                 allow(source["goal"] in self.goals or
-                      (self.reads is None and source["goal"] == data["project"]["commission"]))
+                      (self.reads is None and not self.permissions.gap_stage
+                       and source["goal"] == data["project"]["commission"]))
             versions = source["versions"]
+            if "supplements" in original:
+                allow(versions["project"] == 1 + len(original["supplements"]))
             allow(versions.keys() <= set(self.role.reads + self.role.writes)
                   and all(type(v) is int and v >= 0 for v in versions.values())
                   and all(versions[k] > 0 for k in data))
+            # Verify both documents before omitting the exact draft frozen into this brief.
+            if self.role.name == "Lead" and "draft" in data and "brief" in data:
+                frozen = source["data"]["brief"]
+                if (frozen["draft_version"] == versions["draft"]
+                        and encode(source["data"]["draft"]) == encode({
+                            k: v for k, v in frozen.items() if k not in ("journeys", "draft_version")})):
+                    del data["draft"]
             if self.reads is not None:
                 allow(versions.keys() == set(self.role.reads + self.role.writes))
                 self.reads.check_task(self.role.name, source["task"], source["goal"], outbound=True)
                 self.reads.check_scope(self.role.name, source["task"], self.permissions)
             context = dict(goal=source["goal"], data=data, versions=versions, task=source["task"])
-            expected = describe(self.role, self.permissions.tools, reads=self.reads, context=context)
+            if tools and not self.permissions.parallel:
+                context["tool_policy"] = "每次回复最多调用一个工具，收到回执后再决定下一步。"
+            if "recovery" in source:
+                allow(self.permissions.autonomous and source["recovery"] in BREAKS)
+                context["recovery"] = source["recovery"]
+                if tools and source["recovery"] in {"design_cycle", "handoff_loop", "no_progress",
+                                                    "unresolved_feedback", "repeated_discussion"}:
+                    context["tool_policy"] += "检测到重复。依据现有成果采取不同的有效行动，无法推进时说明阻断并停止。"
+            discussion = source.get("discussion", [])
+            if self.reads is not None:
+                allow(self.reads.confirms_inbox(self.role.name, source["task"], discussion))
+            if discussion:
+                peers = participants(self.permissions.tools)
+                allow(self.reads is not None and all(m["sender"] in peers and m["to"] in peers
+                      and self.role.name in ("Lead", m["sender"], m["to"]) for m in discussion))
+                context["discussion"] = discussion
+            expected = turn_tools(self.role, self.permissions, reads=self.reads, context=source)
             allow(encode(tools) == encode(expected))
+            for tool in expected:
+                if tool["function"]["name"] == "search_knowledge":
+                    query = tool["function"]["parameters"]["properties"]["query"]
+                    clean_strings(query.get("enum", []))
             if "validation" in source:
                 allow(self.permissions.diagnostic_scope == "role_context_tools_same_role_validation")
                 diagnostics(source["validation"], [tool["function"]["parameters"] for tool in expected])
@@ -417,8 +586,10 @@ class Disclosure:
 def policies(roles, prompts, permissions, project, *, reads=None):
     schemas = {t.name: t.schema for role in roles.values() for t in role.tools}
     writes = {name: role.writes for name, role in roles.items()}
-    goals = delegation_goals(roles["Lead"], permissions.tools)
+    goals = delegation_goals(roles["Lead"], permissions.tools, replying=participants(permissions.tools))
     clean_strings(goals)
+    # All projections in this session share the same immutable project and supplement history.
+    contract = bind(project, 1 + len(project.get("supplements", ())))
     return {name: Disclosure(roles[name], prompts[name], permissions, fingerprint(project), schemas,
-                             writes, reads, tuple(goals.get(name, ())))
+                             writes, reads, tuple(goals.get(name, ())), contract)
             for name in permissions.tools}

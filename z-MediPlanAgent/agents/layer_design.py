@@ -62,7 +62,7 @@ def organize(a, read, patterns):
 def variants(i, b):
     """Keep optional contacts separate from approved requirements, also when the score is high."""
     config = i["building"].get("structure")
-    for v in ([3 - config["batch"]] if config else range(2)):
+    for v in ([0] if config else range(2)):
         try:
             d = expand(i, b, v)
             if "area_policy" in i:

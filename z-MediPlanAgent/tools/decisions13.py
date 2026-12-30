@@ -118,12 +118,11 @@ def network(raw, services):
         bands=[],
         court=[],
         exterior=[],
-        batch=2,
-        limit=6,
         scoring=True,
     )
     config.update(geo)
-    invalid = next(Draft202012Validator(STRUCTURE).iter_errors(config), None)
+    required = [k for k in STRUCTURE["required"] if k not in ("batch", "limit")]
+    invalid = next(Draft202012Validator(STRUCTURE | dict(required=required)).iter_errors(config), None)
     if invalid:
         raise ToolError("structure", f"展开后 {invalid.json_path} 不符合 {invalid.validator} 限制")
     data.setdefault("near", [])

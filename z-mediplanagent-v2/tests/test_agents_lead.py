@@ -9,7 +9,8 @@ from app.launch import assemble
 from core.authority import Permissions
 from core.data import Denied, decode, encode, fingerprint
 from core.disclosure import policies
-from core.engine import delegation_goals, use_tool
+from core.engine import use_tool
+from core.handoff import delegation_goals
 from core.host import MODEL
 from core.provider import body
 from core.runtime import delegate_frame, prepare_turn, validate_action
@@ -165,7 +166,12 @@ class DelegateReceipts(unittest.TestCase):
                 context = decode(user["content"])
                 self.assertEqual(context["receipts"], [dict(name="delegate", role=child.role,
                                  task=child.task_id, status=status, published=expected)])
-                self.assertEqual(set(context["data"]), {"project", *expected})
+                if "brief" in expected:
+                    self.assertEqual(set(context["data"]), {"project", "brief"})
+                    self.assertEqual(context["data"]["brief"]["rooms"], program()["rooms"])
+                    self.assertEqual(context["data"]["brief"]["draft_version"], expected["draft"])
+                else:
+                    self.assertEqual(set(context["data"]), {"project", *expected})
                 for key, version in expected.items():
                     self.assertEqual(context["versions"][key], version)
                 self.assertIn(context["receipts"][0]["status"], system["content"])

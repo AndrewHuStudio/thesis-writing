@@ -9,7 +9,7 @@ from core.data import Denied, decode, encode, fingerprint
 from core.store import Journal
 from test_drawing import specimen
 from test_layout_engine import witness
-from tools.drawing.__main__ import _sheet, _save, draw
+from app.drawing import _sheet, _save, draw
 
 
 class JournalDrawing(unittest.TestCase):

@@ -18,11 +18,6 @@ def assemble(i, b, groups, staff, duties, link, hubs, allocation, waiting, acces
         allocation[stem] = ids
         ports[stem] = "_" + stem + "_0"
 
-    def node(stem, title):
-        name = "_" + stem
-        hubs.append(dict(id=name, group=ports[stem], name=title, minimum=12, maximum=100, short=2.4))
-        return name
-
     def connect(key, via, mode, source):
         access.setdefault(key, []).append((via, mode))
         link(via, key, mode, source)
@@ -31,28 +26,33 @@ def assemble(i, b, groups, staff, duties, link, hubs, allocation, waiting, acces
         return i["assignments"][rooms[key]["service"]]
 
     def suite(stem, ids, title):
-        if not ids:
-            return
         unit(stem, ids)
-        wait = next((k for k in ids if rooms[k]["kind"] == "hall"), None)
-        if wait and i["building"]["waiting"] == "distribute":
-            inner = wait
-            waiting.add(wait)
-            connect(wait, hall(wait), "patient", "候诊允许分配")
+        waits = [k for k in ids if rooms[k]["kind"] == "hall"]
+        if waits and i["building"]["waiting"] == "distribute":
+            if len(waits) != 1:
+                raise ToolError("waiting", f"{title}无唯一候诊接入 {waits}，请明确分工或选 quiet",
+                                affected_entities=waits, retry_unchanged=False)
+            (inner,) = waits
+            waiting.add(inner)
+            connect(inner, hall(inner), "patient", "候诊允许分配")
         else:
-            inner = node(stem, title)
-            link(hall(ids[0]), inner, "patient", "组团候诊与操作分配")
+            inner = None
         for k in ids:
             if k == inner:
                 continue
-            connect(k, inner, "work" if k in staff else "patient", "操作与诊疗权限")
+            if k in staff and (policy["work"] == "rear" or rooms[k]["service"] not in i["assignments"]):
+                via = gates["staff"]
+            else:
+                via = inner or hall(k)
+            connect(k, via, "work" if k in staff else "patient", "操作与诊疗权限")
 
-    # Pair by actual modality and index, never by a historical room code.
-    machines = []
-    for a, z in [("CT机房", "CT控制"), ("DR机房", "摄片控制")]:
-        machines.extend(list(pair) for pair in zip(keys[a], keys[z]))
-    for j in range(0, len(machines), 2):
-        suite("scan" + str(j), keys["影像候诊"][:1] * (j == 0) + sum(machines[j : j + 2], []), "影像分配")
+    pairs = interfaces(p)
+    machines = [(e["a"], e["b"]) for e in pairs if e["kind"] == "operation"]
+    if machines and keys["影像候诊"] and i["building"]["waiting"] == "distribute":
+        suite("scan", keys["影像候诊"] + [k for pair in machines for k in pair], "影像分配")
+    else:
+        for machine, control in machines:
+            suite("scan" + machine, [machine, control], "影像操作")
     nurses = keys["护士站"]
     if nurses:
         suite("care", nurses + keys["观察"] + keys["输液"] + keys["配液"], "护理分配")
@@ -60,24 +60,27 @@ def assemble(i, b, groups, staff, duties, link, hubs, allocation, waiting, acces
         work = keys["取药"] + keys["调剂"] + keys["药库"]
         front = keys["取药等候"]
         unit("dispense", front + work)
-        prep = node("dispense", "药事工作廊")
-        link(gates["logistics"], prep, "supply", "补给到药事后场")
         # Only the designated patient side of the counter may route to its window.
         waiting.update(front)
         for k in front:
             connect(k, hall(k), "patient", "患者候药")
-        for j, k in enumerate(keys["取药"]):
-            connect(k, front[j % len(front)], "window", "仅服务窗")
+        for pair in pairs:
+            if pair["kind"] == "window":
+                connect(pair["b"], pair["a"], "window", "仅服务窗")
+        # Local work shares the unit's existing controlled frontage, never its supply permission.
+        supply = {k for k in work if "logistics" in duties[k]}
+        work_front = gates["logistics"] if supply and policy["work"] == "local" else gates["staff"]
         for k in work:
-            connect(k, prep, "supply" if "logistics" in duties[k] else "work", "药事内侧")
+            if k in supply:
+                connect(k, gates["logistics"], "supply", "药事补给")
+            else:
+                connect(k, work_front, "work", "药事内侧")
     dirty = keys["污洗"] + keys["污物暂存"] + keys["污物专梯"]
-    if len(dirty) > 1:
+    if dirty:
         unit("dirty", dirty)
-        dock = node("dirty", "污物交接")
-        link(gates["waste"], dock, "disposal", "专用收运")
         for k in dirty:
-            connect(k, dock, "disposal", "收运与暂存")
-    for pair in interfaces(p):
+            connect(k, gates["waste"], "disposal", "收运与暂存")
+    for pair in pairs:
         a, z, t = pair["a"], pair["b"], pair["kind"]
         if (
             t == "operation"

@@ -1,6 +1,8 @@
 """Command-line composition for MediPlan V2."""
 
 import argparse
+import json
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,15 +17,53 @@ def tests():
 
 
 def main():
-    parser = argparse.ArgumentParser(allow_abbrev=False)
-    parser.add_argument("command", choices=("check", "preflight", "run", "resume", "receipt", "test"))
+    if sys.argv[1:2] == ["draw"]:
+        from app.drawing import main as draw
+        return draw(sys.argv[2:])
+    if sys.argv[1:2] == ["knowledge"]:
+        from shared.knowledge import main as knowledge
+        return knowledge(sys.argv[2:])
+    parser = argparse.ArgumentParser(allow_abbrev=False, epilog="Also available: draw RECEIPT_ID, knowledge --help")
+    parser.add_argument("command", choices=("intake", "check", "preflight", "run", "resume", "receipt",
+                                            "usage", "test"))
     inputs = parser.add_mutually_exclusive_group()
     inputs.add_argument("--stdin", action="store_true")
     inputs.add_argument("--example", choices=("five-specialties",))
+    inputs.add_argument("--brief")
+    parser.add_argument("--site")
+    reviews = parser.add_mutually_exclusive_group()
+    reviews.add_argument("--wait-evidence", action="append", metavar="ID",
+                         help="check only: preview the Lead/Analyst waiting stage with this local evidence ID")
+    reviews.add_argument("--design", action="store_true",
+                         help="check only: review four roles, feedback and selection without knowledge excerpts")
+    parser.add_argument("--plan-demand", action="store_true", help="include Analyst demand planning in wait review")
     args = parser.parse_args()
+    if args.plan_demand and not args.wait_evidence:
+        parser.error("--plan-demand requires --wait-evidence")
+    if args.wait_evidence and args.command != "check":
+        parser.error("--wait-evidence is available only for offline check")
+    if args.design and args.command != "check":
+        parser.error("--design is available only for offline check")
+    if args.brief or args.site or args.command == "intake":
+        if not args.brief or args.command not in ("intake", "check"):
+            parser.error("use intake/check --brief FILE [--site JSON]")
+        from app.commission import intake
+        from app.launch import launch
+        from core.data import Denied, encode
+        try:
+            payload = intake(args.brief, args.site)
+            result = payload if args.command == "intake" else launch(
+                "check", payload, wait_evidence=args.wait_evidence, planning=args.plan_demand, design=args.design)
+            sys.stdout.buffer.write(encode(result) + b"\n")
+        except (Denied, OSError, ValueError, RecursionError) as exc:
+            reason = str(exc) if isinstance(exc, Denied) else "invalid_source"
+            print(json.dumps({"status": "refused", "reason": reason}), file=sys.stderr)
+            return 2
+        return 0
     if args.example and args.command != "check":
         parser.error("--example is available only for offline check")
     if args.command == "test":
         return tests()
     from app.launch import execute
-    return execute(args.command, args.stdin, args.example)
+    return execute(args.command, args.stdin, args.example, wait_evidence=args.wait_evidence,
+                   planning=args.plan_demand, design=args.design)

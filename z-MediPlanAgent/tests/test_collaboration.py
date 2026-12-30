@@ -4,16 +4,17 @@ import unittest
 from contextlib import closing
 from pathlib import Path
 from threading import Barrier
-from uuid import uuid4
 
-from langgraph.checkpoint.sqlite import SqliteSaver
-from langsmith import tracing_context
 
-from core.model import ModelError, decode
 from core.store import Store
 from core.tools import ToolError
-from mediplan import graph_config, mediplan
-from test_runtime import ScriptedModel, area_goal, call, delegate, finish, reply
+from mediplan import mediplan
+from concurrent.futures import ThreadPoolExecutor
+
+from core.delegation import install_parallel
+from core.runtime import State, identity, parse
+from langgraph.graph import StateGraph
+from test_runtime import ToolCheck, call, runtime_for
 
 
 class CollaborationTests(unittest.TestCase):
@@ -23,76 +24,51 @@ class CollaborationTests(unittest.TestCase):
         self.path = Path(directory.name) / "project.sqlite3"
         self.store = Store(self.path)
 
-    def run_graph(self, model, input):
-        config = graph_config(str(uuid4()))
-        with SqliteSaver.from_conn_string(str(self.path)) as saver, tracing_context(enabled=False):
-            graph = mediplan(model, self.store, checkpointer=saver)
-            events = list(graph.stream(input, config, stream_mode="custom", subgraphs=True, durability="sync", version="v1"))
-            return graph.get_state(config).values, [event for _, event in events]
-
-    @staticmethod
-    def receipt(state, tool):
-        return next(receipt for item in state["messages"] if item["role"] == "tool"
-                    if (receipt := decode(item["content"]))["tool"] == tool)
-
-    def test_parallel_reviews_overlap_and_aggregate_read_only_evidence(self):
+    def test_parallel_read_only_scope_and_evidence(self):
         main, alternate = "area_schedule", "area_alternative"
         self.store.seed({main: [{"id": "A", "count": None, "target_net_m2": 10}],
                          alternate: [{"id": "B", "count": 3, "target_net_m2": 12.5}]})
+        runtime = runtime_for(self.store)
         barrier = Barrier(2, timeout=8)
-        jobs = [{"agent": "analyst", "assignment": key, "task_scope": {"operation": "area", "schedules": [key]}} for key in (main, alternate)]
 
-        class Model:
-            def complete(self, messages, tools, publish):
-                names = {tool["function"]["name"] for tool in tools}
-                if "delegate_parallel" in names:
-                    return finish() if messages[-1]["role"] == "tool" else reply(call("delegate_parallel", {"assignments": jobs}))
-                assert names == {"finish", "check_area", "read_state", "read_artifact", "record_context"}
-                if messages[-1]["role"] == "tool":
-                    return finish()
-                barrier.wait()
-                return reply(call("check_area", {"schedule": messages[-1]["content"], "expected_revision": 1}))
+        def check(key):
+            worker = ToolCheck(runtime, "analyst", "area_analysis", schedules=[key], read_only=True)
+            self.assertEqual(set(worker.tools()), {"finish", "check_area", "read_state", "read_artifact", "record_context"})
+            barrier.wait()
+            return worker.tools()["check_area"].run({"schedule": key, "expected_revision": 1})
 
-        state, events = self.run_graph(Model(), area_goal("Compare the two independent schedules", "area_analysis", (main, alternate)))
-        self.assertEqual(state["status"], "completed")
-        handoffs = self.receipt(state, "delegate_parallel")["data"]["assignments"]
-        self.assertEqual(len({item["task_id"] for item in handoffs}), 2)
-        self.assertEqual(handoffs[0]["feedback"][0]["affected_entities"], ["A"])
-        self.assertEqual(handoffs[1]["completion"]["totals"][0]["net_m2"], 37.5)
-        self.assertEqual([item["arguments"]["schedule"] for item in state["evidence"]], [main, alternate])
-        self.assertEqual(len([event for event in events if event["kind"] == "delegated"]), 2)
+        with ThreadPoolExecutor(2) as pool:
+            incomplete, complete = pool.map(check, (main, alternate))
+        self.assertEqual(incomplete["missing_ids"], ["A"])
+        self.assertEqual(complete["net_m2"], 37.5)
 
     def test_parallel_rejects_duplicate_scopes_before_dispatch(self):
-        job = {"agent": "analyst", "assignment": "Review the primary list", "task_scope": {"operation": "area", "schedules": ["area_schedule"]}}
-        model = ScriptedModel(reply(call("delegate_parallel", {"assignments": [job, job | {"assignment": "Repeat"}]})), finish())
-        state, events = self.run_graph(model, {"goal": "Verify scheduling guard", "task_type": "conversation"})
-        self.assertEqual(self.receipt(state, "delegate_parallel")["error"]["code"], "invalid_input")
-        self.assertFalse(any(event["kind"] == "delegated" for event in events))
+        runtime = runtime_for(self.store)
+        lead = ToolCheck(runtime, "lead")
+        jobs = [dict(agent="analyst", assignment=key, task_scope=dict(operation="area", schedules=[key]))
+                for key in ("area_schedule", "area_alternative")]
+        route = install_parallel(StateGraph(State), runtime, [runtime.agents["analyst"]],
+                                 lead.tools()["delegate_parallel"], parse, identity, lambda s: "choose", ["choose"])
+        duplicate = [jobs[0], jobs[0] | {"assignment": "Repeat"}]
+        self.assertEqual(route(lead.state, call("delegate_parallel", {"assignments": duplicate})), "execute")
+        lead.rejected("invalid_input", "delegate_parallel", assignments=duplicate)
+        self.assertFalse(any(e["kind"] == "delegated" for e in lead.events))
+        pending = route(lead.state, call("delegate_parallel", {"assignments": jobs}))
+        self.assertEqual(len({job.arg["child_id"] for job in pending}), 2)
+        self.assertEqual([job.arg["scope"] for job in pending], [job["task_scope"] for job in jobs])
 
-    def test_parallel_reports_failed_worker_without_discarding_successful_review(self):
-        main, alternate = "area_schedule", "area_alternative"
-        self.store.seed({main: [{"id": "A", "count": 2, "target_net_m2": 10}]})
-        jobs = [{"agent": "analyst", "assignment": key, "task_scope": {"operation": "area", "schedules": [key]}} for key in (main, alternate)]
-
-        class Model:
-            def complete(self, messages, tools, publish):
-                if any(item["function"]["name"] == "delegate_parallel" for item in tools):
-                    if messages[-1]["role"] != "tool":
-                        return reply(call("delegate_parallel", {"assignments": jobs}))
-                    receipt = decode(messages[-1]["content"])
-                    return finish() if receipt["tool"] == "delegate_parallel" else finish("blocked")
-                if messages[-1]["content"] == alternate:
-                    raise ModelError("Synthetic worker failed")
-                if messages[-1]["role"] == "tool":
-                    return finish()
-                return reply(call("check_area", {"schedule": main, "expected_revision": 1}))
-
-        state, _ = self.run_graph(Model(), area_goal("Review two scopes", "area_analysis", (main, alternate)))
-        self.assertEqual(state["status"], "blocked")
-        batch = self.receipt(state, "delegate_parallel")["data"]["assignments"]
-        self.assertEqual([item["status"] for item in batch], ["completed", "failed"])
-        self.assertEqual([item["arguments"]["schedule"] for item in state["evidence"]], [main])
-        self.assertEqual(self.receipt(state, "finish")["error"]["code"], "completion_unverified")
+    def test_failed_review_does_not_discard_successful_evidence(self):
+        self.store.seed({"area_schedule": [{"id": "A", "count": 2, "target_net_m2": 10}]})
+        runtime = runtime_for(self.store)
+        analyst = ToolCheck(runtime, "analyst", "area_analysis", read_only=True, schedules=["area_schedule"])
+        analyst.accepted("check_area", schedule="area_schedule", expected_revision=1)
+        other = ToolCheck(runtime, "analyst", "area_analysis", read_only=True, schedules=["area_alternative"])
+        self.assertFalse(other.execute("check_area", schedule="area_alternative", expected_revision=1)["ok"])
+        lead = ToolCheck(runtime, "lead", "area_analysis", schedules=["area_schedule", "area_alternative"])
+        lead.state["evidence"] = analyst.state["evidence"] + other.state["evidence"]
+        with self.assertRaises(ToolError):
+            lead.completion()
+        self.assertEqual(analyst.completion()["totals"][0]["net_m2"], 20)
 
     def test_transitive_invalidation_preserves_history_and_blocks_stale_dependencies(self):
         self.store.seed({"requirements": {"count": 2}, "independent": {"name": "unaffected"}})
@@ -128,7 +104,7 @@ class CollaborationTests(unittest.TestCase):
                        ('{"source":"area_schedule","source_revision":6,"net_m2":50}',))
             db.execute("PRAGMA user_version = 2")
         legacy = Store(path)
-        mediplan(ScriptedModel(), legacy)
+        mediplan(None, legacy)
         self.assertIsNone(legacy.read_revision("area_schedule", 6))
         self.assertEqual(legacy.read_revision("area_schedule", 7), ([], False, []))
         self.assertTrue(legacy.describe(["area_memo"])["area_memo"][2])

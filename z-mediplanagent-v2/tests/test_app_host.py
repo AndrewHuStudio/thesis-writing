@@ -6,6 +6,7 @@ import unittest
 
 from app.launch import launch
 from core.data import Denied
+from core.host import MANIFEST
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -18,6 +19,7 @@ class OfflineHost(unittest.TestCase):
         report = launch("check", self.payload)
         self.assertEqual(report["attempts"], 0)
         self.assertEqual(report["host"], "untrusted_host")
+        self.assertEqual(report["deployment"], {"manifest_present": MANIFEST.is_file(), "digest_pinned": False})
         self.assertEqual(report["outbound"], {"reason": "seven_points_required"})
         self.assertFalse(report["authorized"])
 

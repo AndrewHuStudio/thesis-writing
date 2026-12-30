@@ -1,7 +1,9 @@
 """Final check against the app's independent reading of this version of the commission."""
 from collections import Counter
 
-from app.requirements import bind
+from shared.requirements import bind
+from shared.journeys import matches, room_uses
+from shared.spatial_program import derive
 from core.contracts import Result
 from core.data import encode
 
@@ -15,14 +17,6 @@ def _gap(path, actual, expected):
     # The existing projection only admits bounded differences.
     detail = dict(difference=difference) if abs(difference) <= 999_999 else {}
     return _issue(path, "total_mismatch", **detail)
-
-
-def _uses(hard, rooms):
-    joint = {}
-    for item in hard:
-        if "joint" in item:
-            joint.setdefault(item["joint"], set()).add(item["name"])
-    return {r["id"]: {r["function"]}.union(joint.get(r["function"], ())) for r in rooms}
 
 
 def _programme(hard, draft, report, functions):
@@ -50,7 +44,7 @@ def _programme(hard, draft, report, functions):
             continue
         index, audit = pools[name]
         for key, expected in item.get("targets", {}).items():
-            actual = rows[index][key] if key == "other_peak" else audit[key]
+            actual = rows[index][key] if key in ("other_peak", "hours") else audit[key]
             if actual != expected:
                 yield _gap(f"basis.departments[{index}].{key}", actual, expected)
 
@@ -62,16 +56,11 @@ def _programme(hard, draft, report, functions):
 
 def _journeys(hard, functions, journeys):
     for i, rule in enumerate(item for item in hard if item["kind"] == "route"):
-        paths = [(j, trip["stops"]) for j, trip in enumerate(journeys) if trip["actor"] == rule["actor"]]
+        paths = [(j, trip) for j, trip in enumerate(journeys) if trip["actor"] == rule["actor"]]
         if not paths:
             yield _issue(f"journeys[{i}].actor", "missing")
             continue
-        for j, stops in paths:
-            # Ordered subsequence of one journey, not a union across different people.
-            actual = iter(functions[key] for key in stops)
-            if all(any(stop in names for names in actual) for stop in rule["stops"]):
-                break
-        else:
+        if not any(matches(rule, trip, functions) for _, trip in paths):
             yield _issue(f"journeys[{paths[0][0]}].stops", "unavailable_station")
 
 
@@ -82,12 +71,40 @@ def rejection(work, report, journeys):
     saved = audit.get("requirements") if type(audit) is dict else None
     if encode(saved) != encode(contract):
         return Result(dict(owner="Analyst", key="project"), error="stale_version")
+    program = derive(contract, draft["basis"], draft["rooms"])
+    if encode(audit.get("spatial_program")) != encode(program):
+        return Result(dict(owner="Analyst", key="draft"), error="stale_version")
     hard = contract["hard"]
-    functions = _uses(hard, draft["rooms"])
-    if contract["unresolved"] or not hard:
+    functions = room_uses(hard, draft["rooms"])
+    excluded = set(contract.get("exclusions", ()))
+    if (contract["unresolved"] or not hard or contract.get("conflicts")
+            or any(excluded.intersection(names) for names in functions.values())):
         issues = [_issue("basis.source", "missing_evidence")]
     else:
         issues = list(_programme(hard, draft, report, functions))
+    if program:
+        for rule in program.get("circulation", {}).get("waiting", ()):
+            if len(rule["room_indices"]) != rule["count"]:
+                issues.append(_issue("rooms", "waiting_count_mismatch"))
+        for count in program["floor"]["count_targets"]:
+            if count["total"] != len(draft["rooms"]):
+                issues.append(_gap("rooms", len(draft["rooms"]), count["total"]))
+        for target in program["floor"]["observation_targets"]:
+            actual = program["floor"]["observation_places"]
+            if actual != target["count"]:
+                issues.append(_gap("rooms", actual, target["count"]) | {"code": "observation_mismatch"})
+        for allocation in program["floor"]["observation_allocations"]:
+            if allocation["allocated"] == allocation["count"]:
+                continue
+            indices = allocation["room_indices"]
+            if len(indices) != 1:
+                issues.append(_issue("rooms", "observation_distribution"))
+            else:
+                path = f"rooms[{indices[0]}].observation_places"
+                issues.append(_gap(path, allocation["allocated"], allocation["count"])
+                              | {"code": "observation_mismatch"})
+        for i in program["unassigned_targets"]:
+            issues.append(_issue(f"basis.area_targets[{i}].department", "missing"))
     if issues:
         return Result(dict(owner="Analyst", issues=issues), error="unbalanced_program")
     issues = list(_journeys(hard, functions, journeys))

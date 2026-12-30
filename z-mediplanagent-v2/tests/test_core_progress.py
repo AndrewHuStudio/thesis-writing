@@ -10,7 +10,8 @@ from core import provider, runtime
 from core.authority import Permissions
 from core.data import Denied, decode, encode, fingerprint
 from core.disclosure import policies
-from core.engine import catalog, delegation_goals, use_tool
+from core.engine import catalog, use_tool
+from core.handoff import delegation_goals
 from core.host import MODEL
 from core.store import Journal
 from test_agents_program import program

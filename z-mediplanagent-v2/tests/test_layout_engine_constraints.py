@@ -5,7 +5,8 @@ import json
 from itertools import pairwise
 import unittest
 
-import layout_engine
+from agents.layout import layout_engine
+from shared.spatial.verification import verify
 from test_layout_engine import data, witness
 
 
@@ -41,6 +42,33 @@ def resign(candidate, args):
 
 
 class Replay(unittest.TestCase):
+    def test_four_pairwise_contacts_have_a_proof_only_for_this_rectangle_representation(self):
+        from shared.geometry import repair_summary
+        args = chain(4)
+        links = args["topology"]["links"]
+        links.extend(dict(a=a, b=b, kind=kind, actors=[], reason="界面") for a, b, kind in (
+            ("a", "c", "wall"), ("d", "a", "window"), ("b", "d", "wall")))
+        before = deepcopy(args)
+        result = layout_engine.solve(**args)
+        self.assertEqual(args, before)
+        self.assertEqual(result["status"], "infeasible")
+        self.assertEqual(result["candidates"], [])
+        conflict, = result["conflicts"]
+        self.assertEqual(conflict, dict(owner="Topology", code="rectangle_contact_conflict",
+                                        rooms=["a", "b", "c", "d"], scope="single_axis_aligned_box"))
+        self.assertEqual(repair_summary(conflict), conflict)
+        self.assertIsNone(repair_summary(conflict | {"rooms": ["a", "b", "c", "c"]}))
+        self.assertIsNone(repair_summary(conflict | {"scope": "all_geometry"}))
+
+    def test_indirect_route_and_repeated_contact_pair_do_not_prove_four_mutual_interfaces(self):
+        args = chain(4)
+        links = args["topology"]["links"]
+        links.extend(dict(a=a, b=b, kind=kind, actors=[], reason="界面") for a, b, kind in (
+            ("a", "c", "wall"), ("d", "a", "indirect"), ("b", "d", "wall"), ("a", "b", "wall")))
+        result = layout_engine.solve(**args)
+        self.assertNotEqual(result["status"], "infeasible")
+        self.assertFalse(any(c["code"] == "rectangle_contact_conflict" for c in result["conflicts"]))
+
     def test_same_unhandled_constraint_is_rejected_on_replay(self):
         original = witness(data())
         for field in ("link", "room", "journey", "brief", "topology", "overflow"):
@@ -55,7 +83,7 @@ class Replay(unittest.TestCase):
                     target["min_width"] = 70
                 resign(candidate, args)
                 with self.assertRaises(ValueError):
-                    layout_engine.verify(candidate=candidate, **args)
+                    verify(candidate=candidate, **args)
                 result = layout_engine.solve(**args)
                 self.assertEqual(result["status"], "unknown")
                 self.assertFalse(result["candidates"])
@@ -101,7 +129,7 @@ class Replay(unittest.TestCase):
                     g["openings"][0]["actors"].append("dirty")
                 resign(c, args)
                 with self.assertRaises(ValueError):
-                    layout_engine.verify(candidate=c, **args)
+                    verify(candidate=c, **args)
 
     def test_concave_notch_between_corners_is_not_covered(self):
         args = data()
@@ -113,7 +141,7 @@ class Replay(unittest.TestCase):
         ]
         resign(base, args)
         with self.assertRaisesRegex(ValueError, "site_boundary"):
-            layout_engine.verify(candidate=base, **args)
+            verify(candidate=base, **args)
         witness(args)
 
     def test_window_and_indirect_preserve_order_and_real_intermediate_stop(self):
@@ -126,7 +154,7 @@ class Replay(unittest.TestCase):
         result = layout_engine.solve(**args)
         self.assertEqual(result["status"], "feasible", result)
         c = result["candidates"][0]
-        self.assertEqual(layout_engine.verify(candidate=c, **args), c["receipt"])
+        self.assertEqual(verify(candidate=c, **args), c["receipt"])
         self.assertEqual(result["measurements"]["journey_paths"]["out"], ["a", "b", "c", "b"])
         self.assertEqual({d["kind"] for d in c["geometry"]["openings"]},
                          {"door", "controlled_door", "window"})
@@ -171,7 +199,7 @@ class Search(unittest.TestCase):
                     self.assertGreaterEqual(metrics["dimension_probes"], count)
                     self.assertLessEqual(metrics["dimension_probes"], metrics["attempts"])
                     c = result["candidates"][0]
-                    self.assertEqual(layout_engine.verify(candidate=c, **args), c["receipt"])
+                    self.assertEqual(verify(candidate=c, **args), c["receipt"])
                     self.assertEqual(len(c["geometry"]["rooms"]), count)
                     self.assertEqual({(item["a"], item["b"]) for item in c["geometry"]["openings"]},
                                      {(item["a"], item["b"]) for item in args["topology"]["links"]})
@@ -189,7 +217,7 @@ class Search(unittest.TestCase):
         self.assertLessEqual(result["measurements"]["dimension_probes"],
                              result["measurements"]["attempts"])
         candidate = result["candidates"][0]
-        receipt = layout_engine.verify(candidate=candidate, **args)
+        receipt = verify(candidate=candidate, **args)
         self.assertEqual(receipt, candidate["receipt"])
         self.assertTrue(receipt["checks"]["column_grid"])
         actual = result["measurements"]["room_areas"]
@@ -199,7 +227,10 @@ class Search(unittest.TestCase):
             self.assertLessEqual(actual[room["id"]], room["max_area"])
 
     def test_room_work_limit_reports_unknown_without_partial_witness(self):
-        result = layout_engine.solve(**chain(101))
+        args = chain(600)
+        for room in args["brief"]["rooms"]:
+            room.update(min_area=2, max_area=3)
+        result = layout_engine.solve(**args)
         self.assertEqual(result["status"], "unknown")
         self.assertEqual(result["conflicts"][0]["code"], "room_budget")
         self.assertEqual(result["measurements"].get("attempts", 0), 0)
@@ -216,7 +247,7 @@ class Search(unittest.TestCase):
         self.assertEqual(result["conflicts"][0]["code"], "indirect_no_path")
 
     def test_internal_unassigned_cell_and_exterior_notch(self):
-        from layout_engine.geometry import has_void
+        from shared.spatial.geometry import has_void
 
         strips = [(0, 0, 3, 1), (0, 2, 3, 3), (0, 1, 1, 2)]
         self.assertFalse(has_void(strips))
@@ -280,7 +311,7 @@ class Search(unittest.TestCase):
         c["geometry"]["rooms"][1]["bounds"] = [10, 10, 14, 14]
         resign(c, args)
         with self.assertRaisesRegex(ValueError, "interfaces"):
-            layout_engine.verify(candidate=c, **args)
+            verify(candidate=c, **args)
 
 
     def test_changed_span_reaches_coordinates_and_supports(self):

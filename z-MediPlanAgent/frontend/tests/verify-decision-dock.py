@@ -1,6 +1,7 @@
 import argparse
 import json
 import re
+import tempfile
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -10,11 +11,14 @@ parser.add_argument("width", type=int)
 parser.add_argument("--height", type=int, default=900)
 parser.add_argument("--reduced", action="store_true")
 parser.add_argument("--legacy-url", action="store_true")
+parser.add_argument("--dev-components", action="store_true", help="Mount component fixtures on the Vite dev server")
 parser.add_argument("--base-url", default="http://127.0.0.1:4174")
 parser.add_argument("--shortcut", choices=["plan", "brief", "review"], default="plan")
 args = parser.parse_args()
-output = Path(__file__).resolve().parents[2] / "workspace/acceptance/topology-semantics"
-output.mkdir(parents=True, exist_ok=True)
+
+temp_root = Path(__file__).resolve().parents[2] / "workspace/temp"
+temp_root.mkdir(parents=True, exist_ok=True)
+output = Path(tempfile.mkdtemp(prefix="decision-dock-", dir=temp_root))
 prefix = f"{args.width}x{args.height}"
 
 
@@ -116,17 +120,39 @@ with sync_playwright() as playwright:
     expect(editor).to_have_value(re.compile(prompt_text))
     expect(composer.get_by_role("button", name="发送消息")).to_be_enabled()
     editor.press("Enter")
-    expect(composer).not_to_have_attribute("data-stacked", "true")
+    expect(page.get_by_role("status")).to_contain_text("智能体服务未连接")
+    expect(editor).to_have_value(re.compile(prompt_text))
+    expect(page.locator(".decision-card, .answer-body, .ui-acrc__node, .chat-thinking")).to_have_count(0)
+    expect(page.get_by_role("button", name="停止执行")).to_have_count(0)
+    editor.press("Enter")
     expect(page.locator(".chat-turn")).to_have_count(1)
+
+    if not args.dev_components:
+        # Wait past the old timeline, including its longest tool delays and report events.
+        page.wait_for_timeout(15_000)
+        expect(page.get_by_role("status")).to_contain_text("智能体服务未连接")
+        expect(editor).to_have_value(re.compile(prompt_text))
+        expect(page.locator(".decision-card, .answer-body, .ui-acrc__node, .chat-thinking")).to_have_count(0)
+        expect(page.get_by_text("已完成多智能体协作", exact=True)).to_have_count(0)
+        expect(page.locator(".chat-turn")).to_have_count(1)
+        for path in ("/assets/index-pHzdBOHi.js", "/tests/decision-dock.tsx"):
+            assert page.request.get(args.base_url + path).status == 404, path
+        assert not errors, errors
+        browser.close()
+        print(f"{prefix}: disconnected preview retained the draft, with no reply or completed run")
+        raise SystemExit(0)
+
+    # Mount the standalone decision and artifact components without a conversational provider.
+    page.evaluate("() => import('/tests/decision-dock.tsx').then(module => module.mount())")
+    expect(page.get_by_text("组件测试", exact=True)).to_be_visible()
+
+    def fixture(action):
+        page.evaluate("action => window.dispatchEvent(new Event('fixture-' + action))", action)
+
+    fixture("open")
     card = page.locator(".decision-card")
-    expect(card).to_have_count(0)
-    expect(page.get_by_text("正在核对本地规范和公开案例", exact=True)).to_be_visible()
     question = card.get_by_role("heading", level=2)
     expect(question).to_have_text("门诊优先采用哪种空间组织？", timeout=14_000)
-    waiting = page.get_by_role("button", name=re.compile("Analyst.*等待输入.*门诊优先"))
-    expect(waiting).to_be_visible()
-    site_tool = page.locator('.ui-acrc__node[data-kind="tool"]').filter(has_text="分析场地边界")
-    expect(site_tool).to_have_attribute("data-status", "active")
     dots = card.locator(".decision-dot")
     receipts = page.locator(".chat-decision-receipt")
     first = card.get_by_role("button", name=re.compile("公共主廊式"))
@@ -138,12 +164,12 @@ with sync_playwright() as playwright:
     expect(receipts).to_have_count(0)
     expect(card).to_have_attribute("data-batch-state", "collecting")
     area.fill("500")
-    expect(site_tool).to_have_attribute("data-status", "done")
+    fixture("ready")
     expect(card).to_have_attribute("data-batch-state", "ready")
     expect(dots).to_have_count(5)
     expect(area).to_have_value("500")
     expect(dots.nth(1)).to_have_attribute("aria-current", "step")
-    waiting.click()
+    dots.first.click()
     expect(question).to_be_focused()
     expect(first).to_have_attribute("aria-pressed", "true")
     stats = layout(page)
@@ -258,6 +284,7 @@ with sync_playwright() as playwright:
     expect(card.get_by_role("status")).to_contain_text("正在提交全部决策")
     expect(dots).to_have_count(5)
     expect(receipts).to_have_count(0)
+    fixture("validate")
     expect(card.get_by_role("alert")).to_contain_text("1,000")
     expect(area).to_have_value("500")
     expect(question).to_be_focused()
@@ -272,6 +299,7 @@ with sync_playwright() as playwright:
     screenshot(page, "05-submit-from-area")
     submit.click()
     expect(card.get_by_role("status")).to_contain_text("正在提交全部决策")
+    fixture("validate")
     expect(card).to_have_count(0)
     expect(editor).to_have_value("保留这段普通消息草稿")
     expect(editor).to_be_focused()
@@ -283,10 +311,11 @@ with sync_playwright() as playwright:
     expect(confirmation).not_to_have_attribute("open", "")
     summary.press("Enter")
     expect(confirmation).to_have_attribute("open", "")
-    expect(page.locator(".answer-body")).to_contain_text("3,400 ㎡", timeout=12_000)
-    expect(page.locator(".answer-body")).to_contain_text("用地面积 5,625 ㎡ · 可建面积 4,225 ㎡")
-    expect(page.locator(".answer-body")).to_contain_text("检验与采样、门诊药房、增设老年评估")
-    expect(page.locator(".answer-body")).to_contain_text("按确认条件" if args.width >= 1000 else "维持原设计条件")
+    expect(confirmation).to_contain_text("3,400 ㎡")
+    expect(confirmation).to_contain_text("用地面积 5,625 ㎡ · 可建面积 4,225 ㎡")
+    expect(confirmation).to_contain_text("检验与采样、门诊药房、增设老年评估")
+    expect(confirmation).to_contain_text(approval)
+    fixture("tables")
     expect(composer.get_by_role("button", name="发送消息")).to_be_enabled()
     expect(confirmation).not_to_have_attribute("open", "")
     expect(page.get_by_role("heading", name="约 4,000 m² 综合门诊首层任务书")).to_be_visible()
@@ -447,19 +476,6 @@ with sync_playwright() as playwright:
     summary.click()
     expect(receipts).to_have_count(5)
     expect(receipts.last).to_be_visible()
-    if args.width >= 1000:
-        editor.press("Enter")
-        expect(page.locator(".chat-turn")).to_have_count(2)
-        next_turn = page.locator(".chat-turn").last
-        expect(question).to_contain_text("门诊优先", timeout=14_000)
-        expect(dots).to_have_count(5, timeout=8_000)
-        card.get_by_role("button", name=re.compile("公共主廊式")).click()
-        expect(question).to_contain_text("建筑面积")
-        composer.get_by_role("button", name="停止模拟执行").click()
-        expect(next_turn.get_by_text("已停止模拟执行")).to_be_visible()
-        expect(card).to_have_count(0)
-        expect(next_turn.locator(".chat-decision-receipt")).to_have_count(0)
-        expect(next_turn.locator(".answer-body")).to_have_count(0)
     assert not errors, errors
     (output / f"{prefix}.json").write_text(json.dumps({
         **stats, "reducedMotion": args.reduced, "animatedOpening": interpolated,

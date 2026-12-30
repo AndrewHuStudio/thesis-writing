@@ -39,7 +39,7 @@ class JournalTests(unittest.TestCase):
         self.begin("e", "resume", 1).close()
 
     def test_one_limit_and_no_refund(self):
-        session = self.begin()
+        session = self.journal.begin("r", "d", "run", 0, self.origin, 32, task_limit=32)
         def debit(i):
             try:
                 return session.reserve(ROLES[i % 4], str(i), fingerprint(i))
@@ -52,6 +52,31 @@ class JournalTests(unittest.TestCase):
         session.close()
         with self.assertRaises(Denied):
             self.begin("next", "resume", 1)
+
+    def test_explicit_allowance_can_cross_the_old_fixed_cap(self):
+        session = self.begin(limit=40)
+        for i in range(40):
+            self.assertEqual(session.reserve("Lead", str(i), "offline"), i + 1)
+        with self.assertRaisesRegex(Denied, "limit_reached"):
+            session.reserve("Lead", "overflow", "offline")
+        session.close()
+        resumed = self.begin("next", "resume", 1, limit=1)
+        self.assertEqual(resumed.reserve("Analyst", "new", "offline"), 41)
+        resumed.close()
+
+    def test_new_admission_cannot_expand_the_signed_task_budget(self):
+        first = self.journal.begin("r", "d", "run", 0, self.origin, 2, task_limit=3)
+        first.reserve("Lead", "first", "offline")
+        first.close()
+        with self.assertRaisesRegex(Denied, "task_limit_changed"):
+            self.journal.begin("r", "next", "resume", 1, self.origin, 5, task_limit=6)
+        second = self.begin("next", "resume", 1, limit=5)
+        self.assertEqual(second.reserve("Lead", "second", "offline"), 2)
+        self.assertEqual(second.reserve("Lead", "third", "offline"), 3)
+        with self.assertRaisesRegex(Denied, "limit_reached"):
+            second.reserve("Lead", "fourth", "offline")
+        second.close()
+        self.assertEqual(self.journal.usage("r")["task_limit"], 3)
 
     def test_conflict_is_atomic_and_stale_outputs_are_hidden(self):
         session = self.begin()

@@ -39,7 +39,7 @@ export default function App() {
   function submit(message: Message) {
     if (!docked && dock.current) origin.current = dock.current.getBoundingClientRect().top
     setDecisionFocus(null)
-    send(message)
+    return send(message)
   }
 
   return (

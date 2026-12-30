@@ -1,11 +1,9 @@
 ﻿"""Paired offline feasibility checks, using the unmodified S algorithm."""
 from pathlib import Path
-import sys
 import json
 import sqlite3
 import tempfile
 from time import perf_counter
-from math import ceil
 import random
 from collections import Counter
 
@@ -58,7 +56,9 @@ def check_graph(b,d):
                 counts=dict(Counter(e["type"] for e in doors)))
 
 
-def main(name,bind=False):
+def main(name,bind=False, *, programme_args=None):
+    if name == "task03" and programme_args is None:
+        raise ValueError("task03 requires explicit programme arguments")
     from .contacts import constraints,generate,check
     start = perf_counter()
     folder = Path(tempfile.mkdtemp(prefix="autonomy_scale_"+name+"_"))
@@ -75,13 +75,10 @@ def main(name,bind=False):
         from tools.brief09 import program
         from layout_engine.clinical09 import interfaces
         root=Path("experiments/autonomy_large")
-        for key,file in (("raw","input.json"),("simulated","simulated_program_args.json")):
-            save(key,json.loads((root/file).read_bytes()))
-        def get(k):
-            return json.loads(db.execute("SELECT data FROM evidence WHERE name=?",(k,)).fetchone()[0])
-        raw=get("raw")["project"]
-        args=get("simulated")
-        b=program(args,lambda keys:{"project":(1,raw)},capacity=True)
+        raw = json.loads((root/"input.json").read_bytes())["project"]
+        save("raw", {"project": raw})
+        save("programme_args", programme_args)
+        b=program(programme_args,lambda keys:{"project":(1,raw)},capacity=True)
         save("input",b["problem"])
     else:
         save("input",source(name))
@@ -160,4 +157,13 @@ def main(name,bind=False):
 
 
 if __name__=="__main__":
-    main(sys.argv[1],"--bind" in sys.argv[2:])
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("name")
+    parser.add_argument("--bind", action="store_true")
+    parser.add_argument("--programme-args", type=Path)
+    options = parser.parse_args()
+    main(options.name, options.bind, programme_args=(
+        json.loads(options.programme_args.read_bytes()) if options.programme_args else None
+    ))

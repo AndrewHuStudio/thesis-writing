@@ -1,26 +1,21 @@
-"""One contracted study per registered run. Keep the structural admission independent."""
+"""Direct sampler and independent comparison for caller-supplied solver inputs."""
 import json
 from commission import HERE, save
-from entry import registered
 from trial import trials
 from verify import audit_row
 from compare import compare, draw
 
 
-def execute(batch,seed):
+def execute(batch,seed,p,d,ctl,intent):
     label=f"{batch}/seed{seed}"
     history=json.loads((HERE/"history.json").read_bytes())
-    def solve(p,d,ctl,intent):
-        rows=trials(p,d,ctl,intent,seed,history)
-        for r in rows:
-            if not r["errors"]:
-                r["audit"]=audit_row(r,p["source_contract"])
-                r["errors"]=r["audit"]["errors"]
-        save(label+"/attempts.json",rows)
-        return dict(errors=[] if any(not x["errors"] for x in rows) else ["no verified candidate"],
-                    results=rows,experiment_seed=seed)
-    study=registered(label,replacement=solve)
-    return study["geometry_trial"]["results"]
+    rows=trials(p,d,ctl,intent,seed,history)
+    for r in rows:
+        if not r["errors"]:
+            r["audit"]=audit_row(r,p["source_contract"])
+            r["errors"]=r["audit"]["errors"]
+    save(label+"/attempts.json",rows)
+    return rows
 
 
 def delivery(batch, rows):
@@ -41,14 +36,3 @@ def delivery(batch, rows):
                   results=[dict(seed=r["seed"],errors=r["errors"]) for r in rows])
     save(batch+"/comparison.json",result)
     print(result["passed"],result["pairs"],flush=True)
-
-
-if __name__=="__main__":
-    import sys
-    batch=sys.argv[1]
-    if not batch.isidentifier() or (HERE/batch).exists():
-        raise ValueError("Use a new run label; preserve prior receipts")
-    rows=[]
-    for seed in (17,18,19):
-        rows+=execute(batch,seed)
-    delivery(batch,rows)

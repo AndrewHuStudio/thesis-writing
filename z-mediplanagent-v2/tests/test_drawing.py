@@ -9,8 +9,8 @@ from core.data import Denied
 from test_layout_engine import data, witness
 from test_layout_engine_constraints import chain
 
-from tools.drawing.sheet import render
-from tools.drawing.checks import verified
+from shared.drawing.sheet import render
+from shared.drawing.checks import verified
 
 NS = "{http://www.w3.org/2000/svg}"
 

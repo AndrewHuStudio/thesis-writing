@@ -1,10 +1,13 @@
 """Analyst owns the program, service evidence and authorized journeys."""
-from core.contracts import Result, Role
-from tools.inputs import ACTOR, NUMBER, POSITIVE, TEXT, VERSION, array, checked, record
-from tools.records import issues_for_ids, require_current
+from core.contracts import PLANNING_GAPS, Result, Role
+from core.schema import ACTOR, NUMBER, POSITIVE, TEXT, VERSION, array, checked, record
+from core.records import issues_for_ids, require_current
 from .._commission import commission
 from .coverage import rejection
 from .drafts import review, save, stations
+from .evidence import check, decision, knowledge_tools
+from .planning import plan_demand
+from .availability import waiting_tools
 
 
 pool = record(department=TEXT, first_peak=NUMBER, other_peak=NUMBER, daily=NUMBER,
@@ -12,11 +15,15 @@ pool = record(department=TEXT, first_peak=NUMBER, other_peak=NUMBER, daily=NUMBE
               hours=POSITIVE, source=TEXT,
               optional=("minutes", "hourly_per_position", "daily", "daily_share"))
 scope = record(department=TEXT, function=TEXT, count=VERSION, source=TEXT)
+area_target = record(department=TEXT, group=TEXT, min_area=POSITIVE, max_area=POSITIVE,
+                     source=TEXT, optional=("group",))
 basis = record(source=TEXT, daily=POSITIVE, first_peak=POSITIVE, departments=array(pool),
-               scope=array(scope), optional=("daily", "first_peak", "scope"))
+               scope=array(scope), decisions=array(decision, 0), area_targets=array(area_target, 0),
+               optional=("daily", "first_peak", "scope", "decisions", "area_targets"))
 room = record(id=TEXT, name=TEXT, department=TEXT, function=TEXT,
               min_area=POSITIVE, max_area=POSITIVE, positions={"type": "integer", "minimum": 0},
-              access=array(ACTOR))
+              access=array(ACTOR), min_side=POSITIVE, group=TEXT, observation_places={"type": "integer", "minimum": 0},
+              optional=("min_side", "group", "observation_places"))
 journey = record(id=TEXT, actor=ACTOR, stops=array(TEXT, 2))
 
 # Core revalidates the saved document using the same schema as the tool.
@@ -69,6 +76,9 @@ def _publish(args, work):
                 issues.append(dict(path=f"journeys[{i}].stops[{j}]", code="repeated_station"))
     if issues:
         return Result({"issues": issues, "owner": "Analyst"}, error="invalid_journey")
+    evidence = check(work, draft, args["journeys"])
+    if isinstance(evidence, Result):
+        return evidence
     problem = rejection(work, report, args["journeys"])
     if problem:
         return problem
@@ -79,7 +89,14 @@ def _publish(args, work):
 
 role = Role("Analyst", "analyst.md", (
     commission,
+    *knowledge_tools,
+    plan_demand,
+    checked("report_planning_gaps", "明确向 Lead 交接尚缺的策划依据类别并结束委派。不发布草稿或任务书。",
+            record(gaps=array({"enum": list(PLANNING_GAPS)}) | {"uniqueItems": True}),
+            lambda args, work: Result({"gaps": args["gaps"]}), inputs=("project",),
+            history=("revision", "draft")),
     checked("audit_program", "先交依据、假设及分组范围，可附整套房表。按当前 draft_version 分批增补 rooms，"
+            "group 是科内组团。area_targets 仅用于科室或组团的使用面积核对。"
             "修订时 replace_ids 与房表逐项对应。缺项只存草稿，核齐才给站点。",
             program, save, inputs=("project",), history=("draft", "revision")),
     checked("journey_stations", "查询已核算草稿的逐房表和各主体可用站点。",
@@ -87,4 +104,4 @@ role = Role("Analyst", "analyst.md", (
     checked("publish_brief", "冻结本版房间、供需依据和有序室内行程，站点须有访问权。",
             record(draft_version=VERSION, journeys=array(journey)), _publish,
             inputs=("project", "draft"), history=("revision",)),
-), ("project", "revision", "draft"), ("draft", "brief"))
+), ("project", "revision", "draft"), ("draft", "brief"), stage_rules={"wait_for_user": waiting_tools})

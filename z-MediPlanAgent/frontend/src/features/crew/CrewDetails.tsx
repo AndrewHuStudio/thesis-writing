@@ -30,7 +30,6 @@ export function CrewDetails({ ref, agent, at, onClose, toolReceipt }: Props) {
         {agent.activity && <><dt>当前工作</dt><dd>{agent.activity}</dd></>}
         {agent.task && <><dt>任务</dt><dd>{agent.task}</dd></>}
       </dl>}
-      <small>模拟运行数据</small>
     </div>
   )
 }

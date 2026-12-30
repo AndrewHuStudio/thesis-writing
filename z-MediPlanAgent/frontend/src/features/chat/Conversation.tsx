@@ -80,7 +80,7 @@ const TurnView = memo(function TurnView({ turn, onSuggestion, onDecision }: {
     <article className="chat-turn" aria-label={`第 ${Number(turn.id) + 1} 轮对话`}>
       <div className="chat-user">
         {turn.message.text && <p>{turn.message.text}</p>}
-        {turn.message.attachments.length > 0 && <ul aria-label="随消息发送的资料">
+        {turn.message.attachments.length > 0 && <ul aria-label="消息附件">
           {turn.message.attachments.map((label, index) => <li key={index}>{label}</li>)}
         </ul>}
       </div>
@@ -156,7 +156,7 @@ export function Conversation({ turns, onSuggestion, onDecision }: {
 
   return (
     <section className="chat" aria-label="MediPlan 对话">
-      <header className="chat-header"><strong>MediPlan</strong><span>模拟运行</span></header>
+      <header className="chat-header"><strong>MediPlan</strong></header>
       <div ref={scroll} className="chat-scroll" onScroll={handleScroll} tabIndex={0} aria-label="对话记录">
         <div ref={transcript} className="chat-transcript">
           {turns.map(turn => <TurnView turn={turn} key={turn.id} onSuggestion={onSuggestion} onDecision={onDecision} />)}

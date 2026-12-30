@@ -1,6 +1,16 @@
-"""Each role already receives the current project and any visible revision."""
-from dataclasses import replace
+"""Shared role tool. Only the first successful read of a version is offered."""
+from core.contracts import Result, Tool
+from core.schema import record
 
-from tools.records import commission as _read
 
-commission = replace(_read, once_per_version=_read.inputs + _read.history)
+def _commission(args, work):
+    project = work.data.get("project")
+    if not (project and project.get("commission") and (project.get("layout_site") or project.get("source_sha256"))
+            and work.versions.get("project")):
+        return Result({"key": "project", "owner": "Lead"}, error="missing_dependency")
+    return Result({"project": project, "versions": work.versions, "revision": work.data.get("revision")})
+
+
+commission = Tool("read_commission", "读取本轮原始委托、场地、版本和当前退修意见。",
+                  record(), _commission, inputs=("project",), history=("revision",),
+                  once_per_version=("project", "revision"))

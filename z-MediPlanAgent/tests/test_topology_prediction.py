@@ -10,7 +10,6 @@ from core.tools import ToolError
 from experiments.topology03a import input_brief
 import test_spatial_topology as topology_tests
 from test_requirements import example_brief
-from test_runtime import call, finish, reply
 from tools.design_brief import BRIEF_KEY
 from tools.space_instances import expand_instances
 from tools.spatial_topology import TOPOLOGY_KEY
@@ -72,22 +71,19 @@ def test_prediction_rejects_old_versions_and_revision_changes_during_inference(t
         predict_access({"brief_revision": 1}, store)
 
 
-def test_normal_design_graph_can_call_prediction_before_publishing():
+def test_topology_can_call_prediction_before_publishing():
     test = topology_tests.TopologyTests()
     test.setUp()
     try:
         test.store.seed({BRIEF_KEY: test.brief})
         with patch("tools.topology_gcn.score_instances", return_value={"candidates": []}) as score:
-            state, events = test.run_graph([topology_tests.delegate("design"),
-                                           reply(call(TOOL_NAME, {"brief_revision": 1})),
-                                           topology_tests.publication(0, 1, topology_tests.example_topology()),
-                                           finish(), finish()],
-                                          "topology", {"operation": "design"})
-        assert state["status"] == "completed"
+            topology = topology_tests.TopologyCheck(test.store)
+            prediction = topology.accepted(TOOL_NAME, brief_revision=1)
+            topology.publish(0, 1, topology_tests.example_topology())
+            topology.completion()
         scored = score.call_args.args[0]
         published = test.store.read([TOPOLOGY_KEY])[TOPOLOGY_KEY][1]
         assert {row["id"] for row in scored["instances"]} <= {row["id"] for row in published["instances"]}
-        receipt, = [row["receipt"] for row in events if row.get("receipt", {}).get("tool") == TOOL_NAME]
-        assert receipt["ok"] and receipt["data"]["unresolved_node_ids"] == ["wait"]
+        assert prediction["unresolved_node_ids"] == ["wait"]
     finally:
         test.doCleanups()

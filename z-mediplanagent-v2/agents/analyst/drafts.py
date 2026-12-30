@@ -1,10 +1,13 @@
 """Merge only named planning rows, then audit the whole current program."""
 from collections import Counter
 
-from app.requirements import bind
+from shared.requirements import bind, clauses
+from shared.spatial_program import derive, excluded_rooms
 from core.contracts import Result
-from tools.records import issues_for_ids, require_current
+from core.supplements import commission_text
+from core.records import issues_for_ids, require_current
 from .balance import audit
+from .evidence import check
 
 
 def stations(rooms):
@@ -142,20 +145,35 @@ def _coverage(basis, rooms, commission, errors):
     return gaps, unfinished
 
 
-def review(draft, project, *, allow_partial=False):
+def review(draft, project, *, allow_partial=False, requirements=None):
     basis, rooms = draft["basis"], draft["rooms"]
+    requirements = requirements or bind(project, draft["project_version"])
+    excluded = {i for rule in excluded_rooms(requirements.get("spatial", {}), rooms)
+                for i in rule["room_indices"]}
+    invalid = [_issue(f"rooms[{i}].positions", "unconfirmed_capacity")
+               for i in sorted(excluded) if rooms[i]["positions"]]
+    if invalid:
+        return _invalid(invalid)
     report = audit(basis, rooms)
     errors = report["issues"]
     for issue in errors:
         if not issue["path"].startswith("rooms"):
             issue["path"] = "basis." + issue["path"]
-    commission = project["commission"]
+    commission = commission_text(project)
     if not basis["source"].strip():
         errors.append(_issue("basis.source", "missing_evidence"))
     if not draft["assumptions"] and any(item["source"] not in commission
                                        for item in [basis, *basis["departments"]]):
         errors.append(_issue("assumptions", "missing_evidence"))
     errors.extend(issues_for_ids(rooms, "rooms"))
+    seen = set()
+    for i, target in enumerate(basis.get("area_targets", ())):
+        key = target["department"], target.get("group")
+        if key in seen:
+            errors.append(_issue(f"basis.area_targets[{i}].department", "duplicate"))
+        if target["max_area"] < target["min_area"]:
+            errors.append(_issue(f"basis.area_targets[{i}].max_area", "inverted_area"))
+        seen.add(key)
     for i, item in enumerate(rooms):
         if item["min_area"] > item["max_area"]:
             errors.append(_issue(f"rooms[{i}].max_area", "inverted_area"))
@@ -171,13 +189,38 @@ def review(draft, project, *, allow_partial=False):
     return report
 
 
+def _scope_names(basis, requirements, commission):
+    """An explicit count in the cited clause identifies the use before it becomes a merge key."""
+    uses = {item["source"]: item["name"] for item in requirements["hard"]
+            if item["kind"] == "function" and "count" in item}
+    if not uses:
+        return
+    lines = clauses(commission)
+    for i, row in enumerate(basis.get("scope", ())):
+        source = row["source"]
+        parts = clauses(source)
+        if source not in commission or len(parts) != 1:
+            continue
+        named = {name for index, name in uses.items() if name in parts[0] and parts[0] in lines[index]}
+        if len(named) == 1 and row["function"] not in named:
+            yield _issue(f"basis.scope[{i}].function", "source_function_mismatch")
+
+
 def save(args, work):
     draft = _assemble(args, work)
     if isinstance(draft, Result):
         return draft
-    report = review(draft, work.data["project"], allow_partial=True)
+    project = work.data["project"]
+    requirements = bind(project, work.versions["project"])
+    issues = list(_scope_names(draft["basis"], requirements, commission_text(project)))
+    if issues:
+        return _invalid(issues)
+    report = review(draft, project, allow_partial=True, requirements=requirements)
     if isinstance(report, Result):
         return report
+    evidence = check(work, draft)
+    if isinstance(evidence, Result):
+        return evidence
     output = {"audit": report, "stations": {} if report["issues"] else stations(draft["rooms"])}
     old = work.data.get("draft")
     # A revision addressed elsewhere cannot invalidate that role's own evidence.
@@ -188,6 +231,10 @@ def save(args, work):
                 or old["audit"].get("revision_version", 0) == revision):
             return Result(output)
     # Local evidence only. The external projection of a draft excludes audit.
-    draft["audit"] = dict(report, revision_version=revision,
-                          requirements=bind(work.data["project"], work.versions["project"]))
+    draft["audit"] = dict(report, revision_version=revision, requirements=requirements)
+    program = derive(requirements, draft["basis"], draft["rooms"])
+    if program is not None:
+        draft["audit"]["spatial_program"] = program
+    if evidence:
+        draft["audit"]["evidence"] = evidence
     return Result(output, publish={"draft": draft})
