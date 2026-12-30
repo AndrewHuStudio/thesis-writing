@@ -112,6 +112,29 @@ class MonitoredTransport(unittest.TestCase):
             self.exercise(stream, resume=True)
         self.assertEqual(stream.posts, 1)
 
+    def test_timeout_can_be_correlated_without_recording_a_request_body(self):
+        sent = []
+        stream = Offline(wait=TimeoutError())
+        capture = stream.sendall
+
+        def observe(data):
+            if not data.startswith(b"POST "):
+                sent.append(len(data))
+            capture(data)
+
+        stream.sendall = observe
+        before = int(time() * 1000)
+        with self.assertRaisesRegex(Denied, "timeout"):
+            self.exercise(stream)
+        after = int(time() * 1000)
+        step, = self.journal.usage("offline")["steps"]
+        self.assertGreater(sum(sent), 0)
+        self.assertEqual(step["request_bytes"], sum(sent))
+        self.assertLessEqual(before, step["reserved_at_ms"])
+        self.assertLessEqual(step["reserved_at_ms"], after)
+        self.assertNotIn(self.initial["project"]["commission"], str(step))
+        self.assertEqual((step["delivery"], stream.posts), ("unknown", 1))
+
     def test_unsigned_mode_or_parallel_execution_cannot_open_a_connection(self):
         stream = Offline()
         for mode, parallel in ((False, False), (True, True), (1, False), ("yes", False)):

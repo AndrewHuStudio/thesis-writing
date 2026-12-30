@@ -1,9 +1,9 @@
 """Expose only verified planning facts derived from the current project and authorized rooms."""
 from collections import Counter
 
-from shared.commission_tables import table_functions
+from shared.commission_review import uncovered_uses
 from shared.medigraph import METHODS
-from shared.spatial_program import derive, group_interfaces
+from shared.spatial_program import demand_rows, derive, group_interfaces
 from .data import encode, require
 from .diagnostics import SPATIAL_ISSUES
 from .project_view import clean_strings
@@ -51,14 +51,16 @@ def program_document(policy, key, data):
     require(data["project_version"] == policy.requirements["version"], "disclosure_denied")
     program = derive(policy.requirements, data["basis"], data["rooms"])
     require(encode(data["audit"].get("spatial_program")) == encode(program), "disclosure_denied")
-    if (key == "draft" and policy.role.name == "Analyst" and policy.permissions.project_view
-            and "plan_demand" in policy.permissions.tools["Analyst"]
-            and policy.requirements.get("spatial", {}).get("function_sources")):
+    planning = (policy.role.name == "Analyst" and policy.permissions.project_view
+                and "plan_demand" in policy.permissions.tools["Analyst"])
+    spatial = policy.requirements.get("spatial", {})
+    if planning and program and "demand" in spatial:
+        program["demand"] = list(demand_rows(spatial, named=True))
+        clean_strings(program["demand"])
+    if key == "draft" and planning and spatial.get("function_sources"):
         # A checklist for the next batch only. Actual coverage, counts and access
         # are checked independently before a brief can be published.
-        listed = {r["function"] for r in data["basis"].get("scope", data["rooms"])}
-        pending = [row for row in table_functions(policy.requirements)
-                   if row["name"] not in listed and row["quote"] not in listed]
+        pending = [row for _, row in uncovered_uses(policy.requirements, data, declarations=True)]
         clean_strings(pending)
         result["unlisted_functions"] = pending
         count = Counter((room["department"], room["function"]) for room in data["rooms"])

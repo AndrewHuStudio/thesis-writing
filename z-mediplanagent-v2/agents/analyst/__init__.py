@@ -99,8 +99,9 @@ role = Role("Analyst", "analyst.md", (
             record(gaps=array({"enum": list(PLANNING_GAPS)}) | {"uniqueItems": True}),
             lambda args, work: Result({"gaps": args["gaps"]}), inputs=("project",),
             history=("revision", "draft")),
-    checked("audit_program", "首批交 basis、assumptions。用 room_batches 按用途、数量、原文依据和逐房参数生成房表与范围。"
-            "续批只带 project_version、draft_version 和 room_batches。也可用 rooms 逐房提交，"
+    checked("audit_program", "首批可只交 project_version、basis、assumptions，先存部分科室负荷与全层目标。"
+            "续批带 project_version、draft_version，补 basis 或用 room_batches 按用途、数量、原文依据和单间参数生成房表与范围。"
+            "也可用 rooms 逐房提交，"
             "group 是科内组团。area_targets 仅用于科室或组团的使用面积核对。"
             "修订时 replace_ids 与房表逐项对应。缺项只存草稿，核齐才给站点。",
             program, save, inputs=("project",), history=("draft", "revision")),

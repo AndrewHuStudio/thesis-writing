@@ -2,7 +2,7 @@
 from collections import defaultdict
 from fractions import Fraction
 from .commission_tables import table_functions
-from .journeys import room_uses
+from .journeys import ordered_stations, room_uses
 
 
 def excluded_rooms(facts, rooms):
@@ -52,6 +52,15 @@ def _area_review(area, target):
     return dict(status="overlap", gap_m2=0)
 
 
+def demand_rows(spatial, *, named):
+    fields = ("source", "scope", "metric", "value", "estimated")
+    for row in spatial["demand"]:
+        item = {key: row[key] for key in fields}
+        if named and row["scope"] == "department":
+            item["name"] = row["name"]
+        yield item
+
+
 def planning_context(contract, *, include_functions=True):
     """Project source-bound planning fields. Only Analyst receives the table checklist."""
     spatial = contract.get("spatial", {})
@@ -59,11 +68,10 @@ def planning_context(contract, *, include_functions=True):
     if include_functions and spatial.get("function_sources"):
         result["functions"] = list(table_functions(contract))
     if "demand" in spatial:
-        fields = ("source", "scope", "metric", "value", "estimated")
-        result["demand"] = [{key: row[key] for key in fields} for row in spatial["demand"]]
+        result["demand"] = list(demand_rows(spatial, named=include_functions))
     if "scenarios" in spatial:
-        fields = ("source", "review_sources", "actors", "count")
-        result["scenarios"] = [{key: row[key] for key in fields} for row in spatial["scenarios"]]
+        fields = ("source", "review_sources", "actors", "count", "review_required")
+        result["scenarios"] = [{k: row[k] for k in fields if k in row} for row in spatial["scenarios"]]
     return result
 
 
@@ -121,6 +129,8 @@ def derive(contract, basis, rooms):
     result = dict(hospital=hospital, floor=floor, departments=departments, outdoor=outdoor,
                   unassigned_targets=list(requested.values()))
     result.update(planning_context(contract, include_functions=False))
+    if "scenarios" in result:
+        ordered_stations(contract, rooms, result["scenarios"])
     if restrictions or spatial.get("waiting") or spatial.get("circulation_review"):
         review = set(spatial.get("circulation_review", ()))
         avoidance = []

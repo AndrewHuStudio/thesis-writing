@@ -115,11 +115,22 @@ class Batches(NativeTurns):
         self.assertEqual(self.session.provenance("draft")["dependencies"], {"project": 1})
         self.assertEqual(self.session.provenance("draft")["history"]["draft"], 2)
 
+    def test_workload_before_scope_is_a_draft_not_a_releasable_program(self):
+        args, _ = staged()
+        del args["basis"]["scope"]
+        saved, ctx = self.submit(args)
+        self.assertEqual(saved["published"], {"draft": 1})
+        self.assertEqual(ctx["data"]["draft"], args | {"rooms": []})
+        self.assertIn(dict(path="basis.scope", code="missing"), ctx["receipts"][0]["details"])
+        failure, ctx = self.submit(dict(draft_version=1), "journey_stations")
+        self.assertEqual(failure["error"], "unbalanced_program")
+        self.assertEqual(ctx["versions"]["brief"], 0)
+
     def test_missing_or_conflicting_evidence_cannot_create_draft(self):
         for problem, path in (("empty_assumptions", "assumptions"), ("unsupported_scope", "basis.scope[0].source"),
                               ("wrong_total", "basis.first_peak"), ("missing_load", "basis.daily"),
                               ("not_reciprocal", "basis.departments[0].hourly_per_position"),
-                              ("no_scope", "basis.scope"), ("missing_pool", "basis.departments[0].department")):
+                              ("missing_pool", "basis.departments[0].department")):
             with self.subTest(problem=problem):
                 args, _ = staged()
                 basis = args["basis"]
@@ -135,8 +146,6 @@ class Batches(NativeTurns):
                     row["daily_share"] = 1
                 elif problem == "not_reciprocal":
                     row["hourly_per_position"] = 3
-                elif problem == "no_scope":
-                    del basis["scope"]
                 else:
                     basis["scope"].pop(0)
                 failure, ctx = self.submit(args)

@@ -114,13 +114,15 @@ class StructuredIntake(unittest.TestCase):
         c = contract(USES, "另设候诊区2间。")
         self.assertEqual([r["count"] for r in c["hard"] if "count" in r], [2])
 
-    def test_demand_tool_shows_only_the_current_numeric_scopes_without_private_names(self):
+    def test_demand_tool_binds_department_names_only_to_their_current_numeric_rows(self):
         project = dict(commission="\n".join([SCALE, USES, SCENES]))
         ws = Work(role.name, "test", "test", role.reads, role.writes, {"project": project}, {"project": 3})
         result = invoke("plan_demand", {"proposals": []}, ws)
         self.assertEqual(result.output["demand"][0]["value"], 2000)
         self.assertEqual(result.output["scenarios"][0]["actors"], ["patient"])
-        self.assertNotIn("内科", str(result.output["demand"]))
+        self.assertEqual([(r.get("name"), r["value"]) for r in result.output["demand"]],
+                         [(None, 2000), (None, 800), ("内科", 500), ("儿科", 300),
+                          (None, 100), (None, 200), (None, 80)])
         self.assertNotIn("复诊", str(result.output["scenarios"]))
 
     def test_a_branch_cannot_be_supplied_by_renaming_a_path(self):
@@ -166,12 +168,17 @@ class StructuredIntake(unittest.TestCase):
         brief = p["brief"]
         c = contract(USES, SCENES)
         source = c["spatial"]["scenarios"][0]["source"]
-        for room in brief["rooms"]:
+        for room, use in zip(brief["rooms"], ("等候", "接诊"), strict=True):
             room["positions"] = 0
+            room["function"] = use
         brief.update(basis={"departments": []}, project_version=3)
         brief["journeys"][0]["scenario_source"] = source
         brief["audit"] = {"requirements": c, "spatial_program": derive(c, brief["basis"], brief["rooms"])}
         self.assertTrue(read(**p).journeys)
+        brief["journeys"][0]["stops"].reverse()
+        with self.assertRaisesRegex(ValueError, "scenario_source"):
+            read(**p)
+        brief["journeys"][0]["stops"].reverse()
         for invalid in (1, 3.0, True):
             brief["project_version"] = invalid
             with self.assertRaisesRegex(ValueError, "scenario_source.version"):
@@ -185,7 +192,8 @@ class StructuredIntake(unittest.TestCase):
 
         plan = assess(SCALE, []).output
         self.assertEqual(set(plan["open_categories"]), {"first_peak", "other_peak", "hours", "service_rate", "room_basis"})
-        self.assertNotIn("内科", str(plan))
+        self.assertEqual(plan["departments"], [])
+        self.assertEqual(plan["demand"][2]["name"], "内科")
         proposal = dict(department="内科", hours=8, minutes=12)
         row, = assess(SCALE, [proposal]).output["departments"]
         self.assertNotIn("daily", row["facts"])
@@ -206,9 +214,9 @@ class StructuredIntake(unittest.TestCase):
         text = "\n".join([uses, REFERENCES, "另设储藏室。"])
         result = plan(text)
         self.assertEqual(result["functions"], [
-            {"source": 1, "name": "等候", "quote": "等候"},
-            {"source": 1, "name": "公共卫生间", "quote": "公共及无障碍卫生间"},
-            {"source": 1, "name": "无障碍卫生间", "quote": "公共及无障碍卫生间"}])
+            {"source": 1, "zone": "服务组", "name": "等候", "quote": "等候"},
+            {"source": 1, "zone": "服务组", "name": "公共卫生间", "quote": "公共及无障碍卫生间"},
+            {"source": 1, "zone": "服务组", "name": "无障碍卫生间", "quote": "公共及无障碍卫生间"}])
         self.assertNotIn("functions", plan("另设储藏室。"))
         self.assertNotIn("functions", plan(REFERENCES))
         self.assertNotIn("functions", plan(USES.replace("接诊、等候", "建议接诊、可选等候")))

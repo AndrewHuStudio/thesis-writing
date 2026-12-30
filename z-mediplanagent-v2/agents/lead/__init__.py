@@ -1,5 +1,6 @@
 """Lead decides whether to keep a candidate, return it, or report a blocker."""
-from core.contracts import Delegation, Result, Role
+from core.contracts import Delegation, PLANNING_GAPS, Result, Role
+from core.dialogue import GROUP_TOPICS, ROOM_TOPICS
 from shared import geometry
 from core.schema import TEXT, VERSION, array, checked, record
 from core.records import require_current
@@ -127,11 +128,12 @@ def _block(args, work):
 
 role = Role("Lead", "lead.md", (
     commission,
-    checked("request_revision", "仅在授权允许且尚无候选时按证据退修。仲裁时只选原讨论中的备选意见，"
+    checked("request_revision", "仅在授权允许且尚无候选时按证据退修。用 topic 交接复核事项，reason 留在本地。仲裁时只选原讨论中的备选意见，"
             "target 为 Topology，affected 填该对房号。",
             record(target=TARGET, source={"type": "string", "enum": list(EVIDENCE)},
                    source_version=VERSION, reason=TEXT, affected=array(TEXT),
-                   arbitration=record(review_id=VERSION, adopt_id=VERSION), optional=("arbitration",)), _revision,
+                   topic={"enum": [*PLANNING_GAPS, *ROOM_TOPICS, *GROUP_TOPICS]},
+                   arbitration=record(review_id=VERSION, adopt_id=VERSION), optional=("arbitration", "topic")), _revision,
             inputs=("project",), history=EVIDENCE),
     checked("inspect_candidate", "用同版输入重验指定候选，读取硬性检查与专业待审摘要。",
             record(layout_version=VERSION, candidate_id=TEXT), _review, inputs=CURRENT),

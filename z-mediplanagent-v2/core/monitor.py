@@ -1,4 +1,8 @@
 """Local convergence checks for signed, serial runs. No prompts or arguments in the journal."""
+from collections import Counter
+
+from shared.commission_review import uncovered_uses
+from shared.journeys import room_uses
 from .budget import PauseRequested
 from .data import decode, encode, fingerprint, require
 
@@ -55,6 +59,9 @@ def signature(role, context, records, tools):
     # loses identity even when the visible room schedule stays the same.
     objective = fingerprint([role, context["goal"], context["data"]["project"]])
     documents = {k: _facts(v) for k, v in context["data"].items() if k != "project"}
+    for key in ("planning", "prior_trials"):
+        if key in context:
+            documents[key] = _facts(context[key])
     discussion = [{k: v for k, v in message.items() if k not in {"id", "reply_to", "revision"}}
                   for message in context.get("discussion", [])]
     feedback = set()
@@ -171,6 +178,25 @@ def before_send(db, job, decision, sequence, scope, docs):
     return effective
 
 
+def _room_coverage(draft):
+    """Count actual rooms against the commission, independent of proposed scope and room IDs."""
+    requirements = draft["audit"]["requirements"]
+    hard = requirements["hard"]
+    rooms = draft["rooms"]
+    uses = room_uses(hard, rooms)
+    counts = Counter()
+    for room in rooms:
+        for name in uses[room["id"]]:
+            counts[None, name] += 1
+            counts[room["department"], name] += 1
+    # A named use without an explicit quantity earns credit only once.
+    missing = {(row["source"], row["name"])
+               for _, row in uncovered_uses(requirements, draft | {"assumptions": []})}
+    return [0 if (item.get("source"), item["name"]) in missing else
+            min(item.get("count", 1), counts[item.get("department"), item["name"]])
+            for item in hard if item["kind"] == "function"]
+
+
 def publication(db, job, sequence, changes, links, docs):
     # Count a publication once for the same underlying inputs, even after a rollback in design.
     parents = {name: _facts(docs[name][1]) for name in links}
@@ -180,7 +206,10 @@ def publication(db, job, sequence, changes, links, docs):
         # Editing explanations alone cannot retire the same outstanding issues.
         revision = docs.get("revision")
         sources = {name: sorted(value.get("audit", {}).get("evidence", {})) for name, value in changes.items()}
-        result = fingerprint([parents, issues, sources, _facts(revision[1]) if revision else None])
+        facts = [parents, issues, sources, _facts(revision[1]) if revision else None]
+        if "draft" in issues:
+            facts.append(_room_coverage(changes["draft"]))
+        result = fingerprint(facts)
     else:
         result = fingerprint([parents, _facts(changes)])
     seen = db.execute("SELECT 1 FROM progress_steps WHERE job=? AND result=?", (job, result)).fetchone()

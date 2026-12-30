@@ -265,7 +265,14 @@ class Disclosure:
         if key == "predictions":
             return predictions(data)
         if key in ("draft", "brief"):
-            return program_document(self, key, data)
+            visible = program_document(self, key, data)
+            if (key == "draft" and self.role.name == "Analyst" and self.permissions.project_view
+                    and self.permissions.diagnostic_scope == "role_context_tools_same_role_validation"
+                    and "audit_program" in self.permissions.tools["Analyst"] and data["audit"].get("issues")):
+                issues = data["audit"]["issues"]
+                issue_codes(issues)
+                visible["pending_review"] = issue_details(issues, self.schemas["audit_program"], "Analyst")
+            return visible
         if key == "topology":
             allow(source is not None)
             return organization_document(self, data, source.get("brief"))
@@ -273,12 +280,16 @@ class Disclosure:
             fields = "target source source_version reason affected target_key replace_version"
             if "arbitration" in data:
                 fields += " arbitration"
+            if "topic" in data:
+                fields += " topic"
             if "unresolved" in data:
                 fields += " unresolved"
             exact(data, fields + (" conflict" if "conflict" in data else ""))
             self.arguments("request_revision", {k: data[k] for k in (
-                "target", "source", "source_version", "reason", "affected", "arbitration") if k in data})
+                "target", "source", "source_version", "reason", "affected", "arbitration", "topic") if k in data})
             result = {k: data[k] for k in ("target", "source", "source_version", "affected")}
+            if "topic" in data and self.role.name in ("Lead", data["target"]):
+                result["topic"] = data["topic"]
             if "conflict" in data:
                 from shared.geometry import repair_summary
                 issue = data["conflict"]
@@ -295,6 +306,24 @@ class Disclosure:
                 result["unresolved"] = issue
             return result
         raise Denied("disclosure_denied")
+
+    def planning_view(self, output, versions):
+        expected = planning_context(self.requirements)
+        exact(output, "project_version departments unresolved open_categories " + " ".join(expected))
+        allow(all(encode(output[k]) == encode(v) for k, v in expected.items()))
+        allow(output["project_version"] == versions["project"])
+        visible = dict(output)
+        if self.permissions.project_view:
+            _, estimates, _ = daily_scope(self.requirements)
+            if estimates:
+                visible["departments_for_proposals"] = [
+                    dict(department=k, source=row["source"]) for k, row in estimates.items()]
+        else:
+            for key, private in (("demand", "name"), ("functions", "zone")):
+                if key in visible:
+                    visible[key] = [{k: v for k, v in row.items() if k != private} for row in visible[key]]
+        clean_strings(visible)
+        return visible
 
     def arguments(self, name, args):
         validate_call(self.schemas[name], args)
@@ -370,18 +399,7 @@ class Disclosure:
         elif name == "plan_demand":
             allow(self.role.name == "Analyst" and self.reads is not None and not result["published"]
                   and self.reads.matches("Analyst", task, versions, name, result, self.permissions))
-            expected = planning_context(self.requirements)
-            exact(output, "project_version departments unresolved open_categories " + " ".join(expected))
-            allow(all(encode(output[k]) == encode(v) for k, v in expected.items()))
-            allow(output["project_version"] == versions["project"])
-            clean_strings(output)
-            brief["planning"] = output
-            if self.permissions.project_view:
-                _, estimates, _ = daily_scope(self.requirements)
-                if estimates:
-                    names = [dict(department=k, source=row["source"]) for k, row in estimates.items()]
-                    clean_strings(names)
-                    brief["planning"] = dict(output, departments_for_proposals=names)
+            brief["planning"] = self.planning_view(output, versions)
         elif name in ("search_knowledge", "read_evidence"):
             allow(self.role.name == "Analyst" and self.reads is not None and self.permissions.evidence
                   and self.reads.matches("Analyst", task, versions, name, result, self.permissions))
@@ -476,6 +494,9 @@ class Disclosure:
                 self.reads.check_task(self.role.name, source["task"], source["goal"], outbound=True)
                 self.reads.check_scope(self.role.name, source["task"], self.permissions)
             context = dict(goal=source["goal"], data=data, versions=versions, task=source["task"])
+            if self.role.name == "Lead" and self.permissions.project_view:
+                # The verified commission remains the sole text of the assignment.
+                context["goal"] = "依据 data.project.commission 及本版补充协调设计和验收。"
             if tools and not self.permissions.parallel:
                 context["tool_policy"] = "每次回复最多调用一个工具，收到回执后再决定下一步。"
             if "recovery" in source:
@@ -514,6 +535,20 @@ class Disclosure:
                     context["receipts"].extend(self.reads.supplement(
                         self.role.name, source["task"], versions, self.permissions,
                         source["receipts"][0], context["receipts"][0]))
+            if (self.role.name == "Analyst" and self.reads is not None and self.permissions.project_view
+                    and "plan_demand" in self.permissions.tools["Analyst"]):
+                saved = self.reads.planning(source["task"], self.project, versions["project"], self.permissions)
+                if saved and saved["prior"]:
+                    trials = [dict(department=k, scenario=v) for k, v in sorted(saved["prior"].items())]
+                    clean_strings(trials)
+                    context["prior_trials"] = trials
+                if saved and not any("planning" in r for r in context.get("receipts", ())):
+                    planning = self.planning_view(saved["output"], versions)
+                    if "draft" in data:
+                        # Current room coverage and floor facts are already in the verified draft.
+                        for key in ("functions", "demand", "scenarios"):
+                            planning.pop(key, None)
+                    context["planning"] = planning
             return [messages[0], {"role": "user", "content": encode(context).decode()}]
         except (TypeError, ValueError, AttributeError, KeyError, IndexError, RecursionError) as exc:
             raise Denied("disclosure_denied") from exc

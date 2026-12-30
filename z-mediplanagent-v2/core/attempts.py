@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from http.client import HTTPException, IncompleteRead, RemoteDisconnected
 from socket import gaierror
 from ssl import SSLCertVerificationError, SSLError
+from time import time_ns
 
 from .contracts import PLANNING_GAPS, ROLES
 from .data import Denied, decode, encode, fingerprint, require
@@ -79,6 +80,7 @@ class RequestScope:
     task: str
     hits: frozenset
     excerpts: frozenset
+    request_bytes: int
     planning: dict | None = None
     progress: tuple = ()
     fields: frozenset = frozenset()
@@ -120,7 +122,7 @@ class RequestScope:
                         for choice in tool["function"]["parameters"]["properties"].get("arbitration", {}).get("enum", ()))
         tools = _unique(tools)
         effective = fingerprint([role, context, _unique(records), tools])
-        return cls(versions, effective, role, approved, frozenset(context["data"]), task, hits, excerpts,
+        return cls(versions, effective, role, approved, frozenset(context["data"]), task, hits, excerpts, len(raw),
                    planning, monitor.signature(role, context, records, tools), fields, rulings)
 
 
@@ -152,6 +154,9 @@ def admit(db, job, sequence, scope, documents, *, monitored_decision=None):
         return False
     summary = dict(versions=scope.versions, tools=[], outcome="reserved", reason=None,
                    delivery="not_sent", usage=None)
+    if monitored_decision is not None:
+        # Correlate with service logs even if no response header ever arrives.
+        summary.update(request_bytes=scope.request_bytes, reserved_at_ms=time_ns() // 1_000_000)
     db.execute("INSERT INTO attempt_steps VALUES(?,?,?,?,NULL)",
                (job, sequence, effective, encode(summary)))
     return True

@@ -72,6 +72,7 @@ class ReadState:
         self._published = {}
         self._consulted = {}
         self._found = {}
+        self._planning = None
         self.lock = RLock()
 
     def inbox(self, role, task, messages, permissions):
@@ -116,6 +117,7 @@ class ReadState:
                                             finished=c.finished, gaps=c.gaps, last_message=c.last_message,
                                             gap_sequence=c.gap_sequence)
                                  for task, c in self._children.items()},
+                    "planning": deepcopy(self._planning),
                     "published": [[*key, value] for key, value in self._published.items()],
                     "seen": [[*key, versions] for key, versions in self._seen.items()],
                     "consulted": [[*key, sorted(evidence.index(k) for k in ids)]
@@ -138,6 +140,7 @@ class ReadState:
                     parent, name, item["goal"], item["versions"], roles[name].reads,
                     frozenset(item["visible"]), permissions.tools[name], permissions,
                     project, item["finished"], tuple(item["gaps"]), item["last_message"], item.get("gap_sequence"))
+            self._planning = state.get("planning")
             self._published = {(role, task): result for role, task, result in state["published"]}
             self._seen = {(role, task, tool): tuple(versions) for role, task, tool, versions in state["seen"]}
             evidence = sorted(permissions.evidence)
@@ -263,12 +266,42 @@ class ReadState:
                 if allowed != permissions.tools.get(role) or (versions is not None and versions != prior):
                     self._clear_feedback(role, task)
 
+    def planning(self, task, project, version, permissions):
+        """A new Analyst assignment may reuse facts, never another task's error or authority."""
+        with self.lock:
+            child = self._children.get(task)
+            if (not self._planning or not child or child.finished or child.role != "Analyst"
+                    or child.goal == REPLY_GOALS["Analyst"] or child.grant != permissions):
+                return None
+            origin = self._children[self._planning["task"]]
+            output = self._planning["output"]
+            if (origin.role == "Analyst" and origin.grant == permissions
+                    and origin.project == child.project == project and output["project_version"] == version):
+                return deepcopy(self._planning)
+
+    def _remember_planning(self, task, versions, permissions, output):
+        previous = self.planning(task, self._children[task].project, versions["project"], permissions)
+        prior = previous["prior"] if previous else {}
+        if previous:
+            for row in previous["output"]["departments"]:
+                if row["confirm"]:
+                    prior[row["department"]] = row["scenario"]
+        for row in output["departments"]:
+            if row["confirm"]:
+                prior.pop(row["department"], None)
+        self._planning = dict(task=task, output=deepcopy(output), prior=prior)
+        return previous is not None and previous["output"] == output
+
     def bind(self, role, task, versions, tool, result, sequence, permissions):
         # Only the latest native results may pass the receipt check.
         key = role, task
         name = tool.name
         digest = fingerprint([name, result])
         with self.lock:
+            same_analysis = False
+            if (role == "Analyst" and name == "plan_demand" and not result["error"]
+                    and permissions.project_view and task in self._children):
+                same_analysis = self._remember_planning(task, versions, permissions, result["output"])
             if (role == "Analyst" and name == "search_knowledge" and permissions.stop_after == "wait_for_user"
                     and result["output"].get("hits")):
                 self._found.setdefault(task, set()).update(hit["id"] for hit in result["output"]["hits"])
@@ -302,7 +335,7 @@ class ReadState:
                     # The replacement still has to pass the disclosure boundary.
                     self._pending[key] = scope, None, read
                 elif (result["published"] or not issue
-                      or name == issue["name"] or result["output"].get("blocked")):
+                      or (name == issue["name"] and not same_analysis) or result["output"].get("blocked")):
                     del self._pending[key]
 
     def matches(self, role, task, versions, name, result, permissions, *, delegated_only=False):

@@ -109,7 +109,13 @@ python -I -B -X utf8 . check --brief $brief --wait-evidence $id1 --wait-evidence
 
 ### 按用途分批交付房表
 
-经审阅的表格委托里，Analyst 可从 `plan_demand` 的 `departments_for_proposals` 读取可试算的科室原名和条款编号。临床服务时间仍须有依据并注明是否待核。首次 `audit_program` 提交本版需求依据、假设和一小批 `room_batches`。每项列明科室、用途、原文短引、数量、编号前缀、每间使用面积范围、工位数和通行主体。工具按数量展开为逐房清单，续批带上本版草稿号。草稿提示还没列出的用途和已声明但未补足的数量。全部核对后提交带来源和有序站点的行程。只有正式发布的 `brief` 能供 Topology 使用。
+经审阅的表格委托里，Analyst 可从 `plan_demand` 的 `departments_for_proposals` 读取可试算的科室原名和条款编号。临床服务时间仍须有依据并注明是否待核。
+
+同一任务、同版委托和相同权限下，Analyst 可从当前回执或 `planning` 回读最近一次成功核算。`prior_trials` 保留本版其他科室最近的待核方案。失败、可恢复暂停和同版重新委派不会清空试算。换版后重新核算。系统只保存工具返回的结构化结果，未提交的构思无法恢复。
+
+首次 `audit_program` 可先存总量、至少一个服务组的负荷、来源与假设，也可同时交一小批 `room_batches`。仅保存负荷时允许留有未分配量，续批只能保留或缩小差额。按 `data.draft.pending_review` 核对当前问题和差额，按 `unlisted_functions`、`room_shortfalls` 补齐用途和间数。每批注明草稿版本、科室、用途、原文短引、数量、编号前缀、每间面积范围、工位数和通行主体。工具按数量展开为逐房清单。
+
+只有正式发布的 `brief` 能供 Topology 使用。跨区同名用途要逐区落实或说明共享。调整首层或分科估算须注明原量、试算量或合并去向、理由和待核事项。场景行程核对能从原文识别的有序站点。带 `review_required` 的叙述仍须复核分支和专业适用性。Lead 可用 `request_revision.topic` 将问题类别交给责任角色，原始理由保留在本地。
 
 ## 分层策划如何传给 Topology
 
@@ -365,6 +371,8 @@ Core 在下一次预扣前比较角色目标、实际可见成果、工具权限
 只有 `state=paused` 时才按上述方式接续。核对原输入、项目、当前全局版本和触发原因后，用 `preflight --revision $revision --autonomous --stdin` 复查，再用 `resume --revision $revision --autonomous --stdin` 继续。按本轮授权补上明确指定的额度选项。遇到 `state=sealed` 只读回查，尤其是 `delivery_unknown`，禁止盲目重发。
 
 ### 异常定位
+
+新构建的自主任务在 `usage.steps` 记录预扣时间 `reserved_at_ms`（Unix 毫秒）和请求正文长度 `request_bytes`（字节）。可结合发送阶段和用时与服务日志核对。预扣时间不能证明服务端收到请求，正文长度也不能换算成实际计费用量。送达未明时禁止重发。
 
 先核对 `usage` 的 `state` 和 `terminal`。已预扣的请求查看 `steps[].diagnostic`。发送前拒绝没有新预扣，查看 `stop.role`、`stop.reason` 和 `stop.diagnostic`。已封存任务还可用 `receipt` 比对同一记录。旧安装的历史记录不会补写诊断。
 

@@ -165,7 +165,8 @@ class ReadOnlyJournal:
             state.update(dialogue.report(details.get("steps", []), docs))
             state.update(monitor.report(db, job_id, details.get("steps", []), state, terminal, active))
             phases = [{key: step[key] for key in ("role", "sequence", "outcome", "delivery", "phase",
-                                                  "elapsed_ms", "reason", "tools", "usage", "http_status", "diagnostic")
+                                                  "elapsed_ms", "reason", "tools", "usage", "http_status", "diagnostic",
+                                                  "request_bytes", "reserved_at_ms")
                        if key in step and step[key] is not None}
                       for step in details.get("steps", [])]
             return dict(revision=revision, attempts=sum(by_role.values()), by_role=by_role,

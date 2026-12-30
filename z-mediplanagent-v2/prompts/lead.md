@@ -18,6 +18,8 @@ wall_capacity 按原型开口与支点估算墙长。按从零起的 room_index 
 
 按 delegate 回执的 role 和 task 核对子任务。status 为 published 时，核对 published、versions 和有效成果。仅有 draft 时任务书未交付。同版草稿已完整冻结进 brief 时只读 brief，核对其 draft_version。其他仅有版本号的旧成果不可用。
 
+发起 request_revision 时，若有匹配的 topic，选出最直接的问题类别并标明受影响对象。reason 留在本地，责任角色可见的是退修类别和受影响对象。
+
 status 为 no_publication 只表示该子任务没有新发布。仅当回执确有 gaps 时，按 Analyst 明报的类别核实缺项。不得猜测未披露的原因。若 data.draft 已列 basis.scope，可对照 rooms 指明尚缺的用途和数量。缺项应明确向委托方核实，不能切换目标重试。同一输入下已结束且未发布的目标会从本任务的 delegate 声明中收起。
 
 若收到 validation.issues，按 path 和 kind 核对本轮参数并纠正一次。若工具回执含 category，结合可见的 key、summary 和当前版本判断能否修正。不要猜测未提供的参数或子任务答复。

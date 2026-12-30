@@ -112,9 +112,10 @@ def _assemble(args, work):
 def _coverage(basis, rooms, commission, errors):
     """Count against the Analyst's explicit scope, including non-service rooms."""
     if "scope" not in basis:
-        # Existing complete submissions declare the room schedule in one operation.
+        # A workload can be saved before any room is specified. Submitting
+        # unscoped rooms still means the entire schedule is being checked.
         if not rooms:
-            errors.append(_issue("basis.scope", "missing"))
+            return [_issue("basis.scope", "missing")], {r["department"] for r in basis["departments"]}
         return [], set()
     counts = Counter(map(_group, rooms))
     known = set()
@@ -140,11 +141,33 @@ def _coverage(basis, rooms, commission, errors):
     departments = {dept for dept, _ in known}
     for i, row in enumerate(basis["departments"]):
         if row["department"] not in departments:
-            errors.append(_issue(f"basis.departments[{i}].department", "missing"))
+            issue = _issue(f"basis.departments[{i}].department", "missing")
+            if rooms:
+                # A batch declares only the uses delivered so far. A separate
+                # scope declaration without rooms must cover every given pool.
+                gaps.append(issue)
+                unfinished.add(row["department"])
+            else:
+                errors.append(issue)
     return gaps, unfinished
 
 
-def review(draft, project, *, allow_partial=False, requirements=None):
+def _pending(issue, unfinished, basis_only, previous):
+    # An unrelated unfinished group cannot explain a completed pool's shortage.
+    if issue["code"] in ("hourly_shortage", "daily_shortage"):
+        return issue["department"] in unfinished
+    if (issue["code"] != "total_mismatch" or issue["path"] not in ("basis.daily", "basis.first_peak")
+            or issue["difference"] >= 0):
+        return False
+    # Only a workload-first draft can introduce an unallocated floor target.
+    # Later batches may carry or reduce the gap, never reopen a balanced total.
+    if previous is None:
+        return basis_only
+    return any(old["code"] == "total_mismatch" and old["path"] == issue["path"]
+               and old["difference"] <= issue["difference"] for old in previous)
+
+
+def review(draft, project, *, allow_partial=False, requirements=None, previous=None):
     basis, rooms = draft["basis"], draft["rooms"]
     requirements = requirements or bind(project, draft["project_version"])
     excluded = {i for rule in excluded_rooms(requirements.get("spatial", {}), rooms)
@@ -179,9 +202,8 @@ def review(draft, project, *, allow_partial=False, requirements=None):
         if len(set(item["access"])) != len(item["access"]):
             errors.append(_issue(f"rooms[{i}].access", "duplicate_access"))
     gaps, unfinished = _coverage(basis, rooms, commission, errors)
-    # A missing waiting area cannot explain a finished service pool's shortage.
-    pending = allow_partial and all(issue["code"] in ("hourly_shortage", "daily_shortage")
-                                    and issue["department"] in unfinished for issue in errors)
+    basis_only = not rooms and "scope" not in basis
+    pending = allow_partial and all(_pending(issue, unfinished, basis_only, previous) for issue in errors)
     errors.extend(gaps)
     if errors and not pending:
         return Result({"owner": "Analyst", **report}, error="unbalanced_program")
@@ -233,7 +255,8 @@ def save(args, work):
     issues = list(_scope_names(draft["basis"], requirements, commission_text(project)))
     if issues:
         return _invalid(issues)
-    report = review(draft, project, allow_partial=True, requirements=requirements)
+    report = review(draft, project, allow_partial=True, requirements=requirements,
+                    previous=old["audit"]["issues"] if old else None)
     if isinstance(report, Result):
         return report
     evidence = check(work, draft)

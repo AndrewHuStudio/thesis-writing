@@ -36,7 +36,11 @@ class ReviewedSource(unittest.TestCase):
             raw = body(MODEL, first_messages(prompts[name], context), policy.tools, policy=policy)
             visible = decode(decode(raw)["messages"][1]["content"])
             public = visible["data"]["project"]
-            self.assertEqual(visible["goal"], public["commission"])
+            if name == "Lead":
+                self.assertIn("data.project.commission", visible["goal"])
+                self.assertNotIn(public["commission"], visible["goal"])
+            else:
+                self.assertEqual(visible["goal"], public["commission"])
             self.assertEqual(digest, fingerprint(public))
             self.assertEqual(public["layout_site"], project["layout_site"])
             for secret in ("海山", "新城", "110-2021"):

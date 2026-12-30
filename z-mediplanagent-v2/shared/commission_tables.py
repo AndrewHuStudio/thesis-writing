@@ -6,6 +6,8 @@ a table. Each value links to the original clause, not a reformatted transcript.
 import re
 from unicodedata import normalize
 
+from .journeys import narrative_steps
+
 
 def compact(text):
     text = re.sub(r"\s+", "", normalize("NFKC", text))
@@ -63,7 +65,7 @@ def table_functions(contract):
     for item in contract.get("hard", ()):
         if item["kind"] == "function" and item["source"] in sources:
             quote = item.get("literal", item.get("joint", item["name"]))
-            yield dict(source=item["source"], name=item["name"], quote=quote)
+            yield dict(source=item["source"], zone=item["zone"], name=item["name"], quote=quote)
 
 
 def _scene(label, route, sources):
@@ -129,6 +131,7 @@ def extract(commission, clauses, functions, journey):
     if not any(_header([compact(c) for c in line.split("\t")]) for line in lines if "\t" in line):
         return {}, [], {}
     categories, uses, scenarios, demand = {}, [], [], []
+    narratives = []
     review = set()
     table = None
     continued = False
@@ -165,7 +168,8 @@ def extract(commission, clauses, functions, journey):
                     categories[first] = "unresolved"
                 else:
                     named = _quoted_uses(items, line.split("\t")[1], first)
-                    uses.extend(named)
+                    # A functional zone identifies a source row. It need not be a service pool.
+                    uses.extend(dict(item, zone=name) for item in named)
                     categories[first] = "uses" if named else "unresolved"
             review.update(indices)
         elif table == "scenarios" and len(cells) == 3:
@@ -178,6 +182,10 @@ def extract(commission, clauses, functions, journey):
                     row["actors"] = [literal["actor"]]
                     row["count"] = 1
                     uses.append(dict(literal, source=first, scenario_source=first))
+                else:
+                    row["review_required"] = True
+                    if row["count"] == 1:
+                        narratives.append((row, route))
                 scenarios.append(row)
                 categories[first] = "context"
             else:
@@ -231,6 +239,11 @@ def extract(commission, clauses, functions, journey):
                 categories[idx] = "context"
             elif table == "site" and re.search("医技|道路|绿带|院区", text):
                 categories[idx] = "context"
+    functions = list(dict.fromkeys(item["name"] for item in uses if item["kind"] == "function"))
+    for scene, route in narratives:
+        steps = narrative_steps(route, functions)
+        if steps:
+            scene["ordered_uses"] = steps
     sources = [i for i, category in categories.items() if category == "uses"]
     spatial = dict(scenarios=scenarios, demand=demand, circulation_review=sorted(review),
                    function_sources=sources)

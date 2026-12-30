@@ -2,6 +2,7 @@
 from collections import Counter
 
 from shared.requirements import bind
+from shared.commission_review import demand_reviews, uncovered_uses
 from shared.journeys import matches, room_uses, scenario_issues
 from shared.spatial_program import derive
 from core.contracts import Result
@@ -82,6 +83,10 @@ def rejection(work, report, journeys):
         issues = [_issue("basis.source", "missing_evidence")]
     else:
         issues = list(_programme(hard, draft, report, functions))
+        issues.extend(demand_reviews(contract, draft, report))
+        issues.extend(_issue(f"basis.scope[{index}].function", "function_zone_mismatch")
+                      for index, item in uncovered_uses(contract, draft)
+                      if any(item["name"] in names for names in functions.values()))
     if program:
         for rule in program.get("circulation", {}).get("waiting", ()):
             if len(rule["room_indices"]) != rule["count"]:
