@@ -122,15 +122,16 @@ def project_directory(home, project):
     return home / project
 
 
-def add_project(home, review, *, design=False):
+def add_project(home, review, *, design=False, service_trials=False):
     """Reuse the original host, key and journal for a distinct reviewed project."""
     target = project_directory(home, review["project"])
     primary = open_install(home)
     require(review["project"] != primary["scope"]["project"], "project_already_started")
-    return install(target, review, parent=primary, design=design)
+    return install(target, review, parent=primary, design=design, service_trials=service_trials)
 
 
-def _approved(target, review, design):
+def _approved(target, review, design, *, service_trials=False):
+    require(not service_trials or design, "invalid_scope")
     """Validate the review before creating any host files or external keychain item."""
     require(target.resolve() == target and not target.exists(), "already_installed")
     fields = review.get("scope_preview")
@@ -140,7 +141,8 @@ def _approved(target, review, design):
     build = version()
     _, catalog, _ = assemble()
     if design:
-        approved, _ = design_review(catalog, project_view=fields.get("project_view"))
+        approved, _ = design_review(catalog, project_view=fields.get("project_view"),
+                                    service_trials=service_trials)
         require(review.get("status") == "offline_checked" and review.get("authorized") is False
                 and set(review.get("outbound", {})) == set(approved["tools"]), "review_changed")
     else:
@@ -175,10 +177,10 @@ def _release(target, approved, parent=None):
     return record
 
 
-def install(target, review, *, parent=None, design=False):
+def install(target, review, *, parent=None, design=False, service_trials=False):
     """Provision a new project once. Existing keys and ledgers are never replaced."""
     require(sys.platform in ("win32", "darwin"), "unsupported_platform")
-    approved = _approved(target, review, design)
+    approved = _approved(target, review, design, service_trials=service_trials)
     # A fresh checkout does not contain the ignored workspace directory.
     target.parent.mkdir(mode=0o700, exist_ok=True)
     if sys.platform == "darwin":
@@ -269,21 +271,22 @@ def _signed_preflight(target, record, endpoint, action, payload, revision, limit
     result = invoke(target, "preflight", data)
     require(result.get("status") == "preflight_checked" and result["build"] == scope["build"]
             and result.get("autonomous", False) is autonomous
+            and result.get("service_trials", False) is scope.get("service_trials", False)
             and result["project"] == scope["project"] and result["action"] == operation
             and set(result["outbound"]) == set(scope["tools"]), "preflight_failed")
     return result, data
 
 
-def verify(payload):
+def verify(payload, *, service_trials=False):
     """Sign only an isolated design preflight. Never access the installed issuer, keys or journal."""
     require(type(payload) is dict and set(payload) == {"project"}, "expected_project")
-    review = launch("check", payload, design=True)
+    review = launch("check", payload, design=True, service_trials=service_trials)
     scratch = ROOT / "workspace" / "temp"
     require(scratch.resolve() == scratch, "unsafe_install")
     scratch.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(prefix="verify-", dir=scratch) as folder:
         target = Path(folder) / "host"
-        record = _release(target, _approved(target, review, design=True))
+        record = _release(target, _approved(target, review, design=True, service_trials=service_trials))
         result, _ = _signed_preflight(target, record, ENDPOINT, "preflight", payload, 0, None, autonomous=True)
         require(result["outbound"] == review["outbound"] and result["attempts"] == 0
                 and result["admitted"] is False and not (target / "state").exists(), "preflight_failed")

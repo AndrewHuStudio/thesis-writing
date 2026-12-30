@@ -330,6 +330,10 @@ $json | ConvertFrom-Json | ConvertTo-Json -Depth 8
 
 核对原委托、场地、项目和构建摘要、模型、`requirements`、`scope_preview` 和四个 `outbound` 摘要。预览不签名。未解决的条款应在运行前核实。预览通过不保证任务书能够发布。
 
+只有用户明确允许自主试算缺失的开诊时长和服务效率时，才在 `check --design`、`deployment verify` 和 `deployment add --design`（首次建库为 `install --design`）分别加上 `--service-trials`。审核文件与安装选项必须一致。正式预检应显示 `service_trials=true`。权限随项目签名保存，运行和恢复时不能临时扩大。`--autonomous` 单独使用不授予试算权。Lead 和 Analyst 能看到授权，具体取值、计算依据及待核项由 Analyst 写入草稿，已明确的条件仍按原委托执行。
+
+有送审视图时，Analyst 首轮预览采用当前仅有委托时可委派的最长目标。Lead 自主选择实际目标。后续每轮会随工具、草稿和回执发生变化，实际正文长度以自主请求账本的 `request_bytes` 为准。续批只修订假设时须带项目版本、草稿版本和完整 `assumptions`。同一服务组改用小时率或单次分钟数、日量或占比时，本次单填一个口径会替换旧的另一口径，同时填写仍须相符。
+
 - Lead 依据当前可读成果委派。只有原委托时先给 Analyst。有效任务书开放 Topology 预测，任务书与有效组织同时具备才开放 Layout 求解。上游换版或退修未完成时，旧版成果不能继续用于下游。
 - 新签准的 `project_view` 设计任务可由 Lead 根据 Analyst 当次缺项回执调用 `wait_for_supplement`。此时 `usage` 显示 `waiting_user`、原缺项序号和确认方。补充须按当前版本追加，再用已签准的原任务恢复。已封存任务不能走这条路径。
 - Lead 正式委派、决定重大变更、按冲突退修并评议候选。Analyst 核算、发布任务书或报告缺项。Topology 自主调用统一预测并决定关系。Layout 求解并交回候选或冲突。

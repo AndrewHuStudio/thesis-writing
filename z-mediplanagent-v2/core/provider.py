@@ -69,6 +69,11 @@ def preview(roles, prompts, permissions, project):
         if permissions.gap_stage and name == "Analyst":
             require(len(policy.goals) == 1, "missing_delegate_scope")
             goal = policy.goals[0]
+        elif permissions.project_view and name == "Analyst":
+            # Estimate the larger of the actual initial assignments, before a draft exists.
+            goals = delegation_goals(roles["Lead"], permissions.tools, available={"project"})
+            if name in goals:
+                goal = max(goals[name], key=lambda item: len(encode(item)))
         context = task_context(goal, view, name, task_id)
         raw = body(MODEL, first_messages(prompts[name], context), policy.tools, policy=policy)
         reports[name] = {"bytes": len(raw), "sha256": sha256(raw).hexdigest()}

@@ -90,11 +90,12 @@ def _sealed_transport_failure(journal, job, reason):
                 retryable=False, resumable=False)
 
 
-def launch(action, payload, *, wait_evidence=None, planning=False, design=False):
+def launch(action, payload, *, wait_evidence=None, planning=False, design=False, service_trials=False):
     require(type(payload) is dict, "invalid_input")
     require(wait_evidence is None or action == "check", "invalid_action")
     require(not design or (action == "check" and wait_evidence is None), "invalid_action")
     require(not planning or wait_evidence, "evidence_required")
+    require(not service_trials or design, "invalid_action")
     if action == "view":
         project = parse(payload)
         require("source_sha256" in project and "layout_site" in project, "survey_required")
@@ -138,7 +139,7 @@ def launch(action, payload, *, wait_evidence=None, planning=False, design=False)
                     report["source_review"] = dict(
                         text_changed=public["commission"] != project["commission"],
                         vertices={k: len(public["layout_site"][k])-1 for k in ("redline", "buildable")})
-                fields, permissions = design_review(catalog, project_view=view)
+                fields, permissions = design_review(catalog, project_view=view, service_trials=service_trials)
             else:
                 fields, permissions = wait_review(wait_evidence, catalog, planning=planning)
             fields.update(build=build, project=report["project"], model=MODEL)
@@ -184,6 +185,7 @@ def launch(action, payload, *, wait_evidence=None, planning=False, design=False)
         require(version() == build and trusted_host() == host, "source_changed")
         return {"status": "preflight_checked", "build": build, "project": fingerprint(initial),
                 **({"autonomous": True} if permissions.autonomous else {}),
+                **({"service_trials": True} if permissions.service_trials else {}),
                 **({"supplements": permissions.supplements} if supplements else {}),
                 "action": scope["action"], "outbound": outbound, "attempts": 0, "admitted": False}
     with execution(envelope, action, initial, version, build, catalog, roles, prompts,
@@ -222,7 +224,7 @@ def launch(action, payload, *, wait_evidence=None, planning=False, design=False)
         return {"task": report["task"], **status}
 
 
-def execute(command, stdin, example=None, *, wait_evidence=None, planning=False, design=False):
+def execute(command, stdin, example=None, *, wait_evidence=None, planning=False, design=False, service_trials=False):
     try:
         require(stdin or command == "check", "stdin_required")
         if example is not None:
@@ -235,7 +237,8 @@ def execute(command, stdin, example=None, *, wait_evidence=None, planning=False,
         else:
             raw = sys.stdin.buffer.read(200_001) if stdin else (ROOT / "examples/commission.json").read_bytes()
         require(len(raw) <= 200_000, "input_too_large")
-        result = launch(command, decode(raw), wait_evidence=wait_evidence, planning=planning, design=design)
+        result = launch(command, decode(raw), wait_evidence=wait_evidence, planning=planning, design=design,
+                        service_trials=service_trials)
     except Exception as error:
         reason = "dependency_missing" if isinstance(error, ImportError) else "execution_failed"
         if isinstance(error, Denied):

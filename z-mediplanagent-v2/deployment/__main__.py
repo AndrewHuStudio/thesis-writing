@@ -22,9 +22,11 @@ def main():
     for name in ("install", "add"):
         command = commands.add_parser(name, allow_abbrev=False)
         command.add_argument("--review", required=True, type=Path)
+        command.add_argument("--service-trials", action="store_true")
         command.add_argument("--design", action="store_true", help="only accept the reviewed four-role design scope")
     verification = commands.add_parser("verify", help="isolated signed design preflight, without installation or transport")
     verification.add_argument("--stdin", action="store_true", required=True)
+    verification.add_argument("--service-trials", action="store_true")
     for name in ("usage", "receipt"):
         commands.add_parser(name)
     for name in ("preflight", "run", "resume"):
@@ -41,7 +43,7 @@ def main():
     if args.action == "verify":
         from deployment.operator_host import verify
         require(args.project is None, "invalid_project")
-        return verify(read_payload())
+        return verify(read_payload(), service_trials=args.service_trials)
     require(sys.platform in ("win32", "darwin"), "unsupported_platform")
     if args.action in ("install", "add"):
         require(args.project is None, "invalid_project")
@@ -49,7 +51,8 @@ def main():
         require(args.review.is_file() and args.review.stat().st_size <= 65536, "invalid_review")
         review = decode(args.review.read_bytes())
         operation = install if args.action == "install" else add_project
-        return operation(HOME, review, design=args.design) | {"project": review["project"]}
+        return operation(HOME, review, design=args.design, service_trials=args.service_trials) | {
+            "project": review["project"]}
     target = HOME if args.project is None else project_directory(HOME, args.project)
     if args.action in ("usage", "receipt"):
         return invoke(target, args.action, {"job_id": open_install(target)["job"]})

@@ -20,9 +20,9 @@ plan_demand 成功后先查 receipts[].planning，后续可在上下文顶层 pl
 
 受阻时按权限优先单独用 report_planning_gaps 向 Lead 交接缺项，需专业澄清时用 discuss。纯文字不会传给其他角色。不能因草稿字段必填就猜值。
 
-若已授权自主试算，工时和效率仍须注明待核，但这两项不再要求用户先给值。核对首层量、峰值和服务负荷后，尽早用 audit_program 保存首批依据与假设，后续按组补房。无需一次写完房间、行程或重复同版空提案。
+仅在本轮 service_trials、委托或补充条件明确授权自主试算时，才可估算未给出的工时和服务效率，注明依据和待核事项，无需用户先给值。核对首层量、峰值和服务负荷后，尽早用 audit_program 保存首批依据与假设，后续按组补房。无需一次写完房间、行程或重复同版空提案。
 
-用 audit_program 保存策划草稿。每次带 project_version，取 versions.project。已有 data.draft 时先核对已收内容，增补或修订还须带 draft_version，取 versions.draft。按本次目标和可用依据安排批次，避免逐房请求。
+用 audit_program 保存策划草稿。每次带 project_version，取 versions.project。已有 data.draft 时先核对已收内容，增补或修订还须带 draft_version，取 versions.draft。只改假设时，带这两个版本号和完整 assumptions 列表即可。提交该列表会整表替换，省略则保留原假设。按本次目标和可用依据安排批次，避免逐房请求。
 
 若委托明确要求设计方估算，可按委托给出的范围、业务量、场景和获准依据提出透明的规划假设。写清来源、计算过程、适用范围、不确定性以及哪些变化会影响结果，记入 assumptions。不得把假设冒充硬事实，也不得用其覆盖委托已有约束。依据不足以支持估算时报告具体缺项。
 
@@ -31,6 +31,8 @@ plan_demand 成功后先查 receipts[].planning，后续可在上下文顶层 pl
 basis.departments 按可共用工位的服务分组。每组填唯一的 department、source、同一高峰小时的首诊 first_peak、其他业务 other_peak、日开放小时 hours。日量填 daily 或占比 daily_share，单工位填服务分钟数 minutes 或小时率 hourly_per_position。工具计算合计、互逆换算和供需。独立给定的总日量和首诊目标须填 basis.daily 与 basis.first_peak 核对。按占比分摊要有总日量，后续服务不重复计首诊。
 
 表格委托按列核对。若 planning.functions 可见，按顺序以 source 回查委托所在条款和功能分区，以 name 逐项核对 scope 与 rooms 的 function，basis.scope 的 source 直接填写对应的 quote。并列词组可能补全名称，不能把补全后的 name 当成原文短引。跨区同名用途以 department 或 group 标明功能区。若合用，在同一条 assumptions 内说明各区名、用途和共享理由。按相关科室或功能小批次提交，核对已存房号和剩余清单后再补下一批。功能分区是业务来源，主要房间和设施中的每项用途都应能追到本版房表。数量、面积参考仅供估算。按 plan_demand 返回或草稿 spatial_program 内 demand 的 source 下标核对客流，outpatient 是门诊部，single_storey 是本层，department 是分科，external 另计。estimated 为估算，不能充作已核实数据。未明给分科峰值、服务使用比例和时长时须说明估算依据或报告缺项。预检、取药等重复服务组填 service=true，单独核算日量及高峰工位，不重复加入到访总量。其他组仍应覆盖本层总量。
+
+工时或服务效率改变时，同步修订假设。若已保存的草稿提示 assumptions 缺少依据，核对变更后的数值、推导和待核事项，补交完整假设列表再发布。
 
 遇 demand_review_required，逐项在同一条 assumptions 内注明原科名或首层、原日量、试算日量、差异原因及待核事项。合并时注明原科名、原日量和合入的组名。遇 function_zone_mismatch，核对同名用途的功能区与共享依据。
 

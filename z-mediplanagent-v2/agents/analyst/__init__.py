@@ -36,7 +36,7 @@ program = record(project_version=VERSION, basis=basis, rooms=array(room, 0),
 program.update({
     "if": {"required": ["draft_version"]},
     "not": {"required": ["rooms", "room_batches"]},
-    "then": {"anyOf": [{"required": ["rooms"]}, {"required": ["room_batches"]}, {"required": ["basis"]}],
+    "then": {"anyOf": [{"required": [key]} for key in ("rooms", "room_batches", "basis", "assumptions")],
              "properties": {"rooms": {"minItems": 1}}},
     "else": {"required": ["basis", "assumptions"]},
     "dependentRequired": {"replace_ids": ["draft_version", "rooms"]},
@@ -101,7 +101,7 @@ role = Role("Analyst", "analyst.md", (
             history=("revision", "draft")),
     checked("audit_program", "首批可只交 project_version、basis、assumptions，先存部分科室负荷与全层目标。"
             "续批带 project_version、draft_version，补 basis 或用 room_batches 按用途、数量、原文依据和单间参数生成房表与范围。"
-            "也可用 rooms 逐房提交，"
+            "也可用 rooms 逐房提交，或单独用 assumptions 完整替换假设列表。"
             "group 是科内组团。area_targets 仅用于科室或组团的使用面积核对。"
             "修订时 replace_ids 与房表逐项对应。缺项只存草稿，核齐才给站点。",
             program, save, inputs=("project",), history=("draft", "revision")),

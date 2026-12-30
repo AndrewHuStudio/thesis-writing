@@ -37,7 +37,11 @@ def main():
     reviews.add_argument("--design", action="store_true",
                          help="check only: review four roles, feedback and selection without knowledge excerpts")
     parser.add_argument("--plan-demand", action="store_true", help="include Analyst demand planning in wait review")
+    parser.add_argument("--service-trials", action="store_true",
+                        help="review provisional opening hours and service rates in a design commission")
     args = parser.parse_args()
+    if args.service_trials and not args.design:
+        parser.error("--service-trials requires --design")
     if args.plan_demand and not args.wait_evidence:
         parser.error("--plan-demand requires --wait-evidence")
     if args.wait_evidence and args.command != "check":
@@ -53,7 +57,8 @@ def main():
         try:
             payload = intake(args.brief, args.site)
             result = payload if args.command == "intake" else launch(
-                args.command, payload, wait_evidence=args.wait_evidence, planning=args.plan_demand, design=args.design)
+                args.command, payload, wait_evidence=args.wait_evidence, planning=args.plan_demand, design=args.design,
+                service_trials=args.service_trials)
             sys.stdout.buffer.write(encode(result) + b"\n")
         except (Denied, OSError, ValueError, RecursionError) as exc:
             reason = str(exc) if isinstance(exc, Denied) else "invalid_source"
@@ -66,4 +71,4 @@ def main():
         return tests()
     from app.launch import execute
     return execute(args.command, args.stdin, args.example, wait_evidence=args.wait_evidence,
-                   planning=args.plan_demand, design=args.design)
+                   planning=args.plan_demand, design=args.design, service_trials=args.service_trials)

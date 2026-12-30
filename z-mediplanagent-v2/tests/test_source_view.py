@@ -21,6 +21,26 @@ def survey(text="拟在海山市新城区新建一所医院。新城区统计局
 
 
 class ReviewedSource(unittest.TestCase):
+    def test_province_city_district_and_repeat_mentions_stay_local(self):
+        project = survey("拟在东海省海山市新城区新建医院。海山是地级市。海山属于滨水城市。"
+                         "据海山市统计局，海山市新城区有居民 20 万人。")
+        view = launch("view", {"project": project})
+        self.assertEqual(view["commission"], "拟在项目所在地新建医院。当地是地级市。当地属于滨水城市。"
+                         "据当地统计局，项目所在地有居民 20 万人。")
+        preview = launch("check", {"project": project}, design=True)
+        self.assertEqual(preview["scope_preview"]["project_view"], fingerprint(view))
+        self.assertIn("东海省", project["commission"])
+        from core.project_view import verified_view
+        revised = project | {"supplements": [dict(version=2, text="海山位于沿海，东海省海山市另有医院。")]}
+        received = verified_view(revised, fingerprint(view))
+        self.assertEqual(received["supplements"][0]["text"], "当地位于沿海，当地另有医院。")
+
+    def test_province_does_not_allow_contacts_or_street_addresses(self):
+        for text in ("联系人省海山市新城区", "东海省联系人市新城区",
+                     "东海省海山市新城区青松街 １６ 号", "东海省海山市新城区。联系电话 12345678"):
+            with self.subTest(text=text), self.assertRaisesRegex(Denied, "disclosure_denied"):
+                launch("view", {"project": survey("拟在" + text)})
+
     def test_signed_view_hides_location_in_both_goal_and_documents_and_preserves_survey(self):
         project = survey()
         before = deepcopy(project)

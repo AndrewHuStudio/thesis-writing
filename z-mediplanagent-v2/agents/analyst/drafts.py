@@ -54,7 +54,13 @@ def _basis_update(old, new, errors):
             previous = rows.get(name, {})
             if field == "scope" and row["count"] < previous.get("count", 0):
                 errors.append(_difference(f"basis.scope[{i}].count", previous["count"], row["count"]))
-            rows[name] = {**previous, **row}
+            merged = {**previous, **row}
+            if field == "departments":
+                # Each pair expresses one quantity. Audit both when both were submitted.
+                for left, right in (("minutes", "hourly_per_position"), ("daily", "daily_share")):
+                    if (left in row) != (right in row):
+                        merged.pop(right if left in row else left, None)
+            rows[name] = merged
         basis[field] = list(rows.values())
     return basis
 
@@ -167,6 +173,28 @@ def _pending(issue, unfinished, basis_only, previous):
                and old["difference"] <= issue["difference"] for old in previous)
 
 
+def _service_terms(basis, report):
+    # Use the audited rate so equivalent minutes and hourly rates compare equally.
+    hours = {row["department"]: row["hours"] for row in basis["departments"]}
+    return {row["department"]: dict(hours=hours[row["department"]],
+                                    hourly_per_position=row["hourly_per_position"])
+            for row in report["departments"]}
+
+
+def _needs_assumption_review(old, draft, report, requirements):
+    if not old or not old["assumptions"] or old["assumptions"] != draft["assumptions"]:
+        return False
+    if _issue("assumptions", "missing_evidence") in old["audit"]["issues"]:
+        return True
+    before = _service_terms(old["basis"], old["audit"])
+    after = _service_terms(draft["basis"], report)
+    # Correcting a field to the commission's explicit value is not a new estimate.
+    facts = {(item["name"], key): value for item in requirements["hard"] if item["kind"] == "load"
+             for key, value in item.get("targets", {}).items()}
+    return any(after[name][key] not in (value, facts.get((name, key)))
+               for name, terms in before.items() for key, value in terms.items())
+
+
 def review(draft, project, *, allow_partial=False, requirements=None, previous=None):
     basis, rooms = draft["basis"], draft["rooms"]
     requirements = requirements or bind(project, draft["project_version"])
@@ -184,9 +212,11 @@ def review(draft, project, *, allow_partial=False, requirements=None, previous=N
     commission = commission_text(project)
     if not basis["source"].strip():
         errors.append(_issue("basis.source", "missing_evidence"))
-    if not draft["assumptions"] and any(item["source"] not in commission
-                                       for item in [basis, *basis["departments"]]):
-        errors.append(_issue("assumptions", "missing_evidence"))
+    missing = _issue("assumptions", "missing_evidence")
+    if (missing in draft.get("audit", {}).get("issues", ())
+            or (not draft["assumptions"] and any(item["source"] not in commission
+                                                 for item in [basis, *basis["departments"]]))):
+        errors.append(missing)
     errors.extend(issues_for_ids(rooms, "rooms"))
     seen = set()
     for i, target in enumerate(basis.get("area_targets", ())):
@@ -259,6 +289,8 @@ def save(args, work):
                     previous=old["audit"]["issues"] if old else None)
     if isinstance(report, Result):
         return report
+    if _needs_assumption_review(old, draft, report, requirements):
+        report["issues"].append(_issue("assumptions", "missing_evidence"))
     evidence = check(work, draft)
     if isinstance(evidence, Result):
         return evidence

@@ -6,6 +6,7 @@ a table. Each value links to the original clause, not a reformatted transcript.
 import re
 from unicodedata import normalize
 
+from . import commission_narrative as narrative
 from .journeys import narrative_steps
 
 
@@ -35,6 +36,10 @@ def _named_uses(items):
     for item in items:
         joint = item.get("joint")
         name = item["name"]
+        if joint and joint.startswith(name) and name.endswith("科") and joint.endswith("科诊室"):
+            item["name"] = name + "诊室"
+            yield item
+            continue
         if joint and joint.startswith(name) and len(name) <= 2:
             for suffix in ("卫生间", "用房", "休息区"):
                 if joint.endswith(suffix) and not name.endswith(("室", "区", "厅", "间", "库", "梯")):
@@ -89,7 +94,8 @@ def _scene(label, route, sources):
 def _visits(text, source, metric):
     # A stated whole-department total never becomes a floor total. This also
     # preserves work outside the commission, without making it a new service.
-    for piece in re.split(r"[,;]|(?<=人次)(?=首层|本层|门诊部)", text):
+    for piece in re.split(r"[,;]|(?<=人次)(?:、|(?=首层|本层|门诊部))", text):
+        piece = re.sub(r"^(?:其中)?(?:首层|本层)按(?=[\u4e00-\u9fff])", "", piece)
         match = re.search(r"(?:^|其中)(门诊部|首层|本层|[\u4e00-\u9fff]{1,24}?)(约)?(\d+)人次(另计)?", piece)
         if not match:
             continue
@@ -196,7 +202,8 @@ def extract(commission, clauses, functions, journey):
                 categories[first] = "advice"
                 review.add(first)
         elif table == "site" and len(cells) == 4 and re.fullmatch("[东南西北]{1,2}侧", cells[0]):
-            if not RESTRICTED.search(cells[-1]):
+            access_limit = re.fullmatch(r"[东南西北]{1,2}侧不设(?:车行|人行|机动车)(?:出入口|入口|出口)", cells[-1].split("。", 1)[0])
+            if not RESTRICTED.search(cells[-1]) or (access_limit and not any(RESTRICTED.search(c) for c in cells[:-1])):
                 categories[first] = "context"
                 review.update(indices)
         elif table == "scale" and len(cells) in (2, 3):
@@ -215,7 +222,22 @@ def extract(commission, clauses, functions, journey):
 
         for idx, part in zip(indices, parts):
             text = compact(part)
-            if idx in categories or RESTRICTED.search(text):
+            if idx in categories:
+                continue
+            category = narrative.note(text)
+            if category:
+                categories[idx] = "context"
+                if category == "review":
+                    review.add(idx)
+                continue
+            if table == "uses" and categories.get(first) == "uses" and idx != first:
+                parking = narrative.PARKING.fullmatch(text)
+                if parking and not narrative.OPERATING.search(parking[1]) and parking[2] in part:
+                    uses.append(dict(kind="function", zone=cells[0], source=idx, name=parking[2]))
+                    categories[idx] = "uses"
+                    review.add(idx)
+                    continue
+            if RESTRICTED.search(text):
                 continue
             if table == "scale" and text.endswith("人次另计"):
                 values = list(_visits(text, idx, "daily"))

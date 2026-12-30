@@ -68,17 +68,26 @@ def coordinates(pair):
 # Region and published standard identifiers may occur several times in a brief.
 # Replace only these typed references. The ordinary privacy gate still checks
 # the entire result, including contact details, file paths and free text.
-_REGION = re.compile(r"(?:^|[。；，、\n\t]|位于|选址于|在)(?:[一-龥]{0,8}?(?:位于|选址于|在))?([一-龥]{2,7}?市)([一-龥]{1,6}?[区县])")
+_REGION = re.compile(
+    r"(?:^|[。；，、\n\t]|位于|选址于|在)(?:[一-龥]{0,8}?(?:位于|选址于|在))?"
+    r"([一-龥]{2,4}?省)?([一-龥]{2,7}?市)([一-龥]{1,6}?[区县])")
 _STANDARD = re.compile(r"(?<![a-zA-Z])((?:GB|JGJ|SJG|DB|建标)(?:/T)?)[ \t]*[0-9]{3,6}[-–—][0-9]{4}(?![0-9])")
 
 
 def review_text(value, *, initial=""):
     regions = _REGION.findall(initial) + _REGION.findall(value)
-    for city, district in regions:
+    for province, city, district in regions:
+        if province:
+            text(province)
         text(city)
         text(district)
+        if province:
+            value = value.replace(province + city + district, "项目所在地")
+            value = value.replace(province + city, "当地").replace(province, "当地")
         value = value.replace(city + district, "项目所在地")
         value = value.replace(city, "当地").replace(district, "当地")
+        # Only a geographical subject, not a matching fragment in a room name.
+        value = re.sub(r"(^|[。；，、\n\t])" + re.escape(city[:-1]) + r"(?=是|属于|位于|地处)", r"\1当地", value)
     value = _STANDARD.sub(r"\1〔编号留存本地〕", value)
     # A road class and a campus label in separate cells are not a city/district pair.
     value = re.sub(r"城市(?=(?:主干路|次干路|支路)\t[^\n]{0,10}区)", "", value)

@@ -497,6 +497,10 @@ class Disclosure:
             if self.role.name == "Lead" and self.permissions.project_view:
                 # The verified commission remains the sole text of the assignment.
                 context["goal"] = "依据 data.project.commission 及本版补充协调设计和验收。"
+            if self.permissions.service_trials and self.role.name in ("Lead", "Analyst"):
+                context["service_trials"] = (
+                    "用户授权自主试算缺失的开诊时长和服务效率。写明依据、适用范围和待核事项，"
+                    "不得覆盖原委托。先保存有依据的首批负荷与假设，再续补房表和行程。")
             if tools and not self.permissions.parallel:
                 context["tool_policy"] = "每次回复最多调用一个工具，收到回执后再决定下一步。"
             if "recovery" in source:

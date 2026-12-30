@@ -307,6 +307,8 @@ def collaborate(roles, prompts, goal, session, permissions, guard, complete):
              evidence, permissions.stop_after, permissions.repair, permissions.autonomous]
     if permissions.project_view is not None:
         grant.append(permissions.project_view)
+    if permissions.service_trials:
+        grant.append("service_trials")
     grant_key = fingerprint(grant)
     saved = session.continuation(grant_key)
     lead, waiting = Task("Lead"), []

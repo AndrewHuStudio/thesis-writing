@@ -31,6 +31,32 @@ def contract(*parts):
 
 
 class StructuredIntake(unittest.TestCase):
+    def test_floor_split_keeps_all_estimated_pools_and_their_compound_names(self):
+        for floor in ("首层", "本层"):
+            scale = ("项目\t暂定规模\t设计说明\n日均就诊量\t门诊部约 1,200 人次"
+                     f"{floor}约 600 人次\t{floor}按内科及慢病 320 人次、普外及骨科 180 人次、"
+                     "儿科 100 人次估算。急诊约 70 人次另计。")
+            project = dict(commission=scale + "\n" + USES)
+            work = Work(role.name, "test", "test", role.reads, role.writes, {"project": project}, {"project": 1})
+            plan = invoke("plan_demand", {"proposals": []}, work).output
+            rows = plan["demand"]
+            self.assertEqual([(r.get("name"), r["value"]) for r in rows],
+                             [(None, 1200), (None, 600), ("内科及慢病", 320), ("普外及骨科", 180),
+                              ("儿科", 100), (None, 70)])
+            self.assertTrue(all(r["estimated"] and r["source"] == 1 for r in rows[2:5]))
+            self.assertEqual(rows[-1]["scope"], "external")
+            self.assertNotIn("department_share", plan["open_categories"])
+            for name in ("内科及慢病", "普外及骨科", "儿科"):
+                proposal = dict(department=name, hours=8)
+                self.assertIsNone(invoke("plan_demand", {"proposals": [proposal]}, work).error)
+
+    def test_coordinated_specialties_share_room_noun_and_keep_original_quote(self):
+        from shared.commission_tables import table_functions
+        uses = USES.replace("接诊、等候", "内分泌科和肾科诊室、治疗室及隔离诊室")
+        rows = list(table_functions(contract(uses)))
+        self.assertEqual([r["name"] for r in rows], ["内分泌科诊室", "肾科诊室", "治疗室", "隔离诊室"])
+        self.assertEqual(rows[0]["quote"], "内分泌科和肾科诊室")
+
     def test_only_uses_column_creates_functions_and_references_stay_advisory(self):
         c = contract("综合医院设计任务书", "一、功能与用房规模", USES, REFERENCES)
         self.assertEqual(c["unresolved"], [])

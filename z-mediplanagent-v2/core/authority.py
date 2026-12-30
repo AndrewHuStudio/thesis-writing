@@ -56,6 +56,7 @@ class Permissions:
     supplements: str | None = None
     autonomous: bool = False
     project_view: str | None = None
+    service_trials: bool = False
 
     @property
     def gap_stage(self):
@@ -71,7 +72,8 @@ def validate(host, scope, action, project, build, catalog, *, supplements=None):
     fields = {"job", "decision", "action", "revision", "project", "build", "subject", "disclosure",
               "endpoint", "model", "expires", "limit", "tools", "parallel"}
     require(type(scope) is dict and fields <= scope.keys() <= fields | {
-        "evidence", "stop_after", "repair", "supplements", "task_limit", "token_pause", "autonomous", "project_view"}, "invalid_scope")
+        "evidence", "stop_after", "repair", "supplements", "task_limit", "token_pause", "autonomous",
+        "project_view", "service_trials"}, "invalid_scope")
     if supplements is None:
         require("supplements" not in scope, "wrong_supplements")
     else:
@@ -115,12 +117,14 @@ def _design_tools(project_view, catalog):
     return tools
 
 
-def design_review(catalog, *, project_view=None):
+def design_review(catalog, *, project_view=None, service_trials=False):
     """Unsigned design profile. Keep the two-role wait grant independent."""
     scope = dict(disclosure="role_context_tools_same_role_validation", parallel=False, repair=True,
                  tools=_design_tools(project_view, catalog), evidence=[])
     if project_view is not None:
         scope["project_view"] = project_view
+    if service_trials:
+        scope["service_trials"] = service_trials
     return scope, _permissions(scope, catalog)
 
 
@@ -166,10 +170,13 @@ def _permissions(scope, catalog):
                 and "Layout" not in allowed
                 and (stop != "brief" or "Topology" not in allowed), "invalid_permissions")
     view = scope.get("project_view")
+    if "service_trials" in scope:
+        require(scope["service_trials"] is True and view is not None, "invalid_scope")
     if "project_view" in scope:
         require(type(view) is str and re.fullmatch("[a-f0-9]{64}", view)
                 and not (stop or evidence or scope["parallel"]) and repair
                 and scope["disclosure"] == "role_context_tools_same_role_validation"
                 and allowed == _design_tools(view, catalog), "invalid_scope")
     return Permissions({k: tuple(v) for k, v in allowed.items()}, scope["parallel"], scope["disclosure"],
-                       tuple(evidence), stop, repair, scope.get("expires"), scope.get("supplements"), autonomous, view)
+                       tuple(evidence), stop, repair, scope.get("expires"), scope.get("supplements"), autonomous, view,
+                       service_trials=scope.get("service_trials", False))
