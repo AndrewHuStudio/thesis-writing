@@ -33,6 +33,7 @@ def check(restore):
         pending.append((path, actual, expected))
     if pending and not restore:
         raise ValueError(f"有 {len(pending)} 份文件仍为 CRLF，可用 --restore-lf 恢复。")
+    entries = git("ls-files", "--stage", "-z", "--", FROZEN)
     for path, actual, expected in pending:
         with NamedTemporaryFile(dir=path.parent, delete=False) as stream:
             temp = Path(stream.name)
@@ -44,6 +45,13 @@ def check(restore):
             temp.replace(path)
         finally:
             temp.unlink(missing_ok=True)
+    if pending:
+        # A different file size can leave a false dirty status after a line-ending change.
+        # Reuse the exact index entries without staging any working-tree content.
+        if git("ls-files", "--stage", "-z", "--", FROZEN) != entries:
+            raise ValueError("检查期间 Git 暂存内容变化，未刷新索引。")
+        subprocess.run(["git", "update-index", "-z", "--index-info"],
+                       input=entries, cwd=ROOT, check=True)
     print(f"冻结推理文件校验通过，共 {len(names)} 份，本次还原换行 {len(pending)} 份。")
 
 
