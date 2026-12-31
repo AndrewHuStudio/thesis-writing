@@ -7,9 +7,10 @@ from .bay_design import size_options, structural_nodes
 from .field_mesh import connected, fringe, distances
 from .field_owners import cell_area
 from .domains import neighbors, perimeter
+from .service_field import placement_cost, rebalance, relocate, route_claims, skeleton
 
 
-def divide_core(problem, core, seeds, carriers, boxes, key_order, demand):
+def divide_core(problem, core, seeds, carriers, boxes, key_order, demand, claims=None):
     """Spread territories by walking the available circulation graph, respecting area bands."""
     starts = {k: seeds[k] for k in carriers if k in seeds}
     for key in carriers:
@@ -21,6 +22,7 @@ def divide_core(problem, core, seeds, carriers, boxes, key_order, demand):
     areas = {k: cell_area(p, boxes) for k, p in starts.items()}
     goals = {k: demand[k][0] * demand[k][1] for k in patches}
     vacant = core - set(starts.values())
+    protect = bool(claims)
     while vacant:
         changed = False
 
@@ -30,6 +32,8 @@ def divide_core(problem, core, seeds, carriers, boxes, key_order, demand):
         for k in sorted(patches, key=priority):
             shape = patches[k]
             options = fringe(shape) & vacant
+            if protect:
+                options = {p for p in options if k not in claims.get(p, ())}
 
             def rank(p):
                 return (len(set(neighbors(p)) & shape), key_order(p))
@@ -46,20 +50,32 @@ def divide_core(problem, core, seeds, carriers, boxes, key_order, demand):
                 changed = True
                 break
         if not changed:
+            if protect:
+                # An approximate trace can move. Actual actor restrictions are
+                # still mandatory at Topology replay and again after fitting.
+                protect = False
+                continue
             raise ValueError("circulation_boundary")
+    if claims is not None and any(areas[k] < problem.rooms[k].minimum for k in patches):
+        fixed = {e["room"]: starts[e["room"]] for e in problem.entries if e["room"] in starts}
+        rebalance(problem, patches, boxes, fixed, claims, key_order)
+        areas = {k: sum(cell_area(p, boxes) for p in patch) for k, patch in patches.items()}
     for k in patches:
         if areas[k] < problem.rooms[k].minimum:
             raise ValueError("arrival_area")
     return patches
 
 
-def carve(problem, indoor, boxes, anchors, carriers, phase, frame, demand, trial):
+def carve(problem, indoor, boxes, anchors, carriers, phase, frame, demand, trial, guidance=None):
     def key_order(p):
         a, b = p[phase % 2], p[1 - phase % 2]
         return (-a if phase & 2 else a, -b if phase & 4 else b)
 
     # Only exterior arrivals are fixed. An interior link needs a wall, not two prescribed cells.
     anchors = dict(anchors)
+    if guidance is not None:
+        seeds, route = skeleton(indoor, anchors, carriers, guidance.affinities, key_order)
+        trial["planned_route_cells"] = len(route)
     by_id = dict(problem.membership)
     groups = defaultdict(set)
     for k, p in anchors.items():
@@ -94,6 +110,9 @@ def carve(problem, indoor, boxes, anchors, carriers, phase, frame, demand, trial
         if e["kind"] != "indirect":
             physical[e["a"]].add(e["b"])
             physical[e["b"]].add(e["a"])
+    if guidance is not None:
+        for k in physical:
+            physical[k].update(guidance.constrained[k])
     trips = defaultdict(set)
     for journey in problem.journeys.values():
         for a, b in pairwise(journey["stops"]):
@@ -109,6 +128,7 @@ def carve(problem, indoor, boxes, anchors, carriers, phase, frame, demand, trial
         key=lambda k: (
             k not in anchors,
             not physical[k],
+            not trips[k] if guidance is not None else False,
             -wanted[k],
             len(pools[k]),
             -demand[k][0] * demand[k][1],
@@ -124,6 +144,8 @@ def carve(problem, indoor, boxes, anchors, carriers, phase, frame, demand, trial
         if focus:
             cx = sum(x for x, y in focus) / len(focus)
             cy = sum(y for x, y in focus) / len(focus)
+        if guidance is not None:
+            service_cost = placement_cost(guidance, k, seeds, anchors, owners, free, route, len(indoor)**0.5)
         minimum -= wanted[k]
         reserve = minimum + len(carriers)
         candidates = []
@@ -140,7 +162,9 @@ def carve(problem, indoor, boxes, anchors, carriers, phase, frame, demand, trial
             links = len(boundary - free)
             # Exposed sides reduce fragmentation. Association and size remain separate terms.
             score = error + len(boundary & free) / len(boundary) + dist / (len(indoor) ** 0.5)
-            candidates.append((not links, score, key_order(p), patch, boundary))
+            if guidance is not None:
+                score += service_cost(patch, boundary) + int(not links)
+            candidates.append((not links and guidance is None, score, key_order(p), patch, boundary))
         for _, _, _, patch, boundary in sorted(candidates, key=lambda row: row[:3]):
             if not (boundary & free) or any(not (face - patch) for face in access.values()):
                 continue
@@ -162,5 +186,16 @@ def carve(problem, indoor, boxes, anchors, carriers, phase, frame, demand, trial
         else:
             trial["blocked"] = k
             raise ValueError("service_frontage")
-    owners.update(divide_core(problem, free, anchors, carriers, boxes, key_order, demand))
+    claims = None
+    if guidance is not None:
+        trial["retained_route_cells"] = len(route & free)
+        anchors = relocate(seeds, anchors, free, key_order)
+        claims = route_claims(problem, free, owners, anchors, key_order)
+        trial["protected_cells"] = len(claims)
+        for k, p in list(anchors.items()):
+            if k in claims.get(p, ()) and k not in {e["room"] for e in problem.entries}:
+                options = {q for q in free - set(anchors.values()) if k not in claims.get(q, ())}
+                if options:
+                    anchors[k] = min(options, key=lambda q: (abs(p[0]-q[0])+abs(p[1]-q[1]), key_order(q)))
+    owners.update(divide_core(problem, free, anchors, carriers, boxes, key_order, demand, claims))
     return owners

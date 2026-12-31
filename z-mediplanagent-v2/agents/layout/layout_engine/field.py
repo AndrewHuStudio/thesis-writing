@@ -2,12 +2,12 @@
 from collections import defaultdict
 from dataclasses import replace
 from copy import deepcopy
-from shared.spatial.inputs import mm, read, require, Unsupported
-from shared.spatial.fabric import fit_regions
-from shared.spatial.precheck import check_area, organization_conflict
-from shared.spatial.regions import Region
-from shared.spatial.verification import inspect
-from shared.spatial_program import group_interfaces
+from services.geometry.inputs import mm, read, require, Unsupported
+from services.geometry.fabric import fit_regions
+from services.geometry.precheck import check_area, organization_conflict
+from services.geometry.regions import Region
+from services.geometry.verification import inspect
+from services.documents.spatial_program import group_interfaces
 
 from .domains import Choice, perimeter
 from .field_mesh import mesh, outdoor, arrivals, fringe
@@ -52,10 +52,12 @@ def read_bound(site, brief, organization):
 
 def allocate(*, site, brief, organization, connectors, propose, pitches, target_m2, phases=(0,1,2,3),
              wall_span=None, preferred_areas=None, dimensions=None, min_piece=1650,
-             outdoor_goal_m2=None):
+             outdoor_goal_m2=None, compose_envelope=False, guidance=None):
     """Study a provisional organization. Never change a frozen public topology in place."""
     trials = []
     source, _ = read_bound(site, brief, organization)
+    if guidance is not None:
+        require(dimensions is not None and guidance.problem.revision == source.revision, "service_revision")
     require(connectors and set(connectors) <= source.rooms.keys()
             and len(connectors)==len(set(connectors)), "connectors")
     require(set(preferred_areas or {}) <= source.rooms.keys(), "preferred_areas")
@@ -87,11 +89,12 @@ def allocate(*, site, brief, organization, connectors, propose, pitches, target_
                 else:
                     boxes, usable = mesh(source,pitch,phase)
                 indoor, outside, envelope = outdoor(source,boxes,usable,target_m2,unit_pitch,phase,
-                                                    default_area=outdoor_goal_m2)
+                                                    default_area=outdoor_goal_m2,
+                                                    compose_envelope=compose_envelope)
                 trial.update(usable=len(usable),indoor=len(indoor))
                 fixed = arrivals(source,boxes,indoor,envelope,phase,dimensions)
                 if frame:
-                    owners = carve(source,indoor,boxes,fixed,connectors,phase,frame,dimensions,trial)
+                    owners = carve(source,indoor,boxes,fixed,connectors,phase,frame,dimensions,trial, guidance)
                 else:
                     owners = assign(source,indoor,boxes,fixed,connectors,phase,preferred_areas or {})
                 choices, contacts = indexed(source,{**owners,**outside},boxes)

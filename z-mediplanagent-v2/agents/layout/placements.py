@@ -1,42 +1,22 @@
-"""Resolve a Layout decision to an existing interface in the approved room schedule."""
-from core.contracts import Result
-from core.schema import array, record
-from shared.spatial.geometry import common
-from shared.spatial.inputs import mm
+"""Translate proposed room interfaces into solver constraints and check actual contact lengths."""
+from services.geometry.geometry import common, contact_direction
+from services.geometry.inputs import mm
 
 
-INDEX = {"type": "integer", "minimum": 0}
-SIDES = ("x_min", "x_max", "y_min", "y_max")
-PLACEMENTS = array(record(anchor=INDEX, room=INDEX, side={"type": "string", "enum": list(SIDES)})) | {
-    "maxItems": 32,
-}
-
-
-def issue(code="geometry_input", path="placements"):
-    return Result(dict(owner="Layout", issues=[dict(path=path, code=code)]), error="invalid_input")
-
-
-def resolve(problem, placements):
-    """Represent one decision as (lower room, higher room, axis), independent of search order."""
-    rooms = problem["brief"]["rooms"]
-    interfaces = {frozenset((link["a"], link["b"])) for link in problem["topology"]["links"]
+def resolve(topology, placements):
+    interfaces = {frozenset((link["a"], link["b"])) for link in topology["links"]
                   if link["kind"] != "indirect"}
     seen = set()
     decisions = []
     for i, row in enumerate(placements):
-        indices = row["anchor"], row["room"]
-        path = f"placements[{i}]"
-        if any(type(k) is not int or not 0 <= k < len(rooms) for k in indices):
-            return issue("invalid_pair", path)
-        anchor, room = (rooms[k]["id"] for k in indices)
+        anchor, room = row["anchor"], row["room"]
         pair = frozenset((anchor, room))
-        if anchor == room or pair not in interfaces:
-            return issue("invalid_pair", path)
+        if pair not in interfaces:
+            raise ValueError(f"placements[{i}] 必须选择拓扑中需要共墙的两个不同房间 ID。")
         if pair in seen:
-            return issue("duplicate", path)
+            raise ValueError(f"placements[{i}] 同一对房间只能指定一次方向。")
         seen.add(pair)
-        axis, edge = divmod(SIDES.index(row["side"]), 2)
-        decisions.append((anchor, room, axis) if edge else (room, anchor, axis))
+        decisions.append(contact_direction(anchor, room, row["side"]))
     return tuple(decisions)
 
 

@@ -3,10 +3,10 @@
 from copy import deepcopy
 import unittest
 
-from shared.spatial.fabric import fit_regions
-from shared.spatial.inputs import read
-from shared.spatial.regions import partition
-from shared.spatial.verification import inspect
+from services.geometry.fabric import fit_regions
+from services.geometry.inputs import read
+from services.geometry.regions import partition
+from services.geometry.verification import inspect
 from test_layout_regions import problem_for, rect
 
 
@@ -30,10 +30,10 @@ def two_bays():
 
 class Frame(unittest.TestCase):
     def test_facade_door_jamb_does_not_graze_a_partition_without_a_pier(self):
-        from shared.spatial.fabric import outside_door
-        from shared.spatial.geometry import intersects
-        from shared.spatial.inputs import point
-        from shared.spatial.fabric import segment
+        from services.geometry.fabric import outside_door
+        from services.geometry.geometry import intersects
+        from services.geometry.inputs import point
+        from services.geometry.fabric import segment
 
         wall = (0, 3000, 3000, 9000)
         neighbor = (6000, 1000, 8500, 3000)
@@ -98,7 +98,7 @@ class Frame(unittest.TestCase):
 
     def test_profile_moves_the_divider_but_preserves_the_structural_supports(self):
         from agents.layout.layout_engine.dividers import refine
-        from shared.spatial.frame import frame_posts
+        from services.geometry.frame import frame_posts
 
         p, g = two_bays()
         rooms, _ = partition(p, g)
@@ -128,8 +128,8 @@ class Frame(unittest.TestCase):
 
     def test_outer_grid_moves_to_facade_and_interrupted_axis_gets_a_support(self):
         from agents.layout.layout_engine.bay_design import close_perimeter
-        from shared.spatial.frame import frame_posts
-        from shared.spatial.regions import Region
+        from services.geometry.frame import frame_posts
+        from services.geometry.regions import Region
 
         p, g = two_bays()
         rooms, _ = partition(p, g)

@@ -1,6 +1,6 @@
 """Necessary conditions for finite placement domains. None proves a site infeasible."""
-from shared.spatial.fabric import DOOR_WIDTH, WINDOW_WIDTH
-from shared.spatial.inputs import DOORS
+from services.geometry.fabric import DOOR_WIDTH, WINDOW_WIDTH
+from services.geometry.inputs import DOORS
 from .domains import neighbors
 
 

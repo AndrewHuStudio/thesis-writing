@@ -1,12 +1,9 @@
 """Background and spatial review obligations in a structured commission."""
 import unittest
 
-from agents.analyst import role
-from core.contracts import Work
-from shared.commission_tables import table_functions
-from shared.requirements import clauses
-from shared.spatial_program import derive
-from test_agents_program import invoke
+from services.documents.commission_tables import table_functions
+from services.documents.requirements import clauses
+from services.documents.spatial_program import derive, planning_context
 from test_commission_tables import SCALE, USES, contract
 
 
@@ -27,11 +24,8 @@ class NarrativeIntake(unittest.TestCase):
         facts = contract(source)
         self.assertEqual([clauses(source)[i] for i in facts["unresolved"]], [])
         self.assertEqual(facts["hard"], contract(SCALE, USES)["hard"])
-        work = Work(role.name, "test", "test", role.reads, role.writes,
-                    {"project": {"commission": source}}, {"project": 1})
-        result = invoke("plan_demand", {"proposals": [dict(department="内科", hours=7)]}, work).output
-        self.assertNotIn("conflicting_evidence", result["open_categories"])
-        self.assertEqual(result["departments"][0]["scenario"]["assumptions"]["hours"], 7)
+        self.assertNotIn("conflicts", facts)
+        self.assertEqual(planning_context(facts)["demand"], planning_context(contract(SCALE, USES))["demand"])
 
     def test_site_and_queue_conditions_are_retained_for_downstream_review(self):
         site = "方位\t用地相邻条件\t暂定退距\t与建筑的关系\n北侧\t绿地\t8 m\t北侧不设车行出入口"

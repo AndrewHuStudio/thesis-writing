@@ -2,11 +2,11 @@
 from collections import Counter
 from math import ceil
 
-from shared.spatial.fabric import fit_regions, metres
-from shared.spatial.inputs import read, require, Unsupported
-from shared.spatial.precheck import check_area, conflicting_contacts, organization_conflict
-from shared.spatial.regions import outdoor_record
-from shared.spatial.verification import inspect
+from services.geometry.fabric import fit_regions, metres
+from services.geometry.inputs import read, require, Unsupported
+from services.geometry.precheck import check_area, conflicting_contacts, organization_conflict
+from services.geometry.regions import outdoor_record
+from services.geometry.verification import inspect
 from .domains import domains, pitches_for, variables
 from .local_fabric import extend
 from .propagation import (capacity_shortage, contact_capacity, opening_lengths, proof_persists, square_capacity,

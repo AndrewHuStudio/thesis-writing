@@ -3,7 +3,7 @@ from math import sqrt
 import unittest
 
 from agents.layout.layout_engine.study import explore
-from shared.spatial.verification import verify
+from services.geometry.verification import verify
 from test_layout_regions import problem_for, rect
 
 
@@ -34,8 +34,8 @@ class MixedWidths(unittest.TestCase):
 
     def test_a_new_column_conflict_preserves_the_parent_branch(self):
         from agents.layout.layout_engine.local_fabric import extend
-        from shared.spatial.inputs import read
-        from shared.spatial.regions import Region
+        from services.geometry.inputs import read
+        from services.geometry.regions import Region
         p = problem_for("", count=3, size=12)
         p["site"]["entrances"][0]["point"] = [4,0]
         p["topology"]["links"][1].update(kind="wall", actors=[])
@@ -57,7 +57,7 @@ class MixedWidths(unittest.TestCase):
     def test_area_capacity_catches_a_shared_bottleneck(self):
         from agents.layout.layout_engine.propagation import capacity_shortage
         from agents.layout.layout_engine.domains import Choice
-        from shared.spatial.regions import Region
+        from services.geometry.regions import Region
         cell = Choice(frozenset({(0,0)}),frozenset(),Region.parse(rect(0,0,3.123,3)))
         remaining = {k: ([cell],set()) for k in ("0","2")}
         self.assertEqual(set(capacity_shortage(remaining)), {"0","2"})

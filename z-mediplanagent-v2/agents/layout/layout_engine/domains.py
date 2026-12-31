@@ -4,9 +4,9 @@ from fractions import Fraction
 from itertools import product
 from math import ceil, floor, isqrt
 
-from shared.spatial.fabric import metres
-from shared.spatial.geometry import box_test, corners
-from shared.spatial.regions import Region
+from services.geometry.fabric import metres
+from services.geometry.geometry import box_test, corners
+from services.geometry.regions import Region
 
 # Additional work units for materializing a grid cell or growing a set. Search guards,
 # not dimensions, room limits or claims about actual byte counts.

@@ -6,7 +6,7 @@ from itertools import pairwise
 import unittest
 
 from agents.layout import layout_engine
-from shared.spatial.verification import verify
+from services.geometry.verification import verify
 from test_layout_engine import data, witness
 
 
@@ -43,7 +43,7 @@ def resign(candidate, args):
 
 class Replay(unittest.TestCase):
     def test_four_pairwise_contacts_have_a_proof_only_for_this_rectangle_representation(self):
-        from shared.geometry import repair_summary
+        from services.geometry.precheck import repair_summary
         args = chain(4)
         links = args["topology"]["links"]
         links.extend(dict(a=a, b=b, kind=kind, actors=[], reason="界面") for a, b, kind in (
@@ -247,7 +247,7 @@ class Search(unittest.TestCase):
         self.assertEqual(result["conflicts"][0]["code"], "indirect_no_path")
 
     def test_internal_unassigned_cell_and_exterior_notch(self):
-        from shared.spatial.geometry import has_void
+        from services.geometry.geometry import has_void
 
         strips = [(0, 0, 3, 1), (0, 2, 3, 3), (0, 1, 1, 2)]
         self.assertFalse(has_void(strips))

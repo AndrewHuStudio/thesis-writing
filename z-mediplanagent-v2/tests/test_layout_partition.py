@@ -3,7 +3,7 @@ import unittest
 from copy import deepcopy
 
 from agents.layout.layout_engine import solve
-from shared.spatial.verification import verify
+from services.geometry.verification import verify
 from test_layout_regions import problem_for
 
 

@@ -5,9 +5,8 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from zipfile import ZipFile, ZIP_DEFLATED
 
-from app.commission import intake
-from app.launch import launch
-from core.data import Denied
+from app.commission import check, intake
+from infrastructure.data import Denied
 
 
 def word(body):
@@ -73,7 +72,7 @@ class SourceIntake(TestCase):
             dict(id='ref_1', role='suggested', point=[32, 24.5]),
             dict(id='ref_2', role='suggested', point=[75.5, 32]),
         ])
-        result = launch('check', data)
+        result = check(data)
         self.assertEqual((result['site_status'], result['attempts']), ('supplied', 0))
 
     def test_text_runs_hyperlink_label_and_breaks_preserve_order_without_fetching(self):

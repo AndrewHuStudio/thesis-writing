@@ -3,9 +3,9 @@ from collections import Counter
 from itertools import combinations, product
 from math import ceil, floor, isqrt
 
-from shared.spatial.fabric import DOOR_WIDTH, WINDOW_WIDTH, build, fragments
-from shared.spatial.geometry import common, overlap
-from shared.spatial.inputs import DOORS
+from services.geometry.fabric import DOOR_WIDTH, WINDOW_WIDTH, build, fragments
+from services.geometry.geometry import common, overlap
+from services.geometry.inputs import DOORS
 
 
 ATTEMPTS = 6000

@@ -4,7 +4,7 @@ from xml.etree import ElementTree
 from zipfile import BadZipFile, ZIP_DEFLATED, ZIP_STORED, ZipFile
 from zlib import error as ZlibError
 
-from core.data import Denied, require
+from infrastructure.data import Denied, require
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 CONTENT = "{http://schemas.openxmlformats.org/package/2006/content-types}"

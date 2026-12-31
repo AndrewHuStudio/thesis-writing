@@ -4,11 +4,9 @@ from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from app.commission import intake, parse
-from app.launch import launch
-from shared.requirements import bind
-from core.data import Denied
-from core.disclosure import commissioning
+from app.commission import check, commissioning, intake, parse, review_text
+from services.documents.requirements import bind
+from infrastructure.data import Denied
 
 
 class Intake(unittest.TestCase):
@@ -20,13 +18,13 @@ class Intake(unittest.TestCase):
             file.write_bytes(text.encode())
             file = file.parent / ".." / file.parent.name / file.name
             site = here.parent / "examples/site_engineering_only.json"
-            first = launch("check", intake(file))
-            second = launch("check", intake(file, site))
+            first = check(intake(file))
+            second = check(intake(file, site))
             self.assertEqual(first["source_sha256"], second["source_sha256"])
             self.assertEqual(first["source_sha256"], sha256(text.encode()).hexdigest())
             self.assertNotEqual(first["project"], second["project"])
             self.assertEqual(second["site_status"], "supplied")
-            self.assertEqual(set(second["outbound"]), {"Lead", "Analyst", "Topology", "Layout"})
+            self.assertEqual(set(second["roles"]), {"Lead", "Analyst", "Topology", "Layout"})
 
     def test_scope_and_scale_are_separate(self):
         raw = "所属医院约 420 张住院床位。医院总建筑面积暂按约 56,000 m²；本次拟设计的单层门诊面积约 900–1,200 m²。"
@@ -50,7 +48,7 @@ class Intake(unittest.TestCase):
         project = dict(commission=text, source_sha256=sha256(text.encode()).hexdigest())
         parsed = parse({"project": project})
         self.assertEqual(commissioning(parsed), project)
-        report = launch("check", {"project": project})
+        report = check({"project": project})
         self.assertEqual(report["site_status"], "required_for_geometry")
         self.assertFalse(report["authorized"])
         self.assertEqual(report["attempts"], 0)
@@ -73,3 +71,74 @@ class Intake(unittest.TestCase):
         for bad in (raw + "\r", raw + "电话", raw + "file:///work"):
             with self.assertRaisesRegex(Denied, "disclosure_denied"):
                 commissioning(dict(commission=bad, source_sha256=sha256(bad.encode()).hexdigest()))
+
+    def test_local_grid_and_rectangular_rings(self):
+        box = [[0, 0], [30, 0], [30, 20], [0, 20], [0, 0]]
+        site = dict(units="m", redline=box, buildable=box, column_grid={"max_span": 8, "column_size": 0.4},
+                    entrances=[dict(id="door", role="patient", point=[10, 0])])
+        project = dict(commission="设置诊室1间。", layout_site=site)
+        self.assertEqual(commissioning(project), project)
+        self.assertEqual(check({"project": project})["requirements"]["hard"], 1)
+        with self.assertRaisesRegex(Denied, "closure_required"):
+            commissioning(project | {"layout_site": site | {"buildable": box[:-1]}})
+        with self.assertRaisesRegex(Denied, "invalid_column_grid"):
+            commissioning(project | {"layout_site": site | {"column_grid": {"max_span": False}}})
+        with self.assertRaisesRegex(Denied, "invalid_project"):
+            commissioning(project | {"private": "forged"})
+
+    def test_block_sensitive_labels_nonlocal_coordinates_and_forged_input(self):
+        box = [[0, 0], [30, 0], [30, 20], [0, 20], [0, 0]]
+        site = dict(units="m", redline=box, buildable=box,
+                    entrances=[dict(id="door", role="patient", point=[10, 0])])
+        project = dict(commission="设置诊室1间。", layout_site=site)
+        world = [[x + 340000, y + 2100000] for x, y in box]
+        external = site | dict(redline=world, buildable=world,
+                               entrances=[dict(id="door", role="patient", point=world[0])])
+        for invalid in [project | {"commission": "ＡＰＩ＿ＫＥＹ 012345"},
+                        project | {"commission": "https://example.org"},
+                        project | {"commission": "定位\u200b"},
+                        project | {"layout_site": external},
+                        project | {"layout_site": site | {"entrances": [
+                            dict(id="door", role="电话", point=[10, 0])]}}]:
+            with self.assertRaisesRegex(Denied, "disclosure_denied"):
+                commissioning(invalid)
+            report = check({"project": invalid})
+            self.assertEqual(report["roles"], [])
+            self.assertEqual(report["reason"], "disclosure_denied")
+            self.assertFalse(report["authorized"])
+            self.assertEqual(report["attempts"], 0)
+            self.assertNotIn(invalid["layout_site"]["entrances"][0]["role"], str(report))
+
+    def test_supplement_has_the_same_text_gate(self):
+        self.assertEqual(review_text("设置诊室。\r\n"), "设置诊室。\n")
+        for text in ("", "  ", "电话", "地理位置", "patient@example.org"):
+            with self.assertRaisesRegex(Denied, "disclosure_denied"):
+                review_text(text)
+
+    def test_redaction_preserves_road_class_and_does_not_hide_contacts(self):
+        text = ("拟在东海省海山市新城区新建医院。海山是地级市。"
+                "据海山市统计局，海山市新城区有居民 20 万人。参考建标 110-2021。\n北侧\t城市支路\t院区入口")
+        project = dict(commission=text, source_sha256=sha256(text.encode()).hexdigest())
+        visible = commissioning(project)
+        self.assertEqual(visible["commission"], "拟在项目所在地新建医院。当地是地级市。"
+                         "据当地统计局，项目所在地有居民 20 万人。参考建标〔编号留存本地〕。\n北侧\t支路\t院区入口")
+        self.assertEqual(project["commission"], text)
+        for secret in ("联系人省海山市新城区", "东海省联系人市新城区", "东海省海山市新城区青松街 １６ 号",
+                       "青松大街66号", "青松路甲12号", "电话 13800000000", "http://private",
+                       "12345678", "坐标系", "key@example.com", "位置定位", "定位 116.12345, 39.12345",
+                       r"D:\private\file", "LangSmith trace", "病历号 a", "Traceback: failure"):
+            with self.subTest(secret=secret), self.assertRaisesRegex(Denied, "disclosure_denied"):
+                commissioning(dict(commission=secret, source_sha256=sha256(secret.encode()).hexdigest()))
+
+    def test_source_view_rejects_crossing_repeated_and_outside_geometry(self):
+        box = [[0, 0], [30, 0], [30, 20], [0, 20], [0, 0]]
+        site = dict(units="m", redline=box, buildable=box,
+                    entrances=[dict(id="door", role="patient", point=[10, 0])])
+        for invalid in [
+            {"redline": box + [box[0]]},
+            {"redline": [box[i] for i in [0, 1, 3, 2, 0]]},
+            {"buildable": [box[0], box[1], [32, 20], box[3], box[4]]},
+            {"entrances": [dict(id="door", role="patient", point=[-1, 0])]},
+        ]:
+            with self.assertRaises(Denied):
+                commissioning(dict(commission="指定位置", layout_site=site | invalid))

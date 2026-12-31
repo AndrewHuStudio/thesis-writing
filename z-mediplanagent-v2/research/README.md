@@ -1,6 +1,6 @@
 # V2 的本地知识加工与实验复核
 
-在 `z-mediplanagent-v2/` 下运行以下命令。工具只做离线准备和复核，不能签发或恢复设计任务。正式知识读取仍经 [Shared](../shared/knowledge.py)，正式预测仍经 [MediGraph 适配器](../shared/medigraph.py)。
+在 `z-mediplanagent-v2/` 下运行以下命令。研究工具用于离线准备和复核。运行中的 Analyst 用[知识服务](../services/knowledge.py)定位资料，只将证据编号和页码交给模型。Topology 经 [MediGraph 接口](../services/medigraph.py)获取候选关系。
 
 ## 用原有 MediGraph 模型验证 V2
 
@@ -19,12 +19,12 @@ Git 中只有加工代码、版本指纹和图表复核规则。原件、转录�
 **已有加工数据包时**，指定含 `documents/` 和 `processed/` 的目录。导入前核对清单是否覆盖需保留的现行文献。导入成功会用整份清单替换活动目录，失败保留原活动目录。不要直接迁移旧数据库。
 
 ```sh
-python -I -B . knowledge import workspace/knowledge-source
+python -I -B . knowledge import knowledge/source
 python -I -B . knowledge status
 python -I -B . knowledge search "综合医院 单人诊室"
 ```
 
-从搜索结果选取片段 ID 后运行 `python -I -B . knowledge read ID`，回到原页核对适用条件、表格和尺寸。在用户授权范围内引用。导入规则见 [knowledge_import.py](../shared/knowledge_import.py)。
+从搜索结果选取片段 ID 后运行 `python -I -B . knowledge read ID`，回到原页核对适用条件、表格和尺寸。在用户授权范围内引用。导入规则见 [knowledge_import.py](../services/knowledge_import.py)。
 
 **只有原始 PDF 时**，在独立环境中安装加工依赖。以下使用 Python 3.12。Windows 将 `bin/python` 换成 `Scripts/python.exe`。本地 MinerU 工具及其权重需要另备，版本检查无需启动 MinerU。
 
@@ -35,7 +35,7 @@ uv pip install --python "$PY" -r requirements.txt -r research/requirements-knowl
 "$PY" -B -m research.knowledge --check-sources
 ```
 
-将合法持有的原件放入 `workspace/knowledge-source/documents/`。核验命令匹配 [两个历史版本](knowledge/profiles.json)，原件缺失或字节变化时返回状态码 2。它只检查这两份原件的身份，其他文献仍可按单份处理。
+将合法持有的原件放入 `knowledge/source/documents/`。核验命令匹配 [两个历史版本](knowledge/profiles.json)，原件缺失或字节变化时返回状态码 2。它只检查这两份原件的身份，其他文献仍可按单份处理。
 
 | 相对位置 | 复核重点 |
 | --- | --- |
@@ -50,7 +50,7 @@ uv pip install --python "$PY" -r requirements.txt -r research/requirements-knowl
 "$PY" -B -m research.knowledge --visual-index
 ```
 
-`--pilot` 只处理两份历史原件。单份处理示例为 `--file papers/example.pdf`。查看 `workspace/knowledge-source/processed/metadata/quality-report.md` 和原页，确认通过后再执行导入。`--visual-index` 列出应复核的图表及页码，不调用外部视觉模型。V2 继续按授权范围检索关键词。旧版外部重排、向量服务和密钥不随本次迁移启用。
+`--pilot` 只处理两份历史原件。单份处理示例为 `--file papers/example.pdf`。查看 `knowledge/source/processed/metadata/quality-report.md` 和原页，确认通过后再执行导入。`--visual-index` 列出应复核的图表及页码，不调用外部视觉模型。V2 继续按授权范围检索关键词。旧版外部重排、向量服务和密钥不随本次迁移启用。
 
 ## 复核原来的两项实验
 

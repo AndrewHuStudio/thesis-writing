@@ -7,8 +7,8 @@ from fractions import Fraction
 from itertools import product
 from math import ceil, floor
 
-from shared.spatial.geometry import box_test
-from shared.spatial.regions import Region
+from services.geometry.geometry import box_test
+from services.geometry.regions import Region
 from .domains import Choice, CELL_WORK, neighbors, perimeter
 from .propagation import opening_lengths
 

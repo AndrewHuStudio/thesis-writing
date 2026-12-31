@@ -6,7 +6,7 @@ import sys
 
 V2 = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(V2))
-from shared.medigraph import FIELDS, PREFERRED, predict
+from services.medigraph import FIELDS, PREFERRED, predict
 
 BRIEF = V2.parent / "m-MediGraph/experiments/codex-gcn-design-relations-1226/briefs/Topology-brief-116.json"
 DIGEST = "09219a8f440cd5c72e325508a9d0c8cc2f795700464e51dc61ba47bfcc41edf5"

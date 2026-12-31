@@ -5,12 +5,11 @@ from tempfile import TemporaryDirectory
 import unittest
 from xml.etree import ElementTree as ET
 
-from core.data import Denied
 from test_layout_engine import data, witness
 from test_layout_engine_constraints import chain
 
-from shared.drawing.sheet import render
-from shared.drawing.checks import verified
+from services.drawing.sheet import render
+from services.geometry.verification import verify
 
 NS = "{http://www.w3.org/2000/svg}"
 
@@ -26,7 +25,7 @@ def specimen():
 class Drawing(unittest.TestCase):
     def test_single_page_readback(self):
         problem, candidate = specimen()
-        receipt = verified(problem, candidate, candidate["receipt"])
+        receipt = verify(**problem, candidate=candidate)
         svg = render(problem["brief"], candidate["geometry"], receipt, ["几何试验"])
         self.assertEqual(svg, render(problem["brief"], candidate["geometry"], receipt, ["几何试验"]))
         with TemporaryDirectory(dir=Path(__file__).parent, prefix="test_drawing_") as folder:
@@ -60,7 +59,7 @@ class Drawing(unittest.TestCase):
         problem["topology"]["links"][0]["kind"] = "controlled_door"
         candidate = witness(problem)
         geometry = candidate["geometry"]
-        receipt = verified(problem, candidate, candidate["receipt"])
+        receipt = verify(**problem, candidate=candidate)
         root = ET.fromstring(render(problem["brief"], geometry, receipt, ["试验"]))
         self.assertEqual(len(root.findall(".//*[@data-opening='controlled_door']")), 1)
         box = geometry["rooms"][0]["bounds"]
@@ -83,7 +82,7 @@ class Drawing(unittest.TestCase):
         long_name = "较长的中文空间名称需要查阅右侧索引"
         problem["brief"]["rooms"][0]["name"] = long_name
         candidate = witness(problem)
-        receipt = verified(problem, candidate, candidate["receipt"])
+        receipt = verify(**problem, candidate=candidate)
         svg = render(problem["brief"], candidate["geometry"], receipt, ["几何试验"])
         root = ET.fromstring(svg)
         self.assertIn(long_name, "".join(root.find(".//*[@id='index']").itertext()))
@@ -108,8 +107,8 @@ class Drawing(unittest.TestCase):
     def test_replay_rejects_changed_inputs_checks_and_receipts(self):
         problem, candidate = specimen()
         for change in ("name", "opening", "post", "pending", "checks", "receipt", "identity"):
-            with self.subTest(change=change), self.assertRaises(Denied):
-                source, item, receipt = deepcopy((problem, candidate, dict(candidate["receipt"])))
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                source, item = deepcopy((problem, candidate))
                 if change == "name":
                     source["brief"]["rooms"][0]["name"] = "改名"
                 elif change == "opening":
@@ -117,12 +116,12 @@ class Drawing(unittest.TestCase):
                 elif change == "post":
                     item["geometry"]["column_grid"]["columns"].pop()
                 elif change == "pending":
-                    receipt["pending"] = list(reversed(receipt["pending"]))
+                    item["receipt"]["pending"].reverse()
                 elif change == "checks":
                     item["receipt"]["checks"]["interfaces"] = 1
                 elif change == "receipt":
-                    receipt["geometry_digest"] = "stale"
+                    item["receipt"]["geometry_digest"] = "stale"
                 else:
                     item["id"] = "different"
-                verified(source, item, receipt)
+                verify(**source, candidate=item)
 

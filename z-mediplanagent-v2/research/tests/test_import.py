@@ -6,8 +6,8 @@ pytest.importorskip("filelock")
 from research.knowledge.pipeline import process_document
 from research.knowledge.source import write_json
 from research.knowledge.catalog import candidates
-from shared.knowledge_import import build
-from shared.knowledge import read_many, search
+from services.knowledge_import import build
+from services.knowledge import read_many, search
 
 
 class SinglePage:

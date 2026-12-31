@@ -3,8 +3,8 @@ from fractions import Fraction
 from math import ceil, floor
 from itertools import product
 
-from shared.spatial.fabric import footprint, outside_door
-from shared.spatial.geometry import box_test, corners, walls
+from services.geometry.fabric import footprint, outside_door
+from services.geometry.geometry import box_test, corners, walls
 from .domains import neighbors
 
 
@@ -124,7 +124,7 @@ def exterior_patch(boxes, occupied, available, target, phase):
     return patch
 
 
-def outdoor(problem, boxes, usable, target, pitch, phase, *, default_area=None):
+def outdoor(problem, boxes, usable, target, pitch, phase, *, default_area=None, compose_envelope=False):
     unit = ((sum(pitch)/2)/1000)**2
     requirements = {}
     references_m2 = {}
@@ -140,7 +140,11 @@ def outdoor(problem, boxes, usable, target, pitch, phase, *, default_area=None):
             references_m2[i,j] = area
     courts = {k for k in requirements if problem.outdoor[k[0]]["kind"]=="courtyard"}
     count = max(len(problem.rooms),round(target/unit)) + sum(requirements[k] for k in courts)
-    occupied = shape(usable,count,phase)
+    if compose_envelope:
+        from .massing import compose
+        occupied = compose(usable, boxes, count, phase, tuple(e["source"] for e in problem.entries))
+    else:
+        occupied = shape(usable,count,phase)
     indoor = occupied.copy()
     assigned = {}
     for key in requirements:

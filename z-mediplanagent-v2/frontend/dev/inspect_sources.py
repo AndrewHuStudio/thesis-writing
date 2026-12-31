@@ -5,12 +5,11 @@ from tempfile import TemporaryDirectory
 from unicodedata import category
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from app.commission import intake
+from app.commission import check, intake
 from app.dxf_source import site_from_dxf
-from app.launch import launch
-from core.data import Denied, decode, encode, require
-from shared.spatial.geometry import twice_area
-from shared.spatial.site import check_boundaries, ring
+from infrastructure.data import Denied, decode, encode, require
+from services.geometry.geometry import twice_area
+from services.geometry.site import check_boundaries, ring
 
 
 def receipt(state, detail, text=''):
@@ -95,28 +94,29 @@ def survey(path, brief):
 
 def offline(payload):
     try:
-        report = launch('check', payload)
+        report = check(payload)
     except Exception:
         return receipt('blocked', 'V2 未能完成离线核验，请检查资料和运行环境')
-    if report.get('status') != 'offline_checked' or report.get('attempts') != 0:
+    if (report.get('status') != 'offline_checked' or report.get('attempts') != 0
+            or report.get('authorized') is not False):
         return receipt('blocked', 'V2 未返回有效的离线核验回执')
-    result = dict(project=report['project'], build=report['build'])
+    result = dict(project=report['project'])
     notes = []
     pending = 'layout_site' not in payload['project']
     if pending:
         notes.append('缺少可计算的场地，请补充 DXF 或场地 JSON')
-    if report['outbound'].get('reason'):
-        notes.append('角色输入预览未通过，请核对正文和披露范围。若原件为 PDF，可改用 DOCX 保留表格结构')
-        state = 'pending' if pending else 'blocked'
+    if report.get('reason'):
+        notes.append('请检查敏感信息、文字长度和场地边界闭合情况')
+        state = 'blocked'
     else:
-        result['roles'] = sorted(report['outbound'])
+        result['roles'] = report['roles']
         state = 'pending' if pending else 'checked'
     requirements = report['requirements']
     if requirements['unresolved'] or requirements['conflicts']:
         notes.append(f"待解析 {requirements['unresolved']} 条，冲突 {requirements['conflicts']} 条")
         if state == 'checked':
             state = 'pending'
-    return result | receipt(state, '。'.join(notes) or '已完成委托与场地的离线核验')
+    return result | receipt(state, '。'.join(notes) or '已完成委托与场地的本机预检。未授权或发起模型调用')
 
 
 def inspect(files, text, directory):

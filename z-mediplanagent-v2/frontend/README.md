@@ -15,12 +15,12 @@ uv pip install --python ../workspace/temp/frontend-venv/bin/python -r requiremen
 npm run dev -- --port 5186 --strictPort
 ```
 
-Windows 将 `bin/python` 换成 `Scripts/python.exe`。已有 V2 环境时，可将 `MEDIPLAN_PYTHON` 设为安装了上述依赖的解释器绝对路径。预检依赖 V2 的 `app/commission.py`、`app/docx_source.py`、`app/pdf_source.py` 和 `app/dxf_source.py`，已用 `ff9d1369` 版后端复核。
+Windows 将 `bin/python` 换成 `Scripts/python.exe`。已有 V2 环境时，可将 `MEDIPLAN_PYTHON` 设为安装了上述依赖的解释器绝对路径。预检依赖 V2 的 `app/commission.py`、`app/docx_source.py`、`app/pdf_source.py` 和 `app/dxf_source.py`。
 
 | 入口 | 能看到什么 |
 | --- | --- |
 | [四角色模拟演示](http://127.0.0.1:5186/?demo=crew) | 自动播放固定样例。点击角色查看待确认问题，完成五项确认后查看示例拓扑。演示禁用真实上传，刷新可重播。 |
-| [本机预检](http://127.0.0.1:5186/) | 点击加号或拖入文件，逐份确认用途后发送。检查通过时显示四角色待执行状态。缺项、失败或取消时可在本页修改并重试。 |
+| [本机预检](http://127.0.0.1:5186/) | 点击加号或拖入文件，逐份确认用途后发送。表格、正文与场地仅在本机解析。资料完整时预览四个空闲角色，缺少场地时仅展示 Lead 和 Analyst。缺项、失败或取消时可在本页修改并重试。 |
 
 浏览器刷新会清除当前会话。两个入口均不申请模型调用、不启动正式设计任务。演示中的选择红线、退线使用示例边界。实际 Rhino 选取与任务恢复尚待接入。
 
@@ -28,8 +28,8 @@ Windows 将 `bin/python` 换成 `Scripts/python.exe`。已有 V2 环境时，可
 
 - 每次最多 12 个文件，合计 64 MB。只设一份主任务书，最多一份可计算场地，其余改为参考。同名文件独立处理。附件为主任务书时，输入框文字不会拼进原件。未附主任务书时可直接输入正文。
 - 任务书可用 DOCX、含文字的 PDF、TXT 或 Markdown。旧版 DOC 会提示另存为 DOCX。PDF 最多 100 页，提取文字不超过 200 KB。没有 OCR，文字提取可能打乱表格，需核对预检结果。
-- 场地几何可用符合 V2 要求的 DXF 或场地 JSON。PDF 图纸只作参考，无法替代场地几何。图片等参考附件不参加委托核算。
-- 本机服务接受同源 `POST ./api/mediplan/inspect`，表单含 `text` 和按原序重复的 `brief`、`site`、`reference` 文件字段。Vite 将临时文件交给 `dev/inspect_sources.py`，调用 V2 的 `intake` 与 `launch('check')`。回执含逐件用途、字节数、SHA-256、读取情况与总体检查结果。请求结束清理临时附件。
+- 场地几何可用符合 V2 要求的 DXF 或场地 JSON。使用米制局部坐标，红线与可建范围必须闭合。JSON 支持可选柱网 `column_grid`，字段为 `max_span` 和 `column_size`。PDF 图纸只作参考，无法替代场地几何。图片等参考附件不参加委托核算。
+- 本机服务接受同源 `POST ./api/mediplan/inspect`，表单含 `text` 和按原序重复的 `brief`、`site`、`reference` 文件字段。Vite 将临时文件交给 `dev/inspect_sources.py`，调用 `app.commission.intake` 与 `app.commission.check`。本机核对原文摘要、需求冲突、敏感字段和几何边界。通过预检不会读取 API 密钥、启动 LangGraph 任务或调用模型。回执含逐件用途、字节数、SHA-256、读取情况与总体检查结果。请求结束清理临时附件。
 
 ## 验证
 
@@ -52,4 +52,4 @@ uv pip install --python "$PY" playwright
 
 前端主体从 `23ab0ea3` 的 `z-MediPlanAgent/frontend` 迁入，四角色事件演示从 `12fadcc2` 恢复。两个历史版本的包版本均为 `0.6.2`。验收时同时检查提交号、页面右上角模式和调度交互。
 
-`src/app/Shell.tsx` 管理展示。`src/contracts/intake.ts` 定义预检输入和回执，`src/bridge/local.ts` 是本机适配器。后续 Rhino 宿主可通过 `useConversation(inspect)` 注入适配器。构建资源使用相对路径。正式调度需单独对接 Core，按任务 ID、事件顺序与成果版本更新视图，验证中断恢复和重复事件，禁止用演示时间线推断进度。
+`src/app/Shell.tsx` 管理展示。`src/contracts/intake.ts` 定义预检输入和回执，`src/bridge/local.ts` 是本机适配器。后续 Rhino 宿主可通过 `useConversation(inspect)` 注入适配器。构建资源使用相对路径。正式调度需单独对接 LangGraph 工作流，按任务 ID、事件顺序与成果版本更新视图，验证中断恢复和重复事件，禁止用演示时间线推断进度。

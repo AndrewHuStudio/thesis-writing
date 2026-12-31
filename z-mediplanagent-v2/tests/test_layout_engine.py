@@ -5,7 +5,7 @@ from pathlib import Path
 import unittest
 
 from agents.layout import layout_engine
-from shared.spatial.verification import verify
+from services.geometry.verification import verify
 
 
 def data():

@@ -3,8 +3,8 @@ from io import BytesIO
 from itertools import pairwise
 from math import dist, isclose, isfinite
 
-from core.data import Denied, require
-from shared.spatial.site import ring
+from infrastructure.data import Denied, require
+from services.geometry.site import ring
 
 
 def _records(raw):

@@ -1,0 +1,200 @@
+"""Each role chooses one action. LangGraph schedules the next role or its ToolNode."""
+from copy import deepcopy
+from importlib import import_module
+from typing import Literal
+
+from langchain_core.runnables import RunnableConfig
+from langchain_core.messages import convert_to_openai_messages
+from langchain_core.utils.function_calling import convert_to_openai_tool
+from langgraph.graph import END, START, StateGraph
+from langgraph.prebuilt import ToolNode
+from langgraph.types import Command, interrupt
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+
+from infrastructure.data import decode
+from .context import messages
+from .state import Project, ROLES, identity, publish, record
+
+
+class Decision(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    reason: str = Field(min_length=1, description="具体任务、依据、已解决问题或最终选案结论")
+
+
+class transfer(Decision):
+    """派发任务、直交下一专业、请对方修订或提交 Lead 评审。issue 仅填需要对方处理的新问题。"""
+    target: Literal["lead", "analyst", "topology", "layout"]
+    issue: str = ""
+    resolved: list[str] = Field(default_factory=list, description="本次已处理的未决问题编号")
+
+
+class finish(Decision):
+    """当前阶段验收通过，说明依据和待核项，结束任务。"""
+    resolved: list[str] = Field(default_factory=list, description="本次已处理的未决问题编号")
+
+
+class pause(Decision):
+    """原始条件冲突或必须由用户做决定时，保存进度并请求补充说明。"""
+
+
+TEAMS = {"solo": ("analyst",), "brief": ("lead", "analyst"), "design": ROLES}
+
+
+def hold(state):
+    reply = interrupt({"role": state["role"], "reason": state["paused"], "issues": state["issues"]})
+    if reply == "stop":
+        return Command(goto=END, update={"status": "stopped"})
+    return Command(goto=state["role"], update=dict(status="running", paused="", recent=[],
+                   progress=state["turn"], task=str(reply), last_error="",
+                   events=record(state, "user", "resume", str(reply))))
+
+
+def route(state, name, decision, team):
+    role = state["role"]
+    note = decision.reason
+    if name == "pause":
+        return Command(goto="hold", update=dict(status="paused", paused=note,
+                       events=record(state, role, name, note)))
+    pending = {item["id"]: item for item in state["issues"]}
+    if not set(decision.resolved) <= pending.keys():
+        raise ValueError(f"resolved 含已处理或不存在的编号。当前只剩 {list(pending)}，请依据实际情况处理。")
+    for key in set(decision.resolved):
+        del pending[key]
+    if name == "transfer":
+        target = decision.target
+        if target not in team or target == role:
+            raise ValueError("交接对象必须是本任务内另一角色。")
+        if decision.issue:
+            key = f"Q{state['turn']}"
+            pending[key] = dict(id=key, source=role, target=target, problem=decision.issue,
+                                versions=state["versions"])
+        events = record(state, role, name, note, target=target, issue=decision.issue,
+                        resolved=decision.resolved, versions=state["versions"])
+        return Command(goto=target, update=dict(role=target, task=note, events=events, history=state["history"] | {target: []},
+                                                issues=list(pending.values())))
+    if pending:
+        raise ValueError(f"先处理未决问题 {list(pending)}。若已处理，须给出依据并在 resolved 中列出编号。")
+    if not state.get("brief"):
+        raise ValueError("尚未提交房表。")
+    if state["mode"] == "design":
+        report = state.get("review") or {}
+        if (not state.get("candidate") or not report.get("ok")
+                or report.get("candidate_id") != state["candidate"]["id"]):
+            raise ValueError("需要当前候选和独立复核通过记录，请先完成缺失工作。")
+    return Command(goto=END, update=dict(status="completed", conclusion=note, issues=[],
+                   events=record(state, role, name, note, resolved=decision.resolved)))
+
+
+def role_node(model, role, team, tools):
+    controls = {"pause": pause}
+    if len(team) > 1:
+        controls["transfer"] = transfer
+    if role == team[0]:
+        controls["finish"] = finish
+    schemas = [convert_to_openai_tool(t) for t in [*tools, *controls.values()]]
+
+    def act(state: Project, config: RunnableConfig):
+        if state["turn"] - state["progress"] >= 24:
+            return route(state, "pause", pause(reason="连续 24 轮没有新设计成果，请核对卡点。"), team)
+        turn = state["turn"] + 1
+        available = {tool.name for tool in tools}
+        if not state.get("candidate"):
+            available.discard("inspect_plan")
+        if not state.get("prediction"):
+            available.discard("publish_topology")
+        if any(e["action"] == "check_program" for e in state["events"]):
+            available.discard("check_program")
+        # Different arguments can yield the same failure. A handoff or new artifact resets this check.
+        for name in available.copy():
+            outcomes = []
+            for event in reversed(state["events"]):
+                if event["action"] == "transfer" or event.get("published"):
+                    break
+                if event["role"] == role and event["action"] == name:
+                    outcomes.append(event["note"])
+            if len(outcomes) >= 3 and len(set(outcomes[:3])) == 1:
+                available.discard(name)
+        allowed = [deepcopy(spec) for spec in schemas if spec["function"]["name"] in available | controls.keys()]
+        for spec in allowed:
+            props = spec["function"]["parameters"]["properties"]
+            if "resolved" in props:
+                if state["issues"]:
+                    active = [q["id"] for q in state["issues"]]
+                    props["resolved"]["items"]["enum"] = active
+                    if spec["function"]["name"] == "finish":
+                        props["resolved"]["minItems"] = len(active)
+                        spec["function"]["parameters"]["required"].append("resolved")
+                else:
+                    del props["resolved"]
+            if spec["function"]["name"] == "transfer":
+                props["target"]["enum"] = [name for name in team if name != role]
+        answer = model.invoke(thread_id=config["configurable"]["thread_id"], turn=turn, role=role,
+                              messages=messages(state), tools=allowed)
+        update = dict(turn=turn, last_error="")
+        try:
+            if not answer.tool_calls or len(answer.tool_calls) > 1 and (
+                {x["name"] for x in answer.tool_calls} != {"check_program", "search_knowledge"}
+                or len(answer.tool_calls) != 2 or any(x["name"] not in available or "state" in x["args"] for x in answer.tool_calls)
+            ):
+                raise ValueError("请只调用一个可用工具，不能仅返回文字。")
+            call = answer.tool_calls[0]
+            name, args = call["name"], call["args"]
+            key = identity(state, name, args)
+            update["recent"] = (state["recent"] + [key])[-14:]
+            if state["recent"].count(key) >= 2:
+                return Command(
+                    goto="hold", update=update | dict(status="paused", paused=f"重复动作 {role}.{name}，已暂停。",
+                    events=record(state | update, role, "pause", f"拦截重复动作 {name}")))
+            if name in controls:
+                decision = controls[name].model_validate(args)
+                command = route(state | update, name, decision, team)
+                return Command(goto=command.goto, update=update | command.update)
+            if name not in available or "state" in args:
+                raise ValueError("此角色没有该工具或传入了保留字段。")
+            call_message = convert_to_openai_messages(answer.model_copy(update={"content": ""}))
+            return Command(goto=role + "_tools", update=update | {"messages": [answer], "call": call_message})
+        except (ValidationError, ValueError) as error:
+            detail = "请核对工具参数和类型。" if isinstance(error, ValidationError) else str(error)
+            events = record(state | update, role, "invalid", detail)
+            if len(events) >= 3 and all(e["action"] == "invalid" for e in events[-3:]):
+                return Command(goto="hold", update=update | dict(events=events, paused=detail, status="paused"))
+            return Command(goto=role, update=update | dict(last_error=detail, events=events))
+
+    return act
+
+
+def receive(state: Project):
+    role = state["role"]
+    updated = state.copy()
+    delta = {}
+    for result in state["messages"]:
+        artifact = result.artifact or {}
+        delta.update(publish(updated, role, artifact))
+        delta["events"] = record(updated, role, result.name, result.content,
+                                 versions=delta.get("versions", state["versions"]), published=list(artifact))
+        updated.update(delta)
+    previous = state["history"].get(role, [])
+    call = state["call"]
+    entries = previous + [[call, *convert_to_openai_messages(state["messages"])]]
+    queries = state.get("searches", {}).copy()
+    for tool, result in zip(call["tool_calls"], state["messages"], strict=True):
+        if result.name == "search_knowledge":
+            query = decode(tool["function"]["arguments"]).get("query")
+            if isinstance(query, str):
+                queries[query] = "已定位" if result.artifact else "无可用定位"
+    history = state["history"] | {role: entries[-3:]}
+    return Command(goto=role, update=dict(delta, history=history, messages=[], searches=queries, call={}))
+
+
+def build(model, checkpointer, mode="design"):
+    team = TEAMS[mode]
+    builder = StateGraph(Project)
+    builder.add_node("hold", hold)
+    builder.add_node("receive", receive)
+    for role in team:
+        tools = import_module(f"agents.{role}.tools").TOOLS
+        builder.add_node(role, role_node(model, role, team, tools))
+        builder.add_node(role + "_tools", ToolNode(tools, handle_tool_errors="工具执行失败，请核对参数与专业输入。"))
+        builder.add_edge(role + "_tools", "receive")
+    builder.add_edge(START, team[0])
+    return builder.compile(checkpointer=checkpointer)

@@ -3,8 +3,8 @@ from math import sqrt
 import unittest
 
 from agents.layout.layout_engine.study import explore
-from shared.spatial.verification import verify
-from shared.spatial_program import derive, group_interfaces
+from services.geometry.verification import verify
+from services.documents.spatial_program import derive, group_interfaces
 from test_layout_regions import problem_for, rect
 
 

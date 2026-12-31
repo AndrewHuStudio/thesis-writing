@@ -8,8 +8,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from shared import medigraph
-from shared.medigraph import Frequency, load_assets, predict, PredictionError
+from services import medigraph
+from services.medigraph import Frequency, load_assets, predict, PredictionError
 
 FROZEN = "a12e4e87cd93320a7deaa37913050bb1af3be2040933d0facf7fd9dac74f5a8b"
 FIELDS = ("type", "level", "known", "scope", "functional_zone")
@@ -141,7 +141,7 @@ class FrozenEvidence(unittest.TestCase):
             predict("Frequency", ["r", "c"], args)
 
     def test_frozen_neural_models_use_room_ids_and_ranking_logits(self):
-        from core.disclosure import predictions
+        from services.medigraph import predictions
         for method, epoch in (("MLP", 3), ("GCN", 5)):
             with self.subTest(method=method):
                 result = predict(method, ["r", "l"], semantics())
@@ -159,8 +159,8 @@ class FrozenEvidence(unittest.TestCase):
                 self.assertNotIn("spaces", outbound)
 
     def test_prediction_disclosure_rejects_mislabelled_or_nonfinite_scores(self):
-        from core.data import Denied
-        from core.disclosure import predictions
+        from infrastructure.data import Denied
+        from services.medigraph import predictions
         data = predict("Frequency", ["r", "l"], semantics()) | {"brief_version": 1}
         for invalid in (data | {"method": "MLP"}, data | {"score_meaning": "ranking_logit"},
                         data | {"candidates": [data["candidates"][0] | {"score": math.inf}]},

@@ -1,8 +1,8 @@
 """Layout owns the search. The shared verifier independently replays the result."""
-from shared.spatial.fabric import DOOR_WIDTH
-from shared.spatial.inputs import Unsupported, read
-from shared.spatial.precheck import check_area, organization_conflict
-from shared.spatial.verification import inspect
+from services.geometry.fabric import DOOR_WIDTH
+from services.geometry.inputs import Unsupported, read
+from services.geometry.precheck import check_area, organization_conflict
+from services.geometry.verification import inspect
 from .search import can_descend, search as find_witness
 
 __all__ = ("solve",)

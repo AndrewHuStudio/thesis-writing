@@ -1,8 +1,8 @@
 """Allocate independent units and shared circulation on an empty polygonal site."""
 import unittest
 
-from shared.spatial.verification import verify
-from shared.spatial_program import derive
+from services.geometry.verification import verify
+from services.documents.spatial_program import derive
 from agents.layout.layout_engine.field import allocate
 from agents.topology.contacts import realize
 from test_layout_regions import problem_for

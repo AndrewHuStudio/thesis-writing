@@ -9,9 +9,9 @@ from pathlib import Path
 import unittest
 
 from agents.layout import layout_engine
-from shared.spatial.verification import verify
-from shared.spatial.geometry import contains, corners, inside, twice_area
-from shared.spatial.inputs import read
+from services.geometry.verification import verify
+from services.geometry.geometry import contains, corners, inside, twice_area
+from services.geometry.inputs import read
 from test_layout_engine import data, witness
 from test_layout_engine_constraints import resign
 

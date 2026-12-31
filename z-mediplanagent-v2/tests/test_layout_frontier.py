@@ -4,7 +4,7 @@ from random import Random
 import unittest
 
 from agents.layout.layout_engine import solve
-from shared.spatial.verification import verify
+from services.geometry.verification import verify
 from test_layout_engine_constraints import contact_load
 
 

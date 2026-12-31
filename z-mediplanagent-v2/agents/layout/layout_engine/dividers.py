@@ -3,9 +3,9 @@
 from itertools import combinations
 from math import ceil, floor
 
-from shared.spatial.fabric import metres, DOOR_WIDTH
-from shared.spatial.geometry import common, corners
-from shared.spatial.regions import Region
+from services.geometry.fabric import metres, DOOR_WIDTH
+from services.geometry.geometry import common, corners
+from services.geometry.regions import Region
 
 
 def rectangle(region):

@@ -3,9 +3,9 @@
 from itertools import product
 from math import ceil, floor
 
-from shared.spatial.fabric import metres, footprint
-from shared.spatial.geometry import box_test, corners
-from shared.spatial.inputs import require
+from services.geometry.fabric import metres, footprint
+from services.geometry.geometry import box_test, corners
+from services.geometry.inputs import require
 
 
 def axis_lines(bounds, nominal, phase, minimum_piece):

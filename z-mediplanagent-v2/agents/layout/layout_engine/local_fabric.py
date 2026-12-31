@@ -6,10 +6,10 @@ and independent replay. A backtrack reuses the parent's unmodified witnesses.
 from dataclasses import dataclass
 from itertools import combinations
 
-from shared.spatial.fabric import (DOOR_WIDTH, WINDOW_WIDTH, fit_regions, footprint,
+from services.geometry.fabric import (DOOR_WIDTH, WINDOW_WIDTH, fit_regions, footprint,
                                    outside_door, region_obstacles, slots)
-from shared.spatial.geometry import at, intersects
-from shared.spatial.inputs import DOORS
+from services.geometry.geometry import at, intersects
+from services.geometry.inputs import DOORS
 
 
 @dataclass(frozen=True)

@@ -3,7 +3,7 @@ from copy import deepcopy
 import unittest
 
 from agents.layout.layout_engine.study import explore
-from shared.spatial.verification import verify
+from services.geometry.verification import verify
 from test_layout_partition import two_courts, ring_task
 from test_layout_regions import problem_for, rect
 

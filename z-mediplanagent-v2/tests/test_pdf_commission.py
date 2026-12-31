@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from app.commission import intake
-from core.data import Denied
+from infrastructure.data import Denied
 
 
 def document(*pages):
@@ -61,12 +61,22 @@ class PdfCommission(unittest.TestCase):
         self.assertIn('Next section', text)
 
     def test_same_cell_can_name_two_distinct_service_scales(self):
-        from shared.requirements import bind
-        from shared.spatial_program import planning_context
-        from test_commission_tables import SCALE
+        from services.documents.requirements import bind
+        from services.documents.spatial_program import planning_context
+        scale = """项目\t暂定规模\t设计说明
+全院总建筑面积\t约 101,000 m²\t含地上和地下。
+门诊部建筑面积\t约 13,000 m²\t已包含在总建筑面积内。
+首层设计范围\t8,000 m²\t范围内统筹建筑和庭院。
+首层建筑面积\t约 5,000 m²\t面积调整须说明原因。
+日均就诊量\t门诊部约 2,000 人次
+首层约 800 人次\t其中内科约 500 人次，儿科约 300 人次。急诊约 100 人次另计。
+暂按最忙一小时接诊全天的 10% 估算，门诊部约 200 人次，其中首层约 80 人次。"""
+
         def rows(text):
             return [(r['scope'], r['value']) for r in planning_context(bind(dict(commission=text), 1))['demand']]
-        self.assertEqual(rows(SCALE), rows(SCALE.replace('人次\n首层', '人次首层')))
+        expected = rows(scale)
+        self.assertEqual(expected[:2], [('outpatient', 2000), ('single_storey', 800)])
+        self.assertEqual(expected, rows(scale.replace('人次\n首层', '人次首层')))
 
     def test_unreadable_page_does_not_silently_disappear(self):
         for raw in [document(''), document(line(10, 30, 'Brief'), '10 10 40 20 re S')]:

@@ -9,8 +9,7 @@ from pypdf import PdfWriter
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "tests")]
-from app.commission import intake
-from app.launch import launch
+from app.commission import check, intake
 from frontend.dev import inspect_sources
 from test_pdf_commission import document, line
 from test_source_intake import drawing, polyline
@@ -39,11 +38,11 @@ class PdfBrief(TestCase):
             polyline("ENTRANCE", [(30, 22), (34, 22), (32, 24.5)])))
         original = intake(self.pdf, site)
         self.assertIn("Room\tNumber\nConsultation\t12", original["project"]["commission"])
-        with patch.object(inspect_sources, "launch", wraps=launch) as check:
+        with patch.object(inspect_sources, "check", wraps=check) as inspect_check:
             result = self.inspect("brief", dict(role="site", path=str(site)))
         self.assertEqual([item["state"] for item in result["items"]], ["read", "read"])
-        self.assertEqual(check.call_args.args[1], original)
-        direct = launch("check", original, design=True)
+        self.assertEqual(inspect_check.call_args.args[0], original)
+        direct = check(original)
         self.assertEqual(result["check"]["project"], direct["project"])
         self.assertEqual(direct["attempts"], 0)
         self.assertFalse((self.directory / "0.txt").exists())

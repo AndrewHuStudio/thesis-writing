@@ -3,7 +3,7 @@ from collections import Counter
 from io import BytesIO
 import re
 
-from core.data import Denied, require
+from infrastructure.data import Denied, require
 
 
 def _cell(value):

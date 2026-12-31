@@ -2,10 +2,10 @@
 from copy import deepcopy
 import unittest
 
-from shared.requirements import bind
-from shared.spatial.inputs import read
-from shared.spatial.verification import inspect
-from shared.spatial_program import derive
+from services.documents.requirements import bind
+from services.geometry.inputs import read
+from services.geometry.verification import inspect
+from services.documents.spatial_program import derive
 
 
 def rect(x, y, right, top):
@@ -52,9 +52,9 @@ class Boundaries(unittest.TestCase):
             inspect(problem, g)
 
     def test_two_outdoor_uses_and_a_real_opening_survive_verification(self):
-        from shared.spatial.fabric import fit_regions
-        from shared.spatial.regions import partition
-        from shared import geometry
+        from services.geometry.fabric import fit_regions
+        from services.geometry.regions import partition
+        from services.geometry.verification import verify
         inputs, problem, g = enclosure()
         rooms, _ = partition(problem, g)
         fittings, issue = fit_regions(problem, rooms)
@@ -73,7 +73,7 @@ class Boundaries(unittest.TestCase):
         self.assertIn("outdoor_use_review", receipt["pending"])
         self.assertIn("gross_area_review", receipt["pending"])
         candidate = dict(id=receipt["candidate_id"], geometry=g, receipt=receipt)
-        self.assertEqual(geometry.verify(inputs, candidate).output, receipt)
+        self.assertEqual(verify(**inputs, candidate=candidate), receipt)
         for key in ("column_grid", "entrances", "openings"):
             bad = deepcopy(g)
             bad[key] = []

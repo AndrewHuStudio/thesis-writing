@@ -23,7 +23,7 @@ def positive(value):
 
 def arguments():
     workspace = Path(__file__).resolve().parents[2] / "workspace"
-    knowledge = workspace / "knowledge-source"
+    knowledge = workspace.parent / "knowledge" / "source"
     default_install = Path(os.environ.get("MEDIPLAN_MINERU_ROOT", workspace / "mineru"))
     kit = Path(".venv/Scripts/mineru-kit.exe" if os.name == "nt" else ".venv/bin/mineru-kit")
     parser = argparse.ArgumentParser(description=__doc__)
