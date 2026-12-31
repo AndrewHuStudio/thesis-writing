@@ -29,10 +29,15 @@ def _feedback(solution):
     elif status == "unknown":
         message = "本次搜索未得到可复核候选，不等于无解。可调整接面方向或请 topology 评估其他组织。"
         details = dict(code=conflict["code"])
+        if measurements.get("rejected"):
+            details["rejected"] = measurements["rejected"]
+            message += ("empty_domain 指该尺寸未产生新位置试验。按房间、失败入口各列前三，"
+                        "入口所接房间可能与当时正在放入的房间不同。末次冲突仅供定位。")
     else:
         message = "输入不符合几何接口，请联系上游核对字段。"
         details = dict(code=conflict["code"])
-    for key in ("minimum_area", "buildable_area", "deepest_placed", "attempts", "last_conflict"):
+    for key in ("minimum_area", "buildable_area", "deepest_placed", "attempts", "failed_entries",
+                "empty_by_room", "last_conflict"):
         if key in measurements:
             details[key] = measurements[key]
     return f"{status} · {message} {json.dumps(details, ensure_ascii=False)}", None

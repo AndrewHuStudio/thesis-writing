@@ -11,7 +11,7 @@ from langgraph.prebuilt import ToolNode
 from langgraph.types import Command, interrupt
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from infrastructure.data import decode
+from infrastructure.data import Denied, decode
 from .context import messages
 from .coordination import reviewer, solve_evidence, update_issues
 from .state import Project, ROLES, identity, publish, record
@@ -133,8 +133,19 @@ def role_node(model, role, team, tools):
                     del props["resolved"]
             if spec["function"]["name"] == "transfer":
                 props["target"]["enum"] = [name for name in team if name != role]
-        answer = model.invoke(thread_id=config["configurable"]["thread_id"], turn=turn, role=role,
-                              messages=messages(state), tools=allowed)
+        try:
+            answer = model.invoke(thread_id=config["configurable"]["thread_id"], turn=turn, role=role,
+                                  messages=messages(state), tools=allowed)
+        except Denied as error:
+            if str(error) != "incomplete_response":
+                raise
+            # A response was received but yielded no usable decision. Never execute a fragment.
+            detail = "上一轮服务响应不完整，未执行动作。保留现行成果，勿重复发布。请简短决定下一步。"
+            events = record(state | {"turn": turn}, role, "invalid", detail, failure=str(error))
+            update = dict(turn=turn, last_error=detail, events=events)
+            if len(events) > 1 and events[-2].get("failure") == str(error):
+                return Command(goto="hold", update=dict(update, status="paused", paused=detail))
+            return Command(goto=role, update=update)
         update = dict(turn=turn, last_error="")
         try:
             if not answer.tool_calls or len(answer.tool_calls) > 1 and (

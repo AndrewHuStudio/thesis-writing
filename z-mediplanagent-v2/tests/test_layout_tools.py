@@ -80,3 +80,35 @@ class LayoutTools(unittest.TestCase):
             invalid = call(state, choices)
             self.assertIsNone(invalid.artifact)
             self.assertIn("invalid", invalid.content)
+
+    def test_exhausted_search_reports_distribution_as_well_as_last_conflict(self):
+        from agents.layout.tools import _feedback
+        import json
+        counts = {"empty_domain": 35, "column_grid": 3, "entrances": 1}
+        note, artifact = _feedback(dict(status="unknown", conflicts=[dict(code="attempt_limit")],
+                                        measurements=dict(attempts=40, rejected=counts, empty_by_room={"r": 35},
+                                                          failed_entries=[dict(entry="e", room="t", count=1)],
+                                                          last_conflict={"check": "entrances"})))
+        self.assertIsNone(artifact)
+        detail = json.loads(note[note.index("{"):])
+        self.assertEqual(detail["rejected"], counts)
+        self.assertEqual(detail["empty_by_room"], {"r": 35})
+        self.assertEqual(detail["failed_entries"], [dict(entry="e", room="t", count=1)])
+        self.assertEqual(detail["last_conflict"]["check"], "entrances")
+        self.assertIn("不等于无解", note)
+
+    def test_blocked_entrance_is_recorded_at_the_check_that_fails(self):
+        from unittest.mock import patch
+        from agents.layout.layout_engine.search import search
+        from services.geometry.inputs import read
+        state = data()
+        problem = read(state["site"], state["brief"], state["topology"])
+        with patch("services.geometry.fabric.outside_door", side_effect=lambda *args: iter(())), \
+                patch("agents.layout.layout_engine.search.dimensions", return_value=[(4000, 4000)]):
+            for limit in (8, 20):
+                stats = {}
+                self.assertIsNone(search(problem, stats, attempt_limit=limit))
+                self.assertEqual(stats["attempts"], min(limit, 9))
+                self.assertGreater(stats["rejected"]["entrances"], 0)
+                self.assertEqual(stats["failed_entries"], [
+                    dict(entry="south", room="a", count=stats["rejected"]["entrances"])])

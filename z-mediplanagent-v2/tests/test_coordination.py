@@ -111,3 +111,25 @@ class Coordination(unittest.TestCase):
         view = json.loads(messages(self.s)[1]["content"])
         self.assertEqual(view["团队进展"]["layout"]["本版搜索耗尽轮次"], [6, 7])
         self.assertEqual([r["现行"] for r in view["布局反馈"]], [False, False, True, True])
+
+    def test_incomplete_response_consumes_its_turn_but_unknown_delivery_stays_blocked(self):
+        from infrastructure.data import Denied
+        from unittest.mock import Mock
+        model = Mock()
+        act = role_node(model, "layout", ROLES, TOOLS)
+        config = {"configurable": {"thread_id": "unit"}}
+        for code in ["delivery_unknown", "turn_conflict", "provider_http_403"]:
+            model.invoke.side_effect = Denied(code)
+            with self.assertRaisesRegex(Denied, code):
+                act(self.s, config)
+        model.invoke.side_effect = Denied("incomplete_response")
+        event = act(self.s, config)
+        self.assertEqual(event.goto, "layout")
+        self.assertEqual(event.update["turn"], 2)
+        self.assertEqual(event.update["events"][-1]["action"], "invalid")
+        self.assertNotIn("versions", event.update)
+        self.s.update(event.update)
+        self.assertIn("不完整", messages(self.s)[1]["content"])
+        repeated = act(self.s, config)
+        self.assertEqual(repeated.goto, "hold")
+        self.assertEqual(repeated.update["turn"], 3)

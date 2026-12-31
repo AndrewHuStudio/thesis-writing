@@ -177,6 +177,7 @@ def search(problem, measurements, *, attempt_limit=ATTEMPTS, decisions=()):
     boxes = {}
     rank = {rid: i for i, rid in enumerate(problem.rooms)}
     counts = Counter()
+    failed_entries, empty_by_room = Counter(), Counter()
     measurements.update(attempts=0, attempt_limit=attempt_limit, rejected=counts,
                         deepest_placed=0, dimension_probes=0, work=0, work_limit=WORK_LIMIT)
 
@@ -257,7 +258,7 @@ def search(problem, measurements, *, attempt_limit=ATTEMPTS, decisions=()):
                     return None
                 measurements["work"] += work
                 boxes[rid] = box
-                geometry, issue = build(problem, boxes)
+                geometry, issue = build(problem, boxes, failed_entries=failed_entries)
                 if issue:
                     counts[issue] += 1
                     measurements["last_conflict"] = dict(check=issue, room=rid,
@@ -282,6 +283,7 @@ def search(problem, measurements, *, attempt_limit=ATTEMPTS, decisions=()):
             if measurements["attempts"] == before:
                 measurements["attempts"] += 1
                 counts["empty_domain"] += 1
+                empty_by_room[rid] += 1
                 empty += 1
             if align and len(sizes) >= 2:
                 return None
@@ -309,7 +311,14 @@ def search(problem, measurements, *, attempt_limit=ATTEMPTS, decisions=()):
     while measurements["attempts"] < attempt_limit and not measurements.get("work_exhausted"):
         truncated = False
         result = place(limit, attempt_limit)
-        if result or not truncated:
+        if result:
             return result
+        if not truncated:
+            break
         limit *= 4
+    if failed_entries:
+        measurements["failed_entries"] = [dict(entry=e, room=r, count=n)
+                                          for (e, r), n in failed_entries.most_common(3)]
+    if empty_by_room:
+        measurements["empty_by_room"] = dict(empty_by_room.most_common(3))
     return None

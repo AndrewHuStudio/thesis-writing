@@ -109,7 +109,7 @@ def outside_door(source, sides, obstacles, columns, redline, occupied):
                 yield slot
 
 
-def build(problem, boxes):
+def build(problem, boxes, *, failed_entries=None):
     """Used at branch time and at replay. A new T-junction can invalidate an earlier door."""
     if len(boxes) == len(problem.rooms) and has_void(boxes.values()):
         return None, "unassigned_void"
@@ -122,7 +122,8 @@ def build(problem, boxes):
         sides = ((w, -1 if box[1-w[0]] == w[1] else 1) for w in walls(box))
         return sides, lambda wall, middle: (v for key, v in boxes.items() if key != rid)
 
-    result, issue = fittings(problem, boxes, supports(problem, boxes), interfaces, exterior)
+    result, issue = fittings(problem, boxes, supports(problem, boxes), interfaces, exterior,
+                             failed_entries=failed_entries)
     if issue:
         return None, issue
     rooms = [dict(id=rid, bounds=metres(boxes[rid])) for rid in sorted(boxes)]
@@ -181,7 +182,7 @@ def fit_regions(problem, rooms, *, charge=None, wall_span=None, frame=None):
     return result, issue
 
 
-def fittings(problem, rooms, posts, interfaces, exterior):
+def fittings(problem, rooms, posts, interfaces, exterior, *, failed_entries=None):
     if not posts:
         return None, "column_grid"
     columns = [footprint(p, problem.column_size) for p in posts]
@@ -211,6 +212,8 @@ def fittings(problem, rooms, posts, interfaces, exterior):
         sides, obstacles = exterior(entry["room"])
         slot = next(outside_door(entry["source"], sides, obstacles, columns, problem.redline, occupied), None)
         if slot is None:
+            if failed_entries is not None:
+                failed_entries[entry["id"], entry["room"]] += 1
             return None, "entrances"
         occupied.append(slot)
         entrances.append(dict(id=entry["id"], room=entry["room"], actors=list(entry["actors"]),

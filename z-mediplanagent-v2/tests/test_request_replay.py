@@ -42,3 +42,28 @@ class Replay(TestCase):
             with sqlite3.connect(task / "requests.sqlite") as db:
                 db.execute("UPDATE ds1_requests SET status='delivery_unknown'")
             self.assertEqual(verify(task)[0]["status"], "delivery_unknown")
+
+    def test_cached_incomplete_reply_is_not_sent_twice(self):
+        from infrastructure.data import Denied
+        from graph.workflow import role_node, TEAMS
+        from agents.lead.tools import TOOLS
+
+        with TemporaryDirectory() as folder, patch("infrastructure.deepseek._credential", return_value="test"), \
+                patch("infrastructure.deepseek._send") as send:
+            cfg = {"configurable": {"thread_id": "case"}}
+            state = initial("核对需求", {}, [], "design")
+            client = DeepSeek(Path(folder) / "requests.sqlite")
+            action = role_node(client, "lead", TEAMS["design"], TOOLS)
+            send.side_effect = [Denied("incomplete_response"), AIMessage("", tool_calls=[
+                dict(name="transfer", id="new", args={"target": "analyst", "reason": "核对需求"})])]
+            first = action(state, cfg)
+            cached = action(state, cfg)
+            self.assertEqual(first.update, cached.update)
+            send.assert_called_once()
+            result = action(state | cached.update, cfg)
+            self.assertEqual(result.goto, "analyst")
+            self.assertEqual(result.update["turn"], 2)
+            stats = client.usage("case")
+            self.assertEqual((stats["failed"], stats["succeeded"], stats["requests"]), (1, 1, 2))
+            self.assertEqual(send.call_count, 2)
+            self.assertNotEqual(send.call_args_list[0].args[0], send.call_args_list[1].args[0])

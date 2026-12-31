@@ -68,6 +68,33 @@ class DeepSeekTest(TestCase):
         request = self.transport.call_args.kwargs['request']
         self.assertEqual(request.extensions['timeout'], dict(read=420, connect=15, write=30, pool=180))
 
+    def test_truncated_tool_is_never_decoded_executed_or_resent(self):
+        reply = dict(choices=[dict(finish_reason='length', message=dict(
+            role='assistant', content='private', reasoning_content='private',
+            tool_calls=[dict(function=dict(name='solve', arguments='{"partial":'))]))],
+            usage=dict(prompt_tokens=4, completion_tokens=10, total_tokens=14))
+        self.transport.return_value = httpx.Response(200, json=reply)
+        for _ in range(2):
+            with self.assertRaisesRegex(Denied, '^incomplete_response$'):
+                DeepSeek(self.db).invoke(**self.job)
+        self.transport.assert_called_once()
+        with sqlite3.connect(self.db) as db:
+            answer, = db.execute('SELECT answer FROM ds1_requests').fetchone()
+        self.assertEqual(decode(answer), dict(finish_reason='length', usage_metadata=dict(
+            input_tokens=4, output_tokens=10, total_tokens=14)))
+        counts = DeepSeek(self.db).usage('example')
+        self.assertEqual((counts['failed'], counts['total_tokens'], counts['unreported']), (1, 14, 0))
+
+    def test_untrusted_finish_reason_and_usage_are_not_archived(self):
+        reply = dict(choices=[dict(finish_reason='private', message=dict(role='assistant'))],
+                     usage=dict(prompt_tokens='private', completion_tokens=1, total_tokens=2))
+        self.transport.return_value = httpx.Response(200, json=reply)
+        with self.assertRaisesRegex(Denied, '^incomplete_response$'):
+            DeepSeek(self.db).invoke(**self.job)
+        with sqlite3.connect(self.db) as db:
+            answer, = db.execute('SELECT answer FROM ds1_requests').fetchone()
+        self.assertEqual(decode(answer), dict(finish_reason='other', usage_metadata=None))
+
     def test_timeout_survives_restart_and_blocks_next_send(self):
         self.transport.side_effect = httpx.ReadTimeout('never expose the request')
         for turn in (0, 0, 1):

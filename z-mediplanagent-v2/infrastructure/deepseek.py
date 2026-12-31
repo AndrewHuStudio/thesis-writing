@@ -84,12 +84,35 @@ def _credential():
     return token
 
 
+def _usage(tokens):
+    if not tokens:
+        return None
+    require(isinstance(tokens, dict), "invalid_usage")
+    usage = dict(input_tokens=tokens.get("prompt_tokens"), output_tokens=tokens.get("completion_tokens"),
+                 total_tokens=tokens.get("total_tokens"))
+    require(all(type(n) is int and n >= 0 for n in usage.values()), "invalid_usage")
+    return usage
+
+
+class _Incomplete(Denied):
+    def __init__(self, reason, tokens):
+        super().__init__("incomplete_response")
+        allowed = ("length", "content_filter", "stop", "tool_calls")
+        try:
+            usage = _usage(tokens)
+        except Denied:
+            usage = None
+        self.receipt = dict(finish_reason=reason if reason in allowed else "other", usage_metadata=usage)
+
+
 def _answer(response):
     """Keep the public answer, calls and reported usage only. Discard private reasoning."""
     try:
         choice = response["choices"][0]
         message = choice["message"]
         require(message["role"] == "assistant", "invalid_response")
+        if choice["finish_reason"] != ("tool_calls" if message.get("tool_calls") else "stop"):
+            raise _Incomplete(choice["finish_reason"], response.get("usage"))
         calls = []
         for call in message.get("tool_calls") or []:
             function = call["function"]
@@ -97,16 +120,9 @@ def _answer(response):
             require(call["type"] == "function" and isinstance(args, dict)
                     and call["id"] and function["name"], "invalid_tool_call")
             calls.append(dict(name=function["name"], args=args, id=call["id"], type="tool_call"))
-        require(choice["finish_reason"] == ("tool_calls" if calls else "stop"), "incomplete_response")
         content = message.get("content") or ""
         require(isinstance(content, str) and (calls or content.strip()), "invalid_response")
-        tokens = response.get("usage")
-        usage = None
-        if tokens:
-            usage = dict(input_tokens=tokens["prompt_tokens"], output_tokens=tokens["completion_tokens"],
-                         total_tokens=tokens["total_tokens"])
-            require(all(type(n) is int and n >= 0 for n in usage.values()), "invalid_usage")
-        return AIMessage(content=content, tool_calls=calls, usage_metadata=usage)
+        return AIMessage(content=content, tool_calls=calls, usage_metadata=_usage(response.get("usage")))
     except (IndexError, KeyError, TypeError, ValueError, AttributeError):
         raise Denied("invalid_response") from None
 
@@ -193,6 +209,8 @@ class DeepSeek:
             return result
         except Denied as exc:
             status = str(exc)
+            if isinstance(exc, _Incomplete):
+                answer = encode(exc.receipt)
             raise
         except (httpx.HTTPError, OSError):
             raise Denied("delivery_unknown") from None
