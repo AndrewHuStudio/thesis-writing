@@ -69,12 +69,38 @@ def _area_bound(room, contacts, budget):
     return (best if nodes < budget and best > room.maximum else None), nodes
 
 
-def contact_shortage(problem):
-    """Report only proven area shortages for the rectangular Layout representation."""
+def _neighbor_widths(problem):
     neighbors = defaultdict(dict)
     for pair, width in opening_lengths(problem).items():
         a, b = pair
         neighbors[a][b] = neighbors[b][a] = width
+    return neighbors
+
+
+def perimeter_shortages(problem):
+    """Cheap advisory for any fan size. Ignore external doors and discount up to four corners."""
+    neighbors = _neighbor_widths(problem)
+    shortages = []
+    for rid, room in problem.rooms.items():
+        side, peers = room.min_side, neighbors[rid]
+        if not side or not peers or side ** 2 > room.maximum:
+            continue
+        extra = sorted((max(0, (problem.rooms[key].min_side or 0) - width)
+                        for key, width in peers.items()), reverse=True)
+        # A contact shorter than the neighbour's projection requires crossing a corner.
+        # For dimensions x,y >= side, xy >= side * (x+y-side).
+        perimeter = sum(peers.values()) + sum(extra[4:])
+        lower = side * ((perimeter + 1) // 2 - side)
+        if lower > room.maximum:
+            shortages.append(dict(room=rid, neighbors=len(peers), min_perimeter_mm=perimeter,
+                                  area_lower_m2=lower / 1_000_000,
+                                  max_area_m2=float(room.maximum / 1_000_000)))
+    return shortages
+
+
+def contact_shortage(problem):
+    """Report only proven area shortages for the rectangular Layout representation."""
+    neighbors = _neighbor_widths(problem)
     entrances = Counter(entry["room"] for entry in problem.entries)
     budget = MAX_NODES
     for rid, room in problem.rooms.items():

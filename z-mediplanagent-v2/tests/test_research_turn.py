@@ -28,6 +28,19 @@ class BatchScript:
 
 
 class ResearchTurn(unittest.TestCase):
+    def test_dictionary_can_join_evidence_reads_but_not_prediction_or_writes(self):
+        from graph.workflow import _research_batch
+        calls = answer("read_evidence", [{}, {"ref": "K1"}, {"ref": "K2"}, {"ref": "K3"}]).tool_calls
+        calls[0]["name"] = "prediction_dictionary"
+        available = {"prediction_dictionary", "read_evidence", "predict_access", "publish_topology"}
+        self.assertTrue(_research_batch(calls, available, {}, []))
+        self.assertFalse(_research_batch(calls, {"read_evidence"}, {}, []))
+        self.assertFalse(_research_batch(calls + [dict(calls[-1], id="fifth", args={"ref": "K4"})],
+                                         available, {}, []))
+        for name in ("prediction_dictionary", "predict_access", "publish_topology"):
+            other = dict(calls[0], name=name, id="other")
+            self.assertFalse(_research_batch([calls[0], other], available, {}, []))
+
     def test_batched_retrieval_and_read_keep_numbers_across_pause(self):
         records = [dict(id=f"local-id{i}", version="only-local", pages=[i], text="local original")
                    for i in (1, 2, 3)]

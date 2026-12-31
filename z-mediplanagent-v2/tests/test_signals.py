@@ -8,6 +8,76 @@ from graph.state import initial
 
 
 class Signals(unittest.TestCase):
+    def test_opposite_window_failures_on_same_pair_request_handoff_until_revised(self):
+        from graph.signals import window_cycle
+        self.s.update(role="topology")
+        def fail(turn, code, **fields):
+            note = "组织存在冲突。" + json.dumps(dict(conflict=dict(code=code, **fields)))
+            return dict(role="topology", turn=turn, action="publish_topology", published=[], note=note)
+        a = fail(1, "journey_window_as_door", rooms=["a", "b"], journey="J1")
+        b = fail(3, "journey_no_door_path", a="b", b="a", journey="J2")
+        c = dict(a, turn=4)
+        self.s["events"] = [a, dict(a, turn=2, note="错误"), b, c]
+        self.assertEqual(window_cycle(self.s), [1, 3, 4])
+        self.assertIn("窗口往返退修", signals(self.s))
+        for changes in ([a, b], [a, a, c], [a, b, dict(action="transfer"), c],
+                        [a, b, dict(action="feedback"), c], [a, b, dict(action="read", published=["brief"]), c],
+                        [a, fail(2, "journey_no_door_path", a="b", b="c"), c]):
+            self.assertFalse(window_cycle(self.s | {"events": changes}))
+        self.assertFalse(window_cycle(self.s | {"role": "analyst"}))
+
+    def test_a_window_pair_in_another_trip_requires_a_distinct_route_or_handoff(self):
+        self.s["brief"]["journeys"] = [
+            dict(id="J1", actor="patient", stops=["a", "b"], windows=[dict(room="b", peer="c")]),
+            dict(id="J2", actor="medicine", stops=["d", "c", "b"])]
+        before = deepcopy(self.s)
+        for role in ("lead", "analyst", "topology", "layout"):
+            row = signals(self.s | {"role": role})["窗口与连续站序"]["待核对"]
+            self.assertEqual(row, [{"journey": "J2", "actor": "medicine", "rooms": ["c", "b"]}])
+        self.assertEqual(before, self.s)
+        self.s["brief"]["journeys"][1]["stops"] = ["c", "d", "b"]
+        self.assertNotIn("窗口与连续站序", signals(self.s))
+
+    def test_rejected_topology_shows_door_components_even_if_entrances_repeat(self):
+        proposal = dict(entrances=[dict(id="e", room=r) for r in ("a", "b")],
+                        links=[dict(a=a, b=b, kind=k) for a, b, k in
+                               [("a", "c", "controlled_door"), ("c", "d", "window"),
+                                ("c", "e", "indirect"), ("d", "e", "door"), ("b", "f", "wall")]])
+        call = dict(tool_calls=[dict(function=dict(name="publish_topology", arguments=json.dumps(proposal)))])
+        event = dict(turn=3, action="publish_topology", role="topology", published=[], versions=self.s["versions"])
+        self.s.update(role="topology", brief=dict(rooms=[dict(id=i) for i in "abcdef"]),
+                      history={"topology": [[call, {"role": "tool"}]]}, events=[event])
+        before = deepcopy(self.s)
+        hint = signals(self.s)["未提交拓扑"]
+        self.assertEqual(hint["重复入口"], ["e"])
+        self.assertEqual(hint["从入口至多可达"], 3)
+        self.assertEqual(hint["没有通行门或入口"], 1)
+        self.assertEqual(hint["不可达示例"], ["d", "e", "f"])
+        self.assertEqual(before, self.s)
+        for patch in (dict(role="lead"), dict(versions={"brief": 2, "topology": 2}), dict(history={}),
+                      dict(events=[dict(event, published=["topology"])])):
+            self.assertNotIn("未提交拓扑", signals(self.s | patch))
+        self.s["brief"]["rooms"] = [dict(id="a", access=["staff"]), dict(id="b", access=["staff", "clean"])]
+        pair = dict(a="a", b="b", kind="door", actors=["staff", "clean"])
+        call["tool_calls"][0]["function"]["arguments"] = json.dumps(
+            dict(entrances=[dict(id="e", room="a")], links=[pair]))
+        self.assertEqual(signals(self.s)["未提交拓扑"]["越权关系"], [
+            {"index": 0, "rooms": ["a", "b"], "actor": "clean", "denied": ["a"]}])
+        call["tool_calls"][0]["function"]["arguments"] = '{"links":[{}]}'
+        self.assertNotIn("未提交拓扑", signals(self.s))
+
+    def test_current_schedule_totals_reach_each_role_without_free_text_or_outdoor_area(self):
+        self.s["brief"] = dict(rooms=[dict(min_area=10.1, max_area=10.7), dict(min_area=5.2, max_area=6)],
+                               assumptions=["面积合计约 50"], site_items=[dict(min_area=300, max_area=350)])
+        for role in ("lead", "analyst", "topology", "layout"):
+            summary = signals(self.s | {"role": role})["房表实算"]
+            self.assertEqual(summary["室内空间数"], 2)
+            self.assertEqual(summary["室内净面积合计平方米"], [15.3, 16.7])
+            self.assertNotIn("50", str(summary))
+        self.s["brief"]["rooms"].pop()
+        self.assertEqual(signals(self.s)["房表实算"]["室内净面积合计平方米"], [10.1, 10.7])
+        self.assertNotIn("房表实算", signals(self.s | {"brief": None}))
+
     def test_access_is_not_a_journey_and_missing_coverage_is_advisory(self):
         self.s["brief"] = dict(rooms=[dict(access=["patient", "staff", "staff"])],
                                journeys=[dict(actor="patient"), dict(actor="patient")])

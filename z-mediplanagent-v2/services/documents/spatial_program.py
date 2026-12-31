@@ -41,6 +41,12 @@ def _sum(rooms, indices, key):
     return float(total)
 
 
+def room_area_range(rooms, indices=None):
+    """Sum the declared room areas only, preserving decimal input precision."""
+    selected = range(len(rooms)) if indices is None else tuple(indices)
+    return [_sum(rooms, selected, field) for field in ("min_area", "max_area")]
+
+
 def _area_review(area, target):
     lower, upper = (Fraction(str(n)) for n in area)
     low = Fraction(str(target["min_area"]))
@@ -94,7 +100,7 @@ def derive(contract, basis, rooms):
     requested = {(row["department"], row.get("group")): i for i, row in enumerate(targets)}
 
     def aggregate(indices):
-        return dict(use_area_m2=[_sum(rooms, indices, field) for field in ("min_area", "max_area")],
+        return dict(use_area_m2=room_area_range(rooms, indices),
                     positions=sum(rooms[i]["positions"] for i in indices),
                     observation_places=sum(rooms[i].get("observation_places", 0) for i in indices))
 

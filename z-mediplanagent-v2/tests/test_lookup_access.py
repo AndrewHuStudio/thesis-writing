@@ -23,6 +23,30 @@ def fixture(count=9):
 
 
 class LookupAccess(unittest.TestCase):
+    def test_global_pairs_can_concentrate_on_two_spaces_and_omit_rest(self):
+        from graph.context import _prediction
+        state = deepcopy(self.initial)
+        pairs = [dict(a=a, b=b, score=1) for a in ("w", "c00") for b in ("c01", "c02", "c03")]
+        state["prediction"]["candidates"] = pairs
+        before = deepcopy(state)
+        summary = _prediction(state)["候选覆盖"]
+        self.assertEqual(summary["涉及空间数"], 5)
+        self.assertEqual(summary["未涉及空间数"], 5)
+        self.assertEqual(summary["未涉及示例"], ["c04", "c05", "c06", "c07", "c08"])
+        self.assertEqual(summary["最集中两处"], ["w", "c00"])
+        self.assertEqual(summary["涉及其中任一的对数"], 6)
+        pairs.append(dict(a="w", b="c00", score=0))
+        self.assertEqual(_prediction(state)["候选覆盖"]["涉及其中任一的对数"], 7)
+        pairs.pop()
+        self.assertEqual(state, before)
+        for room in state["brief"]["rooms"]:
+            if room["id"] == "c01":
+                room["access"] = ["staff"]
+        context = _prediction(state)
+        self.assertEqual(context["无共同人员权限"]["对数"], 1)
+        self.assertEqual(context["无共同人员权限"]["示例"], [["w", "c01"]])
+        self.assertEqual(context["candidates"], before["prediction"]["candidates"])
+
     @classmethod
     def setUpClass(cls):
         cls.initial = fixture()

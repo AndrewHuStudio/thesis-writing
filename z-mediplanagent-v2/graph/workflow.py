@@ -14,7 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from infrastructure.data import Denied, decode
 from services.decisions import blockers
 from .context import messages
-from .signals import NO_PROGRESS_LIMIT
+from .signals import NO_PROGRESS_LIMIT, window_cycle
 from .coordination import link_changes, reviewer, solve_evidence, stale_product, update_issues
 from .state import Project, ROLES, identity, publish, record
 
@@ -113,7 +113,8 @@ def _research_batch(calls, available, state, invalid):
                 return False
         return True
     return (len(calls) <= 4 and names <= {
-                "check_program", "find_evidence", "read_evidence", "search_knowledge", "lookup_access"}
+                "check_program", "find_evidence", "read_evidence", "search_knowledge", "lookup_access",
+                "prediction_dictionary"}
             and all((c["name"], c["args"]) != (prev["name"], prev["args"])
                     for i, c in enumerate(calls) for prev in calls[:i]))
 
@@ -140,7 +141,7 @@ def role_node(model, role, team, tools):
             available.discard("record_decision")
         if not state.get("candidate"):
             available.discard("inspect_plan")
-        if not state.get("prediction"):
+        if not state.get("prediction") or window_cycle(state):
             available.discard("publish_topology")
         if (state.get("prediction") or {}).get("method") != "MLP":
             available.discard("lookup_access")

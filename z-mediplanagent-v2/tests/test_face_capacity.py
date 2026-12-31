@@ -28,6 +28,47 @@ def fan(widths, *, area=14, side=1.8, doors=1, column=0.3):
 
 
 class FaceCapacity(unittest.TestCase):
+    def test_handoff_carries_only_measured_shortage_for_current_rejected_proposal(self):
+        import json
+        from graph.signals import signals
+        from graph.state import initial
+        data = fan([3] * 20, side=4, area=90)
+        org = data.pop("topology")
+        org["strategy"] = "不可转发的讨论"
+        version = {"brief": 1, "prediction": 1}
+        state = initial("任务", data["site"], [], "design") | data
+        call = dict(tool_calls=[dict(function=dict(name="publish_topology", arguments=json.dumps(org)))])
+        state.update(role="lead", versions=version, turn=4, history={"topology": [[call, {}]]},
+                     events=[dict(role="topology", action="publish_topology", turn=3, versions=version),
+                             dict(role="topology", action="transfer", turn=4, target="lead")])
+        for role in ("lead", "analyst"):
+            hint = signals(state | {"role": role})["前序接面超限"]
+            self.assertEqual(hint["上次提案轮次"], 3)
+            self.assertEqual(hint["按单矩形和角柱复核"][0]["area_lower_m2"], 90.416)
+            self.assertNotIn("不可转发", str(hint))
+        self.assertNotIn("前序接面超限", signals(state | {"versions": {"brief": 2}}))
+        self.assertNotIn("前序接面超限", signals(state | {"topology": org}))
+
+    def test_many_contacts_have_a_conservative_advisory_before_expensive_search(self):
+        from services.geometry.face_capacity import perimeter_shortages
+        data = fan([3] * 20, side=4, area=90)
+        p = read(**data)
+        self.assertIsNone(contact_shortage(p))  # the existing search limit is unchanged
+        check = perimeter_shortages(p)
+        self.assertEqual(len(check), 1)
+        self.assertEqual(check[0]["room"], "hub")
+        self.assertEqual(check[0]["min_perimeter_mm"], 53208)
+        self.assertEqual(check[0]["area_lower_m2"], 90.416)
+        self.assertEqual(check[0]["neighbors"], 20)
+        data["brief"]["rooms"][0]["max_area"] = 90.416
+        self.assertEqual(perimeter_shortages(read(**data)), [])
+
+    def test_advisory_never_double_counts_door_and_window_on_same_face(self):
+        from services.geometry.face_capacity import perimeter_shortages
+        args = fan([3] * 20, side=4, area=90.416)
+        args["topology"]["links"].append(dict(a="peer1", b="hub", kind="window", actors=[], reason="service"))
+        self.assertEqual(perimeter_shortages(read(**args)), [])
+
     def test_perimeter_alone_overlooks_opposite_face_lengths(self):
         widths = [1.5, 1.8, 1.8, 2, 2.4, 2.8, 3, 3.3, 3.3, 3.5]
         for order in (widths, widths[::-1]):

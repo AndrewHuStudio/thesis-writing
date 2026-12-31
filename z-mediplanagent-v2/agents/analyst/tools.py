@@ -10,6 +10,7 @@ from infrastructure.data import Denied, require
 from services import knowledge
 from services.geometry.inputs import valid_windows
 from services.documents.requirements import bind
+from services.documents.spatial_program import room_area_range
 
 ACTORS = {"patient", "staff", "clean", "dirty", "specimen", "medicine"}
 FIELDS = {"id", "name", "department", "function", "min_area", "max_area", "min_side", "access"}
@@ -20,8 +21,7 @@ def _text(value):
 
 
 def _area(rooms):
-    low = sum(row["min_area"] for row in rooms)
-    high = sum(row["max_area"] for row in rooms)
+    low, high = room_area_range(rooms)
     return f"{len(rooms)} 个空间，净面积合计 {low:g} 至 {high:g} m²。"
 
 
