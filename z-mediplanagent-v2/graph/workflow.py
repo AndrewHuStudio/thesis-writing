@@ -12,6 +12,7 @@ from langgraph.types import Command, interrupt
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from infrastructure.data import Denied, decode
+from services.decisions import blockers
 from .context import messages
 from .coordination import link_changes, reviewer, solve_evidence, stale_product, update_issues
 from .state import Project, ROLES, identity, publish, record
@@ -72,6 +73,8 @@ def route(state, name, decision, team):
                                                 history=state["history"] | {target: []}))
     if not state.get("brief"):
         raise ValueError("尚未提交房表。")
+    if blockers(state):
+        raise ValueError("已采纳的依据失效，请由原决定人重新查证或修订。")
     if state["mode"] == "design":
         report = state.get("review") or {}
         if (not state.get("candidate") or not report.get("ok")
@@ -93,6 +96,13 @@ def role_node(model, role, team, tools):
             return route(state, "pause", pause(reason="连续 24 轮没有新设计成果，请核对卡点。"), team)
         turn = state["turn"] + 1
         available = {tool.name for tool in tools}
+        invalid = blockers(state)
+        if invalid:
+            available.difference_update({"solve", "publish_topology"})
+        if not state.get("references"):
+            available.discard("read_evidence")
+        if not state.get("references") and not state.get("brief"):
+            available.discard("record_decision")
         if not state.get("candidate"):
             available.discard("inspect_plan")
         if not state.get("prediction"):
@@ -103,7 +113,8 @@ def role_node(model, role, team, tools):
         for name in available.copy():
             outcomes = []
             for event in reversed(state["events"]):
-                if event["action"] == "transfer" or event.get("published"):
+                if event["action"] == "transfer" or set(event.get("published", ())) & {
+                        "brief", "prediction", "topology", "candidate", "review"}:
                     break
                 if event["role"] == role and event["action"] == name:
                     outcomes.append(event["note"])
@@ -115,7 +126,7 @@ def role_node(model, role, team, tools):
         waiting = state.get("awaiting", [])
         returns = [q for q in waiting if reviewer(q, role)]
         checks = [q["id"] for q in returns if not stale_product(state, q)]
-        if state["issues"] or len(checks) != len(waiting):
+        if invalid or state["issues"] or len(checks) != len(waiting):
             permitted.discard("finish")
         allowed = [deepcopy(spec) for spec in schemas if spec["function"]["name"] in permitted]
         for spec in allowed:
@@ -150,7 +161,7 @@ def role_node(model, role, team, tools):
                     del props["rulings"]
         try:
             answer = model.invoke(thread_id=config["configurable"]["thread_id"], turn=turn, role=role,
-                                  messages=messages(state), tools=allowed)
+                                  messages=messages(state, invalid=invalid), tools=allowed)
         except Denied as error:
             if str(error) != "incomplete_response":
                 raise
@@ -206,6 +217,9 @@ def receive(state: Project):
         evidence = solve_evidence(result.content, state["call"]) if result.name == "solve" and not artifact else {}
         if updated.get("topology") and artifact.get("topology") and delta.get("topology"):
             evidence["link_changes"] = link_changes(updated["topology"], artifact["topology"])
+        if result.name == "record_decision" and artifact:
+            evidence["invalidated"] = [k for k in ("topology", "candidate", "review")
+                                       if k in delta and delta[k] is None and updated.get(k)]
         delta["events"] = record(updated, role, result.name, result.content, **evidence,
                                  versions=delta.get("versions", state["versions"]), published=list(artifact))
         updated.update(delta)

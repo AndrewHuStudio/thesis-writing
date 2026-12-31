@@ -5,6 +5,7 @@ from typing import Annotated
 from langchain_core.tools import tool
 from langgraph.prebuilt import InjectedState
 
+from agents.knowledge import TOOLS as RESEARCH_TOOLS
 from infrastructure.data import Denied, require
 from services import knowledge
 from services.documents.requirements import bind
@@ -121,4 +122,4 @@ def publish_brief(state: Annotated[dict, InjectedState], rooms: list[dict], rati
         return f"房表未提交，请纠正后重新提交全部房间。{error}", None
 
 
-TOOLS = [check_program, search_knowledge, publish_brief]
+TOOLS = [*RESEARCH_TOOLS, check_program, search_knowledge, publish_brief]

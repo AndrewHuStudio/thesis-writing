@@ -26,11 +26,15 @@ def review(site, brief, topology, candidate):
 
 def inspect_project(state):
     """Re-run both physical geometry and explicit access requirements for the current revision."""
+    from services.decisions import apply_review
     from .access import check_access
+    from .service_access import assess
     report = review(state["site"], state["brief"], state["topology"], state["candidate"])
     if report["ok"]:
         if state["brief"].get("site_items"):
             report["pending"] = [*report["pending"], "site_items_not_drawn"]
         access = check_access(state["candidate"], state.get("access_rules", []))
-        report.update(access=access, ok=access["ok"])
+        service = assess(state, state["topology"], geometry=state["candidate"]["geometry"])
+        report.update(access=access, service_access=service, ok=access["ok"] and not service["errors"])
+    apply_review(state, report)
     return report

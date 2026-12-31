@@ -1,6 +1,6 @@
 """Advisory facts derived from the active project. No decisions or state updates."""
 from infrastructure.data import Denied, decode
-from .coordination import reviewer
+from .coordination import reviewer, stale_product
 
 
 def _measurements(note):
@@ -56,8 +56,7 @@ def signals(state: dict) -> dict:
         hints["本人待答"] = assigned
     for q in state.get("awaiting", []):
         if reviewer(q, role):
-            stale = any(not state.get(k) or state["versions"].get(k) != version
-                        for k, version in q["answer_versions"].items() if k in {"brief", "topology", "candidate"})
+            stale = stale_product(state, q)
             hints.setdefault("答复依据已失效" if stale else "本人可复核", []).append(q["id"])
 
     if role == "lead" and state.get("candidate"):

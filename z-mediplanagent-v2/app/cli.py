@@ -84,7 +84,7 @@ def main():
     parser = argparse.ArgumentParser(description="MediPlan · LangGraph · DS1", allow_abbrev=False)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("test")
-    commands.add_parser("knowledge", help="knowledge status | search QUERY | read ID | import DIR")
+    commands.add_parser("knowledge", help="knowledge status | find QUERY | inspect ID | search QUERY | read ID | import DIR")
     for name in ("check", "intake", "run", "resume", "status", "stop", "pause", "draw"):
         cmd = commands.add_parser(name, allow_abbrev=False)
         if name in ("run", "check", "intake"):

@@ -4,6 +4,8 @@ from typing import Annotated
 from langchain_core.tools import tool
 from langgraph.prebuilt import InjectedState
 
+from agents.knowledge import TOOLS as RESEARCH_TOOLS
+
 
 @tool(response_format="content_and_artifact")
 def inspect_plan(state: Annotated[dict, InjectedState]):
@@ -15,4 +17,4 @@ def inspect_plan(state: Annotated[dict, InjectedState]):
     return json.dumps(report, ensure_ascii=False), {"review": report}
 
 
-TOOLS = [inspect_plan]
+TOOLS = [*RESEARCH_TOOLS, inspect_plan]

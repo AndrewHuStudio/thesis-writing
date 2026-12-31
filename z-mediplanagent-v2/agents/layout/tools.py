@@ -6,6 +6,7 @@ from langchain_core.tools import tool
 from langgraph.prebuilt import InjectedState
 from pydantic import BaseModel, ConfigDict
 
+from agents.knowledge import TOOLS as RESEARCH_TOOLS
 from services.geometry.precheck import repair_summary
 from . import layout_engine
 from .placements import contacts, resolve
@@ -72,4 +73,4 @@ def solve(state: Annotated[dict, InjectedState], placements: list[Placement] | N
     return json.dumps(summary, ensure_ascii=False), {"candidate": candidate}
 
 
-TOOLS = [solve]
+TOOLS = [*RESEARCH_TOOLS, solve]

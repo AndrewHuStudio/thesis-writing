@@ -5,8 +5,10 @@ from typing import Annotated, Literal
 from langchain_core.tools import tool
 from langgraph.prebuilt import InjectedState
 
+from agents.knowledge import TOOLS as RESEARCH_TOOLS
 from infrastructure.data import Denied, fingerprint, require
 from services.geometry.access import check_access
+from services.geometry.service_access import assess
 from services.geometry.inputs import DOORS, read
 from services.geometry.precheck import check_area, organization_conflict
 from services.medigraph import FIELDS, PREFERRED, PredictionError, predict, predictions, taxonomy
@@ -97,6 +99,9 @@ def publish_topology(state: Annotated[dict, InjectedState], links: list[dict], e
         access = check_access({"geometry": proposed}, state.get("access_rules", []))
         if not access["ok"]:
             return "不满足委托的通行条件，请检查入口和人员权限。" + _json(access["failed"]), None
+        service = assess(state, organization)
+        if service["errors"]:
+            return "未落实已采纳的通行或传递窗要求。请核对授权门路和开口类型。" + _json(service["errors"]), None
         remaining = _review(prediction["candidates"], reviews, links)
         measurements, conflict = check_area(problem)
         conflict = conflict or organization_conflict(problem, single_box=True)
@@ -104,8 +109,9 @@ def publish_topology(state: Annotated[dict, InjectedState], links: list[dict], e
             return "组织存在冲突。请调整或反馈。" + _json(dict(conflict=conflict, **measurements)), None
     except (Denied, ValueError, KeyError, TypeError, OverflowError) as error:
         return f"拓扑未提交。请检查字段及两端通行权限。{str(error)[:220]}", None
+    note = "请核对声明权限未通达或窗口与人员门的区别。" + _json(service["warnings"]) if service["warnings"] else ""
     return (f"拓扑已提交。{len(links)} 条关系，{len(entrances)} 个入口，"
-            f"已评议 {len(reviews)} 对，未评议 {remaining} 对。待布局求解。", {"topology": organization})
+            f"已评议 {len(reviews)} 对，未评议 {remaining} 对。待布局求解。{note}", {"topology": organization})
 
 
-TOOLS = [prediction_dictionary, predict_access, publish_topology]
+TOOLS = [*RESEARCH_TOOLS, prediction_dictionary, predict_access, publish_topology]

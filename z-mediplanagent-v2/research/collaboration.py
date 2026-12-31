@@ -12,6 +12,7 @@ RUNS = Path(__file__).resolve().parents[1] / "workspace" / "langgraph"
 ROLES = {"lead": "Lead", "analyst": "Analyst", "topology": "Topology", "layout": "Layout",
          "operator": "人工", "user": "人工"}
 ACTIONS = {
+    "find_evidence": "定位资料", "read_evidence": "核查依据", "record_decision": "登记决定",
     "check_program": "核对委托", "search_knowledge": "检索依据", "publish_brief": "提交房表",
     "prediction_dictionary": "查询语义词典", "predict_access": "预测空间联系",
     "publish_topology": "提交空间关系", "solve": "几何试排", "inspect_plan": "独立复核",
@@ -19,8 +20,8 @@ ACTIONS = {
     "feedback": "人工反馈", "invalid": "调用被拒",
 }
 PRODUCTS = {"brief": "房表", "topology": "拓扑", "prediction": "预测", "candidate": "候选",
-            "review": "复核", "evidence": "证据"}
-FIELDS = set(("委托 本轮任务 未决问题 必要通行条件 委托行程序列 有效版本 版本 已失效需重做 纠错 已检索 "
+            "review": "复核", "evidence": "证据", "references": "资料", "decisions": "决定"}
+FIELDS = set(("知识索引 专业决定 依据失效 通行诊断 委托 本轮任务 未决问题 必要通行条件 委托行程序列 有效版本 版本 已失效需重做 纠错 已检索 "
               "委托核算 本地证据 固定房表要求 场地 当前候选 近期操作 任务来源 团队进展 工作记忆 "
               "布局反馈 待复核 近期交接 协作提示 本版接面变化").split()) | set(PRODUCTS)
 STATUS = {"ok": "已接收", "delivery_unknown": "送达未明"}
@@ -201,6 +202,10 @@ def event_row(e, call, active):
         details += line(f"{key} · {label}", note)
     # Version counters remain in the event after invalidation. Only actual publications restore validity.
     products = ("brief", "prediction", "topology", "candidate", "review")
+    if action == "record_decision":
+        invalid = {k: active.pop(k) for k in e.get("invalidated", []) if k in active and k in products}
+        if invalid:
+            details += line("随之失效", versions(invalid))
     for key in e.get("published", []):
         version = e.get("versions", {}).get(key)
         if key not in PRODUCTS or type(version) is not int or version == active.get(key):

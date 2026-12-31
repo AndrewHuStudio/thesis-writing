@@ -122,11 +122,11 @@ def search(query, *, permitted=None, root=ROOT, limit=5):
 
 def main(argv):
     parser = argparse.ArgumentParser(allow_abbrev=False)
-    parser.add_argument("action", choices=("import", "status", "search", "read"))
+    parser.add_argument("action", choices=("import", "status", "search", "read", "find", "inspect"))
     parser.add_argument("value", nargs="?")
     args = parser.parse_args(argv)
     if bool(args.value) == (args.action == "status"):
-        parser.error("knowledge import DIRECTORY | status | search QUERY | read ID")
+        parser.error("knowledge import DIRECTORY | status | search QUERY | read ID | find QUERY | inspect ID")
     try:
         if args.action == "import":
             from .knowledge_import import build
@@ -137,6 +137,16 @@ def main(argv):
                 records(row, ROOT)
                 verify_pdf(row, ROOT)
             result = dict(documents=reports)
+        elif args.action in ("find", "inspect"):
+            from . import knowledge_facts, knowledge_index
+            if args.action == "find":
+                hits = [{k: v for k, v in row.items() if k in ("id", "document", "title", "kind", "pages", "edition")}
+                        for row in knowledge_index.search(args.value)]
+                result = dict(status="found" if hits else "no_match", hits=hits)
+            else:
+                item = knowledge_index.read(args.value)
+                result = dict(evidence=item, assessment=knowledge_facts.interpret(item),
+                              original="knowledge/runtime/" + item["version"] + ".pdf")
         elif args.action == "search":
             hits = search(args.value)
             result = dict(status="found" if hits else "no_match", hits=hits)

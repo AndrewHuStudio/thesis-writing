@@ -31,6 +31,8 @@ class Project(TypedDict, total=False):
     call: dict
     searches: dict
     evidence: list
+    references: list
+    decisions: list
     brief: dict
     prediction: dict
     topology: dict
@@ -56,6 +58,17 @@ def publish(state, role, artifact):
     update = {}
     versions = state["versions"].copy()
     for key, value in artifact.items():
+        if key == "decisions":
+            from services.decisions import merge_decision
+            merged = merge_decision(state, role, value)
+            if merged:
+                update.update(merged)
+                versions[key] = versions.get(key, 0) + 1
+            continue
+        if key == "references":
+            if value != state.get(key):
+                update[key] = value
+            continue
         if OWNERS[key] != role:
             raise ValueError("role_cannot_publish")
         if key == "evidence":
@@ -80,7 +93,7 @@ def record(state, role, action, note, **fields):
 
 def identity(state, name, args):
     # Exclude turn counters, prose in handoffs, and monotonically increasing version numbers.
-    context = {k: state.get(k) for k in ("brief", "topology", "candidate", "review")}
+    context = {k: state.get(k) for k in ("brief", "topology", "candidate", "review", "decisions")}
     if name == "transfer":
         args = dict(target=args.get("target"), issue=bool(args.get("issue")),
                     **{field: sorted(map(str, args[field])) if isinstance(args.get(field), (list, dict)) else []

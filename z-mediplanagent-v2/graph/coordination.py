@@ -12,7 +12,7 @@ def reviewer(item, role):
 
 def stale_product(state, item):
     for product, revision in item["answer_versions"].items():
-        if product in {"brief", "topology", "candidate"} and (
+        if product in {"brief", "topology", "candidate", "decisions"} and (
                 not state.get(product) or state["versions"].get(product) != revision):
             return product
     return None

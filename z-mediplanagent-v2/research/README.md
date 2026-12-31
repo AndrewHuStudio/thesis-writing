@@ -1,6 +1,6 @@
 # V2 的本地知识加工与实验复核
 
-在 `z-mediplanagent-v2/` 下运行以下命令。研究工具用于离线准备和复核。运行中的 Analyst 用[知识服务](../services/knowledge.py)定位资料，只将证据编号和页码交给模型。Topology 经 [MediGraph 接口](../services/medigraph.py)获取候选关系。
+在 `z-mediplanagent-v2/` 下运行以下命令。研究工具用于离线准备和复核。四个角色通过[专业工具](../agents/knowledge.py)查询结构索引，按权限接收检查提示。原件和转录保留在本机。Analyst 还可使用原来的页码定位。Topology 经 [MediGraph 接口](../services/medigraph.py)获取候选关系。
 
 ## 用原有 MediGraph 模型验证 V2
 
@@ -50,7 +50,7 @@ uv pip install --python "$PY" -r requirements.txt -r research/requirements-knowl
 "$PY" -B -m research.knowledge --visual-index
 ```
 
-`--pilot` 只处理两份历史原件。单份处理示例为 `--file papers/example.pdf`。查看 `knowledge/source/processed/metadata/quality-report.md` 和原页，确认通过后再执行导入。`--visual-index` 列出应复核的图表及页码，不调用外部视觉模型。V2 继续按授权范围检索关键词。旧版外部重排、向量服务和密钥不随本次迁移启用。
+`--pilot` 只处理两份历史原件。单份处理示例为 `--file papers/example.pdf`。查看 `knowledge/source/processed/metadata/quality-report.md` 和原页，确认通过后再执行导入。`--visual-index` 列出应复核的图表及页码，不调用外部视觉模型。V2 运行库可以单独检索关键词。四角色结构化查询还需要同批次的来源库 SQLite 索引及其版本清单。旧版外部重排、向量服务和密钥不随本次迁移启用。
 
 ## 复核原来的两项实验
 

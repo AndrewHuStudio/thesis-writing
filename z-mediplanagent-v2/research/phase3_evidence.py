@@ -8,7 +8,7 @@ from research.collaboration import ACTIONS, LABELS, ROLES
 
 
 def _versions(record):
-    return {k: v for k, v in record.get("versions", {}).items() if k in OWNERS and type(v) is int}
+    return {k: v for k, v in record.get("versions", {}).items() if (k in OWNERS or k == "decisions") and type(v) is int}
 
 
 def _role(value):
@@ -58,8 +58,12 @@ def _timeline(events):
             row["target"] = _role(event.get("target"))
         if "versions" in event:
             row["versions"] = _versions(event)
+        if action == "record_decision":
+            for key in event.get("invalidated", []):
+                if key in ("topology", "candidate", "review") and key in active:
+                    row.setdefault("invalidated", {})[key] = active.pop(key)
         for product in event.get("published", ()):
-            if product not in OWNERS:
+            if product not in OWNERS and product != "decisions":
                 continue
             row.setdefault("published", []).append(product)
             version = row.get("versions", {}).get(product)
