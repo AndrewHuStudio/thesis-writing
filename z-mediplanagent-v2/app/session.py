@@ -48,14 +48,21 @@ def execute(folder, args, start):
                     if snap.interrupts:
                         start = Command(resume=args.reply or snap.values["task"])
                 stops = [args.pause_after] if args.pause_after else None
-                for update in graph.stream(start, cfg, stream_mode="updates", durability="sync",
-                                           interrupt_after=stops):
-                    for node, data in update.items():
-                        if isinstance(data, dict) and data.get("events"):
-                            e = data["events"][-1]
-                            print(e["turn"], node, e["action"], e.get("target", ""), flush=True)
-                    if (folder / "stop").exists() or (folder / "pause").exists():
-                        break
+                try:
+                    for update in graph.stream(start, cfg, stream_mode="updates", durability="sync",
+                                               interrupt_after=stops):
+                        for node, data in update.items():
+                            if isinstance(data, dict) and data.get("events"):
+                                e = data["events"][-1]
+                                print(e["turn"], node, e["action"], e.get("target", ""), flush=True)
+                        if (folder / "stop").exists() or (folder / "pause").exists():
+                            break
+                except Denied as error:
+                    # The failed model node has no action. Export only the prior committed graph state.
+                    safe = graph.get_state(cfg)
+                    if safe.values and safe.next:
+                        save(folder, safe.values | dict(status="paused", paused=str(error)))
+                    raise
                 snap = graph.get_state(cfg)
             state = snap.values
             require(state, "missing_checkpoint")
@@ -74,6 +81,7 @@ def execute(folder, args, start):
                 save(folder, state | {"status": status})
             return dict(thread=thread, status=status, next=snap.next, mode=mode, turn=state["turn"],
                         reason=state.get("paused", ""), versions=state["versions"], issues=len(state["issues"]),
+                        awaiting=len(state.get("awaiting", [])),
                         usage=model.usage(thread), plan=(folder / "plan.svg").is_file())
     except Timeout:
         raise Denied("thread_busy") from None

@@ -13,6 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from infrastructure.data import decode
 from .context import messages
+from .coordination import reviewer, solve_evidence, update_issues
 from .state import Project, ROLES, identity, publish, record
 
 
@@ -21,16 +22,20 @@ class Decision(BaseModel):
     reason: str = Field(min_length=1, description="具体任务、依据、已解决问题或最终选案结论")
 
 
-class transfer(Decision):
+class Response(Decision):
+    resolved: list[str] = Field(default_factory=list, description="本人负责且已答复的问题编号，依据写入 reason，交他人复核")
+    checks: dict[str, str] = Field(default_factory=dict, description="检查他人答复后关闭，键为待复核编号，值为具体复核证据")
+
+
+class transfer(Response):
     """派发任务、直交下一专业、请对方修订或提交 Lead 评审。issue 仅填需要对方处理的新问题。"""
     target: Literal["lead", "analyst", "topology", "layout"]
     issue: str = ""
-    resolved: list[str] = Field(default_factory=list, description="本次已处理的未决问题编号")
+    reopen: list[str] = Field(default_factory=list, description="答复未通过复核，原编号退回给责任人")
 
 
-class finish(Decision):
+class finish(Response):
     """当前阶段验收通过，说明依据和待核项，结束任务。"""
-    resolved: list[str] = Field(default_factory=list, description="本次已处理的未决问题编号")
 
 
 class pause(Decision):
@@ -55,25 +60,14 @@ def route(state, name, decision, team):
     if name == "pause":
         return Command(goto="hold", update=dict(status="paused", paused=note,
                        events=record(state, role, name, note)))
-    pending = {item["id"]: item for item in state["issues"]}
-    if not set(decision.resolved) <= pending.keys():
-        raise ValueError(f"resolved 含已处理或不存在的编号。当前只剩 {list(pending)}，请依据实际情况处理。")
-    for key in set(decision.resolved):
-        del pending[key]
+    updates = update_issues(state, decision, name)
     if name == "transfer":
         target = decision.target
         if target not in team or target == role:
             raise ValueError("交接对象必须是本任务内另一角色。")
-        if decision.issue:
-            key = f"Q{state['turn']}"
-            pending[key] = dict(id=key, source=role, target=target, problem=decision.issue,
-                                versions=state["versions"])
-        events = record(state, role, name, note, target=target, issue=decision.issue,
-                        resolved=decision.resolved, versions=state["versions"])
-        return Command(goto=target, update=dict(role=target, task=note, events=events, history=state["history"] | {target: []},
-                                                issues=list(pending.values())))
-    if pending:
-        raise ValueError(f"先处理未决问题 {list(pending)}。若已处理，须给出依据并在 resolved 中列出编号。")
+        # Versioned outcomes survive via events. Do not replay obsolete tool arguments.
+        return Command(goto=target, update=dict(updates, role=target, task=note,
+                                                history=state["history"] | {target: []}))
     if not state.get("brief"):
         raise ValueError("尚未提交房表。")
     if state["mode"] == "design":
@@ -81,8 +75,7 @@ def route(state, name, decision, team):
         if (not state.get("candidate") or not report.get("ok")
                 or report.get("candidate_id") != state["candidate"]["id"]):
             raise ValueError("需要当前候选和独立复核通过记录，请先完成缺失工作。")
-    return Command(goto=END, update=dict(status="completed", conclusion=note, issues=[],
-                   events=record(state, role, name, note, resolved=decision.resolved)))
+    return Command(goto=END, update=dict(updates, status="completed", conclusion=note))
 
 
 def role_node(model, role, team, tools):
@@ -112,14 +105,26 @@ def role_node(model, role, team, tools):
                     break
                 if event["role"] == role and event["action"] == name:
                     outcomes.append(event["note"])
-            if len(outcomes) >= 3 and len(set(outcomes[:3])) == 1:
+            exhausted = name == "solve" and all(
+                note.startswith("unknown") and "attempt_limit" in note for note in outcomes[:3])
+            if len(outcomes) >= 3 and (exhausted or len(set(outcomes[:3])) == 1):
                 available.discard(name)
         allowed = [deepcopy(spec) for spec in schemas if spec["function"]["name"] in available | controls.keys()]
         for spec in allowed:
             props = spec["function"]["parameters"]["properties"]
             if "resolved" in props:
-                if state["issues"]:
-                    active = [q["id"] for q in state["issues"]]
+                checks = [q["id"] for q in state.get("awaiting", []) if reviewer(q, role)]
+                if "reopen" in props:
+                    if checks:
+                        props["reopen"]["items"]["enum"] = checks
+                    else:
+                        del props["reopen"]
+                if checks:
+                    props["checks"]["propertyNames"] = {"enum": checks}
+                else:
+                    del props["checks"]
+                active = [q["id"] for q in state["issues"] if q["target"] == role]
+                if active:
                     props["resolved"]["items"]["enum"] = active
                     if spec["function"]["name"] == "finish":
                         props["resolved"]["minItems"] = len(active)
@@ -170,7 +175,8 @@ def receive(state: Project):
     for result in state["messages"]:
         artifact = result.artifact or {}
         delta.update(publish(updated, role, artifact))
-        delta["events"] = record(updated, role, result.name, result.content,
+        evidence = solve_evidence(result.content, state["call"]) if result.name == "solve" and not artifact else {}
+        delta["events"] = record(updated, role, result.name, result.content, **evidence,
                                  versions=delta.get("versions", state["versions"]), published=list(artifact))
         updated.update(delta)
     previous = state["history"].get(role, [])

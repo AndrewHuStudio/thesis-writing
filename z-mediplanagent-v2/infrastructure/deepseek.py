@@ -15,6 +15,46 @@ BASE = "https://tokease.cn/v1"
 ENDPOINT = BASE + "/chat/completions"
 SETTINGS = Path(__file__).resolve().parents[2] / ".env"
 MAX_BYTES = 1_000_000
+READ_TIMEOUT = 420
+
+# Only these project-owned labels may appear in clear text in a request manifest.
+_FIELDS = frozenset((
+    "委托", "本轮任务", "未决问题", "必要通行条件", "委托行程序列", "有效版本", "已失效需重做",
+    "纠错", "已检索", "委托核算", "本地证据", "固定房表要求", "场地", "brief", "topology",
+    "prediction", "review", "当前候选", "近期操作", "任务来源", "团队进展", "工作记忆",
+    "布局反馈", "待复核", "近期交接",
+))
+_TOOLS = frozenset((
+    "check_program", "search_knowledge", "publish_brief", "prediction_dictionary",
+    "predict_access", "publish_topology", "solve", "inspect_plan", "pause", "transfer", "finish",
+))
+
+
+def request_body(messages: list[dict], tools: list[dict]) -> dict:
+    """Build the same payload for local replay and live transport."""
+    body = dict(model=MODEL, messages=messages, stream=False)
+    if tools:
+        body.update(tools=tools, parallel_tool_calls=False)
+    return body
+
+
+def request_manifest(body: dict) -> dict:
+    """Hash message slices in wire order. Never persist their contents or arbitrary labels."""
+    messages = body["messages"]
+    tools = body.get("tools", [])
+    start = 1 if messages and messages[0].get("role") == "system" else 0
+    context = messages[start:start + 1]
+    try:
+        visible = decode(context[0].get("content")) if context else {}
+    except Denied:
+        visible = {}  # Plain-text requests do not have named project fields.
+    names = [tool["function"].get("name") for tool in tools if isinstance(tool.get("function"), dict)]
+    return dict(schema=1, model=MODEL if body.get("model") == MODEL else None,
+                fields=sorted(_FIELDS.intersection(visible)) if isinstance(visible, dict) else [],
+                tools=[name for name in names if isinstance(name, str) and name in _TOOLS],
+                bytes=len(encode(body)), receipts=sum(m.get("role") == "tool" for m in messages),
+                hashes=dict(system=fingerprint(messages[:start]), context=fingerprint(context),
+                            history=fingerprint(messages[start + 1:]), tools=fingerprint(tools)))
 
 
 def _credential():
@@ -72,7 +112,7 @@ def _answer(response):
 
 
 def _send(raw, token):
-    timeout = httpx.Timeout(180, connect=15, write=30)
+    timeout = httpx.Timeout(read=READ_TIMEOUT, connect=15, write=30, pool=180)
     with httpx.Client(trust_env=False, follow_redirects=False, timeout=timeout) as client:
         headers = {"Authorization": "Bearer " + token, "Content-Type": "application/json"}
         with client.stream("POST", ENDPOINT, headers=headers, content=raw) as response:
@@ -80,7 +120,7 @@ def _send(raw, token):
             require(response.headers.get("content-type", "").split(";")[0].strip() == "application/json",
                     "invalid_content_type")
             data = bytearray()
-            deadline = monotonic() + 180
+            deadline = monotonic() + READ_TIMEOUT
             for block in response.iter_bytes():
                 require(monotonic() < deadline, "response_timeout")
                 require(len(data) + len(block) <= MAX_BYTES, "response_too_large")
@@ -89,7 +129,7 @@ def _send(raw, token):
 
 
 class DeepSeek:
-    """Store only the request digest and a recoverable, parsed answer in the local job DB."""
+    """Store request digests, a redacted manifest and the recoverable parsed answer locally."""
 
     def __init__(self, db_path: Path):
         self.path = Path(db_path)
@@ -120,9 +160,7 @@ class DeepSeek:
 
     def invoke(self, *, thread_id: str, turn: int, role: str,
                messages: list[dict], tools: list[dict]) -> AIMessage:
-        body = dict(model=MODEL, messages=messages, stream=False)
-        if tools:
-            body.update(tools=tools, parallel_tool_calls=False)
+        body = request_body(messages, tools)
         raw = encode(body)
         require(len(raw) <= MAX_BYTES, "request_too_large")
         key = (thread_id, turn)
@@ -140,6 +178,12 @@ class DeepSeek:
             token = _credential()
             db.execute("INSERT INTO ds1_requests(thread_id,turn,role,digest,status) VALUES (?,?,?,?,'delivery_unknown')",
                        (*key, role, digest))
+            # Migrate only on a fresh send. Existing receipts cannot attest to a reconstructed manifest.
+            db.execute("""CREATE TABLE IF NOT EXISTS request_parts (
+                thread_id TEXT, turn INTEGER, manifest BLOB, PRIMARY KEY (thread_id, turn)
+            )""")
+            db.execute("INSERT INTO request_parts(thread_id,turn,manifest) VALUES (?,?,?)",
+                       (*key, encode(request_manifest(body))))
         start = monotonic()
         status, answer = "delivery_unknown", None
         try:

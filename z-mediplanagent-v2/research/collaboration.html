@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>$task · 设计协作回读</title>
+<style>
+* { box-sizing:border-box }
+:root { --ink:#153339; --green:#00685f; --line:#d2e1dd; --dim:#506963; --paper:#f9fbf8 }
+body { max-width:998px; margin:auto; padding:34px 5% 84px; background:var(--paper); color:var(--ink);
+  font:16px/1.6 system-ui,sans-serif; font-variant-numeric:tabular-nums }
+header { border-top:5px solid var(--green); padding-top:22px }
+small { color:var(--green); letter-spacing:.09em; font-weight:650 }
+h1 { margin:8px 0 2px; font-size:clamp(28px,5vw,42px); letter-spacing:-.035em }
+h2 { margin:32px 0 8px; font-size:21px }
+p { color:var(--dim); margin:.4em 0; font-size:14px }
+header p { color:var(--ink); font-size:16px }
+.scroll { overflow-x:auto }
+table { width:100%; border-collapse:collapse; font-size:15px }
+td,th { border-bottom:1px solid var(--line); padding:6px 10px; text-align:right; white-space:nowrap }
+th:first-child { text-align:left }
+thead th { font-size:13px; color:var(--dim) }
+tbody tr:first-child { background:#e2efeb; font-weight:bold }
+details { border-bottom:1px solid var(--line) }
+summary { display:grid; grid-template-columns:54px 150px minmax(0,1fr) 108px; gap:8px;
+  align-items:center; padding:10px 8px; cursor:pointer; font-size:15px }
+summary::-webkit-details-marker { display:none }
+summary:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible { outline:2px solid #b24d1e }
+summary strong { color:var(--green) }
+summary:hover,details[open] summary { background:#e3f0ed }
+summary em { text-align:right; color:var(--dim); font-style:normal; font-size:14px }
+summary em:after { content:"＋"; color:var(--green); margin-left:10px }
+details[open] em:after { content:"−" }
+.body { padding:8px 15px 14px; background:white }
+.body p { display:grid; grid-template-columns:112px minmax(0,1fr); color:var(--ink);
+  white-space:pre-wrap; overflow-wrap:anywhere; padding:.12em 0 }
+.body b { color:var(--dim); font-weight:550 }
+nav { position:sticky; top:0; margin-top:10px; padding:10px 0; background:var(--paper);
+  border-bottom:1px solid var(--line); display:flex; gap:7px; align-items:center; flex-wrap:wrap }
+select,input,button { border:1px solid #a4bab4; border-radius:6px; padding:7px 8px;
+  background:white; color:var(--ink); font:14px/1.4 system-ui,sans-serif }
+input { min-width:110px; width:175px; flex:1 }
+button { cursor:pointer; background:var(--green); color:white; border-color:var(--green) }
+output { color:var(--dim); font-size:14px }
+[data-kind="人工"] summary { color:#90400e; background:#fff1dc }
+[data-kind="交接"] summary span { color:var(--green); font-weight:600 }
+@media(max-width:650px) {
+  body { padding:18px 4% 80px }
+  summary { grid-template-columns:32px 74px minmax(0,1fr) 68px; font-size:13px; gap:3px; padding:10px 2px }
+  summary em { font-size:12px }
+  summary em:after { margin-left:1px }
+  .body { padding:7px }
+  .body p { display:block }
+  .body b { display:block }
+}
+</style>
+<header>
+  <small>MEDIPLAN V2　 /　 $task</small>
+  <h1>设计协作回读</h1>
+  <p>$status　·　第 $round 轮　·　$human 次人工介入　·　$open 项未解决　·　$waiting 项待复核</p>
+</header>
+<h2>模型用量</h2>
+<div class="scroll">
+<table>
+  <thead><tr><th>角色</th><th>请求</th><th>输入</th><th>输出</th><th>合计 tokens</th></tr></thead>
+  <tbody>$summary</tbody>
+</table>
+</div>
+<p>$count 次请求中，$known 次有用量回执，$covered 次有发送清单或重建一致的输入记录。服务失败 $failed 次，送达未明 $unknown 次。输入项仅表示请求带有该字段，字段可能为空。用量按每次请求计一次。</p>
+<h2>问题跟踪</h2>
+<p>展开查看原问题和处理记录。旧记录中的“标记关闭”仅表明角色申报处理完成，单独复验需另查证据。</p>
+<section>$issues</section>
+<h2>逐轮协作</h2>
+<p>展开一行查看输入项、工具和处理结果。右侧为本轮请求的总 tokens。搜索达到上限仅表明本次未找到候选。</p>
+<nav aria-label="筛选事件">
+  <select id="role" aria-label="角色">
+    <option value="">全部角色</option><option>Lead</option><option>Analyst</option>
+    <option>Topology</option><option>Layout</option><option>人工</option>
+  </select>
+  <select id="kind" aria-label="事件">
+    <option value="">全部事件</option><option>交接</option><option>工具</option><option>人工</option><option>运行</option>
+  </select>
+  <input id="query" type="search" placeholder="查找问题编号、房间或工具" aria-label="搜索事件">
+  <button id="clear" type="button">重置</button>
+  <output id="visible" aria-live="polite"></output>
+</nav>
+<section id="events">$events</section>
+<script>
+const byId = id => document.getElementById(id);
+const role = byId("role"), kind = byId("kind"), query = byId("query");
+const rows = Array.from(byId("events").children);
+function filter() {
+  const text = query.value.trim().toLowerCase();
+  let count = 0;
+  for (const row of rows) {
+    row.hidden = (role.value && row.dataset.role !== role.value)
+      || (kind.value && row.dataset.kind !== kind.value)
+      || !row.textContent.toLowerCase().includes(text);
+    if (!row.hidden) count++;
+  }
+  byId("visible").textContent = count + " / " + rows.length + " 条";
+}
+for (const control of [role, kind, query]) control.addEventListener("input", filter);
+byId("clear").addEventListener("click", () => {
+  role.value = kind.value = query.value = "";
+  filter();
+});
+filter();
+</script>
+</html>

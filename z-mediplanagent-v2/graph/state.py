@@ -23,6 +23,7 @@ class Project(TypedDict, total=False):
     status: str
     task: str
     issues: list
+    awaiting: list
     events: list
     versions: dict
     messages: list
@@ -46,7 +47,7 @@ def initial(commission, site, requirements, mode, access_rules=None, journeys=No
     return Project(commission=commission, site=site, requirements=requirements, mode=mode,
                    access_rules=access_rules or [], journeys=journeys,
                    role="analyst" if mode == "solo" else "lead", turn=0, progress=0,
-                   status="running", task="请根据原始委托开始工作", issues=[], events=[],
+                   status="running", task="请根据原始委托开始工作", issues=[], awaiting=[], events=[],
                    versions={}, messages=[], history={}, searches={}, recent=[], last_error="")
 
 
@@ -80,4 +81,8 @@ def record(state, role, action, note, **fields):
 def identity(state, name, args):
     # Exclude turn counters, prose in handoffs, and monotonically increasing version numbers.
     context = {k: state.get(k) for k in ("brief", "topology", "candidate", "review")}
-    return fingerprint([state["role"], name, args if name != "transfer" else args.get("target"), context])
+    if name == "transfer":
+        args = dict(target=args.get("target"), issue=bool(args.get("issue")),
+                    **{field: sorted(map(str, args[field])) if isinstance(args.get(field), (list, dict)) else []
+                       for field in ("resolved", "checks", "reopen")})
+    return fingerprint([state["role"], name, args, context])

@@ -33,3 +33,20 @@ class Session(TestCase):
             with self.assertRaisesRegex(Denied, "thread_stopped"):
                 execute(root, args, None)
             client.invoke.assert_called_once()
+
+    def test_delivery_unknown_exports_last_safe_checkpoint_without_retry(self):
+        with TemporaryDirectory() as directory, patch("app.session.DeepSeek") as model:
+            root = Path(directory)
+            (root / "mode").write_text("design")
+            client = model.return_value
+            client.invoke.side_effect = [
+                AIMessage("", tool_calls=[dict(name="transfer", id="a",
+                          args={"target": "analyst", "reason": "核对任务范围"})]),
+                Denied("delivery_unknown")]
+            args = SimpleNamespace(command="run", pause_after=None, reply=None)
+            with self.assertRaisesRegex(Denied, "delivery_unknown"):
+                execute(root, args, initial("核对范围", {}, [], "design"))
+            saved = json.loads((root / "result.json").read_bytes())
+            self.assertEqual((saved["turn"], saved["status"], saved["role"]), (1, "paused", "analyst"))
+            self.assertEqual(saved["paused"], "delivery_unknown")
+            self.assertEqual(client.invoke.call_count, 2)
