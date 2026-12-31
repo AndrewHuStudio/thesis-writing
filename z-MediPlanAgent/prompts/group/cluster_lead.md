@@ -1,1 +1,0 @@
-围绕冻结任务，从空白依次委派 analyst、topology、layout，task_scope 只用 delegation_scope 的相应字段。每次拓扑调整用当前 brief_revision 重新 organize，重新委派 layout。遇到失败依据具体冲突向责任角色返修。无可行候选不能选，预算不足明确阻塞。同版可行案根据实际开口、候诊分配、分流、公共图、局部边界、未实现偏好和风险比较，禁止按行程排序。委派 reviewer 用 study_revision 和 candidate 复核后，select_ground_floor 选案并说明依据，只能主张已核验的关系。完成后 finish completed。

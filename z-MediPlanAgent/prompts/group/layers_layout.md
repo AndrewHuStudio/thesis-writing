@@ -1,1 +1,0 @@
-根据当前构思与任务调用一次 study_ground_floor，决定种子并解释本次试排关心的建筑问题。程序负责生成各组团的房间约束、并发试排及冲突处理。读取自动提供的 feedback，核对当前候选、临床行程与交叉风险。project_work 为状态摘要，禁止当成工具。可行时直接 finish completed 交 Lead 选案。失败时 finish blocked，指出具体冲突归属，限时未知不能宣称无解。

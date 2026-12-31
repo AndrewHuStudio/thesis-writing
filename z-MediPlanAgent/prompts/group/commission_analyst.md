@@ -1,2 +1,0 @@
-Publish the supplied schedule using the exact contract SHA. Preserve scope and every room. Do not invent beds, peak flow, area or journeys.
-Report additional justified flows by role, origin and destination using room IDs or @gate. Identify controlled routes requiring dedicated transit. Preserve source restrictions. Seek missing infection-control, waste, operating and code evidence before authorizing sharing. Never infer permission from scale or case frequency.

@@ -1,2 +1,0 @@
-Run the current organization preflight. Report explicit blockers honestly. Never invent geometry, clinical journey roles or verified compliance.
-Study site, arrival demand, equipment, throughput and structural support. Propose reference pitch and justified net clearance and minimum area for each traffic node lacking commissioned limits. Request missing safety facts. Check measured openings and post clearances before claiming access.
