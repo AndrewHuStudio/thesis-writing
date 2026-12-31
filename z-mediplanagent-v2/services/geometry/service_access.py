@@ -1,9 +1,11 @@
 """Check adopted service obligations independently of the trips a designer chose to list."""
+from itertools import pairwise
 import re
 
 from infrastructure.data import fingerprint
 from .access import _graph
-from .inputs import DOORS
+from .circulation import routes
+from .inputs import DOORS, read
 
 
 def _reachable(actor, rooms, openings, entrances, roles):
@@ -27,6 +29,47 @@ def _describes_window(reason):
     if re.search(r"另设|避开|远离|不作|不用|不设|并非|不是|不得|禁止", clause):
         return False
     return bool(re.search(r"(?:窗口|传递窗|传物窗)(?:作|用|供|为|即|允许|可供|可达|通行|$)", clause))
+
+
+def _shared_supply_waste(state, topology, geometry):
+    """Compare authorized route traces, without assuming simultaneous use or distinct doors."""
+    trips = {trip["id"]: trip["actor"] for trip in state["brief"].get("journeys", [])}
+    supply = {"clean", "medicine"}
+    actors = set(trips.values())
+    if "dirty" not in actors or not actors & supply:
+        return None
+    problem = read(state["site"], state["brief"], topology)
+    openings = geometry["openings"] if geometry is not None else problem.links
+    entries = geometry["entrances"] if geometry is not None else problem.entries
+    paths, _, conflict = routes(problem, openings, entries)
+    if conflict:
+        return None  # The route validator reports the blocking problem first.
+    visits, interiors, legs = {}, set(), {}
+    for jid, path in paths.items():
+        if trips[jid] not in supply | {"dirty"}:
+            continue
+        for room in path:
+            visits.setdefault(room, set()).add(jid)
+        interiors.update(path[1:-1])
+        for pair in pairwise(path):
+            legs.setdefault(tuple(sorted(pair)), set()).add(jid)
+
+    def shared(ids):
+        flows = {trips[jid] for jid in ids}
+        return "dirty" in flows and bool(flows & supply)
+
+    rooms = sorted(room for room in interiors if shared(visits[room]))
+    pairs = sorted(pair for pair, ids in legs.items() if shared(ids))
+    if not rooms and not pairs:
+        return None
+    involved = set().union(*(visits[k] for k in rooms), *(legs[k] for k in pairs))
+    fixed = state.get("journeys") == state["brief"]["journeys"]
+    note = ("按委托固定站序核查可调整的实际路径。" if fixed else
+            "站序来自 Analyst 房表，需对照委托原句，可退修组织或站序。")
+    return dict(code="shared_supply_waste", sequence_source="commission" if fixed else "brief",
+                rooms=rooms[:8], pairs=[list(p) for p in pairs[:8]],
+                journeys=sorted(involved)[:12], counts=dict(rooms=len(rooms), pairs=len(pairs), journeys=len(involved)),
+                review=note + "洁物或药品与污物路径共用中间空间或相邻房间对。核查隔离和时序，未判定实际交叉。")
 
 
 def assess(state, topology, *, geometry=None):
@@ -63,6 +106,9 @@ def assess(state, topology, *, geometry=None):
             if pair not in windows or pair in doors:
                 errors.append(dict(issue, peer=peer))
 
+    shared = _shared_supply_waste(state, topology, geometry)
+    if shared:
+        warnings.append(shared)
     for target, actors in rooms.items():
         for actor in actors:
             if target not in reachable[actor] and (target, actor) not in required:

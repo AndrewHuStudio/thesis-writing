@@ -4,6 +4,7 @@ The independent library's default retrieval includes remote ranking. Open only
 its published data here. Full records are for local verification, never tools'
 model-visible messages. A pinned transcription does not establish applicability.
 """
+from collections import Counter
 from contextlib import closing, contextmanager
 from hashlib import file_digest
 from pathlib import Path
@@ -12,7 +13,7 @@ import sqlite3
 from unicodedata import normalize
 
 from infrastructure.data import Denied, decode, fingerprint, require
-from services import knowledge
+from services import knowledge, knowledge_facts
 
 
 ROOT = knowledge.ROOT.parent
@@ -212,13 +213,53 @@ def _ranked(db, sources, kind, words, edition, number):
     return [row for rank, row in sorted(ranked)]
 
 
-def search(query: str, *, kind: str | None = None, limit=4, root=ROOT) -> list[dict]:
-    """Search local BM25 and exact identifiers. Only an actual miss returns []."""
+def _related(db, sources, parsed):
+    """Only split short Chinese topic queries. Never drop a source or identifier."""
+    kind, words, edition, number = parsed
+    words = list(dict.fromkeys(words))
+    labels = {knowledge.normalized(Path(s["path"]).stem) for s in sources.values()}
+    if (edition or number or kind not in (None, "clause") or not 2 <= len(words) <= 6
+            or any(w in labels or not re.fullmatch(r"[一-鿿]{2,12}", w) for w in words)):
+        return []
+    candidates, best = {}, {}
+    counts = Counter()
+    for word in words:
+        matches = _ranked(db, sources, "clause", [word], "", "")
+        for rank, row in enumerate(matches[:32]):
+            key = row["id"]
+            candidates[key] = row
+            counts[key] += 1
+            best[key] = min(best.get(key, rank), rank)
+    # Prefer overlap, then a strong match for a single term, independent of term order.
+    return [candidates[key] for key in sorted(counts, key=lambda k: (-counts[k], best[k], k))]
+
+
+def search(query: str, *, kind: str | None = None, limit=4, root=ROOT, for_agent=False) -> list[dict]:
+    """Default to exact lookup. Agent suggestions are explicitly marked and never replace hits."""
     require(type(query) is str and 0 < len(query.strip()) <= 120 and (kind is None or kind in KINDS)
             and type(limit) is int and 1 <= limit <= 10, "invalid_query")
     parsed = _query(query, kind)
     with _library(root) as (db, generation, reports, sources):
         rows = _ranked(db, sources, *parsed) if parsed else []
         verified = set()
-        return [_local_record(db, generation, reports, sources, row, Path(root).absolute(), verified)
-                for row in rows[:limit]]
+        related = for_agent and not rows and parsed is not None
+        if related:
+            rows = _related(db, sources, parsed)
+        records = []
+        for row in rows[:32 if for_agent else limit]:
+            if len(records) >= limit and row["kind"] != "clause":
+                break
+            item = _local_record(db, generation, reports, sources, row, Path(root).absolute(), verified)
+            if related:
+                item["partial_match"] = True
+            records.append(item)
+        if not for_agent:
+            return records
+        # Only the closed projection can promote an item, never a keyword alone.
+        reviewed, other = [], []
+        for item in records:
+            if knowledge_facts.interpret(item)["kind"] == "clause":
+                reviewed.append(item)
+            elif not related:
+                other.append(item)
+        return (reviewed + other)[:limit]

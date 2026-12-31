@@ -10,7 +10,7 @@ from infrastructure.deepseek import DeepSeek
 
 
 def save(folder, state):
-    data = {key: value for key, value in state.items() if key not in ("messages", "history", "recent", "call")}
+    data = {key: value for key, value in state.items() if key not in ("messages", "history", "recent", "call", "research_batch")}
     (folder / "result.tmp").write_bytes(encode(data))
     (folder / "result.tmp").replace(folder / "result.json")
     if state["status"] == "completed" and state["mode"] == "design":

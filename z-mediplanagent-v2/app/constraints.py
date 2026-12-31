@@ -1,6 +1,7 @@
 """Validate optional structured local requirements before they enter the graph."""
 from app.commission import review_text
 from infrastructure.data import require
+from services.geometry.inputs import valid_windows
 
 
 def validate(extra):
@@ -30,6 +31,10 @@ def validate(extra):
             for value in row.get(k, []):
                 label(value)
     for row in extra.get("journeys", []):
-        require(row.keys() == {"id", "actor", "stops"} and isinstance(row["stops"], list), "invalid_trip")
+        require(row.keys() - {"windows"} == {"id", "actor", "stops"} and isinstance(row["stops"], list),
+                "invalid_trip")
         for value in [row["id"], row["actor"], *row["stops"]]:
             label(value)
+        require(valid_windows(row, rooms or None), "invalid_trip_window")
+        for window in row.get("windows", []):
+            label(window["peer"])

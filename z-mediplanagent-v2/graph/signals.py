@@ -48,9 +48,16 @@ def _attempts(state):
     return trial
 
 
+NO_PROGRESS_LIMIT = 24
+
+
 def signals(state: dict) -> dict:
     role = state["role"]
     hints = {}
+    remaining = NO_PROGRESS_LIMIT - state.get("turn", 0) + state.get("progress", 0)
+    if remaining <= NO_PROGRESS_LIMIT // 2:
+        hints["无新成果剩余轮次"] = max(remaining, 0)
+        hints["提醒"] = "检索、重复核查和交接不重置上限。优先利用已有依据完成当前成果，有具体障碍及时退修。"
     assigned = [q["id"] for q in state["issues"] if q["target"] == role]
     if assigned:
         hints["本人待答"] = assigned
@@ -69,6 +76,13 @@ def signals(state: dict) -> dict:
     trial = _attempts(state)
     if trial:
         hints["本版试排"] = trial
+        suggested = [e["id"] for e in state["site"].get("entrances", []) if e.get("role") == "suggested"]
+        if suggested:
+            hints["接驳复核"] = dict(
+                建议点=suggested,
+                核对="保留接驳点、服务方向和委托限制。求解器从建议点向外门核验直线接驳，"
+                     "点坐标本身不限定门位或房间贴边。声称无法共墙前先对照 frontier.anchors[].occupied "
+                     "所示局部共墙，另核接驳距离、方向与分流。局部通过不代表整层成立。")
     elapsed = state["turn"] - state["progress"]
     if elapsed >= 12:
         hints["连续未更新设计成果轮数"] = elapsed

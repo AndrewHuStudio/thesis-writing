@@ -102,3 +102,28 @@ class Travel(TestCase):
                 args = chain(2)
                 args["topology"]["waiting_services"] = [row]
                 self.assertEqual(solve(**args)["status"], "invalid")
+
+    def test_departure_from_served_room_via_waiting_area_is_not_another_visit(self):
+        args = chain(3)
+        org, brief = args["topology"], args["brief"]
+        org["waiting_services"] = [dict(room="b", serves=["c"])]
+        brief["journeys"][0]["stops"] = ["c", "b", "a"]
+        solution = solve(**args)
+        self.assertEqual(solution["status"], "feasible", solution["conflicts"])
+        values = solution["measurements"]
+        self.assertEqual(values["journey_paths"]["out"], ["c", "b", "a"])
+        self.assertEqual(values["waiting_paths"]["b"]["c"], ["b", "c"])
+        self.assertEqual(values["waiting_journeys"]["b"]["c"], [])
+        self.assertEqual(verify(**args, candidate=solution["candidates"][0]), solution["candidates"][0]["receipt"])
+        args["site"]["entrances"][0]["role"] = "staff"
+        org["entrances"][0].update(actors=["staff"])
+        self.assertEqual(solve(**args)["conflicts"][0]["code"], "waiting_service_mismatch")
+
+    def test_departure_still_needs_an_actual_service_and_patient_door_path(self):
+        args = chain(4)
+        args["brief"]["journeys"][0]["stops"] = ["c", "b", "a"]
+        args["topology"]["waiting_services"] = [dict(room="b", serves=["d"])]
+        self.assertEqual(solve(**args)["conflicts"][0]["code"], "waiting_service_mismatch")
+        args["topology"]["waiting_services"][0]["serves"] = ["c"]
+        args["topology"]["links"][0].update(kind="window", actors=[])
+        self.assertEqual(solve(**args)["conflicts"][0]["code"], "journey_no_door_path")

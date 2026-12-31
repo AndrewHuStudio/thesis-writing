@@ -33,7 +33,8 @@ def _journey(problem, graphs, by_entry, jid, trip):
     actor, stops = trip["actor"], trip["stops"]
     graph = graphs[actor]
     rule = problem.journey_routes.get(jid, {})
-    avoid = rule.get("avoid", ())
+    avoid = set(rule.get("avoid", ()))
+    avoid.update(row["peer"] for row in trip.get("windows", ()))
     prefix = f"journey_routes[{rule['index']}]" if "index" in rule else None
 
     def issue(code, field, a, b):
@@ -71,7 +72,8 @@ class WaitingEvidence:
     journeys: dict
 
 
-def _waiting(problem, graph, journeys, offsets):
+def _waiting(problem, graph, journeys, offsets, entries):
+    public_doors = {e["room"] for e in entries if "patient" in e["actors"]}
     missing = [r for r in problem.required_waiting if r not in problem.waiting_services]
     if missing:
         return None, dict(code="waiting_service_missing", rooms=missing,
@@ -88,6 +90,11 @@ def _waiting(problem, graph, journeys, offsets):
             following = stops[start+1:]
             served = by_target.keys() & set(following)
             if not served:
+                # The verified trip is leaving a served room via the waiting area for
+                # a public doorway. Do not count the return leg as a new appointment.
+                if (start > 0 and stops[start - 1] in by_target and len(following) == 1
+                        and following[0] in public_doors):
+                    continue
                 return None, dict(code="waiting_service_mismatch", rooms=[room, *following],
                                   journey=jid, path=f"waiting_services[{i}].serves", actor="patient")
             # Keep every journey reference. The first matching trip supplies the displayed
@@ -120,14 +127,21 @@ def routes(problem, links, entries):
     graphs = {actor: {r: sorted(neighbors, key=rank.get) for r, neighbors in graph.items()}
               for actor, graph in graphs.items()}
     by_entry = {e["id"]: e for e in entries}
+    windows = {frozenset((e["a"], e["b"])) for e in links if e["kind"] == "window" and not e["actors"]}
+    doors = {frozenset((e["a"], e["b"])) for e in links if e["kind"] in DOORS}
     journeys, offsets = {}, {}
     for jid, trip in problem.journeys.items():
+        for row in trip.get("windows", ()):
+            pair = frozenset((row["room"], row["peer"]))
+            if pair not in windows or pair in doors:
+                return {}, None, dict(code="journey_window_missing" if pair not in windows else "journey_window_as_door",
+                                      journey=jid, actor=trip["actor"], rooms=[row["room"], row["peer"]])
         trace, conflict = _journey(problem, graphs, by_entry, jid, trip)
         if conflict:
             return {}, None, conflict
         journeys[jid], offsets[jid] = trace
 
-    waiting, conflict = _waiting(problem, graphs["patient"], journeys, offsets)
+    waiting, conflict = _waiting(problem, graphs["patient"], journeys, offsets, entries)
     if conflict:
         return {}, None, conflict
 

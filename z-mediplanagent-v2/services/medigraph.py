@@ -78,7 +78,7 @@ class Frequency:
         return p, self.count[coarse], self.count[full]
 
 
-def _frozen(method, spaces, data):
+def _frozen(method, spaces, data, *, budget=None):
     """Isolate Torch and its imports from V2. Never pass the operator's key to the worker."""
     project = REPOSITORY / "m-MediGraph"
     # The local macOS research environment already contains CPU Torch.
@@ -99,8 +99,9 @@ def _frozen(method, spaces, data):
         command = "import sys;sys.path.insert(0,'.');from training.predict_access import main;main()"
         env = {key: os.environ[key] for key in ("SystemRoot", "WINDIR", "TMP", "TEMP", "LOCALAPPDATA",
                                                 "USERPROFILE", "SystemDrive") if key in os.environ}
+        options = [] if budget is None else ["--budget", str(budget)]
         result = subprocess.run([str(python), "-I", "-B", "-X", "utf8", "-c", command, str(directory),
-                                 "--model", method], input=json.dumps(request).encode(), cwd=project,
+                                 "--model", method, *options], input=json.dumps(request).encode(), cwd=project,
                                 capture_output=True, timeout=120, env=env)
         if result.returncode:
             raise PredictionError("inference_failed", method=method)
@@ -110,6 +111,7 @@ def _frozen(method, spaces, data):
                 or raw["taxonomy_version"] != request["taxonomy_version"]
                 or raw["split_sha256"] != run["split_sha256"] or raw["seed"] != run["seed"]
                 or raw["nodes"] != len(spaces) or raw["scored_pairs"] != math.comb(len(spaces), 2)
+                or (budget is not None and raw["budget"] != budget)
                 or len(raw["candidates"]) != raw["budget"] or not raw["candidates"]):
             raise PredictionError("model_mismatch", method=method)
         ids = {row["id"] for row in spaces}
@@ -125,14 +127,15 @@ def _frozen(method, spaces, data):
         return dict(method=method, implementation="MediGraph frozen predict_access", run_sha256=RUN_HASH,
                     score_meaning=SCORE_MEANINGS[method], relation=RELATION, spaces=spaces, candidates=pairs,
                     **{k: raw[k] for k in ("checkpoint_sha256", "epoch", "split_sha256", "seed",
-                                           "taxonomy_version", "prior_version", "scored_pairs", "budget", "selection")})
+                                           "taxonomy_version", "prior_version", "scored_pairs", "budget", "selection",
+                                           "cutoff_tied_pairs", "cutoff_slots")})
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise PredictionError("model_unavailable", method=method) from exc
     except (KeyError, TypeError, ValueError, OverflowError) as exc:
         raise PredictionError("invalid_prediction", method=method) from exc
 
 
-def predict(method, room_ids, spaces):
+def predict(method, room_ids, spaces, *, budget=None):
     if method not in METHODS:
         raise PredictionError("model_unavailable", method=method)
     declared = {row["id"]: row for row in spaces}
@@ -147,7 +150,7 @@ def predict(method, room_ids, spaces):
                 raise PredictionError("invalid_semantics", path=f"spaces[{i}].{key}",
                                       room=space["id"], allowed=list(codes[key]))
     if method != "Frequency":
-        return _frozen(method, spaces, data)
+        return _frozen(method, spaces, data, budget=budget)
     inputs = {key: tuple(row[k] for k in FIELDS) for key, row in declared.items()}
     model = Frequency(data)
     pairs = []
@@ -181,3 +184,17 @@ def predictions(data):
                     "disclosure_denied")
     return {key: data[key] for key in ("method", "relation", "score_meaning", "candidates", "brief_version")
             if key in data}
+
+
+def expanded_mlp(room_ids, prediction):
+    """Replay the same frozen MLP ranking, extending only the research CLI's global budget."""
+    if prediction.get("method") != "MLP":
+        raise PredictionError("model_mismatch")
+    budget = min(1024, math.comb(len(room_ids), 2))
+    full = predict("MLP", room_ids, prediction["spaces"], budget=budget)
+    identity = ("run_sha256", "checkpoint_sha256", "seed", "epoch", "taxonomy_version",
+                "scored_pairs", "relation", "score_meaning")
+    if (any(full[key] != prediction.get(key) for key in identity)
+            or full["candidates"][:prediction["budget"]] != prediction["candidates"]):
+        raise PredictionError("model_mismatch")
+    return full

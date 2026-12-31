@@ -140,6 +140,25 @@ class Problem:
         return box_test(self.buildable)
 
 
+def valid_windows(trip, rooms):
+    """The front room is a real stop. The service room is outside this trip."""
+    if "windows" not in trip:
+        return True
+    windows, stops = trip["windows"], trip["stops"]
+    if not isinstance(windows, list) or not windows:
+        return False
+    pairs = set()
+    for row in windows:
+        if not isinstance(row, dict) or set(row) != {"room", "peer"}:
+            return False
+        front, back = row["room"], row["peer"]
+        if (not isinstance(front, str) or front not in stops or not isinstance(back, str)
+                or (rooms is not None and back not in rooms) or back in stops or (front, back) in pairs):
+            return False
+        pairs.add((front, back))
+    return True
+
+
 def _service_scopes(brief, topology, rooms, journeys, connections, program):
     rules = brief.get("audit", {}).get("requirements", {}).get("hard", ())
     exclusions = required_avoidance(rules, brief["rooms"], journeys)
@@ -222,13 +241,15 @@ def read(site, brief, topology):
 
     journeys = keyed(brief, "journeys", empty=True)
     for jid, trip in journeys.items():
-        supported(trip, {"id", "actor", "stops", "scenario_source"}, f"journeys.{jid}")
+        supported(trip, {"id", "actor", "stops", "scenario_source", "windows"}, f"journeys.{jid}")
         actor = label(trip.get("actor"), f"journeys.{jid}.actor")
         stops = trip.get("stops")
         require(isinstance(stops, list) and len(stops) >= 2 and
                 all(a != b for a, b in pairwise(stops)), f"journeys.{jid}.stops")
         for rid in stops:
             require(actor in room(rid, jid).access, f"journeys.{jid}.access")
+
+        require(valid_windows(trip, rooms), f"journeys.{jid}.windows")
 
     links = records(topology, "links", empty=True)
     seen = set()

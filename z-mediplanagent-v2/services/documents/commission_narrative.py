@@ -33,11 +33,27 @@ STOPPING = re.compile(r"沿途设置(?:休息[与和及])?(?:轮椅|推床|婴�
 PARKING = re.compile(r"([^,]{0,24}分流至[^,]{1,14}),另设((?:轮椅|推床|婴儿车|担架)停放处)")
 
 
+# A list in a drawing or operating instruction is not a room schedule.
+# Keep its source for review. A second mandate stays with the literal parser.
+SIMULATED_SCOPE = re.compile(
+    r"(?:项目)?(?:地块|服务人口|建设规模|业务量|接诊量)(?:[、和及与](?:地块|服务人口|建设规模|业务量|接诊量))+"
+    r"均为(?:本次)?模拟委托(?:的设定值|条件)")
+LIST_REVIEW = re.compile(
+    r"(?:请)?(?:标明|标注)[一-鿿、]{1,72}"
+    r"|(?:请)?提交(?:PDF|CAD|DXF|可编辑图纸|图纸|表格)(?:[、及和与](?:PDF|CAD|DXF|可编辑图纸|图纸|表格))+"
+    r"|(?:首层|本层)?重点满足[一-鿿、]{1,48}需求"
+    r"|按(?:使用|操作|业务)需求安排[一-鿿、]{1,48}")
+
+
 def note(text):
+    if SIMULATED_SCOPE.fullmatch(text):
+        return "context"
     if STOPPING.fullmatch(text) or WAITING_EXAMPLE.fullmatch(text):
         return "review"
     if OPERATING.search(text):
         return None
+    if LIST_REVIEW.fullmatch(text) and not re.search("另建|必设|应提供|供给|新设|设有|设立|设[一-鿿]{1,8}室", text):
+        return "review"
     if REFERENCE.fullmatch(text):
         return "context"
     if MOVEMENT.fullmatch(text):

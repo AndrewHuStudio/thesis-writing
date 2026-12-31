@@ -4,7 +4,7 @@ from importlib import import_module
 from typing import Literal
 
 from langchain_core.runnables import RunnableConfig
-from langchain_core.messages import convert_to_openai_messages
+from langchain_core.messages import AIMessage, convert_to_openai_messages
 from langchain_core.utils.function_calling import convert_to_openai_tool
 from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode
@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from infrastructure.data import Denied, decode
 from services.decisions import blockers
 from .context import messages
+from .signals import NO_PROGRESS_LIMIT
 from .coordination import link_changes, reviewer, solve_evidence, stale_product, update_issues
 from .state import Project, ROLES, identity, publish, record
 
@@ -83,6 +84,24 @@ def route(state, name, decision, team):
     return Command(goto=END, update=dict(updates, status="completed", conclusion=note))
 
 
+def _research_batch(calls, available):
+    if not 2 <= len(calls) <= 6 or any(c["name"] not in available or "state" in c["args"] for c in calls):
+        return False
+    names = {c["name"] for c in calls}
+    if len({c["id"] for c in calls}) != len(calls):
+        return False
+    if names == {"record_decision"}:
+        # Only independent additions. Amendments require their own turn and receipt.
+        fields = ("ref", "target", "effect", "peer", "actor")
+        entries = [[call["args"].get(key, "") for key in fields] for call in calls]
+        return (not any(c["args"].get("replaces") for c in calls)
+                and all(row not in entries[:i] for i, row in enumerate(entries)))
+    return (len(calls) <= 4 and names <= {
+                "check_program", "find_evidence", "read_evidence", "search_knowledge", "lookup_access"}
+            and all((c["name"], c["args"]) != (prev["name"], prev["args"])
+                    for i, c in enumerate(calls) for prev in calls[:i]))
+
+
 def role_node(model, role, team, tools):
     controls = {"pause": pause}
     if len(team) > 1:
@@ -92,8 +111,8 @@ def role_node(model, role, team, tools):
     schemas = [convert_to_openai_tool(t) for t in [*tools, *controls.values()]]
 
     def act(state: Project, config: RunnableConfig):
-        if state["turn"] - state["progress"] >= 24:
-            return route(state, "pause", pause(reason="连续 24 轮没有新设计成果，请核对卡点。"), team)
+        if state["turn"] - state["progress"] >= NO_PROGRESS_LIMIT:
+            return route(state, "pause", pause(reason=f"连续 {NO_PROGRESS_LIMIT} 轮没有新设计成果，请核对卡点。"), team)
         turn = state["turn"] + 1
         available = {tool.name for tool in tools}
         invalid = blockers(state)
@@ -107,6 +126,8 @@ def role_node(model, role, team, tools):
             available.discard("inspect_plan")
         if not state.get("prediction"):
             available.discard("publish_topology")
+        if (state.get("prediction") or {}).get("method") != "MLP":
+            available.discard("lookup_access")
         if any(e["action"] == "check_program" for e in state["events"]):
             available.discard("check_program")
         # Different arguments can yield the same failure. A handoff or new artifact resets this check.
@@ -174,16 +195,17 @@ def role_node(model, role, team, tools):
             return Command(goto=role, update=update)
         update = dict(turn=turn, last_error="")
         try:
-            if not answer.tool_calls or len(answer.tool_calls) > 1 and (
-                {x["name"] for x in answer.tool_calls} != {"check_program", "search_knowledge"}
-                or len(answer.tool_calls) != 2 or any(x["name"] not in available or "state" in x["args"] for x in answer.tool_calls)
-            ):
-                raise ValueError("请只调用一个可用工具，不能仅返回文字。")
+            if not answer.tool_calls or (len(answer.tool_calls) > 1
+                                        and not _research_batch(answer.tool_calls, available)):
+                raise ValueError("请只调用一个可用工具。只读查证最多四项。新决定可单独成组，最多六项，各项不得重复或改判。")
             call = answer.tool_calls[0]
             name, args = call["name"], call["args"]
             if name == "finish" and name not in permitted:
                 raise ValueError("请先交接待答或待他人复核的问题，当前不能结束。")
-            key = identity(state, name, args)
+            if len(answer.tool_calls) == 1:
+                key = identity(state, name, args)
+            else:
+                key = identity(state, "research_batch", [(c["name"], c["args"]) for c in answer.tool_calls])
             update["recent"] = (state["recent"] + [key])[-14:]
             if state["recent"].count(key) >= 2:
                 return Command(
@@ -196,6 +218,11 @@ def role_node(model, role, team, tools):
             if name not in available or "state" in args:
                 raise ValueError("此角色没有该工具或传入了保留字段。")
             call_message = convert_to_openai_messages(answer.model_copy(update={"content": ""}))
+            # Each tool must see the K and D identifiers allocated by its predecessors.
+            if len(answer.tool_calls) > 1 and any(
+                    c["name"] in {"find_evidence", "read_evidence", "record_decision", "lookup_access"} for c in answer.tool_calls):
+                update["research_batch"] = dict(remaining=answer.tool_calls[1:], receipts=[])
+                answer = AIMessage("", tool_calls=[call])
             return Command(goto=role + "_tools", update=update | {"messages": [answer], "call": call_message})
         except (ValidationError, ValueError) as error:
             detail = "请核对工具参数和类型。" if isinstance(error, ValidationError) else str(error)
@@ -225,13 +252,23 @@ def receive(state: Project):
         updated.update(delta)
     previous = state["history"].get(role, [])
     call = state["call"]
-    entries = previous + [[call, *convert_to_openai_messages(state["messages"])]]
     queries = state.get("searches", {}).copy()
-    for tool, result in zip(call["tool_calls"], state["messages"], strict=True):
+    for result in state["messages"]:
         if result.name == "search_knowledge":
+            tool = next(c for c in call["tool_calls"] if c["id"] == result.tool_call_id)
             query = decode(tool["function"]["arguments"]).get("query")
             if isinstance(query, str):
                 queries[query] = "已定位" if result.artifact else "无可用定位"
+    batch = state.get("research_batch") or {}
+    receipts = [*batch.get("receipts", []), *convert_to_openai_messages(state["messages"])]
+    if batch.get("remaining"):
+        first, *rest = batch["remaining"]
+        return Command(goto=role + "_tools", update=dict(
+            delta, messages=[AIMessage("", tool_calls=[first])], searches=queries,
+            research_batch=dict(remaining=rest, receipts=receipts)))
+    if batch:
+        delta["research_batch"] = {}
+    entries = previous + [[call, *receipts]]
     history = state["history"] | {role: entries[-3:]}
     return Command(goto=role, update=dict(delta, history=history, messages=[], searches=queries, call={}))
 

@@ -27,7 +27,7 @@ _FIELDS = frozenset((
 _TOOLS = frozenset((
     "find_evidence", "read_evidence", "record_decision",
     "check_program", "search_knowledge", "publish_brief", "prediction_dictionary",
-    "predict_access", "publish_topology", "solve", "inspect_plan", "pause", "transfer", "finish",
+    "predict_access", "lookup_access", "publish_topology", "solve", "inspect_plan", "pause", "transfer", "finish",
 ))
 
 

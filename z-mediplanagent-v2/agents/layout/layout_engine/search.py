@@ -4,7 +4,7 @@ from itertools import combinations, product
 from math import ceil, floor, isqrt
 
 from services.geometry.fabric import DOOR_WIDTH, WINDOW_WIDTH, build, fragments
-from services.geometry.geometry import common, overlap
+from services.geometry.geometry import SIDES, common, overlap
 from services.geometry.inputs import DOORS
 
 
@@ -154,6 +154,26 @@ def approach_origin(entry, size, bounds, padding):
                  for k in (0, 1))
 
 
+def _frontier(rid, boxes, required):
+    """Sample wall occupancy at one branch only. Contact is not clear opening width."""
+    anchors = []
+    for anchor, box in boxes.items():
+        if box not in required:
+            continue
+        occupied = []
+        for other, neighbor in boxes.items():
+            wall = common(box, neighbor)
+            if wall is not None:
+                k, coordinate, start, end = wall
+                axis = 1 - k
+                side = SIDES[2 * axis + int(box[axis + 2] == coordinate)]
+                occupied.append([other, side, end - start])
+        anchors.append(dict(anchor=anchor, min_mm=required[box], occupied=occupied[:3]))
+        if len(anchors) == 2:
+            break
+    return dict(next_room=rid, anchors=anchors, rejected=Counter())
+
+
 def search(problem, measurements, *, attempt_limit=ATTEMPTS, decisions=()):
     adjacent = {rid: set() for rid in problem.rooms}
     approaches = Counter(entry["room"] for entry in problem.entries)
@@ -178,11 +198,13 @@ def search(problem, measurements, *, attempt_limit=ATTEMPTS, decisions=()):
     rank = {rid: i for i, rid in enumerate(problem.rooms)}
     counts = Counter()
     failed_entries, empty_by_room = Counter(), Counter()
+    probed = set()
+    frontier, frontier_depth = None, -1
     measurements.update(attempts=0, attempt_limit=attempt_limit, rejected=counts,
                         deepest_placed=0, dimension_probes=0, work=0, work_limit=WORK_LIMIT)
 
     def place(limit, deadline, align=False):
-        nonlocal truncated
+        nonlocal truncated, frontier, frontier_depth
         placed = {rid: i for i, rid in enumerate(boxes)} if align else None
 
         def priority(rid):
@@ -206,6 +228,18 @@ def search(problem, measurements, *, attempt_limit=ATTEMPTS, decisions=()):
         for key in sorted(adjacent[rid] & boxes.keys(), key=rank.get):
             width = widths[frozenset((rid, key))]
             required[boxes[key]] = width + 2 * (padding + 1) if width else 1
+        # Keep the first branch at the greatest depth reached. Later backtracking
+        # must not mix a shallower failure into this branch's evidence.
+        sample = None
+        if len(boxes) > frontier_depth:
+            frontier_depth = len(boxes)
+            frontier = sample = _frontier(rid, boxes, required)
+
+        def reject(reason):
+            counts[reason] += 1
+            if sample is not None:
+                sample["rejected"][reason] += 1
+
         anchors = list(required) or list(boxes.values())
         sizes = set()
         seen = set()
@@ -219,6 +253,7 @@ def search(problem, measurements, *, attempt_limit=ATTEMPTS, decisions=()):
                 return None
             if (w, h) in sizes:
                 continue
+            probed.add(rid)
             sizes.add((w, h))
             measurements["dimension_probes"] += 1
             before = measurements["attempts"]
@@ -244,13 +279,13 @@ def search(problem, measurements, *, attempt_limit=ATTEMPTS, decisions=()):
                 seen.add(box)
                 measurements["attempts"] += 1
                 if any(not common(box, other) for other in required):
-                    counts["interfaces"] += 1
+                    reject("interfaces")
                     continue
                 if any(overlap(box, other) for other in boxes.values()):
-                    counts["overlap"] += 1
+                    reject("overlap")
                     continue
                 if not problem.covers_box(box):
-                    counts["site_boundary"] += 1
+                    reject("site_boundary")
                     continue
                 work = (len(boxes) + 1) ** 2
                 if measurements["work"] + work > WORK_LIMIT:
@@ -260,7 +295,7 @@ def search(problem, measurements, *, attempt_limit=ATTEMPTS, decisions=()):
                 boxes[rid] = box
                 geometry, issue = build(problem, boxes, failed_entries=failed_entries)
                 if issue:
-                    counts[issue] += 1
+                    reject(issue)
                     measurements["last_conflict"] = dict(check=issue, room=rid,
                                                          related_rooms=sorted(adjacent[rid] & boxes.keys()))
                     del boxes[rid]
@@ -282,7 +317,7 @@ def search(problem, measurements, *, attempt_limit=ATTEMPTS, decisions=()):
             # Charge the empty domain too, so it cannot hide unbounded work.
             if measurements["attempts"] == before:
                 measurements["attempts"] += 1
-                counts["empty_domain"] += 1
+                reject("empty_domain")
                 empty_by_room[rid] += 1
                 empty += 1
             if align and len(sizes) >= 2:
@@ -316,6 +351,11 @@ def search(problem, measurements, *, attempt_limit=ATTEMPTS, decisions=()):
         if not truncated:
             break
         limit *= 4
+    if frontier is not None:
+        frontier["rejected"] = dict(frontier["rejected"])
+        measurements["frontier"] = frontier
+        missing = [rid for rid in problem.rooms if rid not in probed]
+        measurements["unprobed"] = dict(count=len(missing), sample=missing[:4])
     if failed_entries:
         measurements["failed_entries"] = [dict(entry=e, room=r, count=n)
                                           for (e, r), n in failed_entries.most_common(3)]

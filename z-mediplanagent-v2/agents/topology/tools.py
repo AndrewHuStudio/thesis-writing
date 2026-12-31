@@ -11,7 +11,7 @@ from services.geometry.access import check_access
 from services.geometry.service_access import assess
 from services.geometry.inputs import DOORS, read
 from services.geometry.precheck import check_area, organization_conflict
-from services.medigraph import FIELDS, PREFERRED, PredictionError, predict, predictions, taxonomy
+from services.medigraph import FIELDS, PREFERRED, PredictionError, expanded_mlp, predict, predictions, taxonomy
 
 
 def _json(value):
@@ -53,6 +53,48 @@ def predict_access(state: Annotated[dict, InjectedState], spaces: list[dict],
     return "仅作人员直通排序建议，须结合权限与业务评议。" + _json(public), {"prediction": record}
 
 
+@tool(response_format="content_and_artifact")
+def lookup_access(state: Annotated[dict, InjectedState], target: str, actor: Literal["patient", "staff"]):
+    """指定房间 ID 和人员，补查双方有权限的 MLP 直通软参考，最多六对。仅 official=true 可列入 reviews。"""
+    brief, prediction = state.get("brief"), state.get("prediction")
+    if (not brief or not prediction or prediction.get("method") != "MLP"
+            or prediction.get("brief_digest") != fingerprint(brief)):
+        return "当前房表无对应冻结 MLP，不能补查。", None
+    rooms = {row["id"]: row["access"] for row in brief["rooms"]}
+    if actor not in ("patient", "staff") or actor not in rooms.get(target, ()):
+        return "请核对房间 ID 和患者或医护的进入权限。", None
+    eligible = {room for room, access in rooms.items() if room != target and actor in access}
+    for trip in brief.get("journeys", []):
+        for window in trip.get("windows", []):
+            if target in (window["room"], window["peer"]):
+                eligible.difference_update((window["room"], window["peer"]))
+    for row in state.get("decisions") or ():
+        if (row.get("effect") == "service_window" and row.get("status") == "adopt"
+                and row.get("brief_digest") == prediction["brief_digest"]
+                and target in (row["target"], row["peer"])):
+            eligible.difference_update((row["target"], row["peer"]))
+    try:
+        full = expanded_mlp(list(rooms), prediction)
+    except (PredictionError, KeyError, TypeError):
+        return "同版冻结排序无法核验，请交 Lead 核实，不切换模型。", None
+    ranked = []
+    for rank, item in enumerate(full["candidates"], 1):
+        if target not in (item["a"], item["b"]):
+            continue
+        peer = item["b"] if target == item["a"] else item["a"]
+        if peer in eligible:
+            ranked.append(dict(peer=peer, score=item["score"], official=rank <= prediction["budget"]))
+    peers = ranked[:6]
+    return _json(dict(target=target, actor=actor, method="MLP", score_meaning=full["score_meaning"],
+                      peers=peers, eligible=len(eligible), covered=len(ranked),
+                      tied_omitted=sum(r["score"] == peers[-1]["score"] for r in ranked[6:]),
+                      global_truncated=full["budget"] < full["scored_pairs"],
+                      global_tied_omitted=full["cutoff_tied_pairs"] - full["cutoff_slots"],
+                      note="按人员权限排除行程及已采纳传递窗后排序。covered/eligible 是补查覆盖，最多展示六项。"
+                           "同分按 ID 排列，遗漏不代表禁止。仅 official=true 可列入 reviews。"
+                           "分数不证明通行或必须开门，另核授权路径、业务和私密性。")), None
+
+
 def _review(candidates, reviews, links):
     offered = {frozenset((r["a"], r["b"])) for r in candidates}
     passage = {frozenset((r["a"], r["b"])) for r in links if r["kind"] in DOORS
@@ -79,7 +121,7 @@ def publish_topology(state: Annotated[dict, InjectedState], links: list[dict], e
     """提交完整组织。links 每项为 {a,b,kind,actors,reason}，kind 可选 door/controlled_door/window/wall/indirect。
     entrances 逐入口 {id,room,actors}。actors 是通行人群字符串数组。strategy 说明组织及修订。
     journey_routes 按行程 {journey,entrance?,via?,avoid?} 绑定实际到达入口或避让房间。无值字段省略，via 与 avoid 是非空房间 ID 数组，via 需要入口。
-    waiting_services 每项 {room,serves}，候诊室 ID 和服务房间 ID 数组。
+    waiting_services 每项 {room,serves}，候诊室 ID 和患者实际进入的服务房间 ID 数组。行程 windows 必须以无人员 window 连接 room 与 peer。
     reviews 逐条评议关键预测候选 {a,b,decision,reason}，decision 用 accept 或 reject。"""
     brief, prediction = state.get("brief"), state.get("prediction")
     if not brief or not prediction or prediction.get("brief_digest") != fingerprint(brief):
@@ -109,9 +151,9 @@ def publish_topology(state: Annotated[dict, InjectedState], links: list[dict], e
             return "组织存在冲突。请调整或反馈。" + _json(dict(conflict=conflict, **measurements)), None
     except (Denied, ValueError, KeyError, TypeError, OverflowError) as error:
         return f"拓扑未提交。请检查字段及两端通行权限。{str(error)[:220]}", None
-    note = "请核对声明权限未通达或窗口与人员门的区别。" + _json(service["warnings"]) if service["warnings"] else ""
+    note = "请复核通行诊断，区分路径共用、权限未通达与窗口误用。" + _json(service["warnings"]) if service["warnings"] else ""
     return (f"拓扑已提交。{len(links)} 条关系，{len(entrances)} 个入口，"
             f"已评议 {len(reviews)} 对，未评议 {remaining} 对。待布局求解。{note}", {"topology": organization})
 
 
-TOOLS = [*RESEARCH_TOOLS, prediction_dictionary, predict_access, publish_topology]
+TOOLS = [*RESEARCH_TOOLS, prediction_dictionary, predict_access, lookup_access, publish_topology]

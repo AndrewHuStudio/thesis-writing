@@ -8,6 +8,7 @@ from langgraph.prebuilt import InjectedState
 from agents.knowledge import TOOLS as RESEARCH_TOOLS
 from infrastructure.data import Denied, require
 from services import knowledge
+from services.geometry.inputs import valid_windows
 from services.documents.requirements import bind
 
 ACTORS = {"patient", "staff", "clean", "dirty", "specimen", "medicine"}
@@ -83,8 +84,8 @@ def _check_trips(rooms, trips):
     seen = set()
     permissions = {row["id"]: row["access"] for row in rooms}
     for trip in trips:
-        require(isinstance(trip, dict) and set(trip) == {"id", "actor", "stops"},
-                "每条行程需 id,actor,stops")
+        require(isinstance(trip, dict) and set(trip) - {"windows"} == {"id", "actor", "stops"},
+                "每条行程需 id,actor,stops，窗口办理另附 windows")
         rid, actor, stops = trip["id"], trip["actor"], trip["stops"]
         require(_text(rid) and rid not in seen and isinstance(stops, list) and len(stops) >= 2,
                 "行程需唯一 id 和至少两站")
@@ -92,6 +93,8 @@ def _check_trips(rooms, trips):
         for i, stop in enumerate(stops):
             require(_text(stop) and actor in permissions.get(stop, []) and (not i or stop != stops[i - 1]),
                     f"行程 {rid} 在站点 {stop} 重复、缺失或没有对应 access")
+        require(valid_windows(trip, permissions),
+                f"行程 {rid} 的 windows 需列不重复的 {{room,peer}}，room 在 stops 中，后台 peer 不进站。")
 
 
 @tool(response_format="content_and_artifact")
@@ -100,7 +103,8 @@ def publish_brief(state: Annotated[dict, InjectedState], rooms: list[dict], rati
     """提交全量房表。每项必含 id,department,function,access 字符串数组。已有硬房表按 id 原样继承
     name,min_area,max_area,min_side，否则逐房补全。rationale 说明设计依据、假设和修改。
     rooms 只放室内逐房条目，数值须为正，不能另加字段。室外和半室外要求分别放入 site_items，每项仅 id,name,requirement 三个字符串，保留面积、用途和衔接条件。
-    journeys 仅提交有依据的室内行程，每项仅 id,actor,stops。actor 使用 access 中对应英文值，stops 为房间 ID 数组。"""
+    journeys 仅提交有依据的室内行程，每项 id,actor,stops。actor 使用 access 中对应英文值，stops 只列人员进入的房间 ID。
+    窗口办理可另附 windows 数组，每项 {room,peer}。room 是 stops 中实际停留的服务侧，peer 是不进入的后台。"""
     try:
         require(_text(rationale), "请说明功能划分、服务对象和修改理由")
         schedule = _room_list(rooms, state.get("requirements") or [])

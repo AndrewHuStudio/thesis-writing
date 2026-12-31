@@ -34,14 +34,19 @@ def _feedback(solution):
             details["rejected"] = measurements["rejected"]
             message += ("empty_domain 指该尺寸未产生新位置试验。按房间、失败入口各列前三，"
                         "入口所接房间可能与当时正在放入的房间不同。末次冲突仅供定位。")
+        if measurements.get("frontier"):
+            message += ("frontier 仅示最深分支一例，列下一房、最多两处接面最小试探长度及各前三段"
+                        "已占共墙[房间,相对方向,毫米]。分支内 rejected 为空表示未记录拒绝。"
+                        "unprobed 为全程未试尺寸的房数及前四例。")
     else:
         message = "输入不符合几何接口，请联系上游核对字段。"
         details = dict(code=conflict["code"])
     for key in ("minimum_area", "buildable_area", "deepest_placed", "attempts", "failed_entries",
-                "empty_by_room", "last_conflict"):
+                "empty_by_room", "last_conflict", "frontier", "unprobed"):
         if key in measurements:
             details[key] = measurements[key]
-    return f"{status} · {message} {json.dumps(details, ensure_ascii=False)}", None
+    payload = json.dumps(details, ensure_ascii=False, separators=(",", ":"))
+    return f"{status} · {message} {payload}", None
 
 
 @tool(response_format="content_and_artifact")

@@ -29,6 +29,7 @@ class Project(TypedDict, total=False):
     messages: list
     history: dict
     call: dict
+    research_batch: dict
     searches: dict
     evidence: list
     references: list

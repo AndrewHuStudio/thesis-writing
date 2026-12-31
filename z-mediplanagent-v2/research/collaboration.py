@@ -14,7 +14,7 @@ ROLES = {"lead": "Lead", "analyst": "Analyst", "topology": "Topology", "layout":
 ACTIONS = {
     "find_evidence": "定位资料", "read_evidence": "核查依据", "record_decision": "登记决定",
     "check_program": "核对委托", "search_knowledge": "检索依据", "publish_brief": "提交房表",
-    "prediction_dictionary": "查询语义词典", "predict_access": "预测空间联系",
+    "prediction_dictionary": "查询语义词典", "predict_access": "预测空间联系", "lookup_access": "补查人员直通排序",
     "publish_topology": "提交空间关系", "solve": "几何试排", "inspect_plan": "独立复核",
     "transfer": "交接", "pause": "暂停", "finish": "完成", "resume": "人工恢复",
     "feedback": "人工反馈", "invalid": "调用被拒",

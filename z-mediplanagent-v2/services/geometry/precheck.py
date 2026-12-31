@@ -57,7 +57,8 @@ def organization_conflict(problem: Problem, *, single_box=True):
     return conflict
 
 
-ROUTE_CONFLICTS = {"arrival_no_path", "arrival_not_authorized", "journey_avoidance",
+ROUTE_CONFLICTS = {"journey_window_missing", "journey_window_as_door",
+                   "arrival_no_path", "arrival_not_authorized", "journey_avoidance",
                    "waiting_service_missing", "waiting_service_no_path", "waiting_service_mismatch"}
 
 

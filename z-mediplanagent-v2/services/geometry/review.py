@@ -21,6 +21,7 @@ def review(site, brief, topology, candidate):
         room_areas=values["room_areas"], floor_area=values["floor_area"],
         openings=len(geometry["openings"]), entrances=len(geometry["entrances"]),
         journey_spans=spans,
+        window_stops={jid: trip["windows"] for jid, trip in problem.journeys.items() if trip.get("windows")},
     )
 
 
@@ -35,6 +36,8 @@ def inspect_project(state):
             report["pending"] = [*report["pending"], "site_items_not_drawn"]
         access = check_access(state["candidate"], state.get("access_rules", []))
         service = assess(state, state["topology"], geometry=state["candidate"]["geometry"])
+        if any(row["code"] == "shared_supply_waste" for row in service["warnings"]):
+            report["pending"] = [*report["pending"], "shared_supply_waste"]
         report.update(access=access, service_access=service, ok=access["ok"] and not service["errors"])
     apply_review(state, report)
     return report
