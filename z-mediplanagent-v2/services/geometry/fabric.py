@@ -11,6 +11,19 @@ DOOR_WIDTH = 1000
 WINDOW_WIDTH = 800
 
 
+def opening_lengths(problem):
+    """A continuous opening must fit between the protected endpoints of a real common wall."""
+    spans = {}
+    margin = 2 * ((problem.column_size+1)//2 + 1)
+    for link in problem.links:
+        kind = link["kind"]
+        if kind in DOORS or kind == "window":
+            pair = frozenset((link["a"], link["b"]))
+            width = DOOR_WIDTH if kind in DOORS else WINDOW_WIDTH
+            spans[pair] = max(spans.get(pair, 0), width+margin)
+    return spans
+
+
 def metres(values):
     return [v / 1000 for v in values]
 

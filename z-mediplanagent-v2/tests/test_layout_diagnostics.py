@@ -82,3 +82,19 @@ class LayoutDiagnostics(unittest.TestCase):
         self.assertIsNotNone(search(read(**chain(8)), stats, attempt_limit=12))
         self.assertNotIn("frontier", stats)
         self.assertNotIn("unprobed", stats)
+
+    def test_resumed_role_can_check_all_contacts_before_retrying_the_same_revision(self):
+        from test_face_capacity import fan
+        args = fan([3] * 9, side=2, area=11)
+        state = initial("接面复核", args["site"], [], "design") | args
+        state.update(versions=dict(brief=1, topology=1), turn=3, events=[
+            dict(turn=2, role="layout", action="solve", versions=dict(brief=1, topology=1),
+                 note='unknown · 试排 {"code":"attempt_limit"}')])
+        for role in ("topology", "layout", "lead"):
+            view = json.loads(messages(state | {"role": role})[1]["content"])
+            diagnostic = view["协作提示"]["整组接面复核"]
+            self.assertEqual(diagnostic["room"], "hub")
+            self.assertEqual(len(diagnostic["neighbors"]), 9)
+            self.assertIn("角", diagnostic["explanation"])
+        state.update(role="topology", versions=dict(brief=1, topology=2))
+        self.assertNotIn("整组接面复核", messages(state)[1]["content"])

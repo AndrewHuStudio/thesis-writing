@@ -31,23 +31,45 @@ def _describes_window(reason):
     return bool(re.search(r"(?:窗口|传递窗|传物窗)(?:作|用|供|为|即|允许|可供|可达|通行|$)", clause))
 
 
-def _shared_supply_waste(state, topology, geometry):
+def _service_routes(state, topology, geometry):
     """Compare authorized route traces, without assuming simultaneous use or distinct doors."""
     trips = {trip["id"]: trip["actor"] for trip in state["brief"].get("journeys", [])}
     supply = {"clean", "medicine"}
     actors = set(trips.values())
-    if "dirty" not in actors or not actors & supply:
-        return None
+    if not actors & (supply | {"dirty"}):
+        return []
     problem = read(state["site"], state["brief"], topology)
     openings = geometry["openings"] if geometry is not None else problem.links
     entries = geometry["entrances"] if geometry is not None else problem.entries
     paths, _, conflict = routes(problem, openings, entries)
     if conflict:
-        return None  # The route validator reports the blocking problem first.
+        return []  # The route validator reports the blocking problem first.
+    fixed = state.get("journeys") == state["brief"]["journeys"]
+    source = "commission" if fixed else "brief"
+    warnings = []
     visits, interiors, legs = {}, set(), {}
     for jid, path in paths.items():
         if trips[jid] not in supply | {"dirty"}:
             continue
+        # A planned return may serve a purpose. Flag only a reversal introduced by routing.
+        stops = problem.journeys[jid]["stops"]
+        rule = problem.journey_routes.get(jid, {})
+        if rule.get("entrance"):
+            start = next(e["room"] for e in entries if e["id"] == rule["entrance"])
+            stops = [start, *rule["via"], *stops]
+        # Each leg ends on its first visit to the requested stop. A via and
+        # the first stop can name the same room, sharing one path position.
+        planned = set()
+        position = 0
+        for stop in stops:
+            position = path.index(stop, position)
+            planned.add(position)
+        for i, (a, b, c) in enumerate(zip(path, path[1:], path[2:])):
+            if a == c and not {i, i + 1, i + 2} <= planned:
+                warnings.append(dict(code="service_backtrack", sequence_source=source,
+                                     journey=jid, actor=trips[jid], rooms=[a, b, c],
+                                     review="相邻站点间的实际通路产生折返。核查站序来源、穿行空间及分流。"))
+                break
         for room in path:
             visits.setdefault(room, set()).add(jid)
         interiors.update(path[1:-1])
@@ -61,15 +83,15 @@ def _shared_supply_waste(state, topology, geometry):
     rooms = sorted(room for room in interiors if shared(visits[room]))
     pairs = sorted(pair for pair, ids in legs.items() if shared(ids))
     if not rooms and not pairs:
-        return None
+        return warnings
     involved = set().union(*(visits[k] for k in rooms), *(legs[k] for k in pairs))
-    fixed = state.get("journeys") == state["brief"]["journeys"]
     note = ("按委托固定站序核查可调整的实际路径。" if fixed else
             "站序来自 Analyst 房表，需对照委托原句，可退修组织或站序。")
-    return dict(code="shared_supply_waste", sequence_source="commission" if fixed else "brief",
-                rooms=rooms[:8], pairs=[list(p) for p in pairs[:8]],
-                journeys=sorted(involved)[:12], counts=dict(rooms=len(rooms), pairs=len(pairs), journeys=len(involved)),
-                review=note + "洁物或药品与污物路径共用中间空间或相邻房间对。核查隔离和时序，未判定实际交叉。")
+    shared_issue = dict(
+        code="shared_supply_waste", sequence_source=source, rooms=rooms[:8], pairs=[list(p) for p in pairs[:8]],
+        journeys=sorted(involved)[:12], counts=dict(rooms=len(rooms), pairs=len(pairs), journeys=len(involved)),
+        review=note + "洁物或药品与污物路径共用中间空间或相邻房间对。核查隔离和时序，未判定实际交叉。")
+    return [shared_issue, *warnings]
 
 
 def assess(state, topology, *, geometry=None):
@@ -106,9 +128,7 @@ def assess(state, topology, *, geometry=None):
             if pair not in windows or pair in doors:
                 errors.append(dict(issue, peer=peer))
 
-    shared = _shared_supply_waste(state, topology, geometry)
-    if shared:
-        warnings.append(shared)
+    warnings.extend(_service_routes(state, topology, geometry))
     for target, actors in rooms.items():
         for actor in actors:
             if target not in reachable[actor] and (target, actor) not in required:

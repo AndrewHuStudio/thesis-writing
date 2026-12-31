@@ -59,3 +59,29 @@ class ServiceOverlap(unittest.TestCase):
         self.assertEqual(issue(args | {"journeys": args["brief"]["journeys"]})["sequence_source"],
                          "commission")
         self.assertEqual(issue(args | {"journeys": []})["sequence_source"], "brief")
+
+    def test_new_links_can_force_an_unlisted_return_despite_reachable_stops(self):
+        args = supply()
+        trip = dict(id="out", actor="dirty", stops=["b", "a", "c"])
+        args["brief"]["journeys"] = [trip]
+        report = assess(args, args["topology"])
+        self.assertEqual(report["errors"], [])
+        warning = next(w for w in report["warnings"] if w["code"] == "service_backtrack")
+        self.assertEqual(warning["journey"], "out")
+        self.assertEqual(warning["rooms"], ["b", "a", "b"])
+        self.assertEqual(warning["sequence_source"], "brief")
+        trip["stops"] = ["b", "a", "b", "c"]
+        self.assertNotIn("service_backtrack", str(assess(args, args["topology"])))
+
+    def test_a_planned_reversal_does_not_hide_an_extra_one_later(self):
+        args = supply()
+        args["brief"]["journeys"] = [dict(id="out", actor="dirty", stops=["b", "a", "b", "a", "c"])]
+        report = assess(args, args["topology"])
+        self.assertIn("service_backtrack", str(report["warnings"]))
+
+    def test_assigned_entrance_and_via_are_part_of_a_planned_reversal(self):
+        args = supply()
+        args["brief"]["journeys"] = [dict(id="out", actor="dirty", stops=["b", "c"])]
+        args["topology"]["journey_routes"] = [dict(journey="out", entrance="north", via=["a"])]
+        report = assess(args, args["topology"])
+        self.assertNotIn("service_backtrack", str(report["warnings"]))

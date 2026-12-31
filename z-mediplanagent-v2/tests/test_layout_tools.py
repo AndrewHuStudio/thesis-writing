@@ -112,3 +112,25 @@ class LayoutTools(unittest.TestCase):
                 self.assertGreater(stats["rejected"]["entrances"], 0)
                 self.assertEqual(stats["failed_entries"], [
                     dict(entry="south", room="a", count=stats["rejected"]["entrances"])])
+
+    def test_contact_proof_reaches_layout_without_spending_a_search_or_suggesting_a_waiver(self):
+        from json import loads
+        from test_face_capacity import fan
+        from services.geometry.precheck import organization_conflict
+        from services.geometry.inputs import read
+
+        state = fan([3] * 9, side=2, area=11)
+        result = call(state, [])
+        self.assertIsNone(result.artifact)
+        self.assertTrue(result.content.startswith("infeasible"), result.content)
+        detail = loads(result.content[result.content.index("{"):])
+        self.assertEqual(detail["code"], "rectangle_face_capacity")
+        self.assertEqual(detail["scope"], "single_axis_aligned_box_corner_posts")
+        self.assertEqual(detail["owner"], "Topology")
+        self.assertEqual(detail["room"], "hub")
+        self.assertEqual(detail["interface_count"], 9)
+        self.assertGreater(detail["area_lower_m2"], detail["max_area_m2"])
+        self.assertNotIn("attempts", detail)
+        problem = read(**state)
+        self.assertIsNone(organization_conflict(problem, single_box=False))
+        self.assertEqual(organization_conflict(problem)["code"], detail["code"])

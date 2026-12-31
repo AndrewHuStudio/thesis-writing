@@ -115,17 +115,23 @@ def messages(state, *, invalid=None):
             for r in state["decisions"]]
         if failed:
             visible["依据失效"] = failed
+    hints = signals(state)
     if state.get("topology") and role in ("lead", "topology", "layout"):
         from services.geometry.service_access import assess
         org = state["topology"]
         if "entrances" in org and "links" in org and state.get("brief") and state.get("site"):
             service = assess(state, org)
+            if "本版试排" in hints:
+                # A resumed project may predate the rectangular contact check.
+                from services.geometry.face_capacity import contact_shortage
+                from services.geometry.inputs import read
+                if proof := contact_shortage(read(state["site"], state["brief"], org)):
+                    hints["整组接面复核"] = proof
             if service["errors"] or service["warnings"]:
                 visible["通行诊断"] = dict(errors=service["errors"], warnings=service["warnings"][:12],
                                        warning_count=len(service["warnings"]))
     visible["场地"] = state["site"]
     visible.update(summary(state))
-    hints = signals(state)
     if state.get("awaiting") and visible.get("近期交接"):
         hints["上轮交接已复核"] = list(visible["近期交接"][-1]["已复核"])
         hints["核实规则"] = "只认实际登记，口头闭合无效。过期答复优先按下列责任人分批退回，只填 reopen 和 reason，不填同号 checks。"

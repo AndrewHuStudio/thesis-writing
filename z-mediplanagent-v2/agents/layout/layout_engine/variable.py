@@ -7,10 +7,10 @@ from fractions import Fraction
 from itertools import product
 from math import ceil, floor
 
+from services.geometry.fabric import opening_lengths
 from services.geometry.geometry import box_test
 from services.geometry.regions import Region
 from .domains import Choice, CELL_WORK, neighbors, perimeter
-from .propagation import opening_lengths
 
 
 def lengths(room, depth, extent):

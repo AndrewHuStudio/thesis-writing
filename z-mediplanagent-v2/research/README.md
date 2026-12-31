@@ -2,6 +2,25 @@
 
 在 `z-mediplanagent-v2/` 下运行以下命令。研究工具用于离线准备和复核。四个角色通过[专业工具](../agents/knowledge.py)查询结构索引，按权限接收检查提示。原件和转录保留在本机。Analyst 还可使用原来的页码定位。Topology 经 [MediGraph 接口](../services/medigraph.py)获取候选关系。
 
+## 对照同一版拓扑与整层平面
+
+[plan_sheets.py](plan_sheets.py) 读取有房表、场地和拓扑的本地任务快照。下面的 `STATE` 是已核对轮次的 JSON 文件路径，`OUT` 是准备写入的新目录。每次生成 `topology.svg` 和 `plan.svg`，不覆盖原图或更新任务。未给 `--trial` 时要求已有候选并通过原有回读。用 A3 横向原尺寸打印，检查总尺寸与标注比例。正式选案和出图仍走应用入口。
+
+```sh
+python -I -B research/plan_sheets.py "$STATE" "$OUT" --scale 100
+```
+
+缺少候选时，可用 [contact_trial.py](contact_trial.py) 检查整层接面。变量 `CP` 指向单独安装了 `ortools==9.15.6755` 的研究环境解释器。使用两个尚不存在的目录。有 `trial.json` 才能执行第二步。
+
+```sh
+"$CP" -I -B research/contact_trial.py "$STATE" "$OUT/contact"
+python -I -B research/plan_sheets.py "$STATE" "$OUT/sheets" --trial "$OUT/contact/trial.json"
+```
+
+离线搜索按矩形房间、入口来向和已选室内行程取样，优先满足更多接面，再比较包围框内空余面积。默认步长取柱宽，可用 `--step-mm` 指定。单线程，种子 0，确定性时间上限 44，另限 90 秒。记录每次中间解和原始构造检查结果。网格无样本不能证明原题无解，预算也不能与正式试排直接比较。
+
+复画时只认同版输入摘要和毫米坐标，按原拓扑重算开口，标出缺口。部分坐标只画已放置空间。即使所有房间、门和行程齐全，离线图也不能写入候选、代替 Lead 复核或用于选案。输入、记录与图纸留在本机。
+
 ## 用原有 MediGraph 模型验证 V2
 
 保持同级的 [MediGraph](../../m-MediGraph/README.md) 目录和已检出的 Git LFS 权重。使用 [V2 运行说明](../README.md) 中能运行冻结推理的 Python 环境。macOS 的当前解释器需要安装 CPU Torch，Windows 的预测进程使用仓库根目录的 `.venv/gcn-win/Scripts/python.exe`。

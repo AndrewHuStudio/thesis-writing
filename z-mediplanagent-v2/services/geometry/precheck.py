@@ -2,6 +2,7 @@
 from fractions import Fraction
 
 from .circulation import routes
+from .face_capacity import contact_shortage
 from .geometry import twice_area
 from .inputs import Problem
 
@@ -49,6 +50,8 @@ def check_organization_graph(problem: Problem, *, single_box=True):
     if rooms:
         return {}, None, dict(code="rectangle_contact_conflict", owner="Topology",
                               rooms=rooms, scope="single_axis_aligned_box")
+    if single_box and (shortage := contact_shortage(problem)):
+        return {}, None, shortage
     return journeys, waiting, None
 
 
@@ -65,6 +68,13 @@ ROUTE_CONFLICTS = {"journey_window_missing", "journey_window_as_door",
 def repair_summary(conflict):
     # Only independently established input conflicts; never classify search exhaustion.
     code = conflict.get("code")
+    if code == "rectangle_face_capacity":
+        fields = ("room", "neighbors", "interface_count", "entrance_count", "column_size_mm",
+                  "min_side_mm", "opening_mm", "area_lower_m2", "max_area_m2", "explanation")
+        if (conflict.get("owner") != "Topology" or conflict.get("scope") != "single_axis_aligned_box_corner_posts"
+                or not all(k in conflict for k in fields)):
+            return None
+        return {k: conflict[k] for k in ("owner", "code", "scope", *fields)}
     owner = {"minimum_exceeds_buildable": "Analyst", "journey_no_door_path": "Topology",
              **dict.fromkeys(ROUTE_CONFLICTS, "Topology"),
              "rectangle_contact_conflict": "Topology",

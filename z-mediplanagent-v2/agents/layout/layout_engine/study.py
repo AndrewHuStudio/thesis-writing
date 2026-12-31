@@ -2,14 +2,14 @@
 from collections import Counter
 from math import ceil
 
-from services.geometry.fabric import fit_regions, metres
+from services.geometry.fabric import fit_regions, metres, opening_lengths
 from services.geometry.inputs import read, require, Unsupported
 from services.geometry.precheck import check_area, conflicting_contacts, organization_conflict
 from services.geometry.regions import outdoor_record
 from services.geometry.verification import inspect
 from .domains import domains, pitches_for, variables
 from .local_fabric import extend
-from .propagation import (capacity_shortage, contact_capacity, opening_lengths, proof_persists, square_capacity,
+from .propagation import (capacity_shortage, contact_capacity, proof_persists, square_capacity,
                           unsupported_court, unsupported_void, wall_capacity)
 from .search import ATTEMPTS, WORK_LIMIT, can_descend, search as contact_search
 from .variable import variable_domains
