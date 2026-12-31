@@ -2,8 +2,9 @@
 from functools import lru_cache
 from pathlib import Path
 
-from infrastructure.data import encode
+from infrastructure.data import decode, encode
 from .coordination import summary
+from .signals import signals
 
 MODES = {
     "solo": "独立需求策划。核对原委托，检索本地知识，计算面积，发布房表，读回工具结果后自己 finish。",
@@ -17,15 +18,32 @@ GUIDE = """交接 reason 和说明简洁，建议每条在 150 字以内，已�
 委托行程序列为空数组时没有专项行程，不能用通行要求编造 journeys。
 本专业工作完成后用 transfer 交接，target 为小写角色，reason 说明成果和下一步任务。专业间允许直接提问和反馈。
 仅把阻塞当前工作的一个新问题写入 issue，直接交给能处理的 target，需统筹的交 lead。一般待核项写入成果说明。不要重复登记、转抄旧问题，或把多项任务塞进同一编号。
-本人是责任人时用 resolved 列出已处理编号，在 reason 说明改动和依据，交还提问方或 lead 复核。提问方或非答复人 lead 应独立对照最新成果，在 checks 填写编号和实际复核证据后关闭；未解决用 reopen 沿原编号退回责任人。不得凭换版宣布解决。
-历史摘要只供追溯，现行字段为准。遇到重复失败，说明失败证据、已试策略和具体请求，可转交其他专业或请 lead 协调。
-上游更新使下游旧成果自动失效。不得依据旧版完成任务。无法在原约束内继续时调用 pause 说明原因。
+本人负责的原问题若需另一专业答复，用 refer 保留编号并改派给 target，不能转给提问者。仅咨询时无需改派。处理后用 resolved 列编号，reason 给依据，优先交还提问者或未参与答复的 lead 独立复核。复核时检查原问题全部条件，在 checks 逐条写明核对的现行对象、方法和结果；有遗漏、版本过期或证据不足则用 reopen 原号退回责任人，在 reason 指出还缺什么。未得到实际候选不可确认布局成功。
+先核对协作提示和近期交接。每次接手主动对照委托与成果寻找遗漏。跨专业取舍或多次无进展时，及早带上版本、失败证据和可选处置请 lead 裁决，不必等到工具被禁用。裁决和改派都不会关闭问题。只针对当前证据决定下一步，不在文字中模拟工具或逐一穷举。
+交接和裁决是专业意见，不能代替已发布的成果。独立核对有效版本、两端权限和委托依据，发现矛盾先指出并协调。接面变化只列每类前12项，未列出时不要猜测变化。上游更新使下游旧成果自动失效。无法在原约束内继续时调用 pause 说明原因。
 仅可用已获得的工具证据，知识定位不等于已核实原文。不要虚构规范结论。"""
 
 
 @lru_cache
 def instructions(role):
     return (Path(__file__).resolve().parents[1] / "agents" / role / "prompt.md").read_text(encoding="utf-8")
+
+
+def _included(group, attempts):
+    """Drop a complete call/receipt pair only if both are in the current summary."""
+    if (len(group) != 2 or group[1].get("name") != "solve"
+            or not group[1].get("content", "").startswith(("unknown · ", "infeasible · "))):
+        return False
+    calls = group[0].get("tool_calls", [])
+    if len(calls) != 1 or calls[0]["function"]["name"] != "solve":
+        return False
+    args = decode(calls[0]["function"]["arguments"])
+    placements = args.get("placements")
+    if placements is not None and not isinstance(placements, list):
+        return False
+    return set(args) <= {"placements"} and any(
+        a["结果"] == group[1]["content"] and a["接面"] == (placements or [])
+        and a["现行"] for a in attempts)
 
 
 def messages(state):
@@ -44,6 +62,15 @@ def messages(state):
         visible["固定房表要求"] = state["requirements"]
     visible["场地"] = state["site"]
     visible.update(summary(state))
+    hints = signals(state)
+    if state.get("awaiting") and visible.get("近期交接"):
+        hints["上轮交接已复核"] = list(visible["近期交接"][-1]["已复核"])
+        hints["核实规则"] = "只认实际登记，口头闭合无效。过期答复优先按下列责任人分批退回，只填 reopen 和 reason，不填同号 checks。"
+        for q in state["awaiting"]:
+            if q["id"] in hints.get("答复依据已失效", []):
+                hints.setdefault("待按原号退回", {}).setdefault(q["target"], []).append(q["id"])
+    if hints:
+        visible["协作提示"] = hints
     keys = {"lead": ("brief", "topology", "review"), "analyst": ("brief",),
             "topology": ("brief", "prediction", "topology"), "layout": ("brief", "topology")}
     for key in keys[role]:
@@ -67,11 +94,17 @@ def messages(state):
             remaining = len({e["turn"] for e in tool_events if e["turn"] > event["turn"]})
             groups = groups[-remaining:] if remaining else []
             break
-    history = [message for group in groups for message in group]
+    history = [message for group in groups if not _included(group, visible.get("布局反馈", []))
+               for message in group]
     if state["events"] and state["events"][-1]["action"] == "feedback":
         history.append({"role": "user", "content": state["events"][-1]["note"]})
     if state["issues"] or state["last_error"]:
         current = [issue["id"] for issue in state["issues"]]
-        history.append({"role": "user", "content": f"当前有效未决编号 {current}。不要重复解决旧编号。{state['last_error']}"})
+        reminder = f"当前待答编号 {current}。不要重复解决旧编号。{state['last_error']}"
+        if state["events"] and state["events"][-1].get("failure") == "incomplete_response":
+            reminder += "只决策一个小步骤，引用既有证据，不推演后续设计。"
+            if hints.get("待按原号退回"):
+                reminder += f"独立复核待办中依据已失效的原编号及责任人 {hints['待按原号退回']}，请优先处理。"
+        history.append({"role": "user", "content": reminder})
     return [{"role": "system", "content": "\n".join((instructions(role), MODES[state["mode"]], GUIDE))},
             {"role": "user", "content": encode(visible).decode()}, *history]

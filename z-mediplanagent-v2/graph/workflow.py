@@ -13,7 +13,7 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from infrastructure.data import Denied, decode
 from .context import messages
-from .coordination import reviewer, solve_evidence, update_issues
+from .coordination import link_changes, reviewer, solve_evidence, stale_product, update_issues
 from .state import Project, ROLES, identity, publish, record
 
 
@@ -31,7 +31,9 @@ class transfer(Response):
     """派发任务、直交下一专业、请对方修订或提交 Lead 评审。issue 仅填需要对方处理的新问题。"""
     target: Literal["lead", "analyst", "topology", "layout"]
     issue: str = ""
-    reopen: list[str] = Field(default_factory=list, description="答复未通过复核，原编号退回给责任人")
+    reopen: list[str] = Field(default_factory=list, description="退回给原责任人，原因写入 reason，不能对该编号填 checks")
+    refer: list[str] = Field(default_factory=list, description="将待答原编号改派给 target，保留提问者，说明依据")
+    rulings: dict[str, str] = Field(default_factory=dict, description="仅 Lead 对待答编号作裁决，写明依据、处置与验法，不代替解决")
 
 
 class finish(Response):
@@ -109,14 +111,19 @@ def role_node(model, role, team, tools):
                 note.startswith("unknown") and "attempt_limit" in note for note in outcomes[:3])
             if len(outcomes) >= 3 and (exhausted or len(set(outcomes[:3])) == 1):
                 available.discard(name)
-        allowed = [deepcopy(spec) for spec in schemas if spec["function"]["name"] in available | controls.keys()]
+        permitted = available | controls.keys()
+        waiting = state.get("awaiting", [])
+        returns = [q for q in waiting if reviewer(q, role)]
+        checks = [q["id"] for q in returns if not stale_product(state, q)]
+        if state["issues"] or len(checks) != len(waiting):
+            permitted.discard("finish")
+        allowed = [deepcopy(spec) for spec in schemas if spec["function"]["name"] in permitted]
         for spec in allowed:
             props = spec["function"]["parameters"]["properties"]
             if "resolved" in props:
-                checks = [q["id"] for q in state.get("awaiting", []) if reviewer(q, role)]
                 if "reopen" in props:
-                    if checks:
-                        props["reopen"]["items"]["enum"] = checks
+                    if returns:
+                        props["reopen"]["items"]["enum"] = [q["id"] for q in returns]
                     else:
                         del props["reopen"]
                 if checks:
@@ -126,13 +133,21 @@ def role_node(model, role, team, tools):
                 active = [q["id"] for q in state["issues"] if q["target"] == role]
                 if active:
                     props["resolved"]["items"]["enum"] = active
-                    if spec["function"]["name"] == "finish":
-                        props["resolved"]["minItems"] = len(active)
-                        spec["function"]["parameters"]["required"].append("resolved")
                 else:
                     del props["resolved"]
             if spec["function"]["name"] == "transfer":
                 props["target"]["enum"] = [name for name in team if name != role]
+                ids = [q["id"] for q in state["issues"] if role in ("lead", q["target"])]
+                movable = [q["id"] for q in state["issues"] if q["id"] in ids and
+                           set(team) - {role, q["target"], q["source"]}]
+                if movable:
+                    props["refer"]["items"]["enum"] = movable
+                else:
+                    del props["refer"]
+                if role == "lead" and ids:
+                    props["rulings"]["propertyNames"] = {"enum": ids}
+                else:
+                    del props["rulings"]
         try:
             answer = model.invoke(thread_id=config["configurable"]["thread_id"], turn=turn, role=role,
                                   messages=messages(state), tools=allowed)
@@ -155,6 +170,8 @@ def role_node(model, role, team, tools):
                 raise ValueError("请只调用一个可用工具，不能仅返回文字。")
             call = answer.tool_calls[0]
             name, args = call["name"], call["args"]
+            if name == "finish" and name not in permitted:
+                raise ValueError("请先交接待答或待他人复核的问题，当前不能结束。")
             key = identity(state, name, args)
             update["recent"] = (state["recent"] + [key])[-14:]
             if state["recent"].count(key) >= 2:
@@ -187,6 +204,8 @@ def receive(state: Project):
         artifact = result.artifact or {}
         delta.update(publish(updated, role, artifact))
         evidence = solve_evidence(result.content, state["call"]) if result.name == "solve" and not artifact else {}
+        if updated.get("topology") and artifact.get("topology") and delta.get("topology"):
+            evidence["link_changes"] = link_changes(updated["topology"], artifact["topology"])
         delta["events"] = record(updated, role, result.name, result.content, **evidence,
                                  versions=delta.get("versions", state["versions"]), published=list(artifact))
         updated.update(delta)

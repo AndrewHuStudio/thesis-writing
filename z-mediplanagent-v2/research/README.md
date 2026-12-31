@@ -79,3 +79,19 @@ python -B research/collaboration.py TASK_ID --audit workspace/TASK_ID-audit.json
 核对工具只在内存读检查点，使用与正式发送一致的请求构造函数，逐轮比较请求摘要和可用的分段摘要。它不取服务凭据，也不调用模型。服务回执是否成功与请求能否重建分开统计。部分轮次未匹配时保留不一致报告并返回非零。若运行中更换过程序，按每次启动时的源码分别核对并记录范围。请勿把跨版本不一致当成数据损坏，或靠重发修复。
 
 不提供 `--audit` 仍可按本地发送清单和服务回执生成时间线。回读页只显示白名单字段名、工具、版本、脱敏事件和问题文本，可能涉及本地设计内容。核验文件、页面、检查点和账本均须留在本机。送达未明时保留原占位并核对服务记录，禁止自动重发。异常退出后旧版本的 result.json 可能滞后，先核对检查点。
+
+### 区分问题答复、复核和人工输入
+
+[phase3_evidence.py](phase3_evidence.py) 提供 `evidence(state)`。仅从已保存的事件生成计数和时间线，不运行设计，不读模型消息。可在 V2 本机 Python 环境使用。
+
+```python
+from pathlib import Path
+import json
+from research.phase3_evidence import evidence
+
+task = Path("workspace/langgraph") / "TASK_ID"
+report = evidence(json.loads((task / "result.json").read_bytes()))
+print(report["current_versions"], report["issue_counts"], report["human"])
+```
+
+`opened` 表示登记，`refer` 为原号改派，`rulings` 为裁决，`answers` 为答复，`reopen` 为退回，`checks` 为记录复核。一个问题可多次往返。旧记录只有 `resolved` 时单列为 `legacy_resolved`，不得计作独立复核。处理动作与实际内容分开核查，复核人仍可能引用错误的版本或误读接面。是否在保护触发前主动协商，要再核对该次发送清单中的可用工具。判断是否接受了设计提示时，区分带新意见的 `feedback`、图中断恢复 `resume` 和单纯在节点边界暂停后继续。

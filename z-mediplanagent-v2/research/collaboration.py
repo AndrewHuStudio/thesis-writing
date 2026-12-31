@@ -22,7 +22,7 @@ PRODUCTS = {"brief": "房表", "topology": "拓扑", "prediction": "预测", "ca
             "review": "复核", "evidence": "证据"}
 FIELDS = set(("委托 本轮任务 未决问题 必要通行条件 委托行程序列 有效版本 版本 已失效需重做 纠错 已检索 "
               "委托核算 本地证据 固定房表要求 场地 当前候选 近期操作 任务来源 团队进展 工作记忆 "
-              "布局反馈 待复核 近期交接").split()) | set(PRODUCTS)
+              "布局反馈 待复核 近期交接 协作提示 本版接面变化").split()) | set(PRODUCTS)
 STATUS = {"ok": "已接收", "delivery_unknown": "送达未明"}
 LABELS = {"paused": "已暂停", "completed": "已结束", "running": "执行中", "stopped": "已封存"}
 
@@ -121,6 +121,10 @@ def result_text(event):
 
 def resolution(event):
     items = []
+    for key, decision in event.get("rulings", {}).items():
+        items.append((key, "总设计师裁决", decision))
+    for key in event.get("refer", []):
+        items.append((key, "原编号改派", ROLES.get(event["target"], "—") + " · " + event["note"]))
     for key, response in (event.get("answers") or {}).items():
         items.append((key, "已答复", response))
     for key, proof in (event.get("checks") or {}).items():
@@ -142,6 +146,8 @@ def issue_board(state):
                                             problem=e["issue"], history=[], status="待核")
         for key, status, note in resolution(e):
             if key in records:
+                if key in e.get("refer", ()):
+                    records[key].update(target=e["target"], owner=e["target"])
                 records[key]["status"] = status
                 records[key]["history"].append((f'第 {e["turn"]} 轮 · {status}', note))
     for key, status in (("issues", "未解决"), ("awaiting", "待复核")):
@@ -178,6 +184,9 @@ def event_row(e, call, active):
         title += f' · Q{e["turn"]}'
     if e.get("reopen"):
         title += " · 退修 " + "、".join(e["reopen"])
+    for field, label in (("refer", "改派"), ("rulings", "裁决"), ("checks", "复核")):
+        if e.get(field):
+            title += " · " + label + " " + "、".join(e[field])
     details = incoming(call) if call else ""
     details += line("执行前有效", versions(active))
     if action == "solve" and call and type(call["placements"]) is int:

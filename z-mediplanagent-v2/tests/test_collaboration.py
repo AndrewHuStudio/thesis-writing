@@ -97,3 +97,16 @@ class LocalReport(TestCase):
         for phrase in ("第 2 轮 · 已答复", "第 3 轮 · 原编号退修", "Q1 · 原编号退修", "未解决"):
             self.assertIn(phrase, page)
         self.assertNotIn("Q3", page)
+
+    def test_referral_keeps_original_asker_and_updates_responsibility(self):
+        self.state["events"][-1].update(refer=["Q1"], resolved=[], target="analyst")
+        self.state["events"].append(dict(turn=3, role="lead", action="transfer", target="analyst",
+                                         note="继续核查", rulings={"Q1": "按委托 <A> 逐项核查"}))
+        self.state.update(turn=3, issues=[dict(id="Q1", source="lead", target="analyst",
+                                              owner="analyst", problem="门位待核")])
+        (self.task / "result.json").write_text(json.dumps(self.state))
+        export(self.task, self.output)
+        page = self.output.read_text()
+        for phrase in ("Lead → Analyst", "责任人　Analyst", "原编号改派", "总设计师裁决", "按委托 &lt;A&gt;"):
+            self.assertIn(phrase, page)
+        self.assertNotIn("按委托 <A>", page)

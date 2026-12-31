@@ -78,10 +78,11 @@ class Collaboration(unittest.TestCase):
         snapshot = graph.get_state(config)
         self.assertEqual(snapshot.values["issues"][0]["id"], "Q2")
         self.assertEqual(snapshot.values["events"][-2]["action"], "invalid")
-        params = next(t["function"]["parameters"] for t in model.sent[2]["tools"]
-                      if t["function"]["name"] == "finish")
+        names = {t["function"]["name"]: t["function"]["parameters"] for t in model.sent[2]["tools"]}
+        self.assertNotIn("finish", names)
+        params = names["transfer"]
         self.assertEqual(params["properties"]["resolved"]["items"]["enum"], ["Q2"])
-        self.assertIn("resolved", params["required"])
+        self.assertEqual(params["properties"]["checks"]["propertyNames"]["enum"], ["Q1"])
 
     def test_lookup_returns_paired_receipt_and_hides_local_artifacts(self):
         from unittest.mock import patch

@@ -22,7 +22,7 @@ _FIELDS = frozenset((
     "委托", "本轮任务", "未决问题", "必要通行条件", "委托行程序列", "有效版本", "已失效需重做",
     "纠错", "已检索", "委托核算", "本地证据", "固定房表要求", "场地", "brief", "topology",
     "prediction", "review", "当前候选", "近期操作", "任务来源", "团队进展", "工作记忆",
-    "布局反馈", "待复核", "近期交接",
+    "布局反馈", "待复核", "近期交接", "协作提示", "本版接面变化",
 ))
 _TOOLS = frozenset((
     "check_program", "search_knowledge", "publish_brief", "prediction_dictionary",

@@ -84,5 +84,5 @@ def identity(state, name, args):
     if name == "transfer":
         args = dict(target=args.get("target"), issue=bool(args.get("issue")),
                     **{field: sorted(map(str, args[field])) if isinstance(args.get(field), (list, dict)) else []
-                       for field in ("resolved", "checks", "reopen")})
+                       for field in ("resolved", "checks", "reopen", "refer", "rulings")})
     return fingerprint([state["role"], name, args, context])
