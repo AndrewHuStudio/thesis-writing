@@ -19,6 +19,20 @@ python -I -B research/plan_sheets.py "$STATE" "$OUT/sheets" --trial "$OUT/contac
 
 离线搜索按矩形房间、入口来向和已选室内行程取样，优先满足更多接面，再比较包围框内空余面积。默认步长取柱宽，可用 `--step-mm` 指定。单线程，种子 0，确定性时间上限 44，另限 90 秒。记录每次中间解和原始构造检查结果。网格无样本不能证明原题无解，预算也不能与正式试排直接比较。
 
+做方向对照时，给每组使用不同的新目录，保持房表、拓扑、步长、种子和时间上限一致。下例的 `DIRECTIONS` 指向 Layout 的 JSON 数组文件。每项用 `anchor` 和 `room` 填同版拓扑中需要共墙的两个房间 ID，`side` 填后者相对前者的方位（`x_min`、`x_max`、`y_min`、`y_max`）。同一对房间只能指定一次。
+
+```sh
+"$CP" -I -B research/contact_trial.py "$STATE" "$OUT/free" --seconds 45
+"$CP" -I -B research/contact_trial.py "$STATE" "$OUT/directed" --seconds 45 --placements "$DIRECTIONS"
+"$CP" -I -B research/contact_trial.py "$STATE" "$OUT/waiting" --seconds 45 --protect-waiting
+"$CP" -I -B research/contact_trial.py "$STATE" "$OUT/gates" --seconds 45 --protect-controlled
+"$CP" -I -B research/contact_trial.py "$STATE" "$OUT/all" --seconds 45 --strict
+```
+
+方向要求会进入取样约束，按输入顺序回量共墙长度 `contact_mm`。常规取样允许保留缺少部分接面的诊断图。`--protect-controlled` 将所有受控门列为必需，`--strict` 要求全部直接接面并复核原始构造，可分别与方向要求组合。`summary.json` 的 `controlled_outside_routes` 单列已选行程未经过的受控门，并不表示门可删。`outcomes` 统计中间样本的复核结果，`checked` 仅指该试排通过原始几何检查。请另核实际门位与使用权限，区分求解限时、网格不可行和几何复核拒绝。
+
+`--protect-waiting` 在搜索中要求每个候诊区沿患者有权经过的门到达其全部服务对象。允许中转，不强制各设一扇直通门。这个条件只涉及可达性，不能推定候诊容量、距离或隐私合格。无论是否启用，均按实测开口复核行程和候诊关系，失败样本保留在 `attempts.jsonl`。
+
 复画时只认同版输入摘要和毫米坐标，按原拓扑重算开口，标出缺口。部分坐标只画已放置空间。即使所有房间、门和行程齐全，离线图也不能写入候选、代替 Lead 复核或用于选案。输入、记录与图纸留在本机。
 
 ## 用原有 MediGraph 模型验证 V2

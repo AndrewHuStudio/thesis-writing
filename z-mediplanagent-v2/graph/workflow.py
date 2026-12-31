@@ -84,18 +84,34 @@ def route(state, name, decision, team):
     return Command(goto=END, update=dict(updates, status="completed", conclusion=note))
 
 
-def _research_batch(calls, available):
+def _research_batch(calls, available, state, invalid):
     if not 2 <= len(calls) <= 6 or any(c["name"] not in available or "state" in c["args"] for c in calls):
         return False
     names = {c["name"] for c in calls}
     if len({c["id"] for c in calls}) != len(calls):
         return False
     if names == {"record_decision"}:
-        # Only independent additions. Amendments require their own turn and receipt.
         fields = ("ref", "target", "effect", "peer", "actor")
         entries = [[call["args"].get(key, "") for key in fields] for call in calls]
-        return (not any(c["args"].get("replaces") for c in calls)
-                and all(row not in entries[:i] for i, row in enumerate(entries)))
+        if any(row in entries[:i] for i, row in enumerate(entries)):
+            return False
+        ids = [c["args"].get("replaces", "") for c in calls]
+        if not any(ids):
+            return True
+        # Each renewal is still rechecked by record_decision. Changes need their own turn.
+        stale = {r["decision"] for r in invalid if r["reason"] == "房表换版" and r["owner"] == state["role"]}
+        previous = {r["id"]: r for r in state.get("decisions", []) if r["id"] in stale}
+        read_by_owner = {r["ref"]: r["read_by"].get(state["role"]) for r in state.get("references", [])}
+        for call, key in zip(calls, ids):
+            if not isinstance(key, str) or key not in previous:
+                return False
+            old = previous.pop(key)
+            if not all(call["args"].get(f, "") == old.get(f, "") for f in (*fields, "status", "basis")):
+                return False
+            if old["ref"] != "commission" and (not old.get("fact_digest")
+                                               or read_by_owner.get(old["ref"]) != old["fact_digest"]):
+                return False
+        return True
     return (len(calls) <= 4 and names <= {
                 "check_program", "find_evidence", "read_evidence", "search_knowledge", "lookup_access"}
             and all((c["name"], c["args"]) != (prev["name"], prev["args"])
@@ -196,8 +212,8 @@ def role_node(model, role, team, tools):
         update = dict(turn=turn, last_error="")
         try:
             if not answer.tool_calls or (len(answer.tool_calls) > 1
-                                        and not _research_batch(answer.tool_calls, available)):
-                raise ValueError("请只调用一个可用工具。只读查证最多四项。新决定可单独成组，最多六项，各项不得重复或改判。")
+                                        and not _research_batch(answer.tool_calls, available, state, invalid)):
+                raise ValueError("请只调用一个可用工具。只读最多四项。新决定或原范围换版复核各自成组，最多六项，不可重复或改判。")
             call = answer.tool_calls[0]
             name, args = call["name"], call["args"]
             if name == "finish" and name not in permitted:

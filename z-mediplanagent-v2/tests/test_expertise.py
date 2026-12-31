@@ -33,6 +33,20 @@ class RoomContract(unittest.TestCase):
         self.assertEqual(result["brief"]["rooms"],
                          [r | x for r, x in zip(self.rooms, self.state["requirements"])])
 
+    def test_prose_alone_cannot_reset_professional_reviews(self):
+        _, original = submit(publish_brief, state=self.state, rooms=self.rooms, rationale="两室共用入口")
+        state = self.state | original
+        before = deepcopy(state)
+        note, change = submit(publish_brief, state=state, rooms=self.rooms, rationale="换个说法")
+        self.assertIsNone(change)
+        self.assertIn("未换版", note)
+        self.assertEqual(before, state)
+        for inputs in (dict(journeys=[dict(id="j", actor="patient", stops=["h", "r"])]),
+                       dict(site_items=[dict(id="yard", name="院落", requirement="与门厅衔接")]),
+                       dict(rooms=[self.rooms[0], self.rooms[1] | dict(access=["staff"])])):
+            _, change = submit(publish_brief, state=state, rationale="业务变更", **({"rooms": self.rooms} | inputs))
+            self.assertIn("brief", change)
+
     def test_real_prediction_is_tied_to_this_brief_and_is_advisory(self):
         from agents.topology.tools import predict_access, publish_topology
 

@@ -23,7 +23,7 @@ GUIDE = """交接 reason 和说明简洁，建议每条在 150 字以内，已�
 先核对协作提示和近期交接。每次接手主动对照委托与成果寻找遗漏。跨专业取舍或多次无进展时，及早带上版本、失败证据和可选处置请 lead 裁决，不必等到工具被禁用。裁决和改派都不会关闭问题。只针对当前证据决定下一步，不在文字中模拟工具或逐一穷举。
 交接和裁决是专业意见，不能代替已发布的成果。独立核对有效版本、两端权限和委托依据，发现矛盾先指出并协调。接面变化只列每类前12项，未列出时不要猜测变化。上游更新使下游旧成果自动失效。无法在原约束内继续时调用 pause 说明原因。
 专业问题先用 find_evidence 查本地结构库，再用 read_evidence 按 K 编号核查。仅可采用本人核过、适用本项目的检查项。
-以 record_decision 绑定当前房间、依据和理由，区分 adopt、reject、pending。独立的新决定可单独成组一次提交至多六项，逐项核验并分别生效。改判只提交一项。不得把提示当作法规核准或臆造尺寸。
+以 record_decision 绑定当前房间、依据和理由，区分 adopt、reject、pending。独立的新决定可单独成组一次提交至多六项，逐项核验并分别生效。房表换版时，本人逐项确认依据、对象、效果、权限均未变的旧决定也可独立成组复核，每次最多六项，各自填 replaces、原字段与本版理由，不与新增混合。改判只提交一项。不得把提示当作法规核准或臆造尺寸。
 已有决定先看责任人和状态，换版或失效时由原决定人按 replaces 重新核对。收到通行诊断先核业务是否必要，许可不等于必达。"""
 
 
@@ -109,12 +109,19 @@ def messages(state, *, invalid=None):
         failed = blockers(state) if invalid is None else invalid
         stale = {row["decision"] for row in failed}
         visible["专业决定"] = [
-            {k: r[k] for k in ("id", "owner", "ref", "target")} | {"status": "stale"}
+            {k: r[k] for k in ("id", "owner", "ref", "target", "effect", "actor", "peer", "basis")
+             if k in r and (k != "basis" or (r["owner"] == role and r.get("ref") == "commission"
+                                            and r[k] in state["commission"]))} | {"status": "stale"}
             if r["id"] in stale else
             {k: v for k, v in r.items() if k not in ("brief_digest", "fact_digest")}
             for r in state["decisions"]]
         if failed:
             visible["依据失效"] = failed
+            due = [row["decision"] for row in failed if row["owner"] == role and row["reason"] == "房表换版"]
+            if due:
+                visible["本版复核"] = dict(待本人逐项复核=due,
+                    操作="先检查本版实际变更。沿用原范围的决定可分组复核，每组至多六个不同的 replaces。"
+                         "不要为补充说明重复发布房表，否则前面的复核会再次失效。")
     hints = signals(state)
     if state.get("topology") and role in ("lead", "topology", "layout"):
         from services.geometry.service_access import assess

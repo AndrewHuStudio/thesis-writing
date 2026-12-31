@@ -35,3 +35,58 @@ class Trial(unittest.TestCase):
         result = probe(read(self.site, self.brief, self.org), self.fail, work=1)
         self.assertIsNone(result["trial"])
         self.assertEqual(result["status"], "no_sample")
+
+    def test_requested_contacts_are_measured_in_real_coordinates(self):
+        from agents.layout.placements import resolve, contacts
+        p = read(self.site, self.brief, self.org)
+        for side in ("x_min", "y_max"):
+            directions = resolve(self.org, [dict(anchor="a", room="b", side=side)])
+            result = probe(p, lambda _: None, decisions=directions, work=1)
+            geo, error = build(p, result["trial"]["bounds_mm"])
+            self.assertIsNone(error)
+            self.assertGreater(contacts({"geometry": geo}, directions)[0], 0)
+        with self.assertRaisesRegex(ValueError, "trial_direction"):
+            probe(p, self.fail, decisions=[("a", "c", 1)])
+
+    def test_gate_policy_is_optional_and_measured(self):
+        self.org["links"][0]["kind"] = "controlled_door"
+        p = read(self.site, self.brief, self.org)
+        report = probe(p, lambda _: None, protect_controlled=True, work=1)
+        self.assertEqual(report["trial"]["missing"], [])
+        self.assertEqual(report["protected"], [["a", "b"]])
+        self.assertEqual(probe(p, lambda _: None, work=1)["protected"], [])
+
+    def test_all_declared_journeys_can_miss_a_controlled_door(self):
+        self.org["links"][1]["kind"] = "controlled_door"
+        self.brief["journeys"][0]["stops"] = ["a", "b"]
+        p = read(self.site, self.brief, self.org)
+        report = probe(p, lambda _: None, work=1, strict=True)
+        self.assertEqual(report["controlled_outside_routes"], [["b", "c"]])
+        self.assertEqual(report["trial"]["journeys"], 1)
+        self.assertEqual(report["trial"]["missing"], [])
+        self.assertTrue(report["trial"]["checked"])
+        self.assertNotIn("candidate", report)
+        self.assertEqual(sum(report["outcomes"].values()), report["samples"])
+        self.brief["journeys"][0]["stops"] = ["a", "c"]
+        self.assertEqual(probe(read(self.site, self.brief, self.org), lambda _: None,
+                               work=1)["controlled_outside_routes"], [])
+
+    def test_waiting_reachability_allows_detours_but_no_staff_shortcut(self):
+        from ortools.sat.python import cp_model as cp
+        from research.contact_trial import _waiting_access
+        for room in self.brief["rooms"]:
+            room["access"].append("patient")
+        self.org["entrances"][0]["actors"].append("patient")
+        self.org["waiting_services"] = [dict(room="a", serves=["b", "c"])]
+        for link in self.org["links"]:
+            link["actors"].append("patient")
+        self.org["links"].append(dict(a="a", b="c", kind="door", actors=["patient"], reason="test"))
+        for allowed in (True, False):
+            if not allowed:
+                self.org["links"][1]["actors"] = ["staff"]
+            p = read(self.site, self.brief, self.org)
+            model = cp.CpModel()
+            # a-c is absent, so a patient has to be allowed through b-c.
+            checked = {tuple(pair): model.new_constant(int(pair != "ac")) for pair in ("ab", "ac", "bc")}
+            _waiting_access(model, p, checked)
+            self.assertEqual(cp.CpSolver().solve(model), cp.OPTIMAL if allowed else cp.INFEASIBLE)

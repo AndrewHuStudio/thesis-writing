@@ -149,6 +149,53 @@ class ResearchTurn(unittest.TestCase):
         self.assertEqual(result["versions"]["decisions"], 4)
         self.assertFalse(result["research_batch"])
 
+    def test_only_distinct_same_scope_stale_renewals_can_share_a_turn(self):
+        from services.decisions import blockers, decision
+        state = initial("医护人员进入诊室", {}, [], "solo")
+        state["brief"] = dict(rooms=[dict(id=k, access=["staff"]) for k in ("a", "b")])
+        items = [dict(ref="commission", target=k, effect="required_access", actor="staff",
+                      status="adopt", peer="", reason="需要医护通行", basis="医护人员进入诊室")
+                 for k in ("a", "b")]
+        for item in items:
+            row = decision(state, replaces="", **item)
+            state.setdefault("decisions", []).append(row)
+        state["brief"] = state["brief"] | dict(assumptions=["新行程"])
+        self.assertIn("本版复核", messages(state)[1]["content"])
+        self.assertNotIn("本版复核", messages(state | {"role": "layout"})[1]["content"])
+        calls = [dict(item, replaces=f"D{i}", reason="已按新行程核实通行权限")
+                 for i, item in enumerate(items, 1)]
+
+        def invoke(actions, s):
+            model = BatchScript(answer("record_decision", actions), answer("pause", [dict(reason="核对")]))
+            graph = build(model, InMemorySaver(), "solo")
+            return graph.invoke(s, {"configurable": {"thread_id": "renew"}})
+
+        refreshed = invoke(calls, state)
+        self.assertEqual(blockers(refreshed), [])
+        self.assertEqual([r["id"] for r in refreshed["decisions"]], ["D1", "D2"])
+        self.assertEqual(len(blockers(state)), 2)
+        for change in (dict(replaces=""), dict(replaces="D1"), dict(actor="dirty"),
+                       dict(status="reject"), dict(basis="人员进入诊室")):
+            result = invoke([calls[0], calls[1] | change], state)
+            self.assertEqual(result["events"][0]["action"], "invalid")
+            self.assertEqual(result["decisions"], state["decisions"])
+        current = state | {"decisions": refreshed["decisions"]}
+        self.assertNotIn("本版复核", messages(current)[1]["content"])
+        self.assertEqual(invoke(calls, current)["events"][0]["action"], "invalid")
+
+    def test_revised_knowledge_cannot_be_renewed_as_unchanged_after_brief_change(self):
+        from graph.workflow import _research_batch
+        from services.decisions import blockers
+        rows = [dict(ref="K1", id="D"+k, owner="analyst", status="adopt", effect="review_item",
+                     target=k, fact_digest="first", brief_digest="old") for k in ("1", "2")]
+        calls = answer("record_decision", [
+            dict(ref="K1", status="adopt", effect="review_item", target=r["target"],
+                 reason="本版原项复核", replaces=r["id"]) for r in rows]).tool_calls
+        state = initial("依据", {}, [], "solo") | dict(decisions=rows, brief=dict(rooms=[]))
+        for digest, expected in [("first", True), ("changed", False), (None, False)]:
+            state["references"] = [dict(ref="K1", read_by={"analyst": digest})]
+            self.assertEqual(_research_batch(calls, {"record_decision"}, state, blockers(state)), expected)
+
     def test_batch_cannot_overwrite_a_decision_or_change_a_professional_product(self):
         for extra in (dict(replaces="D1"), dict(reason="重复")):
             entry = dict(ref="commission", target="c", effect="required_access", actor="staff",

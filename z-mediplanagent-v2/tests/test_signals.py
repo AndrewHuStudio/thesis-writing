@@ -8,6 +8,18 @@ from graph.state import initial
 
 
 class Signals(unittest.TestCase):
+    def test_access_is_not_a_journey_and_missing_coverage_is_advisory(self):
+        self.s["brief"] = dict(rooms=[dict(access=["patient", "staff", "staff"])],
+                               journeys=[dict(actor="patient"), dict(actor="patient")])
+        before = deepcopy(self.s)
+        for role in ("lead", "layout", "analyst", "topology"):
+            hint = signals(self.s | {"role": role})["行程覆盖"]
+            self.assertEqual(hint["已声明"], {"patient": 2})
+            self.assertEqual(hint["有权限但无专项行程"], ["staff"])
+        self.assertEqual(self.s, before)
+        self.s["brief"]["journeys"].append(dict(actor="staff"))
+        self.assertNotIn("行程覆盖", signals(self.s))
+
     def setUp(self):
         self.s = initial("私密委托", {}, [], "design")
         self.s.update(role="layout", versions={"brief": 1, "topology": 2},
@@ -62,6 +74,24 @@ class Signals(unittest.TestCase):
         self.s.update(issues=[dict(pending, target="lead", owner="lead")], awaiting=[])
         self.assertEqual(signals(self.s), {})
         self.assertEqual(signals(self.s | {"role": "lead"}), {"本人待答": ["Q1"]})
+
+    def test_cross_version_search_is_no_evidence_against_resubmitted_links(self):
+        self.s["site"] = {"entrances": [dict(id="A", role="suggested")]}
+        self.s["topology"]["links"] = [dict(a="a", b="b", kind="controlled_door")]
+        self.attempt(9, "unknown · 私密原文", topology=1)
+        self.s["versions"]["brief"] = 3
+        for role in ("lead", "topology", "layout"):
+            hints = signals(self.s | {"role": role})
+            self.assertEqual(hints["跨版试排"]["上次轮次"], 9)
+            self.assertIn("不限定门位", hints["跨版试排"]["核对"])
+            self.assertNotIn("接驳复核", hints)
+            self.assertNotIn("私密", str(hints))
+            self.assertNotIn("本版试排", hints)
+        self.assertNotIn("跨版试排", signals(self.s | {"topology": None}))
+        self.assertNotIn("跨版试排", signals(self.s | {"role": "analyst"}))
+        self.s["versions"]["brief"] = 1
+        self.attempt(12, "unknown · 已复验")
+        self.assertNotIn("跨版试排", signals(self.s))
 
     def test_delay_and_repeated_actions_warn_without_routing(self):
         self.s.update(turn=11, progress=4)

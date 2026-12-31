@@ -1,6 +1,6 @@
 """Optional offline contact study. Emit measured trials only, never LangGraph artifacts."""
 import argparse
-from collections import defaultdict
+from collections import Counter, defaultdict
 from itertools import pairwise
 import json
 from math import ceil, floor
@@ -10,10 +10,12 @@ import sys
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from agents.layout.placements import contacts, resolve
 from research.trial_geometry import trial_geometry
 from services.geometry.circulation import routes
 from services.geometry.fabric import build, opening_lengths, DOOR_WIDTH
 from services.geometry.inputs import read, require, DOORS
+from services.geometry.verification import inspect
 
 
 def _rectangles(model, problem, step, extent):
@@ -71,7 +73,7 @@ def _approach(model, entry, boxes, lower, upper, origin, extent, step, column):
         model.add_bool_or([left, right, inside])
 
 
-def _contacts(model, problem, boxes, step):
+def _contacts(model, problem, boxes, step, directions, protected):
     pairs = defaultdict(list)
     for link in problem.links:
         if link["kind"] != "indirect":
@@ -84,14 +86,18 @@ def _contacts(model, problem, boxes, step):
         choices = []
         for k in (0, 1):
             c = 1 - k
-            for x, y in ((a, b), (b, a)):
+            for low, high, x, y in ((u, v, a, b), (v, u, b, a)):
                 yes = model.new_bool_var("")
                 choices.append(yes)
+                if (low, high, k) in directions:
+                    model.add(yes == 1)
                 model.add(x[k + 2] == y[k]).only_enforce_if(yes)
                 model.add(x[c + 2] >= y[c] + width).only_enforce_if(yes)
                 model.add(y[c + 2] >= x[c] + width).only_enforce_if(yes)
         match = checked[u, v] = model.new_bool_var("")
         model.add(sum(choices) == match)
+        if (u, v) in protected:
+            model.add(match == 1)
         if any(row["kind"] in DOORS for row in links):
             neighbors[u].append(match)
             neighbors[v].append(match)
@@ -121,6 +127,22 @@ def _contacts(model, problem, boxes, step):
     return checked
 
 
+def _waiting_access(model, problem, checked):
+    """Send one unit to each service via any chain of patient-authorised doors."""
+    edges = {tuple(sorted((link["a"], link["b"]))) for link in problem.links
+             if link["kind"] in DOORS and "patient" in link["actors"]}
+    for start, targets in problem.waiting_services.items():
+        n = len(targets)
+        net = defaultdict(list)
+        for a, b in sorted(edges):
+            flow = model.new_int_var(-n, n, "")
+            model.add(flow == 0).only_enforce_if(~checked[a, b])
+            net[a].append(-flow)
+            net[b].append(flow)
+        for room in problem.rooms:
+            model.add(sum(net[room]) == (-n if room == start else int(room in targets)))
+
+
 def _study(model, boxes, areas, extent, checked, paths):
     limits = []
     for k, n in enumerate(extent):
@@ -140,33 +162,57 @@ def _study(model, boxes, areas, extent, checked, paths):
     model.maximize((cover + 1) * sum(checked.values()) - volume + sum(areas))
 
 
-def probe(problem, record, *, step=None, work=44):
+def probe(problem, record, *, step=None, work=44, decisions=(), protect_controlled=False,
+          protect_waiting=False, strict=False, seconds=90):
     """Sample complete room allocations. Failure on a mesh cannot establish infeasibility."""
     import ortools
     from ortools.sat.python import cp_model as cp
 
     step = problem.column_size if step is None else step
-    require(type(step) is int and step > 0 and work > 0, "trial_parameters")
+    require(type(step) is int and step > 0 and work > 0 and seconds > 0, "trial_parameters")
+    pairs = {tuple(sorted((link["a"], link["b"]))) for link in problem.links if link["kind"] != "indirect"}
+    selected = {tuple(sorted((a, b))) for a, b, _ in decisions}
+    require(selected <= pairs and len(selected) == len(decisions)
+            and all(k in (0, 1) for _, _, k in decisions), "trial_direction")
+    protected = set(selected)
+    gates = {tuple(sorted((link["a"], link["b"]))) for link in problem.links
+             if link["kind"] == "controlled_door"}
+    if protect_controlled:
+        protected.update(gates)
+    if strict:
+        protected = pairs
     paths, _, conflict = routes(problem, problem.links, problem.entries)
     require(not conflict and not problem.outdoor, "unsupported_trial_input")
+    traced = {tuple(sorted(pair)) for path in paths.values() for pair in pairwise(path)}
+    physical = {tuple(sorted((link["a"], link["b"]))) for link in problem.links
+                if link["kind"] in DOORS or link["kind"] == "window"}
     lower = [min(p[i] for p in problem.buildable) for i in range(2)]
     upper = [max(p[i] for p in problem.buildable) for i in range(2)]
     pad = (problem.column_size + 1) // 2
     origin = [ceil(v + pad) for v in lower]
     extent = [floor((upper[i] - pad - origin[i]) / step) for i in range(2)]
     result = dict(status="no_sample", trial=None, input_digest=problem.revision, seed=0,
-                  step_mm=step, ortools=ortools.__version__, work_limit=work, samples=0)
+                  step_mm=step, ortools=ortools.__version__, work_limit=work, samples=0,
+                  seconds_limit=seconds, strict=strict, protect_waiting=protect_waiting, decisions=list(decisions),
+                  controlled_outside_routes=[list(pair) for pair in sorted(gates - traced)], outcomes=Counter(),
+                  protected=[list(pair) for pair in sorted(protected)])
     model = cp.CpModel()
     boxes, areas = _rectangles(model, problem, step, extent)
     if not boxes:
         return result
     for entry in problem.entries:
         _approach(model, entry, boxes, lower, upper, origin, extent, step, problem.column_size)
-    checked = _contacts(model, problem, boxes, step)
+    checked = _contacts(model, problem, boxes, step, decisions, protected)
+    if protect_waiting:
+        _waiting_access(model, problem, checked)
     _study(model, boxes, areas, extent, checked, paths)
     require(not model.validate(), "unsupported_trial_model")
 
     class Capture(cp.CpSolverSolutionCallback):
+        def log(self, row, outcome):
+            result["outcomes"][outcome] += 1
+            record(row)
+
         def on_solution_callback(self):
             result["samples"] += 1
             bounds = {r: tuple(self.value(x) * step + origin[i % 2] for i, x in enumerate(box))
@@ -176,12 +222,20 @@ def probe(problem, record, *, step=None, work=44):
                        strict_error=original_error, objective=self.objective_value)
             try:
                 geo, gaps = trial_geometry(problem, row)
+                if not original_error:
+                    inspect(problem, geo)
             except ValueError as exc:
-                record(dict(row, rejected=str(exc)))
+                self.log(dict(row, rejected=str(exc)), str(exc))
                 return
+            realized = {tuple(sorted((link["a"], link["b"]))) for link in geo["openings"]}
+            lengths = contacts({"geometry": geo}, decisions)
+            if lengths is None or not (protected & physical) <= realized or (strict and original_error):
+                self.log(dict(row, rejected="unrealized_intent"), "unrealized_intent")
+                return
+            row.update(contact_mm=lengths, checked=original_error is None)
             actual, _, issue = routes(problem, geo["openings"], geo["entrances"])
             row.update(missing=gaps, journeys=len(actual), route_error=issue)
-            record(row)
+            self.log(row, "route_error" if issue else original_error or "verified_geometry")
             if issue:
                 return
             best = result["trial"]
@@ -191,7 +245,7 @@ def probe(problem, record, *, step=None, work=44):
     solver = cp.CpSolver()
     solver.parameters.num_search_workers = 1
     solver.parameters.random_seed = 0
-    solver.parameters.max_time_in_seconds = 90
+    solver.parameters.max_time_in_seconds = seconds
     solver.parameters.max_deterministic_time = work
     status = solver.solve(model, Capture())
     result.update(mesh_status=solver.status_name(status), seconds=solver.wall_time,
@@ -204,13 +258,20 @@ def main():
     parser.add_argument("result", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--step-mm", type=int)
+    parser.add_argument("--placements", type=Path, help="Layout placements JSON array")
+    parser.add_argument("--protect-controlled", action="store_true")
+    parser.add_argument("--protect-waiting", action="store_true", help="enforce patient access to waiting targets")
+    parser.add_argument("--strict", action="store_true", help="require all interfaces during search")
+    parser.add_argument("--seconds", type=float, default=90)
     args = parser.parse_args()
     state = json.loads(args.result.read_bytes())
     problem = read(state["site"], state["brief"], state["topology"])
+    decisions = resolve(state["topology"], json.loads(args.placements.read_bytes())) if args.placements else ()
     args.output.mkdir(mode=0o700, parents=True, exist_ok=False)
     with (args.output / "attempts.jsonl").open("x", encoding="utf-8") as log:
         report = probe(problem, lambda row: print(json.dumps(row, ensure_ascii=False), file=log),
-                       step=args.step_mm)
+                       step=args.step_mm, decisions=decisions, protect_controlled=args.protect_controlled,
+                       protect_waiting=args.protect_waiting, strict=args.strict, seconds=args.seconds)
     (args.output / "summary.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     if report["trial"]:
         (args.output / "trial.json").write_text(json.dumps(report["trial"], ensure_ascii=False), encoding="utf-8")

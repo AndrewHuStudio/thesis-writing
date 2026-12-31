@@ -1,4 +1,6 @@
 """Advisory facts derived from the active project. No decisions or state updates."""
+from collections import Counter
+
 from infrastructure.data import Denied, decode
 from .coordination import reviewer, stale_product
 
@@ -54,6 +56,12 @@ NO_PROGRESS_LIMIT = 24
 def signals(state: dict) -> dict:
     role = state["role"]
     hints = {}
+    brief = state.get("brief") or {}
+    actors = {actor for room in brief.get("rooms", []) for actor in room.get("access", [])}
+    trips = Counter(trip["actor"] for trip in brief.get("journeys", []) if trip.get("actor"))
+    if missing := sorted(actors - trips.keys()):
+        hints["行程覆盖"] = dict(已声明=dict(trips), 有权限但无专项行程=missing,
+                             核对="有通行权限不代表已核验实际行程。依据委托复核缺口，未提供的站序保留待核。")
     remaining = NO_PROGRESS_LIMIT - state.get("turn", 0) + state.get("progress", 0)
     if remaining <= NO_PROGRESS_LIMIT // 2:
         hints["无新成果剩余轮次"] = max(remaining, 0)
@@ -76,6 +84,16 @@ def signals(state: dict) -> dict:
     trial = _attempts(state)
     if trial:
         hints["本版试排"] = trial
+    elif (role in {"lead", "layout", "topology"} and state.get("brief")
+          and (state.get("topology") or {}).get("links") and not state.get("candidate")):
+        last = next((e for e in reversed(state["events"]) if e["action"] == "solve"
+                     and e.get("note", "").startswith(("unknown · ", "infeasible · "))), None)
+        if last and any(last.get("versions", {}).get(k) and last["versions"][k] != state["versions"].get(k)
+                        for k in ("brief", "topology")):
+            hints["跨版试排"] = dict(上次轮次=last["turn"],
+                核对="旧版搜索不能证明现版不可行。未列差异不代表关系相同，核对现行房间对、门型、权限与候诊服务，按现版重新试排。"
+                     "场地标为建议的接驳点不限定门位或房间贴边。")
+    if trial:
         suggested = [e["id"] for e in state["site"].get("entrances", []) if e.get("role") == "suggested"]
         if suggested:
             hints["接驳复核"] = dict(

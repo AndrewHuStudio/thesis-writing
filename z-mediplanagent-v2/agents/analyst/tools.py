@@ -121,6 +121,10 @@ def publish_brief(state: Annotated[dict, InjectedState], rooms: list[dict], rati
                 require(item["id"] not in ids, "室内外编号重复")
                 ids.add(item["id"])
             brief["site_items"] = site_items
+        previous = state.get("brief")
+        if previous and all(previous.get(k, []) == brief.get(k, []) for k in ("rooms", "journeys", "site_items")):
+            return ("房间、行程和场地项均未改变，房表未换版，原说明保留。"
+                    "补充说明请写入交接，继续核对待复核的专业决定。"), None
         return f"房表已提交。室外及半室外另列 {len(site_items or [])} 项。室内" + _area(schedule) + f"已列明 {len(brief['journeys'])} 条行程。", {"brief": brief}
     except Denied as error:
         return f"房表未提交，请纠正后重新提交全部房间。{error}", None
