@@ -6,10 +6,11 @@
 
 ## Windows 接收与离线检查
 
-在已有仓库根目录打开 PowerShell，保存并关闭 Word，使用项目的多端同步接收器。它只快进更新干净的 main 分支，并检查 Git LFS。收到 `current` 或 `updated` 后继续。
+在已有仓库根目录打开 PowerShell，保存并关闭 Word，使用项目的多端同步接收器。它只快进更新干净的 main 分支，并检查 Git LFS。接收成功后核对冻结推理所用的 11 份文件。旧工作副本可能仍保留 CRLF，下面的第二条命令只将与提交内容相差整份换行的文件还原为 LF。如果发现其他内容改动，检查会在写入前停止。移除 `--restore-lf` 可只读检查。
 
 ```powershell
 py -3 -X utf8 .agents/skills/multi-device-sync/scripts/receive.py --repo .
+if ($LASTEXITCODE -eq 0) { py -3 -X utf8 z-mediplanagent-v2/research/check_checkout.py --restore-lf }
 ```
 
 首次接收时可在短路径的空目录下执行 `git clone -c core.autocrlf=false https://github.com/AndrewHuStudio/thesis-writing.git`，再执行 `cd thesis-writing`。保留同级 m-MediGraph 与 b-任务书 目录。
@@ -28,7 +29,7 @@ $case = '..\b-任务书\03-小型门诊首层'
 & $python -I -B -X utf8 research\verify_mlp.py
 ```
 
-最后两步分别核对完整成都委托的导入和冻结模型推理环境，不向 DS1 发送请求。已有 Windows 工作副本若曾把冻结文件转换为 CRLF，更新属性后旧文件仍可能保留原换行。若推理报校验失败，先在新的短路径按上面的首次接收命令验证，保留原工作区和训练环境。
+最后两步分别核对完整成都委托的导入和冻结模型推理环境，不向 DS1 发送请求。
 
 主仓库不包含密钥、知识库原件、索引或本机任务数据库。新检出可直接做离线开发。真实检索需另行准备[知识库](knowledge/README.md)。`zp03-01` 保存在原开发机，恢复该任务需要原机的完整检查点与请求账本，不能在空目录用同名任务代替。
 
