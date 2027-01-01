@@ -5,6 +5,7 @@ from pathlib import Path
 
 from infrastructure.data import Denied, decode, encode, fingerprint
 from .coordination import summary
+from .handoff_facts import handoff_facts
 from .signals import signals
 
 MODES = {
@@ -135,6 +136,8 @@ def messages(state, *, invalid=None):
                     操作="先检查本版实际变更。沿用原范围的决定可分组复核，每组至多六个不同的 replaces。"
                          "不要为补充说明重复发布房表，否则前面的复核会再次失效。")
     hints = signals(state)
+    if facts := handoff_facts(state):
+        hints["策划索引"] = facts
     if state.get("topology") and role in ("lead", "topology", "layout"):
         from services.geometry.service_access import assess
         org = state["topology"]
