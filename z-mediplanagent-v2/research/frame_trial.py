@@ -75,8 +75,36 @@ def construct(problem, bounds, axes):
     return geometry, receipt, measures
 
 
+def exposure(model, problem, boxes, origin, extent, step):
+    """Any approach face seeing the source may have an outside door. Test the ray at replay."""
+    width = ceil((DOOR_WIDTH + 2) / step)
+    for entry in problem.entries:
+        source, room = entry["source"], entry["room"]
+        box = boxes[room]
+        faces = []
+        for side, wall in enumerate(box):
+            k, c = side % 2, 1 - side % 2
+            offset = (source[k] - origin[k]) / step
+            positive = side >= 2
+            face = model.new_bool_var("")
+            faces.append(face)
+            model.add(wall < ceil(offset) if positive else wall > floor(offset)).only_enforce_if(face)
+            start = model.new_int_var(0, extent[c], "")
+            model.add(start >= box[c]).only_enforce_if(face)
+            model.add(start + width <= box[c + 2]).only_enforce_if(face)
+            for key, other in boxes.items():
+                if key == room:
+                    continue
+                before, after, clear = [model.new_bool_var("") for _ in range(3)]
+                model.add(other[c + 2] <= start).only_enforce_if(before)
+                model.add(other[c] >= start + width).only_enforce_if(after)
+                model.add(other[k] != wall if positive else other[k + 2] != wall).only_enforce_if(clear)
+                model.add_bool_or([before, after, clear, ~face])
+        model.add_exactly_one(faces)
+
+
 def study(problem, *, bays, span_mm, step=100, variation_mm=0, seconds=45, work=44,
-          decisions=(), record=None):
+          decisions=(), record=None, directional=False):
     """Grid failure applies only to this sample. No graph writes or publication."""
     import ortools
     from ortools.sat.python import cp_model as cp
@@ -86,7 +114,7 @@ def study(problem, *, bays, span_mm, step=100, variation_mm=0, seconds=45, work=
             and type(variation_mm) is int and variation_mm >= 0 and seconds > 0 and work > 0, "frame_parameters")
     require(not problem.outdoor, "unsupported_trial_input")
     result = dict(status="no_sample", input_digest=problem.revision, geometry=None, outcomes=Counter(),
-                  step_mm=step, bays=bays, span_mm=span_mm, variation_mm=variation_mm, decisions=list(decisions),
+                  step_mm=step, bays=bays, span_mm=span_mm, variation_mm=variation_mm, decisions=list(decisions), directional=directional,
                   ortools=ortools.__version__, seed=0, seconds_limit=seconds, work_limit=work, samples=0)
     _, _, conflict = routes(problem, problem.links, problem.entries)
     if conflict:
@@ -106,10 +134,13 @@ def study(problem, *, bays, span_mm, step=100, variation_mm=0, seconds=45, work=
     if not boxes:
         result["outcomes"]["area_domain"] += 1
         return result
-    lower = [min(p[k] for p in problem.buildable) for k in (0, 1)]
-    upper = [max(p[k] for p in problem.buildable) for k in (0, 1)]
-    for entry in problem.entries:
-        _approach(model, entry, boxes, lower, upper, origin, extent, step, problem.column_size)
+    if directional:
+        lower = [min(p[k] for p in problem.buildable) for k in (0, 1)]
+        upper = [max(p[k] for p in problem.buildable) for k in (0, 1)]
+        for entry in problem.entries:
+            _approach(model, entry, boxes, lower, upper, origin, extent, step, problem.column_size)
+    else:
+        exposure(model, problem, boxes, origin, extent, step)
     coordinate(model, axes, boxes)
     interfaces(model, problem, boxes, step, decisions)
     cover = model.new_int_var(0, extent[0] * extent[1], "")
