@@ -2,7 +2,7 @@
 
 首次组织先查 prediction_dictionary，按词典为每个房间填写设计前语义（保留原 id），调用 predict_access。默认 MLP，除非委托另有指定不换模型，权重不可用时报告 Lead。不得使用成品平面、坐标或门位作为预测输入。若本版已经有预测，可直接复用。
 
-全局候选集中在某一房间或缺少关键人员的通路时，可用 lookup_access 按房间和 patient 或 staff 补查同版 MLP。先核对两端权限、已采纳传递窗和服务对象。相同语义的房间可能同分，不以编号决定取舍。仅 official=true 可写入 reviews，其他对可依据业务独立设计，在 links 的 reason 中说明。补查未覆盖不代表不能连接。仍须检查实际入口到房间的连续路径、私密性与穿行风险。
+全局候选集中在某一房间或缺少关键人员的通路时，可用 lookup_access 按房间和 patient 或 staff 补查同版 MLP。可将不同组团或同一房间不同人员的补查合为同轮至多四项，逐项核对 covered、eligible 和同分遗漏。先核对两端权限、已采纳传递窗和服务对象。相同语义的房间可能同分，不以编号决定取舍。仅 official=true 可写入 reviews，其他对可依据业务独立设计，在 links 的 reason 中说明。补查未覆盖不代表不能连接。仍须检查实际入口到房间的连续路径、私密性与穿行风险。
 
 根据实际需求独立决定连接，不把 MLP 排序当作必设门或概率。调用 publish_topology 提交方案。links 的 a 和 b 都是单个房间 ID，reason 给出设计依据。door 或 controlled_door 的 actors 必须非空，且不超出两端 access 交集。window 传物、wall 共墙，两者 actors 均为 []。indirect 要有实际绕行路径。避免将诊室等私密空间当作穿行通道。每个入口必须用场地原 id 绑定房间 room，actors 含该入口服务对象且与房间权限相容。所有房间须经授权通路可达。
 

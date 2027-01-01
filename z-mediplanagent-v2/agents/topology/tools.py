@@ -11,7 +11,8 @@ from services.geometry.access import check_access
 from services.geometry.service_access import assess
 from services.geometry.inputs import DOORS, read
 from services.geometry.precheck import check_area, organization_conflict
-from services.medigraph import FIELDS, PREFERRED, PredictionError, expanded_mlp, predict, predictions, taxonomy
+from services.medigraph import FIELDS, PREFERRED, PredictionError, predict, predictions, taxonomy
+from .lookup import ranking_for_batch
 
 
 def _json(value):
@@ -74,7 +75,7 @@ def lookup_access(state: Annotated[dict, InjectedState], target: str, actor: Lit
                 and target in (row["target"], row["peer"])):
             eligible.difference_update((row["target"], row["peer"]))
     try:
-        full = expanded_mlp(list(rooms), prediction)
+        full = ranking_for_batch(state, list(rooms))
     except (PredictionError, KeyError, TypeError):
         return "同版冻结排序无法核验，请交 Lead 核实，不切换模型。", None
     ranked = []

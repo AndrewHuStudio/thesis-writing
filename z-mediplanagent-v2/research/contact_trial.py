@@ -73,6 +73,25 @@ def _approach(model, entry, boxes, lower, upper, origin, extent, step, column):
         model.add_bool_or([left, right, inside])
 
 
+def contact_choice(model, boxes, u, v, width, directions):
+    """Represent the four possible common wall directions without fixing the room order."""
+    a, b = boxes[u], boxes[v]
+    choices = []
+    for k in (0, 1):
+        c = 1 - k
+        for low, high, x, y in ((u, v, a, b), (v, u, b, a)):
+            yes = model.new_bool_var("")
+            choices.append(yes)
+            if (low, high, k) in directions:
+                model.add(yes == 1)
+            model.add(x[k + 2] == y[k]).only_enforce_if(yes)
+            model.add(x[c + 2] >= y[c] + width).only_enforce_if(yes)
+            model.add(y[c + 2] >= x[c] + width).only_enforce_if(yes)
+    match = model.new_bool_var("")
+    model.add(sum(choices) == match)
+    return match
+
+
 def _contacts(model, problem, boxes, step, directions, protected):
     pairs = defaultdict(list)
     for link in problem.links:
@@ -81,21 +100,8 @@ def _contacts(model, problem, boxes, step, directions, protected):
     widths = opening_lengths(problem)
     neighbors, checked = defaultdict(list), {}
     for (u, v), links in pairs.items():
-        a, b = boxes[u], boxes[v]
         width = max(1, ceil(widths.get(frozenset((u, v)), 1) / step))
-        choices = []
-        for k in (0, 1):
-            c = 1 - k
-            for low, high, x, y in ((u, v, a, b), (v, u, b, a)):
-                yes = model.new_bool_var("")
-                choices.append(yes)
-                if (low, high, k) in directions:
-                    model.add(yes == 1)
-                model.add(x[k + 2] == y[k]).only_enforce_if(yes)
-                model.add(x[c + 2] >= y[c] + width).only_enforce_if(yes)
-                model.add(y[c + 2] >= x[c] + width).only_enforce_if(yes)
-        match = checked[u, v] = model.new_bool_var("")
-        model.add(sum(choices) == match)
+        match = checked[u, v] = contact_choice(model, boxes, u, v, width, directions)
         if (u, v) in protected:
             model.add(match == 1)
         if any(row["kind"] in DOORS for row in links):
