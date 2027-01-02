@@ -1,103 +1,30 @@
 {
-  "image": {
-    "file": "96_捷克私人儿科诊所_原图.jpg",
-    "width": 1600,
-    "height": 1034
-  },
+  "schema": "outpatient.annotation.v2",
+  "metadata": {"sample_id":"96","sample_class":"C","project":"捷克私人儿科诊所_Interiér soukromé ordinace a čekárny dětského doktora","floor":"未知","source_group":"G096","notes":"# 标注说明\n\n<!-- annotation:summary:start -->\n**状态：**已完成；待确认0项。\n\n**规模：**2个空间，3条关系，1个门洞／开口。\n\n[原图](96_捷克私人儿科诊所_原图.jpg) · [标注图](标注.svg)\n<!-- annotation:summary:end -->\n\n# 捷克私人儿科诊所｜标注说明\n\n选用唯一入库的儿科诊所室内平面。原图为家具布置图，左侧独立空间对应候诊，右侧对应儿科诊疗。图中登记台、换尿布台、诊查床与游戏桌均随所属空间记录。房名按原设计说明译为中文。 [设计团队说明](https://www.archiweb.cz/b/interier-soukrome-ordinace-a-cekarny-detskeho-doktora)\n\n已定位 1 个开口，分布在 1 条人员通行关系中。另有 0 条概念连通。\n","taxonomy_version":"0.4.0","visual_status":"automatic_source_label_and_geometry_audit_only_no_full_visual_adjudication"},
+  "image": {"file":"96_捷克私人儿科诊所_原图.jpg","width":1600,"height":1034},
   "spaces": [
-    {
-      "id": "S001",
-      "name": "儿科候诊室",
-      "type": "hall",
-      "level": "open_space",
-      "scope": "ordinary_outpatient",
-      "polygon_px": [
-        [
-          199.4,
-          113.2
-        ],
-        [
-          577.2,
-          113.2
-        ],
-        [
-          577.2,
-          950.3
-        ],
-        [
-          199.4,
-          950.3
-        ]
-      ],
-      "area_ratio": 0.32552128
-    },
-    {
-      "id": "S002",
-      "name": "儿科诊室",
-      "type": "consultation",
-      "level": "room",
-      "scope": "ordinary_outpatient",
-      "polygon_px": [
-        [
-          577.2,
-          113.2
-        ],
-        [
-          1360.0,
-          113.2
-        ],
-        [
-          1360.0,
-          950.3
-        ],
-        [
-          577.2,
-          950.3
-        ]
-      ],
-      "area_ratio": 0.67447872
-    }
+    {"id":"S001","name":"儿科候诊室","type":"hall","level":"open_space","scope":"ordinary_outpatient","polygon_px":[[199.4,113.2],[577.2,113.2],[577.2,950.3],[199.4,950.3]],"area_ratio":0.32552128},
+    {"id":"S002","name":"儿科诊室","type":"consultation","level":"room","scope":"ordinary_outpatient","polygon_px":[[577.2,113.2],[1360.0,113.2],[1360.0,950.3],[577.2,950.3]],"area_ratio":0.67447872}
   ],
   "relations": [
-    {
-      "id": "R001",
-      "source": "S001",
-      "target": "S002",
-      "type": "access",
-      "openings": [
-        {
-          "id": "P001",
-          "kind": "door",
-          "position_px": [
-            577.2,
-            493.6
-          ]
-        }
-      ]
+    {"id":"R001","source":"S001","target":"S002","type":"access","openings":[{"id":"P001","kind":"door","position_px":[577.2,493.6]}]},
+    {"id":"E001","source":null,"target":"S001","type":"entrance","name":"候诊室入口","entrance_type":"main","position_px":[388.9,950.3]},
+    {"id":"E002","source":null,"target":"S002","type":"entrance","name":"诊室侧门","entrance_type":"secondary","position_px":[1168.0,950.3]}
+  ],
+  "enrichment": {"by_space":{
+      "S001":{"semantics":{"type":"hall","level":"open_space","known":"confirmed","scope":"outpatient","functional_zone":"Z02","evidence":{"type":"annotation.type","level":"annotation.level","scope":"local_context:pediatrics","functional_zone":"local_context:pediatrics","known":"annotation.name+type"},"context_conflicts":[]},"review":{"name_status":"existing_source_name","priority":4,"manual_visual_review_required":false,"visual_confirmed_this_round":false,"svg_matches_annotation":true},"history":{"candidate_organization_id":"candidate:96:named:001","status":"candidate_medium","evidence":"explicit_room_or_local_circulation_name_and_local_evidence","alternative_anchors":[{"id":"candidate:96:named:001","cost":0}],"score_margin":null,"selected_evidence_path":{"node_ids":["S001"],"step_evidence":[]},"role":"group_member"},"screening":{"primary_organization_id":"candidate:96:named:001","role":"group_member","functional_zone":"Z02","board":"B01","candidate_type":"hall","display_name":"儿科候诊室","reason":"explicit_room_or_local_circulation_name_and_local_evidence","strict_eligible":true,"expanded_eligible":true,"strict_exclusion_reason":null,"functional_role_label":"儿科","design_time_feature_eligible":false}},
+      "S002":{"semantics":{"type":"consultation","level":"room","known":"confirmed","scope":"outpatient","functional_zone":"Z02","evidence":{"type":"annotation.type","level":"annotation.level","scope":"local_context:pediatrics","functional_zone":"local_context:pediatrics","known":"annotation.name+type"},"context_conflicts":[]},"review":{"name_status":"existing_source_name","priority":4,"manual_visual_review_required":false,"visual_confirmed_this_round":false,"svg_matches_annotation":true},"history":{"candidate_organization_id":"candidate:96:named:001","status":"candidate_medium","evidence":"explicit_room_or_local_circulation_name_and_local_evidence","alternative_anchors":[{"id":"candidate:96:named:001","cost":0}],"score_margin":null,"selected_evidence_path":{"node_ids":["S002"],"step_evidence":[]},"role":"group_member"},"screening":{"primary_organization_id":"candidate:96:named:001","role":"group_member","functional_zone":"Z02","board":"B01","candidate_type":"consultation","display_name":"儿科诊室","reason":"explicit_room_or_local_circulation_name_and_local_evidence","strict_eligible":true,"expanded_eligible":true,"strict_exclusion_reason":null,"functional_role_label":"儿科","design_time_feature_eligible":false}}
     },
-    {
-      "id": "E001",
-      "source": null,
-      "target": "S001",
-      "type": "entrance",
-      "name": "候诊室入口",
-      "entrance_type": "main",
-      "position_px": [
-        388.9,
-        950.3
-      ]
-    },
-    {
-      "id": "E002",
-      "source": null,
-      "target": "S002",
-      "type": "entrance",
-      "name": "诊室侧门",
-      "entrance_type": "secondary",
-      "position_px": [
-        1168.0,
-        950.3
-      ]
-    }
-  ]
+    "regions":[],
+    "organizations":[{"id":"candidate:96:named:001","name":"儿科","member_space_ids":["S001","S002"]}],
+    "historical_groups":[{"id":"candidate:96:named:001","name":"儿科","members":["S001","S002"],"basis":"explicit_room_or_local_circulation_name_and_local_evidence","kind":"inferred_named","zone":"Z02","tag":"儿科"}],
+    "historical_use":{"allowed":"only independently supplied task program membership and needed shared services, or history statistics fitted on training sources","forbidden":"retrospective target membership, polygons, actual direct access, inferred labels or region identifiers","status":"no design-time program generated from completed targets"},
+    "screening_rule":"expanded accepts explicit historical candidate role/zone/group; strict requires known source type,zone,confirmed and source observed/visual or supported primary evidence. Neither is new verified truth; candidate masks retrospective only. No model-result-based filtering.",
+    "excluded":[],
+    "courtyard":{"sample_id":"96","review":[],"patch":[]},
+    "reviewed_access":[["S001","S002"]],
+    "supervision_scope":{"sample_id":"96","areas":[{"space_ids":["S001","S002"],"box_px":[191,105,1368,959],"basis":"两空间间只有一处可见隔墙人行门，图内只有这一对。"}],"scope_note":"图内只有候诊与诊室两个节点，隔墙中有人员门。唯一空间对为正例。","counts":{"nodes":2,"within_plan_pairs":1,"raw_relation_rows":3,"raw_service_rows":0,"raw_shared_wall_rows":0,"raw_entrance_rows":2,"raw_access":1,"retained_access":1,"added_access":0,"removed_access":0,"withheld_access":0,"reviewed_access":1,"negative_pairs":0,"unknown_pairs":0,"supervised_nodes":2,"area_nodes":2,"negative_nodes":0,"scope_areas":1,"plans":1,"plans_with_negatives":0,"plans_with_edits":0}},
+    "relation_review":{"existing_review_added":[],"existing_review_removed_or_withheld":[],"opening_geometry_flags":[],"entrance_geometry_flags":[],"new_verified_relations":[],"status":"no_new_visual_ground_truth_added"},
+    "entrance_review":[{"entrance_id":"E001","status":"direction_verified_geometric_normal","inward_normal_xy":[-0.0,-1.0],"edge_px":[[577.2,950.3],[199.4,950.3]]},{"entrance_id":"E002","status":"direction_verified_geometric_normal","inward_normal_xy":[-0.0,-1.0],"edge_px":[[1360.0,950.3],[577.2,950.3]]}]
+  }
 }

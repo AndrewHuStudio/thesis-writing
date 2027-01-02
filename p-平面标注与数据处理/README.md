@@ -1,60 +1,47 @@
-# 门诊平面样本库
+# 门诊平面样本库 · Annotation V2
 
-[标注试样](标注试样/)按项目存放原始文件与加工结果。[样本索引](样本索引.json)收录 110 张单层平面、105 个来源组，共 10,523 个原始空间。按编号查图可以从[第 01 例](标注试样/01_山东省立医院儿科综合楼/)开始。按程序读取时以索引为准，8 个案例的标注位于楼层子目录。
+[样本索引](样本索引.json)是 110 张平面的统一入口。每行样本记录的 `files` 给出相对于本目录的原图、`annotation.json` 和 `标注.svg` 路径。8 份标注在楼层子目录内。部分项目另有其他楼层或版本的原图，只有索引指定的图参加本轮数据处理。
 
-## 每个样本怎么读
+## 读取一个样本
 
-`files` 中的 `annotation`、`image`、`svg`、`note` 分别指向原始标注、原图、标注矢量图和说明。`data_dir` 指向与 `annotation.json` 同级的「加工数据」。所有路径相对于本 README 所在目录。保留编号前导零，用 `sample_id` 和空间编号共同定位房间。
-
-| 加工数据中的文件 | 用法 |
-| --- | --- |
-| 质检.json、候选语义.json、综合标注.json | 查看问题、补全建议与整合结果。推断名称和分区仍需人工复核。 |
-| 基础几何.json、显示几何.json | 分别提供标注几何与清理后的图面表达。补缝不增加通行边。 |
-| 观察层级.json、设计代理.json | 分开记录成品平面的观察结果和历史模拟输入。设计代理没有真实委托书的证据效力。 |
-| 历史组团.json、训练资格.json | 查组团依据、成员、筛选结果及排除原因。 |
-| 庭院复核.json | `review` 保存本例复核记录，`patch` 保存待确认修正。空列表表示没有对应记录。修正未自动写入训练资格。 |
-| 图表/ | 按语义、基础几何、显示几何、组团分开存放图件和表格。 |
-
-[论文图件](论文图件/)单独保存八例高分辨率图。[版本档案](版本档案/)保留原版处理脚本、核查报告、跨样本清单和复核证据。档案内的路径和报告描述的是当时的目录结构。
-
-## 复用训练划分
-
-在本目录用 Python 3.10 或更高版本读取。下例只统计训练分区中的候选节点。
+在本目录运行以下 Python 代码。编号保留前导零，跨图关联使用样本编号和空间编号。
 
 ```python
 import json
 from pathlib import Path
 
 samples = json.loads(Path("样本索引.json").read_bytes())["samples"]
-train = [s for s in samples if s["partition"] == "train"]
-count = 0
-for sample in train:
-    path = Path(sample["data_dir"]) / "训练资格.json"
-    count += len(json.loads(path.read_bytes())["records"])
-print(len(train), count)  # 88 8396
+sample = next(s for s in samples if s["sample_id"] == "38")
+data = json.loads(Path(sample["files"]["annotation"]).read_bytes())
+assert data["schema"] == "outpatient.annotation.v2"
+space = data["spaces"][0]
+review = data["enrichment"]["by_space"][space["id"]]
+print(sample["project"], len(data["spaces"]), len(data["relations"]))
 ```
 
-- `partition` 沿用 [MediGraph 冻结划分](../m-MediGraph/datasets/splits.json)，训练、验证、测试各 88、10、12 张。`source_group` 标识同源样本。`outer_fold` 属于另一套交叉验证实验，不能与固定分区混用。
-- `space_count` 统计原始空间，`training_count` 统计[训练资格筛选](版本档案/organization-eligibility-v1-20261225/110平面最终训练资格报告.md)保留的节点。全库 10,355 个候选节点包含验证与测试样本。庭院修正另见[复核报告](版本档案/courtyard-audit-v1-20261226/REPORT.md)。
-- 筛选结果只说明候选范围。预测设计前关系时，不得把目标平面的成品几何、真实通行边和回顾推断组团当成已知输入。监督与评估使用对应实验的审定关系。
+## 数据边界
 
-## 同步后核验
+| 字段 | 内容和使用范围 |
+| --- | --- |
+| `metadata` | 样本身份、楼层、来源组、语义分类版本与复核状态。`notes` 保存标注说明文字。原说明截图用旧版提交号和附图编号定位，文字批注保留。 |
+| `image`、`spaces`、`relations` | 原始图像信息、空间多边形及分类、空间关系与开口。保留原始字段和值。服务联系与共墙不代表人员可直接通行。 |
+| `enrichment.by_space` | 按空间 ID 记录语义与证据、质检状态、候选补全、历史归属与筛选理由。没有新候选的空间可以省略 `candidate`。 |
+| `enrichment.regions` | 原图观察区域及成员。全库共 352 个观察区域。 |
+| `enrichment.historical_groups`、`organizations` | 分别记录历史推断组团和筛选后的主要组团。推断结果不能替代审定真值。 |
+| `enrichment.excluded`、`courtyard` | 额外排除项、庭院复核和候选修正。候选修正没有回写原标注。 |
+| `enrichment.reviewed_access`、`supervision_scope` | 审定通行关系与监督范围。没有标注的空间对不能直接当作负例。 |
+| `enrichment.relation_review`、`entrance_review` | 关系核查、入口方向及待核状态。 |
 
-在仓库根目录运行以下命令。macOS 可将 `py -3` 换成 `python3`。
+索引的 `space_count` 合计 10,523 个原始空间，原始关系共 12,304 条。`training_count` 合计 10,355 个历史筛选候选节点。该数字包含验证与测试样本，不能用作本轮 MLP 的训练节点数。固定划分 `partition` 为训练 88 张、验证 10 张、测试 12 张。历史交叉验证编号 `outer_fold` 与固定划分分开使用。
 
-```powershell
-py -3 -B -X utf8 p-平面标注与数据处理/validate_samples.py
-py -3 -B -X utf8 -m unittest discover -s p-平面标注与数据处理 -p test_validate_samples.py
-```
+## 训练与复现
 
-需要同时检出本目录和 [MediGraph 数据目录](../m-MediGraph/datasets/)。校验器读取冻结清单与划分，检查原始文件、样本归属、空间编号、组团及训练资格。预期为 110 个样本、10,523 个原始空间、10,355 个训练候选节点。
+[MLP 训练说明](../m-MediGraph/training/README.md)介绍如何从 V2 重新编码。当前基线使用原始空间和审定语义规则，监督沿用冻结数据。成品几何、真实通行、回顾推断组团及候选标签不能作为设计前的预测输入。
 
-## 旧实验复现
-
-本次迁移保留原始标注路径和冻结训练数据。[常规训练入口](../m-MediGraph/training/README.md)仍使用原有数据。MediGraph 专项实验尚未迁移至新索引。依赖旧路径的几何、层级、组团、庭院修正和三模型对比实验需要先适配，或在独立工作树中使用迁移前的完整版本。
+V2 合并了原说明、审核记录与有依据的候选信息。几何统计量、显示补缝、代理图、临时筛选视图与批量图表未逐项并入。需要查旧版中间结果、独立说明文件，或复现依赖原始文件哈希的旧预处理时，请从仓库根目录检出合并前版本。
 
 ```sh
-git worktree add --detach ../thesis-before-sample-merge 535ccb58a198a8f6cf9aae9190546856715f95d1
+git worktree add --detach ../thesis-annotation-v1 d57e8421a2dc2fb8c6123adcca355dcdbedd5059
 ```
 
-上面的命令从仓库根目录运行。旧脚本中部分绝对路径指向历史 Windows 环境，复现前需核对数据根目录。
+更早的七目录专项实验对应版本为 `535ccb58a198a8f6cf9aae9190546856715f95d1`。本次没有修改历史冻结清单。
